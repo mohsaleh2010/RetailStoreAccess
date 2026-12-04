@@ -31,6 +31,8 @@ PACKAGE = os.path.join(RELEASE, "RetailStore")
 DIST = os.path.join(ROOT, "dist")
 GUIDE = os.path.join(ROOT, "docs", "88-Delivery-Installation.md")
 MODULE = "modActivation.bas"
+TEST_MODULE = "modTestSecurity.bas"          # TestSecurity checks the code of a made-up computer against the secret
+TEST_MACHINE = "1A2B-3C4D-5E6F-7A8B"
 SECRET_LINE = re.compile(r'(Private Const LICENSE_SECRET As String = ")([^"]*)(")')
 SECRET_LENGTH = 48
 MIN_LENGTH = 32
@@ -94,6 +96,18 @@ def with_secret(module_bytes: bytes, secret: str) -> bytes:
     return text.encode("cp1256")
 
 
+def with_test_code(module_bytes: bytes, secret: str) -> bytes:
+    """modTestSecurity of dist/vba with the code that the release secret gives the test computer: else TestSecurity
+    ("the activation code matches the reference") fails in a front-end built from the package."""
+    text = module_bytes.decode("cp1256")
+    dev_code = activation_reference.activation_code(TEST_MACHINE, activation_reference.vba_secret())
+    old = 'ActivationCodeFor(mid) = "%s"' % dev_code
+    if text.count(old) != 1:
+        raise ReleaseError("modTestSecurity: the check of the activation code was not found once")
+    new = 'ActivationCodeFor(mid) = "%s"' % activation_reference.activation_code(TEST_MACHINE, secret)
+    return text.replace(old, new).encode("cp1256")
+
+
 def secret_in(module_bytes: bytes) -> str:
     match = SECRET_LINE.search(module_bytes.decode("cp1256"))
     return match.group(2) if match else ""
@@ -114,6 +128,11 @@ def build_package(secret: str, dist: str = DIST, package: str = None, guide: str
         data = fh.read()
     with open(path, "wb") as fh:
         fh.write(with_secret(data, secret))
+    path = os.path.join(package, "vba", TEST_MODULE)
+    with open(path, "rb") as fh:
+        data = fh.read()
+    with open(path, "wb") as fh:
+        fh.write(with_test_code(data, secret))
     if os.path.exists(guide):
         shutil.copy2(guide, os.path.join(package, os.path.basename(guide)))
     return package

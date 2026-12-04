@@ -216,7 +216,7 @@ Public Function SendStockTransfer(ByVal StockTransferID As Long) As String
     Loop
     rs.Close
     If transit Then
-        db.Execute "UPDATE StockTransfers SET TransferDate = Now(), Status = 'SENT', InTransit <> 0 " & _
+        db.Execute "UPDATE StockTransfers SET TransferDate = Now(), Status = 'SENT', InTransit = True " & _
                    "WHERE StockTransferID = " & StockTransferID, dbFailOnError + dbSeeChanges
     Else
         db.Execute "UPDATE StockTransfers SET TransferDate = Now(), Status = 'RECEIVED', InTransit = 0, " & _

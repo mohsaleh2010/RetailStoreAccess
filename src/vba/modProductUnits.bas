@@ -214,7 +214,7 @@ End Function
 Public Function TestProductUnits() As Boolean
     Dim ws As DAO.Workspace, inTrans As Boolean, pid As Long, piece As Long, carton As Long, uid As Variant
     Dim passed As Long, failed As Long, Report As String, msg As String, sup As Long, cust As Long
-    Dim invID As Long, saleID As Long, retID As Long, detail As Long, found As Long
+    Dim invID As Long, saleID As Long, retID As Long, detail As Long, found As Long, scanned As Boolean
     Calendar = vbCalGreg
     EnsureTestUser
     g_SilentMode = True
@@ -257,8 +257,13 @@ Public Function TestProductUnits() As Boolean
             "سعر الكرتونة الخاص", passed, failed, Report
     CheckPu FindProductCode("TEST-PU-12", found, uid) And found = pid And Nz(uid, 0) = carton, _
             "مسح باركود الكرتونة", passed, failed, Report
-    CheckPu FindProductCode("TEST-PU-1", found, uid) And found = pid And IsNull(uid), "مسح باركود الحبة", _
-            passed, failed, Report
+    scanned = FindProductCode("TEST-PU-1", found, uid)
+    If scanned And found = pid And IsNull(uid) Then
+        CheckPu True, "مسح باركود الحبة", passed, failed, Report
+    Else                                        ' the values, to see why (it failed once on the owner's PC)
+        CheckPu False, "مسح باركود الحبة: " & scanned & " / " & found & " <> " & pid & " / " & Nz(uid, "Null"), _
+                passed, failed, Report
+    End If
 
     ' buy 2 cartons at 24 each: 24 pieces at 2 each
     CurrentDb.Execute "INSERT INTO tmpPurchaseLines (ProductID, ProductCode, ProductName, Quantity, UnitCost, LineDiscount, " & _

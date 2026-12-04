@@ -299,3 +299,19 @@ class LangRuntimeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SavedQueryTextTests(unittest.TestCase):
+    """TestQuotations failed in an English front-end ("the quotations report: expired"): the test compared the
+    StatusName column of a saved query with the Arabic literal, and an English front-end's saved queries give the
+    English text. A value read from a saved query is compared with Tr("...")."""
+
+    def test_no_saved_query_text_compared_with_an_arabic_literal(self):
+        import glob
+        import queries as Q
+        names = "|".join(sorted({(q[0] if isinstance(q, tuple) else q.name) for q in Q.QUERIES}, key=len, reverse=True))
+        pat = re.compile(r'DbValue\("SELECT [^"]*\bFROM (%s)\b[^\n]*?(=|<>)\s*"([^"]*[؀-ۿ][^"]*)"' % names)
+        for path in sorted(glob.glob(os.path.join(ROOT, "src", "vba", "*.bas"))):
+            for line in open(path, encoding="utf-8"):
+                with self.subTest(module=os.path.basename(path), line=line.strip()[:90]):
+                    self.assertIsNone(pat.search(line))

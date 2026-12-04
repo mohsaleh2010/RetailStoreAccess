@@ -476,7 +476,7 @@ End Sub
 '==============================================================================
 Public Function TestEInvoice() As Boolean
     Dim ws As DAO.Workspace, inTrans As Boolean, passed As Long, failed As Long, report As String, msg As String
-    Dim id As Long, logs As Long
+    Dim id As Long, logs As Long, code1 As String, code2 As String, msg1 As String
     Calendar = vbCalGreg
     EnsureTestUser
     g_SilentMode = True
@@ -486,8 +486,11 @@ Public Function TestEInvoice() As Boolean
            IsNull(JsonGet("{""a"": null}", "a")) And JsonGet("{""n"": 12.50}", "n") = "12.50", "قراءة رد JSON", _
            passed, failed, report
     Record JsonEscape("a""b\c" & vbLf) = "a\""b\\c\n", "نص داخل JSON", passed, failed, report
-    Record SplitResult("REJECTED|سبب", msg) = "REJECTED" And msg = "سبب" And SplitResult("??", msg) = "ERROR", _
-           "قراءة نتيجة المنظومة", passed, failed, report
+    ' one call per statement: Access ran both calls of one expression before reading msg (it failed on the owner's PC)
+    code1 = SplitResult("REJECTED|سبب", msg)
+    msg1 = msg
+    code2 = SplitResult("??", msg)
+    Record code1 = "REJECTED" And msg1 = "سبب" And code2 = "ERROR", "قراءة نتيجة المنظومة", passed, failed, report
     Set ws = DBEngine.Workspaces(0)
     ws.BeginTrans
     inTrans = True

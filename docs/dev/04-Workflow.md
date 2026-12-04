@@ -60,6 +60,12 @@
 | لا اسم متغير يطابق دالة أو كلمة محجوزة: `left` و`month` و`line` و`text` و`now` و`dir` و`sub`، ولا اسم `Public` مكرر في وحدتين | أخطاء ترجمة أو نتائج خاطئة |
 | `If … End If` كتلة كاملة بدل السطر الواحد مع `Else`. ولا تستخدم `Switch()` | أخطاء ترجمة |
 | السطر أقل من 1000 حرف، وأقل من 24 سطر استمرار `_` | Line too long |
+| لا اسم عمود بلا أقواس في SQL يكون كلمة محجوزة في Access: `AS Currency` و`AS Date` و`AS Text` و`AS Value`… (`test_queries.ReservedAliasTests`) | الخطأ 3141 في 7 شاشات فيها قائمة العملات (`frmSuppliers` و`frmExpenses` و`frmPurchaseInvoice`…) |
+| قائمة `SET` في `UPDATE` تُسند فقط: `InTransit = True`، لا `InTransit <> 0` (`server_code._is_assignment` يتجاوز أقواس الدوال المغلقة مثل `Now()`، و`test_server_code`) | الخطأ 3144 Syntax error in UPDATE statement في إرسال التحويل بين المخازن |
+| لا تقرأ في عبارة واحدة متغيرًا يكتبه استدعاءان `ByRef` فيها: كل استدعاء في سطر ونتيجته في متغير (`test_vba_byref`) | Access نفّذ الاستدعاءين قبل قراءة المتغير: فشل `TestEInvoice` و`TestZatcaApi` |
+| قيمة نص من استعلام محفوظ تُقارن بـ `Tr("...")`، لا بنص عربي (`test_i18n.SavedQueryTextTests`) | فشل `TestQuotations` في الواجهة الإنجليزية |
+| التاريخ رقم عشري: قبل `DateDiff("n")` على تاريخين محسوبين قرّبهما للثانية (`WholeSecond`) | 10:00 ناقص 14 دقيقة = 9:45:59.99، ففشل `TestOfficeSync` |
+| حزمة التسليم تضع في `modTestSecurity` كود التفعيل الناتج عن السر الحقيقي (`release.with_test_code`) | فشل `TestSecurity` في واجهة مبنية من الحزمة |
 | الضرب يسبق القسمة الصحيحة في VBA: اكتب `(n \ 4) * 3` لا `n \ 4 * 3` (= `n \ 12`) | مصفوفة أصغر من اللازم (Index out of range) |
 | أحرف Windows-1256 فقط في VBA، ولا أرقام عربية (٠-٩): يُفحص رمزها `AscW` | نص مشوّه أو خطأ في التوليد |
 | خاصية لا يملكها نوع العنصر، مثل `BackColor` لمربع الاختيار | خطأ 438 |

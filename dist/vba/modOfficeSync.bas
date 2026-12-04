@@ -35,6 +35,12 @@ Public Function IsOfficeSyncComputer() As Boolean
     IsOfficeSyncComputer = (StrComp(named, ThisComputerName(), vbTextCompare) = 0)
 End Function
 
+Public Function WholeSecond(ByVal d As Variant) As Date
+    ' A date rounded to the second. A date is a Double: 10:00 less 14 minutes may be 9:45:59.9999, and DateDiff("n")
+    ' counts it in minute 9:45 (one minute too many: TestOfficeSync failed on the owner's PC).
+    WholeSecond = CDate(Round(CDbl(CDate(d)) * 86400#) / 86400#)
+End Function
+
 Public Function OfficeSyncDue(ByVal LastAt As Variant, ByVal Minutes As Long, ByVal NowAt As Date) As Boolean
     ' The automatic run is due: never ran, or Minutes have passed since the last run. 0 minutes = never.
     If Minutes <= 0 Then Exit Function
@@ -46,7 +52,7 @@ Public Function OfficeSyncDue(ByVal LastAt As Variant, ByVal Minutes As Long, By
         OfficeSyncDue = True
         Exit Function
     End If
-    OfficeSyncDue = (DateDiff("n", CDate(LastAt), NowAt) >= Minutes)
+    OfficeSyncDue = (DateDiff("n", WholeSecond(LastAt), WholeSecond(NowAt)) >= Minutes)
 End Function
 
 Public Function OfficeSyncStale(ByVal LastAt As Variant, ByVal Minutes As Long, ByVal NowAt As Date) As Boolean
@@ -56,7 +62,7 @@ Public Function OfficeSyncStale(ByVal LastAt As Variant, ByVal Minutes As Long, 
         OfficeSyncStale = True
         Exit Function
     End If
-    OfficeSyncStale = (DateDiff("n", CDate(LastAt), NowAt) > 2 * Minutes + 10)
+    OfficeSyncStale = (DateDiff("n", WholeSecond(LastAt), WholeSecond(NowAt)) > 2 * Minutes + 10)
 End Function
 
 Public Function OfficeSyncMinutes() As Long

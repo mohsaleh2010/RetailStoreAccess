@@ -119,6 +119,24 @@ class BooleanTests(unittest.TestCase):
         self.assertEqual(S.server_booleans(kept), kept, "an assignment is converted by the server")
         self.assertEqual(S.server_booleans("If rs!IsActive = True Then"), "If rs!IsActive = True Then", "VBA code")
 
+    def test_an_assignment_after_a_function_call_is_kept(self):
+        # Access error 3144 (Syntax error in UPDATE statement) on the owner's PC: "SET d = Now(), ..., InTransit = True"
+        # was taken for a comparison (the "(" of Now() hid the SET) and became "InTransit <> 0" in a SET list.
+        kept = 'x = "UPDATE StockTransfers SET TransferDate = Now(), Status = \'SENT\', InTransit = True WHERE ID = 1"'
+        self.assertEqual(S.server_booleans(kept), kept)
+        self.assertEqual(S.server_booleans('x = "SET a = Nz(b, 0) WHERE IsActive = True AND (TrackStock = True)"'),
+                         'x = "SET a = Nz(b, 0) WHERE IsActive <> 0 AND (TrackStock <> 0)"')
+
+    def test_no_comparison_in_a_set_list(self):
+        # "SET ..., Flag <> 0" is a syntax error in Access and SQL Server: a SET list only assigns.
+        names = "|".join(S.bool_fields())
+        for name, text in modules():
+            for line in text.split("\n"):
+                m = re.search(r"\bSET\b(.*?)(\bWHERE\b|$)", line)
+                if m:
+                    with self.subTest(module=name, line=line.strip()):
+                        self.assertNotRegex(m.group(1), rf"\b({names})\]?\s*<>\s*0")
+
     def test_no_comparison_with_true_in_sql(self):
         for name, text in modules():
             with self.subTest(module=name):

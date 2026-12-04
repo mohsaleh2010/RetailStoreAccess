@@ -7,6 +7,7 @@
   * the rules of the run (due / stale) are the same in VBA and in C# (OfficeSyncRules, xUnit);
   * the web warns its administrators (Home.razor, /api/v1/dashboard/office-sync).
 """
+import math
 import os
 import re
 import unittest
@@ -84,7 +85,8 @@ class RuleTests(unittest.TestCase):
         self.assertTrue(stale(41, 15))
 
     def test_vba_has_the_same_numbers(self):
-        self.assertIn("DateDiff(\"n\", CDate(LastAt), NowAt) >= Minutes", proc(VBA, "OfficeSyncDue"))
+        self.assertIn("DateDiff(\"n\", WholeSecond(LastAt), WholeSecond(NowAt)) >= Minutes", proc(VBA, "OfficeSyncDue"))
+        self.assertIn("DateDiff(\"n\", WholeSecond(LastAt), WholeSecond(NowAt)) >", proc(VBA, "OfficeSyncStale"))
         self.assertIn("> 2 * Minutes + 10", proc(VBA, "OfficeSyncStale"))
         cs = read("web", "src", "RetailStore.Domain", "Common", "OfficeSyncRules.cs")
         self.assertIn(">= minutes", cs)
@@ -140,3 +142,24 @@ class Static_modOfficeSync(VbaModuleChecks, unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WholeSecondTests(unittest.TestCase):
+    """TestOfficeSync failed on the owner's PC ("the next run after the minutes"): a date is a Double, 10:00 less 14
+    minutes is 9:45:59.99999 and DateDiff("n") counted 15 minutes. modOfficeSync rounds both dates to the second."""
+
+    @staticmethod
+    def minute_of(serial):                      # VBA DateDiff("n") works on the minute each date falls in
+        return math.floor(serial * 1440)
+
+    @staticmethod
+    def whole_second(serial):                   # mirror of modOfficeSync.WholeSecond
+        return round(serial * 86400) / 86400
+
+    def test_the_double_crosses_a_minute(self):
+        t0 = 46342 + 10 / 24                    # 16/11/2026 10:00
+        last = t0 - 14 * 60 / 86400             # TimeSerial(0, 14, 0) taken from it
+        self.assertEqual(self.minute_of(t0) - self.minute_of(last), 15, "without rounding: one minute too many")
+        self.assertEqual(self.minute_of(self.whole_second(t0)) - self.minute_of(self.whole_second(last)), 14)
+        last15 = t0 - 15 * 60 / 86400
+        self.assertEqual(self.minute_of(self.whole_second(t0)) - self.minute_of(self.whole_second(last15)), 15)

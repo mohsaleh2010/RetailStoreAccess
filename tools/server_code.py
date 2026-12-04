@@ -192,9 +192,18 @@ def _bool_pattern(names):
 _KEYWORD = re.compile(r"(?i)\b(SET|WHERE|AND|OR|ON|HAVING|NOT|WHEN|SELECT|IIf\s*\(|Filter\s*=)|\(")
 
 
+def _without_closed_groups(text: str) -> str:
+    """The text with every closed (...) group removed: "SET d = Now(), " -> "SET d = Now, ". The "(" of a function
+    call that is already closed is not the context of what follows it."""
+    prev = None
+    while prev != text:
+        prev, text = text, re.sub(r"\([^()]*\)", "", text)
+    return text
+
+
 def _is_assignment(before: str) -> bool:
     """True when the nearest SQL keyword before the field is SET (an UPDATE's SET list)."""
-    found = list(_KEYWORD.finditer(before))
+    found = list(_KEYWORD.finditer(_without_closed_groups(before)))
     return bool(found) and found[-1].group(0).upper() == "SET"
 
 

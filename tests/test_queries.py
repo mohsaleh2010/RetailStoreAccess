@@ -4,12 +4,13 @@ lint for every saved query, and the generated VBA module.
 Run:  python3 -m unittest discover -s tests -v
 """
 
+import glob
 import os
 import re
 import unittest
 
 from access_sqlite import AccessOnSqlite
-from helpers import VbaModuleChecks
+from helpers import ROOT, VbaModuleChecks
 import gen_queries
 import queries as Q
 from schema import TABLES
@@ -271,3 +272,41 @@ class StaticModuleTests(VbaModuleChecks, unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReservedAliasTests(unittest.TestCase):
+    """Access error 3141 on the owner's PC: the currency combos read "... AS Currency FROM Currencies" and CURRENCY is
+    a reserved word of Access SQL (a data type), so every screen with a currency combo failed to open its list.
+    An alias written without brackets must not be a reserved word."""
+
+    RESERVED = set("""ALPHANUMERIC AUTOINCREMENT BINARY BIT BOOLEAN BYTE CHAR CHARACTER COLUMN COUNTER CURRENCY
+        DATABASE DATE DATETIME DESCRIPTION DOUBLE FIELD FLOAT FLOAT4 FLOAT8 GENERAL GUID IEEEDOUBLE IEEESINGLE INDEX
+        INT INTEGER INTEGER1 INTEGER2 INTEGER4 KEY LEVEL LOGICAL LOGICAL1 LONG LONGBINARY LONGTEXT MEMO MONEY NAME
+        NUMBER NUMERIC OLEOBJECT OPTION PARAMETERS PERCENT REAL SECTION SHORT SINGLE SMALLINT STRING TABLE TEXT TIME
+        TIMESTAMP TOP USER VALUE VALUES VARBINARY VARCHAR YEAR YESNO""".split())
+
+    def aliases(self, sql):
+        for m in re.finditer(r"\bAS\s+(\w+)\b", sql, re.I):
+            cast = sql.rfind("CAST(", 0, m.start())
+            if cast >= 0 and ")" not in sql[cast:m.start()]:
+                continue                                    # T-SQL CAST(x AS FLOAT)
+            yield m.group(1)
+
+    def test_no_reserved_word_alias_in_code(self):
+        for path in sorted(glob.glob(os.path.join(ROOT, "src", "vba", "*.bas"))):
+            text = open(path, encoding="utf-8").read()
+            for line in text.split("\n"):
+                for lit in re.findall(r'"((?:[^"\n]|"")*)"', line):
+                    if not re.search(r"\b(SELECT|FROM)\b", lit):
+                        continue
+                    for alias in self.aliases(lit):
+                        with self.subTest(module=os.path.basename(path), sql=lit[:80]):
+                            self.assertNotIn(alias.upper(), self.RESERVED)
+
+    def test_no_reserved_word_alias_in_saved_queries(self):
+        import queries as Q
+        for q in Q.QUERIES:
+            sql = q[1] if isinstance(q, tuple) else q.sql
+            for alias in self.aliases(sql):
+                with self.subTest(query=q[0] if isinstance(q, tuple) else q.name):
+                    self.assertNotIn(alias.upper(), self.RESERVED)

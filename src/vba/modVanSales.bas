@@ -475,6 +475,7 @@ Public Function TestRepDays() As Boolean
     Dim passed As Long, failed As Long, report As String, rep As Long, van As Long, box As Long, mainBox As Long
     Dim dayID As Long, trID As Long, invID As Long, countID As Long, lines As Long, netValue As Currency
     Dim closingID As Long, expected As Currency, advBefore As Currency
+    Dim sumLoaded As Currency, sumSales As Currency, sumInvoice As Currency, sumCount As Currency, sumCash As Currency
     Calendar = vbCalGreg
     EnsureTestUser
     g_SilentMode = True
@@ -567,12 +568,18 @@ Public Function TestRepDays() As Boolean
             "عجز البضاعة والنقدية سلفة على المندوب (6 + 5)", passed, failed, report
     CheckRd Len(msg) = 0 And RepDayStatus(dayID) = "SETTLED" And ActingRepDayID() = 0 And CurrentWarehouseID() <> van, _
             "إغلاق اليوم يوقف العمل باسم المندوب " & msg, passed, failed, report
-    CheckRd Nz(DbValue("SELECT LoadedValue FROM RepDaySummaryQuery WHERE RepDayID = " & dayID), 0) = 36 And _
-            Nz(DbValue("SELECT SalesTotal FROM RepDaySummaryQuery WHERE RepDayID = " & dayID), 0) = _
-            Nz(DbValue("SELECT TotalAmount FROM SalesInvoices WHERE SalesInvoiceID = " & invID), 0) And _
-            Nz(DbValue("SELECT CountDiffValue FROM RepDaySummaryQuery WHERE RepDayID = " & dayID), 0) = -6 And _
-            Nz(DbValue("SELECT CashDifference FROM RepDaySummaryQuery WHERE RepDayID = " & dayID), 0) = -5, _
-            "ملخص اليوم: المحمَّل والمبيعات وفرق الجرد وفرق النقدية", passed, failed, report
+    ' each figure on its own, shown when the check fails (it failed once on the owner's PC)
+    sumLoaded = Nz(DbValue("SELECT LoadedValue FROM RepDaySummaryQuery WHERE RepDayID = " & dayID), 0)
+    sumSales = Nz(DbValue("SELECT SalesTotal FROM RepDaySummaryQuery WHERE RepDayID = " & dayID), 0)
+    sumInvoice = Nz(DbValue("SELECT TotalAmount FROM SalesInvoices WHERE SalesInvoiceID = " & invID), 0)
+    sumCount = Nz(DbValue("SELECT CountDiffValue FROM RepDaySummaryQuery WHERE RepDayID = " & dayID), 0)
+    sumCash = Nz(DbValue("SELECT CashDifference FROM RepDaySummaryQuery WHERE RepDayID = " & dayID), 0)
+    If sumLoaded = 36 And sumSales = sumInvoice And sumCount = -6 And sumCash = -5 Then
+        CheckRd True, "ملخص اليوم: المحمَّل والمبيعات وفرق الجرد وفرق النقدية", passed, failed, report
+    Else
+        CheckRd False, "ملخص اليوم: المحمَّل والمبيعات وفرق الجرد وفرق النقدية: " & sumLoaded & " (36) / " & sumSales & _
+                " (" & sumInvoice & ") / " & sumCount & " (-6) / " & sumCash & " (-5)", passed, failed, report
+    End If
     msg = OpenRepDay(rep, MAIN_WAREHOUSE_ID, dayID)
     CheckRd Len(msg) = 0 And Len(DeleteRepDay(dayID)) = 0 And RepDayStatus(dayID) = "", "حذف يوم بلا حركة", _
             passed, failed, report

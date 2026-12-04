@@ -459,7 +459,7 @@ End Sub
 '==============================================================================
 Public Function TestZatcaApi() As Boolean
     Dim passed As Long, failed As Long, report As String, st As String, msg As String, ws As DAO.Workspace
-    Dim inTrans As Boolean, totals As Variant, xml As String
+    Dim inTrans As Boolean, totals As Variant, xml As String, res1 As String, res2 As String, st1 As String
     g_SilentMode = True
     Debug.Print "=== TestZatcaApi  " & Format$(Now, "yyyy-mm-dd hh:nn:ss") & " ==="
     On Error GoTo EH
@@ -467,8 +467,11 @@ Public Function TestZatcaApi() As Boolean
            "عنوان كل بيئة", passed, failed, report
     Record InStr(ZatcaCsrConfig("SIMULATION", "x", "399999999900003", "a", "b", "c", "d", "e"), _
                  "ASN1:UTF8String:PREZATCA-Code-Signing") > 0, "طلب الشهادة لبيئة المحاكاة", passed, failed, report
-    Record ZatcaReplyResult(200, "{}", True, st, msg) = "OK" And st = "CLEARED" And _
-           ZatcaReplyResult(200, "{}", False, st, msg) = "OK" And st = "REPORTED", "قبول الاعتماد والتبليغ", passed, failed, report
+    ' one call per statement: Access ran both calls of one expression before reading st (it failed on the owner's PC)
+    res1 = ZatcaReplyResult(200, "{}", True, st, msg)
+    st1 = st
+    res2 = ZatcaReplyResult(200, "{}", False, st, msg)
+    Record res1 = "OK" And st1 = "CLEARED" And res2 = "OK" And st = "REPORTED", "قبول الاعتماد والتبليغ", passed, failed, report
     Record ZatcaReplyResult(400, "{""validationResults"": {""errorMessages"": [{""code"": ""BR-01"", ""message"": ""x""}]}}", _
                             False, st, msg) = "REJECTED" And st = "REJECTED" And msg = "BR-01: x", "قراءة سبب الرفض", _
            passed, failed, report
