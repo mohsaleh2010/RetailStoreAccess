@@ -1,0 +1,28 @@
+@* A card of a settings page (template E, inside SettingsLayout): its title, icon and description, then its fields.
+   Example: <SettingsSection Key="paper" Title="@L.T("الملصق والورق")" Icon="@Icons.Material.Outlined.Straighten">...</SettingsSection> *@
+<MudPaper Outlined="true" Class="erp-settings-card" id="@IdOf(Key)">
+    <div class="erp-settings-card-head">
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <span class="erp-settings-card-icon"><MudIcon Icon="@Icon" Size="Size.Small" /></span>
+        }
+        <div>
+            <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="erp-settings-card-title">@Title</MudText>
+            @if (!string.IsNullOrEmpty(Description))
+            {
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">@Description</MudText>
+            }
+        </div>
+    </div>
+    @ChildContent
+</MudPaper>
+
+@code {
+    public static string IdOf(string key) => "erp-set-" + key;
+
+    [Parameter, EditorRequired] public string Key { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

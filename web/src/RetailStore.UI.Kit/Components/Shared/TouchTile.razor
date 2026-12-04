@@ -1,0 +1,34 @@
+@* Template T (touch, batch 8.0): a big button of a touch screen (a group, an item, a payment): at least 88px high,
+   its icon or the first letter of its text, its text on two lines at most, a note under it (a price), and a chosen state.
+   Example: <TouchTile Text="@p.Name" Note="@ErpFormat.Money(p.Price)" OnClick="() => Add(p)" /> *@
+<button type="button" class="@("erp-touch-tile" + (Selected ? " erp-touch-tile-selected" : "") + (Compact ? " erp-touch-tile-compact" : ""))"
+        @onclick="OnClick" disabled="@Disabled" aria-pressed="@(Selected ? "true" : null)">
+    <span class="erp-touch-tile-icon">
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <MudIcon Icon="@Icon" />
+        }
+        else
+        {
+            @Initial
+        }
+    </span>
+    <span class="erp-touch-tile-text">@Text</span>
+    @if (!string.IsNullOrEmpty(Note))
+    {
+        <bdi class="erp-touch-tile-note">@Note</bdi>
+    }
+</button>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public string? Note { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public bool Selected { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>A lower button (the groups bar).</summary>
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    private string Initial => Text.Trim().Length > 0 ? Text.Trim()[..1] : "";
+}

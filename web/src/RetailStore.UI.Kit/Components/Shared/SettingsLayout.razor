@@ -1,0 +1,56 @@
+@inject IJSRuntime JS
+@inject UiLanguage L
+
+@* Template E, settings (batch 8.0): a page of settings cut into sections. Beside the cards (from 960px; above them,
+   wrapping, below it) a list of the sections: a click brings its card into view. Each card is a SettingsSection whose
+   Key matches an entry of Sections. The save bar is the page's own (FormFooter).
+   Example:
+       <SettingsLayout Sections="@([new("paper", L.T("الملصق والورق"), Icons.Material.Outlined.Straighten), ...])">
+           <SettingsSection Key="paper" Title="@L.T("الملصق والورق")" Icon="...">fields</SettingsSection>
+       </SettingsLayout> *@
+<div class="erp-settings">
+    <nav class="erp-settings-nav no-print" aria-label="@L.T("أقسام الإعدادات")">
+        @foreach (var s in Sections)
+        {
+            <MudButton Variant="@(s.Key == active ? Variant.Filled : Variant.Text)" Color="@(s.Key == active ? Color.Primary : Color.Default)"
+                       StartIcon="@s.Icon" OnClick="() => Go(s.Key)" Class="erp-settings-link" FullWidth="true"
+                       aria-current="@(s.Key == active ? "true" : null)">
+                @s.Title
+                @if (s.Marked)
+                {
+                    <MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" Color="Color.Error" Size="Size.Small" Class="erp-settings-mark" />
+                }
+            </MudButton>
+        }
+    </nav>
+    <div class="erp-settings-body">@ChildContent</div>
+</div>
+
+@code {
+    /// <summary>A section of the page: its key (the id of its card), title and icon (in the interface language), and a
+    /// mark when one of its fields was refused.</summary>
+    public sealed record Section(string Key, string Title, string Icon, bool Marked = false);
+
+    [Parameter, EditorRequired] public IReadOnlyList<Section> Sections { get; set; } = [];
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string active = "";
+
+    protected override void OnParametersSet()
+    {
+        if (active.Length == 0 && Sections.Count > 0)
+        {
+            active = Sections[0].Key;
+        }
+        if (Sections.FirstOrDefault(s => s.Marked) is { } bad)
+        {
+            active = bad.Key;
+        }
+    }
+
+    private async Task Go(string key)
+    {
+        active = key;
+        await JS.InvokeVoidAsync("erp.scrollToId", SettingsSection.IdOf(key));
+    }
+}

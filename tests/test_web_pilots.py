@@ -54,7 +54,8 @@ class PilotScreensTests(unittest.TestCase):
             self.assertIn(part, screen)
         dialog = read("Components", "DataScreenDialog.razor")
         self.assertIn("<EntityDialog ", dialog)
-        self.assertIn("<LookupField ", dialog)
+        self.assertIn("<DataScreenFields ", dialog, "the fields are those of the record page too (batch 8.0)")
+        self.assertIn("<LookupField ", read("Components", "DataScreenFields.razor"))
         self.assertIn("EntityDialog.StayOpen", dialog, "no to a question keeps the record open, as on the Access screen")
 
     def test_template_a_keeps_the_service_and_its_order(self):

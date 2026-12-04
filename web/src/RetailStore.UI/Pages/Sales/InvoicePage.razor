@@ -24,6 +24,9 @@
         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.ListAlt" Href="sales">@L.T("فواتير المبيعات")</MudButton>
         @if (invoice is not null)
         {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Preview" Href="@($"sales/{Id}/print")">
+                @L.T("معاينة الطباعة")
+            </MudButton>
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Print" OnClick="Print">
                 @L.T("طباعة")<kbd class="erp-kbd">Ctrl+P</kbd>
             </MudButton>

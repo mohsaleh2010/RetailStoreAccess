@@ -48,12 +48,14 @@
     [Parameter] public RenderFragment? Status { get; set; }
     [Parameter] public RenderFragment? Actions { get; set; }
     [Parameter] public bool SetPageTitle { get; set; } = true;
+    /// <summary>The section page of a group (given by the layout of the web: MainLayout); without it the group is text.</summary>
+    [CascadingParameter(Name = "ErpGroupLink")] private Func<string, string?>? GroupLink { get; set; }
 
     private IReadOnlyList<BreadcrumbItem>? Crumbs =>
         Breadcrumbs ?? (Group is null ? null :
         [
             new BreadcrumbItem(L.T("الرئيسية"), href: "", icon: Icons.Material.Outlined.Home),
-            new BreadcrumbItem(Group, href: null, disabled: true),
+            new BreadcrumbItem(Group, href: GroupLink?.Invoke(Group), disabled: GroupLink?.Invoke(Group) is null),
             new BreadcrumbItem(Title, href: null, disabled: true),
         ]);
 }

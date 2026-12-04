@@ -1,0 +1,98 @@
+@page "/sales/{Id:int}/print"
+@attribute [Authorize]
+@inject SalesService Sales
+@inject PermissionService Permissions
+@inject IStoreInfo Store
+@inject UiLanguage L
+
+@* Template P (print, batch 8.0 pilot): the tax invoice of a sale on A4, A5 or an 80mm receipt (PrintSheet): the store
+   and the title of the document, the invoice data and its QR, the lines (PrintTable; the discount and tax columns left out
+   of a receipt), the totals. The figures are those saved on the invoice (SalesService.InvoiceAsync), never computed here. *@
+<PageTitle>@(L.T("طباعة") + " " + (invoice?.InvoiceNumber ?? ""))</PageTitle>
+@if (!loaded)
+{
+    <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+}
+else if (denied.Length > 0)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+}
+else if (invoice is null)
+{
+    <EmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L.T("السجل غير موجود")" ActionText="@L.T("فواتير المبيعات")"
+                ActionIcon="@Icons.Material.Outlined.ListAlt" ActionHref="sales" />
+}
+else
+{
+    <PrintSheet Title="@(L.T("فاتورة") + " " + invoice.InvoiceNumber)" BackHref="@($"sales/{Id}")" @bind-Paper="paper">
+        <header class="erp-sheet-head">
+            <div>
+                <div class="erp-sheet-store">@storeName</div>
+                <div class="erp-sheet-title">@L.T(WorkPages.SubTypeName(invoice.InvoiceSubType))</div>
+            </div>
+            <QrImage Text="@invoice.QRCodeData" Label="@L.T("رمز الفاتورة الإلكترونية")" />
+        </header>
+        <dl class="erp-sheet-info">
+            <dt>@L.T("رقم الفاتورة")</dt><dd><bdi class="erp-num">@invoice.InvoiceNumber</bdi></dd>
+            <dt>@L.T("التاريخ")</dt><dd><bdi class="erp-num">@invoice.InvoiceDate.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)</bdi></dd>
+            <dt>@L.T("العميل")</dt><dd>@invoice.CustomerName</dd>
+            @if (!string.IsNullOrEmpty(invoice.CustomerVAT))
+            {
+                <dt>@L.T("الرقم الضريبي")</dt><dd><bdi class="erp-num">@invoice.CustomerVAT</bdi></dd>
+            }
+            <dt>@L.T("نوع الدفع")</dt><dd>@L.T(WorkPages.PaymentTypeName(invoice.PaymentType))@(invoice.MethodName is null ? "" : " - " + invoice.MethodName)</dd>
+            <dt>@L.T("الكاشير")</dt><dd>@invoice.EmployeeName</dd>
+        </dl>
+        <PrintTable T="InvoiceLineView" Items="invoice.Lines" Columns="columns" />
+        <dl class="erp-sheet-totals">
+            <dt>@L.T("قبل الضريبة")</dt><dd><MoneyText Value="invoice.TaxableAmount" /></dd>
+            @if (invoice.Discount != 0)
+            {
+                <dt>@L.T("الخصم")</dt><dd><MoneyText Value="invoice.Discount" /></dd>
+            }
+            <dt>@L.T("ضريبة القيمة المضافة")</dt><dd><MoneyText Value="invoice.Tax" /></dd>
+            <dt class="erp-sheet-grand">@L.T("الإجمالي")</dt><dd class="erp-sheet-grand"><MoneyText Value="invoice.TotalAmount" ShowCurrency="true" Bold="true" /></dd>
+            <dt>@L.T("المدفوع")</dt><dd><MoneyText Value="invoice.PaidAmount" /></dd>
+            @if (invoice.RemainingAmount != 0)
+            {
+                <dt>@L.T("المتبقي")</dt><dd><MoneyText Value="invoice.RemainingAmount" /></dd>
+            }
+        </dl>
+        @if (!string.IsNullOrEmpty(invoice.Notes))
+        {
+            <p class="erp-sheet-notes">@invoice.Notes</p>
+        }
+    </PrintSheet>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private InvoiceView? invoice;
+    private bool loaded;
+    private string denied = "", storeName = "", paper = "A4";
+    private List<PrintTable<InvoiceLineView>.Column> columns = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmSalesInvoice");
+        if (denied.Length == 0)
+        {
+            invoice = await Sales.InvoiceAsync(Id, L.English);
+            storeName = await Store.StoreNameAsync(L.English);
+        }
+        columns =
+        [
+            new("#", l => l.LineNumber.ToString(System.Globalization.CultureInfo.InvariantCulture), Number: true, Narrow: false),
+            new(L.T("الصنف"), l => l.ProductName, Sub: l => l.LineNote),
+            new(L.T("الكمية"), l => ErpFormat.Qty(l.Quantity) + " " + l.UnitName, Number: true),
+            new(L.T("السعر قبل الضريبة"), l => ErpFormat.Money(l.UnitPrice), Number: true),
+            new(L.T("الخصم"), l => ErpFormat.Money(l.Discount), Number: true, Narrow: false),
+            new(L.T("الضريبة"), l => ErpFormat.Money(l.Tax), Number: true, Narrow: false),
+            new(L.T("الإجمالي"), l => ErpFormat.Money(l.LineTotal), Number: true),
+        ];
+        loaded = true;
+    }
+}

@@ -4,6 +4,8 @@
 @inject NavigationManager Nav
 @inject PermissionService Permissions
 @inject IJSRuntime JS
+@inject NavState NavMemory
+@implements IDisposable
 
 @* The frame of every interactive page: the direction follows the language (Arabic rtl / English ltr), the light or dark
    mode the "theme" cookie, the menu the permissions of the user. *@
@@ -15,8 +17,10 @@
 
     <MudLayout Class="erp-app">
         <MudAppBar Elevation="0" Dense="true" Class="erp-appbar">
-            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
-                           OnClick="ToggleDrawer" aria-label="@L.T("القائمة")" />
+            <MudTooltip Text="@(drawerOpen ? L.T("طي القائمة") : L.T("فتح القائمة"))">
+                <MudIconButton Icon="@(drawerOpen ? Icons.Material.Filled.MenuOpen : Icons.Material.Filled.Menu)" Color="Color.Inherit"
+                               Edge="Edge.Start" OnClick="ToggleDrawer" aria-label="@L.T("القائمة")" Class="erp-menu-toggle" />
+            </MudTooltip>
             <MudLink Href="" Color="Color.Inherit" Underline="Underline.None" Class="erp-brand">
                 <MudIcon Icon="@Icons.Material.Outlined.Storefront" Size="Size.Small" />
                 <span class="erp-brand-name">@storeName</span>
@@ -38,6 +42,15 @@
                     </MudAutocomplete>
                 </Authorized>
             </AuthorizeView>
+            @if (current is not null)
+            {
+                bool fav = NavMemory.IsFavorite(current.Route);
+                <MudTooltip Text="@(fav ? L.T("إزالة من المفضلة") : L.T("إضافة للمفضلة"))">
+                    <MudIconButton Icon="@(fav ? Icons.Material.Outlined.Star : Icons.Material.Outlined.StarBorder)" Color="Color.Inherit"
+                                   OnClick="ToggleFavorite" Class="erp-fav-toggle"
+                                   aria-label="@(fav ? L.T("إزالة من المفضلة") : L.T("إضافة للمفضلة"))" aria-pressed="@(fav ? "true" : "false")" />
+                </MudTooltip>
+            }
             <MudTooltip Text="@(Mode.Dark ? L.T("الوضع الفاتح") : L.T("الوضع الليلي"))">
                 <MudIconButton Icon="@(Mode.Dark ? Icons.Material.Outlined.LightMode : Icons.Material.Outlined.DarkMode)"
                                Color="Color.Inherit" OnClick="ToggleDark"
@@ -69,15 +82,17 @@
             </AuthorizeView>
         </MudAppBar>
 
-        <MudDrawer @bind-Open="drawerOpen" Variant="DrawerVariant.Responsive" Anchor="Anchor.Start" ClipMode="DrawerClipMode.Always"
-                   Elevation="0" Class="erp-drawer">
-            <NavMenu Groups="groups" />
+        <MudDrawer @bind-Open="drawerOpen" Variant="DrawerVariant.Mini" Anchor="Anchor.Start" ClipMode="DrawerClipMode.Always"
+                   Elevation="0" Class="erp-drawer" MiniWidth="64px" Breakpoint="Breakpoint.Md">
+            <NavMenu Groups="groups" Folded="!drawerOpen" />
         </MudDrawer>
 
         <MudMainContent Class="erp-main">
             <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge" Class="pa-4">
                 <MustChangePasswordGuard />
-                @Body
+                <CascadingValue Name="ErpGroupLink" Value="groupLink" IsFixed="true">
+                    @Body
+                </CascadingValue>
             </MudContainer>
         </MudMainContent>
     </MudLayout>
@@ -95,6 +110,12 @@
     private bool drawerOpen = true;
     private List<NavGroup> groups = [];
     private NavItem? found;
+    private NavItem? current;
+    private string userName = "";
+
+    /// <summary>The section page of a group caption (in the interface language): the link of the group in the path of
+    /// every PageHeader.</summary>
+    private Func<string, string?> groupLink = _ => null;
 
     private string LanguageLink =>
         "lang/" + (L.English ? "ar" : "en") + "?returnUrl=" + Uri.EscapeDataString("/" + Nav.ToBaseRelativePath(Nav.Uri));
@@ -104,9 +125,73 @@
         storeName = await Store.StoreNameAsync(L.English);
         var user = AuthState is null ? null : (await AuthState).User;
         groups = await NavGroups.ForUserAsync(Permissions, UserInfo.EmployeeId(user));
+        userName = user?.Identity?.Name ?? "";
+        var links = NavGroups.Sections().ToDictionary(g => L.T(g.Caption), g => "section/" + g.Key);
+        groupLink = caption => links.TryGetValue(caption, out var href) ? href : null;
+        Nav.LocationChanged += LocationChanged;
+        NavMemory.Changed += Repaint;
+        current = CurrentItem(Nav.Uri);
     }
 
-    private void ToggleDrawer() => drawerOpen = !drawerOpen;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && userName.Length > 0)
+        {
+            await NavMemory.LoadAsync(userName);
+            drawerOpen = !NavMemory.Folded;
+            if (current is not null)
+            {
+                await NavMemory.OpenedAsync(current.Route);
+            }
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>The screen of the menu an address opens (its first segment), null for a page outside the menu.</summary>
+    private NavItem? CurrentItem(string uri)
+    {
+        string route = NavState.RouteOf(Nav.ToBaseRelativePath(uri));
+        return groups.SelectMany(g => g.Items).FirstOrDefault(i => i.Route == route);
+    }
+
+    private void LocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        current = CurrentItem(e.Location);
+        _ = InvokeAsync(async () =>
+        {
+            if (current is not null && NavMemory.Loaded)
+            {
+                await NavMemory.OpenedAsync(current.Route);
+            }
+            StateHasChanged();
+        });
+    }
+
+    private void Repaint() => InvokeAsync(StateHasChanged);
+
+    private async Task ToggleFavorite()
+    {
+        if (current is not null)
+        {
+            await NavMemory.ToggleFavoriteAsync(current.Route);
+        }
+    }
+
+    /// <summary>Folds the menu to its icons or opens it; a computer remembers the choice (NavState).</summary>
+    private async Task ToggleDrawer()
+    {
+        drawerOpen = !drawerOpen;
+        if (NavMemory.Loaded)
+        {
+            await NavMemory.SetFoldedAsync(!drawerOpen);
+        }
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= LocationChanged;
+        NavMemory.Changed -= Repaint;
+    }
 
     private async Task ToggleDark()
     {

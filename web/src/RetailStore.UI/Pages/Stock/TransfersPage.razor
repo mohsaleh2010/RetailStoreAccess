@@ -6,7 +6,8 @@
 @inject IDialogService Dialogs
 @inject UiLanguage L
 
-@* Template B (docs/ui-inventory.md section 8) for a transfer between warehouses: PageHeader (the number and StatusChip,
+@* Template G (batch 8.0 pilot: a document with a cycle of states; template B for its head and lines) for a transfer
+   between warehouses: the DocLifecycle bar (draft -> in transit -> received) under PageHeader (the number and StatusChip,
    new F4, the action of the state: save the draft F2, send, confirm the receipt) -> the head (from / to warehouse, notes)
    -> the lines (scan or search a product, the quantity, what the sending warehouse has) -> the summary card beside them
    -> FilterPanel (the status) and EntityGrid of the transfers (a row opens it). The logic is StockService
@@ -86,6 +87,7 @@ else
                   CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
     }
 
+    <DocLifecycle Steps="LifecycleSteps" />
     <div class="erp-doc mb-4">
         <div class="erp-doc-main">
             @if (current is { } t)
@@ -337,6 +339,32 @@ else
             ];
             (warehouses, fromId) = await Stock.WarehousesAsync(EmployeeId, L.English);
             await Load();
+        }
+    }
+
+    /// <summary>The cycle of a transfer (StockService): DRAFT, then SENT (in transit, only when the receiving warehouse
+    /// confirms its receipt), then RECEIVED; a transfer received at once never was in transit.</summary>
+    private IReadOnlyList<LifecycleStep> LifecycleSteps
+    {
+        get
+        {
+            var cycle = new (string, string, string)[]
+            {
+                ("DRAFT", L.T("مسودة"), Icons.Material.Outlined.EditNote),
+                ("SENT", L.T("بالطريق"), Icons.Material.Outlined.LocalShipping),
+                ("RECEIVED", L.T("مستلم"), Icons.Material.Outlined.MoveToInbox),
+            };
+            if (current is not { } t)
+            {
+                return Lifecycle.Steps(cycle, "DRAFT");
+            }
+            bool direct = t.Status == "RECEIVED" && t.ReceivedAt is null;
+            return Lifecycle.Steps(cycle, t.Status, code => code switch
+            {
+                "DRAFT" => Stamp(t.TransferDate) + " - " + t.EmployeeName,
+                "RECEIVED" when t.ReceivedAt is { } at => Stamp(at) + " - " + t.ReceivedBy,
+                _ => null,
+            }, skipped: direct ? ["SENT"] : null);
         }
     }
 

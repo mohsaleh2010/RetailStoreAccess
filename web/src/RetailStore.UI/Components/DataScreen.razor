@@ -4,11 +4,18 @@
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 @inject UiLanguage L
+@inject NavigationManager Nav
 
 @* Template A of the redesign (docs/ui-inventory.md section 8): every data screen of the web (products, customers,
    suppliers, warehouses) = PageHeader with "new" -> EntityGrid of the list columns of the spec with edit / delete
-   icons -> add and edit in DataScreenDialog (EntityDialog). The list, search, rules, messages and their order stay
+   icons -> add and edit in DataScreenDialog (EntityDialog), or on a page of its own for a large record (FormMode.Page:
+   DataScreenRecord at /route/key and /route/new, RecordId set by the page). The list, search, rules, messages and their order stay
    those of DataScreenService (modForms). *@
+@if (RecordId is not null || Spec.Single)
+{
+    <DataScreenRecord T="T" Spec="Spec" RecordId="@(RecordId ?? Spec.SingleKey.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
+    return;
+}
 <PageHeader Title="@L.T(Spec.Caption)" Description="@L.T(Spec.Subtitle)" Icon="@NavGroups.IconOf(Spec.Route)"
             Group="@Group">
     <Actions>
@@ -88,6 +95,8 @@ else
 
 @code {
     [Parameter, EditorRequired] public ScreenSpec<T> Spec { get; set; } = default!;
+    /// <summary>The record shown on its own page (FormMode.Page): its key or "new"; null = the list.</summary>
+    [Parameter] public string? RecordId { get; set; }
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
     private ClaimsPrincipal? user;
@@ -103,6 +112,10 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        if (RecordId is not null || Spec.Single)
+        {
+            return;
+        }
         user = AuthState is null ? null : (await AuthState).User;
         denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), Spec.Name);
         allowed = denied.Length == 0;
@@ -158,14 +171,24 @@ else
         {
             return;
         }
+        if (Spec.FormMode == FormMode.Page)
+        {
+            Nav.NavigateTo(Spec.Route + "/new");
+            return;
+        }
         var record = await Service.NewAsync(Spec);
-        await EditAsync(record, true, new RecordState(new HashSet<string>()), L.T("إضافة") + " - " + L.T(Spec.Caption));
+        await EditAsync(record, true, new RecordState(new HashSet<string>()), DataScreenTitles.Of(Spec, record, true, L));
     }
 
     private async Task Open(int key)
     {
         if (busy)
         {
+            return;
+        }
+        if (Spec.FormMode == FormMode.Page)
+        {
+            Nav.NavigateTo(Spec.Route + "/" + key);
             return;
         }
         var record = await Service.LoadAsync(Spec, key);
@@ -175,7 +198,7 @@ else
             return;
         }
         var state = await Service.StateAsync(Spec, record, false);
-        await EditAsync(record, false, state, L.T("تعديل") + " - " + L.T(Spec.Caption));
+        await EditAsync(record, false, state, DataScreenTitles.Of(Spec, record, false, L));
     }
 
     private async Task EditAsync(T record, bool isNew, RecordState state, string title)

@@ -1,0 +1,54 @@
+@inject IJSRuntime JS
+@inject UiLanguage L
+
+@* Template P (print, batch 8.0): a page made to be printed. On the screen: a bar (back, the paper: A4 / A5 / an 80mm
+   receipt, print Ctrl+P) above the sheet drawn at the size of its paper on a grey desk. On paper: the sheet only, its
+   size and margins from the named @page of erp.css (erp-sheet-a4 / -a5 / -80mm), the menu and the bar hidden.
+   Example:
+       <PrintSheet Title="@L.T("فاتورة ضريبية")" BackHref="sales/12" @bind-Paper="paper">
+           the header of the store, the lines, the totals, the QR
+       </PrintSheet> *@
+<KeyboardShortcuts OnPrint="Print" />
+<div class="erp-print-bar no-print">
+    @if (BackHref is not null)
+    {
+        <MudButton Variant="Variant.Outlined" StartIcon="@(L.Dir == "rtl" ? Icons.Material.Outlined.ArrowForward : Icons.Material.Outlined.ArrowBack)"
+                   Href="@BackHref">@L.T("رجوع")</MudButton>
+    }
+    <MudText Typo="Typo.subtitle1" Class="erp-print-bar-title">@Title</MudText>
+    <MudSpacer />
+    <MudToggleGroup T="string" Value="Paper" ValueChanged="SetPaper" Color="Color.Primary" Size="Size.Small" Outlined="true"
+                    SelectionMode="SelectionMode.SingleSelection" aria-label="@L.T("مقاس الورق")">
+        @foreach (var p in Papers)
+        {
+            <MudToggleItem Value="@p" Text="@PaperName(p)" />
+        }
+    </MudToggleGroup>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Print" OnClick="Print">
+        @L.T("طباعة")<kbd class="erp-kbd">Ctrl+P</kbd>
+    </MudButton>
+</div>
+<div class="erp-print-desk">
+    <article class="@("erp-sheet erp-sheet-" + Paper.ToLowerInvariant())" aria-label="@Title">@ChildContent</article>
+</div>
+
+@code {
+    /// <summary>The papers a sheet can be printed on.</summary>
+    public static readonly string[] Papers = ["A4", "A5", "80MM"];
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? BackHref { get; set; }
+    [Parameter] public string Paper { get; set; } = "A4";
+    [Parameter] public EventCallback<string> PaperChanged { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string PaperName(string p) => p == "80MM" ? L.T("إيصال 80 مم") : p;
+
+    private async Task SetPaper(string paper)
+    {
+        Paper = paper;
+        await PaperChanged.InvokeAsync(paper);
+    }
+
+    private async Task Print() => await JS.InvokeVoidAsync("print");
+}

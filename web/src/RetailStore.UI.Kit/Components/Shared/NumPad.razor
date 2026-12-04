@@ -1,0 +1,59 @@
+@inject UiLanguage L
+
+@* Template T (touch, batch 8.0): the keys of a number typed by touch (the amount paid, a quantity): 0-9, the decimal
+   point, delete the last digit and clear; the typed text is Value (invariant digits, at most 3 decimals).
+   Example: <NumPad @bind-Value="paid" /> *@
+<div class="erp-numpad" role="group" aria-label="@L.T("لوحة الأرقام")">
+    @foreach (var k in Keys)
+    {
+        <button type="button" class="@("erp-numpad-key" + (k is "C" or "<" ? " erp-numpad-fn" : ""))" @onclick="() => Press(k)"
+                aria-label="@Label(k)">
+            @if (k == "<")
+            {
+                <MudIcon Icon="@Icons.Material.Outlined.Backspace" Size="Size.Small" />
+            }
+            else
+            {
+                @k
+            }
+        </button>
+    }
+</div>
+
+@code {
+    private static readonly string[] Keys = ["7", "8", "9", "4", "5", "6", "1", "2", "3", ".", "0", "<", "C"];
+
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    private string Label(string k) => k switch { "<" => L.T("حذف رقم"), "C" => L.T("مسح"), _ => k };
+
+    private async Task Press(string key)
+    {
+        Value = Apply(Value, key);
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    /// <summary>The text after a key: a digit added (no leading zeros, at most 3 decimals), one decimal point, the last
+    /// character deleted ("<") or everything cleared ("C").</summary>
+    public static string Apply(string value, string key)
+    {
+        value ??= "";
+        switch (key)
+        {
+            case "C":
+                return "";
+            case "<":
+                return value.Length > 0 ? value[..^1] : "";
+            case ".":
+                return value.Contains('.') ? value : (value.Length == 0 ? "0." : value + ".");
+            default:
+                int dot = value.IndexOf('.');
+                if (dot >= 0 && value.Length - dot > 3)
+                {
+                    return value;
+                }
+                return value == "0" ? key : value + key;
+        }
+    }
+}

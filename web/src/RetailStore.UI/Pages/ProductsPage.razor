@@ -1,4 +1,10 @@
 @page "/products"
+@page "/products/{RecordId}"
 @attribute [Authorize]
 
-<DataScreen T="Products" Spec="ScreenSpecs.Products" />
+@* The products are a large record: the list here, the record on its own page (FormMode.Page, gen_web.WEB_FORM_LAYOUT). *@
+<DataScreen T="Products" Spec="ScreenSpecs.Products" RecordId="@RecordId" @key="RecordId" />
+
+@code {
+    [Parameter] public string? RecordId { get; set; }
+}

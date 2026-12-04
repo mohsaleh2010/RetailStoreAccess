@@ -1,0 +1,196 @@
+@typeparam T where T : class, new()
+@inject UiLanguage L
+
+@* The fields of a data screen record (template A), shared by the dialog (DataScreenDialog) and the full page
+   (DataScreenRecord): the fields of the spec in their order, two columns (a wide field or a memo on the whole row),
+   MudBlazor inputs by kind. A spec with sections (gen_web.WEB_FORM_LAYOUT) shows them as headed groups
+   (FormStyle.Sections) or one tab per section (FormStyle.Tabs; the tab of the field the service refused opens and
+   is marked). All tabs stay rendered, so the required fields of every tab are checked on save.
+   Example: <DataScreenFields T="Products" Spec="Spec" Record="record" State="state" Lookups="lookups"
+                                ProblemField="@problemField" OnProblem="m => problem = m" /> *@
+@if (OnlySection is not null)
+{
+    @Grid(Spec.Fields.Where(f => f.Section == OnlySection))
+}
+else if (Spec.Sections.Count == 0)
+{
+    @Grid(Spec.Fields)
+}
+else if (Spec.FormStyle == FormStyle.Tabs)
+{
+    <MudTabs @bind-ActivePanelIndex="tab" KeepPanelsAlive="true" Elevation="0" ApplyEffectsToContainer="true"
+             TabPanelsClass="pt-4" Class="erp-form-tabs" MinimumTabWidth="120px">
+        @foreach (var section in Spec.Sections)
+        {
+            bool bad = ProblemField.Length > 0 && Spec.Field(ProblemField)?.Section == section;
+            <MudTabPanel Text="@L.T(section)" Icon="@(bad ? Icons.Material.Outlined.ErrorOutline : null)"
+                         BadgeColor="Color.Error">
+                @Grid(Spec.Fields.Where(f => f.Section == section))
+            </MudTabPanel>
+        }
+    </MudTabs>
+}
+else
+{
+    @foreach (var section in Spec.Sections)
+    {
+        <section class="erp-form-section">
+            <MudText Typo="Typo.subtitle2" HtmlTag="h3" Class="erp-form-section-title">@L.T(section)</MudText>
+            @Grid(Spec.Fields.Where(f => f.Section == section))
+        </section>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public ScreenSpec<T> Spec { get; set; } = default!;
+    [Parameter, EditorRequired] public T Record { get; set; } = default!;
+    [Parameter] public RecordState State { get; set; } = new(new HashSet<string>());
+    [Parameter] public IReadOnlyDictionary<string, List<LookupItem>> Lookups { get; set; } = new Dictionary<string, List<LookupItem>>();
+    /// <summary>The field the service refused (marked, and its tab opened); "" = none.</summary>
+    [Parameter] public string ProblemField { get; set; } = "";
+    [Parameter] public EventCallback<string> ProblemFieldChanged { get; set; }
+    /// <summary>A value that cannot be stored in its field: the message to show on top of the form.</summary>
+    [Parameter] public EventCallback<string> OnProblem { get; set; }
+    /// <summary>Only the fields of this section, without its heading (the cards of a settings page, template E).</summary>
+    [Parameter] public string? OnlySection { get; set; }
+    /// <summary>A field was changed (the note of unsaved changes of a page).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private int tab;
+    private FieldSpec<T>? firstInput;
+    private string shownProblem = "";
+
+    /// <summary>The first field that can be typed in: the focus of the form.</summary>
+    private FieldSpec<T>? FirstInput => firstInput ??= Spec.Fields.FirstOrDefault(f => f.Kind == FieldKind.Text && !f.Locked && !State.LockedFields.Contains(f.Name));
+
+    protected override void OnParametersSet()
+    {
+        if (ProblemField != shownProblem)
+        {
+            shownProblem = ProblemField;
+            int i = Spec.Sections.ToList().IndexOf(Spec.Field(ProblemField)?.Section ?? "");
+            if (i >= 0)
+            {
+                tab = i;
+            }
+        }
+    }
+
+    private RenderFragment Grid(IEnumerable<FieldSpec<T>> fields) => @<MudGrid Spacing="3">
+        @foreach (var f in fields)
+        {
+            @if (f.Kind == FieldKind.Info)
+            {
+                @* an Access note that only repeats the title of its section (a heading on the Access form) is left out *@
+                @if (f.Label.Trim().Length > 0 && f.Label.Trim() != f.Section)
+                {
+                    <MudItem xs="12">
+                        <MudAlert Severity="Severity.Info" Dense="true" Variant="Variant.Text">@L.T(f.Label)</MudAlert>
+                    </MudItem>
+                }
+                continue;
+            }
+            bool locked = f.Locked || State.LockedFields.Contains(f.Name);
+            bool wide = f.Span > 1 || f.Kind == FieldKind.Memo;
+            bool bad = f.Name == ProblemField;
+            string hint = f.Hint.Length > 0 ? L.T(f.Hint) : "";
+            <MudItem xs="12" sm="@(wide ? 12 : 6)">
+                @switch (f.Kind)
+                {
+                    case FieldKind.Bool:
+                        <MudCheckBox T="bool" Value="@(f.Get(Record) is true)" ValueChanged="v => Set(f, v)" Disabled="locked"
+                                     Color="Color.Primary" Label="@L.T(f.Label)" Dense="true" />
+                        @if (hint.Length > 0)
+                        {
+                            <MudText Typo="Typo.caption" Class="mud-text-secondary d-block erp-field-hint">@hint</MudText>
+                        }
+                        break;
+                    case FieldKind.Memo:
+                        <MudTextField T="string" Value="@(f.Get(Record)?.ToString())" ValueChanged="v => Set(f, v)" Label="@L.T(f.Label)"
+                                      Lines="3" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="locked" HelperText="@hint"
+                                      Error="bad" Required="f.Required" RequiredError="@L.T("مطلوب")" />
+                        break;
+                    case FieldKind.Choice:
+                        <MudSelect T="string" Value="@(f.Get(Record)?.ToString())" ValueChanged="v => Set(f, v)" Label="@L.T(f.Label)"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Disabled="locked" HelperText="@hint"
+                                   Error="bad" Required="f.Required" RequiredError="@L.T("مطلوب")" Clearable="!f.Required"
+                                   AnchorOrigin="Origin.BottomCenter">
+                            @foreach (var o in f.Options!)
+                            {
+                                <MudSelectItem T="string" Value="@o.Value">@L.T(o.Text)</MudSelectItem>
+                            }
+                        </MudSelect>
+                        break;
+                    case FieldKind.Lookup:
+                        <LookupField T="LookupItem" Value="Chosen(f)" ValueChanged="i => Set(f, i?.Key)" Label="@L.T(f.Label)"
+                                     Items="LookupItems(f)" NameOf="i => i.Text" HelperText="@hint" Required="f.Required"
+                                     Disabled="locked" Class="@(bad ? "mud-input-error" : "")" />
+                        break;
+                    case FieldKind.Money:
+                    case FieldKind.Quantity:
+                    case FieldKind.Rate:
+                    case FieldKind.Integer:
+                        <MudNumericField T="decimal?" Value="Number(f.Get(Record))" ValueChanged="v => Set(f, v)" Label="@L.T(f.Label)"
+                                         Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Disabled="locked"
+                                         HelperText="@hint" Error="bad" Required="f.Required" RequiredError="@L.T("مطلوب")"
+                                         Format="@(f.Kind == FieldKind.Money ? "0.00##" : f.Kind == FieldKind.Integer ? "0" : "0.####")"
+                                         Culture="System.Globalization.CultureInfo.InvariantCulture" Class="erp-cell-num" />
+                        break;
+                    case FieldKind.Date:
+                    case FieldKind.DateTime:
+                        <MudDatePicker Date="@(f.Get(Record) as DateTime?)" DateChanged="d => Set(f, d)" Label="@L.T(f.Label)"
+                                       Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="locked" HelperText="@hint"
+                                       DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" Error="bad"
+                                       Required="f.Required" RequiredError="@L.T("مطلوب")" Clearable="!f.Required" AutoClose="true" />
+                        break;
+                    default:
+                        <MudTextField T="string" Value="@(f.Get(Record)?.ToString())" ValueChanged="v => Set(f, v)" Label="@L.T(f.Label)"
+                                      Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="locked" HelperText="@hint"
+                                      MaxLength="@(f.MaxLength > 0 ? f.MaxLength : 255)" Error="bad" Required="f.Required"
+                                      RequiredError="@L.T("مطلوب")" data-erp-first="@(f == FirstInput ? "true" : null)" />
+                        break;
+                }
+            </MudItem>
+        }
+    </MudGrid>;
+
+    private static decimal? Number(object? v) => v is null ? null : Convert.ToDecimal(v, System.Globalization.CultureInfo.InvariantCulture);
+
+    private async Task Set(FieldSpec<T> f, object? value)
+    {
+        try
+        {
+            f.Set(Record, value);
+            await OnChanged.InvokeAsync();
+            if (ProblemField == f.Name)
+            {
+                ProblemField = "";
+                await ProblemFieldChanged.InvokeAsync("");
+            }
+        }
+        catch (Exception ex) when (ex is FormatException or OverflowException or InvalidCastException)
+        {
+            ProblemField = f.Name;
+            await ProblemFieldChanged.InvokeAsync(f.Name);
+            await OnProblem.InvokeAsync(L.T("القيمة في حقل") + " «" + L.T(f.Label) + "» " + L.T("غير صحيحة."));
+        }
+    }
+
+    private List<LookupItem> LookupItems(FieldSpec<T> f)
+    {
+        var all = Lookups.TryGetValue(f.Name, out var list) ? list : [];
+        string? chosen = f.Get(Record)?.ToString();
+        var shown = all.Where(i => i.Active || i.Key.ToString() == chosen).ToList();
+        if (chosen is not null && shown.All(i => i.Key.ToString() != chosen))
+        {
+            shown.Add(new LookupItem(chosen, "(" + chosen + ")", false));
+        }
+        return shown;
+    }
+
+    private LookupItem? Chosen(FieldSpec<T> f)
+    {
+        string? chosen = f.Get(Record)?.ToString();
+        return chosen is null ? null : LookupItems(f).FirstOrDefault(i => i.Key.ToString() == chosen);
+    }
+}

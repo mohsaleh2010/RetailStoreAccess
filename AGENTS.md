@@ -243,7 +243,13 @@ VBA is never compiled here, so these are enforced by tests and must be followed 
   `Components/DataScreen.razor` + `DataScreenDialog.razor` (a master table is a row of `WEB_SCREENS`), B document =
   `Pages/Sales/PosPage.razor`, C report = `Pages/Accounting/LedgerPage.razor`, D dashboard = `Pages/Home.razor` (its
   reports through `ReportService` in `Services/HomeReports.cs`, kept 10 minutes: each run writes a `REPORT` audit
-  line). Every page starts with `PageHeader` and is built from the shared components of
+  line) Batch 8.0 (`docs/89`, `docs/ui-inventory.md` section 25) added E settings / wizard =
+  `Components/DataScreenRecord.razor` (a `Single` spec), F tree = `Pages/Accounting/AccountsPage.razor`, G document with
+  a state cycle = `Pages/Stock/TransfersPage.razor`, P print = `Pages/Sales/InvoicePrintPage.razor`, T touch =
+  `Pages/Sales/TouchPage.razor`; the sections, tabs, noun and page mode of a data screen are a row of
+  `gen_web.WEB_FORM_LAYOUT` (every field in one section); the side menu folds, keeps favourites and recent screens per
+  user (`Layout/NavState.cs`) and each group has a section page `/section/{key}`; never `AutoFocus` in a dialog (the
+  first field takes the focus through `erp.focusFirstField`, else a required field showed «مطلوب» on opening). Every page starts with `PageHeader` and is built from the shared components of
   `RetailStore.UI.Kit/Components/Shared` (`PageHeader`, `EntityGrid`, `EntityDialog`, `LookupField`, `InvoiceLinesEditor`,
   `FilterPanel`, `MoneyText` / `QtyText`, `StatusChip`, `ConfirmDialog`, `StatCard`, `EmptyState`,
   `KeyboardShortcuts`; gallery `/dev/components`, Development only); a change a page needs in one of them is made once

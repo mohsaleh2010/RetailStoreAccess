@@ -1,0 +1,159 @@
+@inject UiLanguage L
+
+@* Template F (tree, batch 8.0): a tree beside the detail of its chosen node. The tree has a search (the nodes that hold
+   the text and their parents, opened), "open all" and "close all", one row per node (code, text, note), a muted row for
+   an inactive node; the chosen node is SelectedKey. The detail of the node is the page's (Detail), sticky beside the tree
+   from 960px, under it below.
+   Example: <TreeBrowser Nodes="nodes" @bind-SelectedKey="key" Title="@L.T("الحسابات")">
+                <Detail>the card of the chosen node</Detail>
+            </TreeBrowser> *@
+<div class="erp-tree-layout">
+    <MudPaper Outlined="true" Class="erp-tree-pane">
+        <div class="erp-tree-toolbar no-print">
+            <MudTextField T="string" Value="search" ValueChanged="SearchChanged" Placeholder="@(SearchPlaceholder ?? L.T("بحث"))"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" Variant="Variant.Outlined"
+                          Margin="Margin.Dense" Clearable="true" Immediate="true" DebounceInterval="250" Class="erp-tree-search"
+                          data-erp-search="true" aria-label="@(SearchPlaceholder ?? L.T("بحث"))" />
+            <MudTooltip Text="@L.T("فتح الكل")">
+                <MudIconButton Icon="@Icons.Material.Outlined.UnfoldMore" Size="Size.Small" OnClick="OpenAll" aria-label="@L.T("فتح الكل")" />
+            </MudTooltip>
+            <MudTooltip Text="@L.T("طي الكل")">
+                <MudIconButton Icon="@Icons.Material.Outlined.UnfoldLess" Size="Size.Small" OnClick="CloseAll" aria-label="@L.T("طي الكل")" />
+            </MudTooltip>
+        </div>
+        @if (Loading)
+        {
+            <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+        }
+        @if (children.TryGetValue("", out var roots) && roots.Any(Shown))
+        {
+            <ul class="erp-tree" role="tree" aria-label="@Title">
+                @Branch(roots, 1)
+            </ul>
+        }
+        else if (!Loading)
+        {
+            <EmptyState Icon="@Icons.Material.Outlined.AccountTree" Title="@L.T("لا توجد سجلات")" Class="erp-empty-compact" />
+        }
+    </MudPaper>
+    <div class="erp-tree-detail">@Detail</div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TreeNode> Nodes { get; set; } = [];
+    [Parameter] public string? SelectedKey { get; set; }
+    [Parameter] public EventCallback<string?> SelectedKeyChanged { get; set; }
+    [Parameter] public RenderFragment? Detail { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? SearchPlaceholder { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    /// <summary>The levels open when the tree is first shown (1 = the roots only).</summary>
+    [Parameter] public int OpenLevels { get; set; } = 1;
+
+    private Dictionary<string, List<TreeNode>> children = [];
+    private HashSet<string>? matching;
+    private readonly HashSet<string> open = [];
+    private IReadOnlyList<TreeNode>? built;
+    private string search = "";
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(built, Nodes))
+        {
+            built = Nodes;
+            children = TreeNodes.Children(Nodes);
+            matching = TreeNodes.Matching(Nodes, search);
+            open.Clear();
+            OpenTo(children.GetValueOrDefault("") ?? [], 1, OpenLevels);
+        }
+    }
+
+    private void OpenTo(List<TreeNode> level, int depth, int levels)
+    {
+        if (depth > levels)
+        {
+            return;
+        }
+        foreach (var n in level.Where(n => children.ContainsKey(n.Key)))
+        {
+            open.Add(n.Key);
+            OpenTo(children[n.Key], depth + 1, levels);
+        }
+    }
+
+    private bool Shown(TreeNode n) => matching is null || matching.Contains(n.Key);
+
+    private bool IsOpen(TreeNode n) => matching is not null || open.Contains(n.Key);
+
+    private RenderFragment Branch(List<TreeNode> level, int depth) => __builder =>
+    {
+        foreach (var n in level.Where(Shown))
+        {
+            bool parent = children.ContainsKey(n.Key);
+            bool expanded = parent && IsOpen(n);
+            bool chosen = n.Key == SelectedKey;
+            <li role="treeitem" aria-level="@depth" aria-expanded="@(parent ? (expanded ? "true" : "false") : null)" aria-selected="@(chosen ? "true" : "false")">
+                <div class="@("erp-tree-row" + (chosen ? " erp-tree-row-selected" : "") + (n.Muted ? " erp-tree-row-muted" : ""))">
+                    @if (parent)
+                    {
+                        <MudIconButton Icon="@(expanded ? Icons.Material.Filled.ExpandMore : ExpandIcon)" Size="Size.Small" Class="erp-tree-toggle"
+                                       OnClick="() => Toggle(n)" aria-label="@(expanded ? L.T("طي") : L.T("فتح"))" />
+                    }
+                    else
+                    {
+                        <span class="erp-tree-toggle-space"></span>
+                    }
+                    <button type="button" class="erp-tree-item" @onclick="() => Choose(n)">
+                        @if (!string.IsNullOrEmpty(n.Icon))
+                        {
+                            <MudIcon Icon="@n.Icon" Size="Size.Small" Class="erp-tree-icon" />
+                        }
+                        @if (!string.IsNullOrEmpty(n.Code))
+                        {
+                            <bdi class="erp-num erp-tree-code">@n.Code</bdi>
+                        }
+                        <span class="erp-tree-text">@n.Text</span>
+                        @if (!string.IsNullOrEmpty(n.Note))
+                        {
+                            <span class="erp-tree-note">@n.Note</span>
+                        }
+                    </button>
+                </div>
+                @if (expanded)
+                {
+                    <ul role="group" class="erp-tree-group">@Branch(children[n.Key], depth + 1)</ul>
+                }
+            </li>
+        }
+    };
+
+    /// <summary>The arrow of a closed branch points to where its children read from: the end of the line.</summary>
+    private string ExpandIcon => L.Dir == "rtl" ? Icons.Material.Filled.ChevronLeft : Icons.Material.Filled.ChevronRight;
+
+    private void Toggle(TreeNode n)
+    {
+        if (!open.Remove(n.Key))
+        {
+            open.Add(n.Key);
+        }
+    }
+
+    private async Task Choose(TreeNode n)
+    {
+        SelectedKey = n.Key;
+        await SelectedKeyChanged.InvokeAsync(n.Key);
+    }
+
+    private void SearchChanged(string? text)
+    {
+        search = text ?? "";
+        matching = TreeNodes.Matching(Nodes, search);
+    }
+
+    private void OpenAll()
+    {
+        open.UnionWith(children.Keys.Where(k => k.Length > 0));
+    }
+
+    private void CloseAll() => open.Clear();
+}

@@ -19,6 +19,11 @@ TEMPLATES = {
     "B": "Pages/Sales/PosPage.razor",
     "C": "Pages/Accounting/LedgerPage.razor",
     "D": "Pages/Home.razor",
+    "E": "Components/DataScreenRecord.razor",
+    "F": "Pages/Accounting/AccountsPage.razor",
+    "G": "Pages/Stock/TransfersPage.razor",
+    "P": "Pages/Sales/InvoicePrintPage.razor",
+    "T": "Pages/Sales/TouchPage.razor",
 }
 FIELDS = ("MudTextField", "MudNumericField", "MudSelect", "MudDatePicker", "MudDateRangePicker", "MudAutocomplete")
 OLD_MARKUP = ('class="screen"', 'class="btn', 'class="message', "<select", "<table", "dialog-backdrop")
@@ -96,7 +101,8 @@ def rep_approved_pages():
 def page_problems(rel, text, touch=False):
     problems = []
     wrapper = "<DataScreen T=" in text
-    if not wrapper and "<PageHeader " not in text and not rel.endswith("Dialog.razor"):
+    # a print page (template P) starts with PrintSheet: its bar (back, paper, print) stands for the header
+    if not wrapper and "<PageHeader " not in text and "<PrintSheet " not in text and not rel.endswith("Dialog.razor"):
         problems.append("does not start with PageHeader")
     for old in OLD_MARKUP:
         if old in text:

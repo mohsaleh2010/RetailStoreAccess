@@ -31,6 +31,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IndicatorsService>();
         services.AddScoped<ReportService>();
         services.AddScoped<HomeReports>();
+        services.AddScoped<RetailStore.UI.Layout.NavState>();   // favourites, recent screens, folded menu (localStorage)
         return services;
     }
 }

@@ -2,6 +2,12 @@ using System.Globalization;
 
 namespace RetailStore.Data.DataScreens;
 
+/// <summary>Where the web opens a record of a data screen: a dialog over the list, or a page of its own (a large record).</summary>
+public enum FormMode { Dialog, Page }
+
+/// <summary>How the sections of a record are shown: headed groups one under the other, or one tab per section.</summary>
+public enum FormStyle { Sections, Tabs }
+
 public enum FieldKind { Text, Memo, Money, Quantity, Rate, Integer, Bool, Date, DateTime, Choice, Lookup, Info }
 
 /// <summary>A column of the record list: header (Arabic, through Tr), field, width in cm on the Access screen.</summary>
@@ -26,6 +32,8 @@ public sealed class FieldSpec<T> where T : class
     public string Caption { get; init; } = "";
     public string Hint { get; init; } = "";
     public int Span { get; init; } = 1;
+    /// <summary>The section of the record the field is shown in (Arabic, gen_web.WEB_FORM_LAYOUT); "" = no sections.</summary>
+    public string Section { get; init; } = "";
     public bool Locked { get; init; }
     public bool Required { get; init; }
     public int MaxLength { get; init; }
@@ -67,16 +75,27 @@ public sealed class ScreenSpec<T> : IScreenSpec where T : class, new()
     public required Func<IQueryable<T>, IOrderedQueryable<T>> OrderBy { get; init; }
     public string[] Search { get; init; } = [];
     public string? ActiveField { get; init; }
+    /// <summary>A screen of one record (forms kind SINGLE: settings): no list, the record SingleKey, never added or deleted.</summary>
+    public bool Single { get; init; }
+    public int SingleKey { get; init; }
     public string? Sequence { get; init; }
     public string? SequenceField { get; init; }
     public string[] Unique { get; init; } = [];
     /// <summary>The name field of a table with English names (master_en): the English interface shows the English one.</summary>
     public string? NameField { get; init; }
     public string? NameEnField { get; init; }
+    /// <summary>The record in the titles (the product: "Edit product: ..."), and the title of a new one ("New product").</summary>
+    public string RecordNoun { get; init; } = "";
+    public string NewTitle { get; init; } = "";
+    public FormMode FormMode { get; init; } = FormMode.Dialog;
+    public FormStyle FormStyle { get; init; } = FormStyle.Sections;
     public required ColumnSpec[] Columns { get; init; }
     public required FieldSpec<T>[] Fields { get; init; }
 
     public FieldSpec<T>? Field(string name) => Fields.FirstOrDefault(f => f.Name == name);
+
+    /// <summary>The sections of the record in their order (Arabic); empty when the record has none.</summary>
+    public IReadOnlyList<string> Sections => Fields.Select(f => f.Section).Where(s => s.Length > 0).Distinct().ToList();
 }
 
 /// <summary>The conversions of the generated setters: a value typed on a screen -> the type of the field.</summary>

@@ -1,0 +1,268 @@
+@typeparam T where T : class, new()
+@implements IAsyncDisposable
+@inject DataScreenService Service
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject NavigationManager Nav
+@inject ShortcutService Shortcuts
+@inject IJSRuntime JS
+@inject UiLanguage L
+
+@* Template A, the record on a page of its own (FormMode.Page, a large record: /products/12, /products/new): PageHeader
+   (Home / group / the list / the record; back to the list, delete, save F2) -> the fields in a MudPaper (DataScreenFields,
+   tabs or sections) -> a bar fixed at the foot of the page with Save and Cancel. The rules, messages and their order stay
+   those of DataScreenService (the same SaveAsync / DeleteAsync calls as the dialog). *@
+<PageHeader Title="@title" Icon="@NavGroups.IconOf(Spec.Route)" Breadcrumbs="crumbs"
+            Description="@(Spec.Single ? L.T(Spec.Subtitle) : null)">
+    <Status>
+        @if (record is not null && !isNew && Spec.ActiveField is not null && Spec.Field(Spec.ActiveField)?.Get(record) is false)
+        {
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="erp-chip-inactive">@L.T("غير نشط")</MudChip>
+        }
+    </Status>
+    <Actions>
+        @if (!Spec.Single)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@BackIcon" Href="@Spec.Route">@L.T("رجوع للقائمة")</MudButton>
+        }
+        @if (record is not null && !isNew && !Spec.Single)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.DeleteOutline"
+                       OnClick="AskDelete" Disabled="saving">@L.T("حذف")</MudButton>
+        }
+        @if (record is not null)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveAsync"
+                       Disabled="saving">@L.T("حفظ")<kbd class="erp-kbd">F2</kbd></MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (problemOpen.Length > 0)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(problemOpen)</MudAlert>
+}
+else if (record is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else
+{
+    <MudForm @ref="form" Model="record" Spacing="3">
+        @if (problem.Length > 0)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Variant="Variant.Outlined" role="alert" Class="mb-3">@L.T(problem)</MudAlert>
+        }
+        @if (Spec.Single && Spec.Sections.Count > 0)
+        {
+            @* template E: one card per section beside the list of the sections *@
+            <SettingsLayout Sections="SettingsSections">
+                @foreach (var part in Spec.Sections)
+                {
+                    <SettingsSection Key="@SectionKey(part)" Title="@L.T(part)" Icon="@SectionIcon(part)">
+                        <DataScreenFields T="T" Spec="Spec" Record="record" State="state" Lookups="lookups" OnlySection="@part"
+                                          @bind-ProblemField="problemField" OnProblem="m => problem = m" OnChanged="() => dirty = true" />
+                    </SettingsSection>
+                }
+            </SettingsLayout>
+        }
+        else
+        {
+            <MudPaper Outlined="true" Class="pa-4 mb-4 erp-record-paper">
+                <DataScreenFields T="T" Spec="Spec" Record="record" State="state" Lookups="lookups" @bind-ProblemField="problemField"
+                                  OnProblem="m => problem = m" OnChanged="() => dirty = true" />
+            </MudPaper>
+        }
+    </MudForm>
+    <FormFooter Dirty="dirty" Busy="saving" CancelHref="@(Spec.Single ? null : Spec.Route)" OnSave="SaveAsync" />
+}
+
+@code {
+    [Parameter, EditorRequired] public ScreenSpec<T> Spec { get; set; } = default!;
+    /// <summary>The key of the record, or "new".</summary>
+    [Parameter, EditorRequired] public string RecordId { get; set; } = "";
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private ClaimsPrincipal? user;
+    private T? record;
+    private bool isNew, saving, dirty;
+    private RecordState state = new(new HashSet<string>());
+    private readonly Dictionary<string, List<LookupItem>> lookups = [];
+    private string problem = "", problemField = "", problemOpen = "", title = "";
+    private IReadOnlyList<BreadcrumbItem> crumbs = [];
+    private MudForm? form;
+    private IAsyncDisposable? f2;
+
+    private string BackIcon => L.Dir == "rtl" ? Icons.Material.Outlined.ArrowForward : Icons.Material.Outlined.ArrowBack;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        problemOpen = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), Spec.Name);
+        if (problemOpen.Length > 0)
+        {
+            title = L.T(Spec.Caption);
+            return;
+        }
+        if (lookups.Count == 0)
+        {
+            foreach (var f in Spec.Fields.Where(f => f.Lookup is not null))
+            {
+                lookups[f.Name] = await Service.LookupAsync(f.Lookup!, L.English);
+            }
+        }
+        isNew = RecordId == "new" && !Spec.Single;
+        if (isNew)
+        {
+            record = await Service.NewAsync(Spec);
+            state = new RecordState(new HashSet<string>());
+        }
+        else if (int.TryParse(RecordId, out int key) && await Service.LoadAsync(Spec, key) is { } found)
+        {
+            record = found;
+            state = await Service.StateAsync(Spec, found, false);
+        }
+        else
+        {
+            problemOpen = DataScreenTitles.NotFound;
+            title = L.T(Spec.Caption);
+            return;
+        }
+        title = Spec.Single ? L.T(Spec.Caption) : DataScreenTitles.Of(Spec, record, isNew, L);
+        string group = NavGroups.GroupOf(Spec.Route);
+        crumbs = Spec.Single ?
+        [
+            new BreadcrumbItem(L.T("الرئيسية"), href: "", icon: Icons.Material.Outlined.Home),
+            new BreadcrumbItem(L.T(group), href: NavGroups.SectionHref(group)),
+            new BreadcrumbItem(title, href: null, disabled: true),
+        ] :
+        [
+            new BreadcrumbItem(L.T("الرئيسية"), href: "", icon: Icons.Material.Outlined.Home),
+            new BreadcrumbItem(L.T(group), href: NavGroups.SectionHref(group)),
+            new BreadcrumbItem(L.T(Spec.Caption), href: Spec.Route),
+            new BreadcrumbItem(isNew ? L.T(Spec.NewTitle) : DataScreenTitles.Name(Spec, record), href: null, disabled: true),
+        ];
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            f2 = await Shortcuts.RegisterAsync(ErpKey.Save, () => InvokeAsync(SaveAsync));
+        }
+        if (record is not null && !focused)
+        {
+            focused = true;
+            await JS.InvokeVoidAsync("erp.focusFirstField");
+        }
+    }
+
+    private bool focused;
+
+    /// <summary>The sections of a settings page (template E): key, title, icon, and the mark of a refused field.</summary>
+    private IReadOnlyList<SettingsLayout.Section> SettingsSections =>
+        Spec.Sections.Select(s => new SettingsLayout.Section(SectionKey(s), L.T(s), SectionIcon(s),
+                                                             problemField.Length > 0 && Spec.Field(problemField)?.Section == s)).ToList();
+
+    private string SectionKey(string section) => "s" + Spec.Sections.ToList().IndexOf(section);
+
+    /// <summary>The icon of a settings section: its order on the page (the first, the second ...).</summary>
+    private string SectionIcon(string section) => Spec.Sections.ToList().IndexOf(section) switch
+    {
+        0 => Icons.Material.Outlined.Tune,
+        1 => Icons.Material.Outlined.QrCode2,
+        2 => Icons.Material.Outlined.Scale,
+        _ => Icons.Material.Outlined.Settings,
+    };
+
+    /// <summary>DataScreenService.SaveAsync as the dialog saves: refused = its message (its field marked, its tab opened),
+    /// a question = asked then saved again; saved = back to the list with the message.</summary>
+    private async Task SaveAsync()
+    {
+        if (saving || record is null || form is null)
+        {
+            return;
+        }
+        await form.ValidateAsync();
+        if (!form.IsValid)
+        {
+            return;
+        }
+        saving = true;
+        problem = "";
+        try
+        {
+            var r = await Service.SaveAsync(Spec, record, isNew, UserInfo.Acting(user), false);
+            if (r.Status == SaveStatus.NeedsConfirmation)
+            {
+                if (!await ConfirmDialog.AskAsync(Dialogs, L.T("تأكيد"), L.T(r.Message), L.T("نعم"), Color.Primary))
+                {
+                    return;
+                }
+                r = await Service.SaveAsync(Spec, record, isNew, UserInfo.Acting(user), true);
+            }
+            problemField = r.Field;
+            if (r.Status != SaveStatus.Saved)
+            {
+                problem = r.Message;
+                return;
+            }
+            Snackbar.Add(L.T(r.Message), Severity.Success);
+            dirty = false;
+            if (Spec.Single)
+            {
+                state = await Service.StateAsync(Spec, record, false);
+            }
+            else
+            {
+                Nav.NavigateTo(Spec.Route);
+            }
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task AskDelete()
+    {
+        if (record is null)
+        {
+            return;
+        }
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("حذف"), L.T("هل تريد حذف هذا السجل نهائيًا؟") + " " + DataScreenTitles.Name(Spec, record), L.T("حذف")))
+        {
+            await Delete(false);
+        }
+    }
+
+    private async Task Delete(bool deactivate)
+    {
+        var r = await Service.DeleteAsync(Spec, Spec.KeyOf(record!), UserInfo.Acting(user), deactivate);
+        switch (r.Status)
+        {
+            case SaveStatus.Refused:
+                Snackbar.Add(L.T(r.Message), Severity.Error);
+                break;
+            case SaveStatus.NeedsConfirmation:
+                if (await ConfirmDialog.AskAsync(Dialogs, L.T("إيقاف السجل"), L.T(r.Message), L.T("نعم"), Color.Warning))
+                {
+                    await Delete(true);
+                }
+                break;
+            case SaveStatus.Saved:
+                Snackbar.Add(L.T(r.Message), deactivate ? Severity.Warning : Severity.Success);
+                Nav.NavigateTo(Spec.Route);
+                break;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (f2 is not null)
+        {
+            await f2.DisposeAsync();
+        }
+    }
+}

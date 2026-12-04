@@ -20,6 +20,34 @@ window.erp = {
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     },
 
+    // the first field of a record page (DataScreenFields marks it data-erp-first) takes the focus once it is drawn
+    focusFirstField: function () {
+        const el = document.querySelector("[data-erp-first='true']");
+        const input = el && (el.matches("input, textarea") ? el : el.querySelector("input, textarea"));
+        if (input) {
+            input.focus();
+        }
+    },
+
+    // what the browser keeps for the menu (Layout/NavState.cs): the favourite screens, the screens opened last and
+    // whether the menu is folded. Per browser and per user (the key holds the user name), never in the database.
+    store: {
+        get: function (key) {
+            try {
+                return window.localStorage.getItem("erp." + key) || "";
+            } catch (e) {
+                return "";
+            }
+        },
+        set: function (key, value) {
+            try {
+                window.localStorage.setItem("erp." + key, value);
+            } catch (e) {
+                // private mode or full storage: the menu simply forgets
+            }
+        }
+    },
+
     // bring a section of the page into view (the item card of /stock after its row is chosen)
     scrollToId: function (id) {
         const el = document.getElementById(id);

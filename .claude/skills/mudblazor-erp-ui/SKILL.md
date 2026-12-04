@@ -1,6 +1,6 @@
 ---
 name: mudblazor-erp-ui
-description: Build or redesign any Razor page of the RetailStoreAccess web (RetailStore.UI / RetailStore.Web) with MudBlazor, following the approved templates A data screen, B document, C report, D dashboard. Use for every new web page, every page moved to MudBlazor (phase 6 batches of docs/ui-inventory.md) and every review of a web screen.
+description: Build or redesign any Razor page of the RetailStoreAccess web (RetailStore.UI / RetailStore.Web) with MudBlazor, following the approved templates A data screen, B document, C report, D dashboard, E wizard / settings, F tree, G document with a state cycle, P print, T touch. Use for every new web page, every page moved to MudBlazor (phase 6 batches of docs/ui-inventory.md) and every review of a web screen.
 ---
 
 # The MudBlazor design system of the web
@@ -21,6 +21,11 @@ http://localhost:5150; `--launch-profile rep`: the rep app on http://localhost:5
 | **B** document (head + lines) | `Pages/Sales/PosPage.razor` | invoices, returns, transfers, vouchers, manual entries, closings |
 | **C** report | `Pages/Accounting/LedgerPage.razor` | statements, trial balance, financials, stock, report centre, document lists (`/sales`, `/purchases`) |
 | **D** dashboard / special | `Pages/Home.razor` (+ `Services/HomeReports.cs`) | the home page and any page of figures and charts |
+| **E** settings / wizard | `Components/DataScreenRecord.razor` (a single-record spec, `Pages/LabelSettingsPage.razor`) | a settings screen of one row (`Single`), a setup in steps: `SettingsLayout` (sections list) + one `SettingsSection` card per section + `FormFooter` |
+| **F** tree | `Pages/Accounting/AccountsPage.razor` | the chart of accounts, cost centres, categories, any parent / child table: `TreeBrowser` (search, open / close all) beside the card of the chosen node |
+| **G** document with a state cycle | `Pages/Stock/TransfersPage.razor` | transfers, orders, quotations, purchase orders, notes: template B plus `DocLifecycle` (the stages with their dates, skipped ones marked) under the header |
+| **P** print | `Pages/Sales/InvoicePrintPage.razor` | every printed document: `PrintSheet` (A4 / A5 / 80 mm, print, back) + `PrintTable`; the figures saved on the document, never computed |
+| **T** touch | `Pages/Sales/TouchPage.razor` | touch sale, restaurant / cafe, kiosk: `TouchTile` groups and items, the cart, `NumPad`, one big pay button |
 
 The order of a page, always:
 - **A**: `PageHeader` (primary "إضافة جديد", F4) -> `EntityGrid` (columns of the spec, inactive switch, actions column edit /
@@ -32,6 +37,21 @@ The order of a page, always:
 - **C**: `PageHeader` (print) -> `FilterPanel` (period + choices) -> a row of `StatCard` (e.g. opening / debit / credit /
   balance) -> `EntityGrid` of the rows (search, export) -> `EmptyState` before the first "عرض".
 - **D**: a row of `StatCard` -> `MudChart` (colors `ErpTheme.ChartPalette`) -> short tables -> links to the user's screens.
+- **A, large record** (batch 8.0): a row of `gen_web.WEB_FORM_LAYOUT` gives the spec its noun (titles «عميل جديد» /
+  «تعديل العميل: ...»), its sections and their style (`sections` = headed blocks, `tabs` = `MudTabs`, the tab of a refused
+  field opens with a mark) and its mode (`dialog`, or `page` = `/route/{key}` and `/route/new` through `DataScreenRecord`:
+  `PageHeader` with Home / section / list / record, the fields, `FormFooter`). Every field is in exactly one section
+  (`gen_web` refuses the rest). A record of more than about 14 fields or 3 sections is a page.
+- **E**: `PageHeader` -> `SettingsLayout` (sticky list of the sections, a mark on the one with a refused field) -> one
+  `SettingsSection` per section -> `FormFooter` (save F2, "unsaved changes"); a wizard keeps the same cards one at a time.
+- **F**: `PageHeader` (links to the related screens) -> `TreeBrowser` (`TreeNode` list, `OpenLevels`, the chosen key bound)
+  with the `Detail` card: name, code, chips, a `StatCard`, the actions.
+- **G**: template B, with `DocLifecycle Steps="Lifecycle.Steps(...)"` under the header; a stage is reached, current, next or
+  `Skipped` («لا يلزم»), its date from the document.
+- **P**: `PrintSheet` (paper toggle, print, back; `no-print` around them; named `@page` per paper in `erp.css`) -> header
+  (store, title, QR) -> info list -> `PrintTable` (columns `Narrow: false` leave the 80 mm receipt) -> totals -> notes.
+- **T**: `PageHeader` -> groups (`TouchTile Compact`) -> items (`TouchTile` with price) -> the cart (one more / less,
+  `MoneyText` of the engine) -> `NumPad` for the amount paid -> pay; touch targets at least 48px.
 
 ## 2) The shared components (`Components/Shared`, never copy their markup into a page)
 | Component | One line |
@@ -48,6 +68,14 @@ The order of a page, always:
 | `StatCard` | `<StatCard Title="@L.T("...")" Icon="@Icons.Material.Outlined.X" Color="Color.Primary"><ValueContent><MoneyText .../></ValueContent></StatCard>` (`Change`, `DownIsGood`, `Href`) |
 | `EmptyState` | `<EmptyState Icon=... Title="@L.T("لا توجد ...")" ActionText="@L.T("...")" OnAction="New" />` |
 | `KeyboardShortcuts` | `<KeyboardShortcuts OnSave="Save" OnNew="New" OnPrint="Print" />` |
+| `SettingsLayout` / `SettingsSection` | `<SettingsLayout Sections="list"><SettingsSection Key="s0" Title="@L.T("...")" Icon=...>fields</SettingsSection></SettingsLayout>` (template E) |
+| `FormFooter` | `<FormFooter Dirty="dirty" Busy="saving" CancelHref="route" OnSave="SaveAsync" />`, fixed at the foot of a record page |
+| `TreeBrowser` | `<TreeBrowser Nodes="nodes" @bind-SelectedKey="key" Title=... SearchPlaceholder=... OpenLevels="2"><Detail>...</Detail></TreeBrowser>` (`TreeNode`, `TreeNodes.Children` / `Matching`) |
+| `DocLifecycle` | `<DocLifecycle Steps="Lifecycle.Steps(cycle, status, stampOf, reachedBefore, endCaption, skipped)" />` (template G) |
+| `PrintSheet` | `<PrintSheet Title=... BackHref=... @bind-Paper="paper">sheet</PrintSheet>` (A4 / A5 / 80MM) |
+| `PrintTable<T>` | `<PrintTable T="Line" Items="lines" Columns="cols" />`, `new(title, value, Number: true, Narrow: false, Sub: ...)` |
+| `TouchTile` | `<TouchTile Text=... Note="@ErpFormat.Money(price)" OnClick=... />` (`Compact`, `Selected`, `Disabled`) |
+| `NumPad` | `<NumPad @bind-Value="paid" />` (the digits as text; `NumPad.Apply(value, key)` is its logic) |
 
 A change a page needs in a shared component is made once, in the component (with its example comment and the gallery
 `/dev/components`), never by a copy in the page. A sub-agent working on one batch never edits `Components/Shared`.
@@ -77,8 +105,14 @@ A change a page needs in a shared component is made once, in the component (with
   (`<MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">`), no permission (the message of
   `Permissions.OpenProblemAsync`).
 - **Keyboard**: F2 save, F3 search (`data-erp-search`), F4 new, Esc close, Ctrl+P print, all through `KeyboardShortcuts` /
-  `ShortcutService`; the first field takes the focus (`AutoFocus`).
-- **Print**: `class="no-print"` on filters and buttons, `erp-print-title` on the printed heading.
+  `ShortcutService`; the first field takes the focus through `erp.focusFirstField` (`data-erp-first`), never `AutoFocus` inside a dialog: the dialog
+  took the focus back and a required first field showed «مطلوب» on opening (`EntityDialog` uses `DefaultFocus.None`: with `FirstChild` the first tab of a tabbed record took it).
+- **Print**: `class="no-print"` on filters and buttons, `erp-print-title` on the printed heading; a document is printed
+  through template P.
+- **Side menu** (`Layout/NavMenu.razor`, `NavState`): it folds to icons (`DrawerVariant.Mini`, remembered per user),
+  keeps the favourites (the star of the app bar) and the recently opened screens in `localStorage`, and each group has a
+  section page `/section/{key}` (one tile per screen with its subtitle). A new page is a row of `WorkPages` with a
+  subtitle; its group in `NavGroups`.
 
 ## 4) Forbidden
 - Changing a service, `DbContext`, a calculation, a check, its order or its message (`RetailStore.Data`, `RetailStore.Domain`):

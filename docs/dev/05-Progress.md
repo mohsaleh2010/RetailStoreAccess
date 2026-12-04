@@ -12,10 +12,10 @@
 |---|---|
 | فرع العمل | `claude/gifted-cray-56ahux` (فيه كل الشغل بعد دمج `claude/retail-store-management-access-enwx66`) |
 | مكان العمل | **السحابة (claude.ai/code)** بطلب صاحب المشروع، حتى يبلغ بالنقل إلى جهازه. ملفات Markdown تُحدَّث بعد كل عملية في الحالتين |
-| آخر عملية | **كتابة الخطة 8 (`docs/89-Plan-Web-All-Screens.md`)**: نقل كل شاشات Access الباقية إلى الويب Blazor، ومنها ما كان مقترحًا بقاؤه في Access وحده. 69 شاشة (84 مع الأسطر الفرعية) في 13 دفعة 8أ-8م، وملحق بكل شاشة ودفعتها وقالبها، و8 قرارات مطلوبة. Access يبقى يعمل بكل شاشاته |
-| بانتظار موافقة صاحب المشروع | **مراجعة الخطة 8** (`docs/89`) وقراراتها الثمانية (القسم 4) قبل أي تنفيذ |
-| الخطوة التالية | بعد موافقة صاحب المشروع على الخطة 8: الدفعة **8أ** (الأساس والبيانات البسيطة) بالمهارتين `/mudblazor-erp-ui` و`/new-feature`. وبالتوازي تسليم Access كما هو (`docs/88`): `git pull`، ثم `python tools\release.py package`، ثم `BuildFrontEnd.vbs` و`RunAllTests`، ثم `MakeAccde.vbs` و`RemoveDemoData` |
-| الاختبارات | بعد إصلاح `frmVatReturn` و`SavedText` (2026-12-04): 1709 اختبار Python: 1696 ناجحة و13 متخطّاة، ومعها `dotnet test` داخل `test_web` |
+| آخر عملية | **الدفعة 8.0 «توسيع نظام التصميم»** (`docs/89`، `docs/ui-inventory.md` القسم 25): القائمة الجانبية القابلة للطي بالمفضلة وآخر المفتوح وصفحات الأقسام `/section/{key}`، نافذة البيانات بأقسام وتبويبات (`gen_web.WEB_FORM_LAYOUT`) وصفحة كاملة للسجل الكبير (`/products/{id}`)، إصلاح «مطلوب» عند فتح النافذة (`DefaultFocus.None` + `erp.focusFirstField`) وعنوانها («عميل جديد» / «تعديل العميل: ...»)، والقوالب E (`/label-settings`) وF (`/accounts`، عرض) وG (التحويل بين المخازن) وP (`/sales/{id}/print`) وT (`/touch`)، وتسعة مكوّنات مشتركة جديدة، والسكيل `/mudblazor-erp-ui` |
+| بانتظار موافقة صاحب المشروع | **الدفعة 8.0** ولقطاتها (فاتح / داكن، عربي / إنجليزي، 1440 / 768) |
+| الخطوة التالية | بعد الموافقة على 8.0: تعليم صفوفها ✅ في `docs/ui-inventory.md` (القسم 2، الصفوف 33-37) و`docs/89`، ثم الدفعة **8أ** (الأساس والبيانات البسيطة) بالمهارتين `/mudblazor-erp-ui` و`/new-feature`. وبالتوازي تسليم Access كما هو (`docs/88`) |
+| الاختبارات | بعد الدفعة 8.0 (2026-12-04): 1717 اختبار Python: 1704 ناجحة و13 متخطّاة، ومعها `dotnet test` داخل `test_web` (xUnit 150 ناجحة) |
 | آخر وثيقة | `docs/89-Plan-Web-All-Screens.md` (الخطة 8)، فوثيقة أول دفعة `docs/90-...md` |
 | آخر صف في جدول التثبيت في `README.md` | 82 |
 
@@ -81,6 +81,7 @@
 - **الويب (`docs/76`):**
   - الكود في `web/`، والمولَّد منه في مجلدات `Generated` يكتبه `tools/gen_web.py`. شاشة بيانات جديدة = سطر في `gen_web.WEB_SCREENS` وصفحة في `RetailStore.UI/Pages`.
   - نصوص الويب وحده في `tools/i18n_web.py`.
+  - **الدفعة 8.0:** أقسام شاشة البيانات وتبويباتها ووضعها (نافذة / صفحة) واسم سجلها سطر في `gen_web.WEB_FORM_LAYOUT` (كل حقل في قسم واحد، والمولّد يرفض غير ذلك، وفحص الترجمة يقرأ نصوصه). شاشة `SINGLE` (سجل واحد) تُعرض بالقالب E. لا `AutoFocus` في نافذة: أول حقل يأخذ التركيز بـ `erp.focusFirstField`. صفحة جديدة = سطر في `WorkPages` بوصفها (`Subtitle`، تظهر في صفحة القسم). في السحابة يُثبَّت .NET بـ `apt-get install -y dotnet-sdk-10.0` إن لم يوجد (سكربت dot.net محجوب).
   - `tests/test_web.py` يبني الحل ويشغّل xUnit إذا وُجد `dotnet`. في السحابة: `.NET SDK 10` مثبت في `/usr/lib/dotnet`، وNuGet متاح.
   - التشغيل: `cd web/src/RetailStore.Web && dotnet run`، بقاعدة SQLite للتجربة في `App_Data`. اختبار الواجهة يدويًا بـ Playwright (Chromium مثبت).
   - **الـ API (`docs/77`)** داخل `RetailStore.Web/Api`: كل عملية بـ `.Needs("صلاحية")` و`.WithSummary`، ومنطقها خدمة في `RetailStore.Data` (عمل المندوب في `RepService`). اختباراتها على الموقع الحقيقي في `ApiTests.cs` (`WebApplicationFactory`). الصفحة `/api/docs`.
@@ -119,6 +120,7 @@
 ## 5) سجل العمليات (الأحدث أولًا)
 | العملية | النتيجة |
 |---|---|
+| الدفعة 8.0 «توسيع نظام التصميم» (موافقة صاحب المشروع على إضافتها قبل 8أ): القائمة الجانبية (طي، مفضلة، آخر المفتوح، صفحات الأقسام)، نافذة البيانات بأقسام وتبويبات وصفحة السجل الكبير، إصلاح «مطلوب» عند الفتح وعنوان النافذة، القوالب E / F / G / P / T بتجربة لكل قالب، `SalesService.CategoryProductsAsync` (قراءة فقط) لشاشة اللمس | ✅ بانتظار الموافقة |
 | الخطة 8 (`docs/89`): مراجعة كل شاشات Access الباقية (69 شاشة، 84 مع الأسطر الفرعية) وخطة نقلها كلها إلى الويب Blazor في 13 دفعة 8أ-8م، مع قرارات صاحب المشروع | بانتظار المراجعة |
 | `RunAllTests` بعد الدمج (واجهة إنجليزية على الاستضافة): `frmVatReturn` خطأ 3103 (`AS [حالة الإقرار]`، وإصلاح تقسيم الأعمدة في `test_i18n`)، و`TestQuotations` بـ `SavedText` (لغة الملف)؛ `TestOfficeSync` و`TestProductUnits` أصلحهما الدمج: يلزم عمل الحزمة من جديد | ✅ |
 | دمج فرع التسليم `claude/retail-store-management-access-enwx66` (6 كوميتات) في `claude/gifted-cray-56ahux`: الإصلاحات التي صُنعت مرتين صارت واحدة: `WholeMinutes` / `MinuteIndex` و`IsNumeric` في `OfficeSyncDue` بدل `WholeSecond`، و`ActivationCodeWith("TEST-SECRET")` في `TestSecurity` بدل تعديل `modTestSecurity` في الحزمة (حُذف `release.with_test_code`)، واستدعاء `ByRef` في سطر ونتيجته في متغير (`TestEInvoice` / `TestZatcaApi`)، وقيم «ملخص اليوم» بتواريخ اليوم والحركات؛ ودخل مع الدمج `SqlNow` و`DbValue` داخل المعاملات و`FitControls` و`ServerDataCopy`؛ وتوحدت القواعد في `AGENTS.md` و`04-Workflow.md` | ✅ |

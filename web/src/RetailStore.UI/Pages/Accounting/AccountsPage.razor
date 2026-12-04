@@ -1,0 +1,148 @@
+@page "/accounts"
+@attribute [Authorize]
+@inject AccountingService Accounting
+@inject PermissionService Permissions
+@inject UiLanguage L
+
+@* Template F (tree, batch 8.0 pilot): the chart of accounts (frmAccounts) as a tree beside the card of the chosen
+   account: its number, type, level, the path of its main accounts, its balance this year (the trial balance), and links
+   to its statement and the journal. Read only in this batch: adding and editing accounts (modAccounts) come in 8b.
+   The accounts are AccountingService.AccountsAsync (in TreeKey order, active ones); a parent is the last account of the
+   level above before it. *@
+<PageHeader Title="@L.T("دليل الحسابات")" Description="@L.T("شجرة الحسابات: الحسابات الرئيسية والفرعية ورصيد كل حساب")"
+            Icon="@NavGroups.IconOf("accounts")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.MenuBook" Href="journal">@L.T("قيود اليومية")</MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Balance" Href="trial-balance">@L.T("ميزان المراجعة")</MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <TreeBrowser Nodes="nodes" @bind-SelectedKey="selected" Title="@L.T("دليل الحسابات")" Loading="!loaded"
+                 SearchPlaceholder="@L.T("بحث بالرقم أو الاسم")" OpenLevels="2">
+        <Detail>
+            @if (Chosen is { } a)
+            {
+                <MudPaper Outlined="true" Class="pa-4">
+                    <div class="erp-detail-head">
+                        <span class="erp-page-icon"><MudIcon Icon="@(a.IsPosting ? Icons.Material.Outlined.Description : Icons.Material.Outlined.Folder)" /></span>
+                        <div>
+                            <MudText Typo="Typo.h6" HtmlTag="h2">@a.AccountName</MudText>
+                            <MudText Typo="Typo.body2" Class="mud-text-secondary"><bdi class="erp-num">@a.AccountCode</bdi></MudText>
+                        </div>
+                        <MudSpacer />
+                        <StatusChip Text="@(a.IsPosting ? L.T("فرعي") : L.T("رئيسي"))" Color="@(a.IsPosting ? Color.Info : Color.Primary)" />
+                    </div>
+                    <dl class="erp-info-list mt-4">
+                        <dt>@L.T("النوع")</dt><dd>@L.T(AccountTypes.Name(a.AccountType))</dd>
+                        <dt>@L.T("المستوى")</dt><dd><bdi class="erp-num">@a.Level</bdi></dd>
+                        <dt>@L.T("يتبع")</dt><dd>@Path(a)</dd>
+                        @if (!a.IsPosting)
+                        {
+                            <dt>@L.T("الحسابات التابعة")</dt><dd><bdi class="erp-num">@ChildCount(a)</bdi></dd>
+                        }
+                    </dl>
+                    <div class="erp-stat-row mt-4">
+                        <StatCard Title="@L.T("الرصيد من أول السنة")" Icon="@Icons.Material.Outlined.AccountBalanceWallet" Color="Color.Primary">
+                            <ValueContent><MoneyText Value="@BalanceOf(a.AccountCode)" ShowCurrency="true" /></ValueContent>
+                        </StatCard>
+                    </div>
+                    <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2" Class="mt-4">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.ListAlt"
+                                   Href="@($"ledger?account={a.AccountCode}")">@L.T("كشف حساب")</MudButton>
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.EditNote" Href="manual-entries">@L.T("قيد يدوي")</MudButton>
+                    </MudStack>
+                    <MudAlert Severity="Severity.Info" Dense="true" Variant="Variant.Text" Class="mt-4">
+                        @L.T("إضافة الحسابات وتعديلها من Access حتى الدفعة 8ب")
+                    </MudAlert>
+                </MudPaper>
+            }
+            else
+            {
+                <MudPaper Outlined="true">
+                    <EmptyState Icon="@Icons.Material.Outlined.TouchApp" Title="@L.T("اختر حسابًا من الشجرة")"
+                                Text="@L.T("تظهر هنا بياناته ورصيده وروابط كشفه")" />
+                </MudPaper>
+            }
+        </Detail>
+    </TreeBrowser>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private bool allowed, loaded;
+    private string denied = "";
+    private string? selected;
+    private List<AccountChoice> accounts = [];
+    private Dictionary<int, int> parents = [];
+    private Dictionary<int, decimal> balances = [];
+    private List<TreeNode> nodes = [];
+
+    private AccountChoice? Chosen => int.TryParse(selected, out int code) ? accounts.FirstOrDefault(a => a.AccountCode == code) : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmAccounts");
+        allowed = denied.Length == 0;
+        if (allowed)
+        {
+            accounts = await Accounting.AccountsAsync(L.English);
+            parents = ParentsOf(accounts);
+            var today = DateTime.Today;
+            balances = (await Accounting.TrialBalanceAsync(new DateTime(today.Year, 1, 1), today, L.English))
+                .ToDictionary(r => r.AccountCode, r => r.ClosingBalance);
+            nodes = accounts.Select(a => new TreeNode(Key(a.AccountCode), parents.TryGetValue(a.AccountCode, out int p) ? Key(p) : null,
+                                                      a.AccountName, Key(a.AccountCode),
+                                                      a.IsPosting ? Icons.Material.Outlined.Description : Icons.Material.Outlined.Folder,
+                                                      balances.TryGetValue(a.AccountCode, out var b) && b != 0 ? ErpFormat.Money(b) : null)).ToList();
+        }
+        loaded = true;
+    }
+
+    private static string Key(int code) => code.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The main account of each account: in TreeKey order, the last account met one level above.</summary>
+    public static Dictionary<int, int> ParentsOf(IReadOnlyList<AccountChoice> ordered)
+    {
+        var last = new Dictionary<int, int>();
+        var parents = new Dictionary<int, int>();
+        foreach (var a in ordered)
+        {
+            if (a.Level > 1 && last.TryGetValue(a.Level - 1, out int p))
+            {
+                parents[a.AccountCode] = p;
+            }
+            last[a.Level] = a.AccountCode;
+        }
+        return parents;
+    }
+
+    private string Path(AccountChoice a)
+    {
+        var names = new List<string>();
+        int code = a.AccountCode;
+        while (parents.TryGetValue(code, out int p))
+        {
+            names.Insert(0, accounts.FirstOrDefault(x => x.AccountCode == p)?.AccountName ?? Key(p));
+            code = p;
+        }
+        return names.Count == 0 ? "-" : string.Join(" / ", names);
+    }
+
+    private int ChildCount(AccountChoice a) => parents.Count(kv => kv.Value == a.AccountCode);
+
+    private decimal BalanceOf(int code) => balances.TryGetValue(code, out var b) ? b : 0;
+}

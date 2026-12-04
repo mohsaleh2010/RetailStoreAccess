@@ -446,6 +446,57 @@ WEB_EN = {
     'سند القبض': 'Receipt',
     # phase 7, batch 7E (the frame and the settings of the rep app)
     'هذا الجوال': 'This phone',
+    # phase 8, batch 8.0 (the design system widened: menu, form sections, templates E F G P T)
+    'آخر ما فتحته': 'Recently opened',
+    'أزرار كبيرة للأصناف بمجموعاتها، والدفع النقدي، لشاشات اللمس': 'Big item buttons by group and cash payment, for touch screens',
+    'أقسام الإعدادات': 'Settings sections',
+    'أقل': 'Less',
+    'أكثر': 'More',
+    'إزالة من المفضلة': 'Remove from favourites',
+    'إضافة الحسابات وتعديلها من Access حتى الدفعة 8ب': 'Accounts are added and edited in Access until batch 8b',
+    'إضافة للمفضلة': 'Add to favourites',
+    'إيصال 80 مم': '80 mm receipt',
+    'اختر حسابًا من الشجرة': 'Choose an account in the tree',
+    'اضغط صنفًا لإضافته': 'Touch an item to add it',
+    'البيع باللمس': 'Touch sale',
+    'الحسابات التابعة': 'Sub-accounts',
+    'الرصيد من أول السنة': 'Balance since the start of the year',
+    'السلة': 'Cart',
+    'القسم غير موجود': 'Section not found',
+    'المجموعات': 'Groups',
+    'المفضلة': 'Favourites',
+    'الملصق والورق': 'Label and paper',
+    'بحث بالرقم أو الاسم': 'Search by number or name',
+    'تظهر هنا بياناته ورصيده وروابط كشفه': 'Its data, balance and statement links show here',
+    'تغييرات لم تُحفظ': 'Unsaved changes',
+    'حذف رقم': 'Delete a digit',
+    'رجوع للقائمة': 'Back to the list',
+    'شجرة الحسابات: الحسابات الرئيسية والفرعية ورصيد كل حساب': 'The account tree: main and sub-accounts and the balance of each',
+    'طي': 'Collapse',
+    'طي القائمة': 'Collapse the menu',
+    'طي الكل': 'Collapse all',
+    'فتح القائمة': 'Open the menu',
+    'فتح الكل': 'Expand all',
+    'كل شاشات القسم': 'All screens of the section',
+    'كل شاشات القسم التي تفتحها': 'Every screen of the section you can open',
+    'لا توجد أصناف في هذه المجموعة': 'No items in this group',
+    'لا توجد شاشات تفتحها في هذا القسم': 'No screens you can open in this section',
+    'لا يلزم': 'Not needed',
+    'لوحة الأرقام': 'Number pad',
+    'مراحل المستند': 'Document stages',
+    'معاينة الطباعة': 'Print preview',
+    'مقاس الورق': 'Paper size',
+    'يتبع': 'Under',
+    'عميل جديد': 'New customer',
+    'مورد جديد': 'New supplier',
+    'مخزن جديد': 'New warehouse',
+    'الأسعار والضريبة': 'Prices and tax',
+    'الصندوق الرئيسي': 'Main cash box',
+    'البيانات الأساسية': 'Main data',
+    'الحساب والائتمان': 'Account and credit',
+    'العنوان والضريبة': 'Address and tax',
+    'الفاتورة الإلكترونية وأخرى': 'E-invoice and other',
+    'إعدادات الملصقات': 'Label settings',
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
@@ -492,6 +543,8 @@ def screen_strings() -> List[str]:
     out = []
     for _route, s in gen_web.web_screens():
         out += [s.caption, s.subtitle] + [h for h, _w in s.list_headers]
+        layout = gen_web.WEB_FORM_LAYOUT.get(s.name, {})
+        out += [layout.get("noun", ""), layout.get("new", "")] + [caption for caption, _names in layout.get("sections", [])]
         t = gen_web.table(s.table)
         for item in s.fields:
             if isinstance(item, F.Info):

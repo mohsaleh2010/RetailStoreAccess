@@ -7,27 +7,32 @@ namespace RetailStore.UI.Layout;
 
 /// <summary>One entry of the side menu: a data screen (ScreenSpecs) or a work page (WorkPages), with the Access form whose
 /// permission opens it.</summary>
-public sealed record NavItem(string Route, string FormName, string Caption, string Icon);
+public sealed record NavItem(string Route, string FormName, string Caption, string Icon, string Subtitle = "");
 
 /// <summary>A module of the side menu and its entries, in menu order.</summary>
-public sealed record NavGroup(string Caption, string Icon, IReadOnlyList<NavItem> Items);
+public sealed record NavGroup(string Key, string Caption, string Icon, IReadOnlyList<NavItem> Items)
+{
+    /// <summary>The page of the section: every screen of the group as a tile (SectionPage, /section/{key}).</summary>
+    public string Href => "section/" + Key;
+}
 
 /// <summary>The side menu grouped by module (sales, purchases, stock, treasury, accounting, reports). The screens and
 /// their permissions stay those of ScreenSpecs and WorkPages: this class only places each route in a group and gives it
 /// a Material icon. A route not placed here goes to the last group, so a new page is never hidden.</summary>
 public static class NavGroups
 {
-    private static readonly (string Caption, string Icon, (string Route, string Icon)[] Items)[] Layout =
+    private static readonly (string Key, string Caption, string Icon, (string Route, string Icon)[] Items)[] Layout =
     [
-        ("المبيعات", Icons.Material.Outlined.PointOfSale,
+        ("sales", "المبيعات", Icons.Material.Outlined.PointOfSale,
         [
             ("pos", Icons.Material.Outlined.ShoppingCart),
+            ("touch", Icons.Material.Outlined.TouchApp),
             ("sales", Icons.Material.Outlined.ReceiptLong),
             ("payments", Icons.Material.Outlined.Payments),
             ("sales-returns", Icons.Material.Outlined.AssignmentReturn),
             ("customers", Icons.Material.Outlined.People),
         ]),
-        ("المشتريات", Icons.Material.Outlined.LocalShipping,
+        ("purchases", "المشتريات", Icons.Material.Outlined.LocalShipping,
         [
             ("purchase", Icons.Material.Outlined.AddShoppingCart),
             ("purchases", Icons.Material.Outlined.Receipt),
@@ -35,14 +40,14 @@ public static class NavGroups
             ("purchase-returns", Icons.Material.Outlined.KeyboardReturn),
             ("suppliers", Icons.Material.Outlined.Storefront),
         ]),
-        ("المخازن", Icons.Material.Outlined.Warehouse,
+        ("stock", "المخازن", Icons.Material.Outlined.Warehouse,
         [
             ("products", Icons.Material.Outlined.Inventory2),
             ("warehouses", Icons.Material.Outlined.Store),
             ("stock", Icons.Material.Outlined.Inventory),
             ("transfers", Icons.Material.Outlined.SyncAlt),
         ]),
-        ("الخزينة والبنوك", Icons.Material.Outlined.AccountBalanceWallet,
+        ("treasury", "الخزينة والبنوك", Icons.Material.Outlined.AccountBalanceWallet,
         [
             ("treasury", Icons.Material.Outlined.Savings),
             ("cash-vouchers", Icons.Material.Outlined.Toll),
@@ -50,24 +55,29 @@ public static class NavGroups
             ("bank-transactions", Icons.Material.Outlined.AccountBalance),
             ("bank-reconciliation", Icons.Material.Outlined.FactCheck),
         ]),
-        ("الحسابات", Icons.Material.Outlined.Calculate,
+        ("accounting", "الحسابات", Icons.Material.Outlined.Calculate,
         [
+            ("accounts", Icons.Material.Outlined.AccountTree),
             ("journal", Icons.Material.Outlined.MenuBook),
             ("manual-entries", Icons.Material.Outlined.EditNote),
             ("ledger", Icons.Material.Outlined.ListAlt),
             ("trial-balance", Icons.Material.Outlined.Balance),
             ("financials", Icons.Material.Outlined.QueryStats),
         ]),
-        ("التقارير", Icons.Material.Outlined.Assessment,
+        ("reports", "التقارير", Icons.Material.Outlined.Assessment,
         [
             ("reports", Icons.Material.Outlined.Summarize),
+        ]),
+        ("settings", "الإعدادات", Icons.Material.Outlined.Settings,
+        [
+            ("label-settings", Icons.Material.Outlined.QrCode2),
         ]),
     ];
 
     /// <summary>Every screen of the web: the data screens, then the work pages.</summary>
     public static IEnumerable<NavItem> AllItems() =>
-        ScreenSpecs.All.Select(s => new NavItem(s.Route, s.Name, s.Caption, IconOf(s.Route)))
-            .Concat(WorkPages.All.Select(w => new NavItem(w.Route, w.FormName, w.Caption, IconOf(w.Route))));
+        ScreenSpecs.All.Select(s => new NavItem(s.Route, s.Name, s.Caption, IconOf(s.Route), s.Subtitle))
+            .Concat(WorkPages.All.Select(w => new NavItem(w.Route, w.FormName, w.Caption, IconOf(w.Route), w.Subtitle)));
 
     /// <summary>The groups with the screens this user may open (PermissionService.CanOpenScreenAsync), empty groups left
     /// out. The permission of a form is asked once even when two pages share it.</summary>
@@ -101,7 +111,7 @@ public static class NavGroups
         var groups = new List<NavGroup>();
         for (int g = 0; g < Layout.Length; g++)
         {
-            var (caption, icon, entries) = Layout[g];
+            var (key, caption, icon, entries) = Layout[g];
             var list = new List<NavItem>();
             foreach (var (route, _) in entries)
             {
@@ -117,7 +127,7 @@ public static class NavGroups
             }
             if (list.Count > 0)
             {
-                groups.Add(new NavGroup(caption, icon, list));
+                groups.Add(new NavGroup(key, caption, icon, list));
             }
         }
         return groups;
@@ -126,7 +136,7 @@ public static class NavGroups
     /// <summary>The group of the menu a screen is in (Arabic, through L.T), "" for none: the path of its PageHeader.</summary>
     public static string GroupOf(string route)
     {
-        foreach (var (caption, _, entries) in Layout)
+        foreach (var (_, caption, _, entries) in Layout)
         {
             if (entries.Any(e => e.Route == route))
             {
@@ -136,10 +146,18 @@ public static class NavGroups
         return "";
     }
 
+    /// <summary>The section page of a group of the menu (its Arabic caption), null for none.</summary>
+    public static string? SectionHref(string groupCaption) =>
+        Layout.FirstOrDefault(g => g.Caption == groupCaption).Key is { } key ? "section/" + key : null;
+
+    /// <summary>The key, caption and icon of every group, in menu order (the section pages).</summary>
+    public static IEnumerable<(string Key, string Caption, string Icon)> Sections() =>
+        Layout.Select(g => (g.Key, g.Caption, g.Icon));
+
     /// <summary>The icon of a screen in the menu (the same on its PageHeader).</summary>
     public static string IconOf(string route)
     {
-        foreach (var (_, _, entries) in Layout)
+        foreach (var (_, _, _, entries) in Layout)
         {
             foreach (var (r, icon) in entries)
             {

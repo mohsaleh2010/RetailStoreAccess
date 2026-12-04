@@ -1,6 +1,7 @@
 @implements IAsyncDisposable
 @inject UiLanguage L
 @inject ShortcutService Shortcuts
+@inject IJSRuntime JS
 
 @* The frame of an add / edit dialog: a MudForm (the fields marked Required are checked first), the message of the
    service when it refuses, and the fixed Save / Cancel buttons (F2 saves, Esc closes). The rules and messages stay
@@ -9,7 +10,10 @@
        <EntityDialog Title="@L.T("صنف جديد")" OnSave="SaveAsync">
            <MudTextField @bind-Value="name" Label="@L.T("الاسم")" Required="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
        </EntityDialog> *@
-<MudDialog Class="erp-dialog" ContentClass="erp-dialog-content">
+@* DefaultFocus None: the dialog moves no focus of its own; the field marked data-erp-first (DataScreenFields) takes it
+   (erp.focusFirstField). With the default (the dialog element) or FirstChild (the first tab of a tabbed record), the focus
+   left the first field just after it got it, and a required first field showed its required message before anything was typed. *@
+<MudDialog Class="erp-dialog" ContentClass="erp-dialog-content" DefaultFocus="DefaultFocus.None">
     <TitleContent>
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
             @if (!string.IsNullOrEmpty(Icon))
@@ -68,6 +72,7 @@
         if (firstRender)
         {
             f2 = await Shortcuts.RegisterAsync(ErpKey.Save, () => InvokeAsync(SaveAsync));
+            await JS.InvokeVoidAsync("erp.focusFirstField");   // the field marked data-erp-first, after the focus trap
         }
     }
 

@@ -1,0 +1,44 @@
+@inject UiLanguage L
+
+@* Template G (document with a cycle of states, batch 8.0): the states of a document in their order under its
+   PageHeader: done (a check, with when and by whom), the current one (marked), the next ones (grey), a skipped one
+   (dashed) and the end of a cancelled / rejected document (red). The buttons of the page follow the current state
+   (the actions of PageHeader); this bar only shows where the document is. Horizontal, wrapping on a small screen.
+   Example:
+       <DocLifecycle Steps="@([new("DRAFT", L.T("مسودة"), Icons.Material.Outlined.EditNote, LifecycleState.Done, "2026-12-01 - admin"),
+                              new("SENT", L.T("بالطريق"), Icons.Material.Outlined.LocalShipping, LifecycleState.Current),
+                              new("RECEIVED", L.T("مستلم"), Icons.Material.Outlined.MoveToInbox, LifecycleState.Pending)])" /> *@
+<ol class="erp-lifecycle" aria-label="@L.T("مراحل المستند")">
+    @foreach (var s in Steps)
+    {
+        <li class="@("erp-lifecycle-step erp-lifecycle-" + s.State.ToString().ToLowerInvariant())"
+            aria-current="@(s.State == LifecycleState.Current ? "step" : null)">
+            <span class="erp-lifecycle-dot">
+                <MudIcon Icon="@IconOf(s)" Size="Size.Small" />
+            </span>
+            <span class="erp-lifecycle-text">
+                <span class="erp-lifecycle-caption">@s.Caption</span>
+                @if (!string.IsNullOrEmpty(s.Stamp))
+                {
+                    <bdi class="erp-lifecycle-stamp">@s.Stamp</bdi>
+                }
+                else if (s.State == LifecycleState.Skipped)
+                {
+                    <span class="erp-lifecycle-stamp">@L.T("لا يلزم")</span>
+                }
+            </span>
+        </li>
+    }
+</ol>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<LifecycleStep> Steps { get; set; } = [];
+
+    private static string IconOf(LifecycleStep s) => s.State switch
+    {
+        LifecycleState.Done => Icons.Material.Filled.Check,
+        LifecycleState.Failed => Icons.Material.Filled.Close,
+        LifecycleState.Skipped => Icons.Material.Outlined.Remove,
+        _ => s.Icon,
+    };
+}

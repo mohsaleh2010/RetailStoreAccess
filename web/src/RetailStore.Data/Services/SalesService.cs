@@ -948,6 +948,27 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
     internal static string Name(string arabic, string? english, bool inEnglish) =>
         inEnglish && !string.IsNullOrWhiteSpace(english) ? english : arabic;
 
+    /// <summary>The active products of a category, by name, priced as a new line of FindProductsAsync (the buttons of a
+    /// touch screen, template T): the price of the customer and the rep, what the user's warehouse has.</summary>
+    public async Task<List<SaleProduct>> CategoryProductsAsync(int employeeId, int categoryId, int customerId, bool english, int take = 60)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        int repId = await RepService.RepIdOfAsync(db, employeeId);
+        int warehouse = await RepService.UserWarehouseAsync(db, employeeId);
+        var rows = await db.Products.AsNoTracking().Where(p => p.IsActive && p.CategoryID == categoryId)
+            .OrderBy(p => p.ProductName).Take(take).ToListAsync();
+        var units = await db.Units.AsNoTracking().ToDictionaryAsync(u => u.UnitID);
+        var list = new List<SaleProduct>();
+        foreach (var p in rows)
+        {
+            string unitName = units.TryGetValue(p.UnitID, out var un) ? Name(un.UnitName, un.UnitNameEn, english) : "";
+            list.Add(new SaleProduct(p.ProductID, p.ProductCode, p.Barcode, Name(p.ProductName, p.ProductNameEn, english), null, unitName,
+                                     await UnitSalePriceAsync(db, p, null, customerId, repId),
+                                     await AvailableQtyAsync(db, p.ProductID, warehouse), p.TrackStock, p.VATCategory));
+        }
+        return list;
+    }
+
     /// <summary>modProductUnits.FindProductCode, then the active products whose name or code contains the text.</summary>
     public async Task<List<SaleProduct>> FindProductsAsync(int employeeId, string text, int customerId, bool english, int take = 20)
     {

@@ -1,0 +1,69 @@
+@page "/section/{Key}"
+@attribute [Authorize]
+@implements IDisposable
+@inject PermissionService Permissions
+@inject NavState NavMemory
+@inject UiLanguage L
+
+@* The page of a section of the menu (the hubs of Access, frmAccounting): every screen of the group the user may open,
+   as a tile with its icon, caption and subtitle; the star adds it to the favourites of the menu (NavState). *@
+@if (group is null)
+{
+    <PageHeader Title="@L.T("القسم غير موجود")" Icon="@Icons.Material.Outlined.GridView" />
+    @if (loaded)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L.T("لا توجد شاشات تفتحها في هذا القسم")" />
+    }
+}
+else
+{
+    <PageHeader Title="@L.T(group.Caption)" Icon="@group.Icon" Description="@L.T("كل شاشات القسم التي تفتحها")"
+                Breadcrumbs="@([new BreadcrumbItem(L.T("الرئيسية"), href: "", icon: Icons.Material.Outlined.Home),
+                               new BreadcrumbItem(L.T(group.Caption), href: null, disabled: true)])" />
+    <MudGrid Spacing="3">
+        @foreach (var item in group.Items)
+        {
+            bool fav = NavMemory.IsFavorite(item.Route);
+            <MudItem xs="12" sm="6" lg="4" xl="3">
+                <MudPaper Outlined="true" Class="erp-tile">
+                    <a href="@item.Route" class="erp-tile-link">
+                        <span class="erp-tile-icon"><MudIcon Icon="@item.Icon" /></span>
+                        <span class="erp-tile-text">
+                            <MudText Typo="Typo.subtitle1" HtmlTag="span" Class="erp-tile-title">@L.T(item.Caption)</MudText>
+                            @if (item.Subtitle.Length > 0)
+                            {
+                                <MudText Typo="Typo.body2" HtmlTag="span" Class="mud-text-secondary erp-tile-sub">@L.T(item.Subtitle)</MudText>
+                            }
+                        </span>
+                    </a>
+                    <MudIconButton Icon="@(fav ? Icons.Material.Outlined.Star : Icons.Material.Outlined.StarBorder)"
+                                   Color="@(fav ? Color.Warning : Color.Default)" Size="Size.Small" Class="erp-tile-star"
+                                   OnClick="() => NavMemory.ToggleFavoriteAsync(item.Route)"
+                                   aria-label="@(fav ? L.T("إزالة من المفضلة") : L.T("إضافة للمفضلة"))" aria-pressed="@(fav ? "true" : "false")" />
+                </MudPaper>
+            </MudItem>
+        }
+    </MudGrid>
+}
+
+@code {
+    [Parameter] public string Key { get; set; } = "";
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private NavGroup? group;
+    private bool loaded;
+
+    protected override void OnInitialized() => NavMemory.Changed += Repaint;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var user = AuthState is null ? null : (await AuthState).User;
+        var groups = await NavGroups.ForUserAsync(Permissions, UserInfo.EmployeeId(user));
+        group = groups.FirstOrDefault(g => g.Key == Key);
+        loaded = true;
+    }
+
+    private void Repaint() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => NavMemory.Changed -= Repaint;
+}

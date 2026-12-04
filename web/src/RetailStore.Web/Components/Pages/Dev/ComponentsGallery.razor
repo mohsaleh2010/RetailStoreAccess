@@ -153,10 +153,41 @@
     </MudItem>
 </MudGrid>
 
+<MudPaper Outlined="true" Class="pa-4 mb-4">
+    <MudText Typo="Typo.h6" Class="mb-3">DocLifecycle · TouchTile · NumPad · TreeBrowser</MudText>
+    <DocLifecycle Steps="@Lifecycle.Steps(cycle, "SENT", c => c == "DRAFT" ? "2026-12-01" : null)" />
+    <MudGrid Spacing="3" Class="mt-2">
+        <MudItem xs="12" md="4">
+            <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2">
+                @foreach (var i in items.Take(3))
+                {
+                    <TouchTile Text="@L.T(i.Name)" Note="@ErpFormat.Money(i.Price)" Selected="@(i == items[0])" />
+                }
+            </MudStack>
+        </MudItem>
+        <MudItem xs="12" md="3">
+            <MudText Typo="Typo.body2" Class="mb-2"><bdi class="erp-num">@(pad.Length == 0 ? "0" : pad)</bdi></MudText>
+            <NumPad @bind-Value="pad" />
+        </MudItem>
+        <MudItem xs="12" md="5">
+            <TreeBrowser Nodes="tree" @bind-SelectedKey="treeKey" Title="@L.T("دليل الحسابات")" OpenLevels="2">
+                <Detail><MudText Typo="Typo.body2">@treeKey</MudText></Detail>
+            </TreeBrowser>
+        </MudItem>
+    </MudGrid>
+</MudPaper>
+
 @code {
     private static readonly string[] statuses = ["DRAFT", "APPROVED", "POSTED", "PARTIAL_PAID", "PAID", "UNPAID", "IN_TRANSIT", "PENDING", "CLOSED", "CANCELLED"];
 
     private readonly List<DemoItem> items = DemoItem.Samples();
+    private (string, string, string)[] cycle =>
+        [("DRAFT", L.T("مسودة"), Icons.Material.Outlined.EditNote), ("SENT", L.T("بالطريق"), Icons.Material.Outlined.LocalShipping),
+         ("RECEIVED", L.T("مستلم"), Icons.Material.Outlined.Inventory)];
+    private List<TreeNode> tree =>
+        [new("1", null, L.T("الأصول"), "1"), new("11", "1", L.T("النقدية"), "11"), new("110001", "11", L.T("الصندوق الرئيسي"), "110001")];
+    private string pad = "";
+    private string? treeKey;
 
     private List<GridExport<DemoItem>> export = [];
     private readonly List<InvoiceLine<DemoItem>> lines = [];

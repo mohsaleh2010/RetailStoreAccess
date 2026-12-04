@@ -1,0 +1,30 @@
+@inject UiLanguage L
+
+@* The bar at the foot of a long form (templates A on a page and E): fixed to the bottom of the window while the form
+   scrolls, a note of unsaved changes, Cancel (a link back or an action) and the main button with its shortcut.
+   Example: <FormFooter Dirty="changed" CancelHref="products" OnSave="SaveAsync" Busy="saving" /> *@
+<div class="erp-form-footer no-print">
+    @if (Dirty)
+    {
+        <MudText Typo="Typo.body2" Class="erp-form-dirty" role="status">
+            <MudIcon Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" /> @L.T("تغييرات لم تُحفظ")
+        </MudText>
+    }
+    @if (CancelHref is not null || OnCancel.HasDelegate)
+    {
+        <MudButton Variant="Variant.Text" Href="@CancelHref" OnClick="OnCancel" Disabled="Busy">@(CancelText ?? L.T("إلغاء"))</MudButton>
+    }
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@(SaveIcon ?? Icons.Material.Outlined.Save)" OnClick="OnSave"
+               Disabled="Busy">@(SaveText ?? L.T("حفظ"))<kbd class="erp-kbd">F2</kbd></MudButton>
+</div>
+
+@code {
+    [Parameter] public bool Dirty { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public string? CancelHref { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public string? CancelText { get; set; }
+    [Parameter] public EventCallback OnSave { get; set; }
+    [Parameter] public string? SaveText { get; set; }
+    [Parameter] public string? SaveIcon { get; set; }
+}

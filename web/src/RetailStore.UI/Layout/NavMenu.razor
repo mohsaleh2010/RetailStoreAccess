@@ -1,20 +1,83 @@
+@implements IDisposable
 @inject UiLanguage L
+@inject NavState State
 
-@* The side menu: the home page, then one group per module (Layout/NavGroups.cs) with the screens the user may open. *@
-<MudNavMenu Color="Color.Primary" Bordered="true" Dense="true" Class="erp-nav py-2">
-    <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Dashboard">@L.T("الرئيسية")</MudNavLink>
-    @foreach (var g in Groups)
+@* The side menu. Open: the home page, the favourites and the screens opened last (NavState, kept by this browser),
+   then one group per module (Layout/NavGroups.cs) with its section page first and the screens the user may open.
+   Folded (MudDrawer Mini, Folded = true): the icons only, the home page, the favourites and one icon per group that opens
+   its section page; the caption of each is its tooltip. *@
+<MudNavMenu Color="Color.Primary" Bordered="true" Dense="true" Class="@("erp-nav py-2" + (Folded ? " erp-nav-folded" : ""))">
+    @if (Folded)
     {
-        <MudNavGroup Title="@L.T(g.Caption)" Icon="@g.Icon" Expanded="true">
-            @foreach (var item in g.Items)
-            {
-                <MudNavLink Href="@item.Route" Match="NavLinkMatch.Prefix" Icon="@item.Icon">@L.T(item.Caption)</MudNavLink>
-            }
-        </MudNavGroup>
+        @Link("", Icons.Material.Outlined.Dashboard, L.T("الرئيسية"), NavLinkMatch.All)
+        @foreach (var item in Items(State.Favorites))
+        {
+            @Link(item.Route, item.Icon, L.T(item.Caption), NavLinkMatch.Prefix, true)
+        }
+        <MudDivider Class="my-2" />
+        @foreach (var g in Groups)
+        {
+            @Link(g.Href, g.Icon, L.T(g.Caption), NavLinkMatch.Prefix)
+        }
+    }
+    else
+    {
+        <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Dashboard">@L.T("الرئيسية")</MudNavLink>
+        @if (Items(State.Favorites) is { Count: > 0 } favorites)
+        {
+            <MudNavGroup Title="@L.T("المفضلة")" Icon="@Icons.Material.Outlined.Star" Expanded="true" Class="erp-nav-favorites">
+                @foreach (var item in favorites)
+                {
+                    <MudNavLink Href="@item.Route" Match="NavLinkMatch.Prefix" Icon="@item.Icon">@L.T(item.Caption)</MudNavLink>
+                }
+            </MudNavGroup>
+        }
+        @if (Items(State.Recent).Where(i => !State.IsFavorite(i.Route)).ToList() is { Count: > 0 } recent)
+        {
+            <MudNavGroup Title="@L.T("آخر ما فتحته")" Icon="@Icons.Material.Outlined.History" Expanded="false" Class="erp-nav-recent">
+                @foreach (var item in recent)
+                {
+                    <MudNavLink Href="@item.Route" Match="NavLinkMatch.Prefix" Icon="@item.Icon">@L.T(item.Caption)</MudNavLink>
+                }
+            </MudNavGroup>
+        }
+        <MudDivider Class="my-2" />
+        @foreach (var g in Groups)
+        {
+            <MudNavGroup Title="@L.T(g.Caption)" Icon="@g.Icon" Expanded="true">
+                <MudNavLink Href="@g.Href" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.GridView"
+                            Class="erp-nav-section-link">@L.T("كل شاشات القسم")</MudNavLink>
+                @foreach (var item in g.Items)
+                {
+                    <MudNavLink Href="@item.Route" Match="NavLinkMatch.Prefix" Icon="@item.Icon">@L.T(item.Caption)</MudNavLink>
+                }
+            </MudNavGroup>
+        }
     }
 </MudNavMenu>
 
 @code {
     /// <summary>The groups of the signed-in user (NavGroups.ForUserAsync, computed once by MainLayout).</summary>
     [Parameter] public IReadOnlyList<NavGroup> Groups { get; set; } = [];
+    /// <summary>The menu is folded to its icons.</summary>
+    [Parameter] public bool Folded { get; set; }
+
+    protected override void OnInitialized() => State.Changed += Repaint;
+
+    private void Repaint() => InvokeAsync(StateHasChanged);
+
+    /// <summary>The screens of a remembered list the user may still open, in the order of the list.</summary>
+    private List<NavItem> Items(IEnumerable<string> routes)
+    {
+        var all = Groups.SelectMany(g => g.Items).ToDictionary(i => i.Route);
+        return routes.Where(all.ContainsKey).Select(r => all[r]).ToList();
+    }
+
+    private RenderFragment Link(string href, string icon, string caption, NavLinkMatch match, bool favorite = false) =>
+        @<MudTooltip Text="@caption" Placement="Placement.End" Class="erp-nav-tip">
+            <MudNavLink Href="@href" Match="match" Icon="@icon" Class="@(favorite ? "erp-nav-fav" : "")"
+                        aria-label="@caption">@caption</MudNavLink>
+        </MudTooltip>;
+
+    public void Dispose() => State.Changed -= Repaint;
 }

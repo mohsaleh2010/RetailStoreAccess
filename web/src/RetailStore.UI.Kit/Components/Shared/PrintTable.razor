@@ -1,0 +1,50 @@
+@typeparam T
+
+@* The table of a printed sheet (template P): plain rows that print well on any paper (a grid of the screen does not),
+   numbers aligned as numbers, a column dropped on a receipt when it is marked Wide = false.
+   Example: <PrintTable T="Line" Items="lines" Columns="@([new("#", l => l.No.ToString(), true), new(L.T("الصنف"), l => l.Name)])" /> *@
+<table class="erp-print-table">
+    <thead>
+        <tr>
+            @foreach (var c in Columns)
+            {
+                <th class="@Css(c)">@c.Title</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Items)
+        {
+            <tr>
+                @foreach (var c in Columns)
+                {
+                    <td class="@Css(c)">
+                        @if (c.Number)
+                        {
+                            <bdi dir="ltr">@c.Value(item)</bdi>
+                        }
+                        else
+                        {
+                            @c.Value(item)
+                        }
+                        @if (c.Sub?.Invoke(item) is { Length: > 0 } sub)
+                        {
+                            <div class="erp-print-sub">@sub</div>
+                        }
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    /// <summary>A column: its title, its text, a number (aligned to the end), shown on a receipt too (Narrow), and a
+    /// second line under the text (a note).</summary>
+    public sealed record Column(string Title, Func<T, string> Value, bool Number = false, bool Narrow = true, Func<T, string?>? Sub = null);
+
+    [Parameter, EditorRequired] public IEnumerable<T> Items { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<Column> Columns { get; set; } = [];
+
+    private static string Css(Column c) => (c.Number ? "erp-num" : "") + (c.Narrow ? "" : " erp-print-wide");
+}

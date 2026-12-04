@@ -15,7 +15,7 @@ public class DataScreenTests
     [Fact]
     public void The_web_screens_are_the_Access_screens()
     {
-        Assert.Equal(["frmProducts", "frmCustomers", "frmSuppliers", "frmWarehouses"], ScreenSpecs.All.Select(s => s.Name));
+        Assert.Equal(["frmProducts", "frmCustomers", "frmSuppliers", "frmWarehouses", "frmLabelSettings"], ScreenSpecs.All.Select(s => s.Name));
         Assert.Equal("ProductName", P.Field("ProductName")!.Name);
         Assert.True(P.Field("ProductName")!.Required);
         Assert.False(P.Field("ProductCode")!.Required);            // the sequence fills it
