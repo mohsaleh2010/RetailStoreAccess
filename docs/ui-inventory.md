@@ -67,9 +67,9 @@
 | P1 | `/login` | `Pages/LoginPage.razor` | دخول | D | 49 | ✅ نُقلت (القالب D، المرحلة 7 الدفعة 7ب، تمت الموافقة) |
 | P2 | `/` | `Pages/SalePage.razor` | مبيعات | B | 390 | ✅ نُقلت (القالب B، المرحلة 7 الدفعة 7ج، تمت الموافقة) |
 | P3 | `/sales` | `Pages/SalesPage.razor` | مبيعات | C | 152 | ✅ نُقلت (القالب C، المرحلة 7 الدفعة 7ج، تمت الموافقة) |
-| P4 | `/return` | `Pages/ReturnPage.razor` | مبيعات | B | 349 | ✅ بانتظار الموافقة |
-| P5 | `/payment` | `Pages/PaymentPage.razor` | مبيعات | B (سند) | 208 | ✅ بانتظار الموافقة |
-| P6 | `/closing` | `Pages/ClosingPage.razor` | خزينة | B | 333 | ✅ بانتظار الموافقة |
+| P4 | `/return` | `Pages/ReturnPage.razor` | مبيعات | B | 349 | ✅ نُقلت (القالب B، المرحلة 7 الدفعة 7د، تمت الموافقة) |
+| P5 | `/payment` | `Pages/PaymentPage.razor` | مبيعات | B (سند) | 208 | ✅ نُقلت (القالب B، المرحلة 7 الدفعة 7د، تمت الموافقة) |
+| P6 | `/closing` | `Pages/ClosingPage.razor` | خزينة | B | 333 | ✅ نُقلت (القالب B، المرحلة 7 الدفعة 7د، تمت الموافقة) |
 | P7 | `/settings` | `Pages/SettingsPage.razor` | إعدادات | D | 73 | ✅ نُقلت (القالب D، المرحلة 7 الدفعة 7ب، تمت الموافقة) |
 | P8 | `/database` | `Pages/DatabasePage.razor` | إعدادات | D | 113 | ✅ نُقلت (القالب D، المرحلة 7 الدفعة 7ب، تمت الموافقة) |
 
@@ -323,7 +323,7 @@
 | **7أ الأساس** (✅ تمت الموافقة، القسم 18) | مكتبة Razor جديدة `RetailStore.UI.Kit` (MudBlazor + `RetailStore.Domain` فقط): الثيم `ErpTheme`، والمكونات المشتركة الاثنا عشر و`ErpFormat` / `StatusStyles` / `InvoiceLine`، و`UiLanguage` و`UiCurrency` (بواجهة عملة لا تعرف القاعدة) و`ShortcutService` و`ErpMudLocalizer`، والأساس من `erp.css` / `erp.js`؛ تُنقل كما هي بنفس الـ namespaces، و`RetailStore.UI` يعتمد عليها فلا تتغير صفحة ويب. خط Cairo يُضمَّن ملفًا داخل المكتبة (نقطة البيع تعمل بلا إنترنت). ربط `PosSession` / `RepSession` بـ `UiLanguage` (اللغة من إعدادات الجهاز كما هي). مضيف تجريبي للتطوير فقط `RetailStore.AppPreview` (Blazor Server، منصات وهمية، غير مُسلَّم) لتشغيل صفحات التطبيقين في المتصفح للّقطات والاختبار. وفي `RetailStore.Pos` / `RetailStore.App`: `AddMudServices` وروابط `index.html` (تُبنى على جهاز صاحب المشروع) | — |
 | **7ب نقطة البيع: الإطار والإعدادات** (✅ تمت الموافقة، القسم 19) | `PosLayout` (شريط علوي `MudAppBar`: اسم المحل، التنقل، المستخدم، متصل / بلا اتصال، إرسال وتحديث بعدد المعلّق)، P1 `/login`، P7 `/settings`، P8 `/database` | D |
 | **7ج نقطة البيع: البيع** (✅ تمت الموافقة، القسم 20) | P2 `/` (الماسح أولًا، الكميات من `PosCart`، الدفع والطباعة والدرج)، P3 `/sales` (فواتير الجهاز وحالتها PENDING / SENT / REJECTED) | B، C |
-| **7د نقطة البيع: المستندات** (✅ بانتظار الموافقة، القسم 21) | P4 `/return`، P5 `/payment`، P6 `/closing` | B |
+| **7د نقطة البيع: المستندات** (✅ تمت الموافقة، القسم 21) | P4 `/return`، P5 `/payment`، P6 `/closing` | B |
 | **7هـ المندوب: الإطار والإعدادات** | `RepLayout` (شريط علوي + تنقل سفلي `MudNavMenu` للهاتف، عرض 360px)، R1 `/login`، R2 `/` (لوحة اليوم)، R9 `/settings`، R10 `/password` | D |
 | **7و المندوب: العملاء والمستندات** | R3 `/customers`، R4 `/customers/{Id}`، R5 `/orders`، R6 `/orders/new/{CustomerId}`، R7 `/invoice/{CustomerId}`، R8 `/payment/{CustomerId}` | A، D، C، B |
 
@@ -378,7 +378,7 @@
 
 **التحقق:** `dotnet build` بلا تحذيرات جديدة؛ 128 xUnit ناجحة؛ `test_web*.py` 107 (الصفحتان تُفحصان بقواعد المهارة مع استثناء اللمس في `PosPagesTests`)؛ نصان جديدان في `i18n_web.py`؛ وتجربة في `RetailStore.AppPreview` على ملف تجربة SQLite بخمسة أصناف وعميل آجل: المسح بالباركود والرمز والاسم، الحفظ والطباعة (رسالة «اختر الطابعة في الإعدادات» كما كانت) والإرسال (`SENT`)، وسؤال المخزون ثم «نعم» يحفظ؛ ولقطات الصفحتين فاتح / داكن، عربي / إنجليزي، 1366px / 1024px، بلا تمرير أفقي للصفحة ولا للجداول.
 
-## 21) المرحلة 7، الدفعة 7د: نقطة البيع، المرتجع وسند القبض وتصفية الصندوق (✅ بانتظار الموافقة)
+## 21) المرحلة 7، الدفعة 7د: نقطة البيع، المرتجع وسند القبض وتصفية الصندوق (✅ تمت الموافقة 2026-12-04)
 نُقلت آخر ثلاث صفحات في نقطة البيع بالمهارة `mudblazor-erp-ui` على القالب B، باستثناءات شاشات اللمس (القسم 17)، وعلى نمط صفحات الويب المعتمدة المقابلة (`/sales-returns` و`/payments` و`/cash-closing`). لم يتغير أي منطق: نفس `PosSession` (`FindForReturnAsync` و`SaveReturnAsync` و`SavePaymentAsync` و`ClosingBoxesAsync` و`ClosingPreviewAsync` و`SaveClosingAsync` و`PrintDocumentAsync`)، ونفس رقم المستند على الجهاز (`ClientRef`: رقم جديد عند كل تعديل، والرقم نفسه عند الإجابة بنعم)، ونفس الرسائل وترتيبها. قيمة سطر المرتجع من `ReturnableLine.Amounts` (`InvoiceCalculator.ReturnAmounts`) كما كانت.
 
 | الصفحة | ما تغيّر |
