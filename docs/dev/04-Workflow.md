@@ -63,7 +63,8 @@
 | لا اسم عمود بلا أقواس في SQL يكون كلمة محجوزة في Access: `AS Currency` و`AS Date` و`AS Text` و`AS Value`… (`test_queries.ReservedAliasTests`) | الخطأ 3141 في 7 شاشات فيها قائمة العملات (`frmSuppliers` و`frmExpenses` و`frmPurchaseInvoice`…) |
 | قائمة `SET` في `UPDATE` تُسند فقط: `InTransit = True`، لا `InTransit <> 0` (`server_code._is_assignment` يتجاوز أقواس الدوال المغلقة مثل `Now()`، و`test_server_code`) | الخطأ 3144 Syntax error in UPDATE statement في إرسال التحويل بين المخازن |
 | لا تقرأ في عبارة واحدة متغيرًا يكتبه استدعاءان `ByRef` فيها: كل استدعاء في سطر ونتيجته في متغير (`test_vba_byref`) | Access نفّذ الاستدعاءين قبل قراءة المتغير: فشل `TestEInvoice` و`TestZatcaApi` |
-| قيمة نص من استعلام محفوظ تُقارن بـ `Tr("...")`، لا بنص عربي (`test_i18n.SavedQueryTextTests`) | فشل `TestQuotations` في الواجهة الإنجليزية |
+| قيمة نص من استعلام محفوظ تُقارن بـ `SavedText("...")` (لغة الملف)، لا بنص عربي ولا بـ `Tr("...")`: `RunAllTests` يعمل بالعربية (`UseLanguage "AR"`) واستعلامات الملف الإنجليزي بالإنجليزية (`test_i18n.SavedQueryTextTests`) | فشل `TestQuotations` في الواجهة الإنجليزية مرتين |
+| اسم عمود في قائمة لا يساوي بعد الترجمة حقلًا في تعبيره (`IIf(Status ...) AS [الحالة]` = `AS [Status]`)؛ وفحص `test_i18n` يقسم الأعمدة متخطيًا ما بين الأقواس (`AS [From]` كان يقطع القائمة) | `TestForms`: الخطأ 3103 Circular reference في `frmVatReturn` بالواجهة الإنجليزية |
 | التاريخ رقم عشري: الدقائق بين وقتين محسوبين تُعدّ على الثواني الكاملة أرقامًا صحيحة (`modOfficeSync.WholeMinutes` = `OfficeSyncRules.WholeMinutes`)، لا `DateDiff("n")` | 10:00 ناقص 14 دقيقة = 9:45:59.99، ففشل `TestOfficeSync` |
 | الضرب يسبق القسمة الصحيحة في VBA: اكتب `(n \ 4) * 3` لا `n \ 4 * 3` (= `n \ 12`) | مصفوفة أصغر من اللازم (Index out of range) |
 | أحرف Windows-1256 فقط في VBA، ولا أرقام عربية (٠-٩): يُفحص رمزها `AscW` | نص مشوّه أو خطأ في التوليد |

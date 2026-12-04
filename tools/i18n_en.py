@@ -513,6 +513,7 @@ EN = {
     'الجهة / البيان': 'Party / description',
     'الجوال': 'Mobile',
     'الحالة': 'Status',
+    'حالة الإقرار': 'Return status',  # not Status: IIf(Status ...) AS [Status] = error 3103 (frmVatReturn)
     'الحجم': 'Size',
     'الحد': 'limit',
     'الحد الأدنى': 'Minimum',

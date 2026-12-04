@@ -9336,7 +9336,7 @@ Private Sub BuildForm_frmVatReturn()
     c.OnClick = EP
     Set c = AddLabel("lblHistoryCap", "«·≈ﬁ—«—«  «·„Õ›ÊŸ… («Œ — ≈ﬁ—«—« ·⁄—÷Â)", 227, 9129, 6804, 312, 9, True, CLR_MUTED, "", 0)
     Set c = AddList("lstReturns", 227, 9469, 12814, 1361, 8, "0;1814;1474;1474;1134;1701;1701;1474", True)
-    c.RowSource = Tr("SELECT VatReturnID, ReturnNumber AS [«·≈ﬁ—«—], Format(PeriodFrom, 'yyyy/mm/dd') AS [„‰], Format(PeriodTo, 'yyyy/mm/dd') AS [≈·Ï], IIf(Status = 'FILED', '„⁄ „œ', '„”Êœ…') AS [«·Õ«·…], Format(NetDue, '#,##0.00') AS [«·’«›Ì], Format(PaidAmount, '#,##0.00') AS [«·„”œœ], Format(FiledDate, 'yyyy/mm/dd') AS [«⁄ ı„œ ›Ì] FROM VatReturns ORDER BY PeriodFrom DESC")
+    c.RowSource = Tr("SELECT VatReturnID, ReturnNumber AS [«·≈ﬁ—«—], Format(PeriodFrom, 'yyyy/mm/dd') AS [„‰], Format(PeriodTo, 'yyyy/mm/dd') AS [≈·Ï], IIf(Status = 'FILED', '„⁄ „œ', '„”Êœ…') AS [Õ«·… «·≈ﬁ—«—], Format(NetDue, '#,##0.00') AS [«·’«›Ì], Format(PaidAmount, '#,##0.00') AS [«·„”œœ], Format(FiledDate, 'yyyy/mm/dd') AS [«⁄ ı„œ ›Ì] FROM VatReturns ORDER BY PeriodFrom DESC")
     c.AfterUpdate = EP
     Set c = AddButton("btnClose", "≈€·«ﬁ", 13041, 10263, 1474, 567, "secondary")
     c.OnClick = EP

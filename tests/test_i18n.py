@@ -68,16 +68,28 @@ def runtime_sql():
 
 
 def select_lists(sql):
+    """The column list of each SELECT, split at its top-level commas. A bracketed name or a quoted text is skipped
+    whole: `AS [From]` once cut the list there, and frmVatReturn's `IIf(Status ...) AS [Status]` went unseen."""
     for part in re.split(r"\bSELECT\b", sql, flags=re.I)[1:]:
-        cols = re.split(r"\bFROM\b", part, maxsplit=1, flags=re.I)[0]
-        depth, buf, out = 0, "", []
-        for ch in cols:
+        depth, buf, out, i = 0, "", [], 0
+        while i < len(part):
+            ch = part[i]
+            if ch in "['\"":
+                close = {"[": "]"}.get(ch, ch)
+                j = part.find(close, i + 1)
+                j = len(part) - 1 if j < 0 else j
+                buf += part[i:j + 1]
+                i = j + 1
+                continue
+            if depth == 0 and re.match(r"FROM\b", part[i:], re.I) and not re.match(r"\w", buf[-1:]):
+                break
             depth += (ch == "(") - (ch == ")")
             if ch == "," and depth == 0:
                 out.append(buf)
                 buf = ""
             else:
                 buf += ch
+            i += 1
         out.append(buf)
         yield out
 
@@ -303,15 +315,34 @@ if __name__ == "__main__":
 
 class SavedQueryTextTests(unittest.TestCase):
     """TestQuotations failed in an English front-end ("the quotations report: expired"): the test compared the
-    StatusName column of a saved query with the Arabic literal, and an English front-end's saved queries give the
-    English text. A value read from a saved query is compared with Tr("...")."""
+    StatusName column of a saved query with the Arabic literal, then with Tr("..."), which RunAllTests makes Arabic
+    (UseLanguage "AR") while the saved queries of an English file hold English. A value read from a saved query is
+    compared with SavedText("..."): the language of the file."""
+
+    @staticmethod
+    def pattern():
+        import queries as Q
+        names = "|".join(sorted({(q[0] if isinstance(q, tuple) else q.name) for q in Q.QUERIES}, key=len, reverse=True))
+        return re.compile(r'DbValue\("SELECT [^"]*\bFROM (%s)\b[^\n]*?(=|<>)\s*(Tr\()?"([^"]*[\u0600-\u06ff][^"]*)"'
+                          % names)
+
+    def test_the_pattern(self):
+        pat = self.pattern()
+        line = 'Check Nz(DbValue("SELECT StatusName FROM QuotationListQuery WHERE QuotationID = " & qid), "") = %s, _'
+        self.assertIsNotNone(pat.search(line % '"منتهي"'))
+        self.assertIsNotNone(pat.search(line % 'Tr("منتهي")'))
+        self.assertIsNone(pat.search(line % 'SavedText("منتهي")'))
 
     def test_no_saved_query_text_compared_with_an_arabic_literal(self):
         import glob
-        import queries as Q
-        names = "|".join(sorted({(q[0] if isinstance(q, tuple) else q.name) for q in Q.QUERIES}, key=len, reverse=True))
-        pat = re.compile(r'DbValue\("SELECT [^"]*\bFROM (%s)\b[^\n]*?(=|<>)\s*"([^"]*[؀-ۿ][^"]*)"' % names)
+        pat = self.pattern()
         for path in sorted(glob.glob(os.path.join(ROOT, "src", "vba", "*.bas"))):
-            for line in open(path, encoding="utf-8"):
-                with self.subTest(module=os.path.basename(path), line=line.strip()[:90]):
-                    self.assertIsNone(pat.search(line))
+            with open(path, encoding="utf-8") as fh:
+                for line in fh:
+                    with self.subTest(module=os.path.basename(path), line=line.strip()[:90]):
+                        self.assertIsNone(pat.search(line))
+
+    def test_saved_text_reads_the_language_of_the_file(self):
+        body = re.search(r"Public Function SavedText\(.*?End Function", read("modLang"), re.S).group(0)
+        for part in ("sessionLang = m_lang", 'm_lang = ""', "SavedText = Tr(Text)", "m_lang = sessionLang"):
+            self.assertIn(part, body)

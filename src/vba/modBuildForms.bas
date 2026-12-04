@@ -9336,7 +9336,7 @@ Private Sub BuildForm_frmVatReturn()
     c.OnClick = EP
     Set c = AddLabel("lblHistoryCap", "الإقرارات المحفوظة (اختر إقرارًا لعرضه)", 227, 9129, 6804, 312, 9, True, CLR_MUTED, "", 0)
     Set c = AddList("lstReturns", 227, 9469, 12814, 1361, 8, "0;1814;1474;1474;1134;1701;1701;1474", True)
-    c.RowSource = Tr("SELECT VatReturnID, ReturnNumber AS [الإقرار], Format(PeriodFrom, 'yyyy/mm/dd') AS [من], Format(PeriodTo, 'yyyy/mm/dd') AS [إلى], IIf(Status = 'FILED', 'معتمد', 'مسودة') AS [الحالة], Format(NetDue, '#,##0.00') AS [الصافي], Format(PaidAmount, '#,##0.00') AS [المسدد], Format(FiledDate, 'yyyy/mm/dd') AS [اعتُمد في] FROM VatReturns ORDER BY PeriodFrom DESC")
+    c.RowSource = Tr("SELECT VatReturnID, ReturnNumber AS [الإقرار], Format(PeriodFrom, 'yyyy/mm/dd') AS [من], Format(PeriodTo, 'yyyy/mm/dd') AS [إلى], IIf(Status = 'FILED', 'معتمد', 'مسودة') AS [حالة الإقرار], Format(NetDue, '#,##0.00') AS [الصافي], Format(PaidAmount, '#,##0.00') AS [المسدد], Format(FiledDate, 'yyyy/mm/dd') AS [اعتُمد في] FROM VatReturns ORDER BY PeriodFrom DESC")
     c.AfterUpdate = EP
     Set c = AddButton("btnClose", "إغلاق", 13041, 10263, 1474, 567, "secondary")
     c.OnClick = EP

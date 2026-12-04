@@ -12,10 +12,10 @@
 |---|---|
 | فرع العمل | `claude/gifted-cray-56ahux` (فيه كل الشغل بعد دمج `claude/retail-store-management-access-enwx66`) |
 | مكان العمل | **السحابة (claude.ai/code)** بطلب صاحب المشروع، حتى يبلغ بالنقل إلى جهازه. ملفات Markdown تُحدَّث بعد كل عملية في الحالتين |
-| آخر عملية | **دمج فرع التسليم في فرع العمل.** الكوميتات الست في `claude/retail-store-management-access-enwx66` (إصلاحات `RunAllTests` على قاعدة الاستضافة، `OfficeSyncDue` بالدقائق الكاملة وبوقت رقمي، `FitControls` على الشاشة العريضة، `RemoveDemoData` بلا `BACKUP DATABASE` عبر `ServerDataCopy`) دخلت `claude/gifted-cray-56ahux`. ما أصلحه الفرعان كلٌّ بطريقته صار حلًا واحدًا: `WholeMinutes` بدل `WholeSecond`، و`ActivationCodeWith` بسر اختبار بدل كتابة كود التفعيل في الحزمة (`release.with_test_code` حُذف، و`modTestSecurity` يُنسخ كما هو)، وفحص `test_vba_byref` الأشمل. **من الآن هذا الفرع وحده فيه كل الشغل** |
+| آخر عملية | **`RunAllTests` على جهاز صاحب المشروع بعد الدمج (واجهة إنجليزية مربوطة بقاعدة الاستضافة): 4 اختبارات فشلت.** (1) `TestForms`: `frmVatReturn` خطأ 3103 لأن `IIf(Status ...) AS [الحالة]` صار `AS [Status]` بالإنجليزية ← `[حالة الإقرار]` (Return status)؛ وفحص `test_i18n` لم يره لأن تقسيم الأعمدة كان يقف عند `AS [From]`، فصار يتخطى ما بين الأقواس والنصوص. (2) `TestQuotations`: `Tr("منتهي")` يعطي العربية في `RunAllTests` (`UseLanguage "AR"`) واستعلامات الملف الإنجليزي بالإنجليزية ← الدالة الجديدة `SavedText` (لغة الملف، `modLang`). (3) `TestOfficeSync` و(4) `TestProductUnits`: هما بالضبط ما أصلحته كوميتات الدمج (`IsNumeric` في `OfficeSyncDue`، و`DbValue` بدل `DLookup` في `FindProductCode`)، فالأرجح أن الواجهة بُنيت من حزمة قبل الدمج |
 | بانتظار موافقة صاحب المشروع | لا شيء. اختار صاحب المشروع بعد الخطة 7: **مساعدة التسليم** (لا ميزات جديدة حتى يعمل البرنامج عند العميل) |
-| الخطوة التالية | صاحب المشروع: تنزيل المشروع من جديد من هذا الفرع (`claude/gifted-cray-56ahux`)، ثم `python tools\release.py package`، ثم `release\RetailStore\tools\BuildFrontEnd.vbs` **بالعربية وبلا بيانات تجريبية**، و`RunAllTests`، ثم `MakeAccde.vbs`، ثم `RemoveDemoData` على قاعدة الاستضافة إن كانت فيها بيانات تجريبية (`docs/88`) |
-| الاختبارات | بعد دمج فرع التسليم (2026-12-04): 1707 اختبار Python: 1694 ناجحة و13 متخطّاة (SQL Server حقيقي ومكتبات اختيارية)، ومعها `dotnet test` داخل `test_web` |
+| الخطوة التالية | صاحب المشروع: `git pull` (أو تنزيل الفرع `claude/gifted-cray-56ahux` من جديد)، ثم `python tools\release.py package` **من جديد** (الحزمة تنسخ `dist\vba` وقت عملها)، ثم `BuildFrontEnd.vbs` من `release\RetailStore\tools` واختيار اللغة المطلوبة (العربية للعميل)، و`RunAllTests`، ثم `MakeAccde.vbs` و`RemoveDemoData` (`docs/88`) |
+| الاختبارات | بعد إصلاح `frmVatReturn` و`SavedText` (2026-12-04): 1709 اختبار Python: 1696 ناجحة و13 متخطّاة، ومعها `dotnet test` داخل `test_web` |
 | آخر وثيقة | `docs/88-Delivery-Installation.md`، فالوثيقة التالية `docs/89-...md` |
 | آخر صف في جدول التثبيت في `README.md` | 82 |
 
@@ -119,6 +119,7 @@
 ## 5) سجل العمليات (الأحدث أولًا)
 | العملية | النتيجة |
 |---|---|
+| `RunAllTests` بعد الدمج (واجهة إنجليزية على الاستضافة): `frmVatReturn` خطأ 3103 (`AS [حالة الإقرار]`، وإصلاح تقسيم الأعمدة في `test_i18n`)، و`TestQuotations` بـ `SavedText` (لغة الملف)؛ `TestOfficeSync` و`TestProductUnits` أصلحهما الدمج: يلزم عمل الحزمة من جديد | ✅ |
 | دمج فرع التسليم `claude/retail-store-management-access-enwx66` (6 كوميتات) في `claude/gifted-cray-56ahux`: الإصلاحات التي صُنعت مرتين صارت واحدة: `WholeMinutes` / `MinuteIndex` و`IsNumeric` في `OfficeSyncDue` بدل `WholeSecond`، و`ActivationCodeWith("TEST-SECRET")` في `TestSecurity` بدل تعديل `modTestSecurity` في الحزمة (حُذف `release.with_test_code`)، واستدعاء `ByRef` في سطر ونتيجته في متغير (`TestEInvoice` / `TestZatcaApi`)، وقيم «ملخص اليوم» بتواريخ اليوم والحركات؛ ودخل مع الدمج `SqlNow` و`DbValue` داخل المعاملات و`FitControls` و`ServerDataCopy`؛ وتوحدت القواعد في `AGENTS.md` و`04-Workflow.md` | ✅ |
 | التسليم الخطوة 5 (1): إصلاح أخطاء `RunAllTests` على جهاز صاحب المشروع (`AS Currency` 3141، `SET ... <> 0` 3144، كود التفعيل في الحزمة، استدعاءان `ByRef` في عبارة، `Tr("منتهي")`، `WholeSecond`)، واختبار لكل منها، وطباعة القيم في فحصين لم يُعرف سببهما | ✅ |
 | الموافقة على الدفعة 7و (المندوب: العملاء والعميل والطلبيات والطلبية الجديدة والفاتورة والتحصيل) من المرحلة 7؛ وبها اكتملت المرحلة 7 لإعادة التصميم (نقطة البيع وتطبيق المندوب)؛ بانتظار اختيار الخطوة التالية | ✅ |

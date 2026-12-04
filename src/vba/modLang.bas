@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 3495
+Private Const ENTRY_COUNT As Long = 3496
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean
@@ -71,6 +71,17 @@ Public Sub UseLanguage(ByVal LangCode As String)
     ' This session only (the tests): does not change the file.
     m_lang = UCase$(LangCode)
 End Sub
+
+Public Function SavedText(ByVal Text As Variant) As Variant
+    ' A text as the saved queries hold it: they were built in the language of the file (UILanguage), which
+    ' UseLanguage does not change. RunAllTests runs in Arabic, so Tr gave the Arabic text in an English file
+    ' (TestQuotations "the quotations report: expired" failed on the owner's PC).
+    Dim sessionLang As String
+    sessionLang = m_lang
+    m_lang = ""
+    SavedText = Tr(Text)
+    m_lang = sessionLang
+End Function
 
 Public Function MSG_RTL() As Long
     ' vbMsgBoxRight + vbMsgBoxRtlReading in the Arabic interface

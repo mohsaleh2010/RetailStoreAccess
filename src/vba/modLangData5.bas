@@ -650,6 +650,7 @@ Private Sub D5_6()
     LangAdd "جداول مختلفة", "Tables that differ"
     LangAdd "جوال التوصيل", "Delivery mobile"
     LangAdd "حالة الإرسال", "Sending status"
+    LangAdd "حالة الإقرار", "Return status"
     LangAdd "حالة التسوية", "Reconciliation status"
     LangAdd "حذف آخر فترة", "Delete the last period"
     LangAdd "حذف الموازنة", "Delete the budget"
@@ -753,10 +754,10 @@ Private Sub D5_6()
     LangAdd "اختر المورد", "Choose the supplier"
     LangAdd "اسم التصنيف", "Category name"
     LangAdd "اسم الصندوق", "Box name"
-    LangAdd "اسم القائمة", "List name"
 End Sub
 
 Private Sub D5_7()
+    LangAdd "اسم القائمة", "List name"
     LangAdd "اسم المصروف", "Expense name"
     LangAdd "اسم المندوب", "Sales rep name"
     LangAdd "اعتماد وحجز", "Approve and reserve"
@@ -876,10 +877,10 @@ Private Sub D5_7()
     LangAdd "منخفض: الحد", "Low: level"
     LangAdd "مهام المكتب", "Office tasks"
     LangAdd "نتيجة الطلب", "Request result"
-    LangAdd "نوع العملية", "Transaction type"
 End Sub
 
 Private Sub D5_8()
+    LangAdd "نوع العملية", "Transaction type"
     LangAdd "نوع المستند", "Document type"
     LangAdd "نوع المصروف", "Expense type"
     LangAdd "وحدات الصنف", "Product units"
@@ -970,5 +971,4 @@ Private Sub D5_8()
     LangAdd "شاشة البيع", "Sales screen"
     LangAdd "صافي الربح", "Net profit"
     LangAdd "صالة إنتاج", "Production hall"
-    LangAdd "صرفه البنك", "Cashed by the bank"
 End Sub

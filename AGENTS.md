@@ -192,8 +192,9 @@ VBA is never compiled here, so these are enforced by tests and must be followed 
 - Dates: set `Calendar = vbCalGreg` (Saudi PCs may default to Hijri); show dates with `GDate`.
 - English interface: never compare SQL with an Arabic literal (`= 'نقدي'`), the literals are translated.
   A list column alias must not equal, once translated, a field of its own expression, even qualified
-  (`Format(q.Cost, ...) AS [التكلفة]` becomes `AS [Cost]`: circular reference) - choose a caption whose
-  English differs (`[تكلفة الأصل]` = Asset cost). `test_i18n` checks it.
+  (`Format(q.Cost, ...) AS [التكلفة]` becomes `AS [Cost]`: circular reference, error 3103) - choose a caption whose
+  English differs (`[تكلفة الأصل]` = Asset cost, `[حالة الإقرار]` = Return status). `test_i18n` checks it (its column split skips
+  bracketed names: `AS [From]` once hid the rest of the list).
 - Master data names: SQL that shows the name of an account, payment method, journal source or stock move
   type, role, permission, screen, category, unit, expense type, customer, supplier, cash box, bank, cost centre
   or sales rep reads `[@Accounts] AS a` (also `[@PaymentMethods]`, `[@JournalSourceTypes]`, `[@TransactionTypes]`,
@@ -284,7 +285,7 @@ VBA is never compiled here, so these are enforced by tests and must be followed 
   variable is filled by one call per statement, never by two calls of an expression that also reads it (VBA read it after both:
   `test_vba_byref`); code that runs inside an open transaction reads with `DbValue`, never `DLookup` (it does not see the
   transaction on linked server tables); this computer's time goes into SQL as a literal (`SqlNow()`, `SqlDate(Date)`), never
-  `Now()` / `Date()` (the server may evaluate it with its own clock and time zone); a text read from a saved query is compared with `Tr("...")`; in VBA `Date - Date` is a Double and `IsDate(Double)`
+  `Now()` / `Date()` (the server may evaluate it with its own clock and time zone); a text read from a saved query is compared with `SavedText("...")` (the language of the file: `RunAllTests` runs in Arabic with `UseLanguage "AR"`, so `Tr` gives Arabic in an English file); in VBA `Date - Date` is a Double and `IsDate(Double)`
   is False: a function that takes a time as a Variant accepts `IsNumeric` too (`OfficeSyncDue`); minutes between times are
   counted on whole seconds (`modOfficeSync.WholeMinutes` = `OfficeSyncRules.WholeMinutes`); a test never depends on the release `LICENSE_SECRET` (`ActivationCodeWith`).
 - **Python on Windows**: the tools and tests run on the owner's Windows PC too: build paths with `os.path.join`, never by replacing `/` in `__file__`; `os.path.relpath` raises `ValueError` across drives (repository on `E:`, temp on `C:`), so a path printed goes through `shown(...)` (`test_delivery.WindowsPathTests`).

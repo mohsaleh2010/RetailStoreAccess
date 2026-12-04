@@ -413,7 +413,7 @@ def layout_fiscal_periods() -> FormModel:
 # ------------------------------------------------------------------ VAT return
 VAT_HISTORY = ("SELECT VatReturnID, ReturnNumber AS [الإقرار], Format(PeriodFrom, 'yyyy/mm/dd') AS [من], "
                "Format(PeriodTo, 'yyyy/mm/dd') AS [إلى], "
-               "IIf(Status = 'FILED', 'معتمد', 'مسودة') AS [الحالة], Format(NetDue, '#,##0.00') AS [الصافي], "
+               "IIf(Status = 'FILED', 'معتمد', 'مسودة') AS [حالة الإقرار], Format(NetDue, '#,##0.00') AS [الصافي], "
                "Format(PaidAmount, '#,##0.00') AS [المسدد], Format(FiledDate, 'yyyy/mm/dd') AS [اعتُمد في] FROM VatReturns "
                "ORDER BY PeriodFrom DESC")
 

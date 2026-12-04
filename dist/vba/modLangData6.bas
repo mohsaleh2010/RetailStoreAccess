@@ -18,6 +18,7 @@ Public Sub LangData6()
 End Sub
 
 Private Sub D6_1()
+    LangAdd "ÕÑİå ÇáÈäß", "Cashed by the bank"
     LangAdd "ØÑíŞÉ ÇáÑÏ", "Refund method"
     LangAdd "ÚÏÏ ÇáŞíæÏ", "Number of entries"
     LangAdd "Úáì ÇáÍÓÇÈ", "On account"
@@ -137,10 +138,10 @@ Private Sub D6_1()
     LangAdd "ÑŞã ÇáÌÑÏ", "Count number"
     LangAdd "ÑŞã ÇáÓäÏ", "Voucher number"
     LangAdd "ÑŞã ÇáÔíß", "Cheque number"
-    LangAdd "ÑŞã ÇáÚÑÖ", "Quotation no."
 End Sub
 
 Private Sub D6_2()
+    LangAdd "ÑŞã ÇáÚÑÖ", "Quotation no."
     LangAdd "ÑŞã ÇáŞíÏ", "Entry number"
     LangAdd "ÑŞã Çáíæã", "Day number"
     LangAdd "ÓÇÎä ÌÏğÇ", "Extra hot"
@@ -260,10 +261,10 @@ Private Sub D6_2()
     LangAdd "ÓßÑ Şáíá", "Little sugar"
     LangAdd "ÓäÏ ÌÏíÏ", "New voucher"
     LangAdd "ÔÑÇÁ ÂÌá", "Credit purchase"
-    LangAdd "ÔåÑ ÌÏíÏ", "New month"
 End Sub
 
 Private Sub D6_3()
+    LangAdd "ÔåÑ ÌÏíÏ", "New month"
     LangAdd "Ôíß ÕÇÏÑ", "Issued cheque"
     LangAdd "Ôíß ãÑÊÏ", "Bounced cheque"
     LangAdd "Ôíß æÇÑÏ", "Received cheque"
@@ -383,10 +384,10 @@ Private Sub D6_3()
     LangAdd "ÇáãäØŞÉ", "Region"
     LangAdd "ÇáãäİĞÉ", "Done"
     LangAdd "ÇáäÊíÌÉ", "Result of visit"
-    LangAdd "ÇáäŞÏíÉ", "Cash"
 End Sub
 
 Private Sub D6_4()
+    LangAdd "ÇáäŞÏíÉ", "Cash"
     LangAdd "ÇáæÍÏÇÊ", "Units"
     LangAdd "ÈÇáÎÇÏã", "to the server"
     LangAdd "ÈÇáØÑíŞ", "In transit"
@@ -506,10 +507,10 @@ Private Sub D6_4()
     LangAdd "ÏíÓãÈÑ", "December"
     LangAdd "ÓÈÊãÈÑ", "September"
     LangAdd "ÓÊãÇÆÉ", "six hundred"
-    LangAdd "ÕÑİ ãä", "Issue from"
 End Sub
 
 Private Sub D6_5()
+    LangAdd "ÕÑİ ãä", "Issue from"
     LangAdd "ÚãæáÇÊ", "Commissions"
     LangAdd "ÚãíáğÇ", "customers"
     LangAdd "İÇÊæÑÉ", "Invoice"
@@ -629,10 +630,10 @@ Private Sub D6_5()
     LangAdd "ÒíÇÏÉ", "Overage"
     LangAdd "ÓÈÚæä", "seventy"
     LangAdd "ÓÌáÇÊ", "Rows"
-    LangAdd "ÕäİğÇ", "items"
 End Sub
 
 Private Sub D6_6()
+    LangAdd "ÕäİğÇ", "items"
     LangAdd "ØÇæáÉ", "Table"
     LangAdd "ØÈÇÚÉ", "Print"
     LangAdd "ØáÈíÉ", "Order"
@@ -752,10 +753,10 @@ Private Sub D6_6()
     LangAdd "ÈÚÏ", "After"
     LangAdd "Èäí", "Brown"
     LangAdd "ÈíÚ", "Sale"
-    LangAdd "ÊãÊ", "Done"
 End Sub
 
 Private Sub D6_7()
+    LangAdd "ÊãÊ", "Done"
     LangAdd "ÍÊì", "Until"
     LangAdd "ÍĞİ", "Delete"
     LangAdd "ÍİÙ", "Save"

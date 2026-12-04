@@ -722,7 +722,7 @@ Public Function TestQuotations() As Boolean
     CurrentDb.Execute "UPDATE Quotations SET ValidUntil = " & SqlDate(Date - 1) & " WHERE QuotationID = " & qid, dbFailOnError + dbSeeChanges
     CheckQt QtState(qid) = "EXPIRED" And Len(QuotationToOrder(qid, orderID)) > 0 And _
             Len(InvoiceQuotation(qid, "CASH", invID)) > 0, "ַבÚׁײ ַבדהÊום בַ םÊֽזרב", passed, failed, Report
-    CheckQt Nz(DbValue("SELECT StatusName FROM QuotationListQuery WHERE QuotationID = " & qid), "") = Tr("דהÊום"), _
+    CheckQt Nz(DbValue("SELECT StatusName FROM QuotationListQuery WHERE QuotationID = " & qid), "") = SavedText("דהÊום"), _
             "ÊÞׁםׁ ַבÚׁזײ: דהÊום", passed, failed, Report
     CurrentDb.Execute "UPDATE Quotations SET ValidUntil = " & SqlDate(Date + 14) & " WHERE QuotationID = " & qid, dbFailOnError + dbSeeChanges
 

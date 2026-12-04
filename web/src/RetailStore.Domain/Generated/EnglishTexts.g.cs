@@ -2109,6 +2109,7 @@ public static partial class EnglishTexts
         ["جوال المورد"] = "Supplier mobile",
         ["حالة إرسال فواتير البيع والمرتجعات للمنظومة، وإعادة الإرسال"] = "Sending status of sales invoices and returns, and resending",
         ["حالة الإرسال"] = "Sending status",
+        ["حالة الإقرار"] = "Return status",
         ["حالة التسوية"] = "Reconciliation status",
         ["حبة"] = "Piece",
         ["حتى"] = "Until",
