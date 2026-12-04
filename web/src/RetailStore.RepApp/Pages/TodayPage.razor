@@ -1,54 +1,89 @@
 @page "/"
 @implements IDisposable
 @inject RepSession S
+@inject UiLanguage L
 
+@* The day of the rep (template D, redesign batch 7E): the figures of the rep in StatCard (his customers, their balances,
+   his credit limit, the van), then the visits of the day from VisitBoard (RepSession.Visits) with the plan of the day
+   from the route (RepSession.PlanDay) when none is there yet. Each visit opens its customer. *@
 @if (S.Snapshot is { } snap)
 {
-    <section class="rep-card">
-        <h2>@S.T("زيارات اليوم") <small>@today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</small></h2>
+    <PageHeader Title="@L.T("اليوم")" Icon="@Icons.Material.Outlined.Today">
+        <Status><bdi dir="ltr" class="erp-num rep-date">@today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</bdi></Status>
+    </PageHeader>
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="6">
+            <StatCard Title="@L.T("عملائي")" Icon="@Icons.Material.Outlined.Groups" Href="customers"
+                      Value="@snap.Customers.Count(c => c.Assigned).ToString(CultureInfo.InvariantCulture)" />
+        </MudItem>
+        <MudItem xs="6">
+            <StatCard Title="@L.T("أرصدة عملائي")" Icon="@Icons.Material.Outlined.AccountBalanceWallet" Color="Color.Warning">
+                <ValueContent><MoneyText Value="snap.Profile.CustomersBalance" /></ValueContent>
+            </StatCard>
+        </MudItem>
+        <MudItem xs="6">
+            <StatCard Title="@L.T("حد الائتمان")" Icon="@Icons.Material.Outlined.CreditScore" Color="Color.Info">
+                <ValueContent><MoneyText Value="snap.Profile.CreditLimit" /></ValueContent>
+            </StatCard>
+        </MudItem>
+        <MudItem xs="6">
+            <StatCard Title="@L.T("مخزن السيارة")" Icon="@Icons.Material.Outlined.LocalShipping" Color="Color.Secondary"
+                      Value="@(snap.Profile.VanWarehouseName ?? "-")" Class="rep-stat-text" />
+        </MudItem>
+    </MudGrid>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <div class="rep-section-head mb-3">
+            <MudText Typo="Typo.h6">@L.T("زيارات اليوم")</MudText>
+            @if (snap.CanVisits && visits.Count > 0)
+            {
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary">
+                    <bdi dir="ltr">@visits.Count(v => v.Result != "PENDING") / @visits.Count</bdi>
+                </MudChip>
+            }
+        </div>
         @if (!snap.CanVisits)
         {
-            <p class="rep-empty">@S.T("ليست لديك صلاحية خط السير وزيارات المندوبين.")</p>
+            <MudAlert Severity="Severity.Info" Variant="Variant.Text" Dense="true">@L.T("ليست لديك صلاحية خط السير وزيارات المندوبين.")</MudAlert>
+        }
+        else if (visits.Count == 0)
+        {
+            <EmptyState Icon="@Icons.Material.Outlined.Route" Title="@L.T("لا زيارات لهذا اليوم بعد.")"
+                        ActionText="@L.T("خطة اليوم من خط السير")" ActionIcon="@Icons.Material.Outlined.Route" OnAction="Plan" />
         }
         else
         {
-            var visits = S.Visits(today);
-            if (visits.Count == 0)
-            {
-                <p class="rep-empty">@S.T("لا زيارات لهذا اليوم بعد.")</p>
-                <button class="rep-primary" @onclick="() => S.PlanDay(today)">@S.T("خطة اليوم من خط السير")</button>
-            }
-            <ul class="rep-list">
+            <MudList T="int" Class="rep-visits" Padding="false">
                 @foreach (var v in visits)
                 {
-                    <li>
-                        <a href="@($"customers/{v.CustomerID}")">
-                            <strong>@v.CustomerName</strong>
-                            <span class="rep-tag @Css(v.Result)">@S.VisitResultText(v.Result)</span>
-                            @if (!v.IsPlanned)
-                            {
-                                <small>@S.T("خارج خط السير")</small>
-                            }
-                            @if (v.Waiting)
-                            {
-                                <small class="rep-wait">@S.T("بانتظار الإرسال")</small>
-                            }
-                        </a>
-                    </li>
+                    <MudListItem T="int" Href="@($"customers/{v.CustomerID}")" Class="rep-visit"
+                                 Icon="@(v.Result == "PENDING" ? Icons.Material.Outlined.Schedule : Icons.Material.Outlined.TaskAlt)"
+                                 IconColor="@(v.Result == "PENDING" ? Color.Warning : Color.Success)">
+                        <div class="rep-visit-body">
+                            <span class="rep-visit-name">@v.CustomerName</span>
+                            <span class="rep-visit-tags">
+                                <StatusChip Text="@S.VisitResultText(v.Result)" Color="@(v.Result == "PENDING" ? Color.Warning : Color.Success)" />
+                                @if (!v.IsPlanned)
+                                {
+                                    <StatusChip Text="@L.T("خارج خط السير")" Color="Color.Info" />
+                                }
+                                @if (v.Waiting)
+                                {
+                                    <StatusChip Text="@L.T("بانتظار الإرسال")" Color="Color.Warning" />
+                                }
+                            </span>
+                        </div>
+                    </MudListItem>
                 }
-            </ul>
+            </MudList>
         }
-    </section>
-    <section class="rep-card rep-numbers">
-        <div><small>@S.T("عملائي")</small><b>@snap.Customers.Count(c => c.Assigned)</b></div>
-        <div><small>@S.T("أرصدة عملائي")</small><b>@OrderSlip.Amount(snap.Profile.CustomersBalance)</b></div>
-        <div><small>@S.T("حد الائتمان")</small><b>@OrderSlip.Amount(snap.Profile.CreditLimit)</b></div>
-        <div><small>@S.T("مخزن السيارة")</small><b>@(snap.Profile.VanWarehouseName ?? "-")</b></div>
-    </section>
+    </MudPaper>
 }
 
 @code {
     private DateTime today;
+    private List<BoardVisit> visits = [];
 
     protected override void OnInitialized()
     {
@@ -56,9 +91,18 @@
         S.Changed += Refresh;
     }
 
-    private void Refresh() => InvokeAsync(StateHasChanged);
+    // the visits are read again on each change of the session (a sync, a plan, a visit recorded)
+    protected override void OnParametersSet() => Load();
+
+    private void Load() => visits = S.Snapshot is null ? [] : S.Visits(today);
+
+    private void Plan() => S.PlanDay(today);
+
+    private void Refresh() => InvokeAsync(() =>
+    {
+        Load();
+        StateHasChanged();
+    });
 
     public void Dispose() => S.Changed -= Refresh;
-
-    private static string Css(string result) => result == "PENDING" ? "rep-tag-open" : "rep-tag-done";
 }

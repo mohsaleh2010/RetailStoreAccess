@@ -6,7 +6,8 @@
     </Found>
     <NotFound>
         <LayoutView Layout="typeof(RepLayout)">
-            <p class="rep-empty">@S.T("الصفحة غير موجودة")</p>
+            <EmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L.T("الصفحة غير موجودة")" ActionText="@L.T("اليوم")"
+                        ActionIcon="@Icons.Material.Outlined.Today" ActionHref="./" />
         </LayoutView>
     </NotFound>
 </Router>

@@ -3742,6 +3742,7 @@ public static partial class EnglishTexts
         ["هذا التحويل ليس بانتظار الاستلام"] = "This transfer is not waiting for a receipt",
         ["هذا التقرير يعرض التكلفة والأرباح ويحتاج صلاحية «تقارير الأرباح والضريبة"] = "This report shows costs and profits and needs the permission Profit and VAT reports",
         ["هذا الجهاز"] = "This computer",
+        ["هذا الجوال"] = "This phone",
         ["هذا الحساب معطّل. راجع مدير النظام"] = "This account is disabled. Ask the system administrator",
         ["هذا الخيار للمبرمج فقط"] = "This option is for the developer only",
         ["هذا الرصيد مرحّل. لتعديله ألغِ ترحيله بزر الحذف في سطره، ثم عدّله ورحّله من جديد"] = "This balance is posted. To change it, unpost it with the delete button of its line, then edit and post it again",

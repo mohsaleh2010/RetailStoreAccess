@@ -438,6 +438,8 @@ WEB_EN = {
     # phase 7, batch 7D (the documents of the POS)
     'تحصيل من عميل آجل: يُحفظ في البرنامج فورًا ويُطبع': 'A receipt from a credit customer: saved on the program at once and printed',
     'سند القبض': 'Receipt',
+    # phase 7, batch 7E (the frame and the settings of the rep app)
+    'هذا الجوال': 'This phone',
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

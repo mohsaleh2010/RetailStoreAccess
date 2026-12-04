@@ -1,19 +1,50 @@
 @page "/login"
 @inject RepSession S
+@inject UiLanguage L
 @inject NavigationManager Nav
 
-<section class="rep-card rep-login">
-    <h1>@S.T("تطبيق المندوب")</h1>
-    <label>@S.T("عنوان الخادم")<input dir="ltr" @bind="server" placeholder="https://" /></label>
-    <label>@S.T("اسم المستخدم")<input dir="ltr" @bind="user" autocomplete="username" /></label>
-    <label>@S.T("كلمة المرور")<input dir="ltr" type="password" @bind="password" autocomplete="current-password" /></label>
-    @if (message.Length > 0)
-    {
-        <p class="rep-error">@message</p>
-    }
-    <button class="rep-primary" disabled="@busy" @onclick="LoginAsync">@S.T("دخول")</button>
-    <button class="rep-link" @onclick="() => S.SetLanguage(!S.English)">@(S.English ? "العربية" : "English")</button>
-</section>
+@* The login of the rep (template D, a card as the web login, redesign batch 7E): the same RepSession.LoginAsync with the
+   address of the server, then the password change or the first sync and the day. A phone: large fields and button. *@
+<div class="rep-center">
+    <MudPaper Outlined="true" Class="rep-card-narrow pa-4">
+        <PageHeader Title="@L.T("تسجيل الدخول")" Description="@L.T("تطبيق المندوب")" Icon="@Icons.Material.Outlined.Login" />
+        @if (message.Length > 0)
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4 rep-pre" role="alert">@message</MudAlert>
+        }
+        <MudGrid Spacing="3">
+            <MudItem xs="12">
+                <MudTextField T="string" @bind-Value="server" Label="@L.T("عنوان الخادم")" Placeholder="https://"
+                              Variant="Variant.Outlined" Margin="Margin.Normal" Immediate="true" Class="rep-ltr"
+                              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Dns"
+                              UserAttributes="@(Attributes("url", "url"))" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField T="string" @bind-Value="user" Label="@L.T("اسم المستخدم")" Variant="Variant.Outlined"
+                              Margin="Margin.Normal" Immediate="true" AutoFocus="@(server.Length > 0 && user.Length == 0)"
+                              Class="rep-ltr" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Person"
+                              UserAttributes="@(Attributes("username", "text"))" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField T="string" @bind-Value="password" Label="@L.T("كلمة المرور")" InputType="InputType.Password"
+                              Variant="Variant.Outlined" Margin="Margin.Normal" Immediate="true" OnKeyUp="KeyAsync"
+                              AutoFocus="@(user.Length > 0)" Class="rep-ltr" Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Outlined.Lock"
+                              UserAttributes="@(Attributes("current-password", "text"))" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true" Class="rep-big"
+                           StartIcon="@Icons.Material.Outlined.Login" Disabled="@busy" OnClick="LoginAsync">@L.T("دخول")</MudButton>
+                @if (busy)
+                {
+                    <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mt-2" />
+                }
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Large" StartIcon="@Icons.Material.Outlined.Translate"
+               OnClick="() => S.SetLanguage(!S.English)">@(S.English ? "العربية" : "English")</MudButton>
+</div>
 
 @code {
     private string server = "", user = "", password = "", message = "";
@@ -26,8 +57,23 @@
         user = S.Username;
     }
 
+    private static Dictionary<string, object?> Attributes(string autocomplete, string inputMode) =>
+        new() { ["autocomplete"] = autocomplete, ["inputmode"] = inputMode, ["autocapitalize"] = "off" };
+
+    private async Task KeyAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await LoginAsync();
+        }
+    }
+
     private async Task LoginAsync()
     {
+        if (busy)
+        {
+            return;
+        }
         busy = true;
         message = await S.LoginAsync(server, user, password);
         busy = false;

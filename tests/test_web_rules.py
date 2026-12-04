@@ -78,6 +78,21 @@ def pos_approved_pages():
     return files
 
 
+REP = os.path.join(WEB_SRC, "RetailStore.RepApp")
+
+
+def rep_approved_pages():
+    """The .razor files of the rows marked ✅ in the rep app table of the inventory (section 4, redesign phase 7)."""
+    text = read(INVENTORY)
+    table = text[text.index("## 4)"):text.index("## 5)")]
+    files = []
+    for row in table.splitlines():
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        if len(cells) >= 7 and cells[6].startswith("✅"):
+            files += re.findall(r"`([^`]+\.razor)`", cells[2])
+    return files
+
+
 def page_problems(rel, text, touch=False):
     problems = []
     wrapper = "<DataScreen T=" in text
@@ -142,6 +157,51 @@ class PosPagesTests(unittest.TestCase):
         tag = '<MudTextField @bind-Value="x" Variant="Variant.Outlined" Margin="Margin.Dense" />'
         self.assertTrue(any("Normal" in p for p in field_problems(tag, touch=True)))
         self.assertEqual(field_problems(tag.replace("Dense", "Normal"), touch=True), [])
+
+
+class RepPagesTests(unittest.TestCase):
+    """Redesign phase 7, batches 7E-7F (docs/ui-inventory.md sections 17 and 22): the rep app pages marked ✅ follow the same
+    rules with the touch exception, the frame RepLayout is MudBlazor with a bottom bar and the dark mode of the phone, and
+    the plain rules of repapp.css stay inside .rep-legacy until the last page moves."""
+
+    def test_every_approved_rep_page_follows_the_rules(self):
+        for rel in rep_approved_pages():
+            with self.subTest(rel):
+                path = os.path.join(REP, *rel.split("/"))
+                self.assertTrue(os.path.isfile(path), rel)
+                self.assertEqual(page_problems(rel, read(path), touch=True), [])
+                self.assertNotIn("S.T(", read(path), "texts through L.T (UiLanguage), bound to the language of the phone")
+
+    def test_the_frame_of_the_rep_app(self):
+        if not rep_approved_pages():
+            self.skipTest("no rep page moved yet")
+        layout = read(os.path.join(REP, "Layout", "RepLayout.razor"))
+        for part in ("<MudRTLProvider", 'IsDarkMode="@S.Dark"', "ErpTheme.Theme", "<MudAppBar", "<MudDialogProvider",
+                     "<MudNavMenu", "<MudNavLink"):
+            self.assertIn(part, layout)
+        self.assertEqual([p for p in page_problems("Layout/RepLayout.razor", layout, touch=True) if "PageHeader" not in p], [])
+        self.assertIn('store.Get("Theme") == "dark"', read(os.path.join(REP, "Offline", "RepSession.cs")))
+        css = read(os.path.join(REP, "wwwroot", "repapp.css"))
+        self.assertNotRegex(css, r"(?m)^\s*(:root|html|body|\*|button|input|label|select|h1|h2)\b",
+                            "no plain element rules outside .rep-legacy")
+        self.assertNotRegex(css, r"#[0-9A-Fa-f]{3,6}\b", "colors come from the theme")
+
+    def test_the_legacy_pages_are_the_pages_not_moved(self):
+        """RepLayout wraps in rep-legacy exactly the routes of the pages not marked ✅ yet."""
+        layout = read(os.path.join(REP, "Layout", "RepLayout.razor"))
+        moved = {os.path.basename(p) for p in rep_approved_pages()}
+        pages = os.path.join(REP, "Pages")
+        legacy = set()
+        for name in os.listdir(pages):
+            if name.endswith(".razor") and name not in moved:
+                route = re.search(r'@page "/([^"/]*)', read(os.path.join(pages, name))).group(1)
+                legacy.add(route)
+        if not legacy:
+            self.assertNotIn("rep-legacy", layout)
+            return
+        m = re.search(r"Legacy => [^;]*", layout)
+        self.assertIsNotNone(m)
+        self.assertEqual(set(re.findall(r'"(\w+)"', m.group(0))), legacy)
 
 
 class SkillTests(unittest.TestCase):

@@ -1,46 +1,91 @@
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject RepSession S
+@inject UiLanguage L
 @inject NavigationManager Nav
 
-<div class="rep" dir="@S.Dir" lang="@(S.English ? "en" : "ar")">
-    <header class="rep-top">
-        <div class="rep-title">
-            <strong>@(S.Snapshot?.Profile.RepName ?? S.T("تطبيق المندوب"))</strong>
-            <small>@SyncLine()</small>
-        </div>
-        <button class="rep-sync" disabled="@(S.Syncing || !S.LoggedIn)" @onclick="SyncAsync">
-            @(S.Syncing ? S.T("جارٍ المزامنة") : S.T("مزامنة"))
-            @if (S.Waiting > 0)
-            {
-                <span class="rep-badge">@S.Waiting</span>
-            }
-        </button>
-    </header>
-    @if (S.Refused > 0)
-    {
-        <a class="rep-alert" href="orders">@S.T("عمليات رفضها البرنامج"): @S.Refused</a>
-    }
-    @if (!S.LoggedIn && S.Snapshot is not null)
-    {
-        <a class="rep-alert" href="login">@S.T("سجّل الدخول للمزامنة")</a>
-    }
-    <main class="rep-main">@Body</main>
-    @if (S.Snapshot is not null)
-    {
-        <nav class="rep-nav">
-            <NavLink href="" Match="NavLinkMatch.All">@S.T("اليوم")</NavLink>
-            <NavLink href="customers">@S.T("العملاء")</NavLink>
-            <NavLink href="orders">@S.T("الطلبيات")</NavLink>
-            <NavLink href="settings">@S.T("الإعدادات")</NavLink>
-        </nav>
-    }
+@* The frame of the rep app (docs/78, redesign batch 7E, docs/ui-inventory.md section 22): a phone, one column from 360px.
+   The app bar holds the rep and the last sync under his name, and the sync button with what waits; the bottom bar the four
+   screens of the rep (today, customers, orders, settings) once the phone has his data. The direction follows the language
+   of the phone and the dark mode its settings (RepSession.Dark). The same redirections and sync on start as before. *@
+<div dir="@L.Dir" lang="@L.Code" class="rep-root">
+<MudRTLProvider RightToLeft="@(L.Dir == "rtl")">
+    <MudThemeProvider Theme="ErpTheme.Theme" IsDarkMode="@S.Dark" />
+    <MudPopoverProvider />
+    <MudDialogProvider CloseOnEscapeKey="true" />
+    <MudSnackbarProvider />
+
+    <MudLayout Class="erp-app rep-app">
+        <MudAppBar Elevation="0" Dense="true" Class="erp-appbar rep-appbar">
+            <MudIcon Icon="@Icons.Material.Outlined.DirectionsCar" Class="rep-appbar-icon" />
+            <div class="rep-title">
+                <span class="rep-title-name">@(S.Snapshot?.Profile.RepName ?? L.T("تطبيق المندوب"))</span>
+                @if (S.LastSync is { Message.Length: > 0 } last)
+                {
+                    <span class="rep-title-line" role="status">@last.Message</span>
+                }
+                else if (S.SnapshotAt is { } at)
+                {
+                    <span class="rep-title-line">
+                        @L.T("آخر مزامنة") <bdi dir="ltr">@at.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</bdi>
+                    </span>
+                }
+            </div>
+            <MudBadge Content="@S.Waiting" Visible="@(S.Waiting > 0)" Color="Color.Warning" Overlap="true" Bordered="true">
+                <MudButton Variant="Variant.Outlined" Color="Color.Inherit" Size="Size.Large" Class="rep-sync"
+                           StartIcon="@Icons.Material.Outlined.Sync" Disabled="@(S.Syncing || !S.LoggedIn)" OnClick="SyncAsync">
+                    @(S.Syncing ? L.T("جارٍ المزامنة") : L.T("مزامنة"))
+                </MudButton>
+            </MudBadge>
+        </MudAppBar>
+
+        <MudMainContent Class="erp-main rep-main">
+            <MudContainer MaxWidth="MaxWidth.Small" Class="pa-4">
+                @if (S.Refused > 0)
+                {
+                    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4" role="alert">
+                        <MudLink Href="orders" Color="Color.Error" Typo="Typo.body1">
+                            @L.T("عمليات رفضها البرنامج"): <bdi dir="ltr">@S.Refused</bdi>
+                        </MudLink>
+                    </MudAlert>
+                }
+                @if (!S.LoggedIn && S.Snapshot is not null && Here != "login")
+                {
+                    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mb-4" role="status">
+                        <MudLink Href="login" Color="Color.Warning" Typo="Typo.body1">@L.T("سجّل الدخول للمزامنة")</MudLink>
+                    </MudAlert>
+                }
+                @* the screens not moved yet (batch 7F: customers, orders, invoice, payment) keep the plain rules of
+                   repapp.css inside rep-legacy *@
+                <div class="@(Legacy ? "rep-legacy" : "rep-page")">@Body</div>
+            </MudContainer>
+        </MudMainContent>
+
+        @if (S.Snapshot is not null)
+        {
+            <nav class="rep-bottom" aria-label="@L.T("القائمة")">
+                <MudNavMenu Color="Color.Primary" Class="rep-bottom-menu">
+                    <MudNavLink Href="./" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Today">@L.T("اليوم")</MudNavLink>
+                    <MudNavLink Href="customers" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Outlined.Groups">@L.T("العملاء")</MudNavLink>
+                    <MudNavLink Href="orders" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Outlined.ReceiptLong">@L.T("الطلبيات")</MudNavLink>
+                    <MudNavLink Href="settings" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Outlined.Settings">@L.T("الإعدادات")</MudNavLink>
+                </MudNavMenu>
+            </nav>
+        }
+    </MudLayout>
+</MudRTLProvider>
 </div>
 
 @code {
+    private string Here => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/');
+
+    // the screens of batch 7F, still in their old look
+    private bool Legacy => Here.Split('/')[0] is "customers" or "orders" or "invoice" or "payment";
+
     protected override async Task OnInitializedAsync()
     {
         S.Changed += Refresh;
+        Nav.LocationChanged += Moved;
         await S.LoadAsync();
         string here = Nav.ToBaseRelativePath(Nav.Uri);
         if (S.Snapshot is null && !S.LoggedIn && here != "login")
@@ -59,16 +104,13 @@
 
     private async Task SyncAsync() => await S.SyncAsync();
 
-    private string SyncLine()
-    {
-        if (S.LastSync is { Message.Length: > 0 } last)
-        {
-            return last.Message;
-        }
-        return S.SnapshotAt is { } at ? S.T("آخر مزامنة") + " " + at.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) : "";
-    }
-
     private void Refresh() => InvokeAsync(StateHasChanged);
 
-    public void Dispose() => S.Changed -= Refresh;
+    private void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => Refresh();
+
+    public void Dispose()
+    {
+        S.Changed -= Refresh;
+        Nav.LocationChanged -= Moved;
+    }
 }
