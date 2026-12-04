@@ -167,7 +167,8 @@ VBA is never compiled here, so these are enforced by tests and must be followed 
 - A **Private** procedure cannot be called from another module (compile error). Make it Public.
 - Block `If … End If` instead of single-line `If … Then A Else B` that calls Subs; no `Switch()`.
 - Do not name variables like built-in functions or keywords: `left`, `month`, `line`, `text`, `now`,
-  `dir`, `sub`, `exp_`, `base` … No procedure name may exist Public in two modules.
+  `dir`, `sub`, `exp_`, `base` … nor like a VBA keyword (`step`, `to`, `next`, `type`, `date`, `len`:
+  `test_hosting_cleanup.KeywordNameTests`). No procedure name may exist Public in two modules.
 - VBA binds `*` tighter than `\` (integer division): write `(n \ 4) * 3`, never `n \ 4 * 3` (= `n \ 12`).
 - Lines < 1000 characters and < 24 line continuations (`long_const`, `form_names_const` split strings).
 - Only Windows-1256 characters in VBA (no `−`, smart symbols outside cp1256, no Arabic-Indic digits `٠-٩`: test
@@ -183,6 +184,9 @@ VBA is never compiled here, so these are enforced by tests and must be followed 
 - Controls: a check box has no `BackColor`; set only properties the control type has.
   A button paints over a label lying on it — put a **transparent** button on top of icon + label.
 - Local temp tables (`tmp*`, created in `modPOS.EnsureLocalTables`) have no defaults: write 0 explicitly.
+- A right-to-left form keeps its controls at the same distance from its right edge when its `Width` changes:
+  `FitControls` puts back the `Left` of every control its spec does not move and moves the fitted ones again after
+  the last width change (the side menu of `frmMain` had gone behind the tiles on a wide screen; `test_forms.WindowFitTests`).
 - Two screens on one table (`frmUsers` / `frmEmployeePay` on `Employees`): table handlers in
   `modForms` must check `frm.Name`.
 - Dates: set `Calendar = vbCalGreg` (Saudi PCs may default to Hijri); show dates with `GDate`.
@@ -272,15 +276,18 @@ VBA is never compiled here, so these are enforced by tests and must be followed 
   a new operation the phone records offline is an outbox kind sent by `SyncService` and must be safe to send twice (orders carry
   `ClientRef`); the token stays in the platform secure storage, never in the SQLite file; `RetailStore.App` stays out of
   `RetailStore.slnx` (a machine without the MAUI workload builds and tests the web).
-- **Delivery (`docs/88`)**: the real `LICENSE_SECRET` lives only in `release/license-secret.txt` and the package `release/RetailStore/` (both ignored by git); the secret in `src/vba/modActivation.bas` is the development one and stays; never print the release secret. Secrets of the site (SQL password, `Api:JwtKey`) go only into `release/web-deploy.json` and the uploaded `appsettings.Production.json`, never the repository; an upload never touches the server `App_Data`. A T-SQL statement that needs more than `db_owner` goes inside `BEGIN TRY ... BEGIN CATCH PRINT ...` (shared hosting); `ALTER DATABASE` runs only when `@@TRANCOUNT = 0` and its `CATCH` rolls back an uncommittable transaction (`XACT_STATE()`, the script has `XACT_ABORT ON`: error 3998); a tool that runs the scripts connects in autocommit, one batch at a time.
+- **Delivery (`docs/88`)**: the real `LICENSE_SECRET` lives only in `release/license-secret.txt` and the package `release/RetailStore/` (both ignored by git); the secret in `src/vba/modActivation.bas` is the development one and stays; never print the release secret. Secrets of the site (SQL password, `Api:JwtKey`) go only into `release/web-deploy.json` and the uploaded `appsettings.Production.json`, never the repository; an upload never touches the server `App_Data`. A T-SQL statement that needs more than `db_owner` goes inside `BEGIN TRY ... BEGIN CATCH PRINT ...` (shared hosting); `ALTER DATABASE` runs only when `@@TRANCOUNT = 0` and its `CATCH` rolls back an uncommittable transaction (`XACT_STATE()`, the script has `XACT_ABORT ON`: error 3998); a tool that runs the scripts connects in autocommit, one batch at a time. A shared host refuses `BACKUP DATABASE`: a step that needs a backup before it changes server data (`RemoveDemoData`) asks, then falls back to `modBackup.ServerDataCopy` (every table of `SchemaTableList` into an Access file on this PC, the rows of each counted) and changes nothing unless the copy is complete.
 - **MAUI apps (`RetailStore.Pos`, `RetailStore.App`)**: MAUI imports `Microsoft.Maui.Graphics` implicitly, so a platform file that also imports `System.Drawing` or `Android.Graphics` names each shared type (`Font`, `Color`, `Paint`, `Point`, `Rect`, `Size` ...) through an alias (`using Font = System.Drawing.Font;`), else the build on the owner's PC fails with CS0104 (these apps are not built in the cloud; `test_web.PosAppTests.test_drawing_types_are_not_ambiguous_with_maui`).
+- **First run on the owner's PC over the hosting server (`RunAllTests`)**: no unbracketed reserved word after `AS` in SQL
+  (`AS Currency`: error 3141; `test_schema.ReservedAliasTests`, `test_queries.ReservedAliasTests`); an `UPDATE ... SET` list holds assignments only, and
+  `server_code` skips closed brackets before a field (`SET d = Now(), f = True` stays; `SET f <> 0` = error 3144); a ByRef
+  variable is filled by one call per statement, never by two calls of an expression that also reads it (VBA read it after both:
+  `test_vba_byref`); code that runs inside an open transaction reads with `DbValue`, never `DLookup` (it does not see the
+  transaction on linked server tables); this computer's time goes into SQL as a literal (`SqlNow()`, `SqlDate(Date)`), never
+  `Now()` / `Date()` (the server may evaluate it with its own clock and time zone); a text read from a saved query is compared with `Tr("...")`; in VBA `Date - Date` is a Double and `IsDate(Double)`
+  is False: a function that takes a time as a Variant accepts `IsNumeric` too (`OfficeSyncDue`); minutes between times are
+  counted on whole seconds (`modOfficeSync.WholeMinutes` = `OfficeSyncRules.WholeMinutes`); a test never depends on the release `LICENSE_SECRET` (`ActivationCodeWith`).
 - **Python on Windows**: the tools and tests run on the owner's Windows PC too: build paths with `os.path.join`, never by replacing `/` in `__file__`; `os.path.relpath` raises `ValueError` across drives (repository on `E:`, temp on `C:`), so a path printed goes through `shown(...)` (`test_delivery.WindowsPathTests`).
-- **Found on the owner's PC at delivery (`RunAllTests` of a front-end built from the package):** an SQL alias without
-  brackets is never an Access reserved word (`AS Currency` = error 3141; `test_queries.ReservedAliasTests`); a `SET` list only
-  assigns (`InTransit = True`, never `<> 0`: error 3144; `server_code._is_assignment` skips closed `Now()` groups); a variable
-  written ByRef by two calls of one statement is not read in it (Access runs the calls first; `test_vba_byref`); a text read
-  from a saved query is compared with `Tr("...")`; two computed dates are rounded to the second (`WholeSecond`) before
-  `DateDiff("n")`; `release.py package` also writes the release activation code into `modTestSecurity`.
 - Ratios: divide `CDbl(...)` values, not `Currency` (LibreOffice keeps 4 decimals; a test harness
   cannot return a `Currency` either — wrap it in a `Double` function, see `tests/test_indicators.py`).
 

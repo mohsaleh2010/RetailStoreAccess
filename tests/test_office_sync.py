@@ -85,8 +85,28 @@ class RuleTests(unittest.TestCase):
         self.assertTrue(stale(41, 15))
 
     def test_vba_has_the_same_numbers(self):
-        self.assertIn("DateDiff(\"n\", WholeSecond(LastAt), WholeSecond(NowAt)) >= Minutes", proc(VBA, "OfficeSyncDue"))
-        self.assertIn("DateDiff(\"n\", WholeSecond(LastAt), WholeSecond(NowAt)) >", proc(VBA, "OfficeSyncStale"))
+        self.assertIn("OfficeSyncDue = (WholeMinutes(CDate(LastAt), NowAt) >= Minutes)", proc(VBA, "OfficeSyncDue"))
+        self.assertIn("OfficeSyncStale = (WholeMinutes(CDate(LastAt), NowAt) > 2 * Minutes + 10)", proc(VBA, "OfficeSyncStale"))
+
+    def test_a_time_given_as_a_number(self):
+        """In VBA Date - Date is a Double and IsDate(Double) is False: OfficeSyncDue(t0 - TimeSerial(0, 14, 0), ...)
+        took it as "never ran" and said due (TestOfficeSync "التشغيل التالي بعد عدد الدقائق" failed three times)."""
+        body = proc(VBA, "OfficeSyncDue")
+        self.assertIn("If Not IsDate(LastAt) And Not IsNumeric(LastAt) Then", body)
+        self.assertNotIn("If Not IsDate(LastAt) Then", body)
+        self.assertIn('OfficeSyncDue(DateAdd("n", -14, t0), 15, t0)', proc(VBA, "TestOfficeSync"))
+
+    def test_whole_minutes_without_date_doubles(self):
+        """Minutes are counted from whole seconds as integers, as OfficeSyncRules.WholeMinutes does."""
+        self.assertNotIn('DateDiff("n", CDate(LastAt)', VBA)
+        self.assertIn("secs = Round(CDbl(At) * 86400#, 0)", proc(VBA, "MinuteIndex"))
+        self.assertIn("MinuteIndex = Int(secs / 60#)", proc(VBA, "MinuteIndex"))
+        # the same arithmetic in Python, on the Doubles VBA has: 14 and 15 minutes before 10:00
+        import datetime, math
+        base = (datetime.datetime(2026, 11, 16, 10, 0) - datetime.datetime(1899, 12, 30)).total_seconds() / 86400
+        index = lambda d: math.floor(round(d * 86400) / 60)
+        for m in range(0, 61):
+            self.assertEqual(index(base) - index(base - m * 60 / 86400), m)
         self.assertIn("> 2 * Minutes + 10", proc(VBA, "OfficeSyncStale"))
         cs = read("web", "src", "RetailStore.Domain", "Common", "OfficeSyncRules.cs")
         self.assertIn(">= minutes", cs)
@@ -140,20 +160,17 @@ class Static_modOfficeSync(VbaModuleChecks, unittest.TestCase):
     vba = VBA
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-class WholeSecondTests(unittest.TestCase):
+class WholeMinutesTests(unittest.TestCase):
     """TestOfficeSync failed on the owner's PC ("the next run after the minutes"): a date is a Double, 10:00 less 14
-    minutes is 9:45:59.99999 and DateDiff("n") counted 15 minutes. modOfficeSync rounds both dates to the second."""
+    minutes is 9:45:59.99999 and DateDiff("n") counted 15 minutes. modOfficeSync counts the minutes on whole seconds
+    (WholeMinutes / MinuteIndex)."""
 
     @staticmethod
     def minute_of(serial):                      # VBA DateDiff("n") works on the minute each date falls in
         return math.floor(serial * 1440)
 
     @staticmethod
-    def whole_second(serial):                   # mirror of modOfficeSync.WholeSecond
+    def whole_second(serial):                   # the whole seconds of modOfficeSync.MinuteIndex
         return round(serial * 86400) / 86400
 
     def test_the_double_crosses_a_minute(self):
@@ -163,3 +180,7 @@ class WholeSecondTests(unittest.TestCase):
         self.assertEqual(self.minute_of(self.whole_second(t0)) - self.minute_of(self.whole_second(last)), 14)
         last15 = t0 - 15 * 60 / 86400
         self.assertEqual(self.minute_of(self.whole_second(t0)) - self.minute_of(self.whole_second(last15)), 15)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -64,8 +64,7 @@
 | قائمة `SET` في `UPDATE` تُسند فقط: `InTransit = True`، لا `InTransit <> 0` (`server_code._is_assignment` يتجاوز أقواس الدوال المغلقة مثل `Now()`، و`test_server_code`) | الخطأ 3144 Syntax error in UPDATE statement في إرسال التحويل بين المخازن |
 | لا تقرأ في عبارة واحدة متغيرًا يكتبه استدعاءان `ByRef` فيها: كل استدعاء في سطر ونتيجته في متغير (`test_vba_byref`) | Access نفّذ الاستدعاءين قبل قراءة المتغير: فشل `TestEInvoice` و`TestZatcaApi` |
 | قيمة نص من استعلام محفوظ تُقارن بـ `Tr("...")`، لا بنص عربي (`test_i18n.SavedQueryTextTests`) | فشل `TestQuotations` في الواجهة الإنجليزية |
-| التاريخ رقم عشري: قبل `DateDiff("n")` على تاريخين محسوبين قرّبهما للثانية (`WholeSecond`) | 10:00 ناقص 14 دقيقة = 9:45:59.99، ففشل `TestOfficeSync` |
-| حزمة التسليم تضع في `modTestSecurity` كود التفعيل الناتج عن السر الحقيقي (`release.with_test_code`) | فشل `TestSecurity` في واجهة مبنية من الحزمة |
+| التاريخ رقم عشري: الدقائق بين وقتين محسوبين تُعدّ على الثواني الكاملة أرقامًا صحيحة (`modOfficeSync.WholeMinutes` = `OfficeSyncRules.WholeMinutes`)، لا `DateDiff("n")` | 10:00 ناقص 14 دقيقة = 9:45:59.99، ففشل `TestOfficeSync` |
 | الضرب يسبق القسمة الصحيحة في VBA: اكتب `(n \ 4) * 3` لا `n \ 4 * 3` (= `n \ 12`) | مصفوفة أصغر من اللازم (Index out of range) |
 | أحرف Windows-1256 فقط في VBA، ولا أرقام عربية (٠-٩): يُفحص رمزها `AscW` | نص مشوّه أو خطأ في التوليد |
 | خاصية لا يملكها نوع العنصر، مثل `BackColor` لمربع الاختيار | خطأ 438 |
@@ -99,6 +98,12 @@
 | سكربت SQL Server: `ALTER DATABASE` فقط خارج معاملة (`@@TRANCOUNT = 0`)، و`CATCH` يتراجع عن معاملة غير قابلة للحفظ (`XACT_STATE()`)، وأداة تشغيل السكربت تتصل `autocommit` | `deploy_web.py sql` على الاستضافة: الخطأ 3998 «Uncommittable transaction» في الجزء 9 |
 | رفع FTPS: لا يُغلق اتصال البيانات قبل رد الخادم 226 (وبعد FIN)، وإغلاق TLS من الخادم لا يُنتظر طويلًا، ويُفحص حجم كل ملف | `deploy_web.py upload`: `TimeoutError` في `ssl unwrap` على خادم الاستضافة، والإغلاق الفوري يقطع الملف مع رد 226 |
 | برنامجا MAUI (`RetailStore.Pos` و`RetailStore.App`) يستوردان `Microsoft.Maui.Graphics` ضمنيًا: ملف منصة يستورد `System.Drawing` أو `Android.Graphics` يسمّي كل نوع مشترك (`Font`، `Color`، `Paint`، `Point`، `Rect`، `Size` …) باسم مستعار (`using Font = System.Drawing.Font;`). لا يُبنيان في السحابة، فالفحص في `test_web` | بناء `RetailStore.Pos` على جهاز صاحب المشروع: `error CS0104: 'Font' is an ambiguous reference` و`'Color'` في `WindowsPlatform.cs` |
+| ولا اسم متغير يطابق كلمة من كلمات VBA: `step` (من `For ... Step`) و`to` و`next` و`type` و`date` و`len` ... (`test_hosting_cleanup.KeywordNameTests` يفحص كل الوحدات) | خطأ ترجمة: أول نسخة من `ServerDataCopy` سمّت متغيرًا `step` |
+| ما يُقرأ داخل معاملة مفتوحة يُقرأ بـ `DbValue` لا `DLookup` | على جداول الخادم المربوطة لا يرى `DLookup` صنفًا أضيف في المعاملة (`TestProductUnits`) |
+| وقت الجهاز في SQL يُكتب قيمة (`SqlNow()`، `SqlDate(Date)`) لا `Now()` / `Date()` | على الخادم قد يُحسب `Now()` بساعة الخادم ومنطقته الزمنية: يوم المندوب أُغلق قبل حركاته (`TestRepDays`) |
+| في VBA ناتج `Date - Date` رقم `Double`، و`IsDate` على الرقم = False: دالة تأخذ وقتًا في `Variant` تقبل `IsNumeric` أيضًا | `OfficeSyncDue(t0 - TimeSerial(0, 14, 0), ...)` عدّها «لم يعمل قط» فقال مستحق (`TestOfficeSync` فشل ثلاث مرات) |
+| الشاشة من اليمين لليسار تُبقي عناصرها على بعدها من حافتها اليمنى إذا تغيّر عرضها: `FitControls` يعيد `Left` كل عنصر لا تحرّكه مواصفة التمدد، ويحرّك العناصر الممددة بعد آخر تغيير للعرض | القائمة الجانبية لـ `frmMain` وأزرار رأسها انزاحت بمقدار العرض الزائد واختفت خلف المربعات على شاشة عريضة |
+| اختبار يقارن بسر التفعيل يستخدم سر اختبار (`ActivationCodeWith`) | حزمة التسليم فيها سر آخر ففشل `TestSecurity` |
 
 ## 4) تشخيص خطأ يأتي من Access
 1. **اطلب الدليل الكامل:**

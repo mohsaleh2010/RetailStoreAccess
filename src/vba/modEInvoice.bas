@@ -179,7 +179,7 @@ End Sub
 '==============================================================================
 Public Sub SetEInvoiceStatus(ByVal DocKind As String, ByVal DocID As Long, ByVal Status As String, _
                              Optional ByVal Response As String = "")
-    CurrentDb.Execute "UPDATE " & DocTableOf(DocKind) & " SET ZatcaStatus = '" & Status & "', ZatcaSubmittedAt = Now(), " & _
+    CurrentDb.Execute "UPDATE " & DocTableOf(DocKind) & " SET ZatcaStatus = '" & Status & "', ZatcaSubmittedAt = " & SqlNow() & ", " & _
                       "ZatcaResponse = " & SqlText(Left$(Response, 60000)) & " WHERE " & DocKeyOf(DocKind) & " = " & _
                       DocID, dbFailOnError + dbSeeChanges
 End Sub
@@ -216,7 +216,7 @@ Public Function EInvoiceOverdueCount() As Long
     ' Documents still PENDING 20 hours after their date (Saudi Arabia: a simplified invoice is reported
     ' within 24 hours).
     EInvoiceOverdueCount = Nz(DbValue("SELECT COUNT(*) FROM qryEInvoiceDocs WHERE EStatus = 'PENDING' AND " & _
-                                      "DocDate < DateAdd('h', -20, Now())"), 0)
+                                      "DocDate < DateAdd('h', -20, " & SqlNow() & ")"), 0)
 End Function
 
 '==============================================================================
@@ -507,7 +507,7 @@ Public Function TestEInvoice() As Boolean
                Nz(DbValue("SELECT DocNumber FROM EInvoiceLog WHERE LogID = (SELECT Max(LogID) FROM EInvoiceLog)"), "") = _
                Nz(DbValue("SELECT InvoiceNumber FROM SalesInvoices WHERE SalesInvoiceID = " & id), "-"), _
                "سجل الإرسال برقم المستند", passed, failed, report
-        CurrentDb.Execute "UPDATE SalesInvoices SET ZatcaStatus = 'PENDING', InvoiceDate = DateAdd('h', -30, Now()) " & _
+        CurrentDb.Execute "UPDATE SalesInvoices SET ZatcaStatus = 'PENDING', InvoiceDate = DateAdd('h', -30, " & SqlNow() & ") " & _
                           "WHERE SalesInvoiceID = " & id, dbFailOnError + dbSeeChanges
         Record EInvoiceOverdueCount() >= 1, "تنبيه المستندات المتأخرة", passed, failed, report
     Else

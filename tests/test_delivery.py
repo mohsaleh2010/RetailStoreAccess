@@ -96,26 +96,25 @@ class ReleasePackageTests(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(self.package, "tools", "MakeAccde.vbs")))
         self.assertTrue(os.path.exists(os.path.join(self.package, "88-Delivery-Installation.md")))
         for name in os.listdir(os.path.join(ROOT, "dist", "vba")):
-            if name not in (release.MODULE, release.TEST_MODULE):
+            if name != release.MODULE:
                 with open(os.path.join(ROOT, "dist", "vba", name), "rb") as a, \
                         open(os.path.join(self.package, "vba", name), "rb") as b:
                     self.assertEqual(a.read(), b.read(), name)
 
-    def test_the_activation_test_follows_the_release_secret(self):
+    def test_the_activation_test_does_not_depend_on_the_release_secret(self):
         # TestSecurity failed on the owner's PC in a front-end built from the package ("the activation code matches
-        # the reference"): its expected code came from the development secret.
+        # the reference"): its expected code came from the development secret. It now checks a test secret
+        # (ActivationCodeWith), so the package keeps modTestSecurity as it is.
         import activation_reference as A
         self.build()
         with open(os.path.join(ROOT, "dist", "vba", release.TEST_MODULE), "rb") as fh:
             original = fh.read()
         with open(os.path.join(self.package, "vba", release.TEST_MODULE), "rb") as fh:
             made = fh.read()
-        code = A.activation_code(release.TEST_MACHINE, self.secret)
-        self.assertIn(('ActivationCodeFor(mid) = "%s"' % code).encode(), made)
-        self.assertIn(('mid = "%s"' % release.TEST_MACHINE).encode(), made)
-        old_lines, new_lines = original.split(b"\r\n"), made.split(b"\r\n")
-        self.assertEqual(len(old_lines), len(new_lines), "CRLF kept")
-        self.assertEqual(len([1 for a, b in zip(old_lines, new_lines) if a != b]), 1)
+        self.assertEqual(original, made)
+        code = A.activation_code("1A2B-3C4D-5E6F-7A8B", "TEST-SECRET")
+        self.assertIn(('ActivationCodeWith("TEST-SECRET", mid) = "%s"' % code).encode(), made)
+        self.assertNotIn(A.activation_code("1A2B-3C4D-5E6F-7A8B", self.secret).encode(), made)
 
     def test_check(self):
         self.assertIn("not made", release.check_package(self.secret, self.package))

@@ -35,12 +35,6 @@ Public Function IsOfficeSyncComputer() As Boolean
     IsOfficeSyncComputer = (StrComp(named, ThisComputerName(), vbTextCompare) = 0)
 End Function
 
-Public Function WholeSecond(ByVal d As Variant) As Date
-    ' A date rounded to the second. A date is a Double: 10:00 less 14 minutes may be 9:45:59.9999, and DateDiff("n")
-    ' counts it in minute 9:45 (one minute too many: TestOfficeSync failed on the owner's PC).
-    WholeSecond = CDate(Round(CDbl(CDate(d)) * 86400#) / 86400#)
-End Function
-
 Public Function OfficeSyncDue(ByVal LastAt As Variant, ByVal Minutes As Long, ByVal NowAt As Date) As Boolean
     ' The automatic run is due: never ran, or Minutes have passed since the last run. 0 minutes = never.
     If Minutes <= 0 Then Exit Function
@@ -48,11 +42,12 @@ Public Function OfficeSyncDue(ByVal LastAt As Variant, ByVal Minutes As Long, By
         OfficeSyncDue = True
         Exit Function
     End If
-    If Not IsDate(LastAt) Then
+    ' A time may come as a number: in VBA Date - Date is a Double, and IsDate(Double) is False.
+    If Not IsDate(LastAt) And Not IsNumeric(LastAt) Then
         OfficeSyncDue = True
         Exit Function
     End If
-    OfficeSyncDue = (DateDiff("n", WholeSecond(LastAt), WholeSecond(NowAt)) >= Minutes)
+    OfficeSyncDue = (WholeMinutes(CDate(LastAt), NowAt) >= Minutes)
 End Function
 
 Public Function OfficeSyncStale(ByVal LastAt As Variant, ByVal Minutes As Long, ByVal NowAt As Date) As Boolean
@@ -62,7 +57,19 @@ Public Function OfficeSyncStale(ByVal LastAt As Variant, ByVal Minutes As Long, 
         OfficeSyncStale = True
         Exit Function
     End If
-    OfficeSyncStale = (DateDiff("n", WholeSecond(LastAt), WholeSecond(NowAt)) > 2 * Minutes + 10)
+    OfficeSyncStale = (WholeMinutes(CDate(LastAt), NowAt) > 2 * Minutes + 10)
+End Function
+
+Public Function WholeMinutes(ByVal FromAt As Date, ByVal ToAt As Date) As Long
+    ' The minute boundaries crossed (= OfficeSyncRules.WholeMinutes), counted on whole seconds as integers.
+    ' Whole seconds as integers: a date is a Double, so DateDiff("n") is not trusted on computed times.
+    WholeMinutes = CLng(MinuteIndex(ToAt) - MinuteIndex(FromAt))
+End Function
+
+Public Function MinuteIndex(ByVal At As Date) As Double
+    Dim secs As Double
+    secs = Round(CDbl(At) * 86400#, 0)
+    MinuteIndex = Int(secs / 60#)
 End Function
 
 Public Function OfficeSyncMinutes() As Long
@@ -249,7 +256,8 @@ Public Function TestOfficeSync() As Boolean
     t0 = DateSerial(2026, 11, 16) + TimeSerial(10, 0, 0)
     Check OfficeSyncDue(Null, 15, t0) And Not OfficeSyncDue(Null, 0, t0), "√Ê·  ‘€Ì· „” Õﬁ° Ê0 œﬁÌﬁ… = ÌœÊÌ« ›ﬁÿ", _
           passed, failed, report
-    Check Not OfficeSyncDue(t0 - TimeSerial(0, 14, 0), 15, t0) And OfficeSyncDue(t0 - TimeSerial(0, 15, 0), 15, t0), _
+    Check Not OfficeSyncDue(DateAdd("n", -14, t0), 15, t0) And OfficeSyncDue(DateAdd("n", -15, t0), 15, t0) And _
+          Not OfficeSyncDue(t0 - TimeSerial(0, 14, 0), 15, t0), _
           "«· ‘€Ì· «· «·Ì »⁄œ ⁄œœ «·œﬁ«∆ﬁ", passed, failed, report
     Check Not OfficeSyncStale(t0 - TimeSerial(0, 40, 0), 15, t0) And OfficeSyncStale(t0 - TimeSerial(0, 41, 0), 15, t0), _
           "«· Êﬁ› »⁄œ ÷⁄› «·„œ… Ê⁄‘— œﬁ«∆ﬁ", passed, failed, report

@@ -202,7 +202,8 @@ def _without_closed_groups(text: str) -> str:
 
 
 def _is_assignment(before: str) -> bool:
-    """True when the nearest SQL keyword before the field is SET (an UPDATE's SET list)."""
+    """True when the nearest SQL keyword before the field is SET (an UPDATE's SET list).
+    Closed brackets before the field are skipped: `SET d = Now(), f = True` is still an assignment."""
     found = list(_KEYWORD.finditer(_without_closed_groups(before)))
     return bool(found) and found[-1].group(0).upper() == "SET"
 

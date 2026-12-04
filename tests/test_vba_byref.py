@@ -101,6 +101,11 @@ class ByRefTests(unittest.TestCase):
         texts["m"] = texts["m"].replace('F("b", msg) = "B"', 'True')
         self.assertEqual(problems(texts), [], "one call that writes msg, read after it: left to right")
 
+    def test_the_byref_list(self):
+        refs = byref_positions(self.modules().values())
+        self.assertTrue({3, 4} <= set(refs["ZatcaReplyResult"]))
+        self.assertIn(1, refs["SplitResult"])
+
     def test_no_variable_written_by_two_calls_and_read_in_one_statement(self):
         self.assertEqual(problems(self.modules()), [])
 
