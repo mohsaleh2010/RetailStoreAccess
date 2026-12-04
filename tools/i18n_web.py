@@ -134,6 +134,12 @@ WEB_EN = {
     'الخزينة والبنوك': 'Treasury and banks',
     'الوضع الفاتح': 'Light mode',
     'الوضع الليلي': 'Dark mode',
+    # rep app, batch 7F (docs/ui-inventory.md section 23)
+    'تُحذف العملية من الجهاز ولا تُرسل إلى البرنامج': 'The operation is deleted from the phone and is not sent to the program',
+    'لا توجد أصناف بعد': 'No items yet',
+    'لا توجد أصناف مطابقة': 'No matching items',
+    'لا توجد طلبيات على الجهاز': 'No orders on the phone',
+    'لا يوجد عملاء مطابقون': 'No matching customers',
     'بحث عن شاشة': 'Find a screen',
     # the rest of the web and the invoice and receipt of the rep app (docs/87)
     'أضف أصناف الفاتورة': 'Add the items of the invoice',

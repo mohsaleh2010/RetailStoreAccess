@@ -1,74 +1,79 @@
 @page "/orders/new/{CustomerId:int}"
 @inject RepSession S
-@inject NavigationManager Nav
+@inject UiLanguage L
 
+@* A new customer order on the phone (template B, redesign batch 7F, docs/ui-inventory.md section 23): PageHeader (the
+   customer, save) -> the products and the lines (RepDraftLines over OrderDraft: the same checks and messages of
+   modSalesOrders.SalesOrderLineProblem) -> the summary card: the total of the draft, the delivery date, the notes and the big
+   save button. Saved on the phone (RepSession.SaveOrder) and sent at the sync, as before; then its card with the print of
+   the customer's copy. *@
 @if (draft is null)
 {
-    <p class="rep-empty">@S.T("العميل غير موجود على الجهاز. زامن أولًا.")</p>
+    <EmptyState Icon="@Icons.Material.Outlined.PersonOff" Title="@L.T("العميل غير موجود على الجهاز. زامن أولًا.")"
+                ActionText="@L.T("العملاء")" ActionIcon="@Icons.Material.Outlined.Groups" ActionHref="customers" />
 }
 else if (saved is not null)
 {
-    <section class="rep-card">
-        <h2>@S.T("حُفظت الطلبية على الجهاز")</h2>
-        <p>@S.T("تُرسل إلى المكتب عند المزامنة، ويعتمدها المكتب.")</p>
-        <p class="rep-total">@S.T("الإجمالي"): @OrderSlip.Amount(saved.Total)</p>
+    <PageHeader Title="@L.T("طلبية جديدة")" Description="@draft.Customer.CustomerName" Icon="@Icons.Material.Outlined.AddShoppingCart" />
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Class="mb-3" role="status">
+            <MudText Typo="Typo.subtitle1" Class="rep-bold">@L.T("حُفظت الطلبية على الجهاز")</MudText>
+            <MudText Typo="Typo.body2">@L.T("تُرسل إلى المكتب عند المزامنة، ويعتمدها المكتب.")</MudText>
+        </MudAlert>
+        <dl class="erp-summary-list mb-3">
+            <dt class="erp-summary-grand">@L.T("الإجمالي")</dt>
+            <dd class="erp-summary-grand"><MoneyText Value="saved.Total" Bold="true" /></dd>
+        </dl>
         @if (message.Length > 0)
         {
-            <p class="rep-error">@message</p>
+            <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-3 rep-pre" role="alert">@message</MudAlert>
         }
-        <div class="rep-buttons">
-            <button class="rep-primary" @onclick="PrintAsync">@S.T("طباعة نسخة العميل")</button>
-            <button @onclick="@(() => Nav.NavigateTo($"customers/{CustomerId}"))">@S.T("رجوع إلى العميل")</button>
-        </div>
-    </section>
+        <MudStack Spacing="3">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true" Class="rep-big"
+                       StartIcon="@Icons.Material.Outlined.Print" OnClick="PrintAsync">@L.T("طباعة نسخة العميل")</MudButton>
+            <MudButton Variant="Variant.Outlined" Size="Size.Large" FullWidth="true" Class="rep-big rep-flip"
+                       StartIcon="@Icons.Material.Outlined.ArrowBack" Href="@($"customers/{CustomerId}")">@L.T("رجوع إلى العميل")</MudButton>
+        </MudStack>
+    </MudPaper>
 }
 else
 {
-    <section class="rep-card">
-        <h2>@S.T("طلبية جديدة"): @draft.Customer.CustomerName</h2>
-        <input class="rep-search" @bind="search" @bind:event="oninput" placeholder="@S.T("ابحث عن صنف أو اكتب الباركود")" />
-        @if (search.Trim().Length > 0)
-        {
-            <ul class="rep-list rep-pick">
-                @foreach (var p in Found())
-                {
-                    <li>
-                        <button @onclick="() => Add(p)">
-                            <strong>@p.ProductName</strong>
-                            <span class="rep-amount">@OrderSlip.Amount(draft.PriceOf(p))</span>
-                            <small>@S.T("في السيارة"): @OrderSlip.Quantity(p.VanQuantity)</small>
-                        </button>
-                    </li>
-                }
-            </ul>
-        }
-    </section>
-    <section class="rep-card">
-        <table class="rep-lines">
-            <thead><tr><th>@S.T("الصنف")</th><th>@S.T("الكمية")</th><th>@S.T("السعر")</th><th>@S.T("القيمة")</th><th></th></tr></thead>
-            <tbody>
-                @foreach (var l in draft.Lines)
-                {
-                    <tr>
-                        <td>@l.Product.ProductName</td>
-                        <td><input type="number" inputmode="decimal" min="0" step="any" value="@l.Quantity"
-                                   @onchange="e => SetQuantity(l, e.Value)" /></td>
-                        <td>@OrderSlip.Amount(l.UnitPrice)</td>
-                        <td>@OrderSlip.Amount(l.Amount)</td>
-                        <td><button class="rep-link" @onclick="() => draft.Remove(l.Product.ProductID)">×</button></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-        <p class="rep-total">@S.T("الإجمالي"): @OrderSlip.Amount(draft.Total)</p>
-        <label>@S.T("تاريخ التسليم المطلوب")<input type="date" @bind="draft.RequiredDate" /></label>
-        <label>@S.T("ملاحظات")<input @bind="draft.Notes" maxlength="255" /></label>
-        @if (message.Length > 0)
-        {
-            <p class="rep-error">@message</p>
-        }
-        <button class="rep-primary" @onclick="Save">@S.T("حفظ الطلبية")</button>
-    </section>
+    <PageHeader Title="@L.T("طلبية جديدة")" Description="@draft.Customer.CustomerName" Icon="@Icons.Material.Outlined.AddShoppingCart">
+        <Actions>
+            <MudIconButton Icon="@Icons.Material.Outlined.ArrowBack" Href="@($"customers/{CustomerId}")" Variant="Variant.Outlined"
+                           aria-label="@L.T("رجوع إلى العميل")" Class="rep-back rep-flip" />
+        </Actions>
+    </PageHeader>
+
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4 rep-pre" role="alert"
+                  ShowCloseIcon="true" CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+
+    <RepDraftLines Lines="draft.Lines" Products="S.Snapshot!.Products.Where(p => p.TrackStock)" PriceOf="draft.PriceOf"
+                   OnAdd="draft.Add" OnQuantity="draft.SetQuantity" OnRemove="draft.Remove" OnMessage="Show" />
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4 erp-summary">
+        <MudGrid Spacing="3">
+            <MudItem xs="12">
+                <MudDatePicker @bind-Date="draft.RequiredDate" Label="@L.T("تاريخ التسليم المطلوب")" Variant="Variant.Outlined"
+                               Margin="Margin.Normal" Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd"
+                               Clearable="true" PickerVariant="PickerVariant.Dialog" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField T="string" @bind-Value="draft.Notes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined"
+                              Margin="Margin.Normal" MaxLength="255" />
+            </MudItem>
+        </MudGrid>
+        <dl class="erp-summary-list mt-3">
+            <dt>@L.T("الأصناف")</dt><dd><bdi dir="ltr" class="erp-num">@draft.Lines.Count</bdi></dd>
+            <dt class="erp-summary-grand">@L.T("الإجمالي")</dt>
+            <dd class="erp-summary-grand"><MoneyText Value="draft.Total" Bold="true" /></dd>
+        </dl>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true" Class="mt-4 rep-big"
+                   StartIcon="@Icons.Material.Outlined.Save" OnClick="Save">@L.T("حفظ الطلبية")</MudButton>
+    </MudPaper>
 }
 
 @code {
@@ -76,28 +81,17 @@ else
 
     private OrderDraft? draft;
     private PendingOrder? saved;
-    private string search = "", message = "";
+    private string message = "";
 
     protected override void OnInitialized() => draft = S.NewOrder(CustomerId);
 
-    private IEnumerable<RepProduct> Found()
+    // the message of the draft after a change (null = the line was removed: the message stays)
+    private void Show(string? problem)
     {
-        var text = search.Trim();
-        return S.Snapshot!.Products.Where(p => p.TrackStock && (p.ProductName.Contains(text, StringComparison.OrdinalIgnoreCase)
-                                                                || p.ProductCode.Equals(text, StringComparison.OrdinalIgnoreCase)
-                                                                || (p.Barcode ?? "") == text)).Take(30);
-    }
-
-    private void Add(RepProduct p)
-    {
-        message = S.T(draft!.Add(p.ProductID, 1));
-        search = "";
-    }
-
-    private void SetQuantity(DraftLine line, object? value)
-    {
-        decimal.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Number, CultureInfo.InvariantCulture, out var q);
-        message = S.T(draft!.SetQuantity(line.Product.ProductID, q));
+        if (problem is not null)
+        {
+            message = L.T(problem);
+        }
     }
 
     private void Save()

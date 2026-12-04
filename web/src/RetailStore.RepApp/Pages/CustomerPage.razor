@@ -1,75 +1,135 @@
 @page "/customers/{Id:int}"
+@implements IDisposable
 @inject RepSession S
-@inject NavigationManager Nav
+@inject UiLanguage L
 
+@* A customer of the rep (template D, redesign batch 7F, docs/ui-inventory.md section 23): PageHeader (his name, back to the
+   customers) -> StatCard of his balance and his credit limit -> his mobile and address -> the documents: a new order
+   (the main action), an invoice and a payment once the rep day is open (RepSession.CanSell) -> the visit of today: off the
+   route (RepSession.AddVisit) or its result (RepSession.RecordVisit, then a sync), as before. *@
 @if (S.Customer(Id) is { } c)
 {
-    <section class="rep-card">
-        <h2>@c.CustomerName</h2>
-        <dl class="rep-facts">
-            <dt>@S.T("الرصيد")</dt><dd>@OrderSlip.Amount(c.CurrentBalance)</dd>
-            @if (c.AllowCredit)
-            {
-                <dt>@S.T("حد الائتمان")</dt><dd>@OrderSlip.Amount(c.CreditLimit)</dd>
-            }
-            @if (!string.IsNullOrWhiteSpace(c.Mobile))
-            {
-                <dt>@S.T("الجوال")</dt><dd><a dir="ltr" href="@($"tel:{c.Mobile}")">@c.Mobile</a></dd>
-            }
-            @if (!string.IsNullOrWhiteSpace(c.Address))
-            {
-                <dt>@S.T("العنوان")</dt><dd>@c.Address</dd>
-            }
-        </dl>
-        <div class="rep-buttons">
-            <button class="rep-primary" @onclick="@(() => Nav.NavigateTo($"orders/new/{Id}"))">@S.T("طلبية جديدة")</button>
+    <PageHeader Title="@c.CustomerName" Icon="@Icons.Material.Outlined.Storefront">
+        <Actions>
+            <MudIconButton Icon="@Icons.Material.Outlined.ArrowBack" Href="customers" Variant="Variant.Outlined"
+                           aria-label="@L.T("العملاء")" Class="rep-back rep-flip" />
+        </Actions>
+    </PageHeader>
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="@(c.AllowCredit ? 6 : 12)">
+            <StatCard Title="@L.T("الرصيد")" Icon="@Icons.Material.Outlined.AccountBalanceWallet" Color="Color.Warning">
+                <ValueContent><MoneyText Value="c.CurrentBalance" /></ValueContent>
+            </StatCard>
+        </MudItem>
+        @if (c.AllowCredit)
+        {
+            <MudItem xs="6">
+                <StatCard Title="@L.T("حد الائتمان")" Icon="@Icons.Material.Outlined.CreditScore" Color="Color.Info">
+                    <ValueContent><MoneyText Value="c.CreditLimit" /></ValueContent>
+                </StatCard>
+            </MudItem>
+        }
+    </MudGrid>
+
+    @if (!string.IsNullOrWhiteSpace(c.Mobile) || !string.IsNullOrWhiteSpace(c.Address))
+    {
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <dl class="rep-facts">
+                @if (!string.IsNullOrWhiteSpace(c.Mobile))
+                {
+                    <dt>@L.T("الجوال")</dt>
+                    <dd><MudLink Href="@($"tel:{c.Mobile}")"><bdi dir="ltr">@c.Mobile</bdi></MudLink></dd>
+                }
+                @if (!string.IsNullOrWhiteSpace(c.Address))
+                {
+                    <dt>@L.T("العنوان")</dt>
+                    <dd>@c.Address</dd>
+                }
+            </dl>
+        </MudPaper>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudStack Spacing="3">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true" Class="rep-big"
+                       StartIcon="@Icons.Material.Outlined.AddShoppingCart" Href="@($"orders/new/{Id}")">@L.T("طلبية جديدة")</MudButton>
             @if (S.CanSell)
             {
-                <button @onclick="@(() => Nav.NavigateTo($"invoice/{Id}"))">@S.T("فاتورة بيع")</button>
-                <button @onclick="@(() => Nav.NavigateTo($"payment/{Id}"))">@S.T("تحصيل")</button>
+                <MudGrid Spacing="3">
+                    <MudItem xs="6">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" FullWidth="true" Class="rep-big"
+                                   StartIcon="@Icons.Material.Outlined.Receipt" Href="@($"invoice/{Id}")">@L.T("فاتورة بيع")</MudButton>
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" FullWidth="true" Class="rep-big"
+                                   StartIcon="@Icons.Material.Outlined.Payments" Href="@($"payment/{Id}")">@L.T("تحصيل")</MudButton>
+                    </MudItem>
+                </MudGrid>
             }
-        </div>
-        @if (!S.CanSell)
-        {
-            <small>@S.T("الفاتورة والتحصيل بعد فتح يوم المندوب في البرنامج.")</small>
-        }
-    </section>
+            else
+            {
+                <MudAlert Severity="Severity.Info" Variant="Variant.Text" Dense="true">@L.T("الفاتورة والتحصيل بعد فتح يوم المندوب في البرنامج.")</MudAlert>
+            }
+        </MudStack>
+    </MudPaper>
 
     @if (S.Snapshot!.CanVisits)
     {
         var visit = S.Visits(today).FirstOrDefault(v => v.CustomerID == Id);
-        <section class="rep-card">
-            <h2>@S.T("زيارة اليوم")</h2>
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <div class="rep-section-head mb-3">
+                <MudText Typo="Typo.h6">@L.T("زيارة اليوم")</MudText>
+                @if (visit is not null)
+                {
+                    <span class="rep-visit-tags">
+                        <StatusChip Text="@S.VisitResultText(visit.Result)" Color="@(visit.Result == "PENDING" ? Color.Warning : Color.Success)" />
+                        @if (visit.Waiting)
+                        {
+                            <StatusChip Text="@L.T("بانتظار الإرسال")" Color="Color.Warning" />
+                        }
+                    </span>
+                }
+            </div>
+            @if (message.Length > 0)
+            {
+                <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-3" role="alert">@message</MudAlert>
+            }
             @if (visit is null)
             {
-                <button @onclick="AddVisit">@S.T("زيارة خارج خط السير")</button>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" FullWidth="true" Class="rep-big"
+                           StartIcon="@Icons.Material.Outlined.AddLocationAlt" OnClick="AddVisit">@L.T("زيارة خارج خط السير")</MudButton>
             }
             else
             {
-                <p>@S.VisitResultText(visit.Result)
-                    @if (visit.Waiting)
-                    {
-                        <small class="rep-wait">@S.T("بانتظار الإرسال")</small>
-                    }
-                </p>
-                <label>@S.T("ملاحظات")<input @bind="notes" maxlength="255" /></label>
-                <div class="rep-buttons">
-                    <button @onclick="@(() => Record(visit, ""))">@S.T("من مستندات اليوم")</button>
-                    <button @onclick="@(() => Record(visit, "NO_SALE"))">@S.T("لا شيء")</button>
-                    <button @onclick="@(() => Record(visit, "CLOSED"))">@S.T("المحل مغلق")</button>
-                    <button @onclick="@(() => Record(visit, "PAYMENT"))">@S.T("تحصيل")</button>
-                </div>
+                <MudTextField T="string" @bind-Value="notes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined" Margin="Margin.Normal"
+                              MaxLength="255" Class="mb-3" />
+                <MudGrid Spacing="3">
+                    <MudItem xs="6">
+                        <MudButton Variant="Variant.Outlined" Size="Size.Large" FullWidth="true" Class="rep-big"
+                                   StartIcon="@Icons.Material.Outlined.FactCheck" OnClick="@(() => Record(visit, ""))">@L.T("من مستندات اليوم")</MudButton>
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudButton Variant="Variant.Outlined" Size="Size.Large" FullWidth="true" Class="rep-big"
+                                   StartIcon="@Icons.Material.Outlined.RemoveShoppingCart" OnClick="@(() => Record(visit, "NO_SALE"))">@L.T("لا شيء")</MudButton>
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudButton Variant="Variant.Outlined" Size="Size.Large" FullWidth="true" Class="rep-big"
+                                   StartIcon="@Icons.Material.Outlined.DoorFront" OnClick="@(() => Record(visit, "CLOSED"))">@L.T("المحل مغلق")</MudButton>
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudButton Variant="Variant.Outlined" Size="Size.Large" FullWidth="true" Class="rep-big"
+                                   StartIcon="@Icons.Material.Outlined.Payments" OnClick="@(() => Record(visit, "PAYMENT"))">@L.T("تحصيل")</MudButton>
+                    </MudItem>
+                </MudGrid>
             }
-            @if (message.Length > 0)
-            {
-                <p class="rep-error">@message</p>
-            }
-        </section>
+        </MudPaper>
     }
 }
 else
 {
-    <p class="rep-empty">@S.T("العميل غير موجود على الجهاز. زامن أولًا.")</p>
+    <EmptyState Icon="@Icons.Material.Outlined.PersonOff" Title="@L.T("العميل غير موجود على الجهاز. زامن أولًا.")"
+                ActionText="@L.T("العملاء")" ActionIcon="@Icons.Material.Outlined.Groups" ActionHref="customers" />
 }
 
 @code {
@@ -78,7 +138,11 @@ else
     private string notes = "", message = "";
     private DateTime today;
 
-    protected override void OnInitialized() => today = S.Clock().Date;
+    protected override void OnInitialized()
+    {
+        today = S.Clock().Date;
+        S.Changed += Refresh;
+    }
 
     private void AddVisit() => message = S.AddVisit(Id, today);
 
@@ -88,4 +152,9 @@ else
         notes = "";
         _ = S.SyncAsync();
     }
+
+    // a sync (or the visit sent) changes the result shown
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => S.Changed -= Refresh;
 }

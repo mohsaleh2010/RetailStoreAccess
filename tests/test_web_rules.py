@@ -198,6 +198,8 @@ class RepPagesTests(unittest.TestCase):
                 legacy.add(route)
         if not legacy:
             self.assertNotIn("rep-legacy", layout)
+            self.assertNotIn("rep-legacy", read(os.path.join(REP, "wwwroot", "repapp.css")),
+                             "the old look goes with the last page moved (batch 7F)")
             return
         m = re.search(r"Legacy => [^;]*", layout)
         self.assertIsNotNone(m)

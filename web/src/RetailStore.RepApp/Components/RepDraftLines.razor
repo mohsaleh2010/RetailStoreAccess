@@ -1,0 +1,106 @@
+@inject UiLanguage L
+
+@* The products and the lines of a document taken on the phone (redesign batch 7F, docs/ui-inventory.md section 23): the
+   new order (OrderDraft) and the invoice (SaleDraft) of the rep app. The search by name, code or barcode shows the
+   products found (the price of the customer from the draft, the quantity in the van); a touch adds one; each line has its
+   quantity (the draft checks it and answers "" or its message, shown by the page), its price and its amount from the draft
+   (DraftLine.Amount), never computed here. A touch list on a phone, not InvoiceLinesEditor: the drafts price and check
+   their lines themselves (OrderDraft / SaleDraft), the editor of the web computes with InvoiceCalculator. *@
+<MudPaper Outlined="true" Class="pa-4 mb-4">
+    <MudTextField T="string" @bind-Value="search" Immediate="true" Label="@L.T("ابحث عن صنف أو اكتب الباركود")"
+                  Variant="Variant.Outlined" Margin="Margin.Normal" Adornment="Adornment.Start"
+                  AdornmentIcon="@Icons.Material.Outlined.Search" Clearable="true" data-erp-search="true" />
+    @if (Text.Length > 0)
+    {
+        var found = Found().ToList();
+        @if (found.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mt-3">@L.T("لا توجد أصناف مطابقة.")</MudText>
+        }
+        else
+        {
+            <MudList T="int" Class="rep-items mt-2" Padding="false">
+                @foreach (var p in found)
+                {
+                    <MudListItem T="int" OnClick="() => Add(p)" Class="rep-item" Icon="@Icons.Material.Outlined.AddCircleOutline" IconColor="Color.Primary">
+                        <div class="rep-item-row">
+                            <div class="rep-item-body">
+                                <span class="rep-item-name">@p.ProductName</span>
+                                <span class="rep-item-line">@L.T("في السيارة"): <QtyText Value="p.VanQuantity" /></span>
+                            </div>
+                            <MoneyText Value="PriceOf(p)" Bold="true" Class="rep-item-amount" />
+                        </div>
+                    </MudListItem>
+                }
+            </MudList>
+        }
+    }
+</MudPaper>
+
+@if (Lines.Count == 0)
+{
+    <EmptyState Icon="@Icons.Material.Outlined.Inventory2" Title="@L.T("لا توجد أصناف بعد.")" Text="@L.T("ابحث عن صنف أو اكتب الباركود")" Class="mb-4" />
+}
+else
+{
+    <MudPaper Outlined="true" Class="mb-4">
+        @foreach (var l in Lines)
+        {
+            <div class="rep-line">
+                <div class="rep-item-row">
+                    <span class="rep-item-name">@l.Product.ProductName</span>
+                    <MudIconButton Icon="@Icons.Material.Outlined.DeleteOutline" Color="Color.Error" aria-label="@L.T("حذف")"
+                                   OnClick="() => Remove(l.Product.ProductID)" />
+                </div>
+                <div class="rep-line-figures">
+                    <MudNumericField T="decimal" Value="l.Quantity" ValueChanged="q => SetQuantity(l, q)" Label="@L.T("الكمية")"
+                                     Variant="Variant.Outlined" Margin="Margin.Normal" HideSpinButtons="true" Min="0"
+                                     Class="erp-cell-num rep-line-qty" Culture="CultureInfo.InvariantCulture" />
+                    <span class="rep-line-price">× <MoneyText Value="l.UnitPrice" /></span>
+                    <MoneyText Value="l.Amount" Bold="true" Class="rep-item-amount" />
+                </div>
+            </div>
+        }
+    </MudPaper>
+}
+
+@code {
+    /// <summary>The lines of the draft.</summary>
+    [Parameter, EditorRequired] public List<DraftLine> Lines { get; set; } = [];
+    /// <summary>The products of the snapshot the search may show (an order: only products that track stock).</summary>
+    [Parameter, EditorRequired] public IEnumerable<RepProduct> Products { get; set; } = [];
+    [Parameter, EditorRequired] public Func<RepProduct, decimal> PriceOf { get; set; } = _ => 0;
+    /// <summary>Add one of a product: "" or the message of the draft.</summary>
+    [Parameter, EditorRequired] public Func<int, decimal, string> OnAdd { get; set; } = (_, _) => "";
+    [Parameter, EditorRequired] public Func<int, decimal, string> OnQuantity { get; set; } = (_, _) => "";
+    [Parameter, EditorRequired] public Action<int> OnRemove { get; set; } = _ => { };
+    /// <summary>The message of the draft after each change ("" = none), shown by the page.</summary>
+    [Parameter] public EventCallback<string> OnMessage { get; set; }
+
+    private string? search = "";
+
+    private string Text => (search ?? "").Trim();
+
+    private IEnumerable<RepProduct> Found()
+    {
+        var text = Text;
+        return Products.Where(p => p.ProductName.Contains(text, StringComparison.OrdinalIgnoreCase)
+                                   || p.ProductCode.Equals(text, StringComparison.OrdinalIgnoreCase)
+                                   || (p.Barcode ?? "") == text).Take(30);
+    }
+
+    private async Task Add(RepProduct p)
+    {
+        string problem = OnAdd(p.ProductID, 1);
+        search = "";
+        await OnMessage.InvokeAsync(problem);
+    }
+
+    private async Task SetQuantity(DraftLine line, decimal q) => await OnMessage.InvokeAsync(OnQuantity(line.Product.ProductID, q));
+
+    private async Task Remove(int productId)
+    {
+        OnRemove(productId);
+        await OnMessage.InvokeAsync(null);
+    }
+}

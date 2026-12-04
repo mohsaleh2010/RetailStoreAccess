@@ -1,4 +1,4 @@
-/* The rep app (docs/78), redesign batch 7E (docs/ui-inventory.md section 22): MudBlazor with the theme of the kit (erp.css),
+/* The rep app (docs/78), redesign batches 7E-7F (docs/ui-inventory.md sections 22-23): MudBlazor with the theme of the kit (erp.css),
    a phone from 360px, one column, large touch targets, a bottom bar for the four screens, right to left in Arabic.
    Colors come from the theme (var(--mud-palette-*)) and logical properties only. */
 .rep-appbar { gap: 8px; padding-inline: 12px; }
@@ -47,50 +47,26 @@
 .rep-visit-name { font-weight: 600; overflow-wrap: anywhere; }
 .rep-visit-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 
-/* ---- the screens not moved yet (batch 7F: customers, a customer, orders, a new order, an invoice, a payment): their plain
-   markup keeps its old look inside .rep-legacy (RepLayout), its colors read from the theme so the dark mode works. */
-.rep-legacy { --rep-brand: var(--mud-palette-primary); --rep-card: var(--mud-palette-surface);
-              --rep-text: var(--mud-palette-text-primary); --rep-muted: var(--mud-palette-text-secondary);
-              --rep-ok: var(--mud-palette-success); --rep-warn: var(--mud-palette-warning); --rep-bad: var(--mud-palette-error);
-              --rep-line: var(--mud-palette-lines-default); --rep-field: var(--mud-palette-surface);
-              --rep-soft: var(--mud-palette-action-default-hover); font-size: 16px; line-height: 1.45; color: var(--rep-text); }
-.rep-legacy .rep-card { background: var(--rep-card); border: 1px solid var(--rep-line); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
-.rep-legacy h1, .rep-legacy h2 { margin: 0 0 10px; font-size: 18px; }
-.rep-legacy h2 small { color: var(--rep-muted); font-weight: 400; font-size: 13px; }
-.rep-legacy label { display: block; margin: 8px 0; color: var(--rep-muted); font-size: 14px; }
-.rep-legacy input, .rep-legacy select { display: block; width: 100%; margin-top: 4px; padding: 11px 12px; font: inherit; color: var(--rep-text);
-                                        border: 1px solid var(--rep-line); border-radius: 8px; background: var(--rep-field); }
-.rep-legacy .rep-check { display: flex; align-items: center; gap: 8px; }
-.rep-legacy .rep-check input { width: auto; margin: 0; }
-.rep-legacy button { font: inherit; padding: 11px 14px; border-radius: 8px; border: 1px solid var(--rep-line); background: var(--rep-field);
-                     color: var(--rep-text); }
-.rep-legacy button:disabled { opacity: .6; }
-.rep-legacy .rep-primary { width: 100%; margin-top: 8px; background: var(--rep-brand); color: var(--mud-palette-primary-text);
-                           border-color: var(--rep-brand); font-weight: 600; }
-.rep-legacy .rep-link { border: 0; background: none; color: var(--rep-brand); padding: 8px; }
-.rep-legacy .rep-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.rep-legacy .rep-buttons button { flex: 1 1 40%; }
-.rep-legacy .rep-search { margin-bottom: 8px; }
-.rep-legacy .rep-list { list-style: none; margin: 0; padding: 0; }
-.rep-legacy .rep-list li { border-bottom: 1px solid var(--rep-line); padding: 10px 2px; }
-.rep-legacy .rep-list li:last-child { border-bottom: 0; }
-.rep-legacy .rep-list a, .rep-legacy .rep-pick button { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: inherit;
-                                                        text-decoration: none; width: 100%; text-align: start; border: 0; background: none; padding: 0; }
-.rep-legacy .rep-list strong { flex: 1 1 60%; }
-.rep-legacy .rep-list small { color: var(--rep-muted); }
-.rep-legacy .rep-row { display: flex; gap: 10px; }
-.rep-legacy .rep-row strong { flex: 1; }
-.rep-legacy .rep-amount { font-variant-numeric: tabular-nums; font-weight: 600; direction: ltr; }
-.rep-legacy .rep-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; background: var(--rep-soft); font-size: 12px; }
-.rep-legacy .rep-tag-open { color: var(--rep-warn); }
-.rep-legacy .rep-tag-done { color: var(--rep-ok); }
-.rep-legacy .rep-wait { color: var(--rep-warn); }
-.rep-legacy .rep-error { color: var(--rep-bad); font-weight: 600; }
-.rep-legacy .rep-problem { background: var(--rep-soft); border-radius: 8px; padding: 8px; }
-.rep-legacy .rep-empty { color: var(--rep-muted); text-align: center; padding: 20px 0; }
-.rep-legacy .rep-facts { margin: 0 0 8px; gap: 6px 12px; }
-.rep-legacy .rep-lines { width: 100%; border-collapse: collapse; font-size: 14px; }
-.rep-legacy .rep-lines th { color: var(--rep-muted); font-weight: 400; text-align: start; padding: 4px; }
-.rep-legacy .rep-lines td { border-top: 1px solid var(--rep-line); padding: 6px 4px; vertical-align: middle; }
-.rep-legacy .rep-lines input { width: 72px; padding: 6px; margin: 0; }
-.rep-legacy .rep-total { font-size: 18px; font-weight: 700; text-align: end; }
+/* ---- customers, a customer, orders, a new order, an invoice, a payment (batch 7F, docs/ui-inventory.md section 23):
+   touch lists of the snapshot (name and a line under it, the amount at the end), the lines of a draft, the back button */
+.rep-bold { font-weight: 700; }
+.rep-back { flex: none; }
+.rep-items .rep-item { border-block-end: 1px solid var(--mud-palette-lines-default); min-height: 56px; }
+.rep-items .rep-item:last-child { border-block-end: 0; }
+.rep-item-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.rep-item-body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rep-item-name { flex: 1; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.rep-item-line { font-size: .85rem; color: var(--mud-palette-text-secondary); overflow-wrap: anywhere; }
+.rep-item-amount { flex: none; white-space: nowrap; }
+.rep-order-refused { border-color: var(--mud-palette-error); }
+.rep-line { padding: 8px 16px 12px; border-block-end: 1px solid var(--mud-palette-lines-default); }
+.rep-line:last-child { border-block-end: 0; }
+.rep-line-figures { display: flex; align-items: center; gap: 12px; }
+.rep-line-figures .rep-line-qty { flex: 0 0 110px; margin: 0; }
+.rep-line-price { flex: 1; color: var(--mud-palette-text-secondary); white-space: nowrap; }
+.rep-pay-type .mud-radio { margin-inline-end: 24px; }
+/* the head of a page on the phone: the back button stays beside the title, the arrow points back in both directions */
+.rep-page .erp-page-header-row { flex-wrap: nowrap; }
+.rep-page .erp-page-title { flex: 1; min-width: 0; }
+.rep-page .erp-page-actions { flex: none; width: auto; }
+.rep-root[dir="rtl"] .rep-flip svg { transform: scaleX(-1); }

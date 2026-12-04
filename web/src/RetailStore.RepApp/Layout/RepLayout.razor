@@ -4,7 +4,7 @@
 @inject UiLanguage L
 @inject NavigationManager Nav
 
-@* The frame of the rep app (docs/78, redesign batch 7E, docs/ui-inventory.md section 22): a phone, one column from 360px.
+@* The frame of the rep app (docs/78, redesign batches 7E-7F, docs/ui-inventory.md sections 22-23): a phone, one column from 360px.
    The app bar holds the rep and the last sync under his name, and the sync button with what waits; the bottom bar the four
    screens of the rep (today, customers, orders, settings) once the phone has his data. The direction follows the language
    of the phone and the dark mode its settings (RepSession.Dark). The same redirections and sync on start as before. *@
@@ -55,9 +55,7 @@
                         <MudLink Href="login" Color="Color.Warning" Typo="Typo.body1">@L.T("سجّل الدخول للمزامنة")</MudLink>
                     </MudAlert>
                 }
-                @* the screens not moved yet (batch 7F: customers, orders, invoice, payment) keep the plain rules of
-                   repapp.css inside rep-legacy *@
-                <div class="@(Legacy ? "rep-legacy" : "rep-page")">@Body</div>
+                <div class="rep-page">@Body</div>
             </MudContainer>
         </MudMainContent>
 
@@ -78,9 +76,6 @@
 
 @code {
     private string Here => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/');
-
-    // the screens of batch 7F, still in their old look
-    private bool Legacy => Here.Split('/')[0] is "customers" or "orders" or "invoice" or "payment";
 
     protected override async Task OnInitializedAsync()
     {

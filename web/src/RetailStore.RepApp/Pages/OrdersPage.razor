@@ -1,50 +1,96 @@
 @page "/orders"
 @implements IDisposable
 @inject RepSession S
+@inject UiLanguage L
+@inject IDialogService Dialogs
 
-<section class="rep-card">
-    <h2>@S.T("الطلبيات")</h2>
-    @if (message.Length > 0)
+@* The orders of the rep (template C, redesign batch 7F, docs/ui-inventory.md section 23): PageHeader -> StatCard of what
+   waits on the phone and what the program refused -> the visits the program refused (send again or delete from the phone)
+   -> the orders of the phone and of the program (RepSession.Orders, newest first) as a touch list: the customer and the
+   total, the number and the time, the state, the refusal, print / send again / delete. Delete from the phone is asked
+   first (ConfirmDialog), the only addition; the same RepSession calls as before. *@
+<PageHeader Title="@L.T("الطلبيات")" Icon="@Icons.Material.Outlined.ReceiptLong" />
+
+@{
+    var orders = S.Orders();
+    var problems = S.Problems().Where(i => i.Kind != OutboxKinds.Order).ToList();
+    int waiting = orders.Count(r => r.State == OutboxKinds.Pending);
+    int refusedCount = orders.Count(r => r.State == OutboxKinds.Rejected) + problems.Count;
+}
+
+<MudGrid Spacing="3" Class="mb-4">
+    <MudItem xs="6">
+        <StatCard Title="@L.T("بانتظار الإرسال")" Icon="@Icons.Material.Outlined.CloudUpload" Color="Color.Warning"
+                  Value="@waiting.ToString(CultureInfo.InvariantCulture)" />
+    </MudItem>
+    <MudItem xs="6">
+        <StatCard Title="@L.T("رفضها البرنامج")" Icon="@Icons.Material.Outlined.ErrorOutline" Color="Color.Error"
+                  Value="@refusedCount.ToString(CultureInfo.InvariantCulture)" />
+    </MudItem>
+</MudGrid>
+
+@if (message.Length > 0)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4" role="alert"
+              ShowCloseIcon="true" CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+}
+
+@foreach (var p in problems)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4" role="alert">
+        <MudText Typo="Typo.subtitle1" Class="rep-bold">@L.T("زيارة رفضها البرنامج")</MudText>
+        <MudText Typo="Typo.body2" Class="rep-pre mb-3">@p.Message</MudText>
+        <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2">
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" StartIcon="@Icons.Material.Outlined.Replay"
+                       OnClick="() => S.RetryItem(p.Id)">@L.T("إعادة الإرسال")</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Large" StartIcon="@Icons.Material.Outlined.DeleteOutline"
+                       OnClick="() => DeleteAsync(p.Id)">@L.T("حذف من الجهاز")</MudButton>
+        </MudStack>
+    </MudAlert>
+}
+
+@if (orders.Count == 0)
+{
+    <EmptyState Icon="@Icons.Material.Outlined.ReceiptLong" Title="@L.T("لا توجد طلبيات على الجهاز.")"
+                ActionText="@L.T("العملاء")" ActionIcon="@Icons.Material.Outlined.Groups" ActionHref="customers" />
+}
+else
+{
+    @foreach (var r in orders)
     {
-        <p class="rep-error">@message</p>
-    }
-    @foreach (var p in S.Problems().Where(i => i.Kind != OutboxKinds.Order))
-    {
-        <div class="rep-problem">
-            <strong>@S.T("زيارة رفضها البرنامج")</strong>
-            <p>@p.Message</p>
-            <div class="rep-buttons">
-                <button @onclick="() => S.RetryItem(p.Id)">@S.T("إعادة الإرسال")</button>
-                <button @onclick="() => S.DeleteItem(p.Id)">@S.T("حذف من الجهاز")</button>
+        bool refused = r.State == OutboxKinds.Rejected;
+        <MudPaper Outlined="true" Class="@("pa-4 mb-3 rep-order" + (refused ? " rep-order-refused" : ""))">
+            <div class="rep-item-row">
+                <div class="rep-item-body">
+                    <span class="rep-item-name">@r.Order.CustomerName</span>
+                    <span class="rep-item-line">
+                        <bdi dir="ltr" class="erp-num">@(r.OrderNumber ?? r.Order.ClientRef[..8].ToUpperInvariant())</bdi>
+                        · <bdi dir="ltr" class="erp-num">@r.Order.TakenAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</bdi>
+                    </span>
+                </div>
+                <MoneyText Value="r.Order.Total" Bold="true" Class="rep-item-amount" />
             </div>
-        </div>
-    }
-    <ul class="rep-list">
-        @foreach (var r in S.Orders())
-        {
-            <li class="@(r.State == OutboxKinds.Rejected ? "rep-problem" : "")">
-                <div class="rep-row">
-                    <strong>@r.Order.CustomerName</strong>
-                    <span class="rep-amount">@OrderSlip.Amount(r.Order.Total)</span>
-                </div>
-                <small>@(r.OrderNumber ?? r.Order.ClientRef[..8].ToUpperInvariant()) - @r.Order.TakenAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</small>
-                <span class="rep-tag">@StateText(r)</span>
-                @if (r.State == OutboxKinds.Rejected)
+            <div class="rep-visit-tags mt-2">
+                <StatusChip Status="@(r.State == OutboxKinds.Sent ? r.Status : null)" Text="@StateText(r)" Color="@StateColor(r)" />
+            </div>
+            @if (refused && !string.IsNullOrEmpty(r.Message))
+            {
+                <MudAlert Severity="Severity.Error" Variant="Variant.Text" Dense="true" Class="mt-2 rep-pre">@r.Message</MudAlert>
+            }
+            <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2" Class="mt-3">
+                <MudButton Variant="Variant.Outlined" Size="Size.Large" StartIcon="@Icons.Material.Outlined.Print"
+                           OnClick="() => PrintAsync(r)">@L.T("طباعة")</MudButton>
+                @if (refused)
                 {
-                    <p>@r.Message</p>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" StartIcon="@Icons.Material.Outlined.Replay"
+                               OnClick="() => S.RetryItem(r.OutboxId)">@L.T("إعادة الإرسال")</MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Large" StartIcon="@Icons.Material.Outlined.DeleteOutline"
+                               OnClick="() => DeleteAsync(r.OutboxId)">@L.T("حذف من الجهاز")</MudButton>
                 }
-                <div class="rep-buttons">
-                    <button @onclick="() => PrintAsync(r)">@S.T("طباعة")</button>
-                    @if (r.State == OutboxKinds.Rejected)
-                    {
-                        <button @onclick="() => S.RetryItem(r.OutboxId)">@S.T("إعادة الإرسال")</button>
-                        <button @onclick="() => S.DeleteItem(r.OutboxId)">@S.T("حذف من الجهاز")</button>
-                    }
-                </div>
-            </li>
-        }
-    </ul>
-</section>
+            </MudStack>
+        </MudPaper>
+    }
+}
 
 @code {
     private string message = "";
@@ -57,10 +103,26 @@
 
     private string StateText(OrderRow r) => r.State switch
     {
-        OutboxKinds.Pending => S.T("بانتظار الإرسال"),
-        OutboxKinds.Rejected => S.T("رفضها البرنامج"),
-        _ => r.Status is null ? S.T("أُرسلت") : S.OrderStatusText(r.Status),
+        OutboxKinds.Pending => L.T("بانتظار الإرسال"),
+        OutboxKinds.Rejected => L.T("رفضها البرنامج"),
+        _ => r.Status is null ? L.T("أُرسلت") : S.OrderStatusText(r.Status),
+    };
+
+    // the color of the phone's state, else that of the order's status in the program (StatusStyles)
+    private static Color? StateColor(OrderRow r) => r.State switch
+    {
+        OutboxKinds.Pending => Color.Warning,
+        OutboxKinds.Rejected => Color.Error,
+        _ => r.Status is null ? Color.Success : null,
     };
 
     private async Task PrintAsync(OrderRow r) => message = await S.PrintAsync(r.Order, r.OrderNumber);
+
+    private async Task DeleteAsync(long id)
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("حذف من الجهاز"), L.T("تُحذف العملية من الجهاز ولا تُرسل إلى البرنامج."), L.T("حذف")))
+        {
+            S.DeleteItem(id);
+        }
+    }
 }

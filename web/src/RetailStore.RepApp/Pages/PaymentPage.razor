@@ -1,56 +1,74 @@
 @page "/payment/{CustomerId:int}"
 @inject RepSession S
-@inject NavigationManager Nav
+@inject UiLanguage L
+@inject IDialogService Dialogs
 
+@* A receipt of the rep from a customer on the program (docs/87, template B for a voucher, redesign batch 7F,
+   docs/ui-inventory.md section 23): PageHeader (the customer) -> the balance of the customer (StatCard) -> the amount and
+   the notes -> the big save button. Sent at once (RepSession.CollectAsync, never in the outbox) with its number on the
+   phone: a new one on each change, the same one when sent again unchanged (never two receipts). The question of the program
+   (an amount over the balance) goes through ConfirmDialog, yes = send again with the confirmation, as before. *@
 @if (S.Customer(CustomerId) is not { } c)
 {
-    <p class="rep-empty">@S.T("العميل غير موجود على الجهاز. زامن أولًا.")</p>
+    <EmptyState Icon="@Icons.Material.Outlined.PersonOff" Title="@L.T("العميل غير موجود على الجهاز. زامن أولًا.")"
+                ActionText="@L.T("العملاء")" ActionIcon="@Icons.Material.Outlined.Groups" ActionHref="customers" />
 }
 else if (!S.CanSell)
 {
-    <p class="rep-empty">@S.T("لا يوجد يوم مفتوح لك: افتح يوم المندوب في البرنامج (شاشة يوم المندوب)، ثم أعد المحاولة.")</p>
+    <PageHeader Title="@L.T("تحصيل")" Description="@c.CustomerName" Icon="@Icons.Material.Outlined.Payments" />
+    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mb-4 rep-pre" role="alert">
+        @L.T("لا يوجد يوم مفتوح لك: افتح يوم المندوب في البرنامج (شاشة يوم المندوب)، ثم أعد المحاولة.")
+    </MudAlert>
+    <MudButton Variant="Variant.Outlined" Size="Size.Large" FullWidth="true" Class="rep-big rep-flip"
+               StartIcon="@Icons.Material.Outlined.ArrowBack" Href="@($"customers/{CustomerId}")">@L.T("رجوع إلى العميل")</MudButton>
 }
 else if (done is not null)
 {
-    <section class="rep-card">
-        <h2>@S.T("تم حفظ سند القبض ")@done.Number</h2>
-        @foreach (var r in done.Rows)
-        {
-            <p>@S.T(r.Label): @OrderSlip.Amount(r.Amount)</p>
-        }
-        @if (message.Length > 0)
-        {
-            <p class="rep-error">@message</p>
-        }
-        <div class="rep-buttons">
-            <button class="rep-primary" @onclick="PrintAsync">@S.T("طباعة نسخة العميل")</button>
-            <button @onclick="@(() => Nav.NavigateTo($"customers/{CustomerId}"))">@S.T("رجوع إلى العميل")</button>
-        </div>
-    </section>
+    <PageHeader Title="@L.T("تحصيل")" Description="@c.CustomerName" Icon="@Icons.Material.Outlined.Payments" />
+    <RepDocumentCard Document="done" Title="@L.T("تم حفظ سند القبض")" Message="@message" OnPrint="PrintAsync"
+                     BackHref="@($"customers/{CustomerId}")" />
 }
 else
 {
-    <section class="rep-card">
-        <h2>@S.T("تحصيل"): @c.CustomerName</h2>
-        <p>@S.T("الرصيد"): @OrderSlip.Amount(c.CurrentBalance)</p>
-        <label>@S.T("المبلغ")<input type="number" inputmode="decimal" min="0" step="any" value="@amount" @onchange="SetAmount" /></label>
-        <label>@S.T("ملاحظات")<input value="@notes" @onchange="SetNotes" maxlength="255" /></label>
+    <PageHeader Title="@L.T("تحصيل")" Description="@c.CustomerName" Icon="@Icons.Material.Outlined.Payments">
+        <Actions>
+            <MudIconButton Icon="@Icons.Material.Outlined.ArrowBack" Href="@($"customers/{CustomerId}")" Variant="Variant.Outlined"
+                           aria-label="@L.T("رجوع إلى العميل")" Class="rep-back rep-flip" />
+        </Actions>
+    </PageHeader>
+
+    <StatCard Title="@L.T("الرصيد")" Icon="@Icons.Material.Outlined.AccountBalanceWallet" Color="Color.Warning" Class="mb-4">
+        <ValueContent><MoneyText Value="c.CurrentBalance" /></ValueContent>
+    </StatCard>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4 erp-summary">
+        <MudGrid Spacing="3">
+            <MudItem xs="12">
+                <MudNumericField T="decimal" @bind-Value="amount" @bind-Value:after="AmountChanged" Label="@L.T("المبلغ")"
+                                 Variant="Variant.Outlined" Margin="Margin.Normal" HideSpinButtons="true" Min="0" Format="0.00"
+                                 Class="erp-cell-num" Culture="CultureInfo.InvariantCulture" AutoFocus="true" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField T="string" @bind-Value="notes" @bind-Value:after="NewReference" Label="@L.T("ملاحظات")"
+                              Variant="Variant.Outlined" Margin="Margin.Normal" MaxLength="255" />
+            </MudItem>
+        </MudGrid>
         @if (message.Length > 0)
         {
-            <p class="rep-error">@message</p>
+            <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mt-3 rep-pre" role="alert"
+                      ShowCloseIcon="true" CloseIconClicked="() => message = string.Empty">@message</MudAlert>
         }
-        @if (question)
+        <dl class="erp-summary-list mt-3">
+            <dt class="erp-summary-grand">@L.T("المبلغ")</dt>
+            <dd class="erp-summary-grand"><MoneyText Value="amount" Bold="true" /></dd>
+        </dl>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true" Class="mt-4 rep-big"
+                   StartIcon="@Icons.Material.Outlined.Save" Disabled="@busy" OnClick="() => SendAsync(false)">@L.T("حفظ سند القبض")</MudButton>
+        @if (busy)
         {
-            <div class="rep-buttons">
-                <button class="rep-primary" disabled="@busy" @onclick="@(() => SendAsync(true))">@S.T("نعم")</button>
-                <button @onclick="@(() => { question = false; message = ""; })">@S.T("لا")</button>
-            </div>
+            <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mt-2" />
         }
-        else
-        {
-            <button class="rep-primary" disabled="@busy" @onclick="@(() => SendAsync(false))">@S.T("حفظ سند القبض")</button>
-        }
-    </section>
+    </MudPaper>
 }
 
 @code {
@@ -59,36 +77,41 @@ else
     private RepDocument? done;
     private decimal amount;
     private string notes = "", message = "", clientRef = Guid.NewGuid().ToString("N");
-    private bool busy, question;
+    private bool busy;
 
     // any change gives a new number on the phone; sending again unchanged keeps it (never two receipts)
-    private void SetAmount(ChangeEventArgs e)
-    {
-        decimal.TryParse(Convert.ToString(e.Value, CultureInfo.InvariantCulture), NumberStyles.Number, CultureInfo.InvariantCulture, out amount);
-        clientRef = Guid.NewGuid().ToString("N");
-        question = false;
-    }
+    private void AmountChanged() => NewReference();
 
-    private void SetNotes(ChangeEventArgs e)
-    {
-        notes = Convert.ToString(e.Value) ?? "";
-        clientRef = Guid.NewGuid().ToString("N");
-    }
+    private void NewReference() => clientRef = Guid.NewGuid().ToString("N");
 
     private async Task SendAsync(bool confirm)
     {
+        if (busy)
+        {
+            return;
+        }
         busy = true;
+        DocAnswer a;
         try
         {
-            var a = await S.CollectAsync(clientRef, CustomerId, amount, notes, confirm);
-            message = a.Message;
-            question = a.State == DocAnswer.Confirm;
-            done = a.Document;
+            a = await S.CollectAsync(clientRef, CustomerId, amount, notes, confirm);
         }
         finally
         {
             busy = false;
         }
+        done = a.Document;
+        if (a.State == DocAnswer.Confirm)
+        {
+            message = "";
+            if (await ConfirmDialog.AskAsync(Dialogs, L.T("تحصيل"), a.Message, L.T("نعم"), Color.Primary,
+                                             Icons.Material.Outlined.HelpOutline))
+            {
+                await SendAsync(true);
+            }
+            return;
+        }
+        message = a.Message;
     }
 
     private async Task PrintAsync() => message = await S.PrintDocumentAsync(done!);

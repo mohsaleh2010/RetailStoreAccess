@@ -1,96 +1,74 @@
 @page "/invoice/{CustomerId:int}"
 @inject RepSession S
-@inject NavigationManager Nav
+@inject UiLanguage L
+@inject IDialogService Dialogs
 
+@* A sales invoice of the rep on the program (docs/87, template B, redesign batch 7F, docs/ui-inventory.md section 23):
+   PageHeader (the customer) -> the products and the lines (RepDraftLines over SaleDraft) -> the summary card: cash or
+   credit (credit only for a customer allowed), the notes, the total of the draft and the big save button. Sent at once
+   (RepSession.SellAsync, never in the outbox); the question of the program (the stock) goes through ConfirmDialog, yes =
+   send again with the confirmation, no = nothing, as before. Then the card of the invoice with its rows and the print. *@
 @if (draft is null)
 {
-    <p class="rep-empty">@S.T("العميل غير موجود على الجهاز. زامن أولًا.")</p>
+    <EmptyState Icon="@Icons.Material.Outlined.PersonOff" Title="@L.T("العميل غير موجود على الجهاز. زامن أولًا.")"
+                ActionText="@L.T("العملاء")" ActionIcon="@Icons.Material.Outlined.Groups" ActionHref="customers" />
 }
 else if (!S.CanSell)
 {
-    <p class="rep-empty">@S.T("لا يوجد يوم مفتوح لك: افتح يوم المندوب في البرنامج (شاشة يوم المندوب)، ثم أعد المحاولة.")</p>
+    <PageHeader Title="@L.T("فاتورة بيع")" Description="@draft.Customer.CustomerName" Icon="@Icons.Material.Outlined.Receipt" />
+    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mb-4 rep-pre" role="alert">
+        @L.T("لا يوجد يوم مفتوح لك: افتح يوم المندوب في البرنامج (شاشة يوم المندوب)، ثم أعد المحاولة.")
+    </MudAlert>
+    <MudButton Variant="Variant.Outlined" Size="Size.Large" FullWidth="true" Class="rep-big rep-flip"
+               StartIcon="@Icons.Material.Outlined.ArrowBack" Href="@($"customers/{CustomerId}")">@L.T("رجوع إلى العميل")</MudButton>
 }
 else if (done is not null)
 {
-    <section class="rep-card">
-        <h2>@S.T("تم حفظ الفاتورة ")@done.Number</h2>
-        @foreach (var r in done.Rows)
-        {
-            <p>@S.T(r.Label): @OrderSlip.Amount(r.Amount)</p>
-        }
-        @if (message.Length > 0)
-        {
-            <p class="rep-error">@message</p>
-        }
-        <div class="rep-buttons">
-            <button class="rep-primary" @onclick="PrintAsync">@S.T("طباعة نسخة العميل")</button>
-            <button @onclick="@(() => Nav.NavigateTo($"customers/{CustomerId}"))">@S.T("رجوع إلى العميل")</button>
-        </div>
-    </section>
+    <PageHeader Title="@L.T("فاتورة بيع")" Description="@draft.Customer.CustomerName" Icon="@Icons.Material.Outlined.Receipt" />
+    <RepDocumentCard Document="done" Title="@L.T("تم حفظ الفاتورة")" Message="@message" OnPrint="PrintAsync"
+                     BackHref="@($"customers/{CustomerId}")" />
 }
 else
 {
-    <section class="rep-card">
-        <h2>@S.T("فاتورة بيع"): @draft.Customer.CustomerName</h2>
-        <input class="rep-search" @bind="search" @bind:event="oninput" placeholder="@S.T("ابحث عن صنف أو اكتب الباركود")" />
-        @if (search.Trim().Length > 0)
-        {
-            <ul class="rep-list rep-pick">
-                @foreach (var p in Found())
-                {
-                    <li>
-                        <button @onclick="() => Add(p)">
-                            <strong>@p.ProductName</strong>
-                            <span class="rep-amount">@OrderSlip.Amount(draft.PriceOf(p))</span>
-                            <small>@S.T("في السيارة"): @OrderSlip.Quantity(p.VanQuantity)</small>
-                        </button>
-                    </li>
-                }
-            </ul>
-        }
-    </section>
-    <section class="rep-card">
-        <table class="rep-lines">
-            <thead><tr><th>@S.T("الصنف")</th><th>@S.T("الكمية")</th><th>@S.T("السعر")</th><th>@S.T("القيمة")</th><th></th></tr></thead>
-            <tbody>
-                @foreach (var l in draft.Lines)
-                {
-                    <tr>
-                        <td>@l.Product.ProductName</td>
-                        <td><input type="number" inputmode="decimal" min="0" step="any" value="@l.Quantity"
-                                   @onchange="e => SetQuantity(l, e.Value)" /></td>
-                        <td>@OrderSlip.Amount(l.UnitPrice)</td>
-                        <td>@OrderSlip.Amount(l.Amount)</td>
-                        <td><button class="rep-link" @onclick="() => draft.Remove(l.Product.ProductID)">×</button></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-        <p class="rep-total">@S.T("الإجمالي"): @OrderSlip.Amount(draft.Total)</p>
-        <div class="rep-buttons">
-            <button class="@(draft.PaymentType == "CASH" ? "rep-primary" : "")" @onclick="@(() => draft.SetPaymentType("CASH"))">@S.T("نقدي")</button>
+    <PageHeader Title="@L.T("فاتورة بيع")" Description="@draft.Customer.CustomerName" Icon="@Icons.Material.Outlined.Receipt">
+        <Actions>
+            <MudIconButton Icon="@Icons.Material.Outlined.ArrowBack" Href="@($"customers/{CustomerId}")" Variant="Variant.Outlined"
+                           aria-label="@L.T("رجوع إلى العميل")" Class="rep-back rep-flip" />
+        </Actions>
+    </PageHeader>
+
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4 rep-pre" role="alert"
+                  ShowCloseIcon="true" CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+
+    <RepDraftLines Lines="draft.Lines" Products="S.Snapshot!.Products" PriceOf="draft.PriceOf"
+                   OnAdd="draft.Add" OnQuantity="draft.SetQuantity" OnRemove="draft.Remove" OnMessage="Show" />
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4 erp-summary">
+        <MudText Typo="Typo.h6" Class="mb-2">@L.T("الدفع")</MudText>
+        <MudRadioGroup T="string" Value="draft.PaymentType" ValueChanged="draft.SetPaymentType" Class="rep-pay-type mb-3">
+            <MudRadio T="string" Value="@("CASH")" Color="Color.Primary">@L.T("نقدي")</MudRadio>
             @if (draft.Customer.AllowCredit)
             {
-                <button class="@(draft.PaymentType == "CREDIT" ? "rep-primary" : "")" @onclick="@(() => draft.SetPaymentType("CREDIT"))">@S.T("آجل")</button>
+                <MudRadio T="string" Value="@("CREDIT")" Color="Color.Primary">@L.T("آجل")</MudRadio>
             }
-        </div>
-        <label>@S.T("ملاحظات")<input @bind="draft.Notes" maxlength="255" /></label>
-        @if (message.Length > 0)
+        </MudRadioGroup>
+        <MudTextField T="string" @bind-Value="draft.Notes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined"
+                      Margin="Margin.Normal" MaxLength="255" />
+        <dl class="erp-summary-list mt-3">
+            <dt>@L.T("الأصناف")</dt><dd><bdi dir="ltr" class="erp-num">@draft.Lines.Count</bdi></dd>
+            <dt class="erp-summary-grand">@L.T("الإجمالي")</dt>
+            <dd class="erp-summary-grand"><MoneyText Value="draft.Total" Bold="true" /></dd>
+        </dl>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true" Class="mt-4 rep-big"
+                   StartIcon="@Icons.Material.Outlined.Save" Disabled="@busy" OnClick="() => SendAsync(false)">@L.T("حفظ الفاتورة")</MudButton>
+        @if (busy)
         {
-            <p class="rep-error">@message</p>
+            <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mt-2" />
         }
-        @if (question)
-        {
-            <div class="rep-buttons">
-                <button class="rep-primary" disabled="@busy" @onclick="@(() => SendAsync(true))">@S.T("نعم")</button>
-                <button @onclick="@(() => { question = false; message = ""; })">@S.T("لا")</button>
-            </div>
-        }
-        else
-        {
-            <button class="rep-primary" disabled="@busy" @onclick="@(() => SendAsync(false))">@S.T("حفظ الفاتورة")</button>
-        }
-    </section>
+    </MudPaper>
 }
 
 @code {
@@ -98,47 +76,48 @@ else
 
     private SaleDraft? draft;
     private RepDocument? done;
-    private string search = "", message = "";
-    private bool busy, question;
+    private string message = "";
+    private bool busy;
 
     protected override void OnInitialized() => draft = S.NewSale(CustomerId);
 
-    private IEnumerable<RepProduct> Found()
+    // the message of the draft after a change (null = the line was removed: the message stays)
+    private void Show(string? problem)
     {
-        var text = search.Trim();
-        return S.Snapshot!.Products.Where(p => p.ProductName.Contains(text, StringComparison.OrdinalIgnoreCase)
-                                               || p.ProductCode.Equals(text, StringComparison.OrdinalIgnoreCase)
-                                               || (p.Barcode ?? "") == text).Take(30);
-    }
-
-    private void Add(RepProduct p)
-    {
-        message = S.T(draft!.Add(p.ProductID, 1));
-        search = "";
-        question = false;
-    }
-
-    private void SetQuantity(DraftLine line, object? value)
-    {
-        decimal.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Number, CultureInfo.InvariantCulture, out var q);
-        message = S.T(draft!.SetQuantity(line.Product.ProductID, q));
-        question = false;
+        if (problem is not null)
+        {
+            message = L.T(problem);
+        }
     }
 
     private async Task SendAsync(bool confirm)
     {
+        if (busy)
+        {
+            return;
+        }
         busy = true;
+        DocAnswer a;
         try
         {
-            var a = await S.SellAsync(draft!, confirm);
-            message = a.Message;
-            question = a.State == DocAnswer.Confirm;
-            done = a.Document;
+            a = await S.SellAsync(draft!, confirm);
         }
         finally
         {
             busy = false;
         }
+        done = a.Document;
+        if (a.State == DocAnswer.Confirm)
+        {
+            message = "";
+            if (await ConfirmDialog.AskAsync(Dialogs, L.T("فاتورة بيع"), a.Message, L.T("نعم"), Color.Primary,
+                                             Icons.Material.Outlined.HelpOutline))
+            {
+                await SendAsync(true);
+            }
+            return;
+        }
+        message = a.Message;
     }
 
     private async Task PrintAsync() => message = await S.PrintDocumentAsync(done!);

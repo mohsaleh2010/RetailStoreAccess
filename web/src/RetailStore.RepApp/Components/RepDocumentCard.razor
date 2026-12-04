@@ -1,0 +1,36 @@
+@inject UiLanguage L
+
+@* A document the program saved for the rep (an invoice or a receipt, docs/87; redesign batch 7F, docs/ui-inventory.md
+   section 23): its number, the rows of the program (RepDocument.Rows, labels translated), the message of the last print,
+   the print of the customer's copy (the main action) and back to the customer. *@
+<MudPaper Outlined="true" Class="pa-4 mb-4">
+    <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Class="mb-3" role="status">
+        @Title <bdi dir="ltr" class="erp-num rep-bold">@Document.Number</bdi>
+    </MudAlert>
+    <dl class="erp-summary-list mb-3">
+        @foreach (var r in Document.Rows)
+        {
+            <dt>@L.T(r.Label)</dt>
+            <dd><MoneyText Value="r.Amount" /></dd>
+        }
+    </dl>
+    @if (Message.Length > 0)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-3 rep-pre" role="alert">@Message</MudAlert>
+    }
+    <MudStack Spacing="3">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true" Class="rep-big"
+                   StartIcon="@Icons.Material.Outlined.Print" OnClick="OnPrint">@L.T("طباعة نسخة العميل")</MudButton>
+        <MudButton Variant="Variant.Outlined" Size="Size.Large" FullWidth="true" Class="rep-big rep-flip"
+                   StartIcon="@Icons.Material.Outlined.ArrowBack" Href="@BackHref">@L.T("رجوع إلى العميل")</MudButton>
+    </MudStack>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public RepDocument Document { get; set; } = default!;
+    /// <summary>The saved line of the document, translated by the page; the number follows it.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Message { get; set; } = "";
+    [Parameter] public EventCallback OnPrint { get; set; }
+    [Parameter] public string? BackHref { get; set; }
+}
