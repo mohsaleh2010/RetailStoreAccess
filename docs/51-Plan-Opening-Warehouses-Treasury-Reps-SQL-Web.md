@@ -406,3 +406,4 @@
 | التسليم، الخطوة 5: إصلاح أخطاء `RunAllTests` في أول بناء من الحزمة على جهاز صاحب المشروع (كلمة محجوزة `Currency`، و`SET` في إرسال التحويل، وكود التفعيل في الحزمة، وأربعة اختبارات) | ✅ |
 | دمج فرع التسليم `claude/retail-store-management-access-enwx66` (إصلاحات `RunAllTests` على الاستضافة، `WholeMinutes`، `FitControls`، `ServerDataCopy`) في `claude/gifted-cray-56ahux`: الإصلاحان المتوازيان صارا واحدًا (`WholeMinutes` بدل `WholeSecond`، و`ActivationCodeWith` بدل تعديل `modTestSecurity` في الحزمة) | ✅ |
 | التسليم، الخطوة 5: `RunAllTests` بعد الدمج في واجهة إنجليزية: `frmVatReturn` (الخطأ 3103، `[حالة الإقرار]`) و`TestQuotations` (`SavedText` بلغة الملف)؛ الباقي أصلحه الدمج | ✅ |
+| الخطة 8: نقل كل شاشات Access الباقية إلى الويب Blazor، خطة في `docs/89` (13 دفعة 8أ-8م) بانتظار مراجعة صاحب المشروع | ⏳ |
