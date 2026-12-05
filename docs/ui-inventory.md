@@ -57,11 +57,11 @@
 | 30 | `/reports` | `Pages/Reports/ReportsPage.razor` | تقارير | C (مركز التقارير: كل تقارير `forms.REPORTS`) | 278 | ✅ نُقلت (القالب C، المرحلة 6 الدفعة 5، تمت الموافقة) |
 | 31 | `/not-found` | `RetailStore.Web/Components/Pages/NotFound.razor` | عام | D | 8 | ✅ نُقلت (القالب D، المرحلة 6 الدفعة 6، تمت الموافقة) |
 | 32 | `/Error` | `RetailStore.Web/Components/Pages/Error.razor` | عام | D (SSR) | 20 | ✅ نُقلت (القالب D، المرحلة 6 الدفعة 6، تمت الموافقة) |
-| 33 | `/label-settings` | `Pages/LabelSettingsPage.razor` → `Components/DataScreenRecord.razor` | إعدادات | E (سجل واحد بأقسام) | 4 (+270) | 🟨 الدفعة 8.0، بانتظار الموافقة |
-| 34 | `/accounts` | `Pages/Accounting/AccountsPage.razor` | حسابات | F (شجرة، عرض) | 150 | 🟨 الدفعة 8.0، بانتظار الموافقة |
-| 35 | `/sales/{Id}/print` | `Pages/Sales/InvoicePrintPage.razor` | مبيعات | P (طباعة) | 98 | 🟨 الدفعة 8.0، بانتظار الموافقة |
-| 36 | `/touch` | `Pages/Sales/TouchPage.razor` | مبيعات | T (لمس) | 218 | 🟨 الدفعة 8.0، بانتظار الموافقة |
-| 37 | `/section/{Key}` | `Pages/SectionPage.razor` | عام | D (صفحة القسم) | 80 | 🟨 الدفعة 8.0، بانتظار الموافقة |
+| 33 | `/label-settings` | `Pages/LabelSettingsPage.razor` → `Components/DataScreenRecord.razor` | إعدادات | E (سجل واحد بأقسام) | 4 (+270) | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
+| 34 | `/accounts` | `Pages/Accounting/AccountsPage.razor` | حسابات | F (شجرة، عرض) | 150 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
+| 35 | `/sales/{Id}/print` | `Pages/Sales/InvoicePrintPage.razor` | مبيعات | P (طباعة) | 98 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
+| 36 | `/touch` | `Pages/Sales/TouchPage.razor` | مبيعات | T (لمس) | 218 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
+| 37 | `/section/{Key}` | `Pages/SectionPage.razor` | عام | D (صفحة القسم) | 80 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -439,7 +439,7 @@
 
 **التحقق:** `dotnet build` بلا تحذيرات جديدة؛ xUnit و`test_web*.py` وكل اختبارات Python ناجحة (التفاصيل في `docs/dev/05-Progress.md`)؛ خمسة نصوص جديدة في `i18n_web.py`. وتجربة في `RetailStore.AppPreview --launch-profile rep` مع الموقع على ملف SQLite بمندوب تجريبي (خمسة عملاء، أربعة على خط سير اليوم، خمسة أصناف في السيارة، يوم مندوب مفتوح بصندوق عهدة): البحث والمفتاح، خطة اليوم ثم بطاقة الزيارة في صفحة العميل، طلبية بثلاثة أصناف حُفظت ثم ظهرت في الطلبيات بعد المزامنة (`SO-000001`)، فاتورة نقدية حُفظت في البرنامج (`INV-000001`) بصفوفها، وتحصيل أكبر من الرصيد سأل في `ConfirmDialog` ثم حُفظ بنعم؛ ولقطات الصفحات الست وحالات الحفظ فاتح / داكن، عربي / إنجليزي، 360px / 412px، بلا تمرير أفقي.
 
-## 25) الخطة 8، الدفعة 8.0: توسيع نظام التصميم (✅ بانتظار الموافقة)
+## 25) الخطة 8، الدفعة 8.0: توسيع نظام التصميم (✅ تمت الموافقة 2026-12-05)
 وافق صاحب المشروع على إضافة هذه الدفعة قبل 8أ (`docs/89`)، لتكون القوالب والمكوّنات التي تحتاجها شاشات الخطة 8 جاهزة قبل نقلها. لم تتغير خدمة ولا حساب ولا رسالة، إلا دالة قراءة واحدة أُضيفت لشاشة اللمس (`SalesService.CategoryProductsAsync`: أصناف المجموعة النشطة بسعر السطر الجديد للعميل النقدي ورصيد مخزن المستخدم، بالدالتين الموجودتين `UnitSalePriceAsync` و`AvailableQtyAsync`).
 
 | البند | ما عُمل |
