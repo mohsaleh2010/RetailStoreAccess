@@ -62,15 +62,15 @@
 | 35 | `/sales/{Id}/print` | `Pages/Sales/InvoicePrintPage.razor` | مبيعات | P (طباعة) | 98 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
 | 36 | `/touch` | `Pages/Sales/TouchPage.razor` | مبيعات | T (لمس) | 218 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
 | 37 | `/section/{Key}` | `Pages/SectionPage.razor` | عام | D (صفحة القسم) | 80 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
-| 38 | `/accounting` | `Pages/Accounting/AccountingHubPage.razor` | حسابات | D (لوحة روابط) | 118 | 🟨 الدفعة 8أ، بانتظار الموافقة |
-| 39 | `/categories` | `Pages/CategoriesPage.razor` → `Components/DataScreen.razor` | مخازن | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
-| 40 | `/units` | `Pages/UnitsPage.razor` → `DataScreen` | مخازن | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
-| 41 | `/expense-types` | `Pages/ExpenseTypesPage.razor` → `DataScreen` | خزينة | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
-| 42 | `/cost-centers` | `Pages/CostCentersPage.razor` → `DataScreen` | حسابات | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
-| 43 | `/banks` | `Pages/BanksPage.razor` → `DataScreen` | خزينة (بنوك) | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
-| 44 | `/stock-parties` | `Pages/StockPartiesPage.razor` → `DataScreen` | مخازن | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
-| 45 | `/currencies` | `Pages/CurrenciesPage.razor` → `DataScreen` | خزينة | A (مفتاح نصي) | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
-| 46 | `/currency-rates` | `Pages/CurrencyRatesPage.razor` → `DataScreen` | خزينة | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
+| 38 | `/accounting` | `Pages/Accounting/AccountingHubPage.razor` | حسابات | D (لوحة روابط) | 118 | ✅ الدفعة 8أ |
+| 39 | `/categories` | `Pages/CategoriesPage.razor` → `Components/DataScreen.razor` | مخازن | A | 4 | ✅ الدفعة 8أ |
+| 40 | `/units` | `Pages/UnitsPage.razor` → `DataScreen` | مخازن | A | 4 | ✅ الدفعة 8أ |
+| 41 | `/expense-types` | `Pages/ExpenseTypesPage.razor` → `DataScreen` | خزينة | A | 4 | ✅ الدفعة 8أ |
+| 42 | `/cost-centers` | `Pages/CostCentersPage.razor` → `DataScreen` | حسابات | A | 4 | ✅ الدفعة 8أ |
+| 43 | `/banks` | `Pages/BanksPage.razor` → `DataScreen` | خزينة (بنوك) | A | 4 | ✅ الدفعة 8أ |
+| 44 | `/stock-parties` | `Pages/StockPartiesPage.razor` → `DataScreen` | مخازن | A | 4 | ✅ الدفعة 8أ |
+| 45 | `/currencies` | `Pages/CurrenciesPage.razor` → `DataScreen` | خزينة | A (مفتاح نصي) | 4 | ✅ الدفعة 8أ |
+| 46 | `/currency-rates` | `Pages/CurrencyRatesPage.razor` → `DataScreen` | خزينة | A | 4 | ✅ الدفعة 8أ |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -470,7 +470,7 @@
 
 **التحقق:** `dotnet build` بلا أخطاء ولا تحذيرات؛ xUnit 150 ناجحة؛ `test_web*.py` ناجحة؛ ولقطات التجارب الخمس ونافذة العملاء بالتبويبات وصفحة المنتج وصفحة القسم والقائمة المطوية: فاتح / داكن، عربي / إنجليزي، 1440px / 768px.
 
-## 26) الخطة 8، الدفعة 8أ: الأساس والبيانات البسيطة (✅ بانتظار الموافقة)
+## 26) الخطة 8، الدفعة 8أ: الأساس والبيانات البسيطة (✅ تمت الموافقة)
 الوثيقة: `docs/90-Web-Master-Data.md`. ثماني شاشات بيانات (القالب A) كل منها صف في `gen_web.WEB_SCREENS` وسطر في `WEB_FORM_LAYOUT` (اسم السجل وعنوان «جديد»، وقسمان للتصنيفات والبنوك)، ولوحة المحاسبة `/accounting` (القالب D، بطاقات `frmAccounting` من `AppData.AccountingHub`: المنقولة رابط بنجمة المفضلة، والباقية باهتة «في Access حاليًا»).
 
 | البند | ما عُمل |
