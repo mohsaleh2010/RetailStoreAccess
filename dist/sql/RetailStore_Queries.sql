@@ -212,6 +212,14 @@ CREATE OR ALTER VIEW [dbo].[qryLocPriceLists] AS
 -- PriceLists بالأسماء الإنجليزية (الواجهة الإنجليزية)
 SELECT PriceListID, COALESCE(ListNameEn, LocArabicName) AS ListName, ListNameEn, DiscountPercent, IsActive, Notes, CreatedAt FROM [dbo].[qryLocPriceLists1];
 GO
+CREATE OR ALTER VIEW [dbo].[qryLocCurrencies1] AS
+-- Currencies للواجهة الإنجليزية (خطوة 1)
+SELECT t.CurrencyCode, t.CurrencyName AS LocArabicName, t.CurrencyNameEn, t.Symbol, t.DecimalPlaces, t.SortOrder, t.IsActive FROM [dbo].[Currencies] AS t;
+GO
+CREATE OR ALTER VIEW [dbo].[qryLocCurrencies] AS
+-- Currencies بالأسماء الإنجليزية (الواجهة الإنجليزية)
+SELECT CurrencyCode, COALESCE(CurrencyNameEn, LocArabicName) AS CurrencyName, CurrencyNameEn, Symbol, DecimalPlaces, SortOrder, IsActive FROM [dbo].[qryLocCurrencies1];
+GO
 CREATE OR ALTER VIEW [dbo].[qrySalesDocuments] AS
 -- مستندات البيع: الفواتير (+) والمرتجعات (−) بقيم موقّعة
 SELECT N'SALE' AS DocType, h.SalesInvoiceID AS DocID, h.InvoiceNumber AS DocNumber,
@@ -3206,6 +3214,14 @@ CREATE OR ALTER VIEW [en].[qryLocPriceLists] AS
 -- PriceLists بالأسماء الإنجليزية (الواجهة الإنجليزية)
 SELECT PriceListID, COALESCE(ListNameEn, LocArabicName) AS ListName, ListNameEn, DiscountPercent, IsActive, Notes, CreatedAt FROM [en].[qryLocPriceLists1];
 GO
+CREATE OR ALTER VIEW [en].[qryLocCurrencies1] AS
+-- Currencies للواجهة الإنجليزية (خطوة 1)
+SELECT t.CurrencyCode, t.CurrencyName AS LocArabicName, t.CurrencyNameEn, t.Symbol, t.DecimalPlaces, t.SortOrder, t.IsActive FROM [dbo].[Currencies] AS t;
+GO
+CREATE OR ALTER VIEW [en].[qryLocCurrencies] AS
+-- Currencies بالأسماء الإنجليزية (الواجهة الإنجليزية)
+SELECT CurrencyCode, COALESCE(CurrencyNameEn, LocArabicName) AS CurrencyName, CurrencyNameEn, Symbol, DecimalPlaces, SortOrder, IsActive FROM [en].[qryLocCurrencies1];
+GO
 CREATE OR ALTER VIEW [en].[qrySalesDocuments] AS
 -- مستندات البيع: الفواتير (+) والمرتجعات (−) بقيم موقّعة
 SELECT N'SALE' AS DocType, h.SalesInvoiceID AS DocID, h.InvoiceNumber AS DocNumber,
@@ -6050,5 +6066,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'927ae28d0cdc' AS Version;
+SELECT N'a590614d5c29' AS Version;
 GO

@@ -129,8 +129,8 @@ PAYMENT_ROWS = "SELECT p.PaymentMethodID, p.MethodName FROM [@PaymentMethods] AS
 BANK_ROWS = "SELECT k.BankID, k.BankName FROM [@Banks] AS k WHERE k.IsActive <> 0 ORDER BY k.BankName"
 CENTER_ROWS = ("SELECT c.CostCenterID, c.CenterName FROM [@CostCenters] AS c WHERE c.IsActive <> 0 "
                "ORDER BY c.CenterCode")
-CURRENCY_ROWS = ("SELECT CurrencyCode, CurrencyCode & '  ' & CurrencyName AS CurrencyLabel FROM Currencies "
-                 "WHERE IsActive <> 0 ORDER BY SortOrder, CurrencyCode")
+CURRENCY_ROWS = ("SELECT c.CurrencyCode, c.CurrencyCode & '  ' & c.CurrencyName AS CurrencyLabel FROM [@Currencies] AS c "
+                 "WHERE c.IsActive <> 0 ORDER BY c.SortOrder, c.CurrencyCode")
 PRICE_LIST_ROWS = ("SELECT l.PriceListID, l.ListName FROM [@PriceLists] AS l WHERE l.IsActive <> 0 "
                    "ORDER BY l.ListName")
 REP_ROWS = "SELECT s.SalesRepID, s.RepName FROM [@SalesReps] AS s WHERE s.IsActive <> 0 ORDER BY s.RepName"
@@ -287,7 +287,7 @@ DATA_SCREENS: List[DataScreen] = [
     DataScreen(
         "frmCurrencies", "Currencies", "العملات", "عملات التعامل؛ كل المبالغ تُحفظ بعملة البرنامج (حسب دولة التشغيل في الإعدادات)", "treasury",
         list_select="t.CurrencyCode AS [الرمز], t.CurrencyName AS [العملة]",
-        list_from="Currencies AS t", list_order="t.SortOrder, t.CurrencyCode",
+        list_from="[@Currencies] AS t", list_order="t.SortOrder, t.CurrencyCode",
         list_headers=[("الرمز", 1.6), ("العملة", 6.8)],
         search=["t.CurrencyCode", "t.CurrencyName", "t.CurrencyNameEn"], active="t.IsActive",
         unique=["CurrencyCode", "CurrencyName"],

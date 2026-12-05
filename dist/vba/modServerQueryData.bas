@@ -7,14 +7,14 @@ Option Compare Database
 Option Explicit
 
 ' the version of dist\sql\RetailStore_Queries.sql this front-end needs (view dbo.QueriesVersion)
-Public Const SERVER_QUERIES_VERSION As String = "927ae28d0cdc"
+Public Const SERVER_QUERIES_VERSION As String = "a590614d5c29"
 
 Public Function ServerQueryList() As String
     ' Name|ORDER BY of the query over its view ("~" = it stays an Access query), separated by ";"
     Dim s As String
     s = s & "qryLocAccounts1|;qryLocAccounts|;qryLocPaymentMethods1|;qryLocPaymentMethods|;qryLocJournalSourceTypes1|;qryLocJournalSourceTypes|;qryLocTransactionTypes1|;qryLocTransactionTypes|;qryLocRoles1|;qryLocRoles|;qryLocPermissions1|;qryLocPermissions|;qryLocScreens1|;qryLocScreens|;qryLocCategories1|;qryLocCategories|;qryLocUnits1|;qryLocUnits|;qryLocExpenseTypes1|;qryLocExpenseTypes|;qryLocCustomers1|;"
-    s = s & "qryLocCustomers|;qryLocSuppliers1|;qryLocSuppliers|;qryLocCashBoxes1|;qryLocCashBoxes|;qryLocWarehouses1|;qryLocWarehouses|;qryLocStockParties1|;qryLocStockParties|;qryLocBanks1|;qryLocBanks|;qryLocCostCenters1|;qryLocCostCenters|;qryLocSalesReps1|;qryLocSalesReps|;qryLocPriceLists1|;qryLocPriceLists|;qrySalesDocuments|;qrySalesLineItems|;qrySalesLinesInPeriod|;"
-    s = s & "DailySalesQuery| ORDER BY [SaleDate] DESC;qrySalesMonthlyDocs|;qrySalesMonthlyCost|;MonthlySalesQuery| ORDER BY [SalesYear] DESC, [SalesMonth] DESC;SalesByPeriodQuery| ORDER BY [DocDate];SalesByProductQuery| ORDER BY [ProductName];BestSellingProductsQuery| ORDER BY [NetQty] DESC, [NetSales] DESC;SalesByCategoryQuery| ORDER BY [CategoryTotal] DESC;"
+    s = s & "qryLocCustomers|;qryLocSuppliers1|;qryLocSuppliers|;qryLocCashBoxes1|;qryLocCashBoxes|;qryLocWarehouses1|;qryLocWarehouses|;qryLocStockParties1|;qryLocStockParties|;qryLocBanks1|;qryLocBanks|;qryLocCostCenters1|;qryLocCostCenters|;qryLocSalesReps1|;qryLocSalesReps|;qryLocPriceLists1|;qryLocPriceLists|;qryLocCurrencies1|;qryLocCurrencies|;qrySalesDocuments|;qrySalesLineItems|;"
+    s = s & "qrySalesLinesInPeriod|;DailySalesQuery| ORDER BY [SaleDate] DESC;qrySalesMonthlyDocs|;qrySalesMonthlyCost|;MonthlySalesQuery| ORDER BY [SalesYear] DESC, [SalesMonth] DESC;SalesByPeriodQuery| ORDER BY [DocDate];SalesByProductQuery| ORDER BY [ProductName];BestSellingProductsQuery| ORDER BY [NetQty] DESC, [NetSales] DESC;SalesByCategoryQuery| ORDER BY [CategoryTotal] DESC;"
     s = s & "LeastSellingProductsQuery| ORDER BY [NetQtySold], [ProductName];qryPurchaseDocuments|;PurchasesQuery| ORDER BY [DocDate];qryProductLedger|;qryWarehouseStock|;StockByWarehouseQuery| ORDER BY [WarehouseName], [ProductName];qryProductLastSale|;StockBalanceQuery| ORDER BY [ProductName];LowStockQuery| ORDER BY [ShortageQty] DESC, [ProductName];"
     s = s & "ProductMovementQuery| ORDER BY [SortKey], [MovementDate], [TransactionID];qryStockMoveParty|;ItemCardQuery| ORDER BY [SortKey], [MovementDate], [MoveID];StockValueByWarehouseQuery| ORDER BY [WarehouseID];StockCountDiffQuery| ORDER BY [CountDate], [ProductName];SlowMovingProductsQuery| ORDER BY [DaysWithoutSale] DESC;StockByCategoryQuery| ORDER BY [CategoryName];"
     s = s & "StockCountQuery| ORDER BY [StockCountID], [ProductName];qryCustomerOpening|;qrySupplierOpening|;qryOpeningAccountLines|;qryOpeningTotals|;qryCustomerLedger|;qryCustomerLedgerTotals|;CustomerBalanceQuery| ORDER BY [CustomerName];CustomersWithDebtQuery| ORDER BY [Balance] DESC;CustomerStatementQuery| ORDER BY [SortKey], [EntryDate];qrySupplierLedger|;qrySupplierLedgerTotals|;"

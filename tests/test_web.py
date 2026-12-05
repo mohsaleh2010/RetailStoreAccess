@@ -135,7 +135,7 @@ class WebScreenTests(unittest.TestCase):
         self.assertRegex(spec, r'Name = "SellingPrice".*Min = 0m')
         self.assertRegex(spec, r'Name = "WarehouseType", Kind = FieldKind.Choice.*new\("VAN", "سيارة مندوب"\)')
         self.assertIn('Sequence = "PRODUCT_CODE", SequenceField = "ProductCode"', spec)
-        self.assertIn('new LookupSpec("Currencies", "CurrencyCode", "CurrencyName", null)', spec)
+        self.assertIn('new LookupSpec("Currencies", "CurrencyCode", "CurrencyName", "CurrencyNameEn")', spec)
         self.assertEqual(gen_web.rule_limits(next(f for f in table("Settings").fields if f.name == "VATRate")),
                          {"min": "0", "max": "1", "maxExclusive": True})
         self.assertEqual(gen_web.rule_limits(next(f for f in table("Customers").fields if f.name == "VATNumber")), {})

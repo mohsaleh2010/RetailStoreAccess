@@ -5094,6 +5094,17 @@ Private Sub SeedEnglishNames()
     m_db.Execute "UPDATE [CashBoxes] SET [BoxNameEn] = 'Cashier box' WHERE [CashBoxID] = 2 AND [BoxNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Warehouses] SET [WarehouseNameEn] = 'Main warehouse' WHERE [WarehouseID] = 1 AND [WarehouseNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [StockParties] SET [PartyNameEn] = 'Waste and damage' WHERE [StockPartyID] = 1 AND [PartyNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Currencies] SET [CurrencyNameEn] = 'Saudi Riyal' WHERE [CurrencyCode] = 'SAR' AND [CurrencyNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Currencies] SET [CurrencyNameEn] = 'US Dollar' WHERE [CurrencyCode] = 'USD' AND [CurrencyNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Currencies] SET [CurrencyNameEn] = 'Euro' WHERE [CurrencyCode] = 'EUR' AND [CurrencyNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Currencies] SET [CurrencyNameEn] = 'UAE Dirham' WHERE [CurrencyCode] = 'AED' AND [CurrencyNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Currencies] SET [CurrencyNameEn] = 'Kuwaiti Dinar' WHERE [CurrencyCode] = 'KWD' AND [CurrencyNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Currencies] SET [CurrencyNameEn] = 'Bahraini Dinar' WHERE [CurrencyCode] = 'BHD' AND [CurrencyNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Currencies] SET [CurrencyNameEn] = 'Qatari Riyal' WHERE [CurrencyCode] = 'QAR' AND [CurrencyNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Currencies] SET [CurrencyNameEn] = 'Omani Rial' WHERE [CurrencyCode] = 'OMR' AND [CurrencyNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Currencies] SET [CurrencyNameEn] = 'Egyptian Pound' WHERE [CurrencyCode] = 'EGP' AND [CurrencyNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Currencies] SET [CurrencyNameEn] = 'Pound Sterling' WHERE [CurrencyCode] = 'GBP' AND [CurrencyNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Currencies] SET [CurrencyNameEn] = 'Chinese Yuan' WHERE [CurrencyCode] = 'CNY' AND [CurrencyNameEn] Is Null", dbFailOnError
 End Sub
 
 Private Sub UpgradeFieldRules()

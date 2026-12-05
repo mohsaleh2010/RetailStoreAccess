@@ -58,7 +58,7 @@
 | 31 | `/not-found` | `RetailStore.Web/Components/Pages/NotFound.razor` | عام | D | 8 | ✅ نُقلت (القالب D، المرحلة 6 الدفعة 6، تمت الموافقة) |
 | 32 | `/Error` | `RetailStore.Web/Components/Pages/Error.razor` | عام | D (SSR) | 20 | ✅ نُقلت (القالب D، المرحلة 6 الدفعة 6، تمت الموافقة) |
 | 33 | `/label-settings` | `Pages/LabelSettingsPage.razor` → `Components/DataScreenRecord.razor` | إعدادات | E (سجل واحد بأقسام) | 4 (+270) | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
-| 34 | `/accounts` | `Pages/Accounting/AccountsPage.razor` | حسابات | F (شجرة، والإضافة والتعديل والحذف في 8ب) | 270 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) + الدفعة 8ب |
+| 34 | `/accounts` | `Pages/Accounting/AccountsPage.razor` | حسابات | F (شجرة، والإضافة والتعديل والحذف في 8ب) | 270 | ✅ معتمدة (الدفعة 8.0 والدفعة 8ب، تمت الموافقة) |
 | 35 | `/sales/{Id}/print` | `Pages/Sales/InvoicePrintPage.razor` | مبيعات | P (طباعة) | 98 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
 | 36 | `/touch` | `Pages/Sales/TouchPage.razor` | مبيعات | T (لمس) | 218 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
 | 37 | `/section/{Key}` | `Pages/SectionPage.razor` | عام | D (صفحة القسم) | 80 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
@@ -495,7 +495,7 @@
 
 **التحقق:** `dotnet build` بلا أخطاء ولا تحذيرات جديدة؛ xUnit 156 ناجحة؛ كل اختبارات Python ناجحة؛ ولقطات الصفحات التسع ونوافذ الإضافة والتعديل فاتح / داكن، عربي / إنجليزي، 1440px / 768px بلا تمرير أفقي.
 
-## 27) الخطة 8، الدفعة 8ب: البيانات ذات القواعد (✅ بانتظار الموافقة)
+## 27) الخطة 8، الدفعة 8ب: البيانات ذات القواعد (✅ تمت الموافقة)
 الوثيقة: `docs/91-Web-Rules-Master-Data.md`. تسع شاشات بيانات (القالب A) صفوف في `gen_web.WEB_SCREENS` و`WEB_FORM_LAYOUT`، وشجرة الحسابات (القالب F) صارت تضيف وتعدّل وتحذف في `DataScreenDialog` على `ScreenSpecs.Accounts`.
 
 | البند | ما عُمل |

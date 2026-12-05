@@ -215,6 +215,11 @@ MODULE_NAMES_EN = {"المبيعات": "Sales", "العملاء": "Customers", "
                    "المخزون": "Inventory", "المصروفات": "Expenses", "الخزينة": "Treasury", "الحسابات": "Accounting",
                    "التقارير": "Reports", "النظام": "System"}
 
+# the same names as the seed rows of schema.Currencies: an older back-end whose rows have none gets them
+CURRENCY_NAMES_EN = {"SAR": "Saudi Riyal", "USD": "US Dollar", "EUR": "Euro", "AED": "UAE Dirham", "KWD": "Kuwaiti Dinar",
+                     "BHD": "Bahraini Dinar", "QAR": "Qatari Riyal", "OMR": "Omani Rial", "EGP": "Egyptian Pound",
+                     "GBP": "Pound Sterling", "CNY": "Chinese Yuan"}
+
 # table: (English field, Arabic field, key field, names by key)
 ENGLISH_NAMES = {
     "Accounts": ("AccountNameEn", "AccountName", "AccountCode", ACCOUNT_NAMES_EN),
@@ -237,6 +242,7 @@ ENGLISH_NAMES = {
     "CostCenters": ("CenterNameEn", "CenterName", "CostCenterID", {}),
     "SalesReps": ("RepNameEn", "RepName", "SalesRepID", {}),
     "PriceLists": ("ListNameEn", "ListName", "PriceListID", {}),
+    "Currencies": ("CurrencyNameEn", "CurrencyName", "CurrencyCode", CURRENCY_NAMES_EN),
 }
 
 # More English names of a table of ENGLISH_NAMES, by the Arabic value (the group of a permission or screen in the

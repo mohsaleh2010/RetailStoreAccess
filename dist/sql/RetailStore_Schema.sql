@@ -7346,6 +7346,17 @@ UPDATE [dbo].[CashBoxes] SET [BoxNameEn] = N'Main treasury' WHERE [CashBoxID] = 
 UPDATE [dbo].[CashBoxes] SET [BoxNameEn] = N'Cashier box' WHERE [CashBoxID] = 2 AND [BoxNameEn] IS NULL;
 UPDATE [dbo].[Warehouses] SET [WarehouseNameEn] = N'Main warehouse' WHERE [WarehouseID] = 1 AND [WarehouseNameEn] IS NULL;
 UPDATE [dbo].[StockParties] SET [PartyNameEn] = N'Waste and damage' WHERE [StockPartyID] = 1 AND [PartyNameEn] IS NULL;
+UPDATE [dbo].[Currencies] SET [CurrencyNameEn] = N'Saudi Riyal' WHERE [CurrencyCode] = N'SAR' AND [CurrencyNameEn] IS NULL;
+UPDATE [dbo].[Currencies] SET [CurrencyNameEn] = N'US Dollar' WHERE [CurrencyCode] = N'USD' AND [CurrencyNameEn] IS NULL;
+UPDATE [dbo].[Currencies] SET [CurrencyNameEn] = N'Euro' WHERE [CurrencyCode] = N'EUR' AND [CurrencyNameEn] IS NULL;
+UPDATE [dbo].[Currencies] SET [CurrencyNameEn] = N'UAE Dirham' WHERE [CurrencyCode] = N'AED' AND [CurrencyNameEn] IS NULL;
+UPDATE [dbo].[Currencies] SET [CurrencyNameEn] = N'Kuwaiti Dinar' WHERE [CurrencyCode] = N'KWD' AND [CurrencyNameEn] IS NULL;
+UPDATE [dbo].[Currencies] SET [CurrencyNameEn] = N'Bahraini Dinar' WHERE [CurrencyCode] = N'BHD' AND [CurrencyNameEn] IS NULL;
+UPDATE [dbo].[Currencies] SET [CurrencyNameEn] = N'Qatari Riyal' WHERE [CurrencyCode] = N'QAR' AND [CurrencyNameEn] IS NULL;
+UPDATE [dbo].[Currencies] SET [CurrencyNameEn] = N'Omani Rial' WHERE [CurrencyCode] = N'OMR' AND [CurrencyNameEn] IS NULL;
+UPDATE [dbo].[Currencies] SET [CurrencyNameEn] = N'Egyptian Pound' WHERE [CurrencyCode] = N'EGP' AND [CurrencyNameEn] IS NULL;
+UPDATE [dbo].[Currencies] SET [CurrencyNameEn] = N'Pound Sterling' WHERE [CurrencyCode] = N'GBP' AND [CurrencyNameEn] IS NULL;
+UPDATE [dbo].[Currencies] SET [CurrencyNameEn] = N'Chinese Yuan' WHERE [CurrencyCode] = N'CNY' AND [CurrencyNameEn] IS NULL;
 GO
 
 /*------------------------------------------------------------------------------

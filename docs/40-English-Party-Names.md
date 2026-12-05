@@ -68,3 +68,15 @@
    4. ابحث في شاشة العملاء بالاسم العربي ثم بالإنجليزي.
    5. اطبع فاتورة ضريبية: اسم العميل بالعربية.
 6. **في الملف العربي:** كل شيء كما كان.
+
+## 6) إصلاح: اسم العملة الإنجليزي في القائمة (2026-12-05)
+**المشكلة (بلاغ صاحب المشروع):** في الواجهة الإنجليزية كانت قائمة العملات وقوائم اختيار العملة تعرض الاسم العربي، مع أن للجدول حقل `CurrencyNameEn` وكل عملة جاهزة لها اسم إنجليزي. السبب أن `Currencies` لم يكن في `ENGLISH_NAMES`، فقائمة `frmCurrencies` و`CURRENCY_ROWS` تقرأ الجدول نفسه، والويب لا يعرف الحقل الإنجليزي.
+
+**الحل:**
+- `Currencies` أُضيف إلى `ENGLISH_NAMES` (`CurrencyNameEn`، والمفتاح `CurrencyCode`، وأسماء العملات الجاهزة `CURRENCY_NAMES_EN` = أسماء صفوفها في `schema.py`، فتُكمَّل في قاعدة قديمة اسمها الإنجليزي فارغ)، فيُولَّد `qryLocCurrencies` و`qryLocCurrencies1` وعرضاهما على SQL Server.
+- قائمة `frmCurrencies` تقرأ `[@Currencies] AS t`، و`CURRENCY_ROWS` (في `tools/forms.py` و`modCurrency`) تقرأ `[@Currencies] AS c`.
+- الويب: قائمة العملات وكل قائمة اختيار عملة (المورد، أسعار العملات، المصروفات) تعرض `CurrencyNameEn` بالإنجليزية.
+
+**الاختبار:** `tests/test_currency.EnglishNameTests` (يفشل دون الإصلاح).
+
+**التحديث:** استبدال `modBuildForms` و`modBuildQueries` و`modCurrency` و`modServerQueryData`، ثم `BuildQueries` و`BuildForms` (أو `BuildFrontEnd.vbs`)، و`BuildSchema` يملأ الأسماء الإنجليزية الفارغة. على SQL Server: سكربت `RetailStore_Queries.sql` من جديد.

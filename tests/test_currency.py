@@ -157,6 +157,33 @@ class CurrencyCodeTests(unittest.TestCase):
         self.assertIn('"TestCurrency"', read("modTestAll"))
 
 
+class EnglishNameTests(unittest.TestCase):
+    """The owner's report: the currencies list showed only the Arabic name in English. Currencies is a master table
+    with English names: its list and every currency combo read [@Currencies] (qryLocCurrencies in English), and the web
+    shows CurrencyNameEn in its list and look-ups."""
+
+    def test_currencies_have_english_names(self):
+        import master_en
+        from i18n import resolve_names
+        self.assertEqual(master_en.ENGLISH_NAMES["Currencies"][:3], ("CurrencyNameEn", "CurrencyName", "CurrencyCode"))
+        seeded = {r[0]: r[2] for r in table("Currencies").seed_rows}
+        self.assertEqual(master_en.CURRENCY_NAMES_EN, seeded)
+        screen = next(s for s in F.DATA_SCREENS if s.name == "frmCurrencies")
+        self.assertEqual(screen.list_from, "[@Currencies] AS t")
+        self.assertIn("FROM [@Currencies] AS c", F.CURRENCY_ROWS)
+        self.assertIn("FROM qryLocCurrencies AS c", resolve_names(F.CURRENCY_ROWS, True))
+        const = re.search(r'CURRENCY_ROWS As String = "(.*?)" & _\s*"(.*?)"', read("modCurrency"))
+        self.assertEqual(const.group(1) + const.group(2), F.CURRENCY_ROWS)
+
+    def test_web_shows_the_english_name(self):
+        gen = open(os.path.join(ROOT, "web", "src", "RetailStore.Data", "Generated", "Screens.g.cs"),
+                   encoding="utf-8").read()
+        self.assertNotIn('LookupSpec("Currencies", "CurrencyCode", "CurrencyName", null)', gen)
+        self.assertIn('LookupSpec("Currencies", "CurrencyCode", "CurrencyName", "CurrencyNameEn")', gen)
+        block = gen[gen.index('Name = "frmCurrencies"'):]
+        self.assertIn('NameField = "CurrencyName", NameEnField = "CurrencyNameEn"', block[:block.index("Fields =")])
+
+
 class Static_modCurrency(VbaModuleChecks, unittest.TestCase):
     module_name = "modCurrency"
     vba = read("modCurrency")

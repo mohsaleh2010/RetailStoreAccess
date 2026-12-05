@@ -126,7 +126,7 @@ public static partial class ScreenSpecs
             new FieldSpec<Suppliers> { Name = "OpeningBalance", Kind = FieldKind.Money, Label = "الرصيد الافتتاحي", Caption = "الرصيد الافتتاحي", Hint = "يُقفل بعد أول عملية", Section = "الحساب", Required = true, Get = e => e.OpeningBalance, Set = (e, v) => e.OpeningBalance = ValueConvert.Decimal(v) },
             new FieldSpec<Suppliers> { Name = "CurrentBalance", Kind = FieldKind.Money, Label = "الرصيد الحالي", Caption = "الرصيد الحالي", Section = "الحساب", Locked = true, Required = true, Get = e => e.CurrentBalance, Set = (e, v) => e.CurrentBalance = ValueConvert.Decimal(v) },
             new FieldSpec<Suppliers> { Name = "PaymentTermsDays", Kind = FieldKind.Integer, Label = "مدة السداد (يوم)", Caption = "مدة السداد (يوم)", Hint = "استحقاق فاتورة الشراء الآجلة = تاريخها + هذه المدة", Section = "الحساب", Min = 0m, Get = e => e.PaymentTermsDays, Set = (e, v) => e.PaymentTermsDays = ValueConvert.ShortN(v) },
-            new FieldSpec<Suppliers> { Name = "CurrencyCode", Kind = FieldKind.Lookup, Label = "عملة التعامل", Caption = "عملة التعامل", Hint = "تُقترح في فواتيره وسنداته", Section = "الحساب", MaxLength = 3, Lookup = new LookupSpec("Currencies", "CurrencyCode", "CurrencyName", null), Get = e => e.CurrencyCode, Set = (e, v) => e.CurrencyCode = ValueConvert.TextN(v) },
+            new FieldSpec<Suppliers> { Name = "CurrencyCode", Kind = FieldKind.Lookup, Label = "عملة التعامل", Caption = "عملة التعامل", Hint = "تُقترح في فواتيره وسنداته", Section = "الحساب", MaxLength = 3, Lookup = new LookupSpec("Currencies", "CurrencyCode", "CurrencyName", "CurrencyNameEn"), Get = e => e.CurrencyCode, Set = (e, v) => e.CurrencyCode = ValueConvert.TextN(v) },
             new FieldSpec<Suppliers> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Section = "البيانات الأساسية", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
             new FieldSpec<Suppliers> { Name = "lblBalanceNote", Kind = FieldKind.Info, Label = "الرصيد الموجب = مبلغ مستحق للمورد (بعملة البرنامج دائمًا)", Section = "الحساب" },
             new FieldSpec<Suppliers> { Name = "Notes", Kind = FieldKind.Memo, Label = "ملاحظات", Caption = "ملاحظات", Span = 2, Section = "الحساب", Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
@@ -377,6 +377,7 @@ public static partial class ScreenSpecs
         ActiveField = "IsActive",
         RecordNoun = "العملة", NewTitle = "عملة جديدة", FormMode = FormMode.Dialog, FormStyle = FormStyle.Sections,
         Unique = ["CurrencyCode", "CurrencyName"],
+        NameField = "CurrencyName", NameEnField = "CurrencyNameEn",
         Links = [new("أسعار العملات", "frmCurrencyRates")],
         Columns = [new("الرمز", "CurrencyCode", 1.6m), new("العملة", "CurrencyName", 6.8m)],
         Fields =
@@ -405,7 +406,7 @@ public static partial class ScreenSpecs
         Columns = [new("العملة", "CurrencyCode", 1.8m), new("التاريخ", "RateDate", 2.6m), new("المعامل", "Rate", 2.2m)],
         Fields =
         [
-            new FieldSpec<CurrencyRates> { Name = "CurrencyCode", Kind = FieldKind.Lookup, Label = "العملة", Caption = "العملة", Required = true, MaxLength = 3, Lookup = new LookupSpec("Currencies", "CurrencyCode", "CurrencyName", null), Get = e => e.CurrencyCode, Set = (e, v) => e.CurrencyCode = ValueConvert.Text(v) },
+            new FieldSpec<CurrencyRates> { Name = "CurrencyCode", Kind = FieldKind.Lookup, Label = "العملة", Caption = "العملة", Required = true, MaxLength = 3, Lookup = new LookupSpec("Currencies", "CurrencyCode", "CurrencyName", "CurrencyNameEn"), Get = e => e.CurrencyCode, Set = (e, v) => e.CurrencyCode = ValueConvert.Text(v) },
             new FieldSpec<CurrencyRates> { Name = "RateDate", Kind = FieldKind.Date, Label = "التاريخ", Caption = "التاريخ", Required = true, Get = e => e.RateDate, Set = (e, v) => e.RateDate = ValueConvert.Date(v) },
             new FieldSpec<CurrencyRates> { Name = "Rate", Kind = FieldKind.Rate, Label = "المعامل", Caption = "المعامل", Hint = "مثال: الدولار 3.75", Required = true, Min = 0m, MinExclusive = true, Get = e => e.Rate, Set = (e, v) => e.Rate = ValueConvert.Decimal(v) },
             new FieldSpec<CurrencyRates> { Name = "Notes", Kind = FieldKind.Text, Label = "ملاحظات", Caption = "ملاحظات", MaxLength = 100, Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
@@ -648,7 +649,7 @@ public static partial class ScreenSpecs
         [
             new FieldSpec<Expenses> { Name = "ExpenseNumber", Kind = FieldKind.Text, Label = "رقم المصروف", Caption = "رقم المصروف", Hint = "يُولَّد عند الحفظ", Section = "المصروف", Locked = true, MaxLength = 20, Get = e => e.ExpenseNumber, Set = (e, v) => e.ExpenseNumber = ValueConvert.Text(v) },
             new FieldSpec<Expenses> { Name = "ExpenseDate", Kind = FieldKind.Date, Label = "تاريخ المصروف", Caption = "تاريخ المصروف", Section = "المصروف", Required = true, Get = e => e.ExpenseDate, Set = (e, v) => e.ExpenseDate = ValueConvert.Date(v) },
-            new FieldSpec<Expenses> { Name = "CurrencyCode", Kind = FieldKind.Lookup, Label = "العملة", Caption = "العملة", Hint = "المصروف بعملة أخرى: اكتب مبلغه بها", Section = "المبلغ", MaxLength = 3, Lookup = new LookupSpec("Currencies", "CurrencyCode", "CurrencyName", null), Get = e => e.CurrencyCode, Set = (e, v) => e.CurrencyCode = ValueConvert.TextN(v) },
+            new FieldSpec<Expenses> { Name = "CurrencyCode", Kind = FieldKind.Lookup, Label = "العملة", Caption = "العملة", Hint = "المصروف بعملة أخرى: اكتب مبلغه بها", Section = "المبلغ", MaxLength = 3, Lookup = new LookupSpec("Currencies", "CurrencyCode", "CurrencyName", "CurrencyNameEn"), Get = e => e.CurrencyCode, Set = (e, v) => e.CurrencyCode = ValueConvert.TextN(v) },
             new FieldSpec<Expenses> { Name = "ExchangeRate", Kind = FieldKind.Rate, Label = "معامل التحويل", Caption = "معامل التحويل", Hint = "قيمة وحدة واحدة بعملة البرنامج", Section = "المبلغ", Required = true, Min = 0m, MinExclusive = true, Get = e => e.ExchangeRate, Set = (e, v) => e.ExchangeRate = ValueConvert.Decimal(v) },
             new FieldSpec<Expenses> { Name = "ForeignAmount", Kind = FieldKind.Money, Label = "المبلغ بالعملة (بدون الضريبة)", Caption = "المبلغ بالعملة (بدون الضريبة)", Section = "المبلغ", Required = true, Min = 0m, Get = e => e.ForeignAmount, Set = (e, v) => e.ForeignAmount = ValueConvert.Decimal(v) },
             new FieldSpec<Expenses> { Name = "ForeignTax", Kind = FieldKind.Money, Label = "الضريبة بالعملة", Caption = "الضريبة بالعملة", Section = "المبلغ", Required = true, Min = 0m, Get = e => e.ForeignTax, Set = (e, v) => e.ForeignTax = ValueConvert.Decimal(v) },

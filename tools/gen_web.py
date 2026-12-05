@@ -385,7 +385,7 @@ def name_fields(tname: str) -> Tuple[str, Optional[str]]:
     if tname in master_en.ENGLISH_NAMES:
         en, ar, _key, _names = master_en.ENGLISH_NAMES[tname]
         return ar, en
-    return {"Employees": ("EmployeeName", None), "Currencies": ("CurrencyName", None),
+    return {"Employees": ("EmployeeName", None),
             "Products": ("ProductName", "ProductNameEn")}[tname]
 
 
