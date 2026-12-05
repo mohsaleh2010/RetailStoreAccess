@@ -28,6 +28,7 @@ public static class NavGroups
             ("pos", Icons.Material.Outlined.ShoppingCart),
             ("touch", Icons.Material.Outlined.TouchApp),
             ("sales", Icons.Material.Outlined.ReceiptLong),
+            ("sales-orders", Icons.Material.Outlined.Assignment),
             ("payments", Icons.Material.Outlined.Payments),
             ("sales-returns", Icons.Material.Outlined.AssignmentReturn),
             ("customers", Icons.Material.Outlined.People),
@@ -38,6 +39,7 @@ public static class NavGroups
         [
             ("purchase", Icons.Material.Outlined.AddShoppingCart),
             ("purchases", Icons.Material.Outlined.Receipt),
+            ("purchase-orders", Icons.Material.Outlined.PlaylistAddCheck),
             ("supplier-payments", Icons.Material.Outlined.RequestQuote),
             ("purchase-returns", Icons.Material.Outlined.KeyboardReturn),
             ("suppliers", Icons.Material.Outlined.Storefront),

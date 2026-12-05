@@ -1,0 +1,802 @@
+@page "/purchase-orders"
+@attribute [Authorize]
+@inject PurchaseOrderService Orders
+@inject StockNoteService Notes
+@inject StockService Stock
+@inject PurchaseService Purchases
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* Template G (plan 8, batch 8D-1, docs/94) for the purchase orders of frmPurchaseOrder: the DocLifecycle bar (draft -> approved, on
+   order -> received in part -> received -> invoiced; cancelled or closed ends it) under PageHeader (the number and StatusChip, new
+   F4, save F2, approve, receipt note, back to draft, cancel, delete) -> the head (supplier, warehouse that receives, expected date,
+   notes; then the receipt notes of the order) -> the lines (scan or search a product, the quantity, the purchase price without VAT)
+   or, once approved, what was received, invoiced and is left of each line -> the summary card beside them -> the purchase
+   suggestion (PurchaseSuggestQuery, then one draft per supplier: CreateSuggestedOrders) -> FilterPanel (status) and EntityGrid of
+   the orders. The logic is PurchaseOrderService (modPurchaseOrders); a receipt note made from an order opens on /stock-notes. *@
+<PageHeader Title="@L.T("أوامر الشراء")" Description="@L.T("أمر شراء للمورد يدويًا أو من اقتراح الشراء، ثم الاستلام بأذونات الاستلام")"
+            Icon="@NavGroups.IconOf("purchase-orders")" Group="@L.T("المشتريات")">
+    <Status>
+        @if (allowed)
+        {
+            @if (current is { } h)
+            {
+                <MudChip T="string" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.PlaylistAddCheck" Class="erp-status-chip">
+                    <bdi class="erp-num">@h.OrderNumber</bdi>
+                </MudChip>
+                <StatusChip Status="@h.Status" Text="@L.T(PurchaseOrderService.StatusName(h.Status))" />
+            }
+            else
+            {
+                <StatusChip Status="DRAFT" />
+            }
+        }
+    </Status>
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NoteAdd" OnClick="New" Disabled="busy">
+                @L.T("أمر جديد")<kbd class="erp-kbd">F4</kbd>
+            </MudButton>
+            @if (Editable)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="Save" Disabled="@(busy || lines.Count == 0)">
+                    @L.T("حفظ مسودة")<kbd class="erp-kbd">F2</kbd>
+                </MudButton>
+            }
+            @if (current is { } c)
+            {
+                @if (c.Status == "DRAFT")
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="Delete" Disabled="busy">
+                        @L.T("حذف")
+                    </MudButton>
+                }
+                @if (c.Status == "DRAFT" || PurchaseOrderService.IsOpen(c.Status))
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="Cancel" Disabled="busy">
+                        @L.T("إلغاء الأمر")
+                    </MudButton>
+                }
+                @if (c.Status == "APPROVED" && c.StockNotes.Count == 0)
+                {
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Undo" OnClick="Unapprove" Disabled="busy">
+                        @L.T("إعادة لمسودة")
+                    </MudButton>
+                }
+                @if (c.Status == "DRAFT")
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Verified" OnClick="Approve"
+                               Disabled="busy">
+                        @L.T("اعتماد")
+                    </MudButton>
+                }
+                else if (PurchaseOrderService.IsOpen(c.Status))
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.MoveToInbox" OnClick="Receive"
+                               Disabled="busy">
+                        @L.T("إذن استلام")
+                    </MudButton>
+                }
+            }
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnSave="SaveKey" OnNew="New" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+
+    <DocLifecycle Steps="LifecycleSteps" />
+    <div class="erp-doc mb-4">
+        <div class="erp-doc-main">
+            <MudPaper Outlined="true" Class="pa-4 mb-4">
+                @if (current is { } d)
+                {
+                    <dl class="erp-info-list">
+                        <dt>@L.T("المورد")</dt><dd>@d.SupplierName</dd>
+                        <dt>@L.T("المخزن")</dt><dd>@d.WarehouseName</dd>
+                        <dt>@L.T("التاريخ")</dt>
+                        <dd><bdi class="erp-num erp-nowrap" dir="ltr">@Stamp(d.OrderDate)</bdi> - @d.EmployeeName</dd>
+                        @if (d.ExpectedDate is { } due)
+                        {
+                            <dt>@L.T("موعد الاستلام")</dt><dd><bdi class="erp-num" dir="ltr">@Day(due)</bdi></dd>
+                        }
+                        @if (d.StockNotes.Count > 0)
+                        {
+                            <dt>@L.T("أذونات الأمر")</dt>
+                            <dd>
+                                @foreach (var n in d.StockNotes)
+                                {
+                                    <MudLink Href="@NoteHref(n.StockNoteID)" Class="me-3">
+                                        <bdi class="erp-num">@n.NoteNumber</bdi>
+                                    </MudLink>
+                                    <StatusChip Status="@n.Status" />
+                                }
+                            </dd>
+                        }
+                        @if (!string.IsNullOrEmpty(d.Notes))
+                        {
+                            <dt>@L.T("ملاحظات")</dt><dd>@d.Notes</dd>
+                        }
+                    </dl>
+                }
+                else
+                {
+                    <MudGrid Spacing="3">
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudSelect T="int" @bind-Value="supplierId" Label="@L.T("المورد")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Dense="true">
+                                <MudSelectItem T="int" Value="0">&nbsp;</MudSelectItem>
+                                @foreach (var p in suppliers)
+                                {
+                                    <MudSelectItem T="int" Value="@p.Id">@p.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudSelect T="int" @bind-Value="warehouseId" Label="@L.T("المخزن")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Dense="true">
+                                @foreach (var w in warehouses)
+                                {
+                                    <MudSelectItem T="int" Value="@w.Id">@w.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudDatePicker @bind-Date="expectedDate" Label="@L.T("موعد الاستلام")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                           DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" Clearable="true" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudTextField T="string" @bind-Value="notes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined"
+                                          Margin="Margin.Dense" MaxLength="255" />
+                        </MudItem>
+                    </MudGrid>
+                }
+                @if (Editable)
+                {
+                    <MudGrid Spacing="3" Class="mt-1">
+                        <MudItem xs="12" md="6">
+                            <MudTextField T="string" @ref="scan" @bind-Value="code" Label="@L.T("ابحث عن صنف أو اكتب الباركود")"
+                                          Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.Start"
+                                          AdornmentIcon="@Icons.Material.Outlined.QrCodeScanner" Immediate="true"
+                                          OnKeyDown="ScanKey" data-erp-search="true" data-erp-first="true" Clearable="true"
+                                          HelperText="@L.T("Enter للإضافة")" />
+                            @if (choices.Count > 0)
+                            {
+                                <MudPaper Outlined="true" Class="erp-pos-choices mt-1">
+                                    <MudList T="PurchaseProduct" Dense="true">
+                                        @foreach (var p in choices)
+                                        {
+                                            <MudListItem T="PurchaseProduct" OnClick="() => Add(p)">
+                                                <div class="erp-lookup-item">
+                                                    <span class="erp-lookup-code erp-num">@p.ProductCode</span>
+                                                    <span class="erp-lookup-name">@p.ProductName</span>
+                                                    <span class="erp-lookup-info"><QtyText Value="p.Available" /></span>
+                                                </div>
+                                            </MudListItem>
+                                        }
+                                    </MudList>
+                                </MudPaper>
+                            }
+                        </MudItem>
+                        <MudItem xs="12" md="6" Class="d-flex align-start">
+                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Add" OnClick="Find" Disabled="busy">
+                                @L.T("إضافة")
+                            </MudButton>
+                        </MudItem>
+                    </MudGrid>
+                }
+            </MudPaper>
+
+            @if (Editable)
+            {
+                <EntityGrid T="Line" Items="lines" Title="@L.T("الأصناف")" Filterable="false" ShowPager="false" RowsPerPage="500"
+                            EmptyText="@L.T("ابحث عن صنف أو اكتب الباركود")">
+                    <Columns>
+                        <PropertyColumn T="Line" TProperty="string" Property="l => l.Code" Title="@L.T("الرمز")" />
+                        <PropertyColumn T="Line" TProperty="string" Property="l => l.Name" Title="@L.T("الصنف")" />
+                        <TemplateColumn T="Line" Title="@L.T("الكمية")" Sortable="false" HeaderClass="erp-num" CellClass="erp-return-qty">
+                            <CellTemplate>
+                                <MudNumericField T="decimal" @bind-Value="context.Item.Quantity" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                                 HideSpinButtons="true" Min="0" Class="erp-cell-num" Immediate="true"
+                                                 Culture="System.Globalization.CultureInfo.InvariantCulture" aria-label="@L.T("الكمية")" />
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="Line" Title="@L.T("سعر الشراء")" Sortable="false" HeaderClass="erp-num" CellClass="erp-return-qty">
+                            <CellTemplate>
+                                <MudNumericField T="decimal" @bind-Value="context.Item.UnitCost" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                                 HideSpinButtons="true" Min="0" Class="erp-cell-num" Immediate="true"
+                                                 Culture="System.Globalization.CultureInfo.InvariantCulture" aria-label="@L.T("سعر الشراء")" />
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="Line" Title="@L.T("الرصيد")" SortBy="l => l.Available" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><QtyText Value="context.Item.Available" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="Line" Title="" Sortable="false" CellClass="erp-actions-col" HeaderClass="erp-actions-col">
+                            <CellTemplate>
+                                <MudTooltip Text="@L.T("حذف")">
+                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" Size="Size.Small"
+                                                   OnClick="() => lines.Remove(context.Item)" aria-label="@L.T("حذف")" />
+                                </MudTooltip>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary mt-2 d-block">
+                    @L.T("سعر الشراء بدون الضريبة يبدأ بآخر سعر شراء للصنف. بعد الاعتماد تُحسب كميات الأمر تحت الطلب")
+                </MudText>
+            }
+            else if (current is { } v)
+            {
+                <EntityGrid T="PurchaseOrderLineView" Items="v.Lines" Title="@L.T("الأصناف")" Filterable="false" ShowPager="false" RowsPerPage="500"
+                            EmptyText="@L.T("لا توجد سجلات")">
+                    <Columns>
+                        <PropertyColumn T="PurchaseOrderLineView" TProperty="string" Property="l => l.ProductCode" Title="@L.T("الرمز")" />
+                        <PropertyColumn T="PurchaseOrderLineView" TProperty="string" Property="l => l.ProductName" Title="@L.T("الصنف")" />
+                        <TemplateColumn T="PurchaseOrderLineView" Title="@L.T("المطلوب")" SortBy="l => l.Quantity" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><QtyText Value="context.Item.Quantity" Unit="@context.Item.UnitName" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="PurchaseOrderLineView" Title="@L.T("المستلم")" SortBy="l => l.Received" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><QtyText Value="context.Item.Received" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="PurchaseOrderLineView" Title="@L.T("المفوتر")" SortBy="l => l.Invoiced" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><QtyText Value="context.Item.Invoiced" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="PurchaseOrderLineView" Title="@L.T("الباقي")" SortBy="l => l.Remaining" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><QtyText Value="context.Item.Remaining" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="PurchaseOrderLineView" Title="@L.T("سعر الشراء")" SortBy="l => l.UnitCost" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.UnitCost" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="PurchaseOrderLineView" Title="@L.T("القيمة")" SortBy="l => l.Value" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.Value" /></CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+            }
+        </div>
+
+        <aside class="erp-doc-side">
+            <MudPaper Outlined="true" Class="pa-4 erp-summary">
+                <MudText Typo="Typo.h6" Class="mb-3">@L.T("ملخص أمر الشراء")</MudText>
+                <dl class="erp-summary-list">
+                    <dt>@L.T("المورد")</dt><dd>@(current?.SupplierName ?? NameOf(suppliers, supplierId))</dd>
+                    <dt>@L.T("المخزن")</dt><dd>@(current?.WarehouseName ?? NameOf(warehouses, warehouseId))</dd>
+                    <dt>@L.T("عدد الأصناف")</dt>
+                    <dd><bdi class="erp-num">@(Editable ? lines.Count : current?.Lines.Count ?? 0)</bdi></dd>
+                    @if (current is { } s && !Editable)
+                    {
+                        <dt>@L.T("المستلم")</dt>
+                        <dd><QtyText Value="s.Received" /> / <QtyText Value="s.Quantity" /></dd>
+                    }
+                    <dt class="erp-summary-grand">@L.T("القيمة بدون الضريبة")</dt>
+                    <dd class="erp-summary-grand"><MoneyText Value="OrderValue" /></dd>
+                </dl>
+                @if (current?.Status == "DRAFT")
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large" Class="mt-3"
+                               StartIcon="@Icons.Material.Outlined.Verified" OnClick="Approve" Disabled="busy">
+                        @L.T("اعتماد")
+                    </MudButton>
+                }
+                else if (current is { } o && PurchaseOrderService.IsOpen(o.Status))
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large" Class="mt-3"
+                               StartIcon="@Icons.Material.Outlined.MoveToInbox" OnClick="Receive" Disabled="busy">
+                        @L.T("إذن استلام")
+                    </MudButton>
+                }
+                else if (current is null)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large" Class="mt-3"
+                               StartIcon="@Icons.Material.Outlined.Save" OnClick="Save" Disabled="@(busy || lines.Count == 0)">
+                        @L.T("حفظ مسودة")
+                    </MudButton>
+                }
+            </MudPaper>
+        </aside>
+    </div>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4 no-print">
+        <div class="d-flex flex-wrap align-center gap-3">
+            <MudIcon Icon="@Icons.Material.Outlined.Lightbulb" Color="Color.Primary" />
+            <div class="flex-grow-1">
+                <MudText Typo="Typo.subtitle1">@L.T("اقتراح الشراء")</MudText>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                    @L.T("الأصناف التي وصل رصيدها مع ما تحت الطلب إلى حد إعادة الطلب، ومسودة أمر لكل مورد في المخزن المختار")
+                </MudText>
+            </div>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Visibility" OnClick="ShowSuggestion" Disabled="busy">
+                @L.T("عرض الاقتراح")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PlaylistAdd" OnClick="Suggest" Disabled="busy">
+                @L.T("أوامر من الاقتراح")
+            </MudButton>
+        </div>
+        @if (suggestion is not null)
+        {
+            <EntityGrid T="PurchaseSuggestRow" Items="suggestion" Title="@L.T("اقتراح الشراء")" Filterable="false" Class="mt-3"
+                        EmptyText="@L.T("لا توجد أصناف وصلت لحد إعادة الطلب")">
+                <Columns>
+                    <PropertyColumn T="PurchaseSuggestRow" TProperty="string" Property="r => r.SupplierName" Title="@L.T("المورد")" />
+                    <PropertyColumn T="PurchaseSuggestRow" TProperty="string" Property="r => r.ProductCode" Title="@L.T("الرمز")" />
+                    <PropertyColumn T="PurchaseSuggestRow" TProperty="string" Property="r => r.ProductName" Title="@L.T("الصنف")" />
+                    <TemplateColumn T="PurchaseSuggestRow" Title="@L.T("الرصيد")" SortBy="r => r.CurrentQuantity" HeaderClass="erp-num" CellClass="erp-num">
+                        <CellTemplate><QtyText Value="context.Item.CurrentQuantity" /></CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn T="PurchaseSuggestRow" Title="@L.T("تحت الطلب")" SortBy="r => r.OnOrderQty" HeaderClass="erp-num" CellClass="erp-num">
+                        <CellTemplate><QtyText Value="context.Item.OnOrderQty" /></CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn T="PurchaseSuggestRow" Title="@L.T("حد الطلب")" SortBy="r => r.MinimumQuantity" HeaderClass="erp-num" CellClass="erp-num">
+                        <CellTemplate><QtyText Value="context.Item.MinimumQuantity" /></CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn T="PurchaseSuggestRow" Title="@L.T("الكمية المقترحة")" SortBy="r => r.SuggestQty" HeaderClass="erp-num" CellClass="erp-num">
+                        <CellTemplate><QtyText Value="context.Item.SuggestQty" /></CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn T="PurchaseSuggestRow" Title="@L.T("القيمة")" SortBy="r => r.SuggestValue" HeaderClass="erp-num" CellClass="erp-num">
+                        <CellTemplate><MoneyText Value="context.Item.SuggestValue" /></CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn T="PurchaseSuggestRow" Title="" Sortable="false">
+                        <CellTemplate>
+                            @if (context.Item.InDraft)
+                            {
+                                <StatusChip Status="DRAFT" Text="@L.T("في مسودة أمر")" />
+                            }
+                            else if (context.Item.SupplierID is null)
+                            {
+                                <StatusChip Status="REJECTED" Text="@L.T("بلا مورد")" />
+                            }
+                        </CellTemplate>
+                    </TemplateColumn>
+                </Columns>
+            </EntityGrid>
+        }
+    </MudPaper>
+
+    <FilterPanel ShowDates="false" OnShow="Load" OnClear="Reset" Busy="listBusy" Title="@L.T("أوامر الشراء")" Class="no-print">
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="string" @bind-Value="filterStatus" Label="@L.T("الحالة")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                <MudSelectItem T="string" Value="@string.Empty">@L.T("الكل")</MudSelectItem>
+                @foreach (var st in States)
+                {
+                    <MudSelectItem T="string" Value="@st">@L.T(PurchaseOrderService.StatusName(st))</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </FilterPanel>
+    <EntityGrid T="PurchaseOrderRow" Items="rows" Title="@L.T("أوامر الشراء")" Export="export" ExportName="@L.T("أوامر الشراء")"
+                Loading="listBusy" Filterable="false" RowClick="r => Open(r.PurchaseOrderID)" RowClass="RowClassOf"
+                EmptyText="@L.T("لا توجد سجلات")">
+        <Columns>
+            <PropertyColumn T="PurchaseOrderRow" TProperty="string" Property="r => r.OrderNumber" Title="@L.T("رقم الأمر")" />
+            <TemplateColumn T="PurchaseOrderRow" Title="@L.T("التاريخ")" SortBy="r => r.OrderDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Day(context.Item.OrderDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="PurchaseOrderRow" TProperty="string" Property="r => r.SupplierName" Title="@L.T("المورد")" />
+            <PropertyColumn T="PurchaseOrderRow" TProperty="string" Property="r => r.WarehouseName" Title="@L.T("المخزن")" />
+            <TemplateColumn T="PurchaseOrderRow" Title="@L.T("موعد الاستلام")" SortBy="r => r.ExpectedDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@(context.Item.ExpectedDate is { } due ? Day(due) : "")</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="PurchaseOrderRow" Title="@L.T("الحالة")" SortBy="r => r.Status">
+                <CellTemplate><StatusChip Status="@context.Item.Status" Text="@L.T(PurchaseOrderService.StatusName(context.Item.Status))" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="PurchaseOrderRow" Title="@L.T("المستلم")" SortBy="r => r.Received" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><QtyText Value="context.Item.Received" /> / <QtyText Value="context.Item.Quantity" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="PurchaseOrderRow" Title="@L.T("القيمة")" SortBy="r => r.Value" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.Value" /></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    private sealed class Line
+    {
+        public int? PurchaseOrderLineID;
+        public int ProductID;
+        public string Code { get; set; } = "";
+        public string Name { get; set; } = "";
+        public decimal Quantity { get; set; } = 1;
+        public decimal UnitCost { get; set; }
+        public decimal Available { get; set; }
+    }
+
+    private static readonly string[] States = ["DRAFT", "APPROVED", "PARTIAL", "RECEIVED", "INVOICED", "CANCELLED", "CLOSED"];
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? OrderId { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, listBusy;
+    private string denied = "", notes = "", code = "", message = "", filterStatus = "";
+    private Severity severity = Severity.Info;
+    private int warehouseId, supplierId;
+    private DateTime? expectedDate;
+    private PurchaseOrderView? current;
+    private MudTextField<string>? scan;
+    private List<PurchaseOrderRow> rows = [];
+    private List<Line> lines = [];
+    private List<PurchaseProduct> choices = [];
+    private List<PurchaseSuggestRow>? suggestion;
+    private List<(int Id, string Name)> warehouses = [], suppliers = [];
+    private List<GridExport<PurchaseOrderRow>> export = [];
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    /// <summary>A new order or a draft: its lines are edited on the page (PurchaseOrderLineBeforeUpdate: only the lines of a draft).</summary>
+    private bool Editable => current is null || current.Status == "DRAFT";
+
+    private int LineWarehouse => current?.WarehouseID ?? warehouseId;
+
+    /// <summary>PurchaseOrderShow without VAT, each line valued by the service.</summary>
+    private decimal OrderValue => Editable ? lines.Sum(l => PurchaseOrderService.LineValue(l.Quantity, l.UnitCost))
+                                           : current?.Value ?? 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(EmployeeId, PurchaseOrderService.OrderForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            export =
+            [
+                new(L.T("رقم الأمر"), r => r.OrderNumber),
+                new(L.T("التاريخ"), r => Day(r.OrderDate)),
+                new(L.T("المورد"), r => r.SupplierName),
+                new(L.T("المخزن"), r => r.WarehouseName),
+                new(L.T("موعد الاستلام"), r => r.ExpectedDate is { } due ? Day(due) : ""),
+                new(L.T("الحالة"), r => L.T(PurchaseOrderService.StatusName(r.Status))),
+                new(L.T("المطلوب"), r => r.Quantity),
+                new(L.T("المستلم"), r => r.Received),
+                new(L.T("القيمة"), r => r.Value),
+            ];
+            (warehouses, warehouseId) = await Stock.WarehousesAsync(EmployeeId, L.English);
+            suppliers = await Notes.PartiesAsync("RECEIPT", L.English);
+            await Load();
+            if (OrderId is { } id)
+            {
+                await Open(id);
+            }
+        }
+    }
+
+    /// <summary>The cycle of a purchase order (modPurchaseOrders): a cancelled one ends after its last stage reached, a closed one
+    /// after its partial receipt.</summary>
+    private IReadOnlyList<LifecycleStep> LifecycleSteps
+    {
+        get
+        {
+            var cycle = new (string, string, string)[]
+            {
+                ("DRAFT", L.T("مسودة"), Icons.Material.Outlined.EditNote),
+                ("APPROVED", L.T("معتمد، تحت الطلب"), Icons.Material.Outlined.Verified),
+                ("PARTIAL", L.T("مستلم جزئيًا"), Icons.Material.Outlined.Timelapse),
+                ("RECEIVED", L.T("مستلم"), Icons.Material.Outlined.MoveToInbox),
+                ("INVOICED", L.T("مفوتر"), Icons.Material.Outlined.ReceiptLong),
+            };
+            if (current is not { } d)
+            {
+                return Lifecycle.Steps(cycle, "DRAFT");
+            }
+            string? StampOf(string c) => c switch
+            {
+                "DRAFT" => Stamp(d.OrderDate) + " - " + d.EmployeeName,
+                "APPROVED" when d.ApprovedAt is { } at => Stamp(at),
+                _ => null,
+            };
+            if (d.Status is "CANCELLED" or "CLOSED")
+            {
+                string reached = d.Received > 0 ? "PARTIAL" : d.ApprovedAt is not null ? "APPROVED" : "DRAFT";
+                return Lifecycle.Steps(cycle, d.Status, StampOf, reached, L.T(PurchaseOrderService.StatusName(d.Status)));
+            }
+            return Lifecycle.Steps(cycle, d.Status, StampOf);
+        }
+    }
+
+    private static string Stamp(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Day(DateTime d) => d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string NoteHref(int id) => "stock-notes?id=" + id;
+
+    private string RowClassOf(PurchaseOrderRow r, int _) => current?.PurchaseOrderID == r.PurchaseOrderID ? "erp-row-selected" : "";
+
+    private static string NameOf(List<(int Id, string Name)> list, int id) => list.FirstOrDefault(w => w.Id == id).Name ?? "-";
+
+    private async Task Load()
+    {
+        listBusy = true;
+        try
+        {
+            rows = await Orders.OrdersAsync(filterStatus, L.English);
+        }
+        finally
+        {
+            listBusy = false;
+        }
+    }
+
+    private async Task Reset()
+    {
+        filterStatus = "";
+        await Load();
+    }
+
+    private async Task Open(int id)
+    {
+        message = "";
+        choices = [];
+        current = await Orders.OrderAsync(id, L.English);
+        lines = current?.Status == "DRAFT"
+            ? current.Lines.Select(l => new Line { PurchaseOrderLineID = l.PurchaseOrderLineID, ProductID = l.ProductID, Code = l.ProductCode,
+                                                   Name = l.ProductName, Quantity = l.Quantity, UnitCost = l.UnitCost })
+                           .ToList()
+            : [];
+    }
+
+    private async Task New()
+    {
+        current = null;
+        lines = [];
+        choices = [];
+        notes = "";
+        code = "";
+        supplierId = 0;
+        expectedDate = null;
+        message = "";
+        StateHasChanged();
+        await Task.Yield();
+        if (scan is not null)
+        {
+            await scan.FocusAsync();
+        }
+    }
+
+    private async Task ScanKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Find();
+        }
+    }
+
+    private async Task Find()
+    {
+        message = "";
+        choices = await Purchases.FindProductsAsync(EmployeeId, code, L.English, LineWarehouse);
+        if (choices.Count == 0)
+        {
+            message = L.T(WorkPages.NoProduct);
+            severity = Severity.Warning;
+        }
+        else if (choices.Count == 1)
+        {
+            await Add(choices[0]);
+        }
+    }
+
+    private async Task Add(PurchaseProduct p)
+    {
+        choices = [];
+        code = "";
+        var same = lines.FirstOrDefault(l => l.ProductID == p.ProductID);
+        if (same is not null)
+        {
+            same.Quantity += 1;
+        }
+        else
+        {
+            lines.Add(new Line
+            {
+                ProductID = p.ProductID, Code = p.ProductCode, Name = p.ProductName, Available = p.Available,
+                UnitCost = await Orders.StartPriceAsync(p.ProductID),
+            });
+        }
+        if (scan is not null)
+        {
+            await scan.FocusAsync();
+        }
+    }
+
+    private List<PurchaseOrderLineInput> Inputs() =>
+        lines.Select(l => new PurchaseOrderLineInput(l.PurchaseOrderLineID, l.ProductID, l.Quantity, l.UnitCost)).ToList();
+
+    private async Task SaveKey()
+    {
+        if (Editable && lines.Count > 0 && !busy)
+        {
+            await Save();
+        }
+    }
+
+    private void Fail(string msg)
+    {
+        message = L.T(msg);
+        severity = Severity.Error;
+    }
+
+    /// <summary>A new order is created; a draft has its lines saved again.</summary>
+    private async Task Save()
+    {
+        busy = true;
+        message = "";
+        try
+        {
+            var r = current is null
+                ? await Orders.CreateOrderAsync(UserInfo.Acting(user), new PurchaseOrderRequest(supplierId, warehouseId, expectedDate, notes, Inputs()))
+                : await Orders.SaveLinesAsync(UserInfo.Acting(user), current.PurchaseOrderID, Inputs());
+            if (r.Status != SaveStatus.Saved)
+            {
+                Fail(r.Message);
+                return;
+            }
+            await Load();
+            await Open(r.Id);
+            message = L.T(WorkPages.PurchaseOrderSaved) + r.Number;
+            severity = Severity.Success;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Act(Func<Task<StockResult>> action)
+    {
+        busy = true;
+        message = "";
+        StockResult r;
+        try
+        {
+            r = await action();
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Fail(r.Message);
+            return;
+        }
+        int id = current!.PurchaseOrderID;
+        await Load();
+        await Open(id);
+        message = L.T(WorkPages.PurchaseOrderDone) + current?.OrderNumber;
+        severity = Severity.Success;
+    }
+
+    /// <summary>PurchaseOrderAction "APPROVE": the draft lines on the page are saved first.</summary>
+    private async Task Approve()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("اعتماد"), L.T("اعتماد أمر الشراء؟ تُحسب كمياته تحت الطلب."), L.T("اعتماد"), Color.Primary))
+        {
+            return;
+        }
+        var saved = await Orders.SaveLinesAsync(UserInfo.Acting(user), current!.PurchaseOrderID, Inputs());
+        if (saved.Status != SaveStatus.Saved)
+        {
+            Fail(saved.Message);
+            return;
+        }
+        await Act(() => Orders.ApproveAsync(UserInfo.Acting(user), current!.PurchaseOrderID));
+    }
+
+    private async Task Unapprove()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("إعادة لمسودة"), L.T("إعادة أمر الشراء لمسودة؟"), L.T("إعادة لمسودة"), Color.Primary))
+        {
+            await Act(() => Orders.UnapproveAsync(UserInfo.Acting(user), current!.PurchaseOrderID));
+        }
+    }
+
+    private async Task Cancel()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الأمر"), L.T("إلغاء أمر الشراء؟ لا يبقى ما لم يُستلم منه تحت الطلب."), L.T("إلغاء الأمر")))
+        {
+            await Act(() => Orders.CancelAsync(UserInfo.Acting(user), current!.PurchaseOrderID));
+        }
+    }
+
+    /// <summary>PurchaseOrderAction "RECEIVE": the draft receipt note opens on its page (check the quantities, then post it).</summary>
+    private async Task Receive()
+    {
+        busy = true;
+        message = "";
+        StockResult r;
+        try
+        {
+            r = await Orders.CreateReceiptNoteAsync(UserInfo.Acting(user), current!.PurchaseOrderID);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Fail(r.Message);
+            return;
+        }
+        Nav.NavigateTo(NoteHref(r.Id));
+    }
+
+    private async Task ShowSuggestion() => suggestion = await Orders.SuggestionsAsync(L.English);
+
+    /// <summary>PurchaseOrderSuggest: draft orders from the suggestion, for the warehouse chosen on the page.</summary>
+    private async Task Suggest()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("أوامر من الاقتراح"), L.T("إنشاء مسودات أوامر شراء من اقتراح الشراء (مسودة لكل مورد)؟"),
+                                          L.T("إنشاء"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        message = "";
+        SuggestResult r;
+        try
+        {
+            r = await Orders.CreateSuggestedOrdersAsync(UserInfo.Acting(user), warehouseId);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Fail(r.Message);
+            return;
+        }
+        await Load();
+        if (r.LastOrderID > 0)
+        {
+            await Open(r.LastOrderID);
+        }
+        if (suggestion is not null)
+        {
+            suggestion = await Orders.SuggestionsAsync(L.English);
+        }
+        message = L.T(WorkPages.SuggestCreated) + r.Created + (r.Skipped > 0 ? " - " + L.T(WorkPages.SuggestSkipped) + r.Skipped : "");
+        severity = Severity.Success;
+    }
+
+    private async Task Delete()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("حذف مسودة أمر الشراء؟"), current!.OrderNumber, L.T("حذف")))
+        {
+            busy = true;
+            StockResult r;
+            try
+            {
+                r = await Orders.DeleteAsync(UserInfo.Acting(user), current!.PurchaseOrderID);
+            }
+            finally
+            {
+                busy = false;
+            }
+            if (r.Status != SaveStatus.Saved)
+            {
+                Fail(r.Message);
+                return;
+            }
+            await New();
+            await Load();
+        }
+    }
+}

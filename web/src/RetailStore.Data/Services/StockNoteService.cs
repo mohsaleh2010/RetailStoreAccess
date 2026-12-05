@@ -22,7 +22,7 @@ public sealed record StockNoteLineView(int StockNoteLineID, int ProductID, strin
 public sealed record StockNoteView(int StockNoteID, string NoteNumber, string NoteType, DateTime NoteDate, int WarehouseID, string WarehouseName,
                                    int PartyID, string PartyName, string Status, string EmployeeName, string? Notes, decimal NoteValue,
                                    string? OrderNumber, string? PurchaseOrderNumber, int? InvoiceID, string? InvoiceNumber,
-                                   List<StockNoteLineView> Lines);
+                                   List<StockNoteLineView> Lines, int? SalesOrderID = null, int? PurchaseOrderID = null);
 
 public sealed record StockNoteRow(int StockNoteID, string NoteNumber, string NoteType, DateTime NoteDate, string PartyName, string WarehouseName,
                                   string Status, int LineCount, decimal NoteValue, string? InvoiceNumber);
@@ -59,7 +59,7 @@ public sealed class StockNoteService(IDbContextFactory<RetailDbContext> factory,
     }
 
     /// <summary>modStockNotes.NotePartyIsActive: an active supplier of a receipt note, an active customer of a delivery.</summary>
-    private static Task<bool> PartyIsActiveAsync(RetailDbContext db, string noteType, int partyId) =>
+    internal static Task<bool> PartyIsActiveAsync(RetailDbContext db, string noteType, int partyId) =>
         noteType == "RECEIPT" ? db.Suppliers.AnyAsync(s => s.IsActive && s.SupplierID == partyId)
                               : db.Customers.AnyAsync(c => c.IsActive && c.CustomerID == partyId);
 
@@ -97,7 +97,7 @@ public sealed class StockNoteService(IDbContextFactory<RetailDbContext> factory,
     }
 
     /// <summary>modStockNotes.NoteDefaultPrice, then (StockNoteLineBeforeUpdate) the customer's price list of a delivery.</summary>
-    private static async Task<decimal> StartPriceAsync(RetailDbContext db, string noteType, int partyId, int productId)
+    internal static async Task<decimal> StartPriceAsync(RetailDbContext db, string noteType, int partyId, int productId)
     {
         var p = await db.Products.AsNoTracking().FirstAsync(x => x.ProductID == productId);
         if (noteType == "RECEIPT")
@@ -537,16 +537,16 @@ public sealed class StockNoteService(IDbContextFactory<RetailDbContext> factory,
 
     // ------------------------------------------------------------------ the orders of a note (modSalesOrders, modPurchaseOrders)
 
-    private static readonly string[] OpenSalesOrder = ["APPROVED", "PREPARING", "PARTIAL"];
-    private static readonly string[] OpenPurchaseOrder = ["APPROVED", "PARTIAL"];
+    internal static readonly string[] OpenSalesOrder = ["APPROVED", "PREPARING", "PARTIAL"];
+    internal static readonly string[] OpenPurchaseOrder = ["APPROVED", "PARTIAL"];
 
-    private sealed record OrderLineStatus(int LineID, int OrderID, int ProductID, decimal Quantity, decimal Delivered, decimal Invoiced)
+    internal sealed record OrderLineStatus(int LineID, int OrderID, int ProductID, decimal Quantity, decimal Delivered, decimal Invoiced)
     {
         public decimal Remaining => Quantity > Delivered ? Quantity - Delivered : 0;
     }
 
     /// <summary>qrySalesOrderLineStatus of one order line or of every line of an order.</summary>
-    private static async Task<List<OrderLineStatus>> SalesOrderLinesAsync(RetailDbContext db, int? orderId, int? lineId)
+    internal static async Task<List<OrderLineStatus>> SalesOrderLinesAsync(RetailDbContext db, int? orderId, int? lineId)
     {
         var q = db.SalesOrderLines.AsNoTracking().AsQueryable();
         q = lineId is { } l ? q.Where(x => x.SalesOrderLineID == l) : q.Where(x => x.SalesOrderID == orderId);
@@ -563,7 +563,7 @@ public sealed class StockNoteService(IDbContextFactory<RetailDbContext> factory,
     }
 
     /// <summary>qryPurchaseOrderLineStatus of one order line or of every line of an order.</summary>
-    private static async Task<List<OrderLineStatus>> PurchaseOrderLinesAsync(RetailDbContext db, int? orderId, int? lineId)
+    internal static async Task<List<OrderLineStatus>> PurchaseOrderLinesAsync(RetailDbContext db, int? orderId, int? lineId)
     {
         var q = db.PurchaseOrderLines.AsNoTracking().AsQueryable();
         q = lineId is { } l ? q.Where(x => x.PurchaseOrderLineID == l) : q.Where(x => x.PurchaseOrderID == orderId);
@@ -798,6 +798,7 @@ public sealed class StockNoteService(IDbContextFactory<RetailDbContext> factory,
                           : null;
         return new StockNoteView(n.StockNoteID, n.NoteNumber, n.NoteType, n.NoteDate, n.WarehouseID,
                                  wh is null ? "" : Name(wh.WarehouseName, wh.WarehouseNameEn, english), PartyOf(n), await PartyNameAsync(db, n, english),
-                                 n.Status, employee, n.Notes, views.Sum(v => v.Value), order, po, invoiceId, invoiceNo, views);
+                                 n.Status, employee, n.Notes, views.Sum(v => v.Value), order, po, invoiceId, invoiceNo, views,
+                                 n.SalesOrderID, n.PurchaseOrderID);
     }
 }

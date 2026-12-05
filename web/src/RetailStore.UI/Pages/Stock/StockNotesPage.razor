@@ -98,11 +98,13 @@ else
                         <dd><bdi class="erp-num erp-nowrap" dir="ltr">@Stamp(d.NoteDate)</bdi> - @d.EmployeeName</dd>
                         @if (d.OrderNumber is not null)
                         {
-                            <dt>@L.T("الطلبية")</dt><dd><bdi class="erp-num">@d.OrderNumber</bdi></dd>
+                            <dt>@L.T("الطلبية")</dt>
+                            <dd><MudLink Href="@("sales-orders?id=" + d.SalesOrderID)"><bdi class="erp-num">@d.OrderNumber</bdi></MudLink></dd>
                         }
                         @if (d.PurchaseOrderNumber is not null)
                         {
-                            <dt>@L.T("أمر الشراء")</dt><dd><bdi class="erp-num">@d.PurchaseOrderNumber</bdi></dd>
+                            <dt>@L.T("أمر الشراء")</dt>
+                            <dd><MudLink Href="@("purchase-orders?id=" + d.PurchaseOrderID)"><bdi class="erp-num">@d.PurchaseOrderNumber</bdi></MudLink></dd>
                         }
                         @if (d.InvoiceNumber is not null)
                         {
@@ -372,6 +374,7 @@ else
     }
 
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? NoteId { get; set; }
     private ClaimsPrincipal? user;
     private bool allowed, loaded, busy, listBusy, chargeVat = true;
     private string denied = "", notes = "", code = "", message = "", noteType = "DELIVERY", filterType = "", filterStatus = "";
@@ -424,6 +427,10 @@ else
             (warehouses, warehouseId) = await Stock.WarehousesAsync(EmployeeId, L.English);
             parties = await Notes.PartiesAsync(noteType, L.English);
             await Load();
+            if (NoteId is { } id)                                // a note made from an order (frmSalesOrder / frmPurchaseOrder)
+            {
+                await Open(id);
+            }
         }
     }
 

@@ -41,7 +41,7 @@
 | **8أ** ✅ | الأساس والبيانات البسيطة | `frmAccounting` (صفحة المحاسبة والمالية `/accounting`)، `frmCategories`، `frmUnits`، `frmExpenseTypes`، `frmCostCenters`، `frmBanks`، `frmStockParties`، `frmCurrencies`، `frmCurrencyRates` | `modCostCenters`، `modCurrency` (الأسعار)، ومعالجات الجداول في `modForms`؛ توسيع `gen_web` للأزرار الإضافية (`extra_buttons` كروابط)؛ اختبار التغطية | صغير |
 | **8ب** ✅ | البيانات ذات القواعد | `frmAccounts` (شجرة الحسابات)، `frmCashBoxes`، `frmCashBoxUsers`، `frmSalesReps`، `frmRepTargets`، `frmProductUnits`، `frmPriceLists`، `frmPriceListItems`، `frmExpenses`، `frmRecurring` | `modAccounts` (المستويات، ومنع حذف حساب له حركة)، الصندوق `CUSTODY` بمندوبه، `modProductUnits`، `modPriceLists` (`PriceListItemPrice`)، `modRecurring` (توليد المصروفات المستحقة) | متوسط |
 | **8ج** (8ج-1 ✅، 8ج-2 ✅) | المستندات المخزنية | `frmStockNote` (أذون التسليم والاستلام)، `frmStockDocument` (سندات الصرف والاستلام)، `frmStockCount` (الجرد)، `frmBarcodeLabels` (طباعة الملصقات) | `modStockNotes` (منها `InvoiceStockNote` عبر `SalesService` / `PurchaseService` بـ `StockNoteID`)، `modStockDocs`، الجرد في `modWarehouses` (`CreateStockCount` وترحيله)، `modLabels` (الملصقات صفحة طباعة من المتصفح بمقاسات `LabelSettings`) | كبير |
-| **8د** | العروض والطلبيات وأوامر الشراء | `frmQuotation`، `frmSalesOrder`، `frmPurchaseOrder` (مع اقتراح الشراء) | `modQuotations` (إصدار، تحويل لطلبية، فوترة عبر `PostSaleAsync` بـ `QuotationID`، رفض، نسخ، طباعة `rptQuotation`)، `modSalesOrders` (اعتماد وحجز، إذن تسليم من الطلبية، إلغاء، `SyncSalesOrder`)، `modPurchaseOrders` (`CreateSuggestedOrders`، إذن استلام من الأمر) | كبير |
+| **8د** (8د-1 ✅ بانتظار الموافقة، 8د-2) | العروض والطلبيات وأوامر الشراء | `frmQuotation`، `frmSalesOrder`، `frmPurchaseOrder` (مع اقتراح الشراء) | `modQuotations` (إصدار، تحويل لطلبية، فوترة عبر `PostSaleAsync` بـ `QuotationID`، رفض، نسخ، طباعة `rptQuotation`)، `modSalesOrders` (اعتماد وحجز، إذن تسليم من الطلبية، إلغاء، `SyncSalesOrder`)، `modPurchaseOrders` (`CreateSuggestedOrders`، إذن استلام من الأمر) | كبير |
 | **8هـ** | المندوبون من المكتب | `frmRepDay` (يوم المندوب)، `frmRepVisits`، `frmRouteStops`، `frmRepPrices`، `frmCommissions` | `modVanSales` (فتح اليوم، التحميل والتفريغ، جرد السيارة، التسوية، عجز المندوب سلفة)، `modRepRoutes` لكل المندوبين (الموجود في `RepService` لمندوب المستخدم فقط)، `modSalesReps` (مسير العمولات: إنشاء، إعادة حساب، ترحيل، إلغاء، حذف، صرف) | كبير |
 | **8و** | الخزينة والشيكات والتحصيل | `frmCashTransfers` (التحويلات بالطريق)، سندات `ADVANCE` و`COMMISSION` في `/cash-vouchers`، `frmCheques`، `frmAllocation` (ربط السداد بالفواتير)، `frmAging` (أعمار الديون) | `modCheque` (تسجيل، تحصيل، رد، تراجع، حذف)، سلفة الموظف وصرف العمولة من `modCash` / `modPayroll` / `modSalesReps`، التخصيص `CustomerAllocations`، `modAging` (`ComputeAging` موجودة في `CustomerAging`) | متوسط |
 | **8ز** | المحاسبة والإقفال والضريبة | `frmFiscalPeriods`، `frmPeriodClosing`، `frmVatReturn`، `frmOpeningBalances` بتبويباتها (`frmOpeningCustomers` / `Suppliers` / `Boxes` / `Banks` / `frmOpeningAccountLines` / `frmOpeningStock`)، `frmBudget` | `modFiscal`، `modClosing` (إقفال الفترة والسنة وفتحها)، `modVat` (الإقرار السعودي ونموذج 10 المصري، `EInvoiceOpenCount`)، `modOpening` (ومنها استيراد رصيد المخزون الافتتاحي من Excel برفع ملف)، `modBudget` (الموازنة ومقارنتها بالفعلي) | كبير |
@@ -51,6 +51,10 @@
 | **8ك** | قاعدة البيانات والنسخ الاحتياطي والتفعيل | `frmBackup`، `frmSqlServer`، `frmActivation` | `modBackup` على الخادم (`BACKUP DATABASE ... COPY_ONLY` حيث يُسمح، وإلا نسخة بيانات للتنزيل على غرار `ServerDataCopy`، وقائمة النسخ من `msdb`، والاستعادة للمدير فقط إن سمح الخادم)؛ حالة القاعدة على الويب (الإصدار `QueriesVersion`، `ServerLiveSince`، تشغيل سكربت الترقية `RetailStore_Schema.sql` / `Queries.sql` على مراحل)؛ التفعيل (انظر القرار 1) | متوسط |
 | **8ل** | نقاط البيع باللمس | `frmTouchPOS` مع `frmTouchPay` (المطعم)، `frmCafePOS` مع `frmCafeItem` (الكافيه) | `modTouchPOS` (المجموعات والأصناف بالأزرار، خيارات المشروب، الدفع نقدًا) فوق `SalesService.PostSaleAsync`؛ صفحتان على الويب بأزرار كبيرة، وتُضاف إلى برنامج Windows عند الطلب (القرار 6) | متوسط |
 | **8م** | الإغلاق | لا شاشات جديدة | مراجعة التغطية (اختبار 8أ بلا قائمة باقية)، `ui-inventory` و`Screens-Index` (عمود «على الويب»)، دليل المستخدم للويب، `AGENTS.md`، مراجعة الأداء (`ServerData` والصفحات الكبيرة) | صغير |
+
+**تقسيم الدفعة 8د (قُرّر قبل تنفيذها، 2026-12-05):** الدفعة كبيرة (ثلاث وحدات VBA بنحو 2200 سطر)، فقُسمت جزأين:
+- **8د-1: طلبيات العملاء وأوامر الشراء مع اقتراح الشراء** (`docs/94`): `frmSalesOrder` و`frmPurchaseOrder` بالقالب G (مسودة ← معتمد ← ... ← مفوتر)، بقواعد `modSalesOrders` و`modPurchaseOrders` (الاعتماد والحجز، التجهيز، الإعادة للمسودة، الإلغاء أو الإغلاق، الحذف، إذن التسليم أو الاستلام من الطلبية بما بقي من كل سطر، `CreateSuggestedOrders`). الأذون نفسها وفاتورتها ومزامنة الطلبية معها موجودة من 8ج-2. الجزآن يُسلَّمان بالأذون، فهما معًا.
+- **8د-2: عروض الأسعار** (`docs/95`): `frmQuotation` بالقالب G مع الطباعة بالقالب P (`rptQuotation`)، بقواعد `modQuotations` (الإصدار بمحرك الفاتورة `CalcRun`، التحويل لطلبية، الفوترة عبر `PostSaleAsync` بـ `QuotationID`، الرفض، النسخ، الانتهاء المحسوب).
 
 **التقدير:** 14 دفعة (منها 8.0)؛ كل دفعة تُعرض وتنتظر الموافقة. الدفعات الكبيرة (8ج، 8د، 8هـ، 8ز، 8ح، 8ي) قد تُقسم جزأين (مثل 8ز-1 الفترات والإقفال والإقرار، و8ز-2 الأرصدة الافتتاحية والموازنة) إذا كبر التسليم، ويُذكر ذلك في خطة الدفعة قبل تنفيذها.
 
@@ -107,9 +111,9 @@
 | `frmStockDocument` + `frmStockDocumentLines` | سندات الصرف والاستلام المخزني | 8ج-1 ✅ | G |
 | `frmStockCount` + `frmStockCountLines` | الجرد | 8ج-1 ✅ | G |
 | `frmBarcodeLabels` + `frmLabelLines` | طباعة ملصقات الباركود | 8ج-2 ✅ | P (قائمة + ورقة الملصقات) |
-| `frmQuotation` + `frmQuotationLines` | عروض الأسعار للعملاء | 8د | B |
-| `frmSalesOrder` + `frmSalesOrderLines` | طلبيات العملاء | 8د | B |
-| `frmPurchaseOrder` + `frmPurchaseOrderLines` | أوامر الشراء | 8د | B |
+| `frmQuotation` + `frmQuotationLines` | عروض الأسعار للعملاء | 8د-2 | G + P |
+| `frmSalesOrder` + `frmSalesOrderLines` | طلبيات العملاء | 8د-1 ✅ | G |
+| `frmPurchaseOrder` + `frmPurchaseOrderLines` | أوامر الشراء (مع اقتراح الشراء) | 8د-1 ✅ | G |
 | `frmRepDay` | يوم المندوب | 8هـ | D |
 | `frmRepVisits` | زيارات المندوبين | 8هـ | C |
 | `frmRouteStops` | خط سير المندوبين | 8هـ | A |
@@ -158,3 +162,4 @@
 | 2026-12-05 | 8ب البيانات ذات القواعد (`docs/91`): شجرة الحسابات تعديلًا، والصناديق وأمناؤها، والمندوبون وأهدافهم، ووحدات الأصناف، وقوائم الأسعار وأسعارها، والمصروفات والمتكررة بزر «إنشاء المستحق الآن»، بالـ API؛ أعمدة القوائم من جداول أخرى، والمفتاح الرقمي الذي يكتبه المستخدم، وخطافات الحقول وسطور المعلومات | ✅ تمت الموافقة |
 | 2026-12-05 | 8ج-1 سندات الصرف والاستلام المخزني والجرد (`docs/92`): الصفحتان بالقالب G والـ API، وإصلاح «تحديث الكميات المسجلة» لجرد مخزن فرعي في Access؛ قُسمت 8ج: 8ج-2 = أذون التسليم والاستلام والملصقات | ✅ تمت الموافقة |
 | 2026-12-05 | 8ج-2 أذون التسليم والاستلام وملصقات الباركود (`docs/93`): `/stock-notes` بالقالب G والفاتورة من الإذن بلا حركة ثانية، و`/barcode-labels` بورقة ملصقات بمقاسات `LabelSettings`، والـ API؛ وإصلاح علامة العملة في ملصقات Access والبيع باللمس | ✅ تمت الموافقة |
+| 2026-12-05 | 8د-1 طلبيات العملاء وأوامر الشراء مع اقتراح الشراء (`docs/94`): الصفحتان بالقالب G والـ API بقواعد `modSalesOrders` و`modPurchaseOrders`؛ قُسمت 8د: 8د-2 = عروض الأسعار وطباعتها (`docs/95`) | ✅ بانتظار الموافقة |

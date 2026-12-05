@@ -13,8 +13,10 @@ public static class WorkPages
         new("pos", "frmPOS", "نقطة البيع", "فاتورة بيع: الأصناف بالباركود أو الاسم، والعميل، والدفع"),
         new("touch", "frmTouchPOS", "البيع باللمس", "أزرار كبيرة للأصناف بمجموعاتها، والدفع النقدي، لشاشات اللمس"),
         new("sales", "frmSalesInvoice", "فواتير المبيعات", "الفواتير بتاريخها وطباعتها مع رمز الفاتورة الإلكترونية"),
+        new("sales-orders", "frmSalesOrder", "طلبيات العملاء", "طلبية العميل تُعتمد فتُحجز كمياتها، ثم تُسلَّم بأذونات التسليم وتُفوتر منها"),
         new("payments", "frmCustomerPayment", "سندات القبض", "تحصيل من العملاء نقدًا أو بالبطاقة أو التحويل"),
         new("purchase", "frmPurchaseInvoice", "فاتورة شراء", "الأصناف بسعر الشراء ووحدتها، والمورد، والدفع، والمخزن"),
+        new("purchase-orders", "frmPurchaseOrder", "أوامر الشراء", "أمر شراء للمورد يدويًا أو من اقتراح الشراء، ثم الاستلام بأذونات الاستلام"),
         new("purchases", "frmPurchaseView", "فواتير المشتريات", "فواتير الموردين بتاريخها وأسطرها"),
         new("supplier-payments", "frmSupplierPayment", "سندات الصرف", "الدفع للموردين نقدًا أو بالتحويل"),
         new("stock", "frmInventory", "المخزون", "رصيد كل صنف في كل مخزن، وكارت الصنف"),
@@ -84,6 +86,12 @@ public static class WorkPages
     public const string StockNoteSaved = "تم حفظ الإذن ";
     public const string StockNoteDone = "تمت العملية على الإذن ";
     public const string NoteInvoiced = "صدرت الفاتورة ";
+    public const string OrderSaved = "تم حفظ الطلبية ";
+    public const string OrderDone = "تمت العملية على الطلبية ";
+    public const string PurchaseOrderSaved = "تم حفظ أمر الشراء ";
+    public const string PurchaseOrderDone = "تمت العملية على أمر الشراء ";
+    public const string SuggestCreated = "أُنشئت مسودات أوامر الشراء: ";
+    public const string SuggestSkipped = "أصناف بلا مورد نشط لم تدخل، حدّد مورد الصنف في شاشة المنتجات: ";
     public const string CountOpened = "تم بدء الجرد ";
     public const string CountCancelled = "تم إلغاء الجرد ";
     public const string NegativeCount = "الكمية الفعلية لا يمكن أن تكون سالبة.";
