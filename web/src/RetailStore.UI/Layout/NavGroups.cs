@@ -53,6 +53,8 @@ public static class NavGroups
             ("warehouses", Icons.Material.Outlined.Store),
             ("stock", Icons.Material.Outlined.Inventory),
             ("transfers", Icons.Material.Outlined.SyncAlt),
+            ("stock-documents", Icons.Material.Outlined.MoveUp),
+            ("stock-count", Icons.Material.Outlined.Checklist),
             ("stock-parties", Icons.Material.Outlined.Groups),
         ]),
         ("treasury", "الخزينة والبنوك", Icons.Material.Outlined.AccountBalanceWallet,

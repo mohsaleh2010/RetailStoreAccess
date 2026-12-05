@@ -1,0 +1,620 @@
+@page "/stock-count"
+@attribute [Authorize]
+@inject StockDocService Docs
+@inject StockService Stock
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template G (plan 8, batch 8C-1, docs/92) for the stock count of frmStockCount: the DocLifecycle bar (open -> posted, or
+   cancelled) under PageHeader (the number and StatusChip, a new count F4, save the counted quantities F2, refresh the recorded
+   quantities, post, cancel) -> the head (warehouse and category of a new count, or the info of the count) -> the scan field
+   (each scan adds 1, «3*code» adds 3) -> the lines (recorded, counted typed by hand, difference and its value; differences
+   only) -> the summary card (counted, shortage, surplus, net) -> FilterPanel (status) and EntityGrid of the counts. The logic
+   is StockDocService (modPurchases CreateStockCount / PostStockCount / CancelStockCount, modPurchaseScreens CountScanCode /
+   CountRefreshSystem / CountLineChanged). *@
+<PageHeader Title="@L.T("الجرد")" Description="@L.T("جرد مخزن بالباركود أو بالكتابة، ثم ترحيل الفروقات تسويات")"
+            Icon="@NavGroups.IconOf("stock-count")" Group="@L.T("المخازن")">
+    <Status>
+        @if (allowed && current is { } h)
+        {
+            <MudChip T="string" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.Checklist" Class="erp-status-chip">
+                <bdi class="erp-num">@h.CountNumber</bdi>
+            </MudChip>
+            <StatusChip Status="@h.Status" />
+        }
+    </Status>
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NoteAdd" OnClick="New" Disabled="busy">
+                @L.T("جرد جديد")<kbd class="erp-kbd">F4</kbd>
+            </MudButton>
+            @if (IsOpen)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveCounted" Disabled="@(busy || !Dirty)">
+                    @L.T("حفظ الكميات")<kbd class="erp-kbd">F2</kbd>
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Refresh" OnClick="RefreshSystem" Disabled="busy">
+                    @L.T("تحديث الكميات المسجلة")
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="Cancel" Disabled="busy">
+                    @L.T("إلغاء الجرد")
+                </MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.TaskAlt" OnClick="Post" Disabled="busy">
+                    @L.T("ترحيل الجرد")
+                </MudButton>
+            }
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnSave="SaveKey" OnNew="New" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+    }
+
+    <DocLifecycle Steps="LifecycleSteps" />
+    <div class="erp-doc mb-4">
+        <div class="erp-doc-main">
+            <MudPaper Outlined="true" Class="pa-4 mb-4">
+                @if (current is { } c && !starting)
+                {
+                    <dl class="erp-info-list">
+                        <dt>@L.T("المخزن")</dt><dd>@c.WarehouseName</dd>
+                        <dt>@L.T("التصنيف")</dt><dd>@(c.CategoryName ?? L.T("الكل"))</dd>
+                        <dt>@L.T("التاريخ")</dt>
+                        <dd><bdi class="erp-num erp-nowrap" dir="ltr">@Stamp(c.CountDate)</bdi> - @c.EmployeeName</dd>
+                        @if (c.PostedAt is { } at)
+                        {
+                            <dt>@L.T("مُرحّل")</dt>
+                            <dd><bdi class="erp-num erp-nowrap" dir="ltr">@Stamp(at)</bdi> - @c.PostedBy</dd>
+                        }
+                    </dl>
+                    @if (IsOpen)
+                    {
+                        <MudGrid Spacing="3" Class="mt-1">
+                            <MudItem xs="12" md="6">
+                                <MudTextField T="string" @ref="scan" @bind-Value="code" Label="@L.T("امسح الباركود أو اكتب الكود")"
+                                              Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.Start"
+                                              AdornmentIcon="@Icons.Material.Outlined.QrCodeScanner" Immediate="true"
+                                              OnKeyDown="ScanKey" data-erp-search="true" data-erp-first="true" Clearable="true"
+                                              HelperText="@L.T("كل مسح يضيف 1، و3*الكود يضيف 3")" />
+                            </MudItem>
+                            <MudItem xs="12" md="6" Class="d-flex align-center">
+                                <MudSwitch T="bool" Value="diffOnly" ValueChanged="DiffOnlyChanged" Color="Color.Primary"
+                                           Label="@L.T("الفروقات فقط")" />
+                            </MudItem>
+                        </MudGrid>
+                    }
+                }
+                else
+                {
+                    <MudGrid Spacing="3">
+                        <MudItem xs="12" sm="6" md="4">
+                            <MudSelect T="int" @bind-Value="warehouseId" Label="@L.T("المخزن")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Dense="true">
+                                @foreach (var w in warehouses)
+                                {
+                                    <MudSelectItem T="int" Value="@w.Id">@w.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="4">
+                            <MudSelect T="int" @bind-Value="categoryId" Label="@L.T("التصنيف")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Dense="true">
+                                <MudSelectItem T="int" Value="0">@L.T("كل المنتجات النشطة")</MudSelectItem>
+                                @foreach (var g in categories)
+                                {
+                                    <MudSelectItem T="int" Value="@g.Id">@g.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" md="4" Class="d-flex align-start">
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.PlaylistAdd"
+                                       OnClick="Start" Disabled="busy">
+                                @L.T("بدء الجرد")
+                            </MudButton>
+                        </MudItem>
+                    </MudGrid>
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary mt-2 d-block">
+                        @L.T("يُفضَّل الجرد والمحل مغلق أو بعد آخر فاتورة، ثم الترحيل مباشرة.")
+                    </MudText>
+                }
+            </MudPaper>
+
+            @if (current is { } v && !starting)
+            {
+                <EntityGrid T="StockCountLineView" Items="v.Lines" Title="@L.T("الأصناف")" Filterable="false" RowsPerPage="50"
+                            SearchText="@(l => l.ProductCode + " " + l.Barcode + " " + l.ProductName)" RowClass="LineClass"
+                            EmptyText="@L.T("لا توجد سجلات")">
+                    <Columns>
+                        <PropertyColumn T="StockCountLineView" TProperty="string" Property="l => l.ProductCode" Title="@L.T("الرمز")" />
+                        <PropertyColumn T="StockCountLineView" TProperty="string" Property="l => l.ProductName" Title="@L.T("الصنف")" />
+                        <TemplateColumn T="StockCountLineView" Title="@L.T("الكمية المسجلة")" SortBy="l => l.SystemQuantity"
+                                        HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><QtyText Value="context.Item.SystemQuantity" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="StockCountLineView" Title="@L.T("الكمية الفعلية")" SortBy="l => l.ActualQuantity ?? -1"
+                                        HeaderClass="erp-num" CellClass="erp-return-qty">
+                            <CellTemplate>
+                                @if (IsOpen)
+                                {
+                                    <MudNumericField T="decimal?" Value="CountedOf(context.Item)" ValueChanged="q => Counted(context.Item, q)"
+                                                     Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Min="0"
+                                                     Class="erp-cell-num" Culture="System.Globalization.CultureInfo.InvariantCulture"
+                                                     aria-label="@L.T("الكمية الفعلية")" />
+                                }
+                                else if (context.Item.ActualQuantity is { } a)
+                                {
+                                    <QtyText Value="a" />
+                                }
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="StockCountLineView" Title="@L.T("الفرق")" SortBy="l => DiffOf(l)" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><QtyText Value="DiffOf(context.Item)" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="StockCountLineView" Title="@L.T("قيمة الفرق")" SortBy="l => DiffValueOf(l)" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="DiffValueOf(context.Item)" /></CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+            }
+            else if (!starting)
+            {
+                <EmptyState Icon="@Icons.Material.Outlined.Checklist" Title="@L.T("لا يوجد جرد. اختر التصنيف (أو اتركه للكل) ثم اضغط «جرد جديد».")"
+                            ActionText="@L.T("جرد جديد")" OnAction="New" />
+            }
+        </div>
+
+        <aside class="erp-doc-side">
+            <MudPaper Outlined="true" Class="pa-4 erp-summary">
+                <MudText Typo="Typo.h6" Class="mb-3">@L.T("ملخص الجرد")</MudText>
+                <dl class="erp-summary-list">
+                    <dt>@L.T("المخزن")</dt><dd>@(starting || current is null ? NameOf(warehouses, warehouseId) : current.WarehouseName)</dd>
+                    <dt>@L.T("تم عدّ")</dt>
+                    <dd><bdi class="erp-num">@Summary.Counted / @Summary.Lines</bdi></dd>
+                    <dt>@L.T("العجز")</dt><dd><MoneyText Value="-Summary.Shortage" /></dd>
+                    <dt>@L.T("الزيادة")</dt><dd><MoneyText Value="Summary.Surplus" /></dd>
+                    <dt class="erp-summary-grand">@L.T("الصافي")</dt>
+                    <dd class="erp-summary-grand"><MoneyText Value="Summary.Net" /></dd>
+                </dl>
+                @if (IsOpen && !starting)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large" Class="mt-3"
+                               StartIcon="@Icons.Material.Outlined.TaskAlt" OnClick="Post" Disabled="busy">
+                        @L.T("ترحيل الجرد")
+                    </MudButton>
+                }
+            </MudPaper>
+        </aside>
+    </div>
+
+    <FilterPanel ShowDates="false" OnShow="Load" OnClear="Reset" Busy="listBusy" Title="@L.T("الجرد")" Class="no-print">
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="string" @bind-Value="status" Label="@L.T("الحالة")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                <MudSelectItem T="string" Value="@string.Empty">@L.T("الكل")</MudSelectItem>
+                <MudSelectItem T="string" Value="@("OPEN")">@L.T("مفتوح")</MudSelectItem>
+                <MudSelectItem T="string" Value="@("POSTED")">@L.T("مُرحّل")</MudSelectItem>
+                <MudSelectItem T="string" Value="@("CANCELLED")">@L.T("ملغى")</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+    </FilterPanel>
+    <EntityGrid T="StockCountRow" Items="rows" Title="@L.T("الجرد")" Export="export" ExportName="@L.T("الجرد")"
+                Loading="listBusy" Filterable="false" RowClick="r => Open(r.StockCountID)" RowClass="RowClassOf"
+                EmptyText="@L.T("لا توجد سجلات")">
+        <Columns>
+            <PropertyColumn T="StockCountRow" TProperty="string" Property="r => r.CountNumber" Title="@L.T("رقم الجرد")" />
+            <TemplateColumn T="StockCountRow" Title="@L.T("التاريخ")" SortBy="r => r.CountDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Stamp(context.Item.CountDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="StockCountRow" TProperty="string" Property="r => r.WarehouseName" Title="@L.T("المخزن")" />
+            <TemplateColumn T="StockCountRow" Title="@L.T("التصنيف")" SortBy="r => r.CategoryName ?? string.Empty">
+                <CellTemplate>@(context.Item.CategoryName ?? L.T("الكل"))</CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="StockCountRow" Title="@L.T("الحالة")" SortBy="r => r.Status">
+                <CellTemplate><StatusChip Status="@context.Item.Status" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="StockCountRow" Title="@L.T("تم عدّ")" SortBy="r => r.Counted" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><bdi class="erp-num">@context.Item.Counted / @context.Item.Lines</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="StockCountRow" Title="@L.T("الصافي")" SortBy="r => r.NetValue" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.NetValue" /></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, listBusy, diffOnly, starting;
+    private string denied = "", code = "", message = "", status = "";
+    private Severity severity = Severity.Info;
+    private int warehouseId, categoryId;
+    private StockCountView? current;
+    private MudTextField<string>? scan;
+    private List<StockCountRow> rows = [];
+    private List<(int Id, string Name)> warehouses = [], categories = [];
+    private List<GridExport<StockCountRow>> export = [];
+
+    /// <summary>The counted quantities typed on the page and not saved yet (CountLineChanged saves each line in Access).</summary>
+    private readonly Dictionary<int, decimal?> edits = [];
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    private bool IsOpen => current?.Status == "OPEN";
+
+    private bool Dirty => edits.Count > 0;
+
+    private StockCountSummary Summary
+    {
+        get
+        {
+            if (current is null || starting)
+            {
+                return new StockCountSummary(0, 0, 0, 0);
+            }
+            if (!Dirty)
+            {
+                return current.Summary;
+            }
+            // the lines typed and not saved yet change the summary as RefreshCountSummary does after each line
+            var s = current.Summary;
+            int counted = s.Counted;
+            decimal shortage = s.Shortage, surplus = s.Surplus;
+            foreach (var l in current.Lines.Where(l => edits.ContainsKey(l.StockCountDetailID)))
+            {
+                counted += (CountedOf(l) is null ? 0 : 1) - (l.ActualQuantity is null ? 0 : 1);
+                shortage += Math.Min(DiffValueOf(l), 0) - Math.Min(l.DifferenceValue, 0);
+                surplus += Math.Max(DiffValueOf(l), 0) - Math.Max(l.DifferenceValue, 0);
+            }
+            return new StockCountSummary(s.Lines, counted, shortage, surplus);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(EmployeeId, StockDocService.CountForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            export =
+            [
+                new(L.T("رقم الجرد"), r => r.CountNumber),
+                new(L.T("التاريخ"), r => Stamp(r.CountDate)),
+                new(L.T("المخزن"), r => r.WarehouseName),
+                new(L.T("التصنيف"), r => r.CategoryName ?? L.T("الكل")),
+                new(L.T("الحالة"), r => L.T(WorkPages.CountStatusName(r.Status))),
+                new(L.T("تم عدّ"), r => r.Counted),
+                new(L.T("عدد الأصناف"), r => r.Lines),
+                new(L.T("الصافي"), r => r.NetValue),
+            ];
+            (warehouses, warehouseId) = await Stock.WarehousesAsync(EmployeeId, L.English);
+            categories = await Docs.CategoriesAsync(L.English);
+            await Load();
+            if (await Docs.StartCountAsync(EmployeeId) is { } id)
+            {
+                await Open(id);
+            }
+        }
+    }
+
+    /// <summary>The cycle of a count: OPEN, then POSTED; a cancelled count ends after OPEN.</summary>
+    private IReadOnlyList<LifecycleStep> LifecycleSteps
+    {
+        get
+        {
+            var cycle = new (string, string, string)[]
+            {
+                ("OPEN", L.T("مفتوح"), Icons.Material.Outlined.LockOpen),
+                ("POSTED", L.T("مُرحّل"), Icons.Material.Outlined.TaskAlt),
+            };
+            if (current is not { } c || starting)
+            {
+                return Lifecycle.Steps(cycle, "OPEN");
+            }
+            return Lifecycle.Steps(cycle, c.Status, s => s switch
+            {
+                "OPEN" => Stamp(c.CountDate) + " - " + c.EmployeeName,
+                "POSTED" when c.PostedAt is { } at => Stamp(at) + " - " + c.PostedBy,
+                _ => null,
+            }, reachedBefore: "OPEN", endCaption: L.T("ملغى"));
+        }
+    }
+
+    private static string Stamp(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string NameOf(List<(int Id, string Name)> list, int id) => list.FirstOrDefault(w => w.Id == id).Name ?? "-";
+
+    private decimal? CountedOf(StockCountLineView l) => edits.TryGetValue(l.StockCountDetailID, out var q) ? q : l.ActualQuantity;
+
+    private decimal DiffOf(StockCountLineView l) => CountedOf(l) is { } a ? a - l.SystemQuantity : 0;
+
+    private decimal DiffValueOf(StockCountLineView l) => edits.ContainsKey(l.StockCountDetailID)
+        ? RetailStore.Domain.Common.MoneyMath.RoundMoney(DiffOf(l) * l.UnitCost) : l.DifferenceValue;
+
+    private string LineClass(StockCountLineView l, int _) =>
+        l.StockCountDetailID == lastScanned ? "erp-row-selected" : DiffOf(l) < 0 ? "erp-row-low" : "";
+
+    private int lastScanned;
+
+    private string RowClassOf(StockCountRow r, int _) => current?.StockCountID == r.StockCountID ? "erp-row-selected" : "";
+
+    private void Counted(StockCountLineView l, decimal? q)
+    {
+        if (q < 0)
+        {
+            message = WorkPages.NegativeCount;
+            severity = Severity.Warning;
+            return;
+        }
+        edits[l.StockCountDetailID] = q;
+    }
+
+    private async Task Load()
+    {
+        listBusy = true;
+        try
+        {
+            rows = await Docs.CountsAsync(status, L.English);
+        }
+        finally
+        {
+            listBusy = false;
+        }
+    }
+
+    private async Task Reset()
+    {
+        status = "";
+        await Load();
+    }
+
+    /// <summary>Another count is opened; the counted quantities not saved yet are saved first.</summary>
+    private async Task Open(int id)
+    {
+        if (Dirty && !await SaveEditsAsync())
+        {
+            return;
+        }
+        starting = false;
+        lastScanned = 0;
+        current = await Docs.CountAsync(id, L.English, diffOnly);
+    }
+
+    private async Task Reload()
+    {
+        if (current is not null)
+        {
+            current = await Docs.CountAsync(current.StockCountID, L.English, diffOnly);
+        }
+    }
+
+    private async Task DiffOnlyChanged(bool value)
+    {
+        diffOnly = value;
+        if (!Dirty || await SaveEditsAsync())
+        {
+            await Reload();
+        }
+    }
+
+    private async Task New()
+    {
+        if (Dirty && !await SaveEditsAsync())
+        {
+            return;
+        }
+        starting = true;
+        message = "";
+        categoryId = 0;
+    }
+
+    /// <summary>NewStockCount: the question, then CreateStockCount for the warehouse and category chosen.</summary>
+    private async Task Start()
+    {
+        string scope = categoryId == 0 ? L.T("لكل المنتجات النشطة") : L.T("لتصنيف") + " «" + NameOf(categories, categoryId) + "»";
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("جرد جديد"), L.T("بدء جرد جديد") + " " + scope + "؟", L.T("بدء الجرد"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        message = "";
+        try
+        {
+            var r = await Docs.CreateCountAsync(UserInfo.Acting(user), categoryId == 0 ? null : categoryId, null, warehouseId);
+            if (r.Status != SaveStatus.Saved)
+            {
+                message = r.Message;
+                severity = Severity.Error;
+                return;
+            }
+            await Load();
+            await Open(r.Id);
+            message = WorkPages.CountOpened + r.Number;
+            severity = Severity.Success;
+        }
+        finally
+        {
+            busy = false;
+        }
+        await FocusScan();
+    }
+
+    private async Task FocusScan()
+    {
+        StateHasChanged();
+        await Task.Yield();
+        if (scan is not null)
+        {
+            await scan.FocusAsync();
+        }
+    }
+
+    private async Task ScanKey(KeyboardEventArgs e)
+    {
+        if (e.Key != "Enter" || string.IsNullOrWhiteSpace(code) || current is null)
+        {
+            return;
+        }
+        string text = code;
+        code = "";
+        if (Dirty && !await SaveEditsAsync())
+        {
+            return;
+        }
+        var r = await Docs.ScanCountAsync(UserInfo.Acting(user), current.StockCountID, text);
+        if (r.Status != SaveStatus.Saved)
+        {
+            message = r.Message;
+            severity = Severity.Warning;
+            return;
+        }
+        message = "";
+        lastScanned = r.Id;
+        await Reload();
+    }
+
+    private async Task<bool> SaveEditsAsync()
+    {
+        if (current is null || !Dirty)
+        {
+            return true;
+        }
+        var r = await Docs.SetCountedAsync(UserInfo.Acting(user), current.StockCountID,
+                                           edits.Select(e => new StockCountEdit(e.Key, e.Value)).ToList());
+        if (r.Status != SaveStatus.Saved)
+        {
+            message = r.Message;
+            severity = Severity.Error;
+            return false;
+        }
+        edits.Clear();
+        return true;
+    }
+
+    private async Task SaveKey()
+    {
+        if (IsOpen && Dirty && !busy)
+        {
+            await SaveCounted();
+        }
+    }
+
+    private async Task SaveCounted()
+    {
+        busy = true;
+        try
+        {
+            if (await SaveEditsAsync())
+            {
+                await Reload();
+                await Load();
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task RefreshSystem()
+    {
+        busy = true;
+        try
+        {
+            if (!await SaveEditsAsync())
+            {
+                return;
+            }
+            var r = await Docs.RefreshCountAsync(UserInfo.Acting(user), current!.StockCountID);
+            if (r.Status != SaveStatus.Saved)
+            {
+                message = r.Message;
+                severity = Severity.Error;
+                return;
+            }
+            await Reload();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>PostCountScreen: the question names the lines not counted, which stay as they are.</summary>
+    private async Task Post()
+    {
+        if (!await SaveEditsAsync())
+        {
+            return;
+        }
+        await Reload();
+        int uncounted = current!.Summary.Lines - current.Summary.Counted;
+        string text = L.T("ترحيل الجرد يحوّل الفروقات إلى حركات تسوية في المخزون ولا يمكن التراجع عنه.") + "\n" +
+                      L.T("تُحسب الفروقات على الكميات الحالية لحظة الترحيل.") + "\n" +
+                      (uncounted > 0 ? L.T("الأصناف التي لم تُعدّ") + " (" + uncounted + ") " +
+                                       L.T("تبقى كما هي؛ لتصفير صنف غير موجود اكتب 0 في كميته الفعلية.") + "\n" : "") +
+                      L.T("هل تريد الترحيل؟");
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("ترحيل الجرد"), text, L.T("ترحيل"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        StockResult r;
+        try
+        {
+            r = await Docs.PostCountAsync(UserInfo.Acting(user), current.StockCountID);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            message = r.Message;
+            severity = Severity.Error;
+            return;
+        }
+        string[] parts = r.Message.Split('|');
+        await Load();
+        await Open(r.Id);
+        message = L.T("تم ترحيل الجرد:") + " " + parts[0] + " " + L.T("تسوية، صافي قيمة الفروقات") + " " +
+                  WorkPages.Money(decimal.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture));
+        severity = Severity.Success;
+    }
+
+    private async Task Cancel()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الجرد"), L.T("إلغاء الجرد الحالي؟ لن تتغير أي كمية في المخزون."), L.T("إلغاء الجرد")))
+        {
+            return;
+        }
+        edits.Clear();
+        var r = await Docs.CancelCountAsync(UserInfo.Acting(user), current!.StockCountID);
+        if (r.Status != SaveStatus.Saved)
+        {
+            message = r.Message;
+            severity = Severity.Error;
+            return;
+        }
+        await Load();
+        await Open(r.Id);
+        message = WorkPages.CountCancelled + r.Number;
+        severity = Severity.Success;
+    }
+}

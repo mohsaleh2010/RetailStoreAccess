@@ -80,6 +80,8 @@
 | 53 | `/price-list-items` | `Pages/PriceListItemsPage.razor` → `DataScreen` | مخازن | A (القائمة والصنف من جدوليهما) | 4 | ✅ الدفعة 8ب |
 | 54 | `/expenses` | `Pages/ExpensesPage.razor` → `DataScreen` | خزينة | A بثلاثة أقسام + احسب الضريبة | 4 | ✅ الدفعة 8ب |
 | 55 | `/recurring-expenses` | `Pages/RecurringExpensesPage.razor` → `DataScreen` | خزينة | A بتبويبات + «إنشاء المستحق الآن» | 61 | ✅ الدفعة 8ب |
+| 56 | `/stock-documents` | `Pages/Stock/StockDocumentsPage.razor` | مخازن | G (مسودة ← مُرحَّل، والملخص بجانب الأسطر) | 330 | ✅ الدفعة 8ج-1 |
+| 57 | `/stock-count` | `Pages/Stock/StockCountPage.razor` | مخازن | G (مفتوح ← مُرحَّل / ملغى، المسح والفروقات فقط) | 300 | ✅ الدفعة 8ج-1 |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -509,3 +511,17 @@
 **مشكلات وُجدت وحُلّت:** اسمان لعمليتين في الـ API مأخوذان (`ListAccounts` و`ListCashBoxes`) فأوقفا الموقع كله (خطأ 500 في كل اختبار يفتحه)؛ رقم مندوب غير موجود من الـ API كان خطأ 500 فصار رسالة Access؛ «(0)» في نوع المصروف عند الإضافة؛ دليل الحسابات كان يظهر مرتين في القائمة (صفحة الشجرة وشاشة البيانات).
 
 **التحقق:** `dotnet build` بلا أخطاء ولا تحذيرات؛ xUnit 163 ناجحة؛ 1721 اختبار Python ناجحة و13 متخطّاة؛ ولقطات الصفحات العشر ونوافذ التعديل والإضافة فاتح / داكن، عربي / إنجليزي، 1440px / 768px بلا تمرير أفقي.
+
+## 28) الخطة 8، الدفعة 8ج-1: سندات الصرف والاستلام والجرد (✅ بانتظار الموافقة)
+الوثيقة: `docs/92-Web-Stock-Documents.md`. صفحتان بالقالب G (نسخ `Pages/Stock/TransfersPage.razor`): `/stock-documents` و`/stock-count`، صفّان في `WorkPages` في مجموعة المخازن (`NavGroups`: `MoveUp` و`Checklist`).
+
+| البند | ما عُمل |
+|---|---|
+| الخدمة | `StockDocService` = `modStockDocs` (إنشاء، حفظ السطور، ترحيل، إلغاء ترحيل، حذف) والجرد من `modPurchases` / `modPurchaseScreens` (فتح، مسح، كميات، تحديث، ترحيل بتسويات النوع 7، إلغاء) بالفحوص والترتيب والرسائل؛ `ApplyStockMovementAsync` يكتب الملاحظات |
+| الواجهة | `PageHeader` بالرقم والنوع والحالة، `DocLifecycle`، الأسطر قابلة للتعديل في المسودة (والتكلفة في الاستلام)، بطاقة الملخص `erp-doc-side`، `FilterPanel` + `EntityGrid` للقائمة، الأسئلة بـ `ConfirmDialog`، F2 / F4 |
+| الـ API | `/stock-documents` و`/stock-counts` بصلاحيتي `STOCK_DOCS` / `STOCK_COUNT` |
+| الاختبارات | xUnit `StockDocTests` (6)؛ `tests/test_web_stock_docs.py` |
+
+**مشكلات وُجدت وحُلّت:** رقم نوع حركة التسوية كان 6 والصحيح 7 (`TT_ADJUSTMENT`)؛ و«تحديث الكميات المسجلة» في Access كان يقرأ رصيد كل المخازن بدل مخزن الجرد (`CountRefreshSystem`)؛ ولقطة الصفحة بعد فتح سند من القائمة أظهرت الشريط العلوي في وسطها (من التمرير وقت اللقطة فقط، لا في الصفحة).
+
+**التحقق:** لقطات الصفحتين فاتح / داكن، عربي / إنجليزي، 1440 / 768 بلا تمرير أفقي للصفحة.

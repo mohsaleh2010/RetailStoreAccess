@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<PosService>();
         services.AddScoped<PurchaseService>();
         services.AddScoped<StockService>();
+        services.AddScoped<StockDocService>();
         services.AddScoped<SecurityService>();
         services.AddScoped<IJournalSourceReader, ServerViewJournalReader>();
         services.AddScoped<JournalService>();

@@ -447,7 +447,7 @@ public class ApiTests
                 Assert.Equal(path.Name != "/api/v1/auth/token", op.Value.TryGetProperty("security", out _));
             }
         }
-        Assert.Equal(3 + 4 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2 + 8 * 6 + 10 * 6 + 1, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87, the 8 master data screens of batch 8A (docs/90), the 10 of 8B and create-due (docs/91)
+        Assert.Equal(3 + 4 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2 + 8 * 6 + 10 * 6 + 1 + 7 + 8, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87, the 8 master data screens of batch 8A (docs/90), the 10 of 8B and create-due (docs/91), the stock vouchers (7) and counts (8) of 8C-1 (docs/92)
         Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/api/docs")).StatusCode);
     }
 }

@@ -650,7 +650,7 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
     /// track stock). QuantityAfter = the total of every warehouse.</summary>
     public static async Task ApplyStockMovementAsync(RetailDbContext db, ActingUser user, int productId, decimal qty, int typeId,
                                                      decimal unitCost, string refType, int refId, string refNumber, int warehouseId,
-                                                     bool recalcAverage = false, DateTime? when = null)
+                                                     bool recalcAverage = false, DateTime? when = null, string? notes = null)
     {
         var p = await db.Products.FirstAsync(x => x.ProductID == productId);
         if (!p.TrackStock)
@@ -669,6 +669,7 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
             TransactionDate = when ?? DateTime.Now, ProductID = productId, TransactionTypeID = typeId, Quantity = qty, UnitCost = unitCost,
             QuantityAfter = newQty, ReferenceType = refType, ReferenceID = refId > 0 ? refId : null,
             ReferenceNumber = Clip(refNumber, 20), EmployeeID = user.EmployeeID, WarehouseID = warehouseId,
+            Notes = string.IsNullOrEmpty(notes) ? null : (notes.Length <= 255 ? notes : notes[..255]),
         });
         await db.SaveChangesAsync();
     }

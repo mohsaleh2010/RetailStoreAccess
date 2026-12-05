@@ -507,6 +507,16 @@ WEB_EN = {
     "وحدة صنف جديدة": "New product unit", "قائمة أسعار جديدة": "New price list", "سعر جديد في قائمة": "New list price",
     "المصروف المتكرر": "Recurring expense", "مصروف متكرر جديد": "New recurring expense", "مصروف جديد": "New expense",
     "احسب الضريبة": "Calculate the tax", "حساب جديد": "New account", "حساب فرعي جديد": "New sub-account",
+    # plan 8, batch 8C-1 (docs/92): stock issue and receipt vouchers, the stock count
+    "امسح الباركود أو اكتب الكود": "Scan the barcode or type the code", "بدء الجرد": "Start the count",
+    "تبقى كما هي؛ لتصفير صنف غير موجود اكتب 0 في كميته الفعلية": "stay as they are, to set a missing product to zero type 0 as its counted quantity",
+    "تم إلغاء الجرد": "Count cancelled", "تم بدء الجرد": "Count started", "تمت العملية على السند": "Done on voucher",
+    "جرد مخزن بالباركود أو بالكتابة، ثم ترحيل الفروقات تسويات": "Count a warehouse by barcode or by hand, then post the differences as adjustments",
+    "حفظ الكميات": "Save the quantities",
+    "صرف أصناف من مخزن لجهة أو استلامها منها: مسودة ثم ترحيل": "Issue goods from a warehouse to a party or receive them from it: draft, then post",
+    "كل المنتجات النشطة": "Every active product", "كل مسح يضيف 1، و3*الكود يضيف": "Each scan adds 1, and 3*code adds",
+    "ملخص الجرد": "Count summary", "ملخص السند": "Voucher summary", "الصرف بمتوسط تكلفة الصنف عند الترحيل": "An issue leaves at the average cost when posted",
+    "الاستلام بالتكلفة المدخلة ويعيد حساب متوسط التكلفة": "A receipt enters at the cost typed and recomputes the average cost",
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

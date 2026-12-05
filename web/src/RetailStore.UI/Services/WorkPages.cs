@@ -19,6 +19,8 @@ public static class WorkPages
         new("supplier-payments", "frmSupplierPayment", "سندات الصرف", "الدفع للموردين نقدًا أو بالتحويل"),
         new("stock", "frmInventory", "المخزون", "رصيد كل صنف في كل مخزن، وكارت الصنف"),
         new("transfers", "frmStockTransfer", "التحويل بين المخازن", "إرسال الأصناف من مخزن إلى آخر واستلامها"),
+        new("stock-documents", "frmStockDocument", "سندات الصرف والاستلام المخزني", "صرف أصناف من مخزن لجهة أو استلامها منها: مسودة ثم ترحيل"),
+        new("stock-count", "frmStockCount", "الجرد", "جرد مخزن بالباركود أو بالكتابة، ثم ترحيل الفروقات تسويات"),
         new("treasury", "frmTreasury", "الخزينة", "رصيد كل صندوق وحركته، واستلام التحويلات بين الصناديق"),
         new("cash-vouchers", "frmCashVoucher", "سندات النقدية والتحويل", "قبض وصرف نقدية من الصناديق، والتحويل بينها"),
         new("bank-transactions", "frmBankTx", "الحركات البنكية", "أرصدة البنوك، والإيداع والسحب والتحويل وتسوية مدى"),
@@ -75,6 +77,11 @@ public static class WorkPages
     public const string ManualSaved = "تم حفظ القيد ";
     public const string ManualDeleted = "تم حذف القيد.";
     public const string ReconFinished = "تم اعتماد التسوية البنكية.";
+    public const string StockDocSaved = "تم حفظ السند ";
+    public const string StockDocDone = "تمت العملية على السند ";
+    public const string CountOpened = "تم بدء الجرد ";
+    public const string CountCancelled = "تم إلغاء الجرد ";
+    public const string NegativeCount = "الكمية الفعلية لا يمكن أن تكون سالبة.";
 
     /// <summary>modCash VOUCHER_TYPES.</summary>
     public static string VoucherTypeName(string type) => type switch
@@ -101,6 +108,17 @@ public static class WorkPages
         "DRAFT" => "مسودة",
         "SENT" => "بالطريق",
         _ => "مستلم",
+    };
+
+    /// <summary>The type of a stock voucher (StockDocListRefresh).</summary>
+    public static string StockDocTypeName(string type) => type == "ISSUE" ? "صرف" : "استلام";
+
+    /// <summary>The name of a stock count status (ShowStockCount).</summary>
+    public static string CountStatusName(string status) => status switch
+    {
+        "OPEN" => "مفتوح",
+        "POSTED" => "مُرحّل",
+        _ => "ملغى",
     };
 
     /// <summary>Format$(x, "#,##0.00").</summary>

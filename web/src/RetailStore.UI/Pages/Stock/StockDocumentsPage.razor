@@ -1,0 +1,637 @@
+@page "/stock-documents"
+@attribute [Authorize]
+@inject StockDocService Docs
+@inject StockService Stock
+@inject PurchaseService Purchases
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template G (plan 8, batch 8C-1, docs/92) for the stock issue and receipt vouchers of frmStockDocument: the DocLifecycle bar
+   (draft -> posted) under PageHeader (the number, the type and StatusChip, new F4, save F2, post, unpost, delete) -> the head
+   (type, warehouse, party, notes) -> the lines (scan or search a product, the quantity, the cost: an issue at the average cost,
+   a receipt at the cost typed) -> the summary card beside them -> FilterPanel (type, status) and EntityGrid of the vouchers.
+   The logic is StockDocService (modStockDocs): CreateDocumentAsync / SaveDocumentLinesAsync / PostDocumentAsync (its question on
+   the stock through ConfirmDialog, then sent again with the answer) / UnpostDocumentAsync / DeleteDocumentAsync. *@
+<PageHeader Title="@L.T("سندات الصرف والاستلام المخزني")" Description="@L.T("صرف أصناف من مخزن لجهة أو استلامها منها: مسودة ثم ترحيل")"
+            Icon="@NavGroups.IconOf("stock-documents")" Group="@L.T("المخازن")">
+    <Status>
+        @if (allowed)
+        {
+            @if (current is { } h)
+            {
+                <MudChip T="string" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.MoveUp" Class="erp-status-chip">
+                    <bdi class="erp-num">@h.DocNumber</bdi>
+                </MudChip>
+                <MudChip T="string" Variant="Variant.Text" Class="erp-status-chip">@L.T(WorkPages.StockDocTypeName(h.DocType))</MudChip>
+                <StatusChip Status="@h.Status" />
+            }
+            else
+            {
+                <StatusChip Status="DRAFT" />
+            }
+        }
+    </Status>
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NoteAdd" OnClick="New" Disabled="busy">
+                @L.T("سند جديد")<kbd class="erp-kbd">F4</kbd>
+            </MudButton>
+            @if (Editable)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="Save" Disabled="@(busy || lines.Count == 0)">
+                    @L.T("حفظ مسودة")<kbd class="erp-kbd">F2</kbd>
+                </MudButton>
+            }
+            @if (current?.Status == "DRAFT")
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="Delete" Disabled="busy">
+                    @L.T("حذف")
+                </MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.TaskAlt"
+                           OnClick="() => Post(false)" Disabled="busy">
+                    @L.T("ترحيل")
+                </MudButton>
+            }
+            else if (current?.Status == "POSTED")
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Undo" OnClick="() => Unpost(false)" Disabled="busy">
+                    @L.T("إلغاء الترحيل")
+                </MudButton>
+            }
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnSave="SaveKey" OnNew="New" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+    }
+
+    <DocLifecycle Steps="LifecycleSteps" />
+    <div class="erp-doc mb-4">
+        <div class="erp-doc-main">
+            <MudPaper Outlined="true" Class="pa-4 mb-4">
+                @if (current is { } d)
+                {
+                    <dl class="erp-info-list">
+                        <dt>@L.T("نوع السند")</dt><dd>@L.T(WorkPages.StockDocTypeName(d.DocType))</dd>
+                        <dt>@L.T("المخزن")</dt><dd>@d.WarehouseName</dd>
+                        <dt>@L.T("الجهة")</dt><dd>@d.PartyName</dd>
+                        <dt>@L.T("التاريخ")</dt>
+                        <dd><bdi class="erp-num erp-nowrap" dir="ltr">@Stamp(d.DocDate)</bdi> - @d.EmployeeName</dd>
+                        @if (!string.IsNullOrEmpty(d.Notes))
+                        {
+                            <dt>@L.T("ملاحظات")</dt><dd>@d.Notes</dd>
+                        }
+                    </dl>
+                }
+                else
+                {
+                    <MudGrid Spacing="3">
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudSelect T="string" Value="docType" ValueChanged="TypeChanged" Label="@L.T("نوع السند")" Variant="Variant.Outlined"
+                                       Margin="Margin.Dense" Dense="true">
+                                <MudSelectItem T="string" Value="@("ISSUE")">@L.T("صرف")</MudSelectItem>
+                                <MudSelectItem T="string" Value="@("RECEIPT")">@L.T("استلام")</MudSelectItem>
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudSelect T="int" @bind-Value="warehouseId" Label="@L.T("المخزن")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Dense="true">
+                                @foreach (var w in warehouses)
+                                {
+                                    <MudSelectItem T="int" Value="@w.Id">@w.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudSelect T="int" @bind-Value="partyId" Label="@L.T("الجهة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Dense="true">
+                                <MudSelectItem T="int" Value="0">&nbsp;</MudSelectItem>
+                                @foreach (var p in parties)
+                                {
+                                    <MudSelectItem T="int" Value="@p.Id">@p.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudTextField T="string" @bind-Value="notes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined"
+                                          Margin="Margin.Dense" MaxLength="255" />
+                        </MudItem>
+                    </MudGrid>
+                }
+                @if (Editable)
+                {
+                    <MudGrid Spacing="3" Class="mt-1">
+                        <MudItem xs="12" md="6">
+                            <MudTextField T="string" @ref="scan" @bind-Value="code" Label="@L.T("ابحث عن صنف أو اكتب الباركود")"
+                                          Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.Start"
+                                          AdornmentIcon="@Icons.Material.Outlined.QrCodeScanner" Immediate="true"
+                                          OnKeyDown="ScanKey" data-erp-search="true" data-erp-first="true" Clearable="true"
+                                          HelperText="@L.T("Enter للإضافة")" />
+                            @if (choices.Count > 0)
+                            {
+                                <MudPaper Outlined="true" Class="erp-pos-choices mt-1">
+                                    <MudList T="PurchaseProduct" Dense="true">
+                                        @foreach (var p in choices)
+                                        {
+                                            <MudListItem T="PurchaseProduct" OnClick="() => Add(p)">
+                                                <div class="erp-lookup-item">
+                                                    <span class="erp-lookup-code erp-num">@p.ProductCode</span>
+                                                    <span class="erp-lookup-name">@p.ProductName</span>
+                                                    <span class="erp-lookup-info"><QtyText Value="p.Available" /></span>
+                                                </div>
+                                            </MudListItem>
+                                        }
+                                    </MudList>
+                                </MudPaper>
+                            }
+                        </MudItem>
+                        <MudItem xs="12" md="6" Class="d-flex align-start">
+                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Add" OnClick="Find" Disabled="busy">
+                                @L.T("إضافة")
+                            </MudButton>
+                        </MudItem>
+                    </MudGrid>
+                }
+            </MudPaper>
+
+            @if (Editable)
+            {
+                <EntityGrid T="Line" Items="lines" Title="@L.T("الأصناف")" Filterable="false" ShowPager="false" RowsPerPage="500"
+                            RowClass="LineClass" EmptyText="@L.T("ابحث عن صنف أو اكتب الباركود")">
+                    <Columns>
+                        <PropertyColumn T="Line" TProperty="string" Property="l => l.Code" Title="@L.T("الرمز")" />
+                        <PropertyColumn T="Line" TProperty="string" Property="l => l.Name" Title="@L.T("الصنف")" />
+                        <TemplateColumn T="Line" Title="@L.T("الكمية")" Sortable="false" HeaderClass="erp-num" CellClass="erp-return-qty">
+                            <CellTemplate>
+                                <MudNumericField T="decimal" @bind-Value="context.Item.Quantity" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                                 HideSpinButtons="true" Min="0" Class="erp-cell-num" Immediate="true"
+                                                 Culture="System.Globalization.CultureInfo.InvariantCulture" aria-label="@L.T("الكمية")" />
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="Line" Title="@L.T("تكلفة الوحدة")" Sortable="false" HeaderClass="erp-num" CellClass="erp-return-qty">
+                            <CellTemplate>
+                                @if (DocType == "RECEIPT")
+                                {
+                                    <MudNumericField T="decimal" @bind-Value="context.Item.UnitCost" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                                     HideSpinButtons="true" Min="0" Class="erp-cell-num" Immediate="true"
+                                                     Culture="System.Globalization.CultureInfo.InvariantCulture" aria-label="@L.T("تكلفة الوحدة")" />
+                                }
+                                else
+                                {
+                                    <MoneyText Value="context.Item.UnitCost" Decimals="4" />
+                                }
+                            </CellTemplate>
+                        </TemplateColumn>
+                        @if (DocType == "ISSUE")
+                        {
+                            <TemplateColumn T="Line" Title="@L.T("المتوفر")" SortBy="l => l.Available" HeaderClass="erp-num" CellClass="erp-num">
+                                <CellTemplate><QtyText Value="context.Item.Available" /></CellTemplate>
+                            </TemplateColumn>
+                        }
+                        <TemplateColumn T="Line" Title="" Sortable="false" CellClass="erp-actions-col" HeaderClass="erp-actions-col">
+                            <CellTemplate>
+                                <MudTooltip Text="@L.T("حذف")">
+                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" Size="Size.Small"
+                                                   OnClick="() => lines.Remove(context.Item)" aria-label="@L.T("حذف")" />
+                                </MudTooltip>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary mt-2 d-block">
+                    @(DocType == "ISSUE" ? L.T("الصرف بمتوسط تكلفة الصنف عند الترحيل") : L.T("الاستلام بالتكلفة المدخلة ويعيد حساب متوسط التكلفة"))
+                </MudText>
+            }
+            else if (current is { } v)
+            {
+                <EntityGrid T="StockDocLineView" Items="v.Lines" Title="@L.T("الأصناف")" Filterable="false" ShowPager="false" RowsPerPage="500"
+                            EmptyText="@L.T("لا توجد سجلات")">
+                    <Columns>
+                        <PropertyColumn T="StockDocLineView" TProperty="string" Property="l => l.ProductCode" Title="@L.T("الرمز")" />
+                        <PropertyColumn T="StockDocLineView" TProperty="string" Property="l => l.ProductName" Title="@L.T("الصنف")" />
+                        <TemplateColumn T="StockDocLineView" Title="@L.T("الكمية")" SortBy="l => l.Quantity" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><QtyText Value="context.Item.Quantity" Unit="@context.Item.UnitName" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="StockDocLineView" Title="@L.T("تكلفة الوحدة")" SortBy="l => l.UnitCost" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.UnitCost" Decimals="4" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="StockDocLineView" Title="@L.T("القيمة")" SortBy="l => l.Value" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.Value" /></CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+            }
+        </div>
+
+        <aside class="erp-doc-side">
+            <MudPaper Outlined="true" Class="pa-4 erp-summary">
+                <MudText Typo="Typo.h6" Class="mb-3">@L.T("ملخص السند")</MudText>
+                <dl class="erp-summary-list">
+                    <dt>@L.T("نوع السند")</dt><dd>@L.T(WorkPages.StockDocTypeName(DocType))</dd>
+                    <dt>@L.T("المخزن")</dt><dd>@(current?.WarehouseName ?? NameOf(warehouses, warehouseId))</dd>
+                    <dt>@L.T("الجهة")</dt><dd>@(current?.PartyName ?? NameOf(parties, partyId))</dd>
+                    <dt>@L.T("عدد الأصناف")</dt>
+                    <dd><bdi class="erp-num">@(Editable ? lines.Count : current?.Lines.Count ?? 0)</bdi></dd>
+                    <dt class="erp-summary-grand">@L.T("القيمة")</dt>
+                    <dd class="erp-summary-grand"><MoneyText Value="Value" /></dd>
+                </dl>
+                @if (current?.Status == "DRAFT")
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large" Class="mt-3"
+                               StartIcon="@Icons.Material.Outlined.TaskAlt" OnClick="() => Post(false)" Disabled="busy">
+                        @L.T("ترحيل")
+                    </MudButton>
+                }
+                else if (current is null)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large" Class="mt-3"
+                               StartIcon="@Icons.Material.Outlined.Save" OnClick="Save" Disabled="@(busy || lines.Count == 0)">
+                        @L.T("حفظ مسودة")
+                    </MudButton>
+                }
+            </MudPaper>
+        </aside>
+    </div>
+
+    <FilterPanel ShowDates="false" OnShow="Load" OnClear="Reset" Busy="listBusy" Title="@L.T("السندات")" Class="no-print">
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="string" @bind-Value="filterType" Label="@L.T("نوع السند")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                <MudSelectItem T="string" Value="@string.Empty">@L.T("الكل")</MudSelectItem>
+                <MudSelectItem T="string" Value="@("ISSUE")">@L.T("صرف")</MudSelectItem>
+                <MudSelectItem T="string" Value="@("RECEIPT")">@L.T("استلام")</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="string" @bind-Value="filterStatus" Label="@L.T("الحالة")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                <MudSelectItem T="string" Value="@string.Empty">@L.T("الكل")</MudSelectItem>
+                <MudSelectItem T="string" Value="@("DRAFT")">@L.T("مسودة")</MudSelectItem>
+                <MudSelectItem T="string" Value="@("POSTED")">@L.T("مُرحَّل")</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+    </FilterPanel>
+    <EntityGrid T="StockDocRow" Items="rows" Title="@L.T("السندات")" Export="export" ExportName="@L.T("سندات الصرف والاستلام المخزني")"
+                Loading="listBusy" Filterable="false" RowClick="r => Open(r.StockDocumentID)" RowClass="RowClassOf"
+                EmptyText="@L.T("لا توجد سجلات")">
+        <Columns>
+            <PropertyColumn T="StockDocRow" TProperty="string" Property="r => r.DocNumber" Title="@L.T("رقم السند")" />
+            <TemplateColumn T="StockDocRow" Title="@L.T("التاريخ")" SortBy="r => r.DocDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Stamp(context.Item.DocDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="StockDocRow" Title="@L.T("نوع السند")" SortBy="r => r.DocType">
+                <CellTemplate>@L.T(WorkPages.StockDocTypeName(context.Item.DocType))</CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="StockDocRow" TProperty="string" Property="r => r.PartyName" Title="@L.T("الجهة")" />
+            <PropertyColumn T="StockDocRow" TProperty="string" Property="r => r.WarehouseName" Title="@L.T("المخزن")" />
+            <TemplateColumn T="StockDocRow" Title="@L.T("الحالة")" SortBy="r => r.Status">
+                <CellTemplate><StatusChip Status="@context.Item.Status" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="StockDocRow" Title="@L.T("عدد الأصناف")" SortBy="r => r.LineCount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><bdi class="erp-num">@context.Item.LineCount</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="StockDocRow" Title="@L.T("القيمة")" SortBy="r => r.DocValue" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.DocValue" /></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="StockDocRow" TProperty="string" Property="r => r.EmployeeName" Title="@L.T("المستخدم")" />
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    private sealed class Line
+    {
+        public int ProductID;
+        public string Code { get; set; } = "";
+        public string Name { get; set; } = "";
+        public decimal Quantity { get; set; } = 1;
+        public decimal UnitCost { get; set; }
+        public decimal Available { get; set; }
+    }
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, listBusy;
+    private string denied = "", notes = "", code = "", message = "", docType = "ISSUE", filterType = "", filterStatus = "";
+    private Severity severity = Severity.Info;
+    private int warehouseId, partyId;
+    private StockDocView? current;
+    private MudTextField<string>? scan;
+    private List<StockDocRow> rows = [];
+    private List<Line> lines = [];
+    private List<PurchaseProduct> choices = [];
+    private List<(int Id, string Name)> warehouses = [], parties = [];
+    private List<GridExport<StockDocRow>> export = [];
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    /// <summary>A new voucher or a draft: its lines are edited on the page (frmStockDocumentLines: only the lines of a draft).</summary>
+    private bool Editable => current is null || current.Status == "DRAFT";
+
+    private string DocType => current?.DocType ?? docType;
+
+    private int LineWarehouse => current?.WarehouseID ?? warehouseId;
+
+    /// <summary>qryStockDocumentValue of the lines on the page, or of the posted voucher.</summary>
+    private decimal Value => Editable ? lines.Sum(l => Math.Round(l.Quantity * l.UnitCost, 4, MidpointRounding.ToEven)) : current?.DocValue ?? 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(EmployeeId, StockDocService.DocForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            export =
+            [
+                new(L.T("رقم السند"), r => r.DocNumber),
+                new(L.T("التاريخ"), r => Stamp(r.DocDate)),
+                new(L.T("نوع السند"), r => L.T(WorkPages.StockDocTypeName(r.DocType))),
+                new(L.T("الجهة"), r => r.PartyName),
+                new(L.T("المخزن"), r => r.WarehouseName),
+                new(L.T("الحالة"), r => L.T(StatusStyles.For(r.Status).Caption)),
+                new(L.T("عدد الأصناف"), r => r.LineCount),
+                new(L.T("القيمة"), r => r.DocValue),
+                new(L.T("المستخدم"), r => r.EmployeeName),
+            ];
+            (warehouses, warehouseId) = await Stock.WarehousesAsync(EmployeeId, L.English);
+            parties = await Docs.PartiesAsync(L.English);
+            await Load();
+        }
+    }
+
+    /// <summary>The cycle of a voucher (modStockDocs): DRAFT, then POSTED (its date = the posting).</summary>
+    private IReadOnlyList<LifecycleStep> LifecycleSteps
+    {
+        get
+        {
+            var cycle = new (string, string, string)[]
+            {
+                ("DRAFT", L.T("مسودة"), Icons.Material.Outlined.EditNote),
+                ("POSTED", L.T("مُرحَّل"), Icons.Material.Outlined.TaskAlt),
+            };
+            if (current is not { } d)
+            {
+                return Lifecycle.Steps(cycle, "DRAFT");
+            }
+            return Lifecycle.Steps(cycle, d.Status, c => c == d.Status ? Stamp(d.DocDate) + " - " + d.EmployeeName : null);
+        }
+    }
+
+    private static string Stamp(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    private string LineClass(Line l, int _) => DocType == "ISSUE" && l.Quantity > l.Available ? "erp-row-low" : "";
+
+    private string RowClassOf(StockDocRow r, int _) => current?.StockDocumentID == r.StockDocumentID ? "erp-row-selected" : "";
+
+    private static string NameOf(List<(int Id, string Name)> list, int id) => list.FirstOrDefault(w => w.Id == id).Name ?? "-";
+
+    private async Task Load()
+    {
+        listBusy = true;
+        try
+        {
+            rows = await Docs.DocumentsAsync(filterType, filterStatus, L.English);
+        }
+        finally
+        {
+            listBusy = false;
+        }
+    }
+
+    private async Task Reset()
+    {
+        filterType = "";
+        filterStatus = "";
+        await Load();
+    }
+
+    private async Task Open(int id)
+    {
+        message = "";
+        choices = [];
+        current = await Docs.DocumentAsync(id, L.English);
+        lines = current?.Status == "DRAFT"
+            ? current.Lines.Select(l => new Line { ProductID = l.ProductID, Code = l.ProductCode, Name = l.ProductName, Quantity = l.Quantity,
+                                                   UnitCost = l.UnitCost, Available = l.Available }).ToList()
+            : [];
+    }
+
+    private async Task New()
+    {
+        current = null;
+        lines = [];
+        choices = [];
+        notes = "";
+        code = "";
+        partyId = 0;
+        message = "";
+        StateHasChanged();
+        await Task.Yield();
+        if (scan is not null)
+        {
+            await scan.FocusAsync();
+        }
+    }
+
+    /// <summary>A receipt takes the cost typed: a line added under the other type gets its starting cost again.</summary>
+    private async Task TypeChanged(string value)
+    {
+        docType = value;
+        foreach (var l in lines)
+        {
+            l.UnitCost = await Docs.StartCostAsync(docType, l.ProductID);
+        }
+    }
+
+    private async Task ScanKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Find();
+        }
+    }
+
+    private async Task Find()
+    {
+        message = "";
+        choices = await Purchases.FindProductsAsync(EmployeeId, code, L.English, LineWarehouse);
+        if (choices.Count == 0)
+        {
+            message = WorkPages.NoProduct;
+            severity = Severity.Warning;
+        }
+        else if (choices.Count == 1)
+        {
+            await Add(choices[0]);
+        }
+    }
+
+    private async Task Add(PurchaseProduct p)
+    {
+        choices = [];
+        code = "";
+        var same = lines.FirstOrDefault(l => l.ProductID == p.ProductID);
+        if (same is not null)
+        {
+            same.Quantity += 1;
+        }
+        else
+        {
+            lines.Add(new Line
+            {
+                ProductID = p.ProductID, Code = p.ProductCode, Name = p.ProductName, Available = p.Available,
+                UnitCost = await Docs.StartCostAsync(DocType, p.ProductID),
+            });
+        }
+        if (scan is not null)
+        {
+            await scan.FocusAsync();
+        }
+    }
+
+    private List<StockDocLineInput> Inputs() => lines.Select(l => new StockDocLineInput(l.ProductID, l.Quantity, l.UnitCost)).ToList();
+
+    private async Task SaveKey()
+    {
+        if (Editable && lines.Count > 0 && !busy)
+        {
+            await Save();
+        }
+    }
+
+    /// <summary>A new voucher is created; a draft has its lines saved again.</summary>
+    private async Task Save()
+    {
+        busy = true;
+        message = "";
+        try
+        {
+            var r = current is null
+                ? await Docs.CreateDocumentAsync(UserInfo.Acting(user), new StockDocRequest(docType, warehouseId, partyId, notes, Inputs()))
+                : await Docs.SaveDocumentLinesAsync(UserInfo.Acting(user), current.StockDocumentID, Inputs());
+            if (r.Status != SaveStatus.Saved)
+            {
+                message = r.Message;
+                severity = Severity.Error;
+                return;
+            }
+            message = WorkPages.StockDocSaved + r.Number;
+            severity = Severity.Success;
+            await Load();
+            await Open(r.Id);
+            message = WorkPages.StockDocSaved + r.Number;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Done(StockResult r, Func<Task> again)
+    {
+        if (r.Status == SaveStatus.NeedsConfirmation)
+        {
+            if (await ConfirmDialog.AskAsync(Dialogs, L.T("تأكيد"), L.T(r.Message), L.T("نعم"), Color.Primary))
+            {
+                await again();
+            }
+            return;
+        }
+        if (r.Status == SaveStatus.Refused)
+        {
+            message = r.Message;
+            severity = Severity.Error;
+            return;
+        }
+        await Load();
+        await Open(r.Id);
+        message = WorkPages.StockDocDone + r.Number + (r.Message.Length > 0 ? " - " + L.T(r.Message) : "");
+        severity = Severity.Success;
+    }
+
+    private async Task Act(Func<Task<StockResult>> action, Func<Task> again)
+    {
+        busy = true;
+        message = "";
+        StockResult r;
+        try
+        {
+            r = await action();
+        }
+        finally
+        {
+            busy = false;
+        }
+        await Done(r, again);
+    }
+
+    /// <summary>StockDocAction "POST": the draft lines on the page are saved first (the subform is saved before posting).</summary>
+    private async Task Post(bool confirmed)
+    {
+        if (!confirmed)
+        {
+            if (!await ConfirmDialog.AskAsync(Dialogs, L.T("ترحيل"), L.T("ترحيل السند؟ يتحرك المخزون ويُنشأ القيد."), L.T("ترحيل"), Color.Primary))
+            {
+                return;
+            }
+            var saved = await Docs.SaveDocumentLinesAsync(UserInfo.Acting(user), current!.StockDocumentID, Inputs());
+            if (saved.Status != SaveStatus.Saved)
+            {
+                message = saved.Message;
+                severity = Severity.Error;
+                return;
+            }
+        }
+        await Act(() => Docs.PostDocumentAsync(UserInfo.Acting(user), current!.StockDocumentID, confirmed), () => Post(true));
+    }
+
+    private async Task Unpost(bool confirmed)
+    {
+        if (!confirmed && !await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الترحيل"), L.T("إلغاء ترحيل السند وإعادة المخزون كما كان؟"),
+                                                         L.T("إلغاء الترحيل"), Color.Primary))
+        {
+            return;
+        }
+        await Act(() => Docs.UnpostDocumentAsync(UserInfo.Acting(user), current!.StockDocumentID, confirmed), () => Unpost(true));
+    }
+
+    private async Task Delete()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("حذف مسودة السند؟"), current!.DocNumber, L.T("حذف")))
+        {
+            busy = true;
+            StockResult r;
+            try
+            {
+                r = await Docs.DeleteDocumentAsync(UserInfo.Acting(user), current!.StockDocumentID);
+            }
+            finally
+            {
+                busy = false;
+            }
+            if (r.Status != SaveStatus.Saved)
+            {
+                message = r.Message;
+                severity = Severity.Error;
+                return;
+            }
+            await New();
+            await Load();
+        }
+    }
+}
