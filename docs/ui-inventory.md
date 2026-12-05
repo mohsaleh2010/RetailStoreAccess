@@ -84,8 +84,8 @@
 | 57 | `/stock-count` | `Pages/Stock/StockCountPage.razor` | مخازن | G (مفتوح ← مُرحَّل / ملغى، المسح والفروقات فقط) | 300 | ✅ الدفعة 8ج-1 (تمت الموافقة) |
 | 58 | `/stock-notes` | `Pages/Stock/StockNotesPage.razor` | مخازن | G (مسودة ← مُرحَّل ← مفوتر، الفاتورة من الإذن في بطاقة الملخص) | 745 | ✅ الدفعة 8ج-2 (تمت الموافقة) |
 | 59 | `/barcode-labels` | `Pages/Stock/BarcodeLabelsPage.razor` | مخازن | P (قائمة الطباعة ثم ورقة الملصقات SVG بمقاسات `LabelSettings`) | 334 | ✅ الدفعة 8ج-2 (تمت الموافقة) |
-| 60 | `/sales-orders` | `Pages/Sales/SalesOrdersPage.razor` | مبيعات | G (مسودة ← معتمدة ← تجهيز ← جزئي ← مُسلَّمة ← مفوترة، إذن بالباقي من الملخص) | 750 | ✅ الدفعة 8د-1 (بانتظار الموافقة) |
-| 61 | `/purchase-orders` | `Pages/Purchases/PurchaseOrdersPage.razor` | مشتريات | G (مسودة ← تحت الطلب ← جزئي ← مستلم ← مفوتر) + بطاقة اقتراح الشراء | 802 | ✅ الدفعة 8د-1 (بانتظار الموافقة) |
+| 60 | `/sales-orders` | `Pages/Sales/SalesOrdersPage.razor` | مبيعات | G (مسودة ← معتمدة ← تجهيز ← جزئي ← مُسلَّمة ← مفوترة، إذن بالباقي من الملخص) | 750 | ✅ الدفعة 8د-1 (تمت الموافقة) |
+| 61 | `/purchase-orders` | `Pages/Purchases/PurchaseOrdersPage.razor` | مشتريات | G (مسودة ← تحت الطلب ← جزئي ← مستلم ← مفوتر) + بطاقة اقتراح الشراء | 802 | ✅ الدفعة 8د-1 (تمت الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -550,7 +550,7 @@
 
 **التحقق:** لقطات الصفحتين فاتح / داكن، عربي / إنجليزي، 1440 / 768، بلا تمرير أفقي للصفحة.
 
-## 30) الخطة 8، الدفعة 8د-1: طلبيات العملاء وأوامر الشراء مع اقتراح الشراء (✅ بانتظار الموافقة)
+## 30) الخطة 8، الدفعة 8د-1: طلبيات العملاء وأوامر الشراء مع اقتراح الشراء (✅ تمت الموافقة)
 الوثيقة: `docs/94-Web-Orders.md`. صفحتان بالقالب G منسوختان من `Pages/Stock/StockNotesPage.razor`:
 - `/sales-orders` في مجموعة المبيعات (`NavGroups`: `Assignment`).
 - `/purchase-orders` في مجموعة المشتريات (`PlaylistAddCheck`).
