@@ -82,8 +82,8 @@
 | 55 | `/recurring-expenses` | `Pages/RecurringExpensesPage.razor` → `DataScreen` | خزينة | A بتبويبات + «إنشاء المستحق الآن» | 61 | ✅ الدفعة 8ب |
 | 56 | `/stock-documents` | `Pages/Stock/StockDocumentsPage.razor` | مخازن | G (مسودة ← مُرحَّل، والملخص بجانب الأسطر) | 330 | ✅ الدفعة 8ج-1 (تمت الموافقة) |
 | 57 | `/stock-count` | `Pages/Stock/StockCountPage.razor` | مخازن | G (مفتوح ← مُرحَّل / ملغى، المسح والفروقات فقط) | 300 | ✅ الدفعة 8ج-1 (تمت الموافقة) |
-| 58 | `/stock-notes` | `Pages/Stock/StockNotesPage.razor` | مخازن | G (مسودة ← مُرحَّل ← مفوتر، الفاتورة من الإذن في بطاقة الملخص) | 745 | ✅ الدفعة 8ج-2 (بانتظار الموافقة) |
-| 59 | `/barcode-labels` | `Pages/Stock/BarcodeLabelsPage.razor` | مخازن | P (قائمة الطباعة ثم ورقة الملصقات SVG بمقاسات `LabelSettings`) | 334 | ✅ الدفعة 8ج-2 (بانتظار الموافقة) |
+| 58 | `/stock-notes` | `Pages/Stock/StockNotesPage.razor` | مخازن | G (مسودة ← مُرحَّل ← مفوتر، الفاتورة من الإذن في بطاقة الملخص) | 745 | ✅ الدفعة 8ج-2 (تمت الموافقة) |
+| 59 | `/barcode-labels` | `Pages/Stock/BarcodeLabelsPage.razor` | مخازن | P (قائمة الطباعة ثم ورقة الملصقات SVG بمقاسات `LabelSettings`) | 334 | ✅ الدفعة 8ج-2 (تمت الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -528,7 +528,7 @@
 
 **التحقق:** لقطات الصفحتين فاتح / داكن، عربي / إنجليزي، 1440 / 768 بلا تمرير أفقي للصفحة.
 
-## 29) الخطة 8، الدفعة 8ج-2: أذون التسليم والاستلام وملصقات الباركود (✅ بانتظار الموافقة)
+## 29) الخطة 8، الدفعة 8ج-2: أذون التسليم والاستلام وملصقات الباركود (✅ تمت الموافقة)
 الوثيقة: `docs/93-Web-Stock-Notes-Labels.md`. صفحتان في مجموعة المخازن (`NavGroups`: `LocalShipping` و`QrCode`):
 - `/stock-notes` بالقالب G، منسوخة من `Pages/Stock/StockDocumentsPage.razor`.
 - `/barcode-labels` بالقالب P: قائمة الطباعة ثم ورقة الملصقات.
