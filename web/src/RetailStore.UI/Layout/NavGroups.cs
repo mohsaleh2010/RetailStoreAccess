@@ -31,6 +31,8 @@ public static class NavGroups
             ("payments", Icons.Material.Outlined.Payments),
             ("sales-returns", Icons.Material.Outlined.AssignmentReturn),
             ("customers", Icons.Material.Outlined.People),
+            ("sales-reps", Icons.Material.Outlined.Badge),
+            ("rep-targets", Icons.Material.Outlined.TrackChanges),
         ]),
         ("purchases", "المشتريات", Icons.Material.Outlined.LocalShipping,
         [
@@ -45,6 +47,9 @@ public static class NavGroups
             ("products", Icons.Material.Outlined.Inventory2),
             ("categories", Icons.Material.Outlined.Category),
             ("units", Icons.Material.Outlined.Straighten),
+            ("product-units", Icons.Material.Outlined.ViewInAr),
+            ("price-lists", Icons.Material.Outlined.PriceChange),
+            ("price-list-items", Icons.Material.Outlined.Sell),
             ("warehouses", Icons.Material.Outlined.Store),
             ("stock", Icons.Material.Outlined.Inventory),
             ("transfers", Icons.Material.Outlined.SyncAlt),
@@ -53,12 +58,16 @@ public static class NavGroups
         ("treasury", "الخزينة والبنوك", Icons.Material.Outlined.AccountBalanceWallet,
         [
             ("treasury", Icons.Material.Outlined.Savings),
+            ("cash-boxes", Icons.Material.Outlined.Inbox),
+            ("cash-box-users", Icons.Material.Outlined.ManageAccounts),
             ("cash-vouchers", Icons.Material.Outlined.Toll),
             ("cash-closing", Icons.Material.Outlined.LockClock),
             ("bank-transactions", Icons.Material.Outlined.AccountBalance),
             ("bank-reconciliation", Icons.Material.Outlined.FactCheck),
             ("banks", Icons.Material.Outlined.CreditCard),
-            ("expense-types", Icons.Material.Outlined.Sell),
+            ("expenses", Icons.Material.Outlined.ReceiptLong),
+            ("recurring-expenses", Icons.Material.Outlined.EventRepeat),
+            ("expense-types", Icons.Material.Outlined.Category),
             ("currencies", Icons.Material.Outlined.CurrencyExchange),
             ("currency-rates", Icons.Material.Outlined.ShowChart),
         ]),
@@ -85,7 +94,8 @@ public static class NavGroups
 
     /// <summary>Every screen of the web: the data screens, then the work pages.</summary>
     public static IEnumerable<NavItem> AllItems() =>
-        ScreenSpecs.All.Select(s => new NavItem(s.Route, s.Name, s.Caption, IconOf(s.Route), s.Subtitle))
+        ScreenSpecs.All.Where(s => WorkPages.All.All(w => w.Route != s.Route))   // the accounts: a tree page, not a list
+            .Select(s => new NavItem(s.Route, s.Name, s.Caption, IconOf(s.Route), s.Subtitle))
             .Concat(WorkPages.All.Select(w => new NavItem(w.Route, w.FormName, w.Caption, IconOf(w.Route), w.Subtitle)));
 
     /// <summary>The groups with the screens this user may open (PermissionService.CanOpenScreenAsync), empty groups left

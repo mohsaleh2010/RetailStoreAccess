@@ -8,7 +8,7 @@
    shows on top and marks its field; its question (a confirmation) is asked with ConfirmDialog and saves again. *@
 <EntityDialog @ref="dialog" Title="@Title" Icon="@(IsNew ? Icons.Material.Outlined.AddCircleOutline : Icons.Material.Outlined.Edit)"
               Model="Record" OnSave="SaveAsync">
-    <DataScreenFields T="T" Spec="Spec" Record="Record" State="State" Lookups="Lookups" @bind-ProblemField="problemField"
+    <DataScreenFields T="T" Spec="Spec" Record="Record" State="State" Lookups="Lookups" User="User" IsNew="IsNew" @bind-ProblemField="problemField"
                       OnProblem="m => dialog?.ShowProblem(m)" />
 </EntityDialog>
 

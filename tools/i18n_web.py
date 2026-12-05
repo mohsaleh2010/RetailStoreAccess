@@ -453,7 +453,6 @@ WEB_EN = {
     'أقل': 'Less',
     'أكثر': 'More',
     'إزالة من المفضلة': 'Remove from favourites',
-    'إضافة الحسابات وتعديلها من Access حتى الدفعة 8ب': 'Accounts are added and edited in Access until batch 8b',
     'إضافة للمفضلة': 'Add to favourites',
     'إيصال 80 مم': '80 mm receipt',
     'اختر حسابًا من الشجرة': 'Choose an account in the tree',
@@ -502,6 +501,12 @@ WEB_EN = {
     "مركز تكلفة جديد": "New cost center", "بنك جديد": "New bank", "جهة جديدة": "New party", "عملة جديدة": "New currency",
     "سعر العملة": "Currency rate", "سعر عملة جديد": "New currency rate", "شاشة اللمس": "Touch screen",
     "على الويب": "On the web", "في Access حاليًا": "In Access for now",
+    # plan 8, batch 8B (docs/91): the titles of the master data with rules, the accounts tree, the recurring expenses
+    "صندوق جديد": "New cash box", "أمين صندوق جديد": "New box custodian", "مندوب جديد": "New sales rep",
+    "العمولة والحدود": "Commission and limits", "هدف جديد": "New target", "وحدة الصنف": "Product unit",
+    "وحدة صنف جديدة": "New product unit", "قائمة أسعار جديدة": "New price list", "سعر جديد في قائمة": "New list price",
+    "المصروف المتكرر": "Recurring expense", "مصروف متكرر جديد": "New recurring expense", "مصروف جديد": "New expense",
+    "احسب الضريبة": "Calculate the tax", "حساب جديد": "New account", "حساب فرعي جديد": "New sub-account",
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

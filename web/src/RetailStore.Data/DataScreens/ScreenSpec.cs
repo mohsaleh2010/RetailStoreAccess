@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq.Expressions;
 
 namespace RetailStore.Data.DataScreens;
 
@@ -10,8 +11,16 @@ public enum FormStyle { Sections, Tabs }
 
 public enum FieldKind { Text, Memo, Money, Quantity, Rate, Integer, Bool, Date, DateTime, Choice, Lookup, Info }
 
-/// <summary>A column of the record list: header (Arabic, through Tr), field, width in cm on the Access screen.</summary>
-public sealed record ColumnSpec(string Header, string Field, decimal Width);
+/// <summary>A column of the record list: header (Arabic, through Tr), field, width in cm on the Access screen.
+/// Lookup = the field points to a row of another table and the column shows its name (a joined table of the Access
+/// list); Plus = a second field added to it (t.Amount + t.Tax); Parts = a text joined of fields ("=Field") and literals
+/// (t.TargetYear &amp; '/' &amp; t.TargetMonth).</summary>
+public sealed record ColumnSpec(string Header, string Field, decimal Width)
+{
+    public LookupSpec? Lookup { get; init; }
+    public string? Plus { get; init; }
+    public string[]? Parts { get; init; }
+}
 
 /// <summary>A choice of a value list: stored value and text.</summary>
 public sealed record OptionItem(string Value, string Text);
@@ -80,10 +89,17 @@ public sealed class ScreenSpec<T> : IScreenSpec where T : class, new()
     public required Func<T, object> KeyOf { get; init; }
     /// <summary>The key is a text the user types (a field of the screen, locked once saved), not an AutoNumber.</summary>
     public bool TextKey { get; init; }
+    /// <summary>The key is typed by the user (a text, or a number: Accounts.AccountCode): a field of the screen, checked
+    /// against the saved keys when added and locked once saved.</summary>
+    public bool TypedKey { get; init; }
     public required Func<RetailDbContext, object, Task<T?>> FindAsync { get; init; }
     public required Func<RetailDbContext, IQueryable<T>> Query { get; init; }
-    public required Func<IQueryable<T>, IOrderedQueryable<T>> OrderBy { get; init; }
+    /// <summary>The order of the list (a field of a joined table is read through the context).</summary>
+    public required Func<IQueryable<T>, RetailDbContext, IOrderedQueryable<T>> OrderBy { get; init; }
     public string[] Search { get; init; } = [];
+    /// <summary>The searched fields of the joined tables of the Access list: e matches when the row it points to has
+    /// the text (or null when the screen searches only its own fields).</summary>
+    public Func<RetailDbContext, string, Expression<Func<T, bool>>>? JoinSearch { get; init; }
     public string? ActiveField { get; init; }
     /// <summary>A screen of one record (forms kind SINGLE: settings): no list, the record SingleKey, never added or deleted.</summary>
     public bool Single { get; init; }

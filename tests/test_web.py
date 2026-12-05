@@ -115,13 +115,19 @@ class WebScreenTests(unittest.TestCase):
     def test_screens_are_access_screens_with_permissions(self):
         names = {s.name for s in F.DATA_SCREENS}
         screens = {row[0] for row in table("Screens").seed_rows}
+        pages = {}
+        for folder, _, files in os.walk(os.path.join(ROOT, "web", "src", "RetailStore.UI", "Pages")):
+            for f in files:
+                if f.endswith(".razor"):
+                    text = open(os.path.join(folder, f), encoding="utf-8-sig").read()
+                    for route in re.findall(r'@page "/([^"{]+)"', text):
+                        pages[route] = text
         for route, name in gen_web.WEB_SCREENS:
             self.assertIn(name, names)
             self.assertIn(name, screens)
             self.assertIn(name, F.SCREEN_PERMISSIONS)
-            page = read(f"web/src/RetailStore.UI/Pages/{gen_web.table(name[3:]).name}Page.razor")
-            self.assertIn(f'@page "/{route}"', page)
-            self.assertIn("@attribute [Authorize]", page)
+            self.assertIn(route, pages, name)                       # the page of the screen, wherever it is
+            self.assertIn("@attribute [Authorize]", pages[route])
 
     def test_fields_rules_and_lookups(self):
         spec = read("web/src/RetailStore.Data/Generated/Screens.g.cs")

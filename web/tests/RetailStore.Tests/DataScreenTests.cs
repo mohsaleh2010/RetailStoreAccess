@@ -16,7 +16,9 @@ public class DataScreenTests
     public void The_web_screens_are_the_Access_screens()
     {
         Assert.Equal(["frmProducts", "frmCustomers", "frmSuppliers", "frmWarehouses", "frmLabelSettings", "frmCategories", "frmUnits",
-                      "frmExpenseTypes", "frmCostCenters", "frmBanks", "frmStockParties", "frmCurrencies", "frmCurrencyRates"],
+                      "frmExpenseTypes", "frmCostCenters", "frmBanks", "frmStockParties", "frmCurrencies", "frmCurrencyRates",
+                      "frmAccounts", "frmCashBoxes", "frmCashBoxUsers", "frmSalesReps", "frmRepTargets", "frmProductUnits",
+                      "frmPriceLists", "frmPriceListItems", "frmExpenses", "frmRecurring"],
                      ScreenSpecs.All.Select(s => s.Name));
         Assert.Equal("ProductName", P.Field("ProductName")!.Name);
         Assert.True(P.Field("ProductName")!.Required);

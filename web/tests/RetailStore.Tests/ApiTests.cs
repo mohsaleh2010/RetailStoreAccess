@@ -95,7 +95,7 @@ public class ApiTests
         Assert.Equal(HttpStatusCode.OK, (await next.GetAsync("/api/v1/products")).StatusCode);
         var me = await Json(await next.GetAsync("/api/v1/me"));
         Assert.Contains("PRODUCTS", me.GetProperty("permissions").EnumerateArray().Select(p => p.GetString()));
-        Assert.Equal(13, me.GetProperty("screens").GetArrayLength());   // the four tables, the label settings (batch 8.0), the 8 of batch 8A
+        Assert.Equal(23, me.GetProperty("screens").GetArrayLength());   // the four tables, the label settings (batch 8.0), the 8 of batch 8A, the 10 of 8B
 
         await using var db = host.Db.CreateDbContext();
         var login = await db.AuditLog.Where(l => l.ActionType == "LOGIN").OrderBy(l => l.LogID).FirstAsync();
@@ -447,7 +447,7 @@ public class ApiTests
                 Assert.Equal(path.Name != "/api/v1/auth/token", op.Value.TryGetProperty("security", out _));
             }
         }
-        Assert.Equal(3 + 4 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2 + 8 * 6, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87, the 8 master data screens of batch 8A (docs/90)
+        Assert.Equal(3 + 4 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2 + 8 * 6 + 10 * 6 + 1, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87, the 8 master data screens of batch 8A (docs/90), the 10 of 8B and create-due (docs/91)
         Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/api/docs")).StatusCode);
     }
 }

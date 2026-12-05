@@ -54,6 +54,9 @@ public static class ApiResults
 }
 
 /// <summary>The answer of a data screen save: the key, the message and the record as it is now.</summary>
+/// <summary>The answer of creating the due recurring expenses: how many expenses were made, and why some were not.</summary>
+public sealed record RecurringRun(int Created, string[] Problems);
+
 public sealed record SavedRecord(object Key, string Message, Dictionary<string, object?>? Record);
 
 /// <summary>A page of records: how many there are in all, and these.</summary>

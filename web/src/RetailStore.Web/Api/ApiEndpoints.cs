@@ -147,6 +147,26 @@ public static class ApiEndpoints
         MapScreen(secured, ScreenSpecs.StockParties, "STOCK_DOCS");
         MapScreen(secured, ScreenSpecs.Currencies, "CURRENCIES");
         MapScreen(secured, ScreenSpecs.CurrencyRates, "CURRENCIES");
+        // batch 8B (docs/91): the master data with rules
+        MapScreen(secured, ScreenSpecs.Accounts, "JOURNAL", name: "AccountRecords");   // ListAccounts = the choice list
+        MapScreen(secured, ScreenSpecs.CashBoxes, "CASH_BOX", name: "CashBoxRecords");   // ListCashBoxes = the balances
+        MapScreen(secured, ScreenSpecs.CashBoxUsers, "CASH_ALL_BOXES");
+        MapScreen(secured, ScreenSpecs.SalesReps, "SALES_REPS");
+        MapScreen(secured, ScreenSpecs.SalesRepTargets, "SALES_REPS");
+        MapScreen(secured, ScreenSpecs.ProductUnits, "PRODUCTS");
+        MapScreen(secured, ScreenSpecs.PriceLists, "PRODUCTS");
+        MapScreen(secured, ScreenSpecs.PriceListItems, "PRODUCTS");
+        MapScreen(secured, ScreenSpecs.Expenses, "EXPENSES");
+        MapScreen(secured, ScreenSpecs.RecurringExpenses, "EXPENSES");
+        secured.MapPost("/recurring-expenses/create-due", async (HttpContext http, DataScreenService screens, int? recurringId) =>
+        {
+            var (created, problems) = await screens.CreateDueExpensesAsync(Acting(http), DateTime.Today, recurringId ?? 0);
+            return Results.Ok(new RecurringRun(created, problems.Length == 0 ? [] :
+                problems.Split('\n').Select(p => ApiResults.Text(http, p)).ToArray()));
+        })
+        .Needs("EXPENSES", "frmRecurring").WithTags("recurring-expenses").WithName("CreateDueExpenses")
+        .WithSummary("Create the expenses of the recurring expenses due by today (modRecurring.CreateDueExpenses)")
+        .Produces<RecurringRun>();
 
         // ---------------------------------------------------------------- sales and receipts (docs/79)
         SalesApi.Map(secured);
@@ -172,12 +192,12 @@ public static class ApiEndpoints
     /// <summary>The operations of a data screen: list (search, inactive, pages), one record, look-ups, add, change,
     /// delete or deactivate. The permission of the screen (SCREEN_PERMISSIONS) and the actions of a user with his own
     /// screens (frmUserScreens) apply to each.</summary>
-    private static void MapScreen<T>(RouteGroupBuilder secured, ScreenSpec<T> spec, string permission, string? route = null)
-        where T : class, new()
+    private static void MapScreen<T>(RouteGroupBuilder secured, ScreenSpec<T> spec, string permission, string? route = null,
+                                     string? name = null) where T : class, new()
     {
         route ??= spec.Route;                                   // another path where the web route is taken by the API
         var g = secured.MapGroup("/" + route).WithTags(route);
-        string what = spec.Table;
+        string what = name ?? spec.Table;                       // another name where an operation of the API has it
 
         g.MapGet("", async (HttpContext http, DataScreenService screens, string? search, bool? includeInactive, int? skip, int? take) =>
         {

@@ -58,7 +58,7 @@
 | 31 | `/not-found` | `RetailStore.Web/Components/Pages/NotFound.razor` | عام | D | 8 | ✅ نُقلت (القالب D، المرحلة 6 الدفعة 6، تمت الموافقة) |
 | 32 | `/Error` | `RetailStore.Web/Components/Pages/Error.razor` | عام | D (SSR) | 20 | ✅ نُقلت (القالب D، المرحلة 6 الدفعة 6، تمت الموافقة) |
 | 33 | `/label-settings` | `Pages/LabelSettingsPage.razor` → `Components/DataScreenRecord.razor` | إعدادات | E (سجل واحد بأقسام) | 4 (+270) | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
-| 34 | `/accounts` | `Pages/Accounting/AccountsPage.razor` | حسابات | F (شجرة، عرض) | 150 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
+| 34 | `/accounts` | `Pages/Accounting/AccountsPage.razor` | حسابات | F (شجرة، والإضافة والتعديل والحذف في 8ب) | 270 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) + الدفعة 8ب |
 | 35 | `/sales/{Id}/print` | `Pages/Sales/InvoicePrintPage.razor` | مبيعات | P (طباعة) | 98 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
 | 36 | `/touch` | `Pages/Sales/TouchPage.razor` | مبيعات | T (لمس) | 218 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
 | 37 | `/section/{Key}` | `Pages/SectionPage.razor` | عام | D (صفحة القسم) | 80 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
@@ -71,6 +71,15 @@
 | 44 | `/stock-parties` | `Pages/StockPartiesPage.razor` → `DataScreen` | مخازن | A | 4 | ✅ الدفعة 8أ |
 | 45 | `/currencies` | `Pages/CurrenciesPage.razor` → `DataScreen` | خزينة | A (مفتاح نصي) | 4 | ✅ الدفعة 8أ |
 | 46 | `/currency-rates` | `Pages/CurrencyRatesPage.razor` → `DataScreen` | خزينة | A | 4 | ✅ الدفعة 8أ |
+| 47 | `/cash-boxes` | `Pages/CashBoxesPage.razor` → `DataScreen` | خزينة | A بقسمين | 4 | ✅ الدفعة 8ب |
+| 48 | `/cash-box-users` | `Pages/CashBoxUsersPage.razor` → `DataScreen` | خزينة | A | 4 | ✅ الدفعة 8ب |
+| 49 | `/sales-reps` | `Pages/SalesRepsPage.razor` → `DataScreen` | مبيعات | A بتبويبين + سطر الأداء | 4 | ✅ الدفعة 8ب |
+| 50 | `/rep-targets` | `Pages/RepTargetsPage.razor` → `DataScreen` | مبيعات | A | 4 | ✅ الدفعة 8ب |
+| 51 | `/product-units` | `Pages/ProductUnitsPage.razor` → `DataScreen` | مخازن | A (عمود الصنف من جدوله) | 4 | ✅ الدفعة 8ب |
+| 52 | `/price-lists` | `Pages/PriceListsPage.razor` → `DataScreen` | مخازن | A | 4 | ✅ الدفعة 8ب |
+| 53 | `/price-list-items` | `Pages/PriceListItemsPage.razor` → `DataScreen` | مخازن | A (القائمة والصنف من جدوليهما) | 4 | ✅ الدفعة 8ب |
+| 54 | `/expenses` | `Pages/ExpensesPage.razor` → `DataScreen` | خزينة | A بثلاثة أقسام + احسب الضريبة | 4 | ✅ الدفعة 8ب |
+| 55 | `/recurring-expenses` | `Pages/RecurringExpensesPage.razor` → `DataScreen` | خزينة | A بتبويبات + «إنشاء المستحق الآن» | 61 | ✅ الدفعة 8ب |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -485,3 +494,15 @@
 **مشكلات وُجدت وحُلّت:** `/api/v1/banks` كانت مأخوذة لأرصدة البنوك (خطأ 500 في اختبار الخزينة) فصارت شاشة البنوك `/bank-accounts`؛ لوحة المحاسبة رُفضت لأن صلاحيتها فارغة؛ عنوان «تعديل البنك» ظهر بالاسم العربي في الإنجليزية.
 
 **التحقق:** `dotnet build` بلا أخطاء ولا تحذيرات جديدة؛ xUnit 156 ناجحة؛ كل اختبارات Python ناجحة؛ ولقطات الصفحات التسع ونوافذ الإضافة والتعديل فاتح / داكن، عربي / إنجليزي، 1440px / 768px بلا تمرير أفقي.
+
+## 27) الخطة 8، الدفعة 8ب: البيانات ذات القواعد (✅ بانتظار الموافقة)
+الوثيقة: `docs/91-Web-Rules-Master-Data.md`. تسع شاشات بيانات (القالب A) صفوف في `gen_web.WEB_SCREENS` و`WEB_FORM_LAYOUT`، وشجرة الحسابات (القالب F) صارت تضيف وتعدّل وتحذف في `DataScreenDialog` على `ScreenSpecs.Accounts`.
+
+| البند | ما عُمل |
+|---|---|
+| المولّد | أعمدة القائمة من جدول آخر (`list_joins`: اسم الصنف والقائمة والمندوب والصندوق والموظف ونوع المصروف) وأعمدة مجمّعة (`Plus`: المبلغ + الضريبة، `Parts`: نص من حقلين)، والبحث فيها (`JoinSearch`) والترتيب بها (`list_order_cs` باستعلام فرعي)؛ `TypedKey` لمفتاح رقمي يكتبه المستخدم (رقم الحساب)؛ `LOOKUP_VARIANTS` للحساب الرئيسي (الحسابات التجميعية بترتيب الشجرة)؛ `OPENING_PROCEDURES` (أزرار `OpenProductUnits` / `OpenPriceListItems` روابط) |
+| الخدمة (`DataScreenService` + `DataScreenRules.cs`) | `modAccounts` (الأب، المستويات الخمسة، الحلقة، الحساب الأساسي، رئيسي / فرعي، منع حذف حساب له حسابات تابعة، `PlaceAccounts` بعد الحفظ)، `ValidateExpense` (سند الصرف، العملة، المبلغ بالعملة، الصندوق والبنك، التاريخ في المستقبل سؤال، ثم `SyncJournal`)، `modRecurring` (الحفظ والاستحقاق التالي و`CreateDueExpensesAsync`)، `modProductUnits`، `modPriceLists`؛ `FieldChangedAsync` (نوع الحساب من أبيه، مبالغ المصروف وإجماليه وصندوقه)، `CalcVatAsync`، `InfoAsync` (سطر المصروف المتكرر وسطر أداء المندوب)؛ رقم غير موجود في جدوله = رسالة `FormError 3201` لا خطأ 500 |
+| الواجهة | `DataScreenFields` يستدعي خطافات الحقول وسطور المعلومات وزر «احسب الضريبة»؛ `DataScreen.ExtraActions` (زر «إنشاء المستحق الآن»)؛ القائمة الجانبية: المندوبون وأهدافهم في المبيعات، ووحدات الأصناف وقوائم الأسعار وأسعارها في المخازن، والصناديق وأمناؤها والمصروفات والمتكررة في الخزينة؛ دليل الحسابات يبقى صفحة الشجرة |
+| الـ API | `MapScreen` للعشر بصلاحية كل شاشة (الحسابات `AccountRecords`، الصناديق `CashBoxRecords` لأن الاسمين مأخوذان)، و`POST /recurring-expenses/create-due` |
+| الاختبارات | xUnit `MasterRulesTests` (7)؛ `test_web` يجد صفحة كل شاشة بمسارها؛ وتحديث ثلاثة أعداد مقصودة (الشاشات 23، عمليات الـ API +61) |
+

@@ -19,6 +19,10 @@
 <PageHeader Title="@L.T(Spec.Caption)" Description="@L.T(Spec.Subtitle)" Icon="@NavGroups.IconOf(Spec.Route)"
             Group="@Group">
     <Actions>
+        @if (allowed && ExtraActions is not null)
+        {
+            @ExtraActions
+        }
         @foreach (var (caption, href) in links)
         {
             <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf(href)" Href="@href">@L.T(caption)</MudButton>
@@ -101,6 +105,8 @@ else
     [Parameter, EditorRequired] public ScreenSpec<T> Spec { get; set; } = default!;
     /// <summary>The record shown on its own page (FormMode.Page): its key or "new"; null = the list.</summary>
     [Parameter] public string? RecordId { get; set; }
+    /// <summary>The buttons of the page beside "new" (a button of the Access screen that is not a field: btnCreateDue).</summary>
+    [Parameter] public RenderFragment? ExtraActions { get; set; }
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
     private ClaimsPrincipal? user;
@@ -148,11 +154,15 @@ else
 
     /// <summary>A column of numbers (quantity, price, balance ...) is aligned as numbers and sorted by value.</summary>
     private bool IsNumber(ColumnSpec c) =>
+        c.Lookup is null && c.Parts is null &&
         Spec.Field(c.Field)?.Kind is FieldKind.Money or FieldKind.Quantity or FieldKind.Rate or FieldKind.Integer;
 
     private static object SortKey(ListRow r, int col, bool number) =>
         number && decimal.TryParse(r.Cells[col].Replace(",", ""), System.Globalization.NumberStyles.Number,
                                    System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : r.Cells[col];
+
+    /// <summary>Reads the list again (after a button of ExtraActions changed the records).</summary>
+    public Task RefreshAsync() => InvokeAsync(Refresh);
 
     private async Task Refresh()
     {

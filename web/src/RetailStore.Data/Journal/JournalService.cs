@@ -187,6 +187,14 @@ public sealed class JournalService(IDbContextFactory<RetailDbContext> factory, I
         {
             a.AccountNameEn = english[a.AccountCode];
         }
+        PlaceAccounts(accounts);
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>modAccounts.RebuildAccountTree on the tracked accounts: the level, TreeKey and Level1Code..Level5Code of
+    /// each one (an account in a loop or deeper than 5 levels keeps its place).</summary>
+    public static void PlaceAccounts(List<Accounts> accounts)
+    {
         var (places, _) = AccountTree.Build(accounts.ToDictionary(a => a.AccountCode, a => a.ParentCode ?? 0));
         foreach (var a in accounts)
         {
@@ -205,7 +213,6 @@ public sealed class JournalService(IDbContextFactory<RetailDbContext> factory, I
                 a.Level5Code = p.LevelCodes[4];
             }
         }
-        await db.SaveChangesAsync();
     }
 
     /// <summary>modCurrency.StampJournalCurrencies: the currency, rate and foreign amount of a document entered in another

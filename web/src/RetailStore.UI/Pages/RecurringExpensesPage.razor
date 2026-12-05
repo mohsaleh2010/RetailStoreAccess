@@ -1,0 +1,61 @@
+@page "/recurring-expenses"
+@attribute [Authorize]
+@inject DataScreenService Service
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject UiLanguage L
+
+@* Template A (plan 8, batch 8B, docs/91): the Access screen of ScreenSpecs.RecurringExpenses, a row of
+   gen_web.WEB_SCREENS, with its button btnCreateDue (modRecurring.RecurringCreateNow:
+   DataScreenService.CreateDueExpensesAsync, then the message of ShowRecurringResult). *@
+<DataScreen @ref="screen" T="RecurringExpenses" Spec="ScreenSpecs.RecurringExpenses">
+    <ExtraActions>
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.EventRepeat" OnClick="CreateDueNow"
+                   Disabled="busy">@L.T("إنشاء المستحق الآن")</MudButton>
+    </ExtraActions>
+</DataScreen>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private DataScreen<RecurringExpenses>? screen;
+    private bool busy;
+
+    private async Task CreateDueNow()
+    {
+        busy = true;
+        try
+        {
+            var today = DateTime.Today;
+            if (await Service.DueRecurringCountAsync(today) == 0)
+            {
+                Snackbar.Add(L.T("لا توجد مصروفات متكررة مستحقة حتى اليوم."), Severity.Info);
+                return;
+            }
+            string question = L.T("إنشاء كل المصروفات المتكررة المستحقة حتى اليوم (") + ErpFormat.Date(today) + ")" + L.T("؟");
+            if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إنشاء المستحق الآن"), question, L.T("نعم"), Color.Primary))
+            {
+                return;
+            }
+            var user = AuthState is null ? null : (await AuthState).User;
+            var (created, problems) = await Service.CreateDueExpensesAsync(UserInfo.Acting(user), today);
+            if (screen is not null)
+            {
+                await screen.RefreshAsync();
+            }
+            if (problems.Length == 0)
+            {
+                Snackbar.Add(L.T("تم إنشاء ") + created + L.T(" مصروف من المصروفات المتكررة."), Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add(L.T("تم إنشاء ") + created + L.T(" مصروف.") + " " + L.T("لم يُنشأ:") + " " + L.T(problems),
+                             Severity.Warning, o => o.RequireInteraction = true);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

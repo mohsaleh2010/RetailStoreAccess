@@ -25,7 +25,7 @@ public static class RecordJson
     {
         foreach (var (name, json) in values)
         {
-            if (string.Equals(name, spec.Key, StringComparison.OrdinalIgnoreCase) && !spec.TextKey)
+            if (string.Equals(name, spec.Key, StringComparison.OrdinalIgnoreCase) && !spec.TypedKey)
             {
                 continue;
             }

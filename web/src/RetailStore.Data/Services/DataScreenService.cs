@@ -3,6 +3,7 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using RetailStore.Data.DataScreens;
 using RetailStore.Data.Entities;
+using RetailStore.Data.Journal;
 using RetailStore.Domain.Common;
 
 namespace RetailStore.Data.Services;
@@ -30,7 +31,8 @@ public sealed record RecordState(IReadOnlySet<string> LockedFields);
 /// same checks in the same order as FormBeforeUpdate (permission, required, rules, the screen's own rules, unique
 /// values, the sequence number), delete as DeleteRecord (system rows, related records -> deactivate), and the
 /// audit trail of every add, change and delete.</summary>
-public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory, PermissionService permissions)
+public sealed partial class DataScreenService(IDbContextFactory<RetailDbContext> factory, PermissionService permissions,
+                                              JournalService? journal = null)
 {
     public const int MaxListRows = 1000;
 
@@ -46,12 +48,22 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
             q = q.Where(e => EF.Property<bool>(e, spec.ActiveField));
         }
         string text = (search ?? "").Trim();
-        if (text.Length > 0 && spec.Search.Length > 0)
+        if (text.Length > 0 && SearchPredicate(db, spec, text) is { } where)
         {
-            q = q.Where(SearchPredicate<T>(spec.Search, text));
+            q = q.Where(where);
         }
-        var rows = await spec.OrderBy(q).Take(MaxListRows).ToListAsync();
-        return rows.Select(e => new ListRow(spec.KeyOf(e), spec.Columns.Select(c => Cell(spec, e, c.Field, english)).ToArray(),
+        var rows = await spec.OrderBy(q, db).Take(MaxListRows).ToListAsync();
+        var names = new Dictionary<string, Dictionary<string, string>>();
+        foreach (var c in spec.Columns.Where(c => c.Lookup is not null))
+        {
+            if (!names.ContainsKey(c.Lookup!.Table))
+            {
+                names[c.Lookup.Table] = (await Lookups.LoadAsync(db, c.Lookup.Table, english))
+                    .GroupBy(i => Convert.ToString(i.Key, CultureInfo.InvariantCulture) ?? "")
+                    .ToDictionary(g => g.Key, g => g.First().Text);
+            }
+        }
+        return rows.Select(e => new ListRow(spec.KeyOf(e), spec.Columns.Select(c => ColumnCell(spec, e, c, english, names)).ToArray(),
                                             spec.ActiveField is null || (bool)(Prop(e, spec.ActiveField) ?? true))).ToList();
     }
 
@@ -67,29 +79,65 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
             q = q.Where(e => EF.Property<bool>(e, spec.ActiveField));
         }
         string text = (search ?? "").Trim();
-        if (text.Length > 0 && spec.Search.Length > 0)
+        if (text.Length > 0 && SearchPredicate(db, spec, text) is { } where)
         {
-            q = q.Where(SearchPredicate<T>(spec.Search, text));
+            q = q.Where(where);
         }
         int total = await q.CountAsync();
-        var rows = await spec.OrderBy(q).Skip(Math.Max(skip, 0)).Take(Math.Clamp(take, 1, MaxListRows)).ToListAsync();
+        var rows = await spec.OrderBy(q, db).Skip(Math.Max(skip, 0)).Take(Math.Clamp(take, 1, MaxListRows)).ToListAsync();
         return (total, rows);
     }
 
-    private static Expression<Func<T, bool>> SearchPredicate<T>(IEnumerable<string> fields, string text)
+    /// <summary>The search of the Access list: its own fields contain the text, or a joined row does (JoinSearch).</summary>
+    private static Expression<Func<T, bool>>? SearchPredicate<T>(RetailDbContext db, ScreenSpec<T> spec, string text)
+        where T : class, new()
     {
         var e = Expression.Parameter(typeof(T), "e");
         var property = typeof(EF).GetMethod(nameof(EF.Property))!.MakeGenericMethod(typeof(string));
         var contains = typeof(string).GetMethod(nameof(string.Contains), [typeof(string)])!;
         Expression? body = null;
-        foreach (var f in fields)
+        foreach (var f in spec.Search)
         {
             var value = Expression.Call(property, e, Expression.Constant(f));
             var test = Expression.AndAlso(Expression.NotEqual(value, Expression.Constant(null, typeof(string))),
                                           Expression.Call(value, contains, Expression.Constant(text)));
             body = body is null ? test : Expression.OrElse(body, test);
         }
-        return Expression.Lambda<Func<T, bool>>(body!, e);
+        if (spec.JoinSearch is not null)
+        {
+            var joined = spec.JoinSearch(db, text);
+            var test = new ReplaceParameter(joined.Parameters[0], e).Visit(joined.Body);
+            body = body is null ? test : Expression.OrElse(body, test);
+        }
+        return body is null ? null : Expression.Lambda<Func<T, bool>>(body, e);
+    }
+
+    private sealed class ReplaceParameter(ParameterExpression from, Expression to) : ExpressionVisitor
+    {
+        protected override Expression VisitParameter(ParameterExpression node) => node == from ? to : base.VisitParameter(node);
+    }
+
+    /// <summary>The text of a list cell: the name of the row a field points to (Lookup), a sum (Plus), joined parts (Parts),
+    /// else the field (Cell).</summary>
+    public static string ColumnCell<T>(ScreenSpec<T> spec, T e, ColumnSpec c, bool english,
+                                       IReadOnlyDictionary<string, Dictionary<string, string>> names) where T : class, new()
+    {
+        if (c.Lookup is not null)
+        {
+            string key = Convert.ToString(Prop(e, c.Field), CultureInfo.InvariantCulture) ?? "";
+            return key.Length == 0 ? "" : names.TryGetValue(c.Lookup.Table, out var map) && map.TryGetValue(key, out var name) ? name : key;
+        }
+        if (c.Plus is not null)
+        {
+            decimal sum = Convert.ToDecimal(Prop(e, c.Field) ?? 0m, CultureInfo.InvariantCulture) +
+                          Convert.ToDecimal(Prop(e, c.Plus) ?? 0m, CultureInfo.InvariantCulture);
+            return sum.ToString("#,##0.00", CultureInfo.InvariantCulture);
+        }
+        if (c.Parts is not null)
+        {
+            return string.Concat(c.Parts.Select(p => p.StartsWith('=') ? Cell(spec, e, p[1..], english) : p));
+        }
+        return Cell(spec, e, c.Field, english);
     }
 
     private static object? Prop(object e, string field) => e.GetType().GetProperty(field)?.GetValue(e);
@@ -144,9 +192,9 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
     public async Task<RecordState> StateAsync<T>(ScreenSpec<T> spec, T e, bool isNew) where T : class, new()
     {
         var locked = new HashSet<string>();
-        if (!isNew && spec.TextKey)
+        if (!isNew && spec.TypedKey)
         {
-            locked.Add(spec.Key);                               // the code of a saved currency is its key
+            locked.Add(spec.Key);                               // the code of a saved currency / account is its key
         }
         if (!isNew && e is Customers or Suppliers)
         {
@@ -220,7 +268,7 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         {
             return outOfRange;
         }
-        if (isNew && spec.TextKey && await spec.FindAsync(db, spec.KeyOf(target)) is not null)
+        if (isNew && spec.TypedKey && await spec.FindAsync(db, spec.KeyOf(target)) is not null)
         {
             return SaveResult.Refuse(DuplicateValue, spec.Key);      // modForms.FormError 3022
         }
@@ -228,6 +276,11 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         {
             Products p => await ValidateProductAsync(db, p, isNew, confirmed),
             Customers or Suppliers => await ValidatePartnerAsync(db, target, isNew, confirmed),
+            Expenses x => await ValidateExpenseAsync(db, x, before as Expenses, user, confirmed),
+            Accounts a => await ValidateAccountAsync(db, a, before as Accounts),
+            RecurringExpenses r => ValidateRecurring(r, before as RecurringExpenses),
+            ProductUnits u => await ValidateProductUnitAsync(db, u),
+            PriceListItems i => await ValidatePriceListItemAsync(db, i),
             _ => null,
         };
         if (own is not null)
@@ -261,13 +314,23 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         {
             return SaveResult.Refuse(DuplicateValue);             // a unique index of the table (CurrencyCode + RateDate)
         }
+        catch (DbUpdateException ex) when (IsMissingRelated(ex))
+        {
+            return SaveResult.Refuse(NoSuchChoice);               // an id that is not in its table (the API)
+        }
         string key = spec.KeyText(target);
         if (isNew || changes.Count > 0)
         {
             string label = Audit.Label(spec.Fields.Where(f => f.IsData).Select(f => (f.Name, f.Get(target))));
             await Audit.WriteAsync(db, user, isNew ? "ADD" : "EDIT", spec.Table, key, label, changes);
         }
+        if (target is Accounts)
+        {
+            JournalService.PlaceAccounts(await db.Accounts.ToListAsync());     // modForms.FormAfterUpdate: RebuildAccountTree
+            await db.SaveChangesAsync();
+        }
         await tx.CommitAsync();
+        await AfterChangeAsync(target, user);
         return new SaveResult(SaveStatus.Saved, "تم الحفظ", "", spec.KeyOf(target) is int n ? n : 0) { KeyText = key };
     }
 
@@ -284,6 +347,13 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
     /// <summary>modForms.FormError 3022: a value a unique index of the table refuses.</summary>
     public const string DuplicateValue = "لا يمكن الحفظ: توجد قيمة مكررة في حقل يجب أن يكون فريدًا (مثل الكود أو الباركود).";
 
+    /// <summary>modForms.FormError 3201: a value of a combo that is not in its table (an id sent through the API).</summary>
+    public const string NoSuchChoice = "اختر قيمة صحيحة من القائمة.";
+
+    /// <summary>A save refused by a relationship (SQLite "FOREIGN KEY constraint failed", SQL Server 547).</summary>
+    private static bool IsMissingRelated(DbUpdateException ex) =>
+        (ex.InnerException?.Message ?? ex.Message).Contains("FOREIGN KEY constraint", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>A save refused by a unique index or key of the table (SQLite, SQL Server 2601 / 2627).</summary>
     private static bool IsDuplicate(DbUpdateException ex)
     {
@@ -298,7 +368,7 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
     /// the record in the database (null for a new one).</summary>
     private static async Task<string> ClosedRecordAsync(RetailDbContext db, object? before, object after, bool deleting)
     {
-        if (after is not (Customers or Suppliers or CashBoxes or Banks))
+        if (after is not (Customers or Suppliers or CashBoxes or Banks or Expenses))
         {
             return "";
         }
@@ -307,6 +377,16 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         string p = "";
         switch (after)
         {
+            case Expenses x:
+                if (before is Expenses old)
+                {
+                    p = Closed(old.ExpenseDate);
+                }
+                if (p.Length == 0 && !deleting)
+                {
+                    p = Closed(x.ExpenseDate);
+                }
+                break;
             case Customers or Suppliers when before is not null:
                 var (balance, oldBalance, created) = (after, before) switch
                 {
@@ -462,7 +542,7 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         object? key = isNew ? null : spec.KeyOf(e);
         foreach (var name in spec.Unique)
         {
-            if (Prop(e, name) is not string v || (spec.TextKey && name == spec.Key))
+            if (Prop(e, name) is not string v || (spec.TypedKey && name == spec.Key))
             {
                 continue;                                         // the key of a text-key screen: checked as the key
             }
@@ -597,6 +677,10 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         {
             return SaveResult.Refuse(closedMsg);                 // a closed period (modClosing.ClosedRecordProblem)
         }
+        if (e is Accounts account && await AccountDeleteProblemAsync(db, account.AccountCode) is { Length: > 0 } accountMsg)
+        {
+            return SaveResult.Refuse(accountMsg);                // modAccounts.AccountDeleteProblem
+        }
         if (Prop(e, "IsSystem") is true)
         {
             return SaveResult.Refuse("هذا سجل أساسي في النظام ولا يمكن حذفه.");
@@ -632,6 +716,7 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         string keyText = spec.KeyText(e);
         await Audit.WriteAsync(db, user, "DELETE", spec.Table, keyText,
                                Audit.Label(snapshot.Select(s => (s.Field, s.Value))), changes);
+        await AfterChangeAsync(e, user);
         return new SaveResult(SaveStatus.Saved, "تم الحذف", "", key is int n ? n : 0) { KeyText = keyText };
     }
 }

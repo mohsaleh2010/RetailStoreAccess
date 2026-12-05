@@ -3,10 +3,15 @@
 @inject AccountingService Accounting
 @inject PermissionService Permissions
 @inject UiLanguage L
+@inject DataScreenService Screens
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
 
 @* Template F (tree, batch 8.0 pilot): the chart of accounts (frmAccounts) as a tree beside the card of the chosen
    account: its number, type, level, the path of its main accounts, its balance this year (the trial balance), and links
-   to its statement and the journal. Read only in this batch: adding and editing accounts (modAccounts) come in 8b.
+   to its statement and the journal. Batch 8B (docs/91): a new account (main or under the chosen one), its change and
+   its delete in DataScreenDialog over ScreenSpecs.Accounts: the checks and messages of modAccounts (DataScreenService),
+   the levels and tree keys placed again after each save (JournalService.PlaceAccounts).
    The accounts are AccountingService.AccountsAsync (in TreeKey order, active ones); a parent is the last account of the
    level above before it. *@
 <PageHeader Title="@L.T("دليل الحسابات")" Description="@L.T("شجرة الحسابات: الحسابات الرئيسية والفرعية ورصيد كل حساب")"
@@ -16,6 +21,8 @@
         {
             <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.MenuBook" Href="journal">@L.T("قيود اليومية")</MudButton>
             <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Balance" Href="trial-balance">@L.T("ميزان المراجعة")</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="() => NewAccount(null)"
+                       Disabled="busy">@L.T("حساب جديد")<kbd class="erp-kbd">F4</kbd></MudButton>
         }
     </Actions>
 </PageHeader>
@@ -29,6 +36,7 @@
 }
 else
 {
+    <KeyboardShortcuts OnNew="() => NewAccount(Chosen is { IsPosting: false } m ? m.AccountCode : null)" />
     <TreeBrowser Nodes="nodes" @bind-SelectedKey="selected" Title="@L.T("دليل الحسابات")" Loading="!loaded"
                  SearchPlaceholder="@L.T("بحث بالرقم أو الاسم")" OpenLevels="2">
         <Detail>
@@ -62,10 +70,16 @@ else
                         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.ListAlt"
                                    Href="@($"ledger?account={a.AccountCode}")">@L.T("كشف حساب")</MudButton>
                         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.EditNote" Href="manual-entries">@L.T("قيد يدوي")</MudButton>
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Edit" OnClick="() => EditAccount(a.AccountCode)"
+                                   Disabled="busy">@L.T("تعديل")</MudButton>
+                        @if (!a.IsPosting)
+                        {
+                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.CreateNewFolder"
+                                       OnClick="() => NewAccount(a.AccountCode)" Disabled="busy">@L.T("حساب فرعي جديد")</MudButton>
+                        }
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.DeleteOutline"
+                                   OnClick="() => AskDelete(a)" Disabled="busy">@L.T("حذف")</MudButton>
                     </MudStack>
-                    <MudAlert Severity="Severity.Info" Dense="true" Variant="Variant.Text" Class="mt-4">
-                        @L.T("إضافة الحسابات وتعديلها من Access حتى الدفعة 8ب")
-                    </MudAlert>
                 </MudPaper>
             }
             else
@@ -82,7 +96,9 @@ else
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
-    private bool allowed, loaded;
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private readonly Dictionary<string, List<LookupItem>> lookups = [];
     private string denied = "";
     private string? selected;
     private List<AccountChoice> accounts = [];
@@ -94,10 +110,19 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        var user = AuthState is null ? null : (await AuthState).User;
+        user = AuthState is null ? null : (await AuthState).User;
         denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmAccounts");
         allowed = denied.Length == 0;
         if (allowed)
+        {
+            await Reload();
+        }
+        loaded = true;
+    }
+
+    /// <summary>The accounts, their main accounts and balances, and the tree (again after a save or a delete).</summary>
+    private async Task Reload()
+    {
         {
             accounts = await Accounting.AccountsAsync(L.English);
             parents = ParentsOf(accounts);
@@ -109,7 +134,103 @@ else
                                                       a.IsPosting ? Icons.Material.Outlined.Description : Icons.Material.Outlined.Folder,
                                                       balances.TryGetValue(a.AccountCode, out var b) && b != 0 ? ErpFormat.Money(b) : null)).ToList();
         }
-        loaded = true;
+    }
+
+    /// <summary>A new account: a main account (no parent) or a sub-account of the chosen main account, whose type it takes
+    /// (AccountParentChanged).</summary>
+    private async Task NewAccount(int? parent)
+    {
+        var record = await Screens.NewAsync(ScreenSpecs.Accounts);
+        if (parent is { } p)
+        {
+            record.ParentCode = p;
+            await Screens.FieldChangedAsync(ScreenSpecs.Accounts, record, "ParentCode", UserInfo.Acting(user));
+        }
+        await EditAsync(record, true, new RecordState(new HashSet<string>()));
+    }
+
+    private async Task EditAccount(int code)
+    {
+        var record = await Screens.LoadAsync(ScreenSpecs.Accounts, code);
+        if (record is null)
+        {
+            await Reload();
+            return;
+        }
+        await EditAsync(record, false, await Screens.StateAsync(ScreenSpecs.Accounts, record, false));
+    }
+
+    private async Task EditAsync(Accounts record, bool isNew, RecordState state)
+    {
+        if (busy)
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            foreach (var f in ScreenSpecs.Accounts.Fields.Where(f => f.Lookup is not null))
+            {
+                lookups[f.Name] = await Screens.LookupAsync(f.Lookup!, L.English);
+            }
+            string title = DataScreenTitles.Of(ScreenSpecs.Accounts, record, isNew, L);
+            SaveResult? saved = null;
+            var parameters = new DialogParameters<DataScreenDialog<Accounts>>
+            {
+                { x => x.Spec, ScreenSpecs.Accounts },
+                { x => x.Record, record },
+                { x => x.IsNew, isNew },
+                { x => x.State, state },
+                { x => x.Lookups, lookups },
+                { x => x.User, user },
+                { x => x.Title, title },
+                { x => x.OnSaved, r => saved = r },
+            };
+            var dialog = await Dialogs.ShowAsync<DataScreenDialog<Accounts>>(title, parameters, EntityDialog.WideOptions);
+            await dialog.Result;
+            if (saved is not null)
+            {
+                await Reload();
+                selected = Key(record.AccountCode);
+                Snackbar.Add(L.T(saved.Message), Severity.Success);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>DataScreenService.DeleteAsync: an account with sub-accounts or entries is refused (modAccounts); one that
+    /// may only be stopped is offered deactivation.</summary>
+    private async Task AskDelete(AccountChoice a)
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("حذف"), L.T("هل تريد حذف هذا السجل نهائيًا؟") + " " + a.AccountCode + " - " + a.AccountName, L.T("حذف")))
+        {
+            await Delete(a.AccountCode, false);
+        }
+    }
+
+    private async Task Delete(int code, bool deactivate)
+    {
+        var r = await Screens.DeleteAsync(ScreenSpecs.Accounts, code, UserInfo.Acting(user), deactivate);
+        switch (r.Status)
+        {
+            case SaveStatus.Refused:
+                Snackbar.Add(L.T(r.Message), Severity.Error);
+                break;
+            case SaveStatus.NeedsConfirmation:
+                if (await ConfirmDialog.AskAsync(Dialogs, L.T("إيقاف السجل"), L.T(r.Message), L.T("نعم"), Color.Warning))
+                {
+                    await Delete(code, true);
+                }
+                break;
+            case SaveStatus.Saved:
+                selected = null;
+                await Reload();
+                Snackbar.Add(L.T(r.Message), deactivate ? Severity.Warning : Severity.Success);
+                break;
+        }
     }
 
     private static string Key(int code) => code.ToString(System.Globalization.CultureInfo.InvariantCulture);

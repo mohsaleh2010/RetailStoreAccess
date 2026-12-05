@@ -37,7 +37,12 @@ WEB_SCREENS = [("products", "frmProducts"), ("customers", "frmCustomers"), ("sup
                # plan 8, batch 8A (docs/90): the simple master data
                ("categories", "frmCategories"), ("units", "frmUnits"), ("expense-types", "frmExpenseTypes"),
                ("cost-centers", "frmCostCenters"), ("banks", "frmBanks"), ("stock-parties", "frmStockParties"),
-               ("currencies", "frmCurrencies"), ("currency-rates", "frmCurrencyRates")]
+               ("currencies", "frmCurrencies"), ("currency-rates", "frmCurrencyRates"),
+               # batch 8B (docs/91): the master data with rules (the accounts are edited on their tree page /accounts)
+               ("accounts", "frmAccounts"), ("cash-boxes", "frmCashBoxes"), ("cash-box-users", "frmCashBoxUsers"),
+               ("sales-reps", "frmSalesReps"), ("rep-targets", "frmRepTargets"), ("product-units", "frmProductUnits"),
+               ("price-lists", "frmPriceLists"), ("price-list-items", "frmPriceListItems"), ("expenses", "frmExpenses"),
+               ("recurring-expenses", "frmRecurring")]
 
 # A combo of an Access screen whose row source filters its table: the web look-up of the same rows
 # (rows constant -> look-up name, C# filter on x, order, text). Other combos show every row of the table (the inactive
@@ -46,6 +51,8 @@ LOOKUP_VARIANTS = {
     F.STOCK_PARTY_ACCOUNTS: ("Accounts:StockParty",
                              'x.IsPosting && x.IsActive && (x.AccountType == "EXPENSE" || x.AccountCode == 1420)',
                              "x.TreeKey", 'x.AccountCode + "  " + ({name})'),
+    # the main accounts a new account may follow (frmAccounts.ParentCode: not a foreign key, the code of a main account)
+    F.ACCOUNT_ROWS: ("Accounts:Parent", "!x.IsPosting", "x.TreeKey", 'x.AccountCode + "  " + ({name})'),
 }
 
 # How the web shows the record of a data screen (docs/89 batch 8.0, template A): the noun of its titles, where it opens
@@ -89,6 +96,33 @@ WEB_FORM_LAYOUT = {
     "frmStockParties": dict(noun="الجهة", new="جهة جديدة", mode="dialog", style="sections", sections=[]),
     "frmCurrencies": dict(noun="العملة", new="عملة جديدة", mode="dialog", style="sections", sections=[]),
     "frmCurrencyRates": dict(noun="سعر العملة", new="سعر عملة جديد", mode="dialog", style="sections", sections=[]),
+    # batch 8B (docs/91): the master data with rules
+    "frmAccounts": dict(noun="الحساب", new="حساب جديد", mode="dialog", style="sections", sections=[]),
+    "frmCashBoxes": dict(noun="الصندوق", new="صندوق جديد", mode="dialog", style="sections", sections=[
+        ("البيانات الأساسية", ["BoxName", "BoxNameEn", "BoxType", "IsActive", "SalesRepID", "ConfirmReceipt"]),
+        ("الرصيد الافتتاحي", ["OpeningBalance", "OpeningDate", "lblBoxNote", "Notes"]),
+    ]),
+    "frmCashBoxUsers": dict(noun="أمين الصندوق", new="أمين صندوق جديد", mode="dialog", style="sections", sections=[]),
+    "frmSalesReps": dict(noun="المندوب", new="مندوب جديد", mode="dialog", style="tabs", sections=[
+        ("البيانات الأساسية", ["RepCode", "Mobile", "RepName", "RepNameEn", "EmployeeID", "Region", "IsActive", "Notes"]),
+        ("العمولة والحدود", ["CommissionRate", "CommissionBase", "CostCenterID", "CreditLimit", "MaxDiscountPercent",
+                             "lblRepInfo"]),
+    ]),
+    "frmRepTargets": dict(noun="الهدف", new="هدف جديد", mode="dialog", style="sections", sections=[]),
+    "frmProductUnits": dict(noun="وحدة الصنف", new="وحدة صنف جديدة", mode="dialog", style="sections", sections=[]),
+    "frmPriceLists": dict(noun="قائمة الأسعار", new="قائمة أسعار جديدة", mode="dialog", style="sections", sections=[]),
+    "frmPriceListItems": dict(noun="سعر القائمة", new="سعر جديد في قائمة", mode="dialog", style="sections", sections=[]),
+    "frmExpenses": dict(noun="المصروف", new="مصروف جديد", mode="dialog", style="sections", sections=[
+        ("المصروف", ["ExpenseNumber", "ExpenseDate", "ExpenseTypeID", "SupplierInvoiceRef", "Description"]),
+        ("المبلغ", ["CurrencyCode", "ExchangeRate", "ForeignAmount", "ForeignTax", "Amount", "Tax", "TotalAmount"]),
+        ("الدفع", ["PaymentMethodID", "CashBoxID", "BankID", "CostCenterID"]),
+    ]),
+    "frmRecurring": dict(noun="المصروف المتكرر", new="مصروف متكرر جديد", mode="dialog", style="tabs", sections=[
+        ("المصروف", ["RecurringName", "ExpenseTypeID", "PaymentMethodID", "Amount", "Tax", "IsActive", "lblRecurringInfo",
+                     "Description"]),
+        ("الجدول", ["Frequency", "DueDay", "StartDate", "EndDate", "NextDueDate", "LastCreatedDate"]),
+        ("الدفع", ["CashBoxID", "BankID", "CostCenterID"]),
+    ]),
     # a SINGLE screen (one record) is a settings page (template E): its sections are the cards of the page
     "frmLabelSettings": dict(noun="إعدادات الملصقات", new="", mode="page", style="sections", sections=[
         ("الملصق والورق", ["lblInfoPaper", "PrinterName", "LabelsAcross", "LabelWidth", "LabelHeight", "ColumnGap", "RowGap",
@@ -351,7 +385,8 @@ def name_fields(tname: str) -> Tuple[str, Optional[str]]:
     if tname in master_en.ENGLISH_NAMES:
         en, ar, _key, _names = master_en.ENGLISH_NAMES[tname]
         return ar, en
-    return {"Employees": ("EmployeeName", None), "Currencies": ("CurrencyName", None)}[tname]
+    return {"Employees": ("EmployeeName", None), "Currencies": ("CurrencyName", None),
+            "Products": ("ProductName", "ProductNameEn")}[tname]
 
 
 def rule_limits(f: Field) -> Dict[str, object]:
@@ -393,23 +428,88 @@ CONVERT = {"string": "Text", "string?": "TextN", "int": "Int", "int?": "IntN", "
            "DateTime": "Date", "DateTime?": "DateN"}
 
 
-def _list_columns(s: F.DataScreen, fld_by_name) -> List[Tuple[str, str, float]]:
-    """(header, field, width) from list_select: the first field of each column expression."""
-    items, depth, cur = [], 0, ""
-    for ch in s.list_select:
-        depth += ch == "("
-        depth -= ch == ")"
-        if ch == "," and depth == 0:
+def _split_top(text: str, sep: str) -> List[str]:
+    """text split at sep outside brackets and quotes."""
+    items, depth, cur, quoted = [], 0, "", False
+    for ch in text:
+        if ch == "'":
+            quoted = not quoted
+        if not quoted:
+            depth += ch == "("
+            depth -= ch == ")"
+        if ch == sep and depth == 0 and not quoted:
             items.append(cur)
             cur = ""
         else:
             cur += ch
     items.append(cur)
-    out = []
-    for expr, (header, width) in zip(items, s.list_headers):
-        field = re.search(r"\bt\.(\w+)", expr).group(1)
-        out.append((header, field, width))
+    return items
+
+
+def list_joins(s: F.DataScreen) -> Dict[str, Tuple[str, str, str]]:
+    """The tables joined in the list of a screen: alias -> (table, field of t, key of the table) from its ON."""
+    tables = {a: t.strip("[]@") for t, a in re.findall(r"(\[?@?\w+\]?) AS (\w+)", s.list_from)}
+    out = {}
+    for left, right in re.findall(r"ON (\w+\.\w+) = (\w+\.\w+)", s.list_from):
+        own, other = (left, right) if left.startswith("t.") else (right, left)
+        alias, key = other.split(".")
+        out[alias] = (tables[alias], own.split(".")[1], key)
     return out
+
+
+def _list_columns(s: F.DataScreen, fld_by_name) -> List[Tuple[str, str, float, Dict[str, object]]]:
+    """(header, field, width, extra) from list_select. A column of a joined table shows the name of the row its field
+    points to (extra lookup); t.A + t.B adds a field (plus); a text joined with & is its parts (fields and literals,
+    the indent Space() left out); any other expression (IIf of a value list) shows its first field."""
+    joins = list_joins(s)
+    out = []
+    for expr, (header, width) in zip(_split_top(s.list_select, ","), s.list_headers):
+        expr = re.sub(r"\s+AS\s+\[[^\]]*\]\s*$", "", expr.strip())
+        extra: Dict[str, object] = {}
+        m = re.fullmatch(r"(\w+)\.(\w+)", expr)
+        if m and m.group(1) != "t":
+            tname, field, _key = joins[m.group(1)]
+            extra["lookup"] = tname
+        elif re.fullmatch(r"t\.\w+ \+ t\.\w+", expr):
+            field, plus = re.findall(r"t\.(\w+)", expr)
+            extra["plus"] = plus
+        elif "&" in expr:
+            parts = []
+            for part in (x.strip() for x in _split_top(expr, "&")):
+                if part.startswith("Space("):
+                    continue
+                if re.fullmatch(r"t\.\w+", part):
+                    parts.append(("f", part[2:]))
+                elif re.fullmatch(r"'[^']*'", part):
+                    parts.append(("s", part[1:-1]))
+                else:
+                    raise ValueError(f"{s.name}: list column not supported on the web: {expr}")
+            fields = [v for k, v in parts if k == "f"]
+            field = fields[0]
+            if len(parts) > 1:
+                extra["parts"] = parts
+        else:
+            field = re.search(r"\bt\.(\w+)", expr).group(1)
+        out.append((header, field, width, extra))
+    return out
+
+
+def join_search_cs(s: F.DataScreen) -> Optional[str]:
+    """The searched fields of the joined tables as one C# predicate on e: the row it points to has the text."""
+    joins = list_joins(s)
+    by_alias: Dict[str, List[str]] = {}
+    for x in s.search:
+        alias, field = x.split(".")
+        if alias != "t":
+            by_alias.setdefault(alias, []).append(field)
+    if not by_alias:
+        return None
+    tests = []
+    for alias, fields in by_alias.items():
+        tname, own, key = joins[alias]
+        has = " || ".join(f'(x.{ident(f)} ?? "").Contains(text)' for f in fields)
+        tests.append(f"db.{tname}.Any(x => x.{ident(key)} == e.{ident(own)} && ({has}))")
+    return " || ".join(tests)
 
 
 def _field_spec(s: F.DataScreen, t: Table, item) -> str:
@@ -425,8 +525,8 @@ def _field_spec(s: F.DataScreen, t: Table, item) -> str:
     options = _value_list(item.rows)
     if options:
         kind = "Choice"
-    elif f.fk:
-        parent, key = f.fk.split(".")
+    elif f.fk or item.rows in LOOKUP_VARIANTS:
+        parent, key = f.fk.split(".") if f.fk else (LOOKUP_VARIANTS[item.rows][0].split(":")[0], table(LOOKUP_VARIANTS[item.rows][0].split(":")[0]).pk[0])
         ar, en = name_fields(parent)
         kind = "Lookup"
         source = LOOKUP_VARIANTS[item.rows][0] if item.rows in LOOKUP_VARIANTS else parent
@@ -474,15 +574,21 @@ def _field_spec(s: F.DataScreen, t: Table, item) -> str:
     return f"            new FieldSpec<{t.name}> {{ {', '.join(props)} }},"
 
 
-def list_order_cs(order: str) -> str:
-    """The ORDER BY of the list of an Access screen ("t.RateDate DESC, t.CurrencyCode") as LINQ."""
+def list_order_cs(order: str, joins: Optional[Dict[str, Tuple[str, str, str]]] = None) -> str:
+    """The ORDER BY of the list of an Access screen ("t.RateDate DESC, t.CurrencyCode") as LINQ; a field of a joined
+    table is read by a sub-query on the row its field points to (p.ProductName)."""
     out = "q"
     for i, part in enumerate(x.strip() for x in order.split(",")):
-        m = re.fullmatch(r"t\.(\w+)( DESC)?", part)
-        if not m:
+        m = re.fullmatch(r"(\w+)\.(\w+)( DESC)?", part)
+        if not m or (m.group(1) != "t" and m.group(1) not in (joins or {})):
             raise ValueError("list order not supported on the web: " + order)
-        verb = ("OrderBy" if i == 0 else "ThenBy") + ("Descending" if m.group(2) else "")
-        out += f".{verb}(e => e.{ident(m.group(1))})"
+        verb = ("OrderBy" if i == 0 else "ThenBy") + ("Descending" if m.group(3) else "")
+        if m.group(1) == "t":
+            out += f".{verb}(e => e.{ident(m.group(2))})"
+        else:
+            tname, own, key = joins[m.group(1)]
+            out += (f".{verb}(e => db.{tname}.Where(x => x.{ident(key)} == e.{ident(own)})"
+                    f".Select(x => x.{ident(m.group(2))}).FirstOrDefault())")
     return out
 
 
@@ -491,10 +597,11 @@ def _screen_spec(route: str, s: F.DataScreen) -> str:
     fld_by_name = {f.name: f for f in t.fields}
     cols = _list_columns(s, fld_by_name)
     name_ar, name_en = name_fields(t.name) if t.name in master_en.ENGLISH_NAMES else (None, None)
-    order = list_order_cs(s.list_order) if s.kind == "LIST" else f"q.OrderBy(e => e.{ident(s.pk)})"
+    order = list_order_cs(s.list_order, list_joins(s)) if s.kind == "LIST" else f"q.OrderBy(e => e.{ident(s.pk)})"
     active = s.active.split(".")[1] if s.active else None
     seq = s.seq.split(":") if s.seq else None
     text_key = fld_by_name[s.pk].kind == "TEXT"            # Currencies: the code typed by the user is the key
+    typed_key = fld_by_name[s.pk].kind != "AUTO"           # Accounts too: the number typed by the user is the key
     key_type = "(string)" if text_key else "(int)"
     lines = [f"    public static readonly ScreenSpec<{t.name}> {t.name} = new()", "    {",
              f'        Name = "{s.name}", Table = "{t.name}", Key = "{s.pk}", Route = "{route}", Icon = "{s.icon}",',
@@ -502,13 +609,18 @@ def _screen_spec(route: str, s: F.DataScreen) -> str:
              f"        KeyOf = e => e.{ident(s.pk)},",
              f"        FindAsync = (db, id) => db.{t.name}.FirstOrDefaultAsync(e => e.{ident(s.pk)} == {key_type}id),",
              f"        Query = db => db.{t.name},",
-             f"        OrderBy = q => {order},",
-             "        Search = [" + ", ".join(cs_str(re.sub(r"^t\.", "", x)) for x in s.search) + "],"]
+             f"        OrderBy = (q, db) => {order},",
+             "        Search = [" + ", ".join(cs_str(x[2:]) for x in s.search if x.startswith("t.")) + "],"]
+    joined = join_search_cs(s)
+    if joined:
+        lines.append(f"        JoinSearch = (db, text) => e => {joined},")
     if s.kind == "SINGLE":   # the one record of the WHERE of its record source (SELECT * FROM T WHERE Key = 1)
         key = int(re.search(r"=\s*(\d+)\s*$", s.record_source).group(1))
         lines.append(f"        Single = true, SingleKey = {key},")
     if text_key:
         lines.append("        TextKey = true,")
+    if typed_key:
+        lines.append("        TypedKey = true,")
     if active:
         lines.append(f'        ActiveField = "{active}",')
     if seq:
@@ -524,13 +636,26 @@ def _screen_spec(route: str, s: F.DataScreen) -> str:
     links = screen_links(s)
     if links:
         lines.append("        Links = [" + ", ".join(f"new({cs_str(c)}, {cs_str(f)})" for c, f in links) + "],")
-    lines.append("        Columns = [" + ", ".join(
-        f"new({cs_str(h)}, {cs_str(fld)}, {w}m)" for h, fld, w in cols) + "],")
+    lines.append("        Columns = [" + ", ".join(_column_cs(h, fld, w, extra) for h, fld, w, extra in cols) + "],")
     lines.append("        Fields =\n        [")
     lines += [_field_spec(s, t, item) for item in s.fields]
     lines.append("        ],")
     lines.append("    };")
     return "\n".join(lines)
+
+
+def _column_cs(header: str, field: str, width: float, extra: Dict[str, object]) -> str:
+    props = []
+    if "lookup" in extra:
+        tname = str(extra["lookup"])
+        ar, en = name_fields(tname)
+        props.append(f'Lookup = new LookupSpec("{tname}", "{table(tname).pk[0]}", "{ar}", {cs_str(en) if en else "null"})')
+    if "plus" in extra:
+        props.append(f"Plus = {cs_str(str(extra['plus']))}")
+    if "parts" in extra:
+        props.append("Parts = [" + ", ".join(cs_str(("=" if k == "f" else "") + v) for k, v in extra["parts"]) + "]")
+    init = (" { " + ", ".join(props) + " }") if props else ""
+    return f"new({cs_str(header)}, {cs_str(field)}, {width}m){init}"
 
 
 def screen_links(s: F.DataScreen) -> List[Tuple[str, str]]:
@@ -541,7 +666,14 @@ def screen_links(s: F.DataScreen) -> List[Tuple[str, str]]:
         m = re.match(r'OpenScreen "(\w+)"', call)
         if m:
             out.append((caption, m.group(1)))
+        elif call.split(" ")[0] in OPENING_PROCEDURES:
+            out.append((caption, OPENING_PROCEDURES[call.split(" ")[0]]))
     return out
+
+
+# extra buttons whose procedure opens a screen on the record (modProductUnits.OpenProductUnits,
+# modPriceLists.OpenPriceListItems): on the web a link to the list of that screen
+OPENING_PROCEDURES = {"OpenProductUnits": "frmProductUnits", "OpenPriceListItems": "frmPriceListItems"}
 
 
 def web_screens() -> List[Tuple[str, F.DataScreen]]:
@@ -557,8 +689,11 @@ def lookup_tables() -> List[str]:
             if isinstance(item, F.Fld) and not _value_list(item.rows):
                 f = next(x for x in t.fields if x.name == item.field)
                 source = LOOKUP_VARIANTS[item.rows][0] if item.rows in LOOKUP_VARIANTS else (f.fk or "").split(".")[0]
-                if f.fk and source not in out:
+                if (f.fk or item.rows in LOOKUP_VARIANTS) and source not in out:
                     out.append(source)
+        for _h, _f, _w, extra in _list_columns(s, {}):
+            if "lookup" in extra and extra["lookup"] not in out:
+                out.append(str(extra["lookup"]))
     return out
 
 

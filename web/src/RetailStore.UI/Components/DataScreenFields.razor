@@ -1,5 +1,6 @@
 @typeparam T where T : class, new()
 @inject UiLanguage L
+@inject DataScreenService Service
 
 @* The fields of a data screen record (template A), shared by the dialog (DataScreenDialog) and the full page
    (DataScreenRecord): the fields of the spec in their order, two columns (a wide field or a memo on the whole row),
@@ -55,6 +56,12 @@ else
     [Parameter] public string? OnlySection { get; set; }
     /// <summary>A field was changed (the note of unsaved changes of a page).</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
+    /// <summary>The user of the screen (the hooks of a field read his box and rep day).</summary>
+    [Parameter] public ClaimsPrincipal? User { get; set; }
+    [Parameter] public bool IsNew { get; set; }
+
+    private Dictionary<string, string> info = [];
+    private object? infoFor;
 
     private int tab;
     private FieldSpec<T>? firstInput;
@@ -63,8 +70,13 @@ else
     /// <summary>The first field that can be typed in: the focus of the form.</summary>
     private FieldSpec<T>? FirstInput => firstInput ??= Spec.Fields.FirstOrDefault(f => f.Kind == FieldKind.Text && !f.Locked && !State.LockedFields.Contains(f.Name));
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
+        if (!ReferenceEquals(infoFor, Record) && Spec.Fields.Any(f => f.Kind == FieldKind.Info && f.Label.Trim().Length == 0))
+        {
+            infoFor = Record;
+            info = await Service.InfoAsync(Spec, Record, IsNew, L.English);
+        }
         if (ProblemField != shownProblem)
         {
             shownProblem = ProblemField;
@@ -82,7 +94,14 @@ else
             @if (f.Kind == FieldKind.Info)
             {
                 @* an Access note that only repeats the title of its section (a heading on the Access form) is left out *@
-                @if (f.Label.Trim().Length > 0 && f.Label.Trim() != f.Section)
+                @if (f.Label.Trim().Length == 0 && info.TryGetValue(f.Name, out var line) && line.Length > 0)
+                {
+                    @* a line the Access screen writes for its record (DataScreenService.InfoAsync) *@
+                    <MudItem xs="12">
+                        <MudAlert Severity="Severity.Info" Dense="true" Variant="Variant.Text">@L.T(line)</MudAlert>
+                    </MudItem>
+                }
+                else if (f.Label.Trim().Length > 0 && f.Label.Trim() != f.Section)
                 {
                     <MudItem xs="12">
                         <MudAlert Severity="Severity.Info" Dense="true" Variant="Variant.Text">@L.T(f.Label)</MudAlert>
@@ -135,6 +154,11 @@ else
                                          HelperText="@hint" Error="bad" Required="f.Required" RequiredError="@L.T("مطلوب")"
                                          Format="@(f.Kind == FieldKind.Money ? "0.00##" : f.Kind == FieldKind.Integer ? "0" : "0.####")"
                                          Culture="System.Globalization.CultureInfo.InvariantCulture" Class="erp-cell-num" />
+                        @if (HasVatButton(f))
+                        {
+                            <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Outlined.Calculate"
+                                       OnClick="CalcVat" Disabled="locked" Class="erp-field-hint">@L.T("احسب الضريبة")</MudButton>
+                        }
                         break;
                     case FieldKind.Date:
                     case FieldKind.DateTime:
@@ -161,6 +185,10 @@ else
         try
         {
             f.Set(Record, value);
+            if (DataScreenService.HasFieldHook(Spec.Table, f.Name))
+            {
+                await Service.FieldChangedAsync(Spec, Record, f.Name, UserInfo.Acting(User));   // modForms.FieldChanged
+            }
             await OnChanged.InvokeAsync();
             if (ProblemField == f.Name)
             {
@@ -176,10 +204,19 @@ else
         }
     }
 
+    /// <summary>The tax of an expense and of a recurring expense has the button of CalcExpenseVat.</summary>
+    private bool HasVatButton(FieldSpec<T> f) => f.Name == "Tax" && Spec.Table is "Expenses" or "RecurringExpenses";
+
+    private async Task CalcVat()
+    {
+        await Service.CalcVatAsync(Spec, Record, UserInfo.Acting(User));
+        await OnChanged.InvokeAsync();
+    }
+
     private List<LookupItem> LookupItems(FieldSpec<T> f)
     {
         var all = Lookups.TryGetValue(f.Name, out var list) ? list : [];
-        string? chosen = f.Get(Record)?.ToString();
+        string? chosen = ChosenKey(f);
         var shown = all.Where(i => i.Active || i.Key.ToString() == chosen).ToList();
         if (chosen is not null && shown.All(i => i.Key.ToString() != chosen))
         {
@@ -190,7 +227,15 @@ else
 
     private LookupItem? Chosen(FieldSpec<T> f)
     {
-        string? chosen = f.Get(Record)?.ToString();
+        string? chosen = ChosenKey(f);
         return chosen is null ? null : LookupItems(f).FirstOrDefault(i => i.Key.ToString() == chosen);
+    }
+
+    /// <summary>The key chosen in a combo; a required number not chosen yet (0, a new record) is no choice, not "(0)".</summary>
+    private string? ChosenKey(FieldSpec<T> f)
+    {
+        string? chosen = f.Get(Record)?.ToString();
+        bool known = chosen is not null && Lookups.TryGetValue(f.Name, out var list) && list.Any(i => i.Key.ToString() == chosen);
+        return chosen == "0" && !known ? null : chosen;
     }
 }

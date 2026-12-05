@@ -61,7 +61,7 @@ else
                 @foreach (var part in Spec.Sections)
                 {
                     <SettingsSection Key="@SectionKey(part)" Title="@L.T(part)" Icon="@SectionIcon(part)">
-                        <DataScreenFields T="T" Spec="Spec" Record="record" State="state" Lookups="lookups" OnlySection="@part"
+                        <DataScreenFields T="T" Spec="Spec" Record="record" State="state" Lookups="lookups" User="user" IsNew="isNew" OnlySection="@part"
                                           @bind-ProblemField="problemField" OnProblem="m => problem = m" OnChanged="() => dirty = true" />
                     </SettingsSection>
                 }
@@ -70,7 +70,7 @@ else
         else
         {
             <MudPaper Outlined="true" Class="pa-4 mb-4 erp-record-paper">
-                <DataScreenFields T="T" Spec="Spec" Record="record" State="state" Lookups="lookups" @bind-ProblemField="problemField"
+                <DataScreenFields T="T" Spec="Spec" Record="record" State="state" Lookups="lookups" User="user" IsNew="isNew" @bind-ProblemField="problemField"
                                   OnProblem="m => problem = m" OnChanged="() => dirty = true" />
             </MudPaper>
         }
