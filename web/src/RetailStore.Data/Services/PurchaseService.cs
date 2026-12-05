@@ -128,8 +128,9 @@ public sealed class PurchaseService(IDbContextFactory<RetailDbContext> factory, 
 
     // ------------------------------------------------------------------ the purchase invoice
 
-    /// <summary>modPurchases.PostPurchaseFromCart (no receipt note).</summary>
-    public async Task<SaleResult> PostPurchaseAsync(ActingUser user, PurchaseRequest buy)
+    /// <summary>modPurchases.PostPurchaseFromCart. stockNoteId = the invoice of a posted receipt note (StockNoteService.InvoiceNoteAsync):
+    /// the note already brought the goods in at its cost, so no stock moves; the lines must be those of the note.</summary>
+    public async Task<SaleResult> PostPurchaseAsync(ActingUser user, PurchaseRequest buy, int stockNoteId = 0)
     {
         string open = await permissions.OpenProblemAsync(user.EmployeeID, "frmPurchaseInvoice");
         if (open.Length > 0)
@@ -190,6 +191,10 @@ public sealed class PurchaseService(IDbContextFactory<RetailDbContext> factory, 
             {
                 return SaleResult.Refused("الوحدة المختارة لـ «" + p.ProductName + "» لم تعد من وحداته. اختر الوحدة من جديد.");
             }
+            if (stockNoteId > 0 && factor != 1)
+            {
+                return SaleResult.Refused("فاتورة إذن الاستلام بالوحدة الصغرى للأصناف.");
+            }
             if (l.NewSellingPrice is { } np && np != await ShownSellingPriceAsync(db, p, l.UnitID, factor))
             {
                 changes.Add(" " + p.ProductID + ":" + InvoiceCalculator.Plain(await ShownSellingPriceAsync(db, p, l.UnitID, factor)) + "->" +
@@ -209,7 +214,26 @@ public sealed class PurchaseService(IDbContextFactory<RetailDbContext> factory, 
         {
             return SaleResult.Refused(msg);
         }
-        int warehouse = buy.WarehouseID == 0 ? await RepService.UserWarehouseAsync(db, user.EmployeeID) : buy.WarehouseID;
+        int warehouse = buy.WarehouseID;
+        if (stockNoteId > 0)
+        {
+            var note = await StockNoteService.NoteInvoiceProblemAsync(db, stockNoteId, "RECEIPT", buy.SupplierID,
+                                                                      buy.Lines.Select(l => l.ProductID).ToList());   // modStockNotes
+            msg = note.Problem;
+            if (msg.Length == 0 && !string.Equals(code, baseCurrency, StringComparison.OrdinalIgnoreCase))
+            {
+                msg = "فاتورة إذن الاستلام بعملة البرنامج.";
+            }
+            if (msg.Length > 0)
+            {
+                return SaleResult.Refused(msg);
+            }
+            warehouse = note.WarehouseID;
+        }
+        if (warehouse == 0)
+        {
+            warehouse = await RepService.UserWarehouseAsync(db, user.EmployeeID);
+        }
         msg = await WarehouseProblemAsync(db, warehouse);
         if (msg.Length > 0)
         {
@@ -261,10 +285,13 @@ public sealed class PurchaseService(IDbContextFactory<RetailDbContext> factory, 
             var l = buy.Lines[i];
             var c = calc.Lines[i];
             decimal pieces = c.Quantity * factors[i];
-            // pieces in, at the cost of one piece (docs/72)
-            decimal unitCost = PurchaseUnitCost(c.Net, c.Total, pieces, reclaim);
-            await SalesService.ApplyStockMovementAsync(db, user, l.ProductID, pieces, TtPurchase, unitCost, "PURCHASE", inv.PurchaseInvoiceID,
-                                                       inv.InvoiceNumber, warehouse, recalcAverage: true);
+            if (stockNoteId == 0)
+            {
+                // pieces in, at the cost of one piece (docs/72)
+                decimal unitCost = PurchaseUnitCost(c.Net, c.Total, pieces, reclaim);
+                await SalesService.ApplyStockMovementAsync(db, user, l.ProductID, pieces, TtPurchase, unitCost, "PURCHASE", inv.PurchaseInvoiceID,
+                                                           inv.InvoiceNumber, warehouse, recalcAverage: true);
+            }
             if (factors[i] == 1)
             {
                 await UpdateProductPricesAsync(db, l.ProductID, c.UnitPrice, l.NewSellingPrice, buy.SupplierID);
@@ -284,6 +311,10 @@ public sealed class PurchaseService(IDbContextFactory<RetailDbContext> factory, 
                 }
                 await db.SaveChangesAsync();
             }
+        }
+        if (stockNoteId > 0)
+        {
+            await StockNoteService.MarkNoteInvoicedAsync(db, stockNoteId, null, inv.PurchaseInvoiceID);   // modStockNotes
         }
         if (settle.Remaining != 0)
         {

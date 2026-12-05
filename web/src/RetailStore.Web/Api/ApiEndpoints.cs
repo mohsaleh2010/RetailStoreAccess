@@ -174,6 +174,7 @@ public static class ApiEndpoints
         PurchaseApi.Map(secured);
         StockApi.Map(secured);
         StockDocsApi.Map(secured);
+        StockNotesApi.Map(secured);
         TreasuryApi.Map(secured);
         OfficeApi.Map(secured);
         ReportsApi.Map(secured);

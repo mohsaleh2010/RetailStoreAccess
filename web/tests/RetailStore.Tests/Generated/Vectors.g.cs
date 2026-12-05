@@ -2,7 +2,7 @@
 namespace RetailStore.Tests;
 
 /// <summary>Expected values computed by the Python mirrors (security_reference, i18n.translate, pricing,
-/// zatca_reference, scale_reference).</summary>
+/// zatca_reference, scale_reference, barcode_reference).</summary>
 public static class Vectors
 {
     public static readonly (string Password, string Salt, string Hash)[] Passwords =
@@ -50,6 +50,21 @@ public static class Vectors
         ("6281234567890", "20", 5, "WEIGHT", null, null, null, 0m),
         ("2012345012509", "", 5, "WEIGHT", null, null, null, 0m),
         ("2012340125006", "20,x,1234", 4, "WEIGHT", null, "1234", 12500L, 12.5m),
+    ];
+
+    /// <summary>tools/barcode_reference.py: a label code -> its modules (EAN-13, else Code 128, "" = cannot be encoded); docs/93.</summary>
+    public static readonly (string Code, string Modules)[] Barcodes =
+    [
+        ("6281000000014", "10100100110001001011001101001110001101000110101010111001011100101110010111001011001101011100101"),
+        ("6281000000015", "110100111001111000101010010111100110110011001101100110011011001100110011011001011110111011011100100101100001001100011101011"),
+        ("4006381333931", "10100011010100111010111101111010001001011001101010100001010000101000010111010010000101100110101"),
+        ("P-1001", "11010010000111011101101001101110010011100110100111011001001110110010011100110101001100001100011101011"),
+        ("12345", "1101001110010110011100100010110001011110111011011100100111010110001100011101011"),
+        ("1234", "110100111001011001110010001011000100100111101100011101011"),
+        ("A", "1101001000010100011000100010110001100011101011"),
+        ("abc 123", "1101001000010010110000100100001101000010110011011001100100111001101100111001011001011100100100011001100011101011"),
+        ("سكر", ""),
+        ("", ""),
     ];
 
     public static readonly (string Label, bool IncludeVat, decimal InvoiceDiscount, (decimal Qty, decimal Price, decimal Discount, decimal Rate)[] Lines,

@@ -82,6 +82,8 @@
 | 55 | `/recurring-expenses` | `Pages/RecurringExpensesPage.razor` → `DataScreen` | خزينة | A بتبويبات + «إنشاء المستحق الآن» | 61 | ✅ الدفعة 8ب |
 | 56 | `/stock-documents` | `Pages/Stock/StockDocumentsPage.razor` | مخازن | G (مسودة ← مُرحَّل، والملخص بجانب الأسطر) | 330 | ✅ الدفعة 8ج-1 (تمت الموافقة) |
 | 57 | `/stock-count` | `Pages/Stock/StockCountPage.razor` | مخازن | G (مفتوح ← مُرحَّل / ملغى، المسح والفروقات فقط) | 300 | ✅ الدفعة 8ج-1 (تمت الموافقة) |
+| 58 | `/stock-notes` | `Pages/Stock/StockNotesPage.razor` | مخازن | G (مسودة ← مُرحَّل ← مفوتر، الفاتورة من الإذن في بطاقة الملخص) | 745 | ✅ الدفعة 8ج-2 (بانتظار الموافقة) |
+| 59 | `/barcode-labels` | `Pages/Stock/BarcodeLabelsPage.razor` | مخازن | P (قائمة الطباعة ثم ورقة الملصقات SVG بمقاسات `LabelSettings`) | 334 | ✅ الدفعة 8ج-2 (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -525,3 +527,23 @@
 **مشكلات وُجدت وحُلّت:** رقم نوع حركة التسوية كان 6 والصحيح 7 (`TT_ADJUSTMENT`)؛ و«تحديث الكميات المسجلة» في Access كان يقرأ رصيد كل المخازن بدل مخزن الجرد (`CountRefreshSystem`)؛ ولقطة الصفحة بعد فتح سند من القائمة أظهرت الشريط العلوي في وسطها (من التمرير وقت اللقطة فقط، لا في الصفحة).
 
 **التحقق:** لقطات الصفحتين فاتح / داكن، عربي / إنجليزي، 1440 / 768 بلا تمرير أفقي للصفحة.
+
+## 29) الخطة 8، الدفعة 8ج-2: أذون التسليم والاستلام وملصقات الباركود (✅ بانتظار الموافقة)
+الوثيقة: `docs/93-Web-Stock-Notes-Labels.md`. صفحتان في مجموعة المخازن (`NavGroups`: `LocalShipping` و`QrCode`):
+- `/stock-notes` بالقالب G، منسوخة من `Pages/Stock/StockDocumentsPage.razor`.
+- `/barcode-labels` بالقالب P: قائمة الطباعة ثم ورقة الملصقات.
+
+| البند | ما عُمل |
+|---|---|
+| الخدمة | `StockNoteService` = `modStockNotes` (إنشاء، سطور، ترحيل 13 / 14، إلغاء ترحيل، حذف، الفاتورة بـ `PostSaleAsync` / `PostPurchaseAsync` مع `stockNoteId` بلا حركة ثانية، ومزامنة الطلبية وأمر الشراء)؛ `LabelService` = `modLabels`؛ `Domain/Printing/Barcode.cs` (EAN-13 / Code 128، `LabelLayout`) |
+| الواجهة | `PageHeader` بالرقم والنوع والحالة، `DocLifecycle`، أسطر قابلة للتعديل بالسعر الابتدائي من قائمة أسعار العميل، الملصقات: `LookupField` + مسح، `StatCard` للأصناف والملصقات، `EntityGrid` بالنسخ، ورقة SVG (صف لكل سطر ملصقات، المقاسات بالمليمتر، بلا `style=`)، `@page labels` في `erp.css` |
+| الـ API | `/stock-notes` (8 عمليات، `STOCK_NOTES`) و`/barcode-labels` (عملية، `PRODUCTS`) |
+| الاختبارات | xUnit `StockNoteTests` (7)؛ `tests/test_web_stock_notes.py` (10) |
+
+**مشكلات وُجدت وحُلّت:**
+- علامة «ر.س» كانت ثابتة في ملصقات Access والبيع باللمس، وصارت `CurrencySymbol()`.
+- `PageHeader` لا يقبل `Class`. الخطأ ظهر عند فتح الصفحة لا عند البناء، واكتشفته اللقطات.
+- `<text>` داخل كتلة كود Razor كلمة خاصة، فوُضع داخل `<g>`.
+- مرحلة «صدرت فاتورته» ترجمتها `invoiced` بحرف صغير، فاستُعملت «مفوتر».
+
+**التحقق:** لقطات الصفحتين فاتح / داكن، عربي / إنجليزي، 1440 / 768، بلا تمرير أفقي للصفحة.

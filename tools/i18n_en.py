@@ -1350,7 +1350,6 @@ EN = {
     'ديسمبر': 'December',
     'ديون العملاء': 'Customer receivables',
     'ديون العملاء ÷ المبيعات الآجلة اليومية': 'Customer receivables / daily credit sales',
-    'ر.س': 'SAR',
     'رئيسي': 'Main',
     'رئيسي / فرعي': 'Main / sub',
     'راجع التاريخ والأسطر ثم اضغط «حفظ القيد': 'Check the date and the lines, then click Save entry',

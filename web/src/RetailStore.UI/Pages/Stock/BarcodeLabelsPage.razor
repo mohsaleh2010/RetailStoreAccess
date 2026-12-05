@@ -1,0 +1,334 @@
+@page "/barcode-labels"
+@attribute [Authorize]
+@using System.Globalization
+@using RetailStore.Domain.Printing
+@inject LabelService Labels
+@inject IJSRuntime JS
+@inject UiLanguage L
+
+@* Barcode labels (frmBarcodeLabels, plan 8 batch 8C-2, docs/93), template P with a list: PageHeader (print Ctrl+P, clear) ->
+   the way to add (scan a barcode or a code, or pick a product, with its copies) -> the print list in EntityGrid (the copies of
+   each product 1..500, remove) and the totals -> the sheet as it will print: one SVG per row of labels at the sizes of the label
+   settings (LabelLayout = modLabels.ApplyLabelLayout + DrawBarcode, Barcode = BarcodePattern). The list lives in the page
+   (Access: the local table tmpLabelQueue); ?purchase=ID fills it from a purchase invoice (AddPurchaseLabels), ?product=ID adds
+   one product. Printing writes the audit line PRINT_LABELS (LabelService.PrintAsync), then the browser prints the sheet only. *@
+<div class="no-print">
+<PageHeader Title="@L.T("طباعة ملصقات الباركود")" Description="@L.T("قائمة أصناف بعدد ملصقات كل صنف، تُطبع بمقاسات إعدادات الملصقات")"
+            Icon="@NavGroups.IconOf("barcode-labels")" Group="@L.T("المخازن")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Tune" Href="label-settings">
+                @L.T("إعدادات الملصقات")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.DeleteSweep" OnClick="Clear"
+                       Disabled="@(queue.Count == 0)">
+                @L.T("مسح القائمة")
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Print" OnClick="Print" Disabled="busy">
+                @L.T("طباعة")<kbd class="erp-kbd">Ctrl+P</kbd>
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+</div>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnPrint="Print" />
+    <div class="no-print">
+        @if (message.Length > 0)
+        {
+            <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                      CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+        }
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="4">
+                    <MudTextField T="string" @bind-Value="code" Label="@L.T("الباركود أو الكود")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.QrCodeScanner" Immediate="true"
+                                  OnKeyDown="ScanKey" data-erp-search="true" data-erp-first="true" Clearable="true"
+                                  HelperText="@L.T("Enter للإضافة")" />
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <LookupField T="LabelItem" Label="@L.T("الصنف")" Items="products" Value="product" ValueChanged="Picked"
+                                 CodeOf="p => p.ProductCode" NameOf="p => p.ProductName">
+                        <InfoTemplate><MoneyText Value="context.Price" /></InfoTemplate>
+                    </LookupField>
+                </MudItem>
+                <MudItem xs="6" md="2">
+                    <MudNumericField T="int" @bind-Value="copies" Label="@L.T("عدد النسخ")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     Min="1" Max="Barcode.MaxCopies" HideSpinButtons="true" Class="erp-cell-num" />
+                </MudItem>
+                <MudItem xs="6" md="2" Class="d-flex align-start">
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Add" OnClick="AddPicked" Disabled="@(product is null)">
+                        @L.T("إضافة")
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="6" md="3">
+                <StatCard Title="@L.T("الأصناف")" Icon="@Icons.Material.Outlined.Inventory2" Value="@queue.Count.ToString(CultureInfo.InvariantCulture)" />
+            </MudItem>
+            <MudItem xs="6" md="3">
+                <StatCard Title="@L.T("عدد الملصقات")" Icon="@Icons.Material.Outlined.QrCode" Color="Color.Secondary"
+                          Value="@TotalCopies.ToString(CultureInfo.InvariantCulture)" />
+            </MudItem>
+        </MudGrid>
+
+        <EntityGrid T="Queued" Items="queue" Title="@L.T("قائمة الطباعة")" Filterable="false" ShowPager="false" RowsPerPage="1000"
+                    EmptyText="@L.T("أضف صنفًا واحدًا على الأقل إلى قائمة الطباعة.")" Class="mb-4">
+            <Columns>
+                <PropertyColumn T="Queued" TProperty="string" Property="q => q.Item.ProductCode" Title="@L.T("الرمز")" />
+                <PropertyColumn T="Queued" TProperty="string" Property="q => q.Item.ProductName" Title="@L.T("الصنف")" />
+                <TemplateColumn T="Queued" Title="@L.T("الباركود")" SortBy="q => q.Item.Code">
+                    <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.Item.Code</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="Queued" Title="@L.T("السعر")" SortBy="q => q.Item.Price" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate><MoneyText Value="context.Item.Item.Price" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="Queued" Title="@L.T("عدد النسخ")" Sortable="false" HeaderClass="erp-num" CellClass="erp-return-qty">
+                    <CellTemplate>
+                        <MudNumericField T="int" Value="context.Item.Copies" ValueChanged="v => context.Item.Copies = Barcode.Copies(v)"
+                                         Variant="Variant.Outlined" Margin="Margin.Dense" Min="1" Max="Barcode.MaxCopies" HideSpinButtons="true"
+                                         Class="erp-cell-num" aria-label="@L.T("عدد النسخ")" />
+                    </CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="Queued" Title="" Sortable="false" CellClass="erp-actions-col" HeaderClass="erp-actions-col">
+                    <CellTemplate>
+                        <MudTooltip Text="@L.T("حذف")">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" Size="Size.Small"
+                                           OnClick="() => queue.Remove(context.Item)" aria-label="@L.T("حذف")" />
+                        </MudTooltip>
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+        <MudText Typo="Typo.subtitle2" Class="mb-2">@L.T("معاينة الملصقات")</MudText>
+    </div>
+
+    @if (sheet is { } st && queue.Count > 0)
+    {
+        <div class="erp-print-desk erp-label-desk">
+            <div class="erp-label-sheet" dir="ltr">
+                @if (st.Settings.MarginTop > 0)
+                {
+                    <svg width="@Mm(SheetWidth)mm" height="@Mm((double)st.Settings.MarginTop)mm" aria-hidden="true"></svg>
+                }
+                @foreach (var row in Rows())
+                {
+                    <svg class="erp-label-row" width="@Mm(SheetWidth)mm" height="@Mm(RowHeight)mm" viewBox="0 0 @Mm(SheetWidth) @Mm(RowHeight)"
+                         role="img" aria-label="@L.T("ملصقات الباركود")">
+                        @for (int c = 0; c < row.Count; c++)
+                        {
+                            var item = row[c];
+                            double x0 = (double)st.Settings.MarginLeft + c * ((double)st.Settings.LabelWidth + (double)st.Settings.ColumnGap);
+                            string pattern = Barcode.Pattern(item.Code);
+                            <rect class="erp-label-edge" x="@Mm(x0)" y="0" width="@Mm(layout!.Width)" height="@Mm(layout.Height)" rx="1" />
+                            @foreach (var line in layout.Lines)
+                            {
+                                string text = LineText(line.Kind, item);
+                                <g><text x="@Mm(x0 + layout.Width / 2)" y="@Mm(line.Top + line.Height * 0.78)" font-size="@Mm(layout.FontMm)"
+                                      text-anchor="middle" direction="@(IsRtl(text) ? "rtl" : "ltr")"
+                                      font-weight="@(line.Kind == LabelLine.Price ? "700" : "400")">@text</text></g>
+                            }
+                            @if (pattern.Length > 0)
+                            {
+                                var (module, left) = layout.Bars(pattern.Length);
+                                @foreach (var (start, width) in Barcode.Bars(pattern))
+                                {
+                                    <rect class="erp-label-bar" x="@Mm(x0 + left + start * module)" y="@Mm(layout.BarTop)" width="@Mm(width * module)"
+                                          height="@Mm(layout.BarHeight)" />
+                                }
+                            }
+                        }
+                    </svg>
+                }
+            </div>
+        </div>
+    }
+    else if (queue.Count == 0)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.QrCode" Title="@L.T("أضف صنفًا واحدًا على الأقل إلى قائمة الطباعة.")" Class="no-print" />
+    }
+}
+
+@code {
+    private sealed class Queued
+    {
+        public required LabelItem Item { get; init; }
+        public int Copies { get; set; }
+    }
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "purchase")] public int? PurchaseParam { get; set; }
+    [SupplyParameterFromQuery(Name = "product")] public int? ProductParam { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "", code = "", message = "";
+    private Severity severity = Severity.Info;
+    private int copies = 1;
+    private LabelItem? product;
+    private List<LabelItem> products = [];
+    private readonly List<Queued> queue = [];
+    private LabelSheetSettings? sheet;
+    private LabelLayout? layout;
+
+    private int TotalCopies => queue.Sum(q => q.Copies);
+
+    private int Across => Math.Max(1, (int)(sheet?.Settings.LabelsAcross ?? 1));
+
+    /// <summary>The width of the sheet: the margins and the labels across with the gaps between them.</summary>
+    private double SheetWidth
+    {
+        get
+        {
+            var s = sheet!.Settings;
+            return (double)(s.MarginLeft + s.MarginRight) + Across * (double)s.LabelWidth + (Across - 1) * (double)s.ColumnGap;
+        }
+    }
+
+    private double RowHeight => (double)(sheet!.Settings.LabelHeight + sheet.Settings.RowGap);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Labels.OpenProblemAsync(UserInfo.EmployeeId(user));
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        products = await Labels.ProductsAsync(L.English);
+        sheet = await Labels.SettingsAsync(L.English);
+        var s = sheet.Settings;
+        layout = LabelLayout.For((double)s.LabelWidth, (double)s.LabelHeight, (double)s.BarHeight, (double)s.BarWidth, s.FontSize,
+                                 s.TopLine1, s.TopLine2, s.BottomLine1, s.BottomLine2);
+        if (PurchaseParam is int invoice)
+        {
+            foreach (var (item, n) in await Labels.PurchaseAsync(invoice, L.English))
+            {
+                Add(item, n);
+            }
+        }
+        if (ProductParam is int id)
+        {
+            var (item, msg) = await Labels.ItemAsync(id, L.English);
+            Show(item, msg, 1);
+        }
+    }
+
+    private static string Mm(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+
+    private static bool IsRtl(string s) => s.Any(ch => ch >= '֐' && ch <= 'ࣿ');
+
+    /// <summary>modLabels.LineSource: the text of a line of a label.</summary>
+    private string LineText(string kind, LabelItem item) => kind switch
+    {
+        LabelLine.Store => sheet!.StoreLine,
+        LabelLine.Name => item.ProductName,
+        LabelLine.Price => item.Price.ToString("#,##0.00", CultureInfo.InvariantCulture) + " " + sheet!.Symbol,   // LabelPrice
+        LabelLine.Code => item.ProductCode,
+        _ => item.Code,
+    };
+
+    /// <summary>The labels in print order (every product repeated by its copies), cut into rows of LabelsAcross.</summary>
+    private IEnumerable<List<LabelItem>> Rows() =>
+        queue.SelectMany(q => Enumerable.Repeat(q.Item, q.Copies)).Chunk(Across).Select(r => r.ToList());
+
+    /// <summary>AddLabelProduct: the copies are added to the line of the same product, at most MAX_COPIES.</summary>
+    private void Add(LabelItem item, int n)
+    {
+        int add = Math.Max(1, n);
+        var same = queue.FirstOrDefault(q => q.Item.ProductID == item.ProductID);
+        if (same is null)
+        {
+            queue.Add(new Queued { Item = item, Copies = Barcode.Copies(add) });
+        }
+        else
+        {
+            same.Copies = Barcode.Copies(same.Copies + add);
+        }
+    }
+
+    private void Show(LabelItem? item, string msg, int n)
+    {
+        if (item is null)
+        {
+            message = msg;
+            severity = Severity.Warning;
+            return;
+        }
+        message = "";
+        Add(item, n);
+    }
+
+    private async Task ScanKey(KeyboardEventArgs e)
+    {
+        if (e.Key != "Enter")
+        {
+            return;
+        }
+        var (item, msg) = await Labels.FindAsync(code, L.English);
+        if (item is not null || msg.Length > 0)
+        {
+            Show(item, msg, copies);
+            code = "";
+        }
+    }
+
+    private void Picked(LabelItem? value) => product = value;
+
+    private void AddPicked()
+    {
+        if (product is not null)
+        {
+            Show(product, "", copies);
+            product = null;
+        }
+    }
+
+    private async Task Clear()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("مسح القائمة"), L.T("هل تريد مسح قائمة الملصقات؟"), L.T("مسح القائمة")))
+        {
+            queue.Clear();
+        }
+    }
+
+    /// <summary>PrintLabelQueue: the message of an empty list, else the audit line, then the browser prints the sheet.</summary>
+    private async Task Print()
+    {
+        busy = true;
+        try
+        {
+            string msg = await Labels.PrintAsync(UserInfo.Acting(user), TotalCopies);
+            if (msg.Length > 0)
+            {
+                message = msg;
+                severity = Severity.Warning;
+                return;
+            }
+            message = "";
+        }
+        finally
+        {
+            busy = false;
+        }
+        StateHasChanged();
+        await JS.InvokeVoidAsync("print");
+    }
+
+    [Inject] private IDialogService Dialogs { get; set; } = default!;
+}

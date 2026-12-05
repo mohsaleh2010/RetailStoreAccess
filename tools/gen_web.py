@@ -25,6 +25,7 @@ import queries as Q
 import relations as R
 import pricing as PR
 import scale_reference as SCALE
+import barcode_reference as BARCODE
 import security_reference as SEC
 import zatca_reference as ZQ
 from schema import TABLES, Field, Table, table
@@ -832,10 +833,12 @@ def build_vectors() -> str:
         f"        ({cs_str(c)}, {cs_str(p)}, {d}, {cs_str(k)}, {dec(price)}, {'null' if item is None else cs_str(item)}, "
         f"{'null' if value is None else str(value) + 'L'}, {dec(q) if q is not None else '0m'}),"
         for c, p, d, k, price, item, value, q in SCALE.vector_results())
+    barcodes = "\n".join(f"        ({cs_str(c)}, {cs_str(BARCODE.barcode_modules(c))}),"
+                          for c in BARCODE_SAMPLES)
     return f"""{HEADER}namespace RetailStore.Tests;
 
 /// <summary>Expected values computed by the Python mirrors (security_reference, i18n.translate, pricing,
-/// zatca_reference, scale_reference).</summary>
+/// zatca_reference, scale_reference, barcode_reference).</summary>
 public static class Vectors
 {{
     public static readonly (string Password, string Salt, string Hash)[] Passwords =
@@ -858,9 +861,17 @@ public static class Vectors
     [
 {scale}
     ];
+
+    /// <summary>tools/barcode_reference.py: a label code -> its modules (EAN-13, else Code 128, "" = cannot be encoded); docs/93.</summary>
+    public static readonly (string Code, string Modules)[] Barcodes =
+    [
+{barcodes}
+    ];
 {pricing}}}
 """
 
+
+BARCODE_SAMPLES = ["6281000000014", "6281000000015", "4006381333931", "P-1001", "12345", "1234", "A", "abc 123", "سكر", ""]
 
 QR_VECTORS = [("متجر الاختبار", "300000000000003", (2026, 10, 4, 12, 15, 0), "1150.00", "150.00"),
               ("Store", "310122393500003", (2026, 1, 1, 1, 0, 0), "0.05", "0.01")]

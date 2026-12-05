@@ -99,6 +99,22 @@ Public Function CurrencyWord() As String
     End If
 End Function
 
+Public Function CurrencySymbol() As String
+    ' The short sign of the program currency after a price on a label or a tile: the Symbol of the base currency in
+    ' Currencies ("ر.س" / "ج.م"), its code in English (modLang), else CurrencyWord. Never a riyal written in code.
+    Dim s As Variant
+    If UiEnglish() Then
+        CurrencySymbol = BaseCurrency()
+        Exit Function
+    End If
+    s = DbValue("SELECT Symbol FROM Currencies WHERE CurrencyCode = " & SqlText(BaseCurrency()))
+    If Len(Nz(s, "")) > 0 Then
+        CurrencySymbol = s
+    Else
+        CurrencySymbol = CurrencyWord()
+    End If
+End Function
+
 '==============================================================================
 ' Title of the sales documents (rptSalesReceipt, rptSalesInvoiceA4)
 '==============================================================================

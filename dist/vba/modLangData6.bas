@@ -760,7 +760,6 @@ Private Sub D6_7()
     LangAdd "Õ Ï", "Until"
     LangAdd "Õ–›", "Delete"
     LangAdd "Õ›Ÿ", "Save"
-    LangAdd "—.”", "SAR"
     LangAdd "—»ÿ", "The connection to"
     LangAdd "—ﬁ„", "Number"
     LangAdd "” …", "six"

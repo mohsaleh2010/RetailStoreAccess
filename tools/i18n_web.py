@@ -517,6 +517,16 @@ WEB_EN = {
     "كل المنتجات النشطة": "Every active product", "كل مسح يضيف 1، و3*الكود يضيف": "Each scan adds 1, and 3*code adds",
     "ملخص الجرد": "Count summary", "ملخص السند": "Voucher summary", "الصرف بمتوسط تكلفة الصنف عند الترحيل": "An issue leaves at the average cost when posted",
     "الاستلام بالتكلفة المدخلة ويعيد حساب متوسط التكلفة": "A receipt enters at the cost typed and recomputes the average cost",
+    # plan 8, batch 8C-2 (docs/93): delivery and receipt notes, barcode labels
+    "تسليم أصناف لعميل أو استلامها من مورد قبل الفاتورة، ثم الفاتورة من الإذن": "Deliver goods to a customer or receive them from a supplier before the invoice, then invoice the note",
+    "قائمة أصناف بعدد ملصقات كل صنف، تُطبع بمقاسات إعدادات الملصقات": "A list of products with the labels of each, printed at the sizes of the label settings",
+    "الاستلام بسعر الشراء ويعيد حساب متوسط التكلفة، والفاتورة بعد ذلك بأسعار الإذن": "A receipt enters at the purchase price and recomputes the average cost, then the invoice takes the prices of the note",
+    "التسليم بمتوسط تكلفة الصنف عند الترحيل، والفاتورة بعد ذلك بأسعار الإذن": "A delivery leaves at the average cost when posted, then the invoice takes the prices of the note",
+    "الباركود أو الكود": "Barcode or code", "العميل أو المورد": "Customer or supplier", "الفاتورة خاضعة للضريبة": "The invoice is taxed",
+    "الفاتورة من الإذن": "Invoice from the note", "القيمة بالأسعار": "Value at prices", "تم حفظ الإذن": "Note saved",
+    "تمت العملية على الإذن": "Done on note", "صدرت الفاتورة": "Invoice issued", "عدد النسخ": "Copies",
+    "قائمة الطباعة": "Print list", "معاينة الملصقات": "Label preview", "ملخص الإذن": "Note summary",
+    "من الطلبية": "From the order", "نوع الإذن": "Note type",
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

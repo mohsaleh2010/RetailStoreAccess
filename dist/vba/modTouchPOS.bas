@@ -326,7 +326,7 @@ Public Sub LoadProducts(ByVal frm As Access.Form)
             ShowPicture frm.Controls("imgProd" & k), rs!ImagePath
             frm.Controls("lblProd" & k).Caption = Tr(rs!ProductName)
             frm.Controls("lblProd" & k).Visible = True
-            frm.Controls("lblPrice" & k).Caption = Tr(Format$(Nz(rs!SellingPrice, 0), "#,##0.00") & " —.”")
+            frm.Controls("lblPrice" & k).Caption = Tr(Format$(Nz(rs!SellingPrice, 0), "#,##0.00") & " " & CurrencySymbol())
             frm.Controls("lblPrice" & k).Visible = True
             frm.Controls("btnProd" & k).Tag = CStr(rs!ProductID)
             frm.Controls("btnProd" & k).Visible = True
@@ -720,7 +720,7 @@ Private Sub ItemShow(ByVal frm As Access.Form)
         Highlight frm.Controls("btnNote" & i), InList(Nz(frm!txtNoteFlags.Value, ","), CStr(i))
     Next
     frm!lblItemQty.Caption = Tr(CStr(Nz(frm!txtItemQty.Value, 1)))
-    frm!lblItemTotal.Caption = Tr("«·≈Ã„«·Ì: " & Format$(total * Nz(frm!txtItemQty.Value, 1), "#,##0.00") & " —.”")
+    frm!lblItemTotal.Caption = Tr("«·≈Ã„«·Ì: " & Format$(total * Nz(frm!txtItemQty.Value, 1), "#,##0.00") & " " & CurrencySymbol())
 End Sub
 
 Public Sub ItemConfirm(ByVal frm As Access.Form)

@@ -760,7 +760,6 @@ Private Sub D6_7()
     LangAdd "حتى", "Until"
     LangAdd "حذف", "Delete"
     LangAdd "حفظ", "Save"
-    LangAdd "ر.س", "SAR"
     LangAdd "ربط", "The connection to"
     LangAdd "رقم", "Number"
     LangAdd "ستة", "six"

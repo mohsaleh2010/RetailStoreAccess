@@ -25,6 +25,7 @@ Private Const PR_HORIZONTAL_LAYOUT As Long = 1953     ' acPRHorizontalColumnLayo
 
 Private m_c128 As Variant
 Private m_barMM As Single
+Private m_symbol As String
 
 '------------------------------------------------------------------------------
 ' Encoding
@@ -173,7 +174,9 @@ Public Function LabelCode(ByVal Barcode As Variant, ByVal ProductCode As Variant
 End Function
 
 Public Function LabelPrice(ByVal Price As Variant) As String
-    LabelPrice = Format$(Nz(Price, 0), "#,##0.00") & " ر.س"
+    ' the sign of the program currency (modCountry), read once per printing (LabelReportOpen clears it)
+    If Len(m_symbol) = 0 Then m_symbol = CurrencySymbol()
+    LabelPrice = Format$(Nz(Price, 0), "#,##0.00") & " " & m_symbol
 End Function
 
 Public Function UnitsToCopies(ByVal Units As Double) As Long
@@ -216,6 +219,7 @@ End Sub
 
 Public Sub LabelReportOpen()
     m_barMM = Nz(LabelSetting("BarWidth"), 0.25)
+    m_symbol = ""
 End Sub
 
 Public Function LabelBarWidth() As Single

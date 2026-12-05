@@ -54,6 +54,8 @@ public static class NavGroups
             ("stock", Icons.Material.Outlined.Inventory),
             ("transfers", Icons.Material.Outlined.SyncAlt),
             ("stock-documents", Icons.Material.Outlined.MoveUp),
+            ("stock-notes", Icons.Material.Outlined.LocalShipping),
+            ("barcode-labels", Icons.Material.Outlined.QrCode),
             ("stock-count", Icons.Material.Outlined.Checklist),
             ("stock-parties", Icons.Material.Outlined.Groups),
         ]),

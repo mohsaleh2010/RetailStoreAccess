@@ -20,6 +20,8 @@ public static class WorkPages
         new("stock", "frmInventory", "المخزون", "رصيد كل صنف في كل مخزن، وكارت الصنف"),
         new("transfers", "frmStockTransfer", "التحويل بين المخازن", "إرسال الأصناف من مخزن إلى آخر واستلامها"),
         new("stock-documents", "frmStockDocument", "سندات الصرف والاستلام المخزني", "صرف أصناف من مخزن لجهة أو استلامها منها: مسودة ثم ترحيل"),
+        new("stock-notes", "frmStockNote", "أذونات التسليم والاستلام", "تسليم أصناف لعميل أو استلامها من مورد قبل الفاتورة، ثم الفاتورة من الإذن"),
+        new("barcode-labels", "frmBarcodeLabels", "طباعة ملصقات الباركود", "قائمة أصناف بعدد ملصقات كل صنف، تُطبع بمقاسات إعدادات الملصقات"),
         new("stock-count", "frmStockCount", "الجرد", "جرد مخزن بالباركود أو بالكتابة، ثم ترحيل الفروقات تسويات"),
         new("treasury", "frmTreasury", "الخزينة", "رصيد كل صندوق وحركته، واستلام التحويلات بين الصناديق"),
         new("cash-vouchers", "frmCashVoucher", "سندات النقدية والتحويل", "قبض وصرف نقدية من الصناديق، والتحويل بينها"),
@@ -79,6 +81,9 @@ public static class WorkPages
     public const string ReconFinished = "تم اعتماد التسوية البنكية.";
     public const string StockDocSaved = "تم حفظ السند ";
     public const string StockDocDone = "تمت العملية على السند ";
+    public const string StockNoteSaved = "تم حفظ الإذن ";
+    public const string StockNoteDone = "تمت العملية على الإذن ";
+    public const string NoteInvoiced = "صدرت الفاتورة ";
     public const string CountOpened = "تم بدء الجرد ";
     public const string CountCancelled = "تم إلغاء الجرد ";
     public const string NegativeCount = "الكمية الفعلية لا يمكن أن تكون سالبة.";
@@ -112,6 +117,9 @@ public static class WorkPages
 
     /// <summary>The type of a stock voucher (StockDocListRefresh).</summary>
     public static string StockDocTypeName(string type) => type == "ISSUE" ? "صرف" : "استلام";
+
+    /// <summary>The name of a note type (StockNoteListRefresh).</summary>
+    public static string StockNoteTypeName(string type) => type == "DELIVERY" ? "تسليم" : "استلام";
 
     /// <summary>The name of a stock count status (ShowStockCount).</summary>
     public static string CountStatusName(string status) => status switch

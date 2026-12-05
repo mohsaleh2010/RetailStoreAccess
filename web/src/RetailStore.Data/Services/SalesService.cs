@@ -195,7 +195,7 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
 
     /// <summary>modPriceLists.CustomerPrice: the customer's list (the item of the unit, else the piece item x the factor),
     /// else the usual price less the discount of the list.</summary>
-    private static async Task<decimal> CustomerPriceAsync(RetailDbContext db, int customerId, Products p, int? unitId, decimal usual)
+    internal static async Task<decimal> CustomerPriceAsync(RetailDbContext db, int customerId, Products p, int? unitId, decimal usual)
     {
         var (listId, discount) = await CustomerListAsync(db, customerId);
         if (listId == 0)
@@ -290,11 +290,12 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
 
     /// <summary>modSalesOrders.ReservedQty: what the open orders still need of the product in the warehouse
     /// (ordered less delivered by posted delivery notes, qrySalesOrderLineStatus).</summary>
-    public static async Task<decimal> ReservedQtyAsync(RetailDbContext db, int productId, int warehouseId)
+    public static async Task<decimal> ReservedQtyAsync(RetailDbContext db, int productId, int warehouseId, int exceptOrderId = 0)
     {
         var lines = await (from l in db.SalesOrderLines
                            join o in db.SalesOrders on l.SalesOrderID equals o.SalesOrderID
                            where l.ProductID == productId && o.WarehouseID == warehouseId && OpenOrderStates.Contains(o.Status)
+                                 && o.SalesOrderID != exceptOrderId
                            select new { l.SalesOrderLineID, l.Quantity }).ToListAsync();
         if (lines.Count == 0)
         {
@@ -312,14 +313,15 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
     /// <summary>modSales.CheckStockAvailable for a sale: Refused, NeedsConfirmation (the user may approve: the question),
     /// or Saved ("" = enough stock, else the list approved by the settings).</summary>
     internal async Task<(SaveStatus Status, string Message, string ShortList)> CheckStockAsync(
-        RetailDbContext db, Settings settings, int employeeId, List<(Products P, decimal Pieces)> needs, int warehouseId, string operation)
+        RetailDbContext db, Settings settings, int employeeId, List<(Products P, decimal Pieces)> needs, int warehouseId, string operation,
+        int exceptOrderId = 0)
     {
         string shortList = "";
         foreach (var g in needs.GroupBy(n => n.P.ProductID))
         {
             var p = g.First().P;
             decimal need = p.TrackStock ? g.Sum(x => x.Pieces) : 0;   // made to order: no stock limit
-            decimal reserved = await ReservedQtyAsync(db, p.ProductID, warehouseId);
+            decimal reserved = await ReservedQtyAsync(db, p.ProductID, warehouseId, exceptOrderId);
             decimal available = await AvailableQtyAsync(db, p.ProductID, warehouseId) - reserved;
             if (need > available)
             {
@@ -480,12 +482,14 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
 
     // ------------------------------------------------------------------ the sale
 
-    /// <summary>modSales.PostSaleFromCart (a POS sale: no delivery note, quotation or restaurant order). confirmStock = the
-    /// user answered yes to the question on the stock (ALLOW_NEGATIVE_STOCK).</summary>
+    /// <summary>modSales.PostSaleFromCart (a POS sale, or the invoice of a delivery note: no quotation or restaurant order).
+    /// confirmStock = the user answered yes to the question on the stock (ALLOW_NEGATIVE_STOCK). stockNoteId = the invoice of a
+    /// posted delivery note (StockNoteService.InvoiceNoteAsync, which checks STOCK_NOTES first, as InvoiceStockNote): the note
+    /// already took the goods out of its warehouse, so no stock moves; each line keeps the cost of the note line.</summary>
     public async Task<SaleResult> PostSaleAsync(ActingUser user, SaleRequest sale, bool confirmStock = false, DeviceSaleInfo? device = null,
-                                                string? clientRef = null)
+                                                string? clientRef = null, int stockNoteId = 0)
     {
-        string open = await permissions.OpenProblemAsync(user.EmployeeID, "frmPOS");
+        string open = stockNoteId > 0 ? "" : await permissions.OpenProblemAsync(user.EmployeeID, "frmPOS");
         if (open.Length > 0)
         {
             return SaleResult.Refused(open);
@@ -515,6 +519,10 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
             if (factor <= 0)
             {
                 return SaleResult.Refused("الوحدة المختارة لـ «" + p.ProductName + "» لم تعد من وحداته. اختر الوحدة من جديد.");
+            }
+            if (stockNoteId > 0 && factor != 1)
+            {
+                return SaleResult.Refused("فاتورة إذن التسليم بالوحدة الصغرى للأصناف.");
             }
             if (await PriceChangedAsync(db, p, l.UnitID, factor, l.UnitPrice, sale.CustomerID, repId))
             {
@@ -559,10 +567,27 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
         {
             return SaleResult.Refused(msg);
         }
-        int warehouse = user.RepDay?.WarehouseID ?? await RepService.UserWarehouseAsync(db, user.EmployeeID);
-        var stock = await CheckStockAsync(db, settings, user.EmployeeID,
+        int warehouse;
+        List<decimal>? noteCosts = null;
+        (SaveStatus Status, string Message, string ShortList) stock = (SaveStatus.Saved, "", "");
+        if (stockNoteId > 0)
+        {
+            var note = await StockNoteService.NoteInvoiceProblemAsync(db, stockNoteId, "DELIVERY", sale.CustomerID,
+                                                                      sale.Lines.Select(l => l.ProductID).ToList());   // modStockNotes
+            if (note.Problem.Length > 0)
+            {
+                return SaleResult.Refused(note.Problem);
+            }
+            warehouse = note.WarehouseID;                    // the warehouse of the note
+            noteCosts = note.Costs;
+        }
+        else
+        {
+            warehouse = user.RepDay?.WarehouseID ?? await RepService.UserWarehouseAsync(db, user.EmployeeID);
+            stock = await CheckStockAsync(db, settings, user.EmployeeID,
                                           sale.Lines.Select((l, i) => (products[l.ProductID], calc.Lines[i].Quantity * factors[i])).ToList(),
                                           warehouse, "البيع");
+        }
         if (stock.Status == SaveStatus.Refused || (stock.Status == SaveStatus.NeedsConfirmation && !confirmStock))
         {
             return new SaleResult(stock.Status, stock.Message);
@@ -607,16 +632,23 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
             {
                 SalesInvoiceID = inv.SalesInvoiceID, LineNumber = (short)(i + 1), ProductID = l.ProductID, Quantity = c.Quantity,
                 UnitPrice = c.UnitPrice, Discount = c.Discount, NetAmount = c.Net, VATCategory = p.VATCategory, VATRate = c.Rate,
-                Tax = c.Tax, LineTotal = c.Total, UnitCost = p.AverageCost * factors[i], LineNote = Clip(l.LineNote, 100),
+                Tax = c.Tax, LineTotal = c.Total, UnitCost = noteCosts?[i] ?? p.AverageCost * factors[i], LineNote = Clip(l.LineNote, 100),
                 UnitID = IsBaseUnit(p, l.UnitID) ? null : l.UnitID, UnitFactor = factors[i],
             });
         }
         await db.SaveChangesAsync();
-        for (int i = 0; i < sale.Lines.Count; i++)
+        if (stockNoteId == 0)
         {
-            var p = products[sale.Lines[i].ProductID];
-            await ApplyStockMovementAsync(db, user, p.ProductID, -calc.Lines[i].Quantity * factors[i], TtSale, p.AverageCost, "SALE",
-                                          inv.SalesInvoiceID, inv.InvoiceNumber, warehouse, when: now);
+            for (int i = 0; i < sale.Lines.Count; i++)
+            {
+                var p = products[sale.Lines[i].ProductID];
+                await ApplyStockMovementAsync(db, user, p.ProductID, -calc.Lines[i].Quantity * factors[i], TtSale, p.AverageCost, "SALE",
+                                              inv.SalesInvoiceID, inv.InvoiceNumber, warehouse, when: now);
+            }
+        }
+        else
+        {
+            await StockNoteService.MarkNoteInvoicedAsync(db, stockNoteId, inv.SalesInvoiceID, null);   // modStockNotes
         }
         if (settle.Remaining != 0)
         {
