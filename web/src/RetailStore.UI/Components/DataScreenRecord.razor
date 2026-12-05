@@ -118,7 +118,7 @@ else
             record = await Service.NewAsync(Spec);
             state = new RecordState(new HashSet<string>());
         }
-        else if (int.TryParse(RecordId, out int key) && await Service.LoadAsync(Spec, key) is { } found)
+        else if (Spec.ParseKey(RecordId) is { } key && await Service.LoadAsync(Spec, key) is { } found)
         {
             record = found;
             state = await Service.StateAsync(Spec, found, false);
@@ -141,7 +141,7 @@ else
             new BreadcrumbItem(L.T("الرئيسية"), href: "", icon: Icons.Material.Outlined.Home),
             new BreadcrumbItem(L.T(group), href: NavGroups.SectionHref(group)),
             new BreadcrumbItem(L.T(Spec.Caption), href: Spec.Route),
-            new BreadcrumbItem(isNew ? L.T(Spec.NewTitle) : DataScreenTitles.Name(Spec, record), href: null, disabled: true),
+            new BreadcrumbItem(isNew ? L.T(Spec.NewTitle) : DataScreenTitles.Name(Spec, record, L.English), href: null, disabled: true),
         ];
     }
 
@@ -231,7 +231,7 @@ else
         {
             return;
         }
-        if (await ConfirmDialog.AskAsync(Dialogs, L.T("حذف"), L.T("هل تريد حذف هذا السجل نهائيًا؟") + " " + DataScreenTitles.Name(Spec, record), L.T("حذف")))
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("حذف"), L.T("هل تريد حذف هذا السجل نهائيًا؟") + " " + DataScreenTitles.Name(Spec, record, L.English), L.T("حذف")))
         {
             await Delete(false);
         }

@@ -497,6 +497,11 @@ WEB_EN = {
     'العنوان والضريبة': 'Address and tax',
     'الفاتورة الإلكترونية وأخرى': 'E-invoice and other',
     'إعدادات الملصقات': 'Label settings',
+    # plan 8, batch 8A (docs/90): the titles of the simple master data, the accounting hub
+    "تصنيف جديد": "New category", "وحدة جديدة": "New unit",
+    "مركز تكلفة جديد": "New cost center", "بنك جديد": "New bank", "جهة جديدة": "New party", "عملة جديدة": "New currency",
+    "سعر العملة": "Currency rate", "سعر عملة جديد": "New currency rate", "شاشة اللمس": "Touch screen",
+    "على الويب": "On the web", "في Access حاليًا": "In Access for now",
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

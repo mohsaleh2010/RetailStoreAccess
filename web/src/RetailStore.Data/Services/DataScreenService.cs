@@ -8,7 +8,7 @@ using RetailStore.Domain.Common;
 namespace RetailStore.Data.Services;
 
 /// <summary>A row of the record list: key, the cells (in the columns of the screen), active or not.</summary>
-public sealed record ListRow(int Key, string[] Cells, bool Active);
+public sealed record ListRow(object Key, string[] Cells, bool Active);
 
 public enum SaveStatus { Saved, Refused, NeedsConfirmation }
 
@@ -16,6 +16,9 @@ public enum SaveStatus { Saved, Refused, NeedsConfirmation }
 /// with the question: the screen asks it and calls again with confirmed = true.</summary>
 public sealed record SaveResult(SaveStatus Status, string Message = "", string Field = "", int Key = 0)
 {
+    /// <summary>The key of the saved record as text (also for a text key, where Key stays 0).</summary>
+    public string KeyText { get; init; } = Key == 0 ? "" : Key.ToString(CultureInfo.InvariantCulture);
+
     public static SaveResult Refuse(string message, string field = "") => new(SaveStatus.Refused, message, field);
     public static SaveResult Ask(string question, string field = "") => new(SaveStatus.NeedsConfirmation, question, field);
 }
@@ -118,7 +121,8 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
 
     public Task<T> NewAsync<T>(ScreenSpec<T> spec) where T : class, new() => Task.FromResult(new T());
 
-    public async Task<T?> LoadAsync<T>(ScreenSpec<T> spec, int key) where T : class, new()
+    /// <summary>The record of a key (an int, or the text of a TextKey screen).</summary>
+    public async Task<T?> LoadAsync<T>(ScreenSpec<T> spec, object key) where T : class, new()
     {
         await using var db = await factory.CreateDbContextAsync();
         var e = await spec.FindAsync(db, key);
@@ -140,6 +144,10 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
     public async Task<RecordState> StateAsync<T>(ScreenSpec<T> spec, T e, bool isNew) where T : class, new()
     {
         var locked = new HashSet<string>();
+        if (!isNew && spec.TextKey)
+        {
+            locked.Add(spec.Key);                               // the code of a saved currency is its key
+        }
         if (!isNew && e is Customers or Suppliers)
         {
             await using var db = await factory.CreateDbContextAsync();
@@ -200,6 +208,10 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
                 f.Set(target, f.Get(edited));
             }
         }
+        if (await ClosedRecordAsync(db, before, target, false) is { Length: > 0 } closedMsg)
+        {
+            return SaveResult.Refuse(closedMsg);                 // a closed period (modClosing.ClosedRecordProblem)
+        }
         if (Required(spec, target) is { } missing)
         {
             return missing;
@@ -207,6 +219,10 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         if (Limits(spec, target) is { } outOfRange)
         {
             return outOfRange;
+        }
+        if (isNew && spec.TextKey && await spec.FindAsync(db, spec.KeyOf(target)) is not null)
+        {
+            return SaveResult.Refuse(DuplicateValue, spec.Key);      // modForms.FormError 3022
         }
         var own = target switch
         {
@@ -241,14 +257,18 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         {
             return SaveResult.Refuse("غيّر مستخدم آخر هذا السجل الآن. أعد فتحه ثم عدّل.");
         }
-        int key = spec.KeyOf(target);
+        catch (DbUpdateException ex) when (IsDuplicate(ex))
+        {
+            return SaveResult.Refuse(DuplicateValue);             // a unique index of the table (CurrencyCode + RateDate)
+        }
+        string key = spec.KeyText(target);
         if (isNew || changes.Count > 0)
         {
             string label = Audit.Label(spec.Fields.Where(f => f.IsData).Select(f => (f.Name, f.Get(target))));
-            await Audit.WriteAsync(db, user, isNew ? "ADD" : "EDIT", spec.Table, key.ToString(), label, changes);
+            await Audit.WriteAsync(db, user, isNew ? "ADD" : "EDIT", spec.Table, key, label, changes);
         }
         await tx.CommitAsync();
-        return new SaveResult(SaveStatus.Saved, "تم الحفظ", "", key);
+        return new SaveResult(SaveStatus.Saved, "تم الحفظ", "", spec.KeyOf(target) is int n ? n : 0) { KeyText = key };
     }
 
     private static T CopyOf<T>(ScreenSpec<T> spec, T e) where T : class, new()
@@ -259,6 +279,63 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
             p.SetValue(copy, p.GetValue(e));
         }
         return copy;
+    }
+
+    /// <summary>modForms.FormError 3022: a value a unique index of the table refuses.</summary>
+    public const string DuplicateValue = "لا يمكن الحفظ: توجد قيمة مكررة في حقل يجب أن يكون فريدًا (مثل الكود أو الباركود).";
+
+    /// <summary>A save refused by a unique index or key of the table (SQLite, SQL Server 2601 / 2627).</summary>
+    private static bool IsDuplicate(DbUpdateException ex)
+    {
+        string m = ex.InnerException?.Message ?? ex.Message;
+        return m.Contains("UNIQUE constraint", StringComparison.OrdinalIgnoreCase) ||
+               m.Contains("duplicate key", StringComparison.OrdinalIgnoreCase) ||
+               m.Contains("PRIMARY KEY constraint", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>modClosing.ClosedRecordProblem: a record that is (or would become) part of a closed period - the opening
+    /// balance of a customer or supplier (dated OpeningEntryDate), of a cash box or a bank (its OpeningDate). before =
+    /// the record in the database (null for a new one).</summary>
+    private static async Task<string> ClosedRecordAsync(RetailDbContext db, object? before, object after, bool deleting)
+    {
+        if (after is not (Customers or Suppliers or CashBoxes or Banks))
+        {
+            return "";
+        }
+        var settings = await SettingsReader.ReadAsync(db);
+        string Closed(DateTime when) => StockService.ClosedPeriodProblem(when, settings.ClosedThrough);
+        string p = "";
+        switch (after)
+        {
+            case Customers or Suppliers when before is not null:
+                var (balance, oldBalance, created) = (after, before) switch
+                {
+                    (Customers c, Customers o) => (c.OpeningBalance, o.OpeningBalance, c.CreatedAt),
+                    (Suppliers c, Suppliers o) => (c.OpeningBalance, o.OpeningBalance, c.CreatedAt),
+                    _ => (0m, 0m, DateTime.Today),
+                };
+                if (deleting || balance != oldBalance)
+                {
+                    p = Closed(settings.OpeningDate ?? created);           // modOpening.OpeningEntryDate
+                }
+                break;
+            case CashBoxes or Banks:
+                var (amount, date) = after is Banks b ? (b.OpeningBalance, b.OpeningDate) : (((CashBoxes)after).OpeningBalance, ((CashBoxes)after).OpeningDate);
+                if (before is not null)
+                {
+                    var (oldAmount, oldDate) = before is Banks ob ? (ob.OpeningBalance, ob.OpeningDate) : (((CashBoxes)before).OpeningBalance, ((CashBoxes)before).OpeningDate);
+                    if (deleting || amount != oldAmount || date != oldDate)
+                    {
+                        p = Closed(oldDate);
+                    }
+                }
+                if (p.Length == 0 && !deleting && amount != 0)
+                {
+                    p = Closed(date);
+                }
+                break;
+        }
+        return p;
     }
 
     /// <summary>modForms.CheckRequired (the sequence field is filled later).</summary>
@@ -283,6 +360,10 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
             if (v is string s && f.MaxLength > 0 && s.Length > f.MaxLength)
             {
                 return SaveResult.Refuse("الحقل «" + f.Label + "» أطول من " + f.MaxLength + " حرفًا.", f.Name);
+            }
+            if (f.Length > 0 && v is string exact && exact.Length > 0 && exact.Length != f.Length)
+            {
+                return SaveResult.Refuse(f.RuleText.Length > 0 ? f.RuleText : "قيمة غير مقبولة في حقل «" + f.Label + "».", f.Name);
             }
             if (v is string code && f.Options is not null && code.Length > 0 && f.Options.All(o => o.Value != code))
             {
@@ -378,15 +459,23 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
     private static async Task<SaveResult?> UniqueAsync<T>(RetailDbContext db, ScreenSpec<T> spec, T e, bool isNew)
         where T : class, new()
     {
-        int key = isNew ? 0 : spec.KeyOf(e);
+        object? key = isNew ? null : spec.KeyOf(e);
         foreach (var name in spec.Unique)
         {
-            if (Prop(e, name) is not string v)
+            if (Prop(e, name) is not string v || (spec.TextKey && name == spec.Key))
             {
-                continue;
+                continue;                                         // the key of a text-key screen: checked as the key
             }
-            bool taken = await spec.Query(db).AsNoTracking()
-                .Where(x => EF.Property<string>(x, name) == v && EF.Property<int>(x, spec.Key) != key).AnyAsync();
+            var same = spec.Query(db).AsNoTracking().Where(x => EF.Property<string>(x, name) == v);
+            if (key is string textKey)
+            {
+                same = same.Where(x => EF.Property<string>(x, spec.Key) != textKey);
+            }
+            else if (key is int intKey)
+            {
+                same = same.Where(x => EF.Property<int>(x, spec.Key) != intKey);
+            }
+            bool taken = await same.AnyAsync();
             if (taken)
             {
                 return SaveResult.Refuse("القيمة «" + v + "» في حقل «" + (spec.Field(name)?.Label ?? name) +
@@ -486,7 +575,7 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
 
     /// <summary>modForms.DeleteRecord: a system row is never deleted; a record used by operations is refused, and the
     /// screen offers to deactivate it instead (deactivate = true: through the save, so the checks run).</summary>
-    public async Task<SaveResult> DeleteAsync<T>(ScreenSpec<T> spec, int key, ActingUser user, bool deactivate = false)
+    public async Task<SaveResult> DeleteAsync<T>(ScreenSpec<T> spec, object key, ActingUser user, bool deactivate = false)
         where T : class, new()
     {
         string denied = await permissions.ActionProblemAsync(user.EmployeeID, spec.Name, ScreenAction.Delete);
@@ -504,6 +593,10 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         {
             return SaveResult.Refuse("السجل غير موجود.");
         }
+        if (await ClosedRecordAsync(db, e, e, true) is { Length: > 0 } closedMsg)
+        {
+            return SaveResult.Refuse(closedMsg);                 // a closed period (modClosing.ClosedRecordProblem)
+        }
         if (Prop(e, "IsSystem") is true)
         {
             return SaveResult.Refuse("هذا سجل أساسي في النظام ولا يمكن حذفه.");
@@ -515,7 +608,7 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
             var saved = await SaveAsync(spec, e, false, user, confirmed: true);
             if (saved.Status == SaveStatus.Saved)
             {
-                Audit.LogAction(db, user, "DEACTIVATE", spec.Table, key.ToString());
+                Audit.LogAction(db, user, "DEACTIVATE", spec.Table, spec.KeyText(e));
                 await db.SaveChangesAsync();
                 return saved with { Message = "تم تعطيل السجل" };
             }
@@ -536,8 +629,9 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         }
         var changes = snapshot.Where(s => !Audit.IsEmpty(s.Value))
                               .Select(s => new AuditChange(s.Field, s.Caption, Audit.ValueText(s.Value), "")).ToList();
-        await Audit.WriteAsync(db, user, "DELETE", spec.Table, key.ToString(),
+        string keyText = spec.KeyText(e);
+        await Audit.WriteAsync(db, user, "DELETE", spec.Table, keyText,
                                Audit.Label(snapshot.Select(s => (s.Field, s.Value))), changes);
-        return new SaveResult(SaveStatus.Saved, "تم الحذف", "", key);
+        return new SaveResult(SaveStatus.Saved, "تم الحذف", "", key is int n ? n : 0) { KeyText = keyText };
     }
 }

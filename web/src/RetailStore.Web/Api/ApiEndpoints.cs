@@ -138,6 +138,15 @@ public static class ApiEndpoints
         MapScreen(secured, ScreenSpecs.Customers, "CUSTOMERS");
         MapScreen(secured, ScreenSpecs.Suppliers, "SUPPLIERS");
         MapScreen(secured, ScreenSpecs.Warehouses, "PRODUCTS");
+        // batch 8A (docs/90): the simple master data, each with the permission of its Access screen
+        MapScreen(secured, ScreenSpecs.Categories, "PRODUCTS");
+        MapScreen(secured, ScreenSpecs.Units, "PRODUCTS");
+        MapScreen(secured, ScreenSpecs.ExpenseTypes, "EXPENSES");
+        MapScreen(secured, ScreenSpecs.CostCenters, "JOURNAL");
+        MapScreen(secured, ScreenSpecs.Banks, "BANKS", "bank-accounts");   // /banks = the balances (docs/81)
+        MapScreen(secured, ScreenSpecs.StockParties, "STOCK_DOCS");
+        MapScreen(secured, ScreenSpecs.Currencies, "CURRENCIES");
+        MapScreen(secured, ScreenSpecs.CurrencyRates, "CURRENCIES");
 
         // ---------------------------------------------------------------- sales and receipts (docs/79)
         SalesApi.Map(secured);
@@ -163,9 +172,11 @@ public static class ApiEndpoints
     /// <summary>The operations of a data screen: list (search, inactive, pages), one record, look-ups, add, change,
     /// delete or deactivate. The permission of the screen (SCREEN_PERMISSIONS) and the actions of a user with his own
     /// screens (frmUserScreens) apply to each.</summary>
-    private static void MapScreen<T>(RouteGroupBuilder secured, ScreenSpec<T> spec, string permission) where T : class, new()
+    private static void MapScreen<T>(RouteGroupBuilder secured, ScreenSpec<T> spec, string permission, string? route = null)
+        where T : class, new()
     {
-        var g = secured.MapGroup("/" + spec.Route).WithTags(spec.Route);
+        route ??= spec.Route;                                   // another path where the web route is taken by the API
+        var g = secured.MapGroup("/" + route).WithTags(route);
         string what = spec.Table;
 
         g.MapGet("", async (HttpContext http, DataScreenService screens, string? search, bool? includeInactive, int? skip, int? take) =>
@@ -179,9 +190,9 @@ public static class ApiEndpoints
                          string.Join(", ", spec.Search) + "), in its order; take at most " + DataScreenService.MaxListRows + ".")
         .Produces<RecordPage>();
 
-        g.MapGet("/{id:int}", async (int id, HttpContext http, DataScreenService screens) =>
+        g.MapGet("/{id}", async (string id, HttpContext http, DataScreenService screens) =>
         {
-            var e = await screens.LoadAsync(spec, id);
+            var e = spec.ParseKey(id) is { } key ? await screens.LoadAsync(spec, key) : null;
             return e is null ? ApiResults.NotFound(http) : Results.Ok(RecordJson.ToJson(spec, e));
         })
         .Needs(permission, spec.Name).WithName("Get" + what).WithSummary("One record of " + what)
@@ -219,9 +230,9 @@ public static class ApiEndpoints
         .WithDescription(SaveText(spec)).Produces<SavedRecord>(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
-        g.MapPut("/{id:int}", async (int id, Dictionary<string, JsonElement> body, bool? confirm, HttpContext http, DataScreenService screens) =>
+        g.MapPut("/{id}", async (string id, Dictionary<string, JsonElement> body, bool? confirm, HttpContext http, DataScreenService screens) =>
         {
-            var e = await screens.LoadAsync(spec, id);
+            var e = spec.ParseKey(id) is { } key ? await screens.LoadAsync(spec, key) : null;
             if (e is null)
             {
                 return ApiResults.NotFound(http);
@@ -239,14 +250,14 @@ public static class ApiEndpoints
         .Produces<SavedRecord>().ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
-        g.MapDelete("/{id:int}", async (int id, bool? deactivate, HttpContext http, DataScreenService screens) =>
+        g.MapDelete("/{id}", async (string id, bool? deactivate, HttpContext http, DataScreenService screens) =>
         {
-            if (await screens.LoadAsync(spec, id) is null)
+            if (spec.ParseKey(id) is not { } key || await screens.LoadAsync(spec, key) is null)
             {
                 return ApiResults.NotFound(http);
             }
-            var r = await screens.DeleteAsync(spec, id, Acting(http), deactivate == true);
-            return ApiResults.Of(http, r, () => Results.Ok(new SavedRecord(id, ApiResults.Text(http, r.Message), null)));
+            var r = await screens.DeleteAsync(spec, key, Acting(http), deactivate == true);
+            return ApiResults.Of(http, r, () => Results.Ok(new SavedRecord(key, ApiResults.Text(http, r.Message), null)));
         })
         .Needs(permission, spec.Name, ScreenAction.Delete).WithName("Delete" + what).WithSummary("Delete a record of " + what)
         .WithDescription("modForms.DeleteRecord: a system row is never deleted; a record used by operations answers 409 " +
@@ -268,8 +279,9 @@ public static class ApiEndpoints
         {
             return ApiResults.Of(http, r, () => Results.Ok());
         }
-        var now = await screens.LoadAsync(spec, r.Key);
-        var body = new SavedRecord(r.Key, ApiResults.Text(http, r.Message), now is null ? null : RecordJson.ToJson(spec, now));
-        return created ? Results.Created(Prefix + "/" + spec.Route + "/" + r.Key, body) : Results.Ok(body);
+        object key = spec.ParseKey(r.KeyText) ?? r.Key;
+        var now = await screens.LoadAsync(spec, key);
+        var body = new SavedRecord(key, ApiResults.Text(http, r.Message), now is null ? null : RecordJson.ToJson(spec, now));
+        return created ? Results.Created(http.Request.Path.Value!.TrimEnd('/') + "/" + Uri.EscapeDataString(r.KeyText), body) : Results.Ok(body);
     }
 }

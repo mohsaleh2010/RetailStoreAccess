@@ -43,9 +43,12 @@ public static class NavGroups
         ("stock", "المخازن", Icons.Material.Outlined.Warehouse,
         [
             ("products", Icons.Material.Outlined.Inventory2),
+            ("categories", Icons.Material.Outlined.Category),
+            ("units", Icons.Material.Outlined.Straighten),
             ("warehouses", Icons.Material.Outlined.Store),
             ("stock", Icons.Material.Outlined.Inventory),
             ("transfers", Icons.Material.Outlined.SyncAlt),
+            ("stock-parties", Icons.Material.Outlined.Groups),
         ]),
         ("treasury", "الخزينة والبنوك", Icons.Material.Outlined.AccountBalanceWallet,
         [
@@ -54,15 +57,21 @@ public static class NavGroups
             ("cash-closing", Icons.Material.Outlined.LockClock),
             ("bank-transactions", Icons.Material.Outlined.AccountBalance),
             ("bank-reconciliation", Icons.Material.Outlined.FactCheck),
+            ("banks", Icons.Material.Outlined.CreditCard),
+            ("expense-types", Icons.Material.Outlined.Sell),
+            ("currencies", Icons.Material.Outlined.CurrencyExchange),
+            ("currency-rates", Icons.Material.Outlined.ShowChart),
         ]),
         ("accounting", "الحسابات", Icons.Material.Outlined.Calculate,
         [
+            ("accounting", Icons.Material.Outlined.Dashboard),
             ("accounts", Icons.Material.Outlined.AccountTree),
             ("journal", Icons.Material.Outlined.MenuBook),
             ("manual-entries", Icons.Material.Outlined.EditNote),
             ("ledger", Icons.Material.Outlined.ListAlt),
             ("trial-balance", Icons.Material.Outlined.Balance),
             ("financials", Icons.Material.Outlined.QueryStats),
+            ("cost-centers", Icons.Material.Outlined.Hub),
         ]),
         ("reports", "التقارير", Icons.Material.Outlined.Assessment,
         [
@@ -132,6 +141,9 @@ public static class NavGroups
         }
         return groups;
     }
+
+    /// <summary>The route of the web page of an Access form (its first page), null while that form is only in Access.</summary>
+    public static string? RouteOf(string formName) => AllItems().FirstOrDefault(i => i.FormName == formName)?.Route;
 
     /// <summary>The group of the menu a screen is in (Arabic, through L.T), "" for none: the path of its PageHeader.</summary>
     public static string GroupOf(string route)

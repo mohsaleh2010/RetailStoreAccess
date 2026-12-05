@@ -62,6 +62,15 @@
 | 35 | `/sales/{Id}/print` | `Pages/Sales/InvoicePrintPage.razor` | مبيعات | P (طباعة) | 98 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
 | 36 | `/touch` | `Pages/Sales/TouchPage.razor` | مبيعات | T (لمس) | 218 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
 | 37 | `/section/{Key}` | `Pages/SectionPage.razor` | عام | D (صفحة القسم) | 80 | ✅ معتمدة (الدفعة 8.0، تمت الموافقة) |
+| 38 | `/accounting` | `Pages/Accounting/AccountingHubPage.razor` | حسابات | D (لوحة روابط) | 118 | 🟨 الدفعة 8أ، بانتظار الموافقة |
+| 39 | `/categories` | `Pages/CategoriesPage.razor` → `Components/DataScreen.razor` | مخازن | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
+| 40 | `/units` | `Pages/UnitsPage.razor` → `DataScreen` | مخازن | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
+| 41 | `/expense-types` | `Pages/ExpenseTypesPage.razor` → `DataScreen` | خزينة | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
+| 42 | `/cost-centers` | `Pages/CostCentersPage.razor` → `DataScreen` | حسابات | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
+| 43 | `/banks` | `Pages/BanksPage.razor` → `DataScreen` | خزينة (بنوك) | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
+| 44 | `/stock-parties` | `Pages/StockPartiesPage.razor` → `DataScreen` | مخازن | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
+| 45 | `/currencies` | `Pages/CurrenciesPage.razor` → `DataScreen` | خزينة | A (مفتاح نصي) | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
+| 46 | `/currency-rates` | `Pages/CurrencyRatesPage.razor` → `DataScreen` | خزينة | A | 4 | 🟨 الدفعة 8أ، بانتظار الموافقة |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -460,3 +469,19 @@
 **مشكلات وُجدت في اللقطات وحُلّت:** «مطلوب» ظهر ثانية في النافذة ذات التبويبات (أول تبويب أخذ التركيز مع `DefaultFocus.FirstChild`، فصارت `None`)؛ «عميل جديد» و«مورد جديد» وأسماء الأقسام ظهرت بالعربية في الواجهة الإنجليزية (لم يكن فحص الترجمة يقرأها من `WEB_FORM_LAYOUT`، فصار يقرأها، وأُضيفت ترجماتها)؛ ورقة A4 قُطعت على 768px؛ شجرة الحسابات الطويلة دفعت بطاقة الحساب أسفل الصفحة؛ أصناف شاشة اللمس نزلت إلى منتصف المساحة (صف المجموعات امتد بطول السلة)؛ عناوين أقسام الإعدادات تكررت مرتين.
 
 **التحقق:** `dotnet build` بلا أخطاء ولا تحذيرات؛ xUnit 150 ناجحة؛ `test_web*.py` ناجحة؛ ولقطات التجارب الخمس ونافذة العملاء بالتبويبات وصفحة المنتج وصفحة القسم والقائمة المطوية: فاتح / داكن، عربي / إنجليزي، 1440px / 768px.
+
+## 26) الخطة 8، الدفعة 8أ: الأساس والبيانات البسيطة (✅ بانتظار الموافقة)
+الوثيقة: `docs/90-Web-Master-Data.md`. ثماني شاشات بيانات (القالب A) كل منها صف في `gen_web.WEB_SCREENS` وسطر في `WEB_FORM_LAYOUT` (اسم السجل وعنوان «جديد»، وقسمان للتصنيفات والبنوك)، ولوحة المحاسبة `/accounting` (القالب D، بطاقات `frmAccounting` من `AppData.AccountingHub`: المنقولة رابط بنجمة المفضلة، والباقية باهتة «في Access حاليًا»).
+
+| البند | ما عُمل |
+|---|---|
+| المولّد | `WEB_SCREENS` + 8؛ `screen_links` (الأزرار الإضافية `OpenScreen` روابط في رأس الصفحة، تظهر حين تنتقل الشاشة ولمن يفتحها: `ScreenSpec.Links`، `NavGroups.RouteOf`)؛ `TextKey` للجدول ذي المفتاح النصي (العملات)؛ قاعدة `Len([F])=n` (`Length` + `RuleText`)؛ `LOOKUP_VARIANTS` (حسابات جهة الصرف)؛ `list_order_cs` (ترتيب بعدة أعمدة وتنازلي)؛ `AppData.AccountingHub` من `forms_accounting.HUB_TILES` |
+| الخدمة (`DataScreenService`) | المفتاح `object` (رقم أو نص) في `LoadAsync` / `DeleteAsync` / `ListRow`، ومفتاح النص يُقفل بعد الحفظ؛ الرمز المستخدم والفهرس الفريد المركّب برسالة `FormError 3022`؛ `ClosedRecordAsync` = `modClosing.ClosedRecordProblem` (العملاء والموردون والصناديق والبنوك) في الحفظ والحذف بترتيب VBA |
+| الصلاحيات (`PermissionService`) | شاشة صلاحيتها "" (`frmAccounting`) يفتحها كل مستخدم كما في `CanOpenScreen` (كانت تُرفض برسالة «لا تملك صلاحية «»») |
+| الواجهة | القائمة الجانبية: التصنيفات والوحدات وجهات الصرف في المخازن، والبنوك وأنواع المصروفات والعملات وأسعارها في الخزينة، والمحاسبة ومراكز التكلفة في الحسابات؛ عنوان نافذة السجل بالاسم الإنجليزي في الواجهة الإنجليزية (`DataScreenTitles.Name`)؛ `erp-tile-muted` في `erp.css` |
+| الـ API | `MapScreen` للثماني بصلاحية كل شاشة (البنوك تحت `/bank-accounts`) والمفتاح في المسار نصًا (`/{id}` مع `ParseKey`) |
+| الاختبارات | `tests/test_web_coverage.py` (كل شاشة في `SCREEN_LIST` على الويب أو في الملحق أ من `docs/89`)؛ xUnit `MasterDataTests` (6)؛ وتحديث ثلاثة أعداد مقصودة (الشاشات، عمليات الـ API، شاشات المستخدم) |
+
+**مشكلات وُجدت وحُلّت:** `/api/v1/banks` كانت مأخوذة لأرصدة البنوك (خطأ 500 في اختبار الخزينة) فصارت شاشة البنوك `/bank-accounts`؛ لوحة المحاسبة رُفضت لأن صلاحيتها فارغة؛ عنوان «تعديل البنك» ظهر بالاسم العربي في الإنجليزية.
+
+**التحقق:** `dotnet build` بلا أخطاء ولا تحذيرات جديدة؛ xUnit 156 ناجحة؛ كل اختبارات Python ناجحة؛ ولقطات الصفحات التسع ونوافذ الإضافة والتعديل فاتح / داكن، عربي / إنجليزي، 1440px / 768px بلا تمرير أفقي.

@@ -54,7 +54,7 @@ public static class ApiResults
 }
 
 /// <summary>The answer of a data screen save: the key, the message and the record as it is now.</summary>
-public sealed record SavedRecord(int Key, string Message, Dictionary<string, object?>? Record);
+public sealed record SavedRecord(object Key, string Message, Dictionary<string, object?>? Record);
 
 /// <summary>A page of records: how many there are in all, and these.</summary>
 public sealed record RecordPage(int Total, int Skip, int Take, List<Dictionary<string, object?>> Items);

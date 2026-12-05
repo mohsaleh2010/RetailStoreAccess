@@ -1,0 +1,114 @@
+@page "/accounting"
+@attribute [Authorize]
+@implements IDisposable
+@inject PermissionService Permissions
+@inject NavState NavMemory
+@inject UiLanguage L
+
+@* Template D (plan 8, batch 8A, docs/90): the accounting hub of Access (frmAccounting, forms_accounting.HUB_TILES =
+   AppData.AccountingHub) - one tile per accounting screen the user may open, in the order of Access. A screen already on
+   the web opens its page; a screen still only in Access is shown muted ("only in Access for now"), so the hub stays whole
+   while the batches of plan 8 move the rest. *@
+<PageHeader Title="@L.T("المحاسبة والمالية")" Group="@L.T("الحسابات")" Icon="@NavGroups.IconOf("accounting")"
+            Description="@L.T("كل شاشات الحسابات في مكان واحد")" />
+
+@if (!loaded)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else if (problem.Length > 0)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(problem)</MudAlert>
+}
+else if (tiles.Count == 0)
+{
+    <EmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L.T("لا توجد شاشات تفتحها في هذا القسم")" />
+}
+else
+{
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="12" sm="6">
+            <StatCard Title="@L.T("على الويب")" Icon="@Icons.Material.Outlined.Language" Color="Color.Primary">
+                <ValueContent><bdi dir="ltr" class="erp-num">@tiles.Count(t => t.Route is not null)</bdi></ValueContent>
+            </StatCard>
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <StatCard Title="@L.T("في Access حاليًا")" Icon="@Icons.Material.Outlined.DesktopWindows" Color="Color.Default">
+                <ValueContent><bdi dir="ltr" class="erp-num">@tiles.Count(t => t.Route is null)</bdi></ValueContent>
+            </StatCard>
+        </MudItem>
+    </MudGrid>
+    <MudGrid Spacing="3">
+        @foreach (var t in tiles)
+        {
+            <MudItem xs="12" sm="6" lg="4" xl="3">
+                @if (t.Route is { } route)
+                {
+                    bool fav = NavMemory.IsFavorite(route);
+                    <MudPaper Outlined="true" Class="erp-tile">
+                        <a href="@route" class="erp-tile-link">
+                            <span class="erp-tile-icon"><MudIcon Icon="@NavGroups.IconOf(route)" /></span>
+                            <span class="erp-tile-text">
+                                <MudText Typo="Typo.subtitle1" HtmlTag="span" Class="erp-tile-title">@L.T(t.Tile.Caption)</MudText>
+                                <MudText Typo="Typo.body2" HtmlTag="span" Class="mud-text-secondary erp-tile-sub">@L.T(t.Tile.Hint)</MudText>
+                            </span>
+                        </a>
+                        <MudIconButton Icon="@(fav ? Icons.Material.Outlined.Star : Icons.Material.Outlined.StarBorder)"
+                                       Color="@(fav ? Color.Warning : Color.Default)" Size="Size.Small" Class="erp-tile-star"
+                                       OnClick="() => NavMemory.ToggleFavoriteAsync(route)"
+                                       aria-label="@(fav ? L.T("إزالة من المفضلة") : L.T("إضافة للمفضلة"))" aria-pressed="@(fav ? "true" : "false")" />
+                    </MudPaper>
+                }
+                else
+                {
+                    <MudPaper Outlined="true" Class="erp-tile erp-tile-muted" aria-disabled="true">
+                        <span class="erp-tile-link">
+                            <span class="erp-tile-icon"><MudIcon Icon="@Icons.Material.Outlined.DesktopWindows" /></span>
+                            <span class="erp-tile-text">
+                                <MudText Typo="Typo.subtitle1" HtmlTag="span" Class="erp-tile-title">@L.T(t.Tile.Caption)</MudText>
+                                <MudText Typo="Typo.body2" HtmlTag="span" Class="mud-text-secondary erp-tile-sub">@L.T(t.Tile.Hint)</MudText>
+                            </span>
+                        </span>
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="erp-tile-star">@L.T("في Access حاليًا")</MudChip>
+                    </MudPaper>
+                }
+            </MudItem>
+        }
+    </MudGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    /// <summary>A tile of the hub and the web page of its form (null while the form is only in Access).</summary>
+    private sealed record HubEntry(HubTile Tile, string? Route);
+
+    private List<HubEntry> tiles = [];
+    private bool loaded;
+    private string problem = "";
+
+    protected override void OnInitialized() => NavMemory.Changed += Repaint;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = AuthState is null ? null : (await AuthState).User;
+        int id = UserInfo.EmployeeId(user);
+        problem = await Permissions.OpenProblemAsync(id, "frmAccounting");
+        if (problem.Length == 0)
+        {
+            // as ApplyNavPermissions greys a tile the user may not open, the web leaves it out
+            foreach (var tile in AppData.AccountingHub)
+            {
+                if (await Permissions.CanOpenScreenAsync(id, tile.FormName))
+                {
+                    tiles.Add(new HubEntry(tile, NavGroups.RouteOf(tile.FormName)));
+                }
+            }
+        }
+        loaded = true;
+    }
+
+    private void Repaint() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => NavMemory.Changed -= Repaint;
+}

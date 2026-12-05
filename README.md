@@ -117,6 +117,7 @@
 | 7د | **التجهيز للتسليم** (الخطة 7): قرار الاستضافة = **استضافة Windows مشتركة فيها SQL Server والرفع بـ FTP**؛ **نشر الموقع ورفعه بأمر واحد** (`tools/deploy_web.py`: صفحة «جاري التحديث» أثناء الرفع، ولا يمس `App_Data`، وفحص `/health`)، و**سر تفعيل خاص** لا يدخل المستودع ولا يُطبع (`tools/release.py`: حزمة التسليم وأكواد التفعيل)، و**ملف ACCDE** (`MakeAccde.vbs`)، ومفاتيح الدخول تبقى بعد إعادة تشغيل الموقع، و**دليل التثبيت النهائي** | ✅ تمت الموافقة | [docs/88-Delivery-Installation.md](docs/88-Delivery-Installation.md) |
 | + | **الخطة 8: نقل كل شاشات Access الباقية إلى الويب Blazor** (69 شاشة في 13 دفعة 8أ-8م، ومنها النسخ الاحتياطي وSQL Server ومهام المكتب والفاتورة الإلكترونية ونقاط اللمس؛ Access يبقى يعمل) | 📋 خطة بانتظار المراجعة | [docs/89-Plan-Web-All-Screens.md](docs/89-Plan-Web-All-Screens.md) |
 | + | **الخطة 8، الدفعة 8.0: توسيع نظام التصميم** (القائمة الجانبية القابلة للطي بالمفضلة وآخر المفتوح وصفحات الأقسام، نافذة البيانات بأقسام وتبويبات وصفحة كاملة للسجل الكبير، القوالب E إعدادات / F شجرة / G دورة حالات / P طباعة / T لمس) | ✅ تمت الموافقة | [docs/ui-inventory.md](docs/ui-inventory.md) (القسم 25) |
+| 8أ | **الأساس والبيانات البسيطة على الويب** (الخطة 8): **لوحة المحاسبة والمالية** بكل بطاقات Access، و**التصنيفات** و**وحدات القياس** و**أنواع المصروفات** و**مراكز التكلفة** و**البنوك** و**جهات الصرف والاستلام المخزني** و**العملات** و**أسعار العملات** بقواعد Access ورسائله وفي الـ API؛ أزرار Access الإضافية روابط، ورصيد البنك الافتتاحي يحترم الفترات المقفلة | ✅ بانتظار الموافقة | [docs/90-Web-Master-Data.md](docs/90-Web-Master-Data.md) |
 
 ## هيكل المستودع
 
@@ -251,6 +252,7 @@
 | 80 | `modScale` (جديدة)، واستبدال `modPOS` و`modTestAll` والوحدات المولَّدة (`modBuildSchema`، `modBuildForms`، `modLangData*`)، أو **`BuildFrontEnd.vbs`**؛ وعلى SQL Server `dist\sql\RetailStore_Schema.sql` من جديد؛ والموقع وبرنامج Windows بالإصدار الجديد | `BuildSchema`, `BuildForms` | `TestScale` (أو `RunAllTests`)، و`test_scale.py` و`dotnet test` في `web`، ثم الخطوات اليدوية (`docs/86` القسم 8) |
 | 81 | لا شيء في Access ولا في SQL Server. الموقع بالإصدار الجديد، وتطبيق Android يُبنى من جديد (`docs/78`) | — | `test_web_completion.py` و`dotnet test` في `web`، ثم الخطوات اليدوية (`docs/87` القسم 7) |
 | 82 | لا شيء جديد في Access: الوحدات نفسها، لكن **من حزمة التسليم** (`python tools\release.py secret` ثم `package`) بـ `release\RetailStore\tools\BuildFrontEnd.vbs`، ثم `MakeAccde.vbs`؛ وعلى SQL Server `dist\sql\RetailStore_Schema.sql` من جديد (أو `python tools\deploy_web.py sql`)؛ والموقع بـ `python tools\deploy_web.py all` | — | `test_delivery.py` و`dotnet test` في `web` (`HostingTests`)، ثم `release.py check` و`deploy_web.py check` والخطوات اليدوية (`docs/88` القسم 5) |
+| 83 | لا شيء في Access ولا في SQL Server. الموقع بالإصدار الجديد (`python tools\deploy_web.py all`) | — | `test_web_coverage.py` و`dotnet test` في `web` (`MasterDataTests`)، ثم الخطوات اليدوية (`docs/90` القسم 4) |
 
 > عند تحديث وحدة موجودة: احذفها أولًا من محرر VBA ثم استورد النسخة الجديدة.
 >

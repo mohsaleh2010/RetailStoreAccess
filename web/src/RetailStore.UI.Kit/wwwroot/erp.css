@@ -90,6 +90,11 @@ html, body, .mud-typography, .mud-input, .mud-button-root, .mud-nav-link, .mud-t
 .erp-tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .erp-tile-title { font-weight: 600; }
 .erp-tile-star { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
+/* a hub tile of a screen still only in Access (/accounting): muted, not a link; its chip needs the room of the star */
+.erp-tile-muted { opacity: .72; }
+.erp-tile-muted:hover, .erp-tile-muted:focus-within { border-color: var(--mud-palette-lines-default); box-shadow: none; }
+.erp-tile-muted .erp-tile-link { cursor: default; padding-inline-end: 120px; }
+.erp-tile-muted .erp-tile-icon { color: var(--mud-palette-text-secondary); }
 
 /* the record of a data screen (DataScreenFields / DataScreenRecord): sections, tabs and the save bar of a record page */
 .erp-form-section + .erp-form-section { margin-block-start: 20px; padding-block-start: 16px;

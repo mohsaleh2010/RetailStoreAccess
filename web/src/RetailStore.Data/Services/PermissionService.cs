@@ -72,7 +72,9 @@ public sealed class PermissionService(IDbContextFactory<RetailDbContext> factory
             bool can = await db.UserScreens.AnyAsync(s => s.EmployeeID == employeeId && s.ScreenName == formName && s.CanOpen);
             return can ? "" : "لا تملك صلاحية فتح شاشة «" + screen.ScreenTitle + "». راجع مدير النظام.";
         }
-        if (!AppData.ScreenPermissions.TryGetValue(formName, out var key) || await HasPermissionAsync(db, employeeId, key))
+        // no key, or "" (frmAccounting): any logged-in user, as modSecurity.CanOpenScreen
+        if (!AppData.ScreenPermissions.TryGetValue(formName, out var key) || key.Length == 0 ||
+            await HasPermissionAsync(db, employeeId, key))
         {
             return "";
         }

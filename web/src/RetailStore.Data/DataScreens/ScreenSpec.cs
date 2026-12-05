@@ -21,6 +21,10 @@ public sealed record LookupSpec(string Table, string KeyField, string NameField,
 
 public sealed record LookupItem(object Key, string Text, bool Active);
 
+/// <summary>An extra button of the Access screen that opens another screen (forms.DataScreen.extra_buttons): its caption
+/// and the form; the web shows it as a link once that form has a page.</summary>
+public sealed record ScreenLink(string Caption, string FormName);
+
 /// <summary>A field of a data screen (forms.Fld + its schema field).</summary>
 public sealed class FieldSpec<T> where T : class
 {
@@ -41,6 +45,9 @@ public sealed class FieldSpec<T> where T : class
     public bool MinExclusive { get; init; }
     public decimal? Max { get; init; }
     public bool MaxExclusive { get; init; }
+    /// <summary>An exact length (Access rule Len([F])=n), refused with the rule's text RuleText.</summary>
+    public int Length { get; init; }
+    public string RuleText { get; init; } = "";
     public OptionItem[]? Options { get; init; }
     public LookupSpec? Lookup { get; init; }
     public Func<T, object?> Get { get; init; } = _ => null;
@@ -69,7 +76,10 @@ public sealed class ScreenSpec<T> : IScreenSpec where T : class, new()
     public string Icon { get; init; } = "";
     public required string Caption { get; init; }
     public string Subtitle { get; init; } = "";
-    public required Func<T, int> KeyOf { get; init; }
+    /// <summary>The key of a record: an int (AutoNumber), or its text when TextKey (Currencies.CurrencyCode).</summary>
+    public required Func<T, object> KeyOf { get; init; }
+    /// <summary>The key is a text the user types (a field of the screen, locked once saved), not an AutoNumber.</summary>
+    public bool TextKey { get; init; }
     public required Func<RetailDbContext, object, Task<T?>> FindAsync { get; init; }
     public required Func<RetailDbContext, IQueryable<T>> Query { get; init; }
     public required Func<IQueryable<T>, IOrderedQueryable<T>> OrderBy { get; init; }
@@ -89,10 +99,29 @@ public sealed class ScreenSpec<T> : IScreenSpec where T : class, new()
     public string NewTitle { get; init; } = "";
     public FormMode FormMode { get; init; } = FormMode.Dialog;
     public FormStyle FormStyle { get; init; } = FormStyle.Sections;
+    /// <summary>The screens the Access screen opens from its extra buttons (shown as links on the web).</summary>
+    public ScreenLink[] Links { get; init; } = [];
     public required ColumnSpec[] Columns { get; init; }
     public required FieldSpec<T>[] Fields { get; init; }
 
     public FieldSpec<T>? Field(string name) => Fields.FirstOrDefault(f => f.Name == name);
+
+    /// <summary>The key of a record as text (a link, a route, the audit trail).</summary>
+    public string KeyText(T e) => Convert.ToString(KeyOf(e), CultureInfo.InvariantCulture) ?? "";
+
+    /// <summary>A key written in a route or a link -> the key of the table (int or text); null when it cannot be one.</summary>
+    public object? ParseKey(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+        if (TextKey)
+        {
+            return text;
+        }
+        return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) ? n : null;
+    }
 
     /// <summary>The sections of the record in their order (Arabic); empty when the record has none.</summary>
     public IReadOnlyList<string> Sections => Fields.Select(f => f.Section).Where(s => s.Length > 0).Distinct().ToList();

@@ -9,7 +9,7 @@ public static class RecordJson
 {
     public static Dictionary<string, object?> ToJson<T>(ScreenSpec<T> spec, T e) where T : class, new()
     {
-        var d = new Dictionary<string, object?> { [spec.Key] = spec.KeyOf(e) };
+        var d = new Dictionary<string, object?> { [spec.Key] = spec.KeyOf(e) };   // a text key is also a field: same value
         foreach (var f in spec.Fields.Where(f => f.IsData))
         {
             d[f.Name] = f.Get(e);
@@ -25,7 +25,7 @@ public static class RecordJson
     {
         foreach (var (name, json) in values)
         {
-            if (string.Equals(name, spec.Key, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(name, spec.Key, StringComparison.OrdinalIgnoreCase) && !spec.TextKey)
             {
                 continue;
             }

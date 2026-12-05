@@ -19,6 +19,10 @@
 <PageHeader Title="@L.T(Spec.Caption)" Description="@L.T(Spec.Subtitle)" Icon="@NavGroups.IconOf(Spec.Route)"
             Group="@Group">
     <Actions>
+        @foreach (var (caption, href) in links)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf(href)" Href="@href">@L.T(caption)</MudButton>
+        }
         @if (allowed)
         {
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="NewRecord"
@@ -107,6 +111,8 @@ else
     private bool showInactive;
     private readonly Dictionary<string, List<LookupItem>> lookups = [];
     private List<GridExport<ListRow>> export = [];
+    /// <summary>The extra buttons of the Access screen whose screen is on the web and open to the user: caption, route.</summary>
+    private List<(string Caption, string Href)> links = [];
 
     private string? Group => NavGroups.GroupOf(Spec.Route) is { Length: > 0 } g ? L.T(g) : null;
 
@@ -125,6 +131,14 @@ else
             return;
         }
         export = Spec.Columns.Select((c, i) => new GridExport<ListRow>(L.T(c.Header), r => r.Cells[i])).ToList();
+        foreach (var link in Spec.Links)
+        {
+            if (NavGroups.RouteOf(link.FormName) is { } route &&
+                await Permissions.CanOpenScreenAsync(UserInfo.EmployeeId(user), link.FormName))
+            {
+                links.Add((link.Caption, route));
+            }
+        }
         foreach (var f in Spec.Fields.Where(f => f.Lookup is not null))
         {
             lookups[f.Name] = await Service.LookupAsync(f.Lookup!, L.English);
@@ -180,7 +194,7 @@ else
         await EditAsync(record, true, new RecordState(new HashSet<string>()), DataScreenTitles.Of(Spec, record, true, L));
     }
 
-    private async Task Open(int key)
+    private async Task Open(object key)
     {
         if (busy)
         {
@@ -188,7 +202,7 @@ else
         }
         if (Spec.FormMode == FormMode.Page)
         {
-            Nav.NavigateTo(Spec.Route + "/" + key);
+            Nav.NavigateTo(Spec.Route + "/" + Uri.EscapeDataString(Convert.ToString(key, System.Globalization.CultureInfo.InvariantCulture) ?? ""));
             return;
         }
         var record = await Service.LoadAsync(Spec, key);
@@ -242,7 +256,7 @@ else
     }
 
     /// <summary>DataScreenService.DeleteAsync: a record that has transactions is offered deactivation (its question).</summary>
-    private async Task Delete(int key, bool deactivate)
+    private async Task Delete(object key, bool deactivate)
     {
         var r = await Service.DeleteAsync(Spec, key, UserInfo.Acting(user), deactivate);
         switch (r.Status)

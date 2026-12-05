@@ -109,9 +109,41 @@ public static partial class AppData
         ["frmZatcaSetup"] = "SETTINGS",
     };
 
+    /// <summary>The tiles of the accounting hub (forms_accounting.HUB_TILES = frmAccounting), in order.</summary>
+    public static readonly IReadOnlyList<HubTile> AccountingHub =
+    [
+        new("Journal", "قيود اليومية", "كل القيود وميزان المراجعة", "frmJournal"),
+        new("Accounts", "دليل الحسابات", "شجرة الحسابات", "frmAccounts"),
+        new("Manual", "قيد يدوي", "قيود التسوية والافتتاح", "frmManualEntry"),
+        new("Opening", "أرصدة بداية التشغيل", "الحسابات والعملاء والموردون والصناديق", "frmOpeningBalances"),
+        new("Ledger", "كشف حساب", "حركة حساب ودفتر الأستاذ", "frmLedger"),
+        new("Financials", "الحسابات الختامية", "قائمة الدخل والميزانية", "frmFinancials"),
+        new("Closing", "إقفال الفترات", "إقفال الفترة والسنة المالية", "frmPeriodClosing"),
+        new("Vat", "الإقرار الضريبي", "ضريبة القيمة المضافة", "frmVatReturn"),
+        new("Aging", "أعمار الديون", "العملاء والموردون حسب الاستحقاق", "frmAging"),
+        new("Banks", "البنوك", "الحسابات البنكية والتسوية", "frmBanks"),
+        new("Cheques", "الشيكات", "الواردة والصادرة", "frmCheques"),
+        new("Assets", "الأصول الثابتة", "الشراء والبيع والاستبعاد", "frmAssets"),
+        new("Depreciation", "الإهلاك الشهري", "تسجيل إهلاك الأصول", "frmDepreciation"),
+        new("Payroll", "الرواتب", "مسير الرواتب والتأمينات", "frmPayroll"),
+        new("Centers", "مراكز التكلفة", "الفروع والأقسام", "frmCostCenters"),
+        new("Budget", "الموازنة", "الموازنة مقابل الفعلي", "frmBudget"),
+        new("Recurring", "المصروفات المتكررة", "الإيجار والكهرباء والاشتراكات", "frmRecurring"),
+        new("Currencies", "العملات", "العملات وأسعار التحويل", "frmCurrencies"),
+        new("SalesReps", "المندوبين", "العملاء والأهداف والعمولات", "frmSalesReps"),
+        new("Commissions", "عمولات المندوبين", "مسير العمولات الشهري", "frmCommissions"),
+        new("Orders", "طلبيات العملاء", "الحجز والتسليم والفوترة", "frmSalesOrder"),
+        new("RepDays", "يوم المندوب", "البيع من السيارة وتسويته", "frmRepDay"),
+        new("RepVisits", "زيارات المندوبين", "خط السير وخطة اليوم والأسعار", "frmRepVisits"),
+        new("Audit", "سجل التدقيق", "من أضاف أو عدّل أو حذف", "frmAuditLog"),
+    ];
+
     public const int AdminRoleId = 1;
     public const int PasswordIterations = 100;
     public const int MinPasswordLength = 6;
     public const int MaxFailedLogins = 5;
     public const int LockMinutes = 15;
 }
+
+/// <summary>A tile of a hub screen of Access: its key, caption, hint and the form it opens.</summary>
+public sealed record HubTile(string Key, string Caption, string Hint, string FormName);
