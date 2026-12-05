@@ -8,7 +8,7 @@
 @* Template A (plan 8, batch 8B, docs/91): the Access screen of ScreenSpecs.RecurringExpenses, a row of
    gen_web.WEB_SCREENS, with its button btnCreateDue (modRecurring.RecurringCreateNow:
    DataScreenService.CreateDueExpensesAsync, then the message of ShowRecurringResult). *@
-<DataScreen @ref="screen" T="RecurringExpenses" Spec="ScreenSpecs.RecurringExpenses">
+<DataScreen T="RecurringExpenses" @ref="screen" Spec="ScreenSpecs.RecurringExpenses">
     <ExtraActions>
         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.EventRepeat" OnClick="CreateDueNow"
                    Disabled="busy">@L.T("إنشاء المستحق الآن")</MudButton>
