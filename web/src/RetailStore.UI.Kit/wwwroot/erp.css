@@ -521,3 +521,8 @@ dt.erp-summary-grand { color: var(--mud-palette-text-primary); font-weight: 700;
     .erp-label-sheet { page: labels; box-shadow: none; margin: 0; }
     .erp-label-edge { display: none; }
 }
+
+/* the VAT return (docs/101): a state line of several lines, cards of one row at the same height, the total boxes */
+.erp-prewrap { white-space: pre-line; }
+.erp-fill { block-size: 100%; }
+.mud-table .mud-table-row.erp-row-total .mud-table-cell { font-weight: 600; }

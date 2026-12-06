@@ -1,0 +1,614 @@
+@page "/vat-return"
+@attribute [Authorize]
+@inject VatService Vat
+@inject FiscalService Fiscal
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* Template D (docs/ui-inventory.md section 8) for frmVatReturn (plan 8, batch 8G-2, docs/101): PageHeader (print) -> the period
+   (from, to, last month, last quarter on the Saudi return, calculate) -> the state line (lblState) -> StatCard of the output VAT, the
+   input VAT and the net (lblNetDue) -> EntityGrid of the boxes (lstBoxes: 16 boxes in Saudi Arabia, 14 of form 10 in Egypt) ->
+   the corrections and carried credit with save / delete the draft -> the filing (day, reference at the authority, reason to unfile)
+   -> the payment (day, amount, bank account) -> EntityGrid of the saved returns (lstReturns, a click shows one; ?id= opens one).
+   Every action is asked first through ConfirmDialog with the question of the Access screen. The work is VatService = modVat. *@
+<PageHeader Title="@L.T("إقرار ضريبة القيمة المضافة")"
+            Description="@L.T("خانات نموذج الإقرار الضريبي من المستندات، ثم الاعتماد وقيد التسوية والسداد")"
+            Icon="@NavGroups.IconOf("vat-return")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" OnClick="Print" Disabled="busy || view is null">
+                @L.T("طباعة")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4 erp-prewrap" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+    <MudPaper Outlined="true" Class="pa-4 mb-4 no-print">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="3">
+                <MudDatePicker @bind-Date="from" Label="@L.T("بداية الفترة الضريبية")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudDatePicker @bind-Date="to" Label="@L.T("نهاية الفترة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+            </MudItem>
+            <MudItem xs="12" md="6" Class="d-flex flex-wrap align-center gap-2">
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => Quick("LASTMONTH"))" Disabled="busy">@L.T("الشهر الماضي")</MudButton>
+                @if (country != "EG")
+                {
+                    <MudButton Variant="Variant.Outlined" OnClick="@(() => Quick("LASTQUARTER"))" Disabled="busy">@L.T("الربع الماضي")</MudButton>
+                }
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Calculate" OnClick="Calculate"
+                           Disabled="busy">
+                    @L.T("احسب")
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (view is null)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.Percent" Title="@L.T("اختر الفترة الضريبية ثم احسب")" />
+    }
+    else
+    {
+        <MudAlert Severity="@InfoSeverity" Variant="Variant.Outlined" Class="mb-4 erp-prewrap" role="status">@L.T(view.Info)</MudAlert>
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("ضريبة المخرجات للفترة")" Icon="@Icons.Material.Outlined.Sell" Color="Color.Primary">
+                    <ValueContent><MoneyText Value="view.Figures.SalesStdVAT" /></ValueContent>
+                </StatCard>
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("ضريبة المدخلات للفترة")" Icon="@Icons.Material.Outlined.ShoppingCart" Color="Color.Info">
+                    <ValueContent><MoneyText Value="view.Figures.PurchStdVAT" /></ValueContent>
+                </StatCard>
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@NetTitle" Icon="@Icons.Material.Outlined.AccountBalance" Color="@(Net >= 0 ? Color.Error : Color.Success)">
+                    <ValueContent><MoneyText Value="Math.Abs(Net)" ShowCurrency="true" /></ValueContent>
+                </StatCard>
+            </MudItem>
+        </MudGrid>
+
+        <EntityGrid T="VatBoxRow" Items="view.Boxes" Title="@L.T("خانات الإقرار")" Loading="busy" Filterable="false" Class="mb-4" ShowPager="false"
+                    RowClass="@((r, _) => r.Kind is "ST" or "PT" or "NET" ? "erp-row-total" : "")">
+            <Columns>
+                <TemplateColumn T="VatBoxRow" Title="@L.T("البند")" SortBy="r => r.Box">
+                    <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.Box</bdi></CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="VatBoxRow" TProperty="string" Property="r => L.T(r.Caption)" Title="@L.T("الوصف")" Sortable="false" />
+                <TemplateColumn T="VatBoxRow" Title="@L.T("المبلغ")" Sortable="false">
+                    <CellTemplate>@if (context.Item.Amount is { } a) { <MoneyText Value="a" /> }</CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="VatBoxRow" Title="@L.T("التعديلات")" Sortable="false">
+                    <CellTemplate>@if (context.Item.Adjust is { } a) { <MoneyText Value="a" /> }</CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="VatBoxRow" Title="@L.T("الضريبة")" Sortable="false">
+                    <CellTemplate>@if (context.Item.Vat is { } a) { <MoneyText Value="a" /> }</CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+
+        <MudGrid Spacing="3" Class="mb-4 no-print">
+            <MudItem xs="12" lg="4">
+                <MudPaper Outlined="true" Class="pa-4 erp-fill">
+                    <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("المسودة")</MudText>
+                    <MudGrid Spacing="3">
+                        <MudItem xs="12" sm="6">
+                            <MudNumericField T="decimal" Value="corrections" ValueChanged="CorrectionsChanged" Label="@L.T("تصحيحات سابقة (+/-)")"
+                                             Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num"
+                                             ReadOnly="Filed" Culture="@System.Globalization.CultureInfo.InvariantCulture" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudNumericField T="decimal" Value="carried" ValueChanged="CarriedChanged" Label="@L.T("رصيد دائن مرحَّل")"
+                                             Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num"
+                                             ReadOnly="Filed" Culture="@System.Globalization.CultureInfo.InvariantCulture" />
+                        </MudItem>
+                    </MudGrid>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveDraft"
+                                   Disabled="busy || Filed">
+                            @L.T("حفظ مسودة")
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="DeleteDraft"
+                                   Disabled="busy || view.Status != StatusDraft">
+                            @L.T("حذف المسودة")
+                        </MudButton>
+                    </div>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" lg="4">
+                <MudPaper Outlined="true" Class="pa-4 erp-fill">
+                    <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("اعتماد الإقرار")</MudText>
+                    <MudGrid Spacing="3">
+                        <MudItem xs="12" sm="6">
+                            <MudDatePicker @bind-Date="filedDate" Label="@L.T("تاريخ الاعتماد")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                           Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" ReadOnly="Filed" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="filingRef" Label="@(country == "EG" ? L.T("رقم الإقرار لدى المصلحة") : L.T("رقم الإقرار لدى الهيئة"))"
+                                          Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="30" ReadOnly="Filed" />
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="notes" Label="@L.T("سبب إلغاء الاعتماد")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                          MaxLength="255" />
+                        </MudItem>
+                    </MudGrid>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.TaskAlt" OnClick="File"
+                                   Disabled="busy || Filed">
+                            @L.T("اعتماد الإقرار")
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Undo" OnClick="Unfile"
+                                   Disabled="busy || !Filed">
+                            @L.T("إلغاء الاعتماد")
+                        </MudButton>
+                    </div>
+                    @if (view.EntryID is { } entry)
+                    {
+                        <MudText Typo="Typo.body2" Class="mt-3">
+                            @L.T("قيد التسوية") <bdi class="erp-num" dir="ltr">@entry</bdi>
+                        </MudText>
+                    }
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" lg="4">
+                <MudPaper Outlined="true" Class="pa-4 erp-fill">
+                    <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("سداد الضريبة")</MudText>
+                    <MudGrid Spacing="3">
+                        <MudItem xs="12" sm="6">
+                            <MudDatePicker @bind-Date="paidDate" Label="@L.T("تاريخ السداد")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                           Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudNumericField T="decimal?" @bind-Value="paidAmount" Label="@L.T("المبلغ المسدد")" Variant="Variant.Outlined"
+                                             Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num"
+                                             Culture="@System.Globalization.CultureInfo.InvariantCulture" />
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudSelect T="int" @bind-Value="payAccount" Label="@L.T("سُدِّدت من حساب")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Dense="true" ToStringFunc="@(c => accounts.FirstOrDefault(a => a.AccountCode == c)?.AccountName ?? "")">
+                                @foreach (var a in accounts)
+                                {
+                                    <MudSelectItem T="int" Value="@a.AccountCode">@a.AccountName</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                    </MudGrid>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Payments" OnClick="Pay"
+                                   Disabled="busy || !Filed">
+                            @L.T("تسجيل السداد")
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.MoneyOff" OnClick="Unpay"
+                                   Disabled="busy || !Filed">
+                            @L.T("إلغاء السداد")
+                        </MudButton>
+                    </div>
+                    @if (view.PaymentEntryID is { } payEntry)
+                    {
+                        <MudText Typo="Typo.body2" Class="mt-3">
+                            @L.T("قيد السداد") <bdi class="erp-num" dir="ltr">@payEntry</bdi>
+                        </MudText>
+                    }
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    }
+
+    <EntityGrid T="VatHistoryRow" Items="history" Title="@L.T("الإقرارات المحفوظة (اختر إقرارًا لعرضه)")" Loading="busy" Filterable="false"
+                SearchText="@(h => h.ReturnNumber)" EmptyText="@L.T("لا توجد إقرارات محفوظة")" RowClick="Pick"
+                RowClass="@((h, _) => h.VatReturnID == view?.VatReturnID ? "erp-row-selected" : "")">
+        <Columns>
+            <TemplateColumn T="VatHistoryRow" Title="@L.T("الإقرار")" SortBy="h => h.ReturnNumber">
+                <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.ReturnNumber</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="VatHistoryRow" Title="@L.T("من")" SortBy="h => h.PeriodFrom">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.PeriodFrom)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="VatHistoryRow" Title="@L.T("إلى")" SortBy="h => h.PeriodTo">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.PeriodTo)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="VatHistoryRow" Title="@L.T("حالة الإقرار")" SortBy="h => h.Status">
+                <CellTemplate>
+                    <StatusChip Text="@L.T(WorkPages.VatStatusName(context.Item.Status))"
+                                Color="@(context.Item.Status == StatusFiled ? Color.Success : Color.Default)" />
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="VatHistoryRow" Title="@L.T("الصافي")" SortBy="h => h.NetDue">
+                <CellTemplate><MoneyText Value="context.Item.NetDue" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="VatHistoryRow" Title="@L.T("المسدد")" SortBy="h => h.PaidAmount">
+                <CellTemplate><MoneyText Value="context.Item.PaidAmount" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="VatHistoryRow" Title="@L.T("اعتُمد في")" SortBy="h => h.FiledDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.FiledDate)</bdi></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? QueryId { get; set; }
+
+    private const string StatusDraft = "DRAFT";
+    private const string StatusFiled = "FILED";
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "", message = "", country = "SA", filingRef = "", notes = "";
+    private Severity severity = Severity.Warning;
+    private DateTime? from, to, filedDate, paidDate;
+    private decimal corrections, carried;
+    private decimal? paidAmount;
+    private int payAccount;
+    private VatView? view;
+    private List<VatHistoryRow> history = [];
+    private List<VatPayAccount> accounts = [];
+
+    private bool Filed => view?.Status == StatusFiled;
+
+    private decimal Net => view?.Figures.Net ?? 0;
+
+    /// <summary>lblNetDue of VatShowNet.</summary>
+    private string NetTitle => Net >= 0 ? L.T(WorkPages.VatNetDueText) : L.T(WorkPages.VatRefundText);
+
+    private Severity InfoSeverity => view?.InfoKind switch
+    {
+        "success" => Severity.Success,
+        "danger" => Severity.Error,
+        _ => Severity.Info,
+    };
+
+    private static string G(DateTime d) => d.ToString("yyyy/MM/dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), VatService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        country = await Vat.CountryAsync();
+        accounts = await Vat.PayAccountsAsync(L.English);
+        history = await Vat.HistoryAsync();
+        if (QueryId is { } id && id > 0)
+        {
+            await ShowReturn(id);
+        }
+        else
+        {
+            await Quick("LASTMONTH");
+        }
+    }
+
+    /// <summary>The fields of the screen from what the service shows (VatCalculate / VatShowReturn).</summary>
+    private void Fill(VatView v)
+    {
+        view = v;
+        from = v.PeriodFrom;
+        to = v.PeriodTo;
+        corrections = v.Figures.Corrections;
+        carried = v.Figures.CarriedCredit;
+        filedDate = v.FiledDate;
+        filingRef = v.FilingRef;
+        paidDate = v.PaidDate;
+        paidAmount = v.PaidAmount;
+        payAccount = v.PayAccount;
+    }
+
+    private void Warn(string msg)
+    {
+        message = L.T(msg);
+        severity = Severity.Warning;
+    }
+
+    private void Done(string text)
+    {
+        message = text;
+        severity = Severity.Success;
+    }
+
+    /// <summary>VatQuickPeriod.</summary>
+    private async Task Quick(string which)
+    {
+        (from, to) = VatService.QuickPeriod(which, DateTime.Today);
+        await Calculate();
+    }
+
+    /// <summary>VatCalculate.</summary>
+    private async Task Calculate()
+    {
+        busy = true;
+        try
+        {
+            var (msg, v) = await Vat.CalculateAsync(UserInfo.Acting(user), from, to);
+            if (v is null)
+            {
+                Warn(msg);
+                return;
+            }
+            message = "";
+            Fill(v);
+            history = await Vat.HistoryAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>VatShowReturn.</summary>
+    private async Task ShowReturn(int id)
+    {
+        busy = true;
+        try
+        {
+            var (msg, v) = await Vat.ShowAsync(id);
+            if (v is null)
+            {
+                Warn(msg);
+            }
+            else
+            {
+                Fill(v);
+            }
+            history = await Vat.HistoryAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>VatPickReturn.</summary>
+    private async Task Pick(VatHistoryRow row)
+    {
+        message = "";
+        await ShowReturn(row.VatReturnID);
+    }
+
+    /// <summary>VatShowNet: the boxes 14 to 16 follow the corrections and the carried credit typed.</summary>
+    private void CorrectionsChanged(decimal value)
+    {
+        corrections = value;
+        if (view is not null)
+        {
+            view = VatService.Retyped(view, country, corrections, carried);
+        }
+    }
+
+    private void CarriedChanged(decimal value)
+    {
+        carried = value;
+        if (view is not null)
+        {
+            view = VatService.Retyped(view, country, corrections, carried);
+        }
+    }
+
+    /// <summary>EnsureSaved: a return not filed is saved as a draft with the figures typed; 0 = refused (the message shown).</summary>
+    private async Task<int> EnsureSaved()
+    {
+        int id = view?.VatReturnID ?? 0;
+        if (Filed)
+        {
+            return id;
+        }
+        if (from is null || to is null)
+        {
+            Warn(WorkPages.VatPeriodMissing);
+            return 0;
+        }
+        var (msg, saved) = await Vat.SaveDraftAsync(UserInfo.Acting(user), from.Value, to.Value, corrections, carried, id);
+        if (msg.Length > 0)
+        {
+            Warn(msg);
+            return 0;
+        }
+        return saved;
+    }
+
+    /// <summary>VatSaveDraft.</summary>
+    private async Task SaveDraft()
+    {
+        busy = true;
+        int id = await EnsureSaved();
+        busy = false;
+        if (id == 0)
+        {
+            return;
+        }
+        await ShowReturn(id);
+        Done(L.T(WorkPages.VatDraftSaved));
+    }
+
+    /// <summary>VatDeleteDraft.</summary>
+    private async Task DeleteDraft()
+    {
+        if (view?.VatReturnID is not { } id)
+        {
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف المسودة"), L.T(WorkPages.AskDeleteVatDraft), L.T("حذف")))
+        {
+            return;
+        }
+        string msg = await Vat.DeleteDraftAsync(UserInfo.Acting(user), id);
+        if (msg.Length > 0)
+        {
+            Warn(msg);
+            return;
+        }
+        view = null;
+        await Calculate();
+    }
+
+    /// <summary>VatFile, then the closing of the period it offers (PERIOD_CLOSE).</summary>
+    private async Task File()
+    {
+        if (filedDate is not { } day)
+        {
+            Warn(WorkPages.VatFiledDateMissing);
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("اعتماد الإقرار"),
+                                          L.T(WorkPages.AskFileVat) + "\n" + L.T(WorkPages.AskFileVatNote) + " " + G(day) + ".",
+                                          L.T("اعتماد الإقرار"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        int id = await EnsureSaved();
+        if (id == 0)
+        {
+            busy = false;
+            return;
+        }
+        string msg = await Vat.FileAsync(UserInfo.Acting(user), id, day, filingRef);
+        busy = false;
+        await ShowReturn(id);
+        if (msg.Length > 0)
+        {
+            Warn(msg);
+            return;
+        }
+        Done(L.T(WorkPages.VatFiledText) + " " + (view?.ReturnNumber ?? "") + ".");
+        if (view is null || !await Permissions.HasPermissionAsync(UserInfo.EmployeeId(user), "PERIOD_CLOSE"))
+        {
+            return;
+        }
+        var periodTo = view.PeriodTo;
+        var closed = await Fiscal.ClosedThroughAsync();
+        if (closed is { } c && c >= periodTo)
+        {
+            return;
+        }
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("إقفال حتى هذا اليوم"),
+                                         L.T(WorkPages.AskCloseAfterVat) + " " + G(periodTo) + " " + L.T(WorkPages.AskCloseAfterVatNote),
+                                         L.T("إقفال"), Color.Primary))
+        {
+            msg = await Fiscal.ClosePeriodAsync(UserInfo.Acting(user), periodTo, WorkPages.CloseAfterVatReason + " " + view.ReturnNumber);
+            if (msg.Length > 0)
+            {
+                Warn(msg);
+            }
+            else
+            {
+                Done(L.T(WorkPages.PeriodClosedText) + " " + G(periodTo) + ".");
+            }
+        }
+    }
+
+    /// <summary>VatUnfile.</summary>
+    private async Task Unfile()
+    {
+        if (view?.VatReturnID is not { } id)
+        {
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الاعتماد"), L.T(WorkPages.AskUnfileVat), L.T("إلغاء الاعتماد")))
+        {
+            return;
+        }
+        busy = true;
+        string msg = await Vat.UnfileAsync(UserInfo.Acting(user), id, notes);
+        busy = false;
+        await ShowReturn(id);
+        if (msg.Length > 0)
+        {
+            Warn(msg);
+        }
+        else
+        {
+            notes = "";
+            message = "";
+        }
+    }
+
+    /// <summary>VatPay.</summary>
+    private async Task Pay()
+    {
+        if (view?.VatReturnID is not { } id)
+        {
+            return;
+        }
+        if (paidDate is not { } day || (paidAmount ?? 0) <= 0 || payAccount == 0)
+        {
+            Warn(WorkPages.VatPayMissing);
+            return;
+        }
+        busy = true;
+        string msg = await Vat.PayAsync(UserInfo.Acting(user), id, day, paidAmount!.Value, payAccount);
+        busy = false;
+        await ShowReturn(id);
+        if (msg.Length > 0)
+        {
+            Warn(msg);
+        }
+        else
+        {
+            Done(L.T(WorkPages.VatPaidText));
+        }
+    }
+
+    /// <summary>VatUnpay.</summary>
+    private async Task Unpay()
+    {
+        if (view?.VatReturnID is not { } id)
+        {
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء السداد"), L.T(WorkPages.AskUnpayVat), L.T("إلغاء السداد")))
+        {
+            return;
+        }
+        busy = true;
+        string msg = await Vat.CancelPaymentAsync(UserInfo.Acting(user), id);
+        busy = false;
+        await ShowReturn(id);
+        if (msg.Length > 0)
+        {
+            Warn(msg);
+        }
+        else
+        {
+            message = "";
+        }
+    }
+
+    /// <summary>PrintVatReturn: saved first (a draft with the figures typed), then the print page.</summary>
+    private async Task Print()
+    {
+        busy = true;
+        int id = await EnsureSaved();
+        busy = false;
+        if (id > 0)
+        {
+            Nav.NavigateTo("vat-return/" + id + "/print");
+        }
+    }
+}

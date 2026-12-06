@@ -100,6 +100,8 @@
 | 73 | `/allocation` | `Pages/Accounting/AllocationPage.razor` | حسابات | B (النوع والطرف، السندات، الفواتير المفتوحة، المبلغ والربط، الربط المسجل) | 332 | ✅ الدفعة 8و-2 (بانتظار الموافقة) |
 | 74 | `/fiscal-periods` | `Pages/Accounting/FiscalPeriodsPage.razor` | حسابات | C (قائمة الفترات بحالتها، إضافة الفترة التالية، حذف آخر فترة، التلميح) | 175 | ✅ الدفعة 8ز-1 (بانتظار الموافقة) |
 | 75 | `/period-closing` | `Pages/Accounting/PeriodClosingPage.razor` | حسابات | D (حالة الإقفال وصافي ربح السنة، إقفال فترة، إقفال سنة، السجل) | 274 | ✅ الدفعة 8ز-1 (بانتظار الموافقة) |
+| 76 | `/vat-return` | `Pages/Accounting/VatReturnPage.razor` | حسابات | D (الفترة، سطر الحالة، ثلاث بطاقات، خانات الإقرار، المسودة، الاعتماد، السداد، الإقرارات المحفوظة) | 614 | ✅ الدفعة 8ز-2 (بانتظار الموافقة) |
+| 77 | `/vat-return/{id}/print` | `Pages/Accounting/VatReturnPrintPage.razor` | حسابات | P (المحل، بيانات الإقرار، الخانات، الصافي، السداد، التوقيعات) | 101 | ✅ الدفعة 8ز-2 (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -662,3 +664,8 @@
 الوثيقة: `docs/100-Web-Fiscal-Closing.md`. الفترات المالية بالقالب C (قائمة `EntityGrid` بحالة `StatusChip`، وبطاقة إضافة الفترة التالية)، والإقفال بالقالب D (`StatCard` للحالة وصافي الربح، ثم بطاقتا الفترة والسنة، ثم السجل)، وكل زر يسأل عبر `ConfirmDialog` سؤال شاشة Access.
 - بطاقة السنة كانت بعنوان السنة وحدها، فصار عنوانها «صافي الربح (الخسارة)» واسم السنة.
 - اللقطات: فاتح / داكن، عربي / إنجليزي، 1440 / 768 بكسل.
+
+## 37) الخطة 8، الدفعة 8ز-2: إقرار ضريبة القيمة المضافة (✅ بانتظار الموافقة)
+الوثيقة: `docs/101-Web-VAT-Return.md`. الإقرار بالقالب D منسوخًا من `Pages/Home.razor` و`Pages/Accounting/PeriodClosingPage.razor` (الفترة، سطر الحالة `MudAlert`، صف `StatCard`، `EntityGrid` للخانات بصفوف الإجماليات `erp-row-total`، ثلاث بطاقات للمسودة والاعتماد والسداد، ثم `EntityGrid` للإقرارات المحفوظة بـ `RowClick`)، والطباعة بالقالب P (`PrintSheet` + `PrintTable`، المبلغ والتعديلات خارج إيصال 80 مم).
+- أُضيف إلى `erp.css` ثلاثة أصناف: `erp-prewrap` (سطر حالة بأكثر من سطر)، و`erp-fill` (بطاقات صف واحد بارتفاع واحد)، و`erp-row-total` (خانات الإجماليات).
+- اللقطات: فاتح / داكن، عربي / إنجليزي، 1440 / 768 بكسل، والطباعة.

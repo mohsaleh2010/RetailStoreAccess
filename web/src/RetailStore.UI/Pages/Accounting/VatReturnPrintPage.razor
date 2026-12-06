@@ -1,0 +1,101 @@
+@page "/vat-return/{Id:int}/print"
+@attribute [Authorize]
+@inject VatService Vat
+@inject PermissionService Permissions
+@inject IStoreInfo Store
+@inject UiLanguage L
+
+@* Template P (plan 8, batch 8G-2, docs/101): the print of a saved return (rptVatReturn over VatReturnQuery in Saudi Arabia,
+   rptVatReturnEG over VatReturnQueryEG in Egypt) on A4, A5 or an 80mm receipt: the store and the title with the period, the
+   number, state and filing, the boxes (PrintTable; the amount and adjustments left out of a receipt), the net due and the
+   payment. The figures are those saved on the return (PrintVatReturn saves a draft first). *@
+<PageTitle>@(L.T("طباعة") + " " + (view?.ReturnNumber ?? ""))</PageTitle>
+@if (!loaded)
+{
+    <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+}
+else if (denied.Length > 0)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+}
+else if (view is null)
+{
+    <EmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L.T("الإقرار غير موجود.")" ActionText="@L.T("إقرار ضريبة القيمة المضافة")"
+                ActionIcon="@Icons.Material.Outlined.Percent" ActionHref="vat-return" />
+}
+else
+{
+    <PrintSheet Title="@(L.T("إقرار ضريبة القيمة المضافة") + " " + view.ReturnNumber)" BackHref="@BackHref" @bind-Paper="paper">
+        <header class="erp-sheet-head">
+            <div>
+                <div class="erp-sheet-store">@storeName</div>
+                <div class="erp-sheet-title">@L.T("إقرار ضريبة القيمة المضافة")</div>
+            </div>
+        </header>
+        <dl class="erp-sheet-info">
+            <dt>@L.T("رقم الإقرار")</dt><dd><bdi class="erp-num">@view.ReturnNumber</bdi></dd>
+            <dt>@L.T("من")</dt><dd><bdi class="erp-num">@ErpFormat.Date(view.PeriodFrom)</bdi></dd>
+            <dt>@L.T("إلى")</dt><dd><bdi class="erp-num">@ErpFormat.Date(view.PeriodTo)</bdi></dd>
+            <dt>@L.T("حالة الإقرار")</dt><dd>@L.T(WorkPages.VatStatusName(view.Status))</dd>
+            @if (view.Status == "FILED")
+            {
+                <dt>@L.T("تاريخ الاعتماد")</dt><dd><bdi class="erp-num">@ErpFormat.Date(view.FiledDate)</bdi></dd>
+                @if (view.FilingRef.Length > 0)
+                {
+                    <dt>@(country == "EG" ? L.T("رقم الإقرار لدى المصلحة") : L.T("رقم الإقرار لدى الهيئة"))</dt>
+                    <dd><bdi class="erp-num">@view.FilingRef</bdi></dd>
+                }
+            }
+        </dl>
+        <PrintTable T="VatBoxRow" Items="view.Boxes" Columns="columns" />
+        <dl class="erp-sheet-totals">
+            <dt class="erp-sheet-grand">@(view.Figures.NetDue >= 0 ? L.T(WorkPages.VatNetDueText) : L.T(WorkPages.VatRefundText))</dt>
+            <dd class="erp-sheet-grand"><MoneyText Value="Math.Abs(view.Figures.NetDue)" ShowCurrency="true" Bold="true" /></dd>
+            @if (view.PaidSoFar != 0)
+            {
+                <dt>@L.T("المبلغ المسدد")</dt><dd><MoneyText Value="view.PaidSoFar" /></dd>
+                <dt>@L.T("تاريخ السداد")</dt><dd><bdi class="erp-num">@ErpFormat.Date(view.PaidDate)</bdi></dd>
+            }
+        </dl>
+        <div class="erp-sheet-signs">
+            <span>@L.T("أعدّه")</span>
+            <span>@L.T("راجعه")</span>
+            <span>@L.T("اعتمده")</span>
+        </div>
+    </PrintSheet>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private VatView? view;
+    private bool loaded;
+    private string denied = "", storeName = "", paper = "A4", country = "SA";
+    private List<PrintTable<VatBoxRow>.Column> columns = [];
+
+    private string BackHref => "vat-return?id=" + Id;
+
+    private static string Cell(decimal? v) => v is { } x ? ErpFormat.Money(x) : "";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), VatService.Form);
+        if (denied.Length == 0)
+        {
+            view = await Vat.PrintAsync(UserInfo.Acting(user), Id);
+            storeName = await Store.StoreNameAsync(L.English);
+            country = await Vat.CountryAsync();
+        }
+        columns =
+        [
+            new(L.T("البند"), b => b.Box.ToString(System.Globalization.CultureInfo.InvariantCulture), Number: true),
+            new(L.T("الوصف"), b => L.T(b.Caption)),
+            new(L.T("المبلغ"), b => Cell(b.Amount), Number: true, Narrow: false),
+            new(L.T("التعديلات"), b => Cell(b.Adjust), Number: true, Narrow: false),
+            new(L.T("الضريبة"), b => Cell(b.Vat), Number: true),
+        ];
+        loaded = true;
+    }
+}

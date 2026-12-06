@@ -584,6 +584,14 @@ WEB_EN = {
     "لا توجد عمليات إقفال": "No closings yet",
     "إقفال": "Close",
     "إعادة الفتح": "Reopen",
+    # plan 8, batch 8G-2 (docs/101): the VAT return
+    "اختر الفترة الضريبية ثم احسب": "Choose the tax period, then calculate",
+    "المسودة": "Draft",
+    "خانات الإقرار": "Boxes of the return",
+    "رقم الإقرار": "Return number",
+    "سداد الضريبة": "Payment of the VAT",
+    "قيد السداد": "Payment entry",
+    "لا توجد إقرارات محفوظة": "No saved returns",
 # plan 8, batch 8E-2 (docs/97): the commission runs and their payment
     "أسطر المسير": "Lines of the run",
     "إجماليات المسير": "Totals of the run",

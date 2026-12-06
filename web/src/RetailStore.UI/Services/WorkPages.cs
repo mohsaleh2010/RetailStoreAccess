@@ -43,6 +43,7 @@ public static class WorkPages
         new("allocation", "frmAllocation", "ربط السداد بالفواتير", "اختر السند ثم الفاتورة التي يسددها. ما لا يُربط يسدد أقدم الفواتير استحقاقًا"),
         new("fiscal-periods", "frmFiscalPeriods", "الفترات المالية", "السنوات أو الفترات المالية بالترتيب، وأرصدة أول كل فترة وميزانيتها الافتتاحية"),
         new("period-closing", "frmPeriodClosing", "إقفال الفترات والسنة المالية", "بعد الإقفال لا يُضاف ولا يُعدَّل ولا يُحذف أي مستند بتاريخ مقفل"),
+        new("vat-return", "frmVatReturn", "إقرار ضريبة القيمة المضافة", "خانات نموذج الإقرار الضريبي من المستندات، ثم الاعتماد وقيد التسوية والسداد"),
         new("financials", "frmFinancials", "القوائم المالية", "قائمة الدخل والميزانية من القيود، مع فترة المقارنة"),
         new("sales-returns", "frmSalesReturn", "مرتجعات المبيعات", "إشعار دائن من رقم الفاتورة: الكمية المرتجعة، والرد نقدًا أو الخصم من الرصيد"),
         new("purchase-returns", "frmPurchaseReturn", "مرتجعات المشتريات", "إرجاع أصناف فاتورة شراء للمورد: نقدًا أو خصمًا من المستحق له"),
@@ -177,6 +178,27 @@ public static class WorkPages
         "YEAR_CLOSE" => "إقفال سنة",
         _ => "إعادة فتح سنة",
     };
+
+    /// <summary>The texts of frmVatReturn (plan 8, batch 8G-2, docs/101: VatSaveDraft, VatDeleteDraft, VatFile, VatUnfile, VatPay,
+    /// VatUnpay, VatShowNet).</summary>
+    public const string VatPeriodMissing = "أدخل بداية الفترة الضريبية ونهايتها.";
+    public const string VatDraftSaved = "تم حفظ مسودة الإقرار.";
+    public const string AskDeleteVatDraft = "حذف مسودة الإقرار؟";
+    public const string VatFiledDateMissing = "أدخل تاريخ اعتماد الإقرار (يوم تقديمه).";
+    public const string AskFileVat = "اعتماد الإقرار؟";
+    public const string AskFileVatNote = "تُحفظ قيمه كما هي الآن، ويُنشأ قيد التسوية بتاريخ";
+    public const string VatFiledText = "تم اعتماد الإقرار";
+    public const string AskCloseAfterVat = "إقفال الفترة حتى";
+    public const string AskCloseAfterVatNote = "حتى لا تتغير مستندات الإقرار؟";
+    public const string CloseAfterVatReason = "بعد اعتماد الإقرار الضريبي";
+    public const string AskUnfileVat = "إلغاء اعتماد الإقرار؟ يُحذف قيد التسوية ويعود الإقرار مسودة.";
+    public const string VatPayMissing = "أدخل تاريخ السداد والمبلغ وحساب البنك.";
+    public const string VatPaidText = "تم تسجيل سداد الضريبة.";
+    public const string AskUnpayVat = "إلغاء سداد الإقرار؟ يُحذف قيد السداد.";
+    public const string VatNetDueText = "صافي الضريبة المستحقة:";
+    public const string VatRefundText = "ضريبة مستردة (تُرحَّل للإقرار التالي):";
+
+    public static string VatStatusName(string status) => status == "FILED" ? "معتمد" : "مسودة";
 
     public static string PaymentTypeName(string type) => type == "CREDIT" ? "آجل" : "نقدي";
 
