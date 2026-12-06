@@ -452,6 +452,9 @@ dt.erp-summary-grand { color: var(--mud-palette-text-primary); font-weight: 700;
 .erp-print-table th, .erp-print-table td { padding: 4px 6px; border-block-end: 1px solid #ccc; text-align: start; vertical-align: top; }
 .erp-print-table th { background: #f0f0f0; font-weight: 700; border-block-end: 1px solid #111; }
 .erp-print-table .erp-num { text-align: end; white-space: nowrap; }
+/* the payroll print has twelve columns: a smaller type keeps them inside an A4 / A5 sheet */
+.erp-pay-print .erp-print-table { font-size: 0.72em; }
+.erp-pay-print .erp-print-table th, .erp-pay-print .erp-print-table td { padding: 3px 3px; }
 .erp-print-sub { font-size: .85em; color: #555; }
 @page sheet-a4 { size: A4; margin: 0; }
 @page sheet-a5 { size: A5; margin: 0; }
@@ -526,3 +529,8 @@ dt.erp-summary-grand { color: var(--mud-palette-text-primary); font-weight: 700;
 .erp-prewrap { white-space: pre-line; }
 .erp-fill { block-size: 100%; }
 .mud-table .mud-table-row.erp-row-total .mud-table-cell { font-weight: 600; }
+
+/* plan 8, batch 8H-2: the lines of a payroll draft (frmPayrollLines): each typed amount keeps room for its figure, the grid
+   scrolls inside its box (erp-wide-grid) */
+.erp-pay-lines .mud-table-cell .mud-input-control { min-inline-size: 104px; }
+.erp-pay-lines .mud-table-cell .mud-input-control.erp-pay-notes { min-inline-size: 180px; }

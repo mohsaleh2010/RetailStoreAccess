@@ -107,6 +107,9 @@
 | 80 | `/fixed-assets` | `Pages/Accounting/FixedAssetsPage.razor` | حسابات | A + عمليات (جدول الأصول، بطاقة الأصل بأربع بطاقات وحقوله ومصدر الشراء والطريقة، البيع أو الاستبعاد) | 104 | ✅ الدفعة 8ح-1 (بانتظار الموافقة) |
 | 81 | `/depreciation` | `Pages/Accounting/DepreciationPage.razor` | حسابات | C + ترحيل (الشهر، التسجيل وحذف آخر شهر، ثلاث بطاقات، معاينة الشهر التالي، القيود المسجلة) | 104 | ✅ الدفعة 8ح-1 (بانتظار الموافقة) |
 | 82 | `/asset-changes` | `Pages/Accounting/AssetChangesPage.razor` | حسابات | B (اختيار الأصل، ثلاث بطاقات، إعادة التقييم بجانب النقل، جدولاهما) | 104 | ✅ الدفعة 8ح-1 (بانتظار الموافقة) |
+| 83 | `/employee-pay` | `Pages/EmployeePayPage.razor` (صف `WEB_SCREENS`) | حسابات | A (بلا إضافة ولا حذف، نافذة بقسمين: الموظف، الراتب والبدلات) | 105 | ✅ الدفعة 8ح-2 (بانتظار الموافقة) |
+| 84 | `/payroll` | `Pages/Accounting/PayrollPage.razor` | حسابات | G (المسير والشهر، مسودة ← مرحَّل ← مدفوع، الأسطر بعرض الصفحة قابلة للتعديل، الإجماليات والصرف، نسب التأمينات، جدول المسيرات) | 105 | ✅ الدفعة 8ح-2 (بانتظار الموافقة) |
+| 85 | `/payroll/{id}/print` | `Pages/Accounting/PayrollPrintPage.razor` | حسابات | P (أعمدة `PAY_COLS`، الإجماليات، التوقيعات الثلاثة) | 105 | ✅ الدفعة 8ح-2 (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -690,3 +693,9 @@
 الوثيقة: `docs/104-Web-Fixed-Assets.md`. `/fixed-assets` على نمط `BudgetPage` (جدول `EntityGrid` بـ `RowClick`، بطاقة السجل بصف `StatCard` وحقول `MudGrid`، قسم البيع أو الاستبعاد)، و`/depreciation` بالقالب C (الشهر والأوامر، صف `StatCard`، جدولان)، و`/asset-changes` بالقالب B (`LookupField` للأصل، بطاقتا إعادة التقييم والنقل جنبًا إلى جنب من 1280 بكسل).
 - لا مكون مشترك جديد ولا صنف CSS جديد.
 - اللقطات: فاتح / داكن، عربي / إنجليزي، 1440 / 768 بكسل، بلا تمرير أفقي للصفحة (جدول الأصول يتمرر داخله في 768).
+
+## 41) الخطة 8، الدفعة 8ح-2: الرواتب (✅ بانتظار الموافقة)
+الوثيقة: `docs/105-Web-Payroll.md`. `/employee-pay` صف في `WEB_SCREENS` بالقالب A؛ و`/payroll` بالقالب G منسوخ من `Pages/Stock/TransfersPage.razor` (`PageHeader` برقم المسير و`StatusChip`، `DocLifecycle` بالمراحل الثلاث وتسمية «مدفوع» من `StatusStyles`، جدول الأسطر بعرض الصفحة، ثم بطاقتا الإجماليات والصرف، ثم نسب التأمينات، ثم `EntityGrid` للمسيرات)؛ والطباعة بالقالب P.
+- `DataScreen` و`DataScreenRecord` يخفيان الإضافة والحذف حين `Spec.AllowAdd` / `Spec.AllowDelete` = false (أول شاشة بيانات بلا إضافة ولا حذف).
+- أصناف CSS جديدة في `erp.css`: `erp-pay-lines` (عرض أدنى لحقول الأسطر حتى لا تضيق) و`erp-pay-print` (خط أصغر لاثني عشر عمودًا على A4 / A5).
+- اللقطات: فاتح / داكن، عربي / إنجليزي، 1440 / 768 بكسل، بلا تمرير أفقي للصفحة (جدول الأسطر يتمرر داخله).

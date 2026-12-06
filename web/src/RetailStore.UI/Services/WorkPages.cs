@@ -290,6 +290,12 @@ public static class WorkPages
     public const string PayrollPaidIn = "ومصروف في";
     public const string PayrollNotPaid = "لم يُصرف بعد";
 
+    /// <summary>The amounts a draft line of frmPayrollLines edits (EDITABLE of forms_payroll), in the order of the grid.</summary>
+    public static readonly (string Title, string Field)[] PayrollAmountColumns =
+    [
+        ("الإضافي", "Overtime"), ("مكافآت", "Additions"), ("غياب", "AbsenceDeduction"), ("سلفة", "AdvanceDeduction"), ("جزاءات", "OtherDeduction"),
+    ];
+
     public static string SubTypeName(string subType) => subType == "STANDARD" ? "فاتورة ضريبية" : "فاتورة ضريبية مبسطة";
 
     public const string NoProduct = "لا يوجد صنف بهذا الرمز أو الاسم.";

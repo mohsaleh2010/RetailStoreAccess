@@ -111,8 +111,7 @@ else
     else
     {
         <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mb-4">@StateText(v)</MudAlert>
-        <div class="erp-doc mb-4">
-            <div class="erp-doc-main erp-wide-grid">
+        <div class="erp-wide-grid erp-pay-lines mb-4">
                 <EntityGrid T="PayrollLineRow" Items="v.Lines" Title="@L.T("أسطر المسير")" Filterable="false"
                             EmptyText="@L.T("المسير بلا أسطر.")">
                     <Columns>
@@ -126,7 +125,7 @@ else
                         <TemplateColumn T="PayrollLineRow" Title="@L.T("بدلات أخرى")" SortBy="l => l.OtherAllow" HeaderClass="erp-num" CellClass="erp-num">
                             <CellTemplate><MoneyText Value="context.Item.OtherAllow" /></CellTemplate>
                         </TemplateColumn>
-                        @foreach (var (title, field) in AmountColumns)
+                        @foreach (var (title, field) in WorkPages.PayrollAmountColumns)
                         {
                             var f = field;
                             <TemplateColumn T="PayrollLineRow" Title="@L.T(title)" SortBy="l => Amount(l, f)" HeaderClass="erp-num" CellClass="erp-num">
@@ -155,7 +154,8 @@ else
                                 @if (Draft)
                                 {
                                     <MudTextField T="string" Value="Edit(context.Item).Notes" ValueChanged="n => NotesChanged(context.Item, n)"
-                                                  Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="150" aria-label="@L.T("ملاحظات")" />
+                                                  Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="150" Class="erp-pay-notes"
+                                                  aria-label="@L.T("ملاحظات")" />
                                 }
                                 else
                                 {
@@ -165,9 +165,10 @@ else
                         </TemplateColumn>
                     </Columns>
                 </EntityGrid>
-            </div>
-            <aside class="erp-doc-side">
-                <MudPaper Outlined="true" Class="pa-4">
+        </div>
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="12" md="6">
+                <MudPaper Outlined="true" Class="pa-4 erp-fill">
                     <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("إجماليات المسير")</MudText>
                     <dl class="erp-summary-list">
                         <dt>@L.T("الشهر")</dt><dd><bdi class="erp-num">@MonthText(v.Run.PayMonth)</bdi></dd>
@@ -186,12 +187,11 @@ else
                                    OnClick="Post" Disabled="busy">@L.T("ترحيل المسير")</MudButton>
                     }
                 </MudPaper>
-            </aside>
-        </div>
-
-        @if (v.Run.Status == "POSTED")
-        {
-            <MudPaper Outlined="true" Class="pa-4 mb-4">
+            </MudItem>
+            @if (v.Run.Status == "POSTED")
+            {
+            <MudItem xs="12" md="6">
+            <MudPaper Outlined="true" Class="pa-4 erp-fill">
                 <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("صرف الرواتب")</MudText>
                 @if (v.Run.PaidAmount != 0)
                 {
@@ -204,17 +204,17 @@ else
                 else
                 {
                     <MudGrid Spacing="3">
-                        <MudItem xs="12" sm="6" md="3">
+                        <MudItem xs="12" sm="6">
                             <MudDatePicker @bind-Date="paidDate" Label="@L.T("تاريخ الصرف")" Variant="Variant.Outlined" Margin="Margin.Dense"
                                            DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" />
                         </MudItem>
-                        <MudItem xs="12" sm="6" md="3">
+                        <MudItem xs="12" sm="6">
                             <MudSelect T="string" @bind-Value="paidFrom" Label="@L.T("الصرف")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
                                 <MudSelectItem T="string" Value="@("BANK")">@L.T("من البنك")</MudSelectItem>
                                 <MudSelectItem T="string" Value="@("CASHBOX")">@L.T("من صندوق")</MudSelectItem>
                             </MudSelect>
                         </MudItem>
-                        <MudItem xs="12" sm="6" md="3">
+                        <MudItem xs="12" sm="6">
                             @if (paidFrom == "BANK")
                             {
                                 <MudSelect T="int?" @bind-Value="bankId" Label="@L.T("البنك")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
@@ -234,7 +234,7 @@ else
                                 </MudSelect>
                             }
                         </MudItem>
-                        <MudItem xs="12" sm="6" md="3" Class="d-flex align-center">
+                        <MudItem xs="12" sm="6" Class="d-flex align-center">
                             <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Payments" OnClick="Pay" Disabled="busy">
                                 @L.T("تسجيل الصرف")
                             </MudButton>
@@ -242,7 +242,9 @@ else
                     </MudGrid>
                 }
             </MudPaper>
-        }
+            </MudItem>
+            }
+        </MudGrid>
     }
 
     <MudPaper Outlined="true" Class="pa-4 mb-4">
@@ -300,12 +302,6 @@ else
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     [SupplyParameterFromQuery(Name = "id")] public int? RunId { get; set; }
     [Inject] private NavigationManager Nav { get; set; } = default!;
-
-    /// <summary>The amounts a draft line edits (EDITABLE of forms_payroll), in the order of the grid.</summary>
-    private static readonly (string Title, string Field)[] AmountColumns =
-    [
-        ("الإضافي", "Overtime"), ("مكافآت", "Additions"), ("غياب", "AbsenceDeduction"), ("سلفة", "AdvanceDeduction"), ("جزاءات", "OtherDeduction"),
-    ];
 
     private sealed class LineEdit
     {
@@ -371,11 +367,14 @@ else
     private async Task LoadRates()
     {
         rates = await Payroll.RatesAsync();
-        gosiEE = rates.EmployeeRate * 100;
-        gosiER = rates.EmployerRate * 100;
-        gosiNon = rates.NonSaudiRate * 100;
-        gosiMax = rates.MaxWage;
+        gosiEE = Plain(rates.EmployeeRate * 100);
+        gosiER = Plain(rates.EmployerRate * 100);
+        gosiNon = Plain(rates.NonSaudiRate * 100);
+        gosiMax = Plain(rates.MaxWage);
     }
+
+    /// <summary>A rate as typed (9.75, not 9.7500).</summary>
+    private static decimal Plain(decimal d) => d / 1.000000000000000000000000000000000m;
 
     private IReadOnlyList<LifecycleStep> LifecycleSteps
     {
@@ -385,7 +384,7 @@ else
             {
                 ("DRAFT", L.T("مسودة"), Icons.Material.Outlined.EditNote),
                 ("POSTED", L.T("مرحَّل"), Icons.Material.Outlined.TaskAlt),
-                ("PAID", L.T("مصروف"), Icons.Material.Outlined.Paid),
+                ("PAID", L.T(StatusStyles.For("PAID").Caption), Icons.Material.Outlined.Paid),
             };
             if (view is not { } v)
             {

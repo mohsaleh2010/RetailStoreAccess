@@ -659,6 +659,14 @@ WEB_EN = {
     # plan 8, batch 8H-1 (docs/104): fixed assets and their depreciation
     'إهلاك الشهر التالي': 'Depreciation of the next month',
     'لا إهلاك في هذا الشهر': 'No depreciation in this month',
+    # plan 8, batch 8H-2 (docs/105): the payroll and the employee pay screen
+    'الجزاءات': 'Penalties',
+    'الراتب والبدلات': 'Salary and allowances',
+    'الموظفون': 'Employees',
+    'راتب الموظف': 'Employee pay',
+    'نسب التأمينات': 'GOSI rates',
+    'هذه الشاشة لا تحذف السجلات': 'This screen does not delete records',
+    'هذه الشاشة لا تضيف سجلات جديدة': 'This screen does not add new records',
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

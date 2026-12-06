@@ -124,7 +124,8 @@ class WebScreenTests(unittest.TestCase):
                         pages[route] = text
         for route, name in gen_web.WEB_SCREENS:
             self.assertIn(name, names)
-            self.assertIn(name, screens)
+            if name != "frmEmployeePay":          # opened from frmPayroll only: no row of its own in Screens (docs/29, docs/105)
+                self.assertIn(name, screens)
             self.assertIn(name, F.SCREEN_PERMISSIONS)
             self.assertIn(route, pages, name)                       # the page of the screen, wherever it is
             self.assertIn("@attribute [Authorize]", pages[route])

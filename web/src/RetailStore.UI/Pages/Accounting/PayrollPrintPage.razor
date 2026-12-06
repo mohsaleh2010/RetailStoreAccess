@@ -42,7 +42,7 @@ else
             <dt>@L.T("الشهر")</dt><dd><bdi class="erp-num">@view.Run.PayMonth.ToString("yyyy/MM", System.Globalization.CultureInfo.InvariantCulture)</bdi></dd>
             <dt>@L.T("الحالة")</dt><dd>@L.T(StatusStyles.For(view.Run.Stage).Caption)</dd>
         </dl>
-        <PrintTable T="PayrollLineRow" Items="view.Lines" Columns="columns" />
+        <div class="erp-pay-print"><PrintTable T="PayrollLineRow" Items="view.Lines" Columns="columns" /></div>
         <dl class="erp-sheet-totals">
             <dt>@L.T("الإجمالي")</dt><dd><MoneyText Value="view.Lines.Sum(l => l.Gross)" /></dd>
             <dt>@L.T("خصم السلف")</dt><dd><MoneyText Value="view.Totals.SumAdvance" /></dd>
