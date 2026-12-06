@@ -228,11 +228,19 @@ public sealed partial class DataScreenService(IDbContextFactory<RetailDbContext>
 
     // ------------------------------------------------------------------ save
 
+    /// <summary>A screen without add or delete (ScreenSpec.AllowAdd / AllowDelete): what the web and the API answer.</summary>
+    public const string NoAddText = "هذه الشاشة لا تضيف سجلات جديدة.";
+    public const string NoDeleteText = "هذه الشاشة لا تحذف السجلات.";
+
     /// <summary>Saves the record typed on the screen. Only the fields of the screen are taken from it: the other
     /// fields keep what the database holds (a balance changed meanwhile by an invoice in Access stays right).</summary>
     public async Task<SaveResult> SaveAsync<T>(ScreenSpec<T> spec, T edited, bool isNew, ActingUser user, bool confirmed = false)
         where T : class, new()
     {
+        if (isNew && !spec.AllowAdd)
+        {
+            return SaveResult.Refuse(NoAddText);                 // AllowAdditions = False in Access (frmEmployeePay)
+        }
         string denied = await permissions.ActionProblemAsync(user.EmployeeID, spec.Name, isNew ? ScreenAction.Add : ScreenAction.Edit);
         if (denied.Length > 0)
         {
@@ -661,6 +669,10 @@ public sealed partial class DataScreenService(IDbContextFactory<RetailDbContext>
     public async Task<SaveResult> DeleteAsync<T>(ScreenSpec<T> spec, object key, ActingUser user, bool deactivate = false)
         where T : class, new()
     {
+        if (!spec.AllowDelete)
+        {
+            return SaveResult.Refuse(NoDeleteText);              // no delete button on the Access screen (frmEmployeePay)
+        }
         string denied = await permissions.ActionProblemAsync(user.EmployeeID, spec.Name, ScreenAction.Delete);
         if (denied.Length > 0)
         {

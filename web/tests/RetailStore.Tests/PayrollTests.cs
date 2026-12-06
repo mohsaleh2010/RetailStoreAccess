@@ -1,0 +1,160 @@
+using Microsoft.EntityFrameworkCore;
+using RetailStore.Data.DataScreens;
+using RetailStore.Data.Entities;
+using RetailStore.Data.Services;
+
+namespace RetailStore.Tests;
+
+/// <summary>modPayroll on the web (plan 8, batch 8H-2, docs/105): the cases of TestPayroll for a run, its posting and its payment, and
+/// the employee pay screen without add or delete.</summary>
+public class PayrollTests
+{
+    private sealed class Store : IDisposable
+    {
+        public TestDb Db { get; } = new();
+        public PayrollService Payroll => new(Db, Db.Permissions, new TreasuryService(Db, Db.Permissions));
+        public int Box;
+        public string Name = "";
+
+        public Store()
+        {
+            using var db = Db.CreateDbContext();
+            foreach (var e in db.Employees)
+            {
+                e.OnPayroll = false;
+            }
+            var me = db.Employees.First(e => e.EmployeeID == TestDb.Admin.EmployeeID);
+            (me.OnPayroll, me.IsActive, me.BasicSalary, me.HousingAllowance, me.TransportAllowance, me.OtherAllowance, me.IsSaudi,
+             me.AdvanceInstallment) = (true, true, 4000, 1000, 400, 0, true, 500);
+            Name = me.EmployeeName;
+            Box = db.CashBoxes.Where(b => b.IsActive).Min(b => b.CashBoxID);
+            db.SaveChanges();
+        }
+
+        /// <summary>A cash voucher written as TestPayroll writes it.</summary>
+        public void Voucher(string number, DateTime day, string type, string category, decimal amount, int? advanceEmployee)
+        {
+            using var db = Db.CreateDbContext();
+            db.Add(new CashVouchers
+            {
+                VoucherNumber = number, VoucherDate = day, VoucherType = type, CashBoxID = Box, Category = category, Amount = amount,
+                Description = "TEST", EmployeeID = TestDb.Admin.EmployeeID, AdvanceEmployeeID = advanceEmployee,
+            });
+            db.SaveChanges();
+        }
+
+        public async Task<decimal> AdvanceAsync()
+        {
+            await using var db = Db.CreateDbContext();
+            return await TreasuryService.AdvanceBalanceAsync(db, TestDb.Admin.EmployeeID);
+        }
+
+        public void Dispose() => Db.Dispose();
+    }
+
+    private static readonly GosiRates Rates = new(0.0975m, 0.1175m, 0.02m, 45000);
+
+    [Fact]
+    public void The_line_amounts_are_those_of_CalcPayLine()
+    {
+        var a = PayrollService.CalcPayLine(Rates, 5000, 1250, 500, 0, 0, 0, 0, 0, true);
+        Assert.Equal((6250m, 609.38m, 734.38m, 6140.62m), (a.Wage, a.GosiEmployee, a.GosiEmployer, a.Net));
+        var b = PayrollService.CalcPayLine(Rates, 50000, 0, 0, 0, 0, 0, 0, 0, false);
+        Assert.Equal((45000m, 0m, 900m), (b.Wage, b.GosiEmployee, b.GosiEmployer));
+        Assert.Equal(1000.12m, PayrollService.CalcPayLine(Rates with { EmployeeRate = 0.1000125m }, 10000, 0, 0, 0, 0, 0, 0, 0, true).GosiEmployee);
+    }
+
+    [Fact]
+    public async Task A_payroll_is_made_posted_paid_and_taken_back_as_in_access()
+    {
+        using var s = new Store();
+        var pm = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddDays(-1);           // last month
+        decimal adv = await s.AdvanceAsync();
+        s.Voucher("TEST-ADV", pm.AddDays(-10), "OUT", "ADVANCE", 1200, TestDb.Admin.EmployeeID);
+        Assert.Equal(adv + 1200, await s.AdvanceAsync());
+
+        var run = await s.Payroll.CreateAsync(TestDb.Admin, pm);
+        Assert.Equal(SaveStatus.Saved, run.Status);
+        Assert.StartsWith("PAY-", run.Number);
+        Assert.Equal("يوجد مسير لشهر " + pm.ToString("yyyy/MM", System.Globalization.CultureInfo.InvariantCulture) + " بالفعل.",
+                     (await s.Payroll.CreateAsync(TestDb.Admin, pm.AddDays(-3))).Message);
+        Assert.Equal("لا يُنشأ مسير لشهر لم يبدأ.", (await s.Payroll.CreateAsync(TestDb.Admin, DateTime.Today.AddMonths(1))).Message);
+        var line = Assert.Single((await s.Payroll.RunAsync(run.Id))!.Lines);
+        Assert.Equal((500m, 5400m), (line.AdvanceDeduction, line.OtherAllow + line.Basic + line.Housing));
+
+        // more than the advance balance is refused at posting
+        await s.Payroll.SaveLinesAsync(TestDb.Admin, run.Id, [new PayrollLineEdit(line.PayrollLineID, 0, 0, 0, 999999, 0, null)]);
+        Assert.Equal(s.Name + ": خصم السلفة أكبر من رصيد سلفه (" + (adv + 1200).ToString("#,##0.00", System.Globalization.CultureInfo.InvariantCulture) + ").",
+                     (await s.Payroll.PostAsync(TestDb.Admin, run.Id)).Message);
+        await s.Payroll.SaveLinesAsync(TestDb.Admin, run.Id, [new PayrollLineEdit(line.PayrollLineID, 0, 0, 6000, 0, 0, null)]);
+        Assert.Equal(s.Name + ": خصم الغياب أكبر من الأساسي والسكن.", (await s.Payroll.PostAsync(TestDb.Admin, run.Id)).Message);
+        await s.Payroll.SaveLinesAsync(TestDb.Admin, run.Id, [new PayrollLineEdit(line.PayrollLineID, 100, 0, 0, 500, 0, "TEST")]);
+        Assert.Equal(SaveStatus.Saved, (await s.Payroll.PostAsync(TestDb.Admin, run.Id)).Status);
+        var view = (await s.Payroll.RunAsync(run.Id))!;
+        Assert.Equal(4000m + 1000 + 400 + 100 - 500 - 487.5m, view.Totals.SumNet);
+        Assert.Equal(adv + 700, await s.AdvanceAsync());
+        Assert.Equal("تُحذف المسودة فقط: ألغِ الترحيل أولًا.", (await s.Payroll.DeleteAsync(TestDb.Admin, run.Id)).Message);
+
+        // the payment from the box: its balance on the day must cover the net
+        var p = await s.Payroll.PayAsync(TestDb.Admin, run.Id, DateTime.Today, "CASHBOX", null, s.Box);
+        if (p.Status != SaveStatus.Saved)
+        {
+            Assert.StartsWith("رصيد الصندوق في ", p.Message);
+            s.Voucher("TEST-CIN", pm, "IN", "OTHER", view.Totals.SumNet + 100000, null);   // the box paid the advance too
+            p = await s.Payroll.PayAsync(TestDb.Admin, run.Id, DateTime.Today, "CASHBOX", null, s.Box);
+        }
+        Assert.True(p.Status == SaveStatus.Saved, p.Message);
+        Assert.Equal("المسير مصروف بالفعل.", (await s.Payroll.PayAsync(TestDb.Admin, run.Id, DateTime.Today, "CASHBOX", null, s.Box)).Message);
+        Assert.Equal("PAID", (await s.Payroll.RunAsync(run.Id))!.Run.Stage);
+        Assert.Equal("المسير مصروف: ألغِ الصرف أولًا.", (await s.Payroll.UnpostAsync(TestDb.Admin, run.Id)).Message);
+
+        Assert.Equal(SaveStatus.Saved, (await s.Payroll.UndoPayAsync(TestDb.Admin, run.Id)).Status);
+        Assert.Equal(SaveStatus.Saved, (await s.Payroll.UnpostAsync(TestDb.Admin, run.Id)).Status);
+        Assert.Equal(adv + 1200, await s.AdvanceAsync());
+        Assert.Equal(SaveStatus.Saved, (await s.Payroll.DeleteAsync(TestDb.Admin, run.Id)).Status);
+        Assert.Null(await s.Payroll.RunAsync(run.Id));
+    }
+
+    [Fact]
+    public async Task The_payment_checks_and_the_gosi_rates_follow_the_module()
+    {
+        using var s = new Store();
+        var pm = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddDays(-1);
+        var run = await s.Payroll.CreateAsync(TestDb.Admin, pm);
+        Assert.Equal("رحّل المسير أولًا، ثم سجّل صرفه.", (await s.Payroll.PayAsync(TestDb.Admin, run.Id, DateTime.Today, "BANK", 1, null)).Message);
+        Assert.Equal(SaveStatus.Saved, (await s.Payroll.PostAsync(TestDb.Admin, run.Id)).Status);
+        Assert.Equal("اكتب تاريخ الصرف.", (await s.Payroll.PayAsync(TestDb.Admin, run.Id, null, "BANK", 1, null)).Message);
+        Assert.Equal("تاريخ الصرف بعد اليوم.", (await s.Payroll.PayAsync(TestDb.Admin, run.Id, DateTime.Today.AddDays(1), "BANK", 1, null)).Message);
+        Assert.Equal("تاريخ الصرف قبل شهر المسير.", (await s.Payroll.PayAsync(TestDb.Admin, run.Id, pm.AddMonths(-1), "BANK", 1, null)).Message);
+        Assert.Equal("اختر البنك.", (await s.Payroll.PayAsync(TestDb.Admin, run.Id, DateTime.Today, "BANK", -5, null)).Message);
+        Assert.Equal("اختر الصندوق.", (await s.Payroll.PayAsync(TestDb.Admin, run.Id, DateTime.Today, "CASHBOX", null, null)).Message);
+        Assert.Equal("اختر الصرف من بنك أو صندوق.", (await s.Payroll.PayAsync(TestDb.Admin, run.Id, DateTime.Today, "", null, null)).Message);
+        Assert.Equal("المسير غير مصروف.", (await s.Payroll.UndoPayAsync(TestDb.Admin, run.Id)).Message);
+
+        Assert.Equal("اكتب النسب الثلاث.", (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 0.1m, null, 0.02m, 45000)).Message);
+        Assert.Equal("النسبة بين 0% و 100%.", (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 1, 0.1m, 0.02m, 45000)).Message);
+        Assert.Equal("اكتب الحد الأعلى للأجر الخاضع (0 = بلا حد).", (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 0.1m, 0.1m, 0.02m, -1)).Message);
+        Assert.Equal(SaveStatus.Saved, (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 0.1m, 0.12m, 0.03m, 0)).Status);
+        Assert.Equal(new GosiRates(0.1m, 0.12m, 0.03m, 0), await s.Payroll.RatesAsync());
+        Assert.Equal(1m, PayrollService.CalcPayLine(await s.Payroll.RatesAsync(), 100000, 0, 0, 0, 0, 0, 0, 0, true).Wage / 100000);
+    }
+
+    [Fact]
+    public async Task The_employee_pay_screen_edits_without_adding_or_deleting()
+    {
+        using var db = new TestDb();
+        var spec = ScreenSpecs.Employees;
+        Assert.False(spec.AllowAdd);
+        Assert.False(spec.AllowDelete);
+        Assert.Equal(DataScreenService.NoAddText, (await db.Screens.SaveAsync(spec, new Employees { EmployeeName = "TEST" }, true, TestDb.Admin)).Message);
+        Assert.Equal(DataScreenService.NoDeleteText, (await db.Screens.DeleteAsync(spec, TestDb.Admin.EmployeeID, TestDb.Admin)).Message);
+        var me = (await db.Screens.LoadAsync(spec, TestDb.Admin.EmployeeID))!;
+        string name = me.EmployeeName;
+        me.BasicSalary = 7000;
+        me.EmployeeName = "TEST changed";                                   // locked on the screen: kept
+        Assert.Equal(SaveStatus.Saved, (await db.Screens.SaveAsync(spec, me, false, TestDb.Admin)).Status);
+        await using var c = db.CreateDbContext();
+        var row = await c.Employees.AsNoTracking().FirstAsync(e => e.EmployeeID == TestDb.Admin.EmployeeID);
+        Assert.Equal((7000m, name), (row.BasicSalary, row.EmployeeName));
+    }
+}

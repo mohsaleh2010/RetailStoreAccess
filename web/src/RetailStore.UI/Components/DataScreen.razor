@@ -27,7 +27,7 @@
         {
             <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf(href)" Href="@href">@L.T(caption)</MudButton>
         }
-        @if (allowed)
+        @if (allowed && Spec.AllowAdd)
         {
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="NewRecord"
                        Disabled="busy">@L.T("إضافة جديد")<kbd class="erp-kbd">F4</kbd></MudButton>
@@ -47,7 +47,7 @@ else
     <KeyboardShortcuts OnNew="NewRecord" />
     <EntityGrid T="ListRow" Items="rows" SearchChanged="SearchChanged" SearchPlaceholder="@L.T("بحث بالكود أو الاسم")"
                 Export="export" ExportName="@L.T(Spec.Caption)" Loading="loading" RowClick="r => Open(r.Key)"
-                RowClass="@((r, _) => r.Active ? "" : "erp-row-inactive")" EmptyText="@L.T("اضغط إضافة جديد لإضافة أول سجل")">
+                RowClass="@((r, _) => r.Active ? "" : "erp-row-inactive")" EmptyText="@(Spec.AllowAdd ? L.T("اضغط إضافة جديد لإضافة أول سجل") : L.T("لا توجد سجلات"))">
         <ToolBarContent>
             @if (Spec.ActiveField is not null)
             {
@@ -87,10 +87,13 @@ else
                         <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" Color="Color.Primary"
                                        OnClick="() => Open(context.Item.Key)" aria-label="@L.T("تعديل")" />
                     </MudTooltip>
-                    <MudTooltip Text="@L.T("حذف")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.DeleteOutline" Size="Size.Small" Color="Color.Error"
-                                       OnClick="() => AskDelete(context.Item)" aria-label="@L.T("حذف")" />
-                    </MudTooltip>
+                    @if (Spec.AllowDelete)
+                    {
+                        <MudTooltip Text="@L.T("حذف")">
+                            <MudIconButton Icon="@Icons.Material.Outlined.DeleteOutline" Size="Size.Small" Color="Color.Error"
+                                           OnClick="() => AskDelete(context.Item)" aria-label="@L.T("حذف")" />
+                        </MudTooltip>
+                    }
                 </CellTemplate>
             </TemplateColumn>
         </Columns>
@@ -191,7 +194,7 @@ else
 
     private async Task NewRecord()
     {
-        if (busy)
+        if (busy || !Spec.AllowAdd)
         {
             return;
         }

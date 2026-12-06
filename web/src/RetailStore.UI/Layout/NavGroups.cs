@@ -104,6 +104,8 @@ public static class NavGroups
             ("fixed-assets", Icons.Material.Outlined.Business),
             ("depreciation", Icons.Material.Outlined.TrendingDown),
             ("asset-changes", Icons.Material.Outlined.PublishedWithChanges),
+            ("payroll", Icons.Material.Outlined.Payments),
+            ("employee-pay", Icons.Material.Outlined.Badge),
             ("cost-centers", Icons.Material.Outlined.Hub),
         ]),
         ("reports", "التقارير", Icons.Material.Outlined.Assessment,

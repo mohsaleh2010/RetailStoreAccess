@@ -41,6 +41,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<OpeningService>();
         services.AddScoped<BudgetService>();
         services.AddScoped<AssetService>();
+        services.AddScoped<PayrollService>();
         services.AddScoped<RepService>();
         services.AddScoped<RepDaySession>();   // the rep day the office acts for (docs/96)
         services.AddScoped<AccountingService>();

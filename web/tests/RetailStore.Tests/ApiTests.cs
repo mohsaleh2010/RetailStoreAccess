@@ -95,7 +95,7 @@ public class ApiTests
         Assert.Equal(HttpStatusCode.OK, (await next.GetAsync("/api/v1/products")).StatusCode);
         var me = await Json(await next.GetAsync("/api/v1/me"));
         Assert.Contains("PRODUCTS", me.GetProperty("permissions").EnumerateArray().Select(p => p.GetString()));
-        Assert.Equal(25, me.GetProperty("screens").GetArrayLength());   // the four tables, the label settings (batch 8.0), the 8 of batch 8A, the 10 of 8B, the 2 of 8E-1
+        Assert.Equal(26, me.GetProperty("screens").GetArrayLength());   // the four tables, the label settings (batch 8.0), the 8 of batch 8A, the 10 of 8B, the 2 of 8E-1, frmEmployeePay of 8H-2
 
         await using var db = host.Db.CreateDbContext();
         var login = await db.AuditLog.Where(l => l.ActionType == "LOGIN").OrderBy(l => l.LogID).FirstAsync();
@@ -448,7 +448,7 @@ public class ApiTests
                 Assert.Equal(path.Name != "/api/v1/auth/token", op.Value.TryGetProperty("security", out _));
             }
         }
-        Assert.Equal(3 + 4 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2 + 8 * 6 + 10 * 6 + 1 + 7 + 8 + 8 + 1 + 10 + 11 + 11 + 2 * 6 + 13 + 10 + 6 + 6 + 10 + 11 + 17 + 11 + 16, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87, the 8 master data screens of batch 8A (docs/90), the 10 of 8B and create-due (docs/91), the stock vouchers (7) and counts (8) of 8C-1 (docs/92), the notes (8) and labels (1) of 8C-2 (docs/93), the customer orders (10) and purchase orders with the suggestion (11) of 8D-1 (docs/94), the quotations (11) of 8D-2 (docs/95), the route stops and rep prices screens (2 x 6) and the rep days (8) and visits (5) of 8E-1 (docs/96), the commission runs and their payment (10) of 8E-2 (docs/97), the cheques (6) of 8F-1 (docs/98), the aging and the allocations (6) of 8F-2 (docs/99), the fiscal periods and the closing (10) of 8G-1 (docs/100), the VAT returns (11) of 8G-2 (docs/101), the opening balances (17) of 8G-3 (docs/102), the budgets (11) of 8G-4 (docs/103), the fixed assets, depreciation, revaluations and transfers (16) of 8H-1 (docs/104)
+        Assert.Equal(3 + 4 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2 + 8 * 6 + 10 * 6 + 1 + 7 + 8 + 8 + 1 + 10 + 11 + 11 + 2 * 6 + 13 + 10 + 6 + 6 + 10 + 11 + 17 + 11 + 16 + 4 + 12, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87, the 8 master data screens of batch 8A (docs/90), the 10 of 8B and create-due (docs/91), the stock vouchers (7) and counts (8) of 8C-1 (docs/92), the notes (8) and labels (1) of 8C-2 (docs/93), the customer orders (10) and purchase orders with the suggestion (11) of 8D-1 (docs/94), the quotations (11) of 8D-2 (docs/95), the route stops and rep prices screens (2 x 6) and the rep days (8) and visits (5) of 8E-1 (docs/96), the commission runs and their payment (10) of 8E-2 (docs/97), the cheques (6) of 8F-1 (docs/98), the aging and the allocations (6) of 8F-2 (docs/99), the fiscal periods and the closing (10) of 8G-1 (docs/100), the VAT returns (11) of 8G-2 (docs/101), the opening balances (17) of 8G-3 (docs/102), the budgets (11) of 8G-4 (docs/103), the fixed assets, depreciation, revaluations and transfers (16) of 8H-1 (docs/104), the employee pay screen without add or delete (4) and the payroll runs (12) of 8H-2 (docs/105)
         Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/api/docs")).StatusCode);
     }
 }

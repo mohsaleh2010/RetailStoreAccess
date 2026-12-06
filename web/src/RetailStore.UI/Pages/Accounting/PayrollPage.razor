@@ -1,0 +1,729 @@
+@page "/payroll"
+@attribute [Authorize]
+@inject PayrollService Payroll
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template G (plan 8, batch 8H-2, docs/105) for frmPayroll + frmPayrollLines: PageHeader (the run number and its StatusChip;
+   save the lines F2, rebuild, delete, unpost, undo the payment, print, post) -> the month and «create the payroll of the month»,
+   the run picked -> DocLifecycle (draft -> posted -> paid) -> the lines (overtime, additions, absence, advance, penalties and notes
+   typed in a draft; GOSI and the net of PayrollService.CalcPayLine) with the totals of qryPayrollTotals beside them -> the payment
+   from a bank or a cash box -> the GOSI rates of the coming payrolls -> EntityGrid of the runs. The logic is PayrollService =
+   modPayroll, with the permission of the Access form. *@
+<PageHeader Title="@L.T("مسير الرواتب")" Description="@L.T("مسير كل شهر: الرواتب والبدلات والإضافي والخصومات والتأمينات، ثم الترحيل والصرف")"
+            Icon="@NavGroups.IconOf("payroll")" Group="@L.T("الحسابات")">
+    <Status>
+        @if (allowed && view is { } v)
+        {
+            <MudChip T="string" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.Payments" Class="erp-status-chip">
+                <bdi class="erp-num">@v.Run.RunNumber</bdi>
+            </MudChip>
+            <StatusChip Status="@v.Run.Stage" />
+        }
+    </Status>
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("employee-pay")" Href="employee-pay">@L.T("رواتب الموظفين")</MudButton>
+        }
+        @if (allowed && view is { } d)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" Href="@("payroll/" + d.Run.PayrollRunID + "/print")"
+                       Disabled="d.Lines.Count == 0">@L.T("طباعة المسير")<kbd class="erp-kbd">Ctrl+P</kbd></MudButton>
+            @if (Draft)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveLines" Disabled="busy || !dirty">
+                    @L.T("حفظ الأسطر")<kbd class="erp-kbd">F2</kbd>
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Refresh" OnClick="Rebuild" Disabled="busy">
+                    @L.T("إعادة الإنشاء")
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="Delete"
+                           Disabled="busy">@L.T("حذف المسودة")</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.TaskAlt" OnClick="Post"
+                           Disabled="busy">@L.T("ترحيل المسير")</MudButton>
+            }
+            else if (d.Run.PaidAmount != 0)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Undo" OnClick="UndoPay" Disabled="busy">
+                    @L.T("إلغاء الصرف")
+                </MudButton>
+            }
+            else
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Undo" OnClick="Unpost" Disabled="busy">
+                    @L.T("إلغاء الترحيل")
+                </MudButton>
+            }
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnSave="SaveKey" OnPrint="Print" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="3">
+                <MudDatePicker @bind-Date="month" Label="@L.T("شهر جديد")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               OpenTo="OpenTo.Month" FixDay="1" DateFormat="yyyy-MM" Culture="@ErpFormat.DateCulture(L.English)"
+                               data-erp-first="true" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3" Class="d-flex align-center">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PostAdd" OnClick="Create" Disabled="busy">
+                    @L.T("إنشاء مسير الشهر")
+                </MudButton>
+            </MudItem>
+            <MudItem xs="12" sm="12" md="6">
+                <MudSelect T="int?" Value="runId" ValueChanged="PickRun" Label="@L.T("المسيرات")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                           Dense="true">
+                    @foreach (var r in runs)
+                    {
+                        <MudSelectItem T="int?" Value="r.PayrollRunID">
+                            <bdi class="erp-num">@r.RunNumber</bdi> · <bdi class="erp-num">@MonthText(r.PayMonth)</bdi> · @L.T(StatusStyles.For(r.Stage).Caption)
+                        </MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <DocLifecycle Steps="LifecycleSteps" />
+
+    @if (view is not { } v)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.Payments" Title="@L.T("اختر الشهر ثم «إنشاء مسير الشهر».")" />
+    }
+    else
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mb-4">@StateText(v)</MudAlert>
+        <div class="erp-doc mb-4">
+            <div class="erp-doc-main erp-wide-grid">
+                <EntityGrid T="PayrollLineRow" Items="v.Lines" Title="@L.T("أسطر المسير")" Filterable="false"
+                            EmptyText="@L.T("المسير بلا أسطر.")">
+                    <Columns>
+                        <PropertyColumn T="PayrollLineRow" TProperty="string" Property="l => l.EmployeeName" Title="@L.T("الموظف")" />
+                        <TemplateColumn T="PayrollLineRow" Title="@L.T("الأساسي")" SortBy="l => l.Basic" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.Basic" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="PayrollLineRow" Title="@L.T("السكن")" SortBy="l => l.Housing" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.Housing" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="PayrollLineRow" Title="@L.T("بدلات أخرى")" SortBy="l => l.OtherAllow" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.OtherAllow" /></CellTemplate>
+                        </TemplateColumn>
+                        @foreach (var (title, field) in AmountColumns)
+                        {
+                            var f = field;
+                            <TemplateColumn T="PayrollLineRow" Title="@L.T(title)" SortBy="l => Amount(l, f)" HeaderClass="erp-num" CellClass="erp-num">
+                                <CellTemplate>
+                                    @if (Draft)
+                                    {
+                                        <MudNumericField T="decimal" Value="Amount(context.Item, f)" ValueChanged="a => AmountChanged(context.Item, f, a)"
+                                                         Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num"
+                                                         Culture="System.Globalization.CultureInfo.InvariantCulture" aria-label="@L.T(title)" />
+                                    }
+                                    else
+                                    {
+                                        <MoneyText Value="Amount(context.Item, f)" />
+                                    }
+                                </CellTemplate>
+                            </TemplateColumn>
+                        }
+                        <TemplateColumn T="PayrollLineRow" Title="@L.T("التأمينات")" SortBy="l => AmountsOf(l).GosiEmployee" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="AmountsOf(context.Item).GosiEmployee" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="PayrollLineRow" Title="@L.T("الصافي")" SortBy="l => AmountsOf(l).Net" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="AmountsOf(context.Item).Net" Bold="true" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="PayrollLineRow" Title="@L.T("ملاحظات")">
+                            <CellTemplate>
+                                @if (Draft)
+                                {
+                                    <MudTextField T="string" Value="Edit(context.Item).Notes" ValueChanged="n => NotesChanged(context.Item, n)"
+                                                  Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="150" aria-label="@L.T("ملاحظات")" />
+                                }
+                                else
+                                {
+                                    @context.Item.Notes
+                                }
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+            </div>
+            <aside class="erp-doc-side">
+                <MudPaper Outlined="true" Class="pa-4">
+                    <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("إجماليات المسير")</MudText>
+                    <dl class="erp-summary-list">
+                        <dt>@L.T("الشهر")</dt><dd><bdi class="erp-num">@MonthText(v.Run.PayMonth)</bdi></dd>
+                        <dt>@L.T("الموظفون")</dt><dd><bdi class="erp-num">@v.Lines.Count</bdi></dd>
+                        <dt>@L.T("الرواتب")</dt><dd><MoneyText Value="Totals.SumSalaries" /></dd>
+                        <dt>@L.T("البدلات")</dt><dd><MoneyText Value="Totals.SumAllowances" /></dd>
+                        <dt>@L.T("خصم السلف")</dt><dd><MoneyText Value="Totals.SumAdvance" /></dd>
+                        <dt>@L.T("الجزاءات")</dt><dd><MoneyText Value="Totals.SumOtherDed" /></dd>
+                        <dt>@L.T("التأمينات")</dt><dd><MoneyText Value="Totals.SumGosi" /></dd>
+                        <dt class="erp-summary-grand">@L.T("صافي الرواتب")</dt>
+                        <dd class="erp-summary-grand"><MoneyText Value="Totals.SumNet" ShowCurrency="true" Bold="true" /></dd>
+                    </dl>
+                    @if (Draft)
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Class="mt-3" StartIcon="@Icons.Material.Outlined.TaskAlt"
+                                   OnClick="Post" Disabled="busy">@L.T("ترحيل المسير")</MudButton>
+                    }
+                </MudPaper>
+            </aside>
+        </div>
+
+        @if (v.Run.Status == "POSTED")
+        {
+            <MudPaper Outlined="true" Class="pa-4 mb-4">
+                <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("صرف الرواتب")</MudText>
+                @if (v.Run.PaidAmount != 0)
+                {
+                    <dl class="erp-summary-list">
+                        <dt>@L.T("تاريخ الصرف")</dt><dd><bdi class="erp-num">@ErpFormat.Date(v.Run.PaidDate)</bdi></dd>
+                        <dt>@L.T("الصرف")</dt><dd>@(v.Run.PaidFrom == "BANK" ? L.T("من البنك") + " " + BankName(v.Run.BankID) : L.T("من صندوق") + " " + BoxName(v.Run.CashBoxID))</dd>
+                        <dt>@L.T("المبلغ")</dt><dd><MoneyText Value="v.Run.PaidAmount" ShowCurrency="true" Bold="true" /></dd>
+                    </dl>
+                }
+                else
+                {
+                    <MudGrid Spacing="3">
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudDatePicker @bind-Date="paidDate" Label="@L.T("تاريخ الصرف")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                           DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudSelect T="string" @bind-Value="paidFrom" Label="@L.T("الصرف")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                                <MudSelectItem T="string" Value="@("BANK")">@L.T("من البنك")</MudSelectItem>
+                                <MudSelectItem T="string" Value="@("CASHBOX")">@L.T("من صندوق")</MudSelectItem>
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            @if (paidFrom == "BANK")
+                            {
+                                <MudSelect T="int?" @bind-Value="bankId" Label="@L.T("البنك")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                                    @foreach (var b in banks)
+                                    {
+                                        <MudSelectItem T="int?" Value="b.Id">@b.Name</MudSelectItem>
+                                    }
+                                </MudSelect>
+                            }
+                            else
+                            {
+                                <MudSelect T="int?" @bind-Value="boxId" Label="@L.T("الصندوق")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                                    @foreach (var b in boxes)
+                                    {
+                                        <MudSelectItem T="int?" Value="b.Id">@b.Name</MudSelectItem>
+                                    }
+                                </MudSelect>
+                            }
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3" Class="d-flex align-center">
+                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Payments" OnClick="Pay" Disabled="busy">
+                                @L.T("تسجيل الصرف")
+                            </MudButton>
+                        </MudItem>
+                    </MudGrid>
+                }
+            </MudPaper>
+        }
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("نسب التأمينات")</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="2">
+                <MudNumericField T="decimal?" @bind-Value="gosiEE" Label="@L.T("حصة الموظف السعودي %")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" Culture="System.Globalization.CultureInfo.InvariantCulture" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="2">
+                <MudNumericField T="decimal?" @bind-Value="gosiER" Label="@L.T("حصة المنشأة (سعودي) %")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" Culture="System.Globalization.CultureInfo.InvariantCulture" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="2">
+                <MudNumericField T="decimal?" @bind-Value="gosiNon" Label="@L.T("المنشأة (غير سعودي) %")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" Culture="System.Globalization.CultureInfo.InvariantCulture" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudNumericField T="decimal?" @bind-Value="gosiMax" Label="@L.T("الحد الأعلى للأجر")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" Culture="System.Globalization.CultureInfo.InvariantCulture" />
+            </MudItem>
+            <MudItem xs="12" md="3" Class="d-flex align-center">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveRates" Disabled="busy">
+                    @L.T("حفظ نسب التأمينات")
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <EntityGrid T="PayrollRunRow" Items="runs" Title="@L.T("المسيرات")" Export="export" ExportName="@L.T("مسير الرواتب")"
+                Filterable="false" RowClick="r => Pick(r.PayrollRunID)" RowClass="RowClassOf"
+                EmptyText="@L.T("اختر الشهر ثم «إنشاء مسير الشهر».")">
+        <Columns>
+            <PropertyColumn T="PayrollRunRow" TProperty="string" Property="r => r.RunNumber" Title="@L.T("رقم المسير")" />
+            <TemplateColumn T="PayrollRunRow" Title="@L.T("الشهر")" SortBy="r => r.PayMonth">
+                <CellTemplate><bdi class="erp-num" dir="ltr">@MonthText(context.Item.PayMonth)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="PayrollRunRow" Title="@L.T("الموظفون")" SortBy="r => r.LineCount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><bdi class="erp-num">@context.Item.LineCount</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="PayrollRunRow" Title="@L.T("صافي الرواتب")" SortBy="r => r.SumNet" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.SumNet" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="PayrollRunRow" Title="@L.T("تاريخ الصرف")" SortBy="r => r.PaidDate ?? DateTime.MinValue">
+                <CellTemplate><bdi class="erp-num">@ErpFormat.Date(context.Item.PaidDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="PayrollRunRow" Title="@L.T("الحالة")" SortBy="r => r.Stage">
+                <CellTemplate><StatusChip Status="@context.Item.Stage" /></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? RunId { get; set; }
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    /// <summary>The amounts a draft line edits (EDITABLE of forms_payroll), in the order of the grid.</summary>
+    private static readonly (string Title, string Field)[] AmountColumns =
+    [
+        ("الإضافي", "Overtime"), ("مكافآت", "Additions"), ("غياب", "AbsenceDeduction"), ("سلفة", "AdvanceDeduction"), ("جزاءات", "OtherDeduction"),
+    ];
+
+    private sealed class LineEdit
+    {
+        public decimal Overtime { get; set; }
+        public decimal Additions { get; set; }
+        public decimal AbsenceDeduction { get; set; }
+        public decimal AdvanceDeduction { get; set; }
+        public decimal OtherDeduction { get; set; }
+        public string? Notes { get; set; }
+    }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, dirty;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Info;
+    private DateTime? month = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateTime? paidDate = DateTime.Today;
+    private string paidFrom = "BANK";
+    private int? runId, bankId, boxId;
+    private decimal? gosiEE, gosiER, gosiNon, gosiMax;
+    private GosiRates rates = new(0, 0, 0, 0);
+    private PayrollRunView? view;
+    private List<PayrollRunRow> runs = [];
+    private List<(int Id, string Name)> banks = [], boxes = [];
+    private List<GridExport<PayrollRunRow>> export = [];
+    private readonly Dictionary<int, LineEdit> edits = [];
+
+    private ActingUser Who => UserInfo.Acting(user);
+    private bool Draft => view?.Run.Status == "DRAFT";
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), PayrollService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        export =
+        [
+            new(L.T("رقم المسير"), r => r.RunNumber),
+            new(L.T("الشهر"), r => MonthText(r.PayMonth)),
+            new(L.T("الموظفون"), r => r.LineCount.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            new(L.T("صافي الرواتب"), r => ErpFormat.Money(r.SumNet)),
+            new(L.T("تاريخ الصرف"), r => ErpFormat.Date(r.PaidDate)),
+            new(L.T("الحالة"), r => L.T(StatusStyles.For(r.Stage).Caption)),
+        ];
+        var choices = await Payroll.ChoicesAsync(L.English);                     // PayrollLoad: the bank of the settings
+        banks = choices.Banks;
+        boxes = choices.Boxes;
+        bankId = choices.DefaultBank;
+        await LoadRates();
+        runs = await Payroll.RunsAsync();
+        int? first = RunId ?? runs.FirstOrDefault()?.PayrollRunID;             // the latest month
+        if (first is { } id)
+        {
+            await Show(id);
+        }
+    }
+
+    private async Task LoadRates()
+    {
+        rates = await Payroll.RatesAsync();
+        gosiEE = rates.EmployeeRate * 100;
+        gosiER = rates.EmployerRate * 100;
+        gosiNon = rates.NonSaudiRate * 100;
+        gosiMax = rates.MaxWage;
+    }
+
+    private IReadOnlyList<LifecycleStep> LifecycleSteps
+    {
+        get
+        {
+            var cycle = new (string, string, string)[]
+            {
+                ("DRAFT", L.T("مسودة"), Icons.Material.Outlined.EditNote),
+                ("POSTED", L.T("مرحَّل"), Icons.Material.Outlined.TaskAlt),
+                ("PAID", L.T("مصروف"), Icons.Material.Outlined.Paid),
+            };
+            if (view is not { } v)
+            {
+                return Lifecycle.Steps(cycle, "DRAFT");
+            }
+            return Lifecycle.Steps(cycle, v.Run.Stage, code => code == "PAID" && v.Run.PaidDate is { } at ? ErpFormat.Date(at) : null);
+        }
+    }
+
+    private static string MonthText(DateTime m) => m.ToString("yyyy/MM", System.Globalization.CultureInfo.InvariantCulture);
+
+    private string BankName(int? id) => banks.FirstOrDefault(b => b.Id == id).Name ?? "";
+
+    private string BoxName(int? id) => boxes.FirstOrDefault(b => b.Id == id).Name ?? "";
+
+    /// <summary>PayrollTotals: the state line of the run.</summary>
+    private string StateText(PayrollRunView v)
+    {
+        if (v.Run.Status == "DRAFT")
+        {
+            return L.T(WorkPages.PayrollDraftState) + " " + MonthText(v.Run.PayMonth) + ": " + L.T(WorkPages.PayrollDraftHint);
+        }
+        string state = L.T("مسير") + " " + MonthText(v.Run.PayMonth) + " " + L.T(WorkPages.PayrollPostedState);
+        return v.Run.PaidAmount != 0 && v.Run.PaidDate is { } paid
+            ? state + " " + L.T(WorkPages.PayrollPaidIn) + " " + ErpFormat.Date(paid)
+            : state + (L.English ? ", " : "، ") + L.T(WorkPages.PayrollNotPaid);
+    }
+
+    private LineEdit Edit(PayrollLineRow l)
+    {
+        if (!edits.TryGetValue(l.PayrollLineID, out var e))
+        {
+            e = new LineEdit
+            {
+                Overtime = l.Overtime, Additions = l.Additions, AbsenceDeduction = l.AbsenceDeduction, AdvanceDeduction = l.AdvanceDeduction,
+                OtherDeduction = l.OtherDeduction, Notes = l.Notes,
+            };
+            edits[l.PayrollLineID] = e;
+        }
+        return e;
+    }
+
+    private decimal Amount(PayrollLineRow l, string field)
+    {
+        if (!Draft)
+        {
+            return field switch
+            {
+                "Overtime" => l.Overtime, "Additions" => l.Additions, "AbsenceDeduction" => l.AbsenceDeduction,
+                "AdvanceDeduction" => l.AdvanceDeduction, _ => l.OtherDeduction,
+            };
+        }
+        var e = Edit(l);
+        return field switch
+        {
+            "Overtime" => e.Overtime, "Additions" => e.Additions, "AbsenceDeduction" => e.AbsenceDeduction,
+            "AdvanceDeduction" => e.AdvanceDeduction, _ => e.OtherDeduction,
+        };
+    }
+
+    private void AmountChanged(PayrollLineRow l, string field, decimal value)
+    {
+        var e = Edit(l);
+        switch (field)
+        {
+            case "Overtime": e.Overtime = value; break;
+            case "Additions": e.Additions = value; break;
+            case "AbsenceDeduction": e.AbsenceDeduction = value; break;
+            case "AdvanceDeduction": e.AdvanceDeduction = value; break;
+            default: e.OtherDeduction = value; break;
+        }
+        dirty = true;
+    }
+
+    private void NotesChanged(PayrollLineRow l, string? notes)
+    {
+        Edit(l).Notes = notes;
+        dirty = true;
+    }
+
+    /// <summary>PayrollLineChanged: GOSI and the net of a draft line as its amounts are typed (the service's formula); a posted
+    /// line keeps its saved amounts.</summary>
+    private PayAmounts AmountsOf(PayrollLineRow l)
+    {
+        if (!Draft)
+        {
+            return new PayAmounts(l.NetPay, l.GosiWage, l.GosiEmployee, l.GosiEmployer);
+        }
+        var e = Edit(l);
+        return PayrollService.CalcPayLine(rates, l.Basic, l.Housing, l.OtherAllow, e.Overtime, e.Additions, e.AbsenceDeduction,
+                                          e.AdvanceDeduction, e.OtherDeduction, l.IsSaudi);
+    }
+
+    /// <summary>qryPayrollTotals of the lines as shown (a draft with its typed amounts).</summary>
+    private PayrollTotals Totals => view is not { } v ? PayrollTotals.Of([]) : !Draft ? v.Totals : PayrollTotals.Of(v.Lines.Select(l =>
+    {
+        var e = Edit(l);
+        var a = AmountsOf(l);
+        return l with
+        {
+            Overtime = e.Overtime, Additions = e.Additions, AbsenceDeduction = e.AbsenceDeduction, AdvanceDeduction = e.AdvanceDeduction,
+            OtherDeduction = e.OtherDeduction, GosiEmployee = a.GosiEmployee, GosiEmployer = a.GosiEmployer, NetPay = a.Net,
+        };
+    }).ToList());
+
+    private string RowClassOf(PayrollRunRow r, int _) => view?.Run.PayrollRunID == r.PayrollRunID ? "erp-row-selected" : "";
+
+    private async Task Show(int id)
+    {
+        view = await Payroll.RunAsync(id);
+        runId = view?.Run.PayrollRunID;
+        edits.Clear();
+        dirty = false;
+    }
+
+    private async Task Pick(int id)
+    {
+        if (dirty && !await SaveLinesFirst())
+        {
+            return;
+        }
+        message = "";
+        await Show(id);
+    }
+
+    private async Task PickRun(int? id)
+    {
+        if (id is { } run)
+        {
+            await Pick(run);
+        }
+    }
+
+    private void Say(string text, Severity level)
+    {
+        message = text;
+        severity = level;
+    }
+
+    private void Refused(string text) => Say(L.T(text), Severity.Warning);
+
+    private async Task Create()
+    {
+        if (month is not { } m)
+        {
+            Refused(WorkPages.ChooseMonth);
+            return;
+        }
+        busy = true;
+        try
+        {
+            var r = await Payroll.CreateAsync(Who, m);
+            if (r.Status != SaveStatus.Saved)
+            {
+                Refused(r.Message);
+                return;
+            }
+            message = "";
+            runs = await Payroll.RunsAsync();
+            await Show(r.Id);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private List<PayrollLineEdit> Edits() =>
+        view is { } v
+            ? v.Lines.Select(l =>
+            {
+                var e = Edit(l);
+                return new PayrollLineEdit(l.PayrollLineID, e.Overtime, e.Additions, e.AbsenceDeduction, e.AdvanceDeduction, e.OtherDeduction, e.Notes);
+            }).ToList()
+            : [];
+
+    /// <summary>The typed lines are saved before another action (the subform of Access saves its row on leaving it).</summary>
+    private async Task<bool> SaveLinesFirst()
+    {
+        if (!dirty || view is null)
+        {
+            return true;
+        }
+        var r = await Payroll.SaveLinesAsync(Who, view.Run.PayrollRunID, Edits());
+        if (r.Status != SaveStatus.Saved)
+        {
+            Refused(r.Message);
+            return false;
+        }
+        dirty = false;
+        return true;
+    }
+
+    private async Task SaveKey()
+    {
+        if (Draft && dirty)
+        {
+            await SaveLines();
+        }
+    }
+
+    private async Task SaveLines()
+    {
+        busy = true;
+        try
+        {
+            if (await SaveLinesFirst())
+            {
+                int id = view!.Run.PayrollRunID;
+                runs = await Payroll.RunsAsync();
+                await Show(id);
+                Say(L.T("تم حفظ الأسطر."), Severity.Success);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>PayrollDone: the message of the service, else the success text; the run shown again.</summary>
+    private async Task Act(Func<int, Task<StockResult>> action, string success)
+    {
+        int id = view!.Run.PayrollRunID;
+        busy = true;
+        try
+        {
+            var r = await action(id);
+            if (r.Status != SaveStatus.Saved)
+            {
+                Refused(r.Message);
+                return;
+            }
+            runs = await Payroll.RunsAsync();
+            await Show(id);
+            Say(r.Message.Length > 0 ? L.T(success) + " " + L.T(r.Message) : L.T(success), r.Message.Length > 0 ? Severity.Warning : Severity.Success);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Rebuild()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إعادة الإنشاء"), L.T(WorkPages.AskRebuildPayroll), L.T("إعادة الإنشاء"), Color.Primary))
+        {
+            return;
+        }
+        await Act(id => Payroll.RebuildAsync(Who, id), WorkPages.CommissionRebuilt);
+    }
+
+    private async Task Post()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("ترحيل المسير"), L.T(WorkPages.AskPostPayroll), L.T("ترحيل المسير"), Color.Primary))
+        {
+            return;
+        }
+        if (!await SaveLinesFirst())
+        {
+            return;
+        }
+        await Act(id => Payroll.PostAsync(Who, id), WorkPages.PayrollPosted);
+    }
+
+    private async Task Unpost()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الترحيل"), L.T(WorkPages.AskUnpostPayroll), L.T("إلغاء الترحيل"), Color.Primary))
+        {
+            return;
+        }
+        await Act(id => Payroll.UnpostAsync(Who, id), WorkPages.CommissionUnposted);
+    }
+
+    private async Task Pay() => await Act(id => Payroll.PayAsync(Who, id, paidDate, paidFrom, bankId, boxId), WorkPages.PayrollPaid);
+
+    private async Task UndoPay()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الصرف"), L.T(WorkPages.AskUndoPayrollPay), L.T("إلغاء الصرف"), Color.Primary))
+        {
+            return;
+        }
+        await Act(id => Payroll.UndoPayAsync(Who, id), WorkPages.PayrollUnpaid);
+    }
+
+    private async Task Delete()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف المسودة"), L.T(WorkPages.AskDeletePayroll), L.T("حذف")))
+        {
+            return;
+        }
+        int id = view!.Run.PayrollRunID;
+        busy = true;
+        try
+        {
+            var r = await Payroll.DeleteAsync(Who, id);
+            if (r.Status != SaveStatus.Saved)
+            {
+                Refused(r.Message);
+                return;
+            }
+            message = "";
+            view = null;
+            runId = null;
+            runs = await Payroll.RunsAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>SaveGosiRates: the rates are typed as percents (9.75) and saved as fractions.</summary>
+    private async Task SaveRates()
+    {
+        busy = true;
+        try
+        {
+            var r = await Payroll.SaveGosiRatesAsync(Who, gosiEE / 100, gosiER / 100, gosiNon / 100, gosiMax);
+            if (r.Status != SaveStatus.Saved)
+            {
+                Refused(r.Message);
+                return;
+            }
+            await LoadRates();
+            Say(L.T(WorkPages.GosiRatesSaved), Severity.Success);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void Print()
+    {
+        if (view is { } v && v.Lines.Count > 0)
+        {
+            Nav.NavigateTo("payroll/" + v.Run.PayrollRunID + "/print");
+        }
+    }
+}

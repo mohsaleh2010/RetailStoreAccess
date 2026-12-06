@@ -160,6 +160,7 @@ public static class ApiEndpoints
         MapScreen(secured, ScreenSpecs.RecurringExpenses, "EXPENSES");
         MapScreen(secured, ScreenSpecs.RouteStops, "REP_ROUTES");          // batch 8E-1 (docs/96)
         MapScreen(secured, ScreenSpecs.RepPrices, "REP_ROUTES");
+        MapScreen(secured, ScreenSpecs.Employees, "PAYROLL", name: "EmployeePay");   // batch 8H-2 (docs/105): no add, no delete
         secured.MapPost("/recurring-expenses/create-due", async (HttpContext http, DataScreenService screens, int? recurringId) =>
         {
             var (created, problems) = await screens.CreateDueExpensesAsync(Acting(http), DateTime.Today, recurringId ?? 0);
@@ -186,6 +187,7 @@ public static class ApiEndpoints
         OpeningApi.Map(secured);
         BudgetApi.Map(secured);
         AssetsApi.Map(secured);
+        PayrollApi.Map(secured);
         OfficeApi.Map(secured);
         ReportsApi.Map(secured);
 
@@ -247,6 +249,8 @@ public static class ApiEndpoints
         .WithSummary("The choices of the fields of " + what + " (look-ups and value lists)")
         .Produces<Dictionary<string, List<LookupItem>>>();
 
+        if (spec.AllowAdd)
+        {
         g.MapPost("", async (Dictionary<string, JsonElement> body, bool? confirm, HttpContext http, DataScreenService screens) =>
         {
             var e = await screens.NewAsync(spec);
@@ -261,6 +265,7 @@ public static class ApiEndpoints
         .Needs(permission, spec.Name, ScreenAction.Add).WithName("Add" + what).WithSummary("Add a record to " + what)
         .WithDescription(SaveText(spec)).Produces<SavedRecord>(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+        }
 
         g.MapPut("/{id}", async (string id, Dictionary<string, JsonElement> body, bool? confirm, HttpContext http, DataScreenService screens) =>
         {
@@ -282,6 +287,10 @@ public static class ApiEndpoints
         .Produces<SavedRecord>().ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
+        if (!spec.AllowDelete)
+        {
+            return;                                             // frmEmployeePay: no delete button
+        }
         g.MapDelete("/{id}", async (string id, bool? deactivate, HttpContext http, DataScreenService screens) =>
         {
             if (spec.ParseKey(id) is not { } key || await screens.LoadAsync(spec, key) is null)

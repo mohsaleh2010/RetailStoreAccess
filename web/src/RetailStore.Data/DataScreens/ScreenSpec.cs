@@ -103,6 +103,10 @@ public sealed class ScreenSpec<T> : IScreenSpec where T : class, new()
     public string? ActiveField { get; init; }
     /// <summary>A screen of one record (forms kind SINGLE: settings): no list, the record SingleKey, never added or deleted.</summary>
     public bool Single { get; init; }
+    /// <summary>The Access screen adds records (AllowAdditions) / has a delete button; frmEmployeePay does neither (a user is
+    /// added in frmUsers, docs/105).</summary>
+    public bool AllowAdd { get; init; } = true;
+    public bool AllowDelete { get; init; } = true;
     public int SingleKey { get; init; }
     public string? Sequence { get; init; }
     public string? SequenceField { get; init; }

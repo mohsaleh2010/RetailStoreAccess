@@ -45,7 +45,9 @@ WEB_SCREENS = [("products", "frmProducts"), ("customers", "frmCustomers"), ("sup
                ("price-lists", "frmPriceLists"), ("price-list-items", "frmPriceListItems"), ("expenses", "frmExpenses"),
                ("recurring-expenses", "frmRecurring"),
                # batch 8E-1 (docs/96): the routes and the price lists of the reps
-               ("route-stops", "frmRouteStops"), ("rep-prices", "frmRepPrices")]
+               ("route-stops", "frmRouteStops"), ("rep-prices", "frmRepPrices"),
+               # batch 8H-2 (docs/105): the salary data of each employee (no add, no delete: a user is added in frmUsers)
+               ("employee-pay", "frmEmployeePay")]
 
 # A combo of an Access screen whose row source filters its table: the web look-up of the same rows
 # (rows constant -> look-up name, C# filter on x, order, text). Other combos show every row of the table (the inactive
@@ -118,6 +120,12 @@ WEB_FORM_LAYOUT = {
     # batch 8E-1 (docs/96)
     "frmRouteStops": dict(noun="محطة خط السير", new="عميل جديد في خط السير", mode="dialog", style="sections", sections=[]),
     "frmRepPrices": dict(noun="سعر المندوب", new="سعر مندوب جديد", mode="dialog", style="sections", sections=[]),
+    # batch 8H-2 (docs/105)
+    "frmEmployeePay": dict(noun="راتب الموظف", new="", mode="dialog", style="sections", sections=[
+        ("الموظف", ["EmployeeName", "OnPayroll", "IsSaudi", "HireDate", "NationalID", "IBAN", "CostCenterID"]),
+        ("الراتب والبدلات", ["BasicSalary", "HousingAllowance", "TransportAllowance", "OtherAllowance", "AdvanceInstallment",
+                             "lblPayNote"]),
+    ]),
     "frmExpenses": dict(noun="المصروف", new="مصروف جديد", mode="dialog", style="sections", sections=[
         ("المصروف", ["ExpenseNumber", "ExpenseDate", "ExpenseTypeID", "SupplierInvoiceRef", "Description"]),
         ("المبلغ", ["CurrencyCode", "ExchangeRate", "ForeignAmount", "ForeignTax", "Amount", "Tax", "TotalAmount"]),
@@ -623,6 +631,8 @@ def _screen_spec(route: str, s: F.DataScreen) -> str:
     if s.kind == "SINGLE":   # the one record of the WHERE of its record source (SELECT * FROM T WHERE Key = 1)
         key = int(re.search(r"=\s*(\d+)\s*$", s.record_source).group(1))
         lines.append(f"        Single = true, SingleKey = {key},")
+    if s.kind != "SINGLE" and not (s.allow_add and s.allow_delete):   # frmEmployeePay: no add, no delete (docs/105)
+        lines.append(f"        AllowAdd = {str(s.allow_add).lower()}, AllowDelete = {str(s.allow_delete).lower()},")
     if text_key:
         lines.append("        TextKey = true,")
     if typed_key:

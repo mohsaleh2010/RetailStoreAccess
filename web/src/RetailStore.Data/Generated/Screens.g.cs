@@ -748,7 +748,39 @@ public static partial class ScreenSpecs
         ],
     };
 
-    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses, LabelSettings, Categories, Units, ExpenseTypes, CostCenters, Banks, StockParties, Currencies, CurrencyRates, Accounts, CashBoxes, CashBoxUsers, SalesReps, SalesRepTargets, ProductUnits, PriceLists, PriceListItems, Expenses, RecurringExpenses, RouteStops, RepPrices];
+    public static readonly ScreenSpec<Employees> Employees = new()
+    {
+        Name = "frmEmployeePay", Table = "Employees", Key = "EmployeeID", Route = "employee-pay", Icon = "users",
+        Caption = "رواتب الموظفين", Subtitle = "الراتب والبدلات والتأمينات وقسط السلفة لكل موظف",
+        KeyOf = e => e.EmployeeID,
+        FindAsync = (db, id) => db.Employees.FirstOrDefaultAsync(e => e.EmployeeID == (int)id),
+        Query = db => db.Employees,
+        OrderBy = (q, db) => q.OrderBy(e => e.EmployeeName),
+        Search = ["EmployeeName", "NationalID"],
+        AllowAdd = false, AllowDelete = false,
+        ActiveField = "IsActive",
+        RecordNoun = "راتب الموظف", NewTitle = "", FormMode = FormMode.Dialog, FormStyle = FormStyle.Sections,
+        Links = [new("مسير الرواتب", "frmPayroll")],
+        Columns = [new("الموظف", "EmployeeName", 4.6m), new("في المسير", "OnPayroll", 1.8m), new("الأساسي", "BasicSalary", 2.0m)],
+        Fields =
+        [
+            new FieldSpec<Employees> { Name = "EmployeeName", Kind = FieldKind.Text, Label = "اسم الموظف", Caption = "اسم الموظف", Span = 2, Section = "الموظف", Locked = true, Required = true, MaxLength = 100, Get = e => e.EmployeeName, Set = (e, v) => e.EmployeeName = ValueConvert.Text(v) },
+            new FieldSpec<Employees> { Name = "OnPayroll", Kind = FieldKind.Bool, Label = "في مسير الرواتب", Caption = "في مسير الرواتب", Section = "الموظف", Get = e => e.OnPayroll, Set = (e, v) => e.OnPayroll = ValueConvert.Bool(v) },
+            new FieldSpec<Employees> { Name = "IsSaudi", Kind = FieldKind.Bool, Label = "سعودي (التأمينات بحصتي الموظف والمنشأة)", Caption = "سعودي (التأمينات بحصتي الموظف والمنشأة)", Section = "الموظف", Get = e => e.IsSaudi, Set = (e, v) => e.IsSaudi = ValueConvert.Bool(v) },
+            new FieldSpec<Employees> { Name = "BasicSalary", Kind = FieldKind.Money, Label = "الراتب الأساسي", Caption = "الراتب الأساسي", Section = "الراتب والبدلات", Required = true, Min = 0m, Get = e => e.BasicSalary, Set = (e, v) => e.BasicSalary = ValueConvert.Decimal(v) },
+            new FieldSpec<Employees> { Name = "HousingAllowance", Kind = FieldKind.Money, Label = "بدل السكن", Caption = "بدل السكن", Section = "الراتب والبدلات", Required = true, Min = 0m, Get = e => e.HousingAllowance, Set = (e, v) => e.HousingAllowance = ValueConvert.Decimal(v) },
+            new FieldSpec<Employees> { Name = "TransportAllowance", Kind = FieldKind.Money, Label = "بدل النقل", Caption = "بدل النقل", Section = "الراتب والبدلات", Required = true, Min = 0m, Get = e => e.TransportAllowance, Set = (e, v) => e.TransportAllowance = ValueConvert.Decimal(v) },
+            new FieldSpec<Employees> { Name = "OtherAllowance", Kind = FieldKind.Money, Label = "بدلات أخرى", Caption = "بدلات أخرى", Section = "الراتب والبدلات", Required = true, Min = 0m, Get = e => e.OtherAllowance, Set = (e, v) => e.OtherAllowance = ValueConvert.Decimal(v) },
+            new FieldSpec<Employees> { Name = "AdvanceInstallment", Kind = FieldKind.Money, Label = "قسط السلفة الشهري", Caption = "قسط السلفة الشهري", Hint = "0 = يُخصم كل رصيد السلف في أول مسير", Section = "الراتب والبدلات", Required = true, Min = 0m, Get = e => e.AdvanceInstallment, Set = (e, v) => e.AdvanceInstallment = ValueConvert.Decimal(v) },
+            new FieldSpec<Employees> { Name = "HireDate", Kind = FieldKind.Date, Label = "تاريخ التعيين", Caption = "تاريخ التعيين", Section = "الموظف", Get = e => e.HireDate, Set = (e, v) => e.HireDate = ValueConvert.DateN(v) },
+            new FieldSpec<Employees> { Name = "NationalID", Kind = FieldKind.Text, Label = "رقم الهوية / الإقامة", Caption = "رقم الهوية / الإقامة", Section = "الموظف", MaxLength = 15, Get = e => e.NationalID, Set = (e, v) => e.NationalID = ValueConvert.TextN(v) },
+            new FieldSpec<Employees> { Name = "IBAN", Kind = FieldKind.Text, Label = "آيبان الموظف", Caption = "آيبان الموظف", Section = "الموظف", MaxLength = 34, Get = e => e.IBAN, Set = (e, v) => e.IBAN = ValueConvert.TextN(v) },
+            new FieldSpec<Employees> { Name = "CostCenterID", Kind = FieldKind.Lookup, Label = "مركز التكلفة", Caption = "مركز التكلفة", Hint = "مبيعاته ومسير راتبه على هذا المركز", Section = "الموظف", Lookup = new LookupSpec("CostCenters", "CostCenterID", "CenterName", "CenterNameEn"), Get = e => e.CostCenterID, Set = (e, v) => e.CostCenterID = ValueConvert.IntN(v) },
+            new FieldSpec<Employees> { Name = "lblPayNote", Kind = FieldKind.Info, Label = "التأمينات على الأساسي + السكن: السعودي بحصتي الموظف والمنشأة، وغيره بحصة المنشأة", Section = "الراتب والبدلات" },
+        ],
+    };
+
+    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses, LabelSettings, Categories, Units, ExpenseTypes, CostCenters, Banks, StockParties, Currencies, CurrencyRates, Accounts, CashBoxes, CashBoxUsers, SalesReps, SalesRepTargets, ProductUnits, PriceLists, PriceListItems, Expenses, RecurringExpenses, RouteStops, RepPrices, Employees];
 }
 
 /// <summary>The rows of the look-up lists of the screens: key, name (English when the interface is), active.</summary>

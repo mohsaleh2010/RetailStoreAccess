@@ -49,6 +49,7 @@ public static class WorkPages
         new("fixed-assets", "frmAssets", "الأصول الثابتة", "سجل الأصول وقيد شرائها، والإهلاك بالقسط الثابت أو المتناقص، والبيع أو الاستبعاد"),
         new("depreciation", "frmDepreciation", "الإهلاك الشهري", "قيد إهلاك كل شهر بالترتيب: مصروف الإهلاك ومجمع الإهلاك لكل أصل"),
         new("asset-changes", "frmAssetChanges", "إعادة تقييم الأصول ونقلها", "قيمة جديدة للأصل وعمره الباقي، أو نقله إلى فرع أو مركز تكلفة آخر"),
+        new("payroll", "frmPayroll", "مسير الرواتب", "مسير كل شهر: الرواتب والبدلات والإضافي والخصومات والتأمينات، ثم الترحيل والصرف"),
         new("financials", "frmFinancials", "القوائم المالية", "قائمة الدخل والميزانية من القيود، مع فترة المقارنة"),
         new("sales-returns", "frmSalesReturn", "مرتجعات المبيعات", "إشعار دائن من رقم الفاتورة: الكمية المرتجعة، والرد نقدًا أو الخصم من الرصيد"),
         new("purchase-returns", "frmPurchaseReturn", "مرتجعات المشتريات", "إرجاع أصناف فاتورة شراء للمورد: نقدًا أو خصمًا من المستحق له"),
@@ -271,6 +272,23 @@ public static class WorkPages
     public const string AskTransferAsset = "نقل الأصل إلى مركز التكلفة المختار؟";
     public const string AssetTransferred = "تم نقل الأصل وقيده.";
     public const string AskDeleteAssetTransfer = "حذف آخر نقل للأصل وإرجاعه إلى مركزه السابق؟";
+
+    /// <summary>The texts of frmPayroll (plan 8, batch 8H-2, docs/105: PayrollRebuild, PayrollPost, PayrollUnpost, PayrollDelete,
+    /// PayrollPay, PayrollUndoPay, SaveGosiRates, PayrollTotals).</summary>
+    public const string AskRebuildPayroll = "إعادة إنشاء أسطر المسير من بيانات الموظفين؟ تضيع التعديلات المكتوبة فيه.";
+    public const string AskPostPayroll = "ترحيل المسير وإنشاء قيد الرواتب؟";
+    public const string AskUnpostPayroll = "إلغاء ترحيل المسير وحذف قيده؟";
+    public const string AskDeletePayroll = "حذف مسودة المسير؟";
+    public const string AskUndoPayrollPay = "إلغاء صرف الرواتب وحذف قيده؟";
+    public const string PayrollPosted = "تم ترحيل المسير.";
+    public const string PayrollPaid = "تم تسجيل صرف الرواتب.";
+    public const string PayrollUnpaid = "تم إلغاء الصرف.";
+    public const string GosiRatesSaved = "تم حفظ نسب التأمينات. تُطبَّق على المسودات عند تعديلها أو ترحيلها.";
+    public const string PayrollDraftState = "مسودة مسير";
+    public const string PayrollDraftHint = "عدّل الإضافي والخصومات ثم «ترحيل المسير».";
+    public const string PayrollPostedState = "مرحَّل";
+    public const string PayrollPaidIn = "ومصروف في";
+    public const string PayrollNotPaid = "لم يُصرف بعد";
 
     public static string SubTypeName(string subType) => subType == "STANDARD" ? "فاتورة ضريبية" : "فاتورة ضريبية مبسطة";
 

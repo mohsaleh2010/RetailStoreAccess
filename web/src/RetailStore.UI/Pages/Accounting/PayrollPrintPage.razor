@@ -1,0 +1,98 @@
+@page "/payroll/{Id:int}/print"
+@attribute [Authorize]
+@inject PayrollService Payroll
+@inject PermissionService Permissions
+@inject IStoreInfo Store
+@inject UiLanguage L
+
+@* Template P (plan 8, batch 8H-2, docs/105): the print of a payroll run (rptPayroll over PayrollSheetQuery, landscape in Access)
+   on A4, A5 or an 80mm receipt: the store and the title with the month, the lines by employee name (PrintTable, the columns of
+   reports_aging.PAY_COLS; the allowances, overtime, additions and deductions left out of a receipt), the sums of the money columns
+   and the three signatures of the report. A run without lines is not printed (no_data of the report). *@
+<PageTitle>@(L.T("طباعة") + " " + (view?.Run.RunNumber ?? ""))</PageTitle>
+@if (!loaded)
+{
+    <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+}
+else if (denied.Length > 0)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+}
+else if (view is null)
+{
+    <EmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L.T("السجل غير موجود")" ActionText="@L.T("مسير الرواتب")"
+                ActionIcon="@Icons.Material.Outlined.ListAlt" ActionHref="payroll" />
+}
+else if (view.Lines.Count == 0)
+{
+    <EmptyState Icon="@Icons.Material.Outlined.Payments" Title="@L.T("المسير بلا أسطر.")" ActionText="@L.T("مسير الرواتب")"
+                ActionIcon="@Icons.Material.Outlined.ListAlt" ActionHref="@BackHref" />
+}
+else
+{
+    <PrintSheet Title="@(L.T("مسير الرواتب") + " " + view.Run.RunNumber)" BackHref="@BackHref" @bind-Paper="paper">
+        <header class="erp-sheet-head">
+            <div>
+                <div class="erp-sheet-store">@storeName</div>
+                <div class="erp-sheet-title">@L.T("مسير الرواتب")</div>
+            </div>
+        </header>
+        <dl class="erp-sheet-info">
+            <dt>@L.T("رقم المسير")</dt><dd><bdi class="erp-num">@view.Run.RunNumber</bdi></dd>
+            <dt>@L.T("الشهر")</dt><dd><bdi class="erp-num">@view.Run.PayMonth.ToString("yyyy/MM", System.Globalization.CultureInfo.InvariantCulture)</bdi></dd>
+            <dt>@L.T("الحالة")</dt><dd>@L.T(StatusStyles.For(view.Run.Stage).Caption)</dd>
+        </dl>
+        <PrintTable T="PayrollLineRow" Items="view.Lines" Columns="columns" />
+        <dl class="erp-sheet-totals">
+            <dt>@L.T("الإجمالي")</dt><dd><MoneyText Value="view.Lines.Sum(l => l.Gross)" /></dd>
+            <dt>@L.T("خصم السلف")</dt><dd><MoneyText Value="view.Totals.SumAdvance" /></dd>
+            <dt>@L.T("التأمينات")</dt><dd><MoneyText Value="view.Lines.Sum(l => l.GosiEmployee)" /></dd>
+            <dt class="erp-sheet-grand">@L.T("صافي الرواتب")</dt>
+            <dd class="erp-sheet-grand"><MoneyText Value="view.Totals.SumNet" ShowCurrency="true" Bold="true" /></dd>
+        </dl>
+        <div class="erp-sheet-signs">
+            <span>@L.T("أعدّه")</span>
+            <span>@L.T("راجعه")</span>
+            <span>@L.T("اعتمده")</span>
+        </div>
+    </PrintSheet>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private PayrollRunView? view;
+    private bool loaded;
+    private string denied = "", storeName = "", paper = "A4";
+    private List<PrintTable<PayrollLineRow>.Column> columns = [];
+
+    private string BackHref => "payroll?id=" + Id;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), PayrollService.Form);
+        if (denied.Length == 0)
+        {
+            view = await Payroll.RunAsync(Id);
+            storeName = await Store.StoreNameAsync(L.English);
+        }
+        columns =
+        [
+            new(L.T("الموظف"), l => l.EmployeeName),
+            new(L.T("الأساسي"), l => ErpFormat.Money(l.Basic), Number: true, Narrow: false),
+            new(L.T("السكن"), l => ErpFormat.Money(l.Housing), Number: true, Narrow: false),
+            new(L.T("بدلات أخرى"), l => ErpFormat.Money(l.OtherAllow), Number: true, Narrow: false),
+            new(L.T("الإضافي"), l => ErpFormat.Money(l.Overtime), Number: true, Narrow: false),
+            new(L.T("مكافآت"), l => ErpFormat.Money(l.Additions), Number: true, Narrow: false),
+            new(L.T("الإجمالي"), l => ErpFormat.Money(l.Gross), Number: true),
+            new(L.T("غياب"), l => ErpFormat.Money(l.AbsenceDeduction), Number: true, Narrow: false),
+            new(L.T("سلفة"), l => ErpFormat.Money(l.AdvanceDeduction), Number: true, Narrow: false),
+            new(L.T("جزاءات"), l => ErpFormat.Money(l.OtherDeduction), Number: true, Narrow: false),
+            new(L.T("التأمينات"), l => ErpFormat.Money(l.GosiEmployee), Number: true, Narrow: false),
+            new(L.T("الصافي"), l => ErpFormat.Money(l.NetPay), Number: true),
+        ];
+        loaded = true;
+    }
+}
