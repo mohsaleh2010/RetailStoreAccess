@@ -1,0 +1,332 @@
+@page "/allocation"
+@attribute [Authorize]
+@inject AgingService Aging
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template B (docs/ui-inventory.md section 8) for frmAllocation (plan 8, batch 8F-2, docs/99): PageHeader (auto link, the aging) ->
+   the head (customers / suppliers, the party) -> the payments of the party, then its open credit invoices (a row of each
+   chosen proposes the smaller free amount, AllocationPicked) -> the amount and the link button (DoAllocate) -> EntityGrid of the
+   links made (remove, asked first through ConfirmDialog). The work is AgingService.AllocateAsync / RemoveAsync / AutoAllocateAsync =
+   modAging, with the permission of frmAllocation; ?kind=S&party=3 opens a party as OpenArgs "S|3". *@
+<PageHeader Title="@L.T("ربط السداد بالفواتير")"
+            Description="@L.T("اختر السند ثم الفاتورة التي يسددها. ما لا يُربط يسدد أقدم الفواتير استحقاقًا")"
+            Icon="@NavGroups.IconOf("allocation")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            @if (agingAllowed)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.HourglassBottom"
+                           Href="@("/aging?kind=" + kind + (partyId > 0 ? "&party=" + partyId : ""))">
+                    @L.T("أعمار الديون")
+                </MudButton>
+            }
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AutoFixHigh" OnClick="Auto" Disabled="busy">
+                @L.T("ربط تلقائي بالأقدم")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="4">
+                <MudSelect T="string" Value="kind" ValueChanged="KindChanged" Label="@L.T("النوع")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="KindText">
+                    @foreach (var k in WorkPages.PartyKinds)
+                    {
+                        <MudSelectItem T="string" Value="@k.Key">@L.T(k.Name)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="8">
+                <MudSelect T="int" Value="partyId" ValueChanged="PartyChanged" Label="@L.T("العميل / المورد")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="PartyText">
+                    @foreach (var p in parties)
+                    {
+                        <MudSelectItem T="int" Value="@p.Id">@p.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (partyId == 0)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.Link" Title="@L.T("ربط السداد بالفواتير")" Text="@PickPartyText" />
+    }
+    else
+    {
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="12">
+                <EntityGrid T="PaymentFreeRow" Items="payments" Title="@L.T("السندات")" Loading="busy" Filterable="false" RowClick="PickPayment"
+                            RowClass="@((p, _) => p.PaymentID == paymentId ? "erp-row-selected" : "")" SearchText="@(p => p.PaymentNumber)"
+                            EmptyText="@L.T("لا توجد سندات")">
+                    <Columns>
+                        <PropertyColumn T="PaymentFreeRow" TProperty="string" Property="p => p.PaymentNumber" Title="@L.T("السند")" />
+                        <TemplateColumn T="PaymentFreeRow" Title="@L.T("التاريخ")" SortBy="p => p.PaymentDate">
+                            <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.PaymentDate)</bdi></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="PaymentFreeRow" Title="@L.T("مبلغ السند")" SortBy="p => p.Amount" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.Amount" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="PaymentFreeRow" Title="@L.T("مربوط")" SortBy="p => p.Allocated" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.Allocated" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="PaymentFreeRow" Title="@L.T("غير مربوط")" SortBy="p => p.Free" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.Free" /></CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+            </MudItem>
+            <MudItem xs="12">
+                <EntityGrid T="InvoiceFreeRow" Items="invoices" Title="@L.T("الفواتير المفتوحة")" Loading="busy" Filterable="false"
+                            RowClick="PickInvoice" RowClass="@((i, _) => i.InvoiceID == invoiceId ? "erp-row-selected" : "")"
+                            SearchText="@(i => i.InvoiceNumber)" EmptyText="@L.T("لا توجد فواتير مفتوحة")">
+                    <Columns>
+                        <PropertyColumn T="InvoiceFreeRow" TProperty="string" Property="i => i.InvoiceNumber" Title="@L.T("الفاتورة")" />
+                        <TemplateColumn T="InvoiceFreeRow" Title="@L.T("الاستحقاق")" SortBy="i => i.DueDate">
+                            <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.DueDate ?? context.Item.InvoiceDate)</bdi></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="InvoiceFreeRow" Title="@L.T("المتبقي")" SortBy="i => i.RemainingAmount" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.RemainingAmount" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="InvoiceFreeRow" Title="@L.T("مربوط ومرتجع")" SortBy="i => i.Allocated + i.Returned" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.Allocated + context.Item.Returned" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="InvoiceFreeRow" Title="@L.T("يمكن ربطه")" SortBy="i => i.Free" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.Free" /></CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+            </MudItem>
+        </MudGrid>
+
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudGrid Spacing="3">
+                <MudItem xs="12" sm="6" md="4">
+                    <MudNumericField T="decimal?" @bind-Value="amount" Label="@L.T("المبلغ المربوط")" Variant="Variant.Outlined"
+                                     Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num" Culture="@System.Globalization.CultureInfo.InvariantCulture" />
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4" Class="d-flex align-center">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Link" OnClick="Allocate"
+                               Disabled="busy">
+                        @L.T("ربط بالفاتورة")
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+
+        <EntityGrid T="AllocationRow" Items="allocations" Title="@L.T("الربط المسجل")" Loading="busy" Filterable="false"
+                    SearchText="@(a => a.PaymentNumber + " " + a.InvoiceNumber)" EmptyText="@L.T("لا يوجد ربط مسجل")">
+            <Columns>
+                <PropertyColumn T="AllocationRow" TProperty="string" Property="a => a.PaymentNumber" Title="@L.T("السند")" />
+                <PropertyColumn T="AllocationRow" TProperty="string" Property="a => a.InvoiceNumber" Title="@L.T("الفاتورة")" />
+                <TemplateColumn T="AllocationRow" Title="@L.T("المبلغ المربوط")" SortBy="a => a.Amount" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate><MoneyText Value="context.Item.Amount" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="AllocationRow" Title="@L.T("التاريخ")" SortBy="a => a.CreatedAt">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.CreatedAt)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="AllocationRow" Title="" Sortable="false" CellClass="erp-actions-col erp-nowrap" HeaderClass="erp-actions-col">
+                    <CellTemplate>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" Disabled="busy"
+                                   StartIcon="@Icons.Material.Outlined.LinkOff" OnClick="() => Remove(context.Item)">
+                            @L.T("إلغاء الربط")
+                        </MudButton>
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "kind")] public string? KindArg { get; set; }
+    [SupplyParameterFromQuery(Name = "party")] public int? PartyArg { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, agingAllowed;
+    private string denied = "", message = "", kind = "C";
+    private Severity severity = Severity.Warning;
+    private int partyId, paymentId, invoiceId;
+    private decimal? amount;
+    private List<(int Id, string Name)> parties = [];
+    private List<PaymentFreeRow> payments = [];
+    private List<InvoiceFreeRow> invoices = [];
+    private List<AllocationRow> allocations = [];
+
+    private string KindText(string? key) => WorkPages.PartyKinds.Where(k => k.Key == key).Select(k => L.T(k.Name)).FirstOrDefault() ?? "";
+
+    private string PartyText(int id) => parties.Where(p => p.Id == id).Select(p => p.Name).FirstOrDefault() ?? "";
+
+    private string PickPartyText => kind == "C" ? L.T(WorkPages.PickCustomer) : L.T(WorkPages.PickSupplier);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), AgingService.AllocationForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        agingAllowed = await Permissions.CanOpenScreenAsync(UserInfo.EmployeeId(user), AgingService.AgingForm);
+        kind = KindArg == "S" ? "S" : "C";
+        parties = await Aging.PartiesAsync(kind, L.English);
+        if (PartyArg is { } p && p > 0)
+        {
+            partyId = p;
+            await Refresh();
+        }
+    }
+
+    /// <summary>AllocationKindChanged: the parties of the kind, none chosen.</summary>
+    private async Task KindChanged(string value)
+    {
+        kind = value;
+        message = "";
+        parties = await Aging.PartiesAsync(kind, L.English);
+        partyId = 0;
+        await Refresh();
+    }
+
+    private async Task PartyChanged(int value)
+    {
+        partyId = value;
+        message = "";
+        await Refresh();
+    }
+
+    /// <summary>AllocationRefresh: the payments, the open invoices and the links of the party; no amount.</summary>
+    private async Task Refresh()
+    {
+        busy = true;
+        try
+        {
+            (payments, invoices) = await Aging.FreeAsync(kind, partyId);
+            allocations = await Aging.AllocationsAsync(kind, partyId);
+            paymentId = 0;
+            invoiceId = 0;
+            amount = null;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void PickPayment(PaymentFreeRow p)
+    {
+        paymentId = p.PaymentID;
+        Picked();
+    }
+
+    private void PickInvoice(InvoiceFreeRow i)
+    {
+        invoiceId = i.InvoiceID;
+        Picked();
+    }
+
+    /// <summary>AllocationPicked: the amount proposed = the smaller of what is free on the payment and on the invoice.</summary>
+    private void Picked()
+    {
+        var p = payments.FirstOrDefault(x => x.PaymentID == paymentId);
+        var i = invoices.FirstOrDefault(x => x.InvoiceID == invoiceId);
+        if (p is not null && i is not null)
+        {
+            amount = Math.Min(p.Free, i.Free);
+        }
+    }
+
+    private void Warn(string text)
+    {
+        message = text;
+        severity = Severity.Warning;
+    }
+
+    /// <summary>DoAllocate.</summary>
+    private async Task Allocate()
+    {
+        if (paymentId == 0 || invoiceId == 0)
+        {
+            Warn(L.T(WorkPages.PickPaymentAndInvoice));
+            return;
+        }
+        busy = true;
+        string msg;
+        try
+        {
+            msg = await Aging.AllocateAsync(UserInfo.Acting(user), kind, paymentId, invoiceId, amount ?? 0);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (msg.Length > 0)
+        {
+            Warn(L.T(msg));
+            return;
+        }
+        message = "";
+        await Refresh();
+    }
+
+    /// <summary>DoRemoveAllocation.</summary>
+    private async Task Remove(AllocationRow a)
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الربط"), L.T(WorkPages.AskRemoveAllocation), L.T("إلغاء الربط")))
+        {
+            return;
+        }
+        string msg = await Aging.RemoveAsync(UserInfo.Acting(user), kind, a.AllocationID);
+        message = "";
+        if (msg.Length > 0)
+        {
+            Warn(L.T(msg));
+        }
+        await Refresh();
+    }
+
+    /// <summary>DoAutoAllocate.</summary>
+    private async Task Auto()
+    {
+        if (partyId == 0)
+        {
+            Warn(kind == "C" ? L.T(WorkPages.PickCustomer) : L.T(WorkPages.PickSupplier));
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("ربط تلقائي بالأقدم"), L.T(WorkPages.AskAutoAllocate), L.T("ربط"), Color.Primary))
+        {
+            return;
+        }
+        var (msg, n) = await Aging.AutoAllocateAsync(UserInfo.Acting(user), kind, partyId);
+        if (msg.Length > 0)
+        {
+            Warn(L.T(msg));
+        }
+        else
+        {
+            message = n == 0 ? L.T(WorkPages.NothingToAllocate) : L.T(WorkPages.Allocated) + " (" + n + ").";
+            severity = n == 0 ? Severity.Info : Severity.Success;
+        }
+        await Refresh();
+    }
+}

@@ -39,6 +39,8 @@ public static class WorkPages
         new("journal", "frmJournal", "قيود اليومية", "القيود المبنية من العمليات، وسطور كل قيد"),
         new("ledger", "frmLedger", "كشف حساب ودفتر الأستاذ", "رصيد أول المدة، ثم كل سطر قيد بالرصيد بعده"),
         new("trial-balance", "frmLedger", "ميزان المراجعة", "رصيد أول المدة وحركة الفترة والرصيد الختامي لكل حساب"),
+        new("aging", "frmAging", "أعمار الديون", "المتبقي من كل فاتورة آجلة حسب تأخيرها عن تاريخ الاستحقاق"),
+        new("allocation", "frmAllocation", "ربط السداد بالفواتير", "اختر السند ثم الفاتورة التي يسددها. ما لا يُربط يسدد أقدم الفواتير استحقاقًا"),
         new("financials", "frmFinancials", "القوائم المالية", "قائمة الدخل والميزانية من القيود، مع فترة المقارنة"),
         new("sales-returns", "frmSalesReturn", "مرتجعات المبيعات", "إشعار دائن من رقم الفاتورة: الكمية المرتجعة، والرد نقدًا أو الخصم من الرصيد"),
         new("purchase-returns", "frmPurchaseReturn", "مرتجعات المشتريات", "إرجاع أصناف فاتورة شراء للمورد: نقدًا أو خصمًا من المستحق له"),
@@ -117,6 +119,22 @@ public static class WorkPages
     /// <summary>The hint of frmCashTransfers (TransfersLoad).</summary>
     public const string TransfersHint = "التحويل يدخل الصندوق المستلم عند تأكيد استلامه، وحتى ذلك في حساب «نقدية بالطريق». " +
                                         "إلغاء التحويل يعيد المبلغ للصندوق المرسِل.";
+
+    /// <summary>cboKind of frmAging and frmAllocation.</summary>
+    public static readonly (string Key, string Name)[] PartyKinds = [("C", "العملاء"), ("S", "الموردون")];
+
+    /// <summary>The messages of frmAging and frmAllocation (modAging: AgingRefresh, PickedParty, DoAllocate, DoRemoveAllocation,
+    /// DoAutoAllocate).</summary>
+    public const string AgingNoDate = "أدخل تاريخ أعمار الديون.";
+    public const string AgingInfoCustomers = "مستند مفتوح. اختر عميلًا لعرض فواتيره.";
+    public const string AgingInfoSuppliers = "مستند مفتوح. اختر موردًا لعرض فواتيره.";
+    public const string PickCustomer = "اختر العميل.";
+    public const string PickSupplier = "اختر المورد.";
+    public const string PickPaymentAndInvoice = "اختر السند والفاتورة.";
+    public const string AskRemoveAllocation = "إلغاء ربط هذا المبلغ بالفاتورة؟";
+    public const string AskAutoAllocate = "ربط كل المبالغ غير المربوطة بأقدم الفواتير استحقاقًا؟";
+    public const string NothingToAllocate = "لا توجد مبالغ غير مربوطة أو فواتير مفتوحة.";
+    public const string Allocated = "تم الربط";
 
     public static string PaymentTypeName(string type) => type == "CREDIT" ? "آجل" : "نقدي";
 

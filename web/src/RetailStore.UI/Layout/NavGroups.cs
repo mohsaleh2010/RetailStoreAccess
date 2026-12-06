@@ -94,6 +94,8 @@ public static class NavGroups
             ("ledger", Icons.Material.Outlined.ListAlt),
             ("trial-balance", Icons.Material.Outlined.Balance),
             ("financials", Icons.Material.Outlined.QueryStats),
+            ("aging", Icons.Material.Outlined.HourglassBottom),
+            ("allocation", Icons.Material.Outlined.Link),
             ("cost-centers", Icons.Material.Outlined.Hub),
         ]),
         ("reports", "التقارير", Icons.Material.Outlined.Assessment,

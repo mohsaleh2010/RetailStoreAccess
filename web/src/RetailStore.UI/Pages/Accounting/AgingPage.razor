@@ -1,0 +1,266 @@
+@page "/aging"
+@attribute [Authorize]
+@inject AgingService Aging
+@inject PermissionService Permissions
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject UiLanguage L
+
+@* Template C (docs/ui-inventory.md section 8) for frmAging (plan 8, batch 8F-2, docs/99): PageHeader (the payments link, print) ->
+   FilterPanel-like card (customers / suppliers, the day) -> a row of StatCard (the total and each age column) -> EntityGrid of the
+   parties (AgingRefresh: the sums, the most late first; a row opens its documents) -> EntityGrid of the open documents of the chosen
+   party (AgingPartyChanged). The data is AgingService.AgingAsync = modAging.FillAging / ComputeAging, with the permission of
+   frmAging; ?kind=S&party=3 opens a party as OpenArgs "S|3". *@
+<PageHeader Title="@L.T("أعمار الديون")" Description="@L.T("المتبقي من كل فاتورة آجلة حسب تأخيرها عن تاريخ الاستحقاق")"
+            Icon="@NavGroups.IconOf("aging")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            @if (partyId > 0 && allocationAllowed)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Link" Href="@AllocationHref">
+                    @L.T("ربط السداد")
+                </MudButton>
+            }
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" OnClick="Print">
+                @L.T("طباعة")<kbd class="erp-kbd">Ctrl+P</kbd>
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnPrint="Print" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mb-4 no-print" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+    }
+    <MudPaper Outlined="true" Class="pa-4 mb-4 no-print">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="4">
+                <MudSelect T="string" Value="kind" ValueChanged="KindChanged" Label="@L.T("النوع")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="KindText">
+                    @foreach (var k in WorkPages.PartyKinds)
+                    {
+                        <MudSelectItem T="string" Value="@k.Key">@L.T(k.Name)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudDatePicker @bind-Date="asOf" Label="@L.T("في يوم")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+            </MudItem>
+            <MudItem xs="12" md="4" Class="d-flex align-center">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Search" OnClick="Load"
+                           Disabled="busy">
+                    @L.T("عرض")
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudText Typo="Typo.subtitle1" Class="mb-3 erp-print-title">
+        @L.T("أعمار الديون") - @L.T(KindText(kind)) <span class="erp-num" dir="ltr">(@ErpFormat.Date(asOf))</span>
+    </MudText>
+    <MudGrid Spacing="3" Class="mb-4">
+        @foreach (var (title, value, color) in Cards)
+        {
+            <MudItem xs="6" sm="4" lg="2">
+                <StatCard Title="@title" Color="@color">
+                    <ValueContent><MoneyText Value="value" /></ValueContent>
+                </StatCard>
+            </MudItem>
+        }
+    </MudGrid>
+    <MudText Typo="Typo.body2" Class="mb-3 mud-text-secondary no-print">@InfoText</MudText>
+
+    <EntityGrid T="AgingPartyRow" Items="parties" Title="@(kind == "C" ? L.T("العملاء") : L.T("الموردون"))" Export="partyExport"
+                ExportName="@L.T("أعمار الديون")" Loading="busy" Filterable="false" RowClick="Pick" RowClass="PartyRowClass" Class="mb-4"
+                SearchText="@(p => p.PartyName)" EmptyText="@L.T("لا توجد مستندات مفتوحة")">
+        <Columns>
+            <PropertyColumn T="AgingPartyRow" TProperty="string" Property="p => p.PartyName" Title="@PartyTitle" />
+            <TemplateColumn T="AgingPartyRow" Title="@L.T("الرصيد")" SortBy="p => p.Balance" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.Balance" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AgingPartyRow" Title="@L.T("غير مستحق")" SortBy="p => p.NotDue" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.NotDue" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AgingPartyRow" Title="1-30" SortBy="p => p.Days30" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.Days30" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AgingPartyRow" Title="31-60" SortBy="p => p.Days60" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.Days60" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AgingPartyRow" Title="61-90" SortBy="p => p.Days90" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.Days90" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AgingPartyRow" Title="+90" SortBy="p => p.Over90" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.Over90" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AgingPartyRow" Title="@L.T("رصيد دائن")" SortBy="p => p.Credit" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.Credit" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AgingPartyRow" Title="@L.T("أقصى تأخير")" SortBy="p => p.MaxDaysLate" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.MaxDaysLate</bdi></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+
+    @if (partyId == 0)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.ManageSearch" Title="@L.T("فواتير الطرف")" Text="@InfoText" Class="no-print" />
+    }
+    else
+    {
+        <EntityGrid T="AgingRow" Items="Docs" Title="@(L.T("فواتير الطرف") + " - " + PartyName)" Export="docExport"
+                    ExportName="@L.T("أعمار الديون")" Filterable="false" EmptyText="@L.T("لا توجد مستندات مفتوحة")">
+            <Columns>
+                <PropertyColumn T="AgingRow" TProperty="string" Property="r => L.T(r.DocTypeName)" Title="@L.T("المستند")" />
+                <PropertyColumn T="AgingRow" TProperty="string" Property="r => DocNoText(r)" Title="@L.T("الرقم")" />
+                <TemplateColumn T="AgingRow" Title="@L.T("التاريخ")" SortBy="r => r.DocDate">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.DocDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="AgingRow" Title="@L.T("الاستحقاق")" SortBy="r => r.DueDate">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.DueDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="AgingRow" Title="@L.T("أيام التأخير")" SortBy="r => r.DaysLate" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.DaysLate</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="AgingRow" Title="@L.T("المتبقي")" SortBy="r => r.OpenAmount" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate><MoneyText Value="context.Item.OpenAmount" /></CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "kind")] public string? KindArg { get; set; }
+    [SupplyParameterFromQuery(Name = "party")] public int? PartyArg { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, allocationAllowed;
+    private string denied = "", message = "", kind = "C";
+    private DateTime? asOf = DateTime.Today;
+    private DateTime shownOn = DateTime.Today;
+    private int partyId;
+    private List<AgingRow> rows = [];
+    private List<AgingPartyRow> parties = [];
+    private List<GridExport<AgingPartyRow>> partyExport = [];
+    private List<GridExport<AgingRow>> docExport = [];
+
+    private string KindText(string? key) => WorkPages.PartyKinds.Where(k => k.Key == key).Select(k => L.T(k.Name)).FirstOrDefault() ?? "";
+
+    private string PartyTitle => kind == "C" ? L.T("العميل") : L.T("المورد");
+
+    private string PartyName => parties.FirstOrDefault(p => p.PartyID == partyId)?.PartyName ?? "";
+
+    private string AllocationHref => "/allocation?kind=" + kind + "&party=" + partyId;
+
+    private IEnumerable<AgingRow> Docs => rows.Where(r => r.PartyID == partyId).OrderBy(r => r.DueDate ?? DateTime.MaxValue);
+
+    /// <summary>lblTotals of AgingRefresh: the total and each age column.</summary>
+    private IEnumerable<(string, decimal, Color)> Cards =>
+    [
+        (L.T("الإجمالي"), rows.Sum(r => r.OpenAmount), Color.Primary),
+        (L.T("غير مستحق"), rows.Sum(r => r.NotDue), Color.Success),
+        ("1-30", rows.Sum(r => r.Days30), Color.Info),
+        ("31-60", rows.Sum(r => r.Days60), Color.Warning),
+        ("61-90", rows.Sum(r => r.Days90), Color.Warning),
+        (L.T("أكثر من 90"), rows.Sum(r => r.Over90), Color.Error),
+    ];
+
+    /// <summary>lblInfo of AgingRefresh.</summary>
+    private string InfoText => rows.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " " +
+                               L.T(kind == "C" ? WorkPages.AgingInfoCustomers : WorkPages.AgingInfoSuppliers);
+
+    /// <summary>The number of an invoice as it is; the opening balance and the unused credit translated.</summary>
+    private string DocNoText(AgingRow r) => r.DocType == "INVOICE" ? r.DocNo : L.T(r.DocNo);
+
+    private string PartyRowClass(AgingPartyRow p, int _) => p.PartyID == partyId ? "erp-row-selected" : "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), AgingService.AgingForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        allocationAllowed = await Permissions.CanOpenScreenAsync(UserInfo.EmployeeId(user), AgingService.AllocationForm);
+        kind = KindArg == "S" ? "S" : "C";
+        partyExport =
+        [
+            new(PartyTitle, p => p.PartyName),
+            new(L.T("الرصيد"), p => p.Balance),
+            new(L.T("غير مستحق"), p => p.NotDue),
+            new("1-30", p => p.Days30),
+            new("31-60", p => p.Days60),
+            new("61-90", p => p.Days90),
+            new("+90", p => p.Over90),
+            new(L.T("رصيد دائن"), p => p.Credit),
+            new(L.T("أقصى تأخير"), p => p.MaxDaysLate),
+        ];
+        docExport =
+        [
+            new(L.T("المستند"), r => L.T(r.DocTypeName)),
+            new(L.T("الرقم"), r => DocNoText(r)),
+            new(L.T("التاريخ"), r => ErpFormat.Date(r.DocDate)),
+            new(L.T("الاستحقاق"), r => ErpFormat.Date(r.DueDate)),
+            new(L.T("أيام التأخير"), r => r.DaysLate),
+            new(L.T("المتبقي"), r => r.OpenAmount),
+        ];
+        await Load();
+        if (PartyArg is { } p && parties.Any(x => x.PartyID == p))
+        {
+            partyId = p;
+        }
+    }
+
+    private async Task KindChanged(string value)
+    {
+        kind = value;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        message = "";
+        if (asOf is null)
+        {
+            message = WorkPages.AgingNoDate;
+            return;
+        }
+        busy = true;
+        try
+        {
+            shownOn = asOf.Value.Date;
+            rows = await Aging.AgingAsync(kind, shownOn, L.English);
+            parties = AgingService.Parties(rows);
+            partyId = 0;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void Pick(AgingPartyRow p) => partyId = p.PartyID;
+
+    private async Task Print()
+    {
+        await Aging.LogReportAsync(UserInfo.Acting(user), kind);
+        await JS.InvokeVoidAsync("print");
+    }
+}

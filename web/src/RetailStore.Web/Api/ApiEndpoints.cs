@@ -180,6 +180,7 @@ public static class ApiEndpoints
         OrdersApi.Map(secured);
         RepOfficeApi.Map(secured);
         TreasuryApi.Map(secured);
+        AgingApi.Map(secured);
         OfficeApi.Map(secured);
         ReportsApi.Map(secured);
 

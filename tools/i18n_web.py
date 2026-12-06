@@ -571,6 +571,14 @@ WEB_EN = {
     "تاريخ الإصدار": "Issue date",
     "تاريخ التحصيل / الارتداد": "Collected / bounced on",
     "تاريخ الاستلام": "Date received",
+    # plan 8, batch 8F-2 (docs/99): the aging and the links between payments and invoices
+    "فواتير الطرف": "Documents of the party",
+    "لا توجد سندات": "No payments",
+    "لا توجد فواتير مفتوحة": "No open invoices",
+    "لا توجد مستندات مفتوحة": "No open documents",
+    "لا يوجد ربط مسجل": "No links recorded",
+    "مستند مفتوح. اختر عميلًا لعرض فواتيره": "open documents. Choose a customer to see the invoices",
+    "مستند مفتوح. اختر موردًا لعرض فواتيره": "open documents. Choose a supplier to see the invoices",
 # plan 8, batch 8E-2 (docs/97): the commission runs and their payment
     "أسطر المسير": "Lines of the run",
     "إجماليات المسير": "Totals of the run",

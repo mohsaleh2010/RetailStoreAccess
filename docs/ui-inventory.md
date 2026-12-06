@@ -96,6 +96,8 @@
 | 69 | `/commissions/{id}/print` | `Pages/Sales/CommissionPrintPage.razor` | مبيعات | P (`rptCommissionRun`: الأسطر، المجاميع، التوقيعات) | 94 | ✅ الدفعة 8هـ-2 (بانتظار الموافقة) |
 | 70 | `/cheques` | `Pages/Treasury/ChequesPage.razor` | حسابات (خزينة) | B (النوع والعرض، الشيك الجديد بجانبه المجاميع، الشيك المحدد، القائمة بأزرار كل صف) | 440 | ✅ الدفعة 8و-1 (بانتظار الموافقة) |
 | 71 | `/cash-transfers` | `Pages/Treasury/CashTransfersPage.razor` | حسابات (خزينة) | C (عدد التحويلات ومبلغها، القائمة بالاستلام والإلغاء، التلميح) | 177 | ✅ الدفعة 8و-1 (بانتظار الموافقة) |
+| 72 | `/aging` | `Pages/Accounting/AgingPage.razor` | حسابات | C (النوع واليوم، بطاقات أعمدة الأعمار، قائمة الأطراف، مستندات الطرف المختار) | 266 | ✅ الدفعة 8و-2 (بانتظار الموافقة) |
+| 73 | `/allocation` | `Pages/Accounting/AllocationPage.razor` | حسابات | B (النوع والطرف، السندات، الفواتير المفتوحة، المبلغ والربط، الربط المسجل) | 332 | ✅ الدفعة 8و-2 (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -648,3 +650,8 @@
 - عمود «في» تُرجم «in»: صار «تاريخ التحصيل / الارتداد».
 
 **التحقق:** لقطات `/cheques` فاتح عربي 1440 (برسالة الخدمة) وداكن إنجليزي 1440 و768، و`/cash-transfers` و`/cash-vouchers`، بلا تمرير أفقي.
+
+## 35) الخطة 8، الدفعة 8و-2: ربط السداد بالفواتير وأعمار الديون (✅ بانتظار الموافقة)
+الوثيقة: `docs/99-Web-Aging.md`. أعمار الديون بالقالب C منسوخة من `Pages/Accounting/LedgerPage.razor` (النوع واليوم، صف `StatCard`، `EntityGrid` للأطراف يفتح الضغط عليه مستندات الطرف بـ `RowClick` و`erp-row-selected`)، وربط السداد بالقالب B (الرأس، جدول السندات، جدول الفواتير المفتوحة، المبلغ والزر، جدول الربط المسجل بزر الإلغاء عبر `ConfirmDialog`).
+- الجدولان جنبًا إلى جنب ضاقا عند 1440 بكسل، فصار كل جدول بعرض الصفحة.
+- اللقطات: فاتح / داكن، عربي / إنجليزي، 1440 / 768 بكسل.
