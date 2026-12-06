@@ -579,6 +579,11 @@ WEB_EN = {
     "لا يوجد ربط مسجل": "No links recorded",
     "مستند مفتوح. اختر عميلًا لعرض فواتيره": "open documents. Choose a customer to see the invoices",
     "مستند مفتوح. اختر موردًا لعرض فواتيره": "open documents. Choose a supplier to see the invoices",
+    # plan 8, batch 8G-1 (docs/100): the fiscal periods and the period / year closing
+    "الفترة المقفلة": "Closed period",
+    "لا توجد عمليات إقفال": "No closings yet",
+    "إقفال": "Close",
+    "إعادة الفتح": "Reopen",
 # plan 8, batch 8E-2 (docs/97): the commission runs and their payment
     "أسطر المسير": "Lines of the run",
     "إجماليات المسير": "Totals of the run",

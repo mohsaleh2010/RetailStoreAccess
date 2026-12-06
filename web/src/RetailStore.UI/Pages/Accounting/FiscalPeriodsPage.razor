@@ -1,0 +1,175 @@
+@page "/fiscal-periods"
+@attribute [Authorize]
+@inject FiscalService Fiscal
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template C (docs/ui-inventory.md section 8) for frmFiscalPeriods (plan 8, batch 8G-1, docs/100): PageHeader (period closing, the
+   opening balances report) -> EntityGrid of the periods in order with their state -> the card that adds a period after the last one
+   (the start locked once a period exists, FiscalPeriodsRefresh) and deletes the last one (asked first through ConfirmDialog) -> the
+   hint of the Access screen. The work is FiscalService.AddPeriodAsync / DeleteLastPeriodAsync = modFiscal, with the permission of
+   frmFiscalPeriods. *@
+<PageHeader Title="@L.T("الفترات المالية")" Description="@L.T("السنوات أو الفترات المالية بالترتيب، وأرصدة أول كل فترة وميزانيتها الافتتاحية")"
+            Icon="@NavGroups.IconOf("fiscal-periods")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Summarize" Href="/reports?report=OPENING_BALANCES">
+                @L.T("أرصدة أول المدة")
+            </MudButton>
+            @if (closingAllowed)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("period-closing")" Href="/period-closing">
+                    @L.T("إقفال الفترات")
+                </MudButton>
+            }
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+    <EntityGrid T="FiscalPeriodRow" Items="periods" Title="@L.T("الفترات المالية")" Loading="busy" Filterable="false" Class="mb-4"
+                SearchText="@(p => p.PeriodName)" EmptyText="@L.T("لا توجد فترات.")">
+        <Columns>
+            <PropertyColumn T="FiscalPeriodRow" TProperty="string" Property="p => p.PeriodName" Title="@L.T("الفترة")" />
+            <TemplateColumn T="FiscalPeriodRow" Title="@L.T("من")" SortBy="p => p.StartDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.StartDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="FiscalPeriodRow" Title="@L.T("إلى")" SortBy="p => p.EndDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.EndDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="FiscalPeriodRow" Title="@L.T("الحالة")" SortBy="p => p.Closed">
+                <CellTemplate>
+                    @if (context.Item.Closed)
+                    {
+                        <StatusChip Text="@L.T("مقفلة")" Color="Color.Warning" />
+                    }
+                    else
+                    {
+                        <StatusChip Text="@L.T("مفتوحة")" Color="Color.Success" />
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("إضافة فترة بعد آخر فترة")</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="4">
+                <MudTextField @bind-Value="name" Label="@L.T("اسم الفترة (مثل 2026 أو 2026/2027)")" Variant="Variant.Outlined"
+                              Margin="Margin.Dense" data-erp-first />
+            </MudItem>
+            <MudItem xs="6" md="3">
+                <MudDatePicker @bind-Date="start" Label="@L.T("من")" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="!first"
+                               Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+            </MudItem>
+            <MudItem xs="6" md="3">
+                <MudDatePicker @bind-Date="end" Label="@L.T("إلى")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+            </MudItem>
+            <MudItem xs="12" md="2" Class="d-flex align-center gap-2">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="Add" Disabled="busy">
+                    @L.T("إضافة")
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+        <MudText Typo="Typo.body2" Class="mt-3 mud-text-secondary">@L.T(first ? WorkPages.FirstPeriodHint : WorkPages.NextPeriodHint)</MudText>
+        <div class="d-flex justify-end mt-3">
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="DeleteLast"
+                       Disabled="busy || periods.Count == 0">
+                @L.T("حذف آخر فترة")
+            </MudButton>
+        </div>
+    </MudPaper>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, first, closingAllowed;
+    private string denied = "", message = "", name = "";
+    private Severity severity = Severity.Warning;
+    private DateTime? start, end;
+    private List<FiscalPeriodRow> periods = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), FiscalService.PeriodsForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            closingAllowed = await Permissions.CanOpenScreenAsync(UserInfo.EmployeeId(user), FiscalService.ClosingForm);
+            await Refresh();
+        }
+    }
+
+    /// <summary>FiscalPeriodsRefresh: the periods, then the next one proposed.</summary>
+    private async Task Refresh()
+    {
+        busy = true;
+        try
+        {
+            periods = await Fiscal.PeriodsAsync();
+            var next = await Fiscal.NextPeriodAsync();
+            (name, start, end, first) = (next.PeriodName, next.StartDate, next.EndDate, next.First);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void Show(string text, Severity s)
+    {
+        message = text;
+        severity = s;
+    }
+
+    /// <summary>FiscalAddPeriod.</summary>
+    private async Task Add()
+    {
+        string added = name;
+        string msg = await Fiscal.AddPeriodAsync(UserInfo.Acting(user), name, start, end);
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+            return;
+        }
+        Show(L.T(WorkPages.PeriodAdded) + " " + added + ".", Severity.Success);
+        await Refresh();
+    }
+
+    /// <summary>FiscalDeleteLast.</summary>
+    private async Task DeleteLast()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف آخر فترة"), L.T(WorkPages.AskDeleteLastPeriod), L.T("حذف")))
+        {
+            return;
+        }
+        string msg = await Fiscal.DeleteLastPeriodAsync(UserInfo.Acting(user));
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+            return;
+        }
+        message = "";
+        await Refresh();
+    }
+}

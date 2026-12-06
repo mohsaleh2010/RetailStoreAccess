@@ -96,6 +96,8 @@ public static class NavGroups
             ("financials", Icons.Material.Outlined.QueryStats),
             ("aging", Icons.Material.Outlined.HourglassBottom),
             ("allocation", Icons.Material.Outlined.Link),
+            ("fiscal-periods", Icons.Material.Outlined.DateRange),
+            ("period-closing", Icons.Material.Outlined.Lock),
             ("cost-centers", Icons.Material.Outlined.Hub),
         ]),
         ("reports", "التقارير", Icons.Material.Outlined.Assessment,

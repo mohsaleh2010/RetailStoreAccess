@@ -1,0 +1,274 @@
+@page "/period-closing"
+@attribute [Authorize]
+@inject FiscalService Fiscal
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template D (docs/ui-inventory.md section 8) for frmPeriodClosing (plan 8, batch 8G-1, docs/100): PageHeader (the fiscal periods)
+   -> the state of the closed period (lblState) -> the card of a period (the last closed day, the reason, close / reopen) -> the card of
+   the fiscal year (the year, its days and net profit = lblYearInfo, close / reopen) -> EntityGrid of the closings and reopenings
+   (lstHistory). Every action is asked first through ConfirmDialog with the question of the Access screen. The work is
+   FiscalService = modClosing, with the permission of frmPeriodClosing. *@
+<PageHeader Title="@L.T("إقفال الفترات والسنة المالية")" Description="@L.T("بعد الإقفال لا يُضاف ولا يُعدَّل ولا يُحذف أي مستند بتاريخ مقفل")"
+            Icon="@NavGroups.IconOf("period-closing")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed && periodsAllowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("fiscal-periods")" Href="/fiscal-periods">
+                @L.T("الفترات المالية")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="12" md="6">
+            <StatCard Title="@L.T("الفترة المقفلة")" Icon="@Icons.Material.Outlined.Lock" Color="@(closedThrough is null ? Color.Success : Color.Warning)"
+                      Value="@StateText" />
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <StatCard Title="@(Year is null ? "" : L.T(WorkPages.YearNetInfo) + " " + Year.Name)" Icon="@Icons.Material.Outlined.Event" Color="Color.Primary">
+                <ValueContent><MoneyText Value="Year?.NetProfit ?? 0" /></ValueContent>
+            </StatCard>
+        </MudItem>
+    </MudGrid>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("إقفال فترة (شهر أو أكثر)")</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="4">
+                <MudDatePicker @bind-Date="through" Label="@L.T("مقفلة حتى يوم")" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                               Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+            </MudItem>
+            <MudItem xs="12" sm="8">
+                <MudTextField @bind-Value="notes" Label="@L.T("السبب / ملاحظات (مطلوب لإعادة الفتح)")" Variant="Variant.Outlined"
+                              Margin="Margin.Dense" MaxLength="255" />
+            </MudItem>
+        </MudGrid>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Lock" OnClick="ClosePeriod" Disabled="busy">
+                @L.T("إقفال حتى هذا اليوم")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.LockOpen" OnClick="ReopenPeriod" Disabled="busy">
+                @L.T("إعادة الفتح إلى هذا اليوم")
+            </MudButton>
+        </div>
+    </MudPaper>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("إقفال السنة المالية (الإيرادات والمصروفات إلى الأرباح المحتجزة)")</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="4">
+                <MudSelect T="int" Value="yearKey" ValueChanged="YearChanged" Label="@L.T("السنة / الفترة المالية")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="@(k => years.FirstOrDefault(y => y.FiscalKey == k)?.Name ?? "")">
+                    @foreach (var y in years)
+                    {
+                        <MudSelectItem T="int" Value="@y.FiscalKey">@y.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="8" Class="d-flex align-center">
+                <MudText Typo="Typo.body1">@YearInfo</MudText>
+            </MudItem>
+        </MudGrid>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.EventAvailable" OnClick="CloseYear"
+                       Disabled="busy || Year is null || Year.Closed">
+                @L.T("إقفال السنة")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.EventBusy" OnClick="ReopenYear"
+                       Disabled="busy || Year is null || !Year.Closed">
+                @L.T("إعادة فتح السنة")
+            </MudButton>
+        </div>
+    </MudPaper>
+
+    <EntityGrid T="ClosingHistoryRow" Items="history" Title="@L.T("سجل الإقفال وإعادة الفتح")" Loading="busy" Filterable="false"
+                SearchText="@(h => h.EmployeeName + " " + h.Notes)" EmptyText="@L.T("لا توجد عمليات إقفال")">
+        <Columns>
+            <PropertyColumn T="ClosingHistoryRow" TProperty="string" Property="h => L.T(WorkPages.ClosingActionName(h.ActionType))" Title="@L.T("العملية")" />
+            <TemplateColumn T="ClosingHistoryRow" Title="@L.T("مقفلة حتى")" SortBy="h => h.ClosedThrough">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.ClosedThrough)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="ClosingHistoryRow" Title="@L.T("السنة")" SortBy="h => h.FiscalYear">
+                <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.FiscalYear</bdi></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="ClosingHistoryRow" TProperty="string" Property="h => h.EmployeeName" Title="@L.T("بواسطة")" />
+            <TemplateColumn T="ClosingHistoryRow" Title="@L.T("التاريخ")" SortBy="h => h.CreatedAt">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@context.Item.CreatedAt.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)</bdi></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="ClosingHistoryRow" TProperty="string" Property="h => h.Notes" Title="@L.T("السبب")" />
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, periodsAllowed;
+    private string denied = "", message = "", notes = "";
+    private Severity severity = Severity.Warning;
+    private DateTime? through, closedThrough;
+    private int yearKey;
+    private List<FiscalYearRow> years = [];
+    private List<ClosingHistoryRow> history = [];
+
+    private FiscalYearRow? Year => years.FirstOrDefault(y => y.FiscalKey == yearKey);
+
+    private static string Money(decimal v) => v.ToString("#,##0.00", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string G(DateTime d) => d.ToString("yyyy/MM/dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>lblState of PeriodClosingRefresh.</summary>
+    private string StateText => closedThrough is { } c ? L.T(WorkPages.ClosedThroughText) + " " + G(c) : L.T(WorkPages.NothingClosed);
+
+    /// <summary>lblYearInfo of PeriodClosingRefresh.</summary>
+    private string YearInfo => Year is not { } y ? ""
+        : y.Closed ? L.T(WorkPages.YearWord) + " " + y.Name + " " + L.T(WorkPages.YearClosedInfo) + " " + Money(y.NetProfit)
+        : L.T(WorkPages.YearWord) + " " + y.Name + " " + L.T(WorkPages.YearOpenInfo) + " (" + G(y.StartDate) + " - " + G(y.EndDate) + "): " +
+          L.T(WorkPages.YearNetInfo) + " " + Money(y.NetProfit);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), FiscalService.ClosingForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        periodsAllowed = await Permissions.CanOpenScreenAsync(UserInfo.EmployeeId(user), FiscalService.PeriodsForm);
+        var today = DateTime.Today;
+        through = new DateTime(today.Year, today.Month, 1).AddDays(-1);              // end of last month
+        int pick;
+        (years, pick) = await Fiscal.YearsAsync();
+        yearKey = pick;
+        await Refresh();
+    }
+
+    /// <summary>PeriodClosingRefresh.</summary>
+    private async Task Refresh()
+    {
+        busy = true;
+        try
+        {
+            closedThrough = await Fiscal.ClosedThroughAsync();
+            (years, _) = await Fiscal.YearsAsync();
+            history = await Fiscal.HistoryAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private Task YearChanged(int key)
+    {
+        yearKey = key;
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Done: the message, or the success with the reason cleared; then the refresh.</summary>
+    private async Task Done(string msg, string success)
+    {
+        if (msg.Length > 0)
+        {
+            message = L.T(msg);
+            severity = Severity.Warning;
+        }
+        else
+        {
+            notes = "";
+            message = success;
+            severity = Severity.Success;
+        }
+        await Refresh();
+    }
+
+    /// <summary>DoClosePeriod.</summary>
+    private async Task ClosePeriod()
+    {
+        if (through is not { } t)
+        {
+            message = L.T(WorkPages.PickClosingDay);
+            severity = Severity.Warning;
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إقفال حتى هذا اليوم"),
+                                          L.T(WorkPages.AskClosePeriod) + " " + G(t) + "؟\n" + L.T(WorkPages.AskClosePeriodNote),
+                                          L.T("إقفال"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        string msg = await Fiscal.ClosePeriodAsync(UserInfo.Acting(user), t, notes);
+        await Done(msg, L.T(WorkPages.PeriodClosedText) + " " + G(t) + ".");
+    }
+
+    /// <summary>DoReopenPeriod: an empty day opens everything.</summary>
+    private async Task ReopenPeriod()
+    {
+        string target = through is { } t ? L.T("حتى") + " " + G(t) : L.T(WorkPages.ReopenAll);
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إعادة الفتح إلى هذا اليوم"), L.T(WorkPages.AskReopenPeriod) + " " + target + "؟",
+                                          L.T("إعادة الفتح")))
+        {
+            return;
+        }
+        busy = true;
+        string msg = await Fiscal.ReopenPeriodAsync(UserInfo.Acting(user), through, notes);
+        await Done(msg, L.T(WorkPages.PeriodReopened));
+    }
+
+    /// <summary>DoCloseYear.</summary>
+    private async Task CloseYear()
+    {
+        if (Year is not { } y)
+        {
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إقفال السنة"),
+                                          L.T(WorkPages.AskCloseYear) + " " + y.Name + "؟\n" + L.T(WorkPages.AskCloseYearNet) + " " +
+                                          Money(y.NetProfit) + " " + L.T(WorkPages.AskCloseYearThrough) + " " + G(y.EndDate) + ".",
+                                          L.T("إقفال السنة"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        string msg = await Fiscal.CloseYearAsync(UserInfo.Acting(user), y.FiscalKey, notes);
+        await Done(msg, L.T(WorkPages.YearClosedText) + " " + y.Name + ".");
+    }
+
+    /// <summary>DoReopenYear.</summary>
+    private async Task ReopenYear()
+    {
+        if (Year is not { } y)
+        {
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إعادة فتح السنة"),
+                                          L.T(WorkPages.AskReopenYear) + " " + y.Name + "؟ " + L.T(WorkPages.AskReopenYearNote),
+                                          L.T("إعادة فتح السنة")))
+        {
+            return;
+        }
+        busy = true;
+        string msg = await Fiscal.ReopenYearAsync(UserInfo.Acting(user), y.FiscalKey, notes);
+        await Done(msg, L.T(WorkPages.YearReopenedText) + " " + y.Name + ".");
+    }
+}

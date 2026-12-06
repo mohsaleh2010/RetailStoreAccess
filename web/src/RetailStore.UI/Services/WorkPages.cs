@@ -41,6 +41,8 @@ public static class WorkPages
         new("trial-balance", "frmLedger", "ميزان المراجعة", "رصيد أول المدة وحركة الفترة والرصيد الختامي لكل حساب"),
         new("aging", "frmAging", "أعمار الديون", "المتبقي من كل فاتورة آجلة حسب تأخيرها عن تاريخ الاستحقاق"),
         new("allocation", "frmAllocation", "ربط السداد بالفواتير", "اختر السند ثم الفاتورة التي يسددها. ما لا يُربط يسدد أقدم الفواتير استحقاقًا"),
+        new("fiscal-periods", "frmFiscalPeriods", "الفترات المالية", "السنوات أو الفترات المالية بالترتيب، وأرصدة أول كل فترة وميزانيتها الافتتاحية"),
+        new("period-closing", "frmPeriodClosing", "إقفال الفترات والسنة المالية", "بعد الإقفال لا يُضاف ولا يُعدَّل ولا يُحذف أي مستند بتاريخ مقفل"),
         new("financials", "frmFinancials", "القوائم المالية", "قائمة الدخل والميزانية من القيود، مع فترة المقارنة"),
         new("sales-returns", "frmSalesReturn", "مرتجعات المبيعات", "إشعار دائن من رقم الفاتورة: الكمية المرتجعة، والرد نقدًا أو الخصم من الرصيد"),
         new("purchase-returns", "frmPurchaseReturn", "مرتجعات المشتريات", "إرجاع أصناف فاتورة شراء للمورد: نقدًا أو خصمًا من المستحق له"),
@@ -135,6 +137,46 @@ public static class WorkPages
     public const string AskAutoAllocate = "ربط كل المبالغ غير المربوطة بأقدم الفواتير استحقاقًا؟";
     public const string NothingToAllocate = "لا توجد مبالغ غير مربوطة أو فواتير مفتوحة.";
     public const string Allocated = "تم الربط";
+
+    /// <summary>The texts of frmFiscalPeriods (modFiscal: FiscalPeriodsRefresh, FiscalAddPeriod, FiscalDeleteLast).</summary>
+    public const string FirstPeriodHint = "الفترة الأولى تبدأ في 1 يناير (والسنوات قبلها ميلادية) أو قبل أول قيد. " +
+                                          "بعدها تُضاف الفترات بالترتيب، ولا تزيد الفترة على 24 شهرًا.";
+    public const string NextPeriodHint = "الفترة الجديدة تبدأ في اليوم التالي لنهاية آخر فترة، ولا تنتهي فترتان في سنة ميلادية " +
+                                         "واحدة. تُحذف آخر فترة فقط، وهي غير مقفلة.";
+    public const string PeriodAdded = "تمت إضافة الفترة";
+    public const string AskDeleteLastPeriod = "حذف آخر فترة مالية؟";
+
+    /// <summary>The texts of frmPeriodClosing (modClosing: PeriodClosingRefresh, DoClosePeriod, DoReopenPeriod, DoCloseYear,
+    /// DoReopenYear).</summary>
+    public const string ClosedThroughText = "الفترة مقفلة حتى";
+    public const string NothingClosed = "لا توجد فترة مقفلة";
+    public const string YearWord = "السنة";
+    public const string YearClosedInfo = "مقفلة: صافي الربح المرحَّل للأرباح المحتجزة";
+    public const string YearOpenInfo = "غير مقفلة";
+    public const string YearNetInfo = "صافي الربح (الخسارة)";
+    public const string PickClosingDay = "اختر آخر يوم في الفترة التي تُقفل.";
+    public const string AskClosePeriod = "إقفال كل المستندات حتى";
+    public const string AskClosePeriodNote = "بعدها لا يُضاف ولا يُعدَّل ولا يُحذف أي مستند بتاريخ حتى هذا اليوم.";
+    public const string PeriodClosedText = "تم إقفال الفترة حتى";
+    public const string AskReopenPeriod = "إعادة الفتح: تصبح الفترة مقفلة";
+    public const string ReopenAll = "بالكامل (لا تبقى فترة مقفلة)";
+    public const string PeriodReopened = "تمت إعادة فتح الفترة.";
+    public const string AskCloseYear = "إقفال السنة";
+    public const string AskCloseYearNet = "يُقيَّد صافي الربح (الخسارة)";
+    public const string AskCloseYearThrough = "في الأرباح المحتجزة، وتُقفل السنة كلها حتى";
+    public const string YearClosedText = "تم إقفال السنة";
+    public const string AskReopenYear = "إعادة فتح السنة";
+    public const string AskReopenYearNote = "يُحذف قيد إقفالها وتُفتح فترتها.";
+    public const string YearReopenedText = "تمت إعادة فتح السنة";
+
+    /// <summary>The action of a row of PeriodClosings as CLOSING_HISTORY names it.</summary>
+    public static string ClosingActionName(string action) => action switch
+    {
+        "CLOSE" => "إقفال فترة",
+        "REOPEN" => "إعادة فتح",
+        "YEAR_CLOSE" => "إقفال سنة",
+        _ => "إعادة فتح سنة",
+    };
 
     public static string PaymentTypeName(string type) => type == "CREDIT" ? "آجل" : "نقدي";
 
