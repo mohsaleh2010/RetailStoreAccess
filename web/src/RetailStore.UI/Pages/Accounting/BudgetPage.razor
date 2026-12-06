@@ -1,0 +1,498 @@
+@page "/budget"
+@attribute [Authorize]
+@inject BudgetService Budget
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template D (docs/ui-inventory.md section 8) for frmBudget (plan 8, batch 8G-4, docs/103): PageHeader (the report of the budget
+   against the actual) -> the budget (cboBudget, a new year with the create button, all the accounts, the months from the actual of a year
+   with a percentage, delete the budget) -> StatCard of the revenue, the expenses and the net profit expected (lblTotals) -> the editor
+   of a line (account, cost centre, the twelve months, an annual amount spread) -> EntityGrid of the lines (frmBudgetLines, a click edits
+   one) -> the budget against the actual of a period (lblVariance as StatCard, lstVariance as EntityGrid). Every action that replaces
+   amounts or deletes is asked first through ConfirmDialog with the question of the Access screen. The work is BudgetService = modBudget. *@
+<PageHeader Title="@L.T("الموازنة التقديرية")" Description="@L.T("مبلغ شهري لكل حساب إيرادات أو مصروفات (ويمكن لكل مركز)، ثم المقارنة بالفعلي")"
+            Icon="@NavGroups.IconOf("budget")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" Href="/reports?report=BUDGET_VS_ACTUAL">
+                @L.T("طباعة المقارنة")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4 erp-prewrap" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="4">
+                <MudSelect T="int" Value="budgetId" ValueChanged="PickBudget" Label="@L.T("الموازنة")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense">
+                    @foreach (var b in budgets)
+                    {
+                        <MudSelectItem T="int" Value="b.BudgetID">@BudgetCaption(b)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="6" md="2">
+                <MudNumericField T="int" @bind-Value="newYear" Label="@L.T("سنة جديدة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="6" md="6" Class="d-flex flex-wrap align-center gap-2">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="Create"
+                           Disabled="busy">@L.T("إنشاء موازنة")</MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PlaylistAdd" OnClick="AddAccounts"
+                           Disabled="busy || view is null">@L.T("إضافة كل الحسابات")</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="DeleteBudget"
+                           Disabled="busy || view is null">@L.T("حذف الموازنة")</MudButton>
+            </MudItem>
+            <MudItem xs="6" md="2">
+                <MudNumericField T="int?" @bind-Value="fillYear" Label="@L.T("فعلي سنة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="6" md="2">
+                <MudNumericField T="decimal" @bind-Value="percent" Label="@L.T("زيادة %")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="12" md="8" Class="d-flex align-center">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.ContentCopy" OnClick="Fill" Disabled="busy || view is null">
+                    @L.T("ملء من الفعلي")
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (view is null)
+    {
+        <EmptyState Icon="@NavGroups.IconOf("budget")" Title="@L.T(WorkPages.CreateBudgetFirst)" />
+    }
+    else
+    {
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("الإيرادات")" Icon="@Icons.Material.Outlined.TrendingUp" Color="Color.Success">
+                    <ValueContent><MoneyText Value="view.Revenue" /></ValueContent>
+                </StatCard>
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("المصروفات")" Icon="@Icons.Material.Outlined.TrendingDown" Color="Color.Warning">
+                    <ValueContent><MoneyText Value="view.Expenses" /></ValueContent>
+                </StatCard>
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("صافي الربح المتوقع")" Icon="@Icons.Material.Outlined.Savings" Color="Color.Primary">
+                    <ValueContent><MoneyText Value="view.Revenue - view.Expenses" /></ValueContent>
+                </StatCard>
+            </MudItem>
+        </MudGrid>
+
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudText Typo="Typo.subtitle1" Class="mb-3">@(lineId == 0 ? L.T("سطر جديد") : L.T("تعديل السطر"))</MudText>
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="5">
+                    <LookupField T="BudgetAccountChoice" Label="@L.T("الحساب")" Items="accounts" @bind-Value="account" NameOf="a => a.AccountName" />
+                </MudItem>
+                <MudItem xs="12" md="3">
+                    <MudSelect T="int?" @bind-Value="centerId" Label="@L.T("المركز")" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                               Placeholder="@L.T("كل المراكز")">
+                        @foreach (var c in centers)
+                        {
+                            <MudSelectItem T="int?" Value="c.CostCenterID">@c.CenterName</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="8" md="2">
+                    <MudNumericField T="decimal?" @bind-Value="annual" Label="@L.T("مبلغ سنوي")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" />
+                </MudItem>
+                <MudItem xs="4" md="2" Class="d-flex align-center">
+                    <MudButton Variant="Variant.Outlined" OnClick="Spread" Disabled="busy">@L.T("توزيع على الأشهر")</MudButton>
+                </MudItem>
+                @for (int k = 0; k < 12; k++)
+                {
+                    int month = k;
+                    <MudItem xs="6" sm="4" md="2" lg="1">
+                        <MudNumericField T="decimal" Value="months[month]" ValueChanged="v => months[month] = v" Label="@L.T(MonthName(month))"
+                                         Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num" />
+                    </MudItem>
+                }
+                <MudItem xs="12" Class="d-flex align-center gap-2">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveLine"
+                               Disabled="busy">@(lineId == 0 ? L.T("إضافة") : L.T("حفظ"))</MudButton>
+                    @if (lineId != 0)
+                    {
+                        <MudButton Variant="Variant.Outlined" OnClick="NewLine">@L.T("جديد")</MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="DeleteLine">
+                            @L.T("حذف السطر")
+                        </MudButton>
+                    }
+                    <MudSpacer />
+                    <MudText Typo="Typo.body2">@L.T("السنة"): <MoneyText Value="months.Sum()" /></MudText>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+
+        <EntityGrid T="BudgetLineRow" Items="view.Lines" Loading="busy" Filterable="false" Class="mb-4 erp-wide-grid" RowClick="EditLine"
+                    Title="@L.T("أسطر الموازنة")" ExportName="@L.T("الموازنة التقديرية")"
+                    SearchText="@(r => r.AccountCode + " " + r.AccountName + " " + r.CenterName)" EmptyText="@L.T("لا توجد أسطر.")">
+            <Columns>
+                <PropertyColumn T="BudgetLineRow" TProperty="int" Property="r => r.AccountCode" Title="@L.T("الحساب")" />
+                <PropertyColumn T="BudgetLineRow" TProperty="string" Property="r => r.AccountName" Title="@L.T("اسم الحساب")" />
+                <TemplateColumn T="BudgetLineRow" Title="@L.T("المركز")" SortBy="r => r.CenterName">
+                    <CellTemplate>@(context.Item.CostCenterID is null ? L.T("كل المراكز") : context.Item.CenterName)</CellTemplate>
+                </TemplateColumn>
+                @for (int k = 0; k < 12; k++)
+                {
+                    int month = k;
+                    <TemplateColumn T="BudgetLineRow" Title="@L.T(MonthName(month))" SortBy="r => r.Months[month]">
+                        <CellTemplate><MoneyText Value="context.Item.Months[month]" /></CellTemplate>
+                    </TemplateColumn>
+                }
+                <TemplateColumn T="BudgetLineRow" Title="@L.T("السنة")" SortBy="r => r.YearTotal">
+                    <CellTemplate><strong><MoneyText Value="context.Item.YearTotal" /></strong></CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("الموازنة مقابل الفعلي")</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="6" md="3">
+                <MudDatePicker @bind-Date="from" Label="@L.T("مقارنة من")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+            </MudItem>
+            <MudItem xs="6" md="3">
+                <MudDatePicker @bind-Date="to" Label="@L.T("إلى")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+            </MudItem>
+            <MudItem xs="12" md="6" Class="d-flex align-center">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CompareArrows" OnClick="Compare"
+                           Disabled="busy">@L.T("الموازنة مقابل الفعلي")</MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+    @if (comparison is not null)
+    {
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("صافي الربح: الموازنة")" Icon="@Icons.Material.Outlined.Flag" Color="Color.Primary">
+                    <ValueContent><MoneyText Value="comparison.Budget" /></ValueContent>
+                </StatCard>
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("الفعلي")" Icon="@Icons.Material.Outlined.Insights" Color="Color.Info">
+                    <ValueContent><MoneyText Value="comparison.Actual" /></ValueContent>
+                </StatCard>
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("الانحراف")" Icon="@Icons.Material.Outlined.Difference"
+                          Color="@(comparison.Actual >= comparison.Budget ? Color.Success : Color.Error)">
+                    <ValueContent><MoneyText Value="comparison.Actual - comparison.Budget" /></ValueContent>
+                </StatCard>
+            </MudItem>
+        </MudGrid>
+        <EntityGrid T="BudgetVarianceRow" Items="comparison.Rows" Filterable="false" Class="mb-4 erp-wide-grid" ExportName="@L.T("الموازنة مقابل الفعلي")"
+                    SearchText="@(r => r.AccountCode + " " + r.AccountName + " " + r.BudgetCenter)" EmptyText="@L.T("لا توجد موازنة لسنة الفترة.")">
+            <Columns>
+                <PropertyColumn T="BudgetVarianceRow" TProperty="int" Property="r => r.AccountCode" Title="@L.T("الحساب")" />
+                <PropertyColumn T="BudgetVarianceRow" TProperty="string" Property="r => r.AccountName" Title="@L.T("اسم الحساب")" />
+                <PropertyColumn T="BudgetVarianceRow" TProperty="string" Property="r => r.BudgetCenter" Title="@L.T("المركز")" />
+                <TemplateColumn T="BudgetVarianceRow" Title="@L.T("الموازنة")" SortBy="r => r.BudgetAmount">
+                    <CellTemplate><MoneyText Value="context.Item.BudgetAmount" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="BudgetVarianceRow" Title="@L.T("الفعلي")" SortBy="r => r.ActualAmount">
+                    <CellTemplate><MoneyText Value="context.Item.ActualAmount" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="BudgetVarianceRow" Title="@L.T("الفرق عن الموازنة")" SortBy="r => r.Variance">
+                    <CellTemplate><MoneyText Value="context.Item.Variance" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="BudgetVarianceRow" Title="@L.T("النسبة")" SortBy="r => r.VariancePct ?? 0">
+                    <CellTemplate><bdi class="erp-num" dir="ltr">@ErpFormat.Percent(context.Item.VariancePct)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="BudgetVarianceRow" Title="@L.T("التقييم")" SortBy="r => r.VarianceNote">
+                    <CellTemplate>
+                        <StatusChip Text="@context.Item.VarianceNote" Color="@NoteColor(context.Item)" />
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Warning;
+    private List<BudgetRow> budgets = [];
+    private int budgetId, newYear = DateTime.Today.Year;
+    private int? fillYear = DateTime.Today.Year - 1;
+    private decimal percent;
+    private BudgetView? view;
+    private List<BudgetAccountChoice> accounts = [];
+    private List<BudgetCenterChoice> centers = [];
+    private int lineId;
+    private BudgetAccountChoice? account;
+    private int? centerId;
+    private decimal? annual;
+    private decimal[] months = new decimal[12];
+    private DateTime? from = new DateTime(DateTime.Today.Year, 1, 1);
+    private DateTime? to = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(1).AddDays(-1);
+    private BudgetComparison? comparison;
+
+    private static string MonthName(int k) => WorkPages.MonthNames[k];
+
+    /// <summary>The year, then the name the user gave (the default name is the year alone).</summary>
+    private static string BudgetCaption(BudgetRow b) =>
+        b.BudgetName == BudgetService.DefaultName(b.BudgetYear) ? b.BudgetYear.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                                                  : b.BudgetYear + "  " + b.BudgetName;
+
+    /// <summary>The colour of VarianceNote: favourable = revenue above / expenses below the budget.</summary>
+    private static Color NoteColor(BudgetVarianceRow r) =>
+        r.ActualAmount == r.BudgetAmount ? Color.Default
+        : (r.AccountType == "REVENUE") == (r.ActualAmount > r.BudgetAmount) ? Color.Success : Color.Error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), BudgetService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            string sync = await Budget.LoadAsync(UserInfo.Acting(user));
+            if (sync.Length > 0)
+            {
+                Show(L.T(sync), Severity.Warning);
+            }
+            accounts = await Budget.AccountChoicesAsync(L.English);
+            centers = await Budget.CentersAsync(L.English);
+            await ShowBudget(await Budget.DefaultBudgetAsync(DateTime.Today));
+        }
+    }
+
+    private void Show(string text, Severity s)
+    {
+        message = text;
+        severity = s;
+    }
+
+    /// <summary>BudgetShow.</summary>
+    private async Task ShowBudget(int id)
+    {
+        busy = true;
+        try
+        {
+            budgets = await Budget.BudgetsAsync();
+            view = id == 0 ? null : await Budget.ShowAsync(id, L.English);
+            budgetId = view?.Budget.BudgetID ?? 0;
+            if (view is not null)
+            {
+                from = new DateTime(view.Budget.BudgetYear, 1, 1);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task PickBudget(int id)
+    {
+        NewLine();
+        await ShowBudget(id);
+    }
+
+    /// <summary>BudgetCreate: the budget, then a line for every account.</summary>
+    private async Task Create()
+    {
+        var (msg, id) = await Budget.CreateAsync(UserInfo.Acting(user), newYear, null);
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+            return;
+        }
+        var (_, n) = await Budget.AddAllAccountsAsync(UserInfo.Acting(user), id);
+        NewLine();
+        await ShowBudget(id);
+        Show(L.T(WorkPages.BudgetCreated) + " (" + n + "). " + L.T(WorkPages.BudgetCreatedNote), Severity.Success);
+    }
+
+    /// <summary>BudgetAddAccounts.</summary>
+    private async Task AddAccounts()
+    {
+        var (msg, n) = await Budget.AddAllAccountsAsync(UserInfo.Acting(user), budgetId);
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+        }
+        else
+        {
+            Show(L.T(WorkPages.StockFilledPrefix) + " " + n + " " + L.T(WorkPages.AccountsAddedSuffix), Severity.Info);
+        }
+        await ShowBudget(budgetId);
+    }
+
+    /// <summary>BudgetFill.</summary>
+    private async Task Fill()
+    {
+        if (fillYear is null)
+        {
+            Show(L.T(WorkPages.FillYearMissing), Severity.Warning);
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("ملء من الفعلي"),
+                L.T(WorkPages.AskFillBudget) + " " + fillYear + " " + L.T(WorkPages.AskFillBudgetBy) + " " + percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
+                + "%؟ " + L.T(WorkPages.AskFillBudgetNote), L.T("ملء من الفعلي"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        string msg;
+        try
+        {
+            msg = await Budget.FillFromActualAsync(UserInfo.Acting(user), budgetId, fillYear.Value, (double)(percent / 100));
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+        }
+        else
+        {
+            message = "";
+        }
+        NewLine();
+        await ShowBudget(budgetId);
+    }
+
+    /// <summary>BudgetDelete.</summary>
+    private async Task DeleteBudget()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف الموازنة"), L.T(WorkPages.AskDeleteBudget), L.T("حذف")))
+        {
+            return;
+        }
+        string msg = await Budget.DeleteAsync(UserInfo.Acting(user), budgetId);
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+            return;
+        }
+        message = "";
+        NewLine();
+        await ShowBudget(0);
+    }
+
+    private void NewLine()
+    {
+        (lineId, account, centerId, annual) = (0, null, null, null);
+        months = new decimal[12];
+    }
+
+    private void EditLine(BudgetLineRow row)
+    {
+        lineId = row.BudgetLineID;
+        account = accounts.FirstOrDefault(a => a.AccountCode == row.AccountCode) ?? new BudgetAccountChoice(row.AccountCode, row.AccountName);
+        centerId = row.CostCenterID;
+        months = row.Months.ToArray();
+        annual = null;
+    }
+
+    /// <summary>BudgetLineCheck.</summary>
+    private async Task SaveLine()
+    {
+        string msg = await Budget.SaveLineAsync(UserInfo.Acting(user), budgetId, lineId, account?.AccountCode, centerId, months);
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+            return;
+        }
+        message = "";
+        NewLine();
+        await ShowBudget(budgetId);
+    }
+
+    private async Task DeleteLine()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف السطر"), L.T(WorkPages.AskDeleteStockLine), L.T("حذف")))
+        {
+            return;
+        }
+        string msg = await Budget.DeleteLineAsync(UserInfo.Acting(user), lineId);
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+            return;
+        }
+        message = "";
+        NewLine();
+        await ShowBudget(budgetId);
+    }
+
+    /// <summary>BudgetSpread: on the line being edited.</summary>
+    private async Task Spread()
+    {
+        if (lineId == 0 || annual is null)
+        {
+            Show(L.T(WorkPages.SpreadMissing), Severity.Warning);
+            return;
+        }
+        string msg = await Budget.SpreadAnnualAsync(UserInfo.Acting(user), lineId, annual.Value);
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+            return;
+        }
+        message = "";
+        int keep = lineId;
+        await ShowBudget(budgetId);
+        if (view?.Lines.FirstOrDefault(l => l.BudgetLineID == keep) is { } row)
+        {
+            EditLine(row);
+        }
+    }
+
+    /// <summary>BudgetCompare.</summary>
+    private async Task Compare()
+    {
+        busy = true;
+        try
+        {
+            var c = await Budget.CompareAsync(UserInfo.Acting(user), from, to, L.English);
+            if (c.Message.Length > 0 && c.Rows.Count == 0 && BudgetService.PeriodProblem(from, to).Length > 0)
+            {
+                Show(L.T(c.Message), Severity.Warning);
+                return;
+            }
+            if (c.Message.Length > 0)
+            {
+                Show(L.T(c.Message), Severity.Warning);
+            }
+            comparison = c;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

@@ -184,6 +184,7 @@ public static class ApiEndpoints
         FiscalApi.Map(secured);
         VatApi.Map(secured);
         OpeningApi.Map(secured);
+        BudgetApi.Map(secured);
         OfficeApi.Map(secured);
         ReportsApi.Map(secured);
 

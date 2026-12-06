@@ -103,6 +103,7 @@
 | 76 | `/vat-return` | `Pages/Accounting/VatReturnPage.razor` | حسابات | D (الفترة، سطر الحالة، ثلاث بطاقات، خانات الإقرار، المسودة، الاعتماد، السداد، الإقرارات المحفوظة) | 614 | ✅ الدفعة 8ز-2 (بانتظار الموافقة) |
 | 77 | `/vat-return/{id}/print` | `Pages/Accounting/VatReturnPrintPage.razor` | حسابات | P (المحل، بيانات الإقرار، الخانات، الصافي، السداد، التوقيعات) | 101 | ✅ الدفعة 8ز-2 (بانتظار الموافقة) |
 | 78 | `/opening-balances` | `Pages/Accounting/OpeningBalancesPage.razor` | حسابات | D (التاريخ، إجمالي 3900 ومصادره، ست تبويبات: الحسابات، العملاء، الموردون، الصناديق، البنوك، المخزون بالاستيراد من Excel وقالبه) | 102 | ✅ الدفعة 8ز-3 (بانتظار الموافقة) |
+| 79 | `/budget` | `Pages/Accounting/BudgetPage.razor` | حسابات | D (الموازنة والإنشاء والملء من الفعلي، ثلاث بطاقات، محرر السطر بالأشهر والتوزيع السنوي، أسطر الموازنة، المقارنة بالفعلي ببطاقاتها وجدولها) | 103 | ✅ الدفعة 8ز-4 (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -676,3 +677,8 @@
 - رفع الملف بـ `MudFileUpload` (`CustomContent` + `OpenFilePickerAsync`، MudBlazor 9)، وقراءة `.xlsx` وكتابته بـ `RetailStore.Domain/Common/XlsxSheet` بلا مكتبة.
 - أُضيفت `erp.downloadBytes(fileName, base64, mime)` إلى `erp.js` في الـ Kit لتنزيل ملف ثنائي (قالب Excel).
 - اللقطات: فاتح / داكن، عربي / إنجليزي، 1440 / 768 بكسل.
+
+## 39) الخطة 8، الدفعة 8ز-4: الموازنة التقديرية (✅ بانتظار الموافقة)
+الوثيقة: `docs/103-Web-Budget.md`. الصفحة بالقالب D منسوخة من `Pages/Accounting/OpeningBalancesPage.razor` (بطاقة الاختيار والأوامر، صف `StatCard`، محرر السطر بـ `LookupField` للحساب و`MudNumericField` لكل شهر، `EntityGrid` بـ `RowClick` و`erp-wide-grid`)، ثم المقارنة بـ `MudDatePicker` وصف `StatCard` (الانحراف أخضر أو أحمر) و`EntityGrid` بـ `StatusChip` للتقييم.
+- لا مكون مشترك جديد ولا صنف CSS جديد.
+- اللقطات: فاتح / داكن، عربي / إنجليزي، 1440 / 768 بكسل، بلا تمرير أفقي للصفحة.

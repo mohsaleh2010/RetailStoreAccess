@@ -45,6 +45,7 @@ public static class WorkPages
         new("period-closing", "frmPeriodClosing", "إقفال الفترات والسنة المالية", "بعد الإقفال لا يُضاف ولا يُعدَّل ولا يُحذف أي مستند بتاريخ مقفل"),
         new("vat-return", "frmVatReturn", "إقرار ضريبة القيمة المضافة", "خانات نموذج الإقرار الضريبي من المستندات، ثم الاعتماد وقيد التسوية والسداد"),
         new("opening-balances", "frmOpeningBalances", "أرصدة بداية التشغيل", "رصيد كل حساب وعميل ومورد وصندوق وبنك وصنف يوم بدء التشغيل، مقابل حساب الأرصدة الافتتاحية"),
+        new("budget", "frmBudget", "الموازنة التقديرية", "مبلغ شهري لكل حساب إيرادات أو مصروفات (ويمكن لكل مركز)، ثم المقارنة بالفعلي"),
         new("financials", "frmFinancials", "القوائم المالية", "قائمة الدخل والميزانية من القيود، مع فترة المقارنة"),
         new("sales-returns", "frmSalesReturn", "مرتجعات المبيعات", "إشعار دائن من رقم الفاتورة: الكمية المرتجعة، والرد نقدًا أو الخصم من الرصيد"),
         new("purchase-returns", "frmPurchaseReturn", "مرتجعات المشتريات", "إرجاع أصناف فاتورة شراء للمورد: نقدًا أو خصمًا من المستحق له"),
@@ -226,6 +227,22 @@ public static class WorkPages
     public const string TemplateSavedNote = "اكتب الكميات والتكلفة، ثم «استيراد من Excel».";
     public const string FileReadError = "تعذر قراءة الملف:";
     public const string OpeningTemplateName = "OpeningStock";
+
+    /// <summary>The texts of frmBudget (plan 8, batch 8G-4, docs/103: BudgetTotals, BudgetCreate, BudgetAddAccounts, BudgetFill,
+    /// BudgetSpread, BudgetDelete).</summary>
+    public const string CreateBudgetFirst = "أنشئ موازنة للسنة.";
+    public const string BudgetCreated = "أُنشئت الموازنة بسطر لكل حساب إيرادات ومصروفات";
+    public const string BudgetCreatedNote = "اكتب المبالغ، أو انسخها من فعلي سنة سابقة.";
+    public const string AccountsAddedSuffix = "حساب.";
+    public const string FillYearMissing = "اكتب السنة التي يُنسخ فعليها.";
+    public const string AskFillBudget = "ملء كل أشهر الموازنة من فعلي سنة";
+    public const string AskFillBudgetBy = "بزيادة";
+    public const string AskFillBudgetNote = "تُستبدل المبالغ الحالية.";
+    public const string SpreadMissing = "اختر سطرًا في الجدول واكتب المبلغ السنوي.";
+    public const string AskDeleteBudget = "حذف الموازنة كلها بأسطرها؟";
+
+    /// <summary>The months of the lines (forms_budget.MONTHS).</summary>
+    public static readonly string[] MonthNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 
     public static string SubTypeName(string subType) => subType == "STANDARD" ? "فاتورة ضريبية" : "فاتورة ضريبية مبسطة";
 

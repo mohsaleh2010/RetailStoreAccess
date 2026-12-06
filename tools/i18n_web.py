@@ -653,6 +653,9 @@ WEB_EN = {
     "وقت التسوية": "Settled at",
     "يحمّل من": "Loads from",
     "يوم جديد": "New day",
+    # plan 8, batch 8G-4 (docs/103): the budget
+    'تعديل السطر': 'Edit the line',
+    'لا توجد أسطر': 'No lines',
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
