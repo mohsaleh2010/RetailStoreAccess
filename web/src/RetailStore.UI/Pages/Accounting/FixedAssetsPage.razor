@@ -1,0 +1,540 @@
+@page "/fixed-assets"
+@attribute [Authorize]
+@inject AssetService AssetSvc
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template A with operations (docs/ui-inventory.md section 8) for frmAssets (plan 8, batch 8H-1, docs/104): PageHeader (new asset F4,
+   the monthly depreciation, print the register) -> EntityGrid of the assets (lstAssets = FixedAssetsQuery: a click shows one) -> the
+   card of the asset (AssetShow): the figures as StatCard (lblAssetInfo), the data, the purchase source (the fields of the source chosen
+   only, AssetSourceChanged), the depreciation (the rate of the declining balance only) and the cost centre, then save / delete / the
+   revaluation and transfer screen -> the sale or scrapping (AssetDispose / AssetUndoDisposal). Every question is the one of the Access
+   screen through ConfirmDialog; the work is AssetService = modAssets. *@
+<PageHeader Title="@L.T("الأصول الثابتة")" Description="@L.T("سجل الأصول وقيد شرائها، والإهلاك بالقسط الثابت أو المتناقص، والبيع أو الاستبعاد")"
+            Icon="@NavGroups.IconOf("fixed-assets")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="New">
+                @L.T("أصل جديد") <kbd class="erp-kbd">F4</kbd>
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("depreciation")" Href="/depreciation">@L.T("الإهلاك الشهري")</MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" Href="/reports?report=FIXED_ASSETS">
+                @L.T("طباعة السجل")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnSave="Save" OnNew="New" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4 erp-prewrap" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+
+    <EntityGrid T="AssetRow" Items="rows" Loading="busy" Filterable="false" Class="mb-4 erp-wide-grid" RowClick="r => Show(r.AssetID)"
+                Title="@L.T("الأصول")" ExportName="@L.T("الأصول الثابتة")"
+                SearchText="@(r => r.AssetCode + " " + r.AssetName + " " + r.AssetGroup)" EmptyText="@L.T("لا توجد أصول ثابتة.")">
+        <Columns>
+            <PropertyColumn T="AssetRow" TProperty="string" Property="r => r.AssetCode" Title="@L.T("الرقم")" />
+            <PropertyColumn T="AssetRow" TProperty="string" Property="r => r.AssetName" Title="@L.T("الأصل")" />
+            <PropertyColumn T="AssetRow" TProperty="string" Property="r => r.AssetGroup" Title="@L.T("المجموعة")" />
+            <TemplateColumn T="AssetRow" Title="@L.T("الشراء")" SortBy="r => r.PurchaseDate">
+                <CellTemplate><bdi class="erp-num" dir="ltr">@ErpFormat.Date(context.Item.PurchaseDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AssetRow" Title="@L.T("تكلفة الأصل")" SortBy="r => r.Cost">
+                <CellTemplate><MoneyText Value="context.Item.Cost" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AssetRow" Title="@L.T("مجمع الإهلاك")" SortBy="r => r.AccumDep">
+                <CellTemplate><MoneyText Value="context.Item.AccumDep" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AssetRow" Title="@L.T("القيمة الدفترية")" SortBy="r => r.BookValue">
+                <CellTemplate><MoneyText Value="context.Item.BookValue" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AssetRow" Title="@L.T("الحالة")" SortBy="r => r.Status">
+                <CellTemplate><StatusChip Text="@StatusText(context.Item.Status)" Color="@StatusColor(context.Item.Status)" /></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <div class="d-flex flex-wrap align-center gap-2 mb-3">
+            <MudText Typo="Typo.subtitle1">@(view is null ? L.T("أصل جديد") : view.Row.AssetCode + "  " + view.Row.AssetName)</MudText>
+            @if (view is not null)
+            {
+                <StatusChip Text="@StatusText(view.Row.Status)" Color="@StatusColor(view.Row.Status)" />
+            }
+        </div>
+        @if (view is null)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Primary" Class="mb-3">
+                @L.T(WorkPages.NewAssetFirstMonth) <MoneyText Value="@AssetService.FirstMonthDepreciation(method, rate, cost ?? 0, salvage, life)" />
+            </MudText>
+        }
+        else
+        {
+            <MudGrid Spacing="3" Class="mb-3">
+                <MudItem xs="6" md="3">
+                    <StatCard Title="@L.T("مجمع الإهلاك")" Icon="@Icons.Material.Outlined.TrendingDown" Color="Color.Warning">
+                        <ValueContent><MoneyText Value="view.Row.AccumDep" /></ValueContent>
+                    </StatCard>
+                </MudItem>
+                <MudItem xs="6" md="3">
+                    <StatCard Title="@L.T("القيمة الدفترية")" Icon="@Icons.Material.Outlined.AccountBalanceWallet" Color="Color.Primary">
+                        <ValueContent><MoneyText Value="view.Row.BookValue" /></ValueContent>
+                    </StatCard>
+                </MudItem>
+                <MudItem xs="6" md="3">
+                    <StatCard Title="@L.T("قسط الشهر")" Icon="@Icons.Material.Outlined.CalendarMonth" Color="Color.Info">
+                        <ValueContent><MoneyText Value="view.Row.MonthlyDep" /></ValueContent>
+                    </StatCard>
+                </MudItem>
+                <MudItem xs="6" md="3">
+                    <StatCard Title="@L.T("إعادة التقييم")" Icon="@Icons.Material.Outlined.PublishedWithChanges" Color="Color.Secondary">
+                        <ValueContent><MoneyText Value="view.Row.RevalTotal" /></ValueContent>
+                    </StatCard>
+                </MudItem>
+            </MudGrid>
+            <MudText Typo="Typo.body2" Class="mb-3">
+                <bdi class="erp-num" dir="ltr">@view.Row.DepMonths</bdi> @L.T("شهرًا مسجلة") · @(view.Row.DepMethod == "DB" ? L.T("القسط المتناقص") : L.T("القسط الثابت"))
+                @if (view.Row.Status == "DISPOSED" && view.Row.DisposalDate is { } dd)
+                {
+                    <span> — @L.T("مستبعد في") <bdi class="erp-num" dir="ltr">@ErpFormat.Date(dd)</bdi></span>
+                    @if (view.Row.DisposalProceeds > 0)
+                    {
+                        <span> @L.T("بثمن") <MoneyText Value="view.Row.DisposalProceeds" /></span>
+                    }
+                }
+            </MudText>
+        }
+
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="6">
+                <MudTextField @bind-Value="name" Label="@L.T("اسم الأصل")" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="150"
+                              data-erp-first="true" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <LookupField T="AssetChoice" Label="@L.T("حساب الأصل (المجموعة)")" Items="accounts" @bind-Value="account" NameOf="a => a.Name" />
+            </MudItem>
+            <MudItem xs="6" md="3">
+                <MudDatePicker @bind-Date="purchaseDate" Label="@L.T("تاريخ الشراء")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+            </MudItem>
+            <MudItem xs="6" md="3">
+                <MudNumericField T="decimal?" @bind-Value="cost" Label="@L.T("التكلفة بدون الضريبة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="6" md="3">
+                <MudNumericField T="decimal" @bind-Value="inputVat" Label="@L.T("ضريبة المدخلات")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" Disabled="@(source == "OPENING")" />
+            </MudItem>
+            <MudItem xs="6" md="3">
+                <MudSelect T="int?" @bind-Value="centerId" Label="@L.T("مركز التكلفة")" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true">
+                    @foreach (var c in centers)
+                    {
+                        <MudSelectItem T="int?" Value="c.ID">@c.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+
+            <MudItem xs="12"><MudText Typo="Typo.subtitle2">@L.T("مصدر الشراء")</MudText></MudItem>
+            <MudItem xs="12" md="4">
+                <MudSelect T="string" @bind-Value="source" Label="@L.T("مصدر الشراء")" Variant="Variant.Outlined" Margin="Margin.Dense">
+                    <MudSelectItem T="string" Value="@("BANK")">@L.T("من البنك")</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("CASHBOX")">@L.T("من صندوق")</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("ACCOUNT")">@L.T("على حساب آخر (مستحقات أو قرض...)")</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("OPENING")">@L.T("موجود قبل البرنامج (رصيد افتتاحي)")</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            @if (source == "BANK")
+            {
+                <MudItem xs="12" md="4">
+                    <MudSelect T="int?" @bind-Value="bankId" Label="@L.T("البنك")" Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var b in banks)
+                        {
+                            <MudSelectItem T="int?" Value="b.ID">@b.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+            }
+            else if (source == "CASHBOX")
+            {
+                <MudItem xs="12" md="4">
+                    <MudSelect T="int?" @bind-Value="boxId" Label="@L.T("الصندوق")" Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var b in boxes)
+                        {
+                            <MudSelectItem T="int?" Value="b.ID">@b.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+            }
+            else if (source == "ACCOUNT")
+            {
+                <MudItem xs="12" md="8">
+                    <LookupField T="AssetChoice" Label="@L.T("الحساب الدائن")" Items="counters" @bind-Value="counter" NameOf="a => a.Name" />
+                </MudItem>
+            }
+            else if (source == "OPENING")
+            {
+                <MudItem xs="12" md="4">
+                    <MudNumericField T="decimal" @bind-Value="openingAccum" Label="@L.T("إهلاك سابق")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" />
+                </MudItem>
+            }
+
+            <MudItem xs="12"><MudText Typo="Typo.subtitle2">@L.T("طريقة الإهلاك")</MudText></MudItem>
+            <MudItem xs="6" md="3">
+                <MudSelect T="string" Value="method" ValueChanged="MethodChanged" Label="@L.T("الطريقة")" Variant="Variant.Outlined" Margin="Margin.Dense">
+                    <MudSelectItem T="string" Value="@("SL")">@L.T("القسط الثابت")</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("DB")">@L.T("القسط المتناقص")</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="6" md="2">
+                <MudNumericField T="double" @bind-Value="rate" Label="@L.T("النسبة السنوية")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" Disabled="@(method != "DB")" />
+            </MudItem>
+            <MudItem xs="6" md="2">
+                <MudNumericField T="int" @bind-Value="life" Label="@L.T("العمر (شهر)")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="6" md="2">
+                <MudNumericField T="decimal" @bind-Value="salvage" Label="@L.T("القيمة المتبقية")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="12" md="3">
+                <MudDatePicker @bind-Date="depStart" Label="@L.T("بداية الإهلاك")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField @bind-Value="notes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="255" />
+            </MudItem>
+            <MudItem xs="12" Class="d-flex flex-wrap align-center gap-2">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="Save" Disabled="busy">
+                    @L.T("حفظ الأصل") <kbd class="erp-kbd">F2</kbd>
+                </MudButton>
+                @if (view is not null)
+                {
+                    <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("asset-changes")" Href="@("/asset-changes?id=" + view.Asset.AssetID)">
+                        @L.T("إعادة التقييم والنقل")
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="Delete" Disabled="busy">
+                        @L.T("حذف")
+                    </MudButton>
+                }
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (view is not null)
+    {
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("بيع الأصل المعروض أو استبعاده")</MudText>
+            <MudGrid Spacing="3">
+                <MudItem xs="6" md="3">
+                    <MudDatePicker @bind-Date="disposalDate" Label="@L.T("التاريخ")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" Disabled="@Disposed" />
+                </MudItem>
+                <MudItem xs="6" md="3">
+                    <MudSelect T="string" @bind-Value="disposalTo" Label="@L.T("بيع / استبعاد")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Disabled="@Disposed">
+                        <MudSelectItem T="string" Value="@("BANK")">@L.T("بيع - الثمن في البنك")</MudSelectItem>
+                        <MudSelectItem T="string" Value="@("CASHBOX")">@L.T("بيع - الثمن في صندوق")</MudSelectItem>
+                        <MudSelectItem T="string" Value="@("NONE")">@L.T("استبعاد بدون ثمن (تلف أو فقد)")</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                @if (disposalTo == "BANK")
+                {
+                    <MudItem xs="12" md="3">
+                        <MudSelect T="int?" @bind-Value="disposalBankId" Label="@L.T("البنك")" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="@Disposed">
+                            @foreach (var b in banks)
+                            {
+                                <MudSelectItem T="int?" Value="b.ID">@b.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                }
+                else if (disposalTo == "CASHBOX")
+                {
+                    <MudItem xs="12" md="3">
+                        <MudSelect T="int?" @bind-Value="disposalBoxId" Label="@L.T("الصندوق")" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="@Disposed">
+                            @foreach (var b in boxes)
+                            {
+                                <MudSelectItem T="int?" Value="b.ID">@b.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                }
+                <MudItem xs="6" md="3">
+                    <MudNumericField T="decimal" @bind-Value="proceeds" Label="@L.T("الثمن قبل الضريبة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" Disabled="@Disposed" />
+                </MudItem>
+                <MudItem xs="6" md="3" Class="d-flex align-center">
+                    <MudCheckBox T="bool" @bind-Value="withVat" Label="@L.T("خاضع للضريبة")" Disabled="@Disposed" />
+                </MudItem>
+                <MudItem xs="12" Class="d-flex flex-wrap gap-2">
+                    @if (Disposed)
+                    {
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Undo" OnClick="UndoDisposal" Disabled="busy">
+                            @L.T("إلغاء الاستبعاد")
+                        </MudButton>
+                    }
+                    else
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Sell" OnClick="DisposeAsset" Disabled="busy">
+                            @L.T("بيع / استبعاد")
+                        </MudButton>
+                    }
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? Id { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Warning;
+    private List<AssetRow> rows = [];
+    private List<AssetChoice> accounts = [], counters = [], banks = [], boxes = [], centers = [];
+    private AssetView? view;
+
+    private string? name, notes;
+    private AssetChoice? account, counter;
+    private DateTime? purchaseDate, depStart, disposalDate;
+    private decimal? cost;
+    private decimal inputVat, salvage, openingAccum, proceeds;
+    private int life = 60;
+    private string method = "SL", source = "BANK", disposalTo = "BANK";
+    private double rate;
+    private int? bankId, boxId, centerId, disposalBankId, disposalBoxId;
+    private bool withVat;
+
+    private bool Disposed => view?.Row.Status == "DISPOSED";
+
+    private string StatusText(string status) => status == "ACTIVE" ? L.T("قائم") : L.T("مستبعد");
+
+    private static Color StatusColor(string status) => status == "ACTIVE" ? Color.Success : Color.Default;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), AssetService.AssetsForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        accounts = await AssetSvc.AssetAccountsAsync(L.English);
+        counters = await AssetSvc.CounterAccountsAsync(L.English);
+        (banks, boxes, centers) = await AssetSvc.ChoicesAsync(L.English);
+        await New();
+        if (Id is > 0)
+        {
+            await Show(Id.Value);
+        }
+        await Refresh();
+    }
+
+    private void Say(string text, Severity s)
+    {
+        message = text;
+        severity = s;
+    }
+
+    private async Task Refresh()
+    {
+        busy = true;
+        try
+        {
+            rows = await AssetSvc.AssetsAsync(L.English);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>AssetNew.</summary>
+    private async Task New()
+    {
+        view = null;
+        name = notes = null;
+        account = counter = null;
+        purchaseDate = depStart = disposalDate = DateTime.Today;
+        cost = null;
+        inputVat = openingAccum = proceeds = 0;
+        salvage = 0;
+        life = 60;
+        method = "SL";
+        rate = 0;
+        source = "BANK";
+        boxId = null;
+        (bankId, centerId) = await AssetSvc.NewDefaultsAsync(UserInfo.EmployeeId(user));
+        disposalTo = "BANK";
+        disposalBankId = disposalBoxId = null;
+        withVat = false;
+    }
+
+    /// <summary>AssetShow.</summary>
+    private async Task Show(int id)
+    {
+        var v = await AssetSvc.ShowAsync(id, L.English);
+        if (v is null)
+        {
+            return;
+        }
+        view = v;
+        var a = v.Asset;
+        name = a.AssetName;
+        account = accounts.FirstOrDefault(x => x.ID == a.AssetAccount) ?? new AssetChoice(a.AssetAccount, a.AssetAccount + " " + v.Row.AssetGroup);
+        purchaseDate = a.PurchaseDate;
+        depStart = a.DepStartDate;
+        cost = a.Cost;
+        inputVat = a.InputVAT;
+        salvage = a.SalvageValue;
+        life = a.UsefulLifeMonths;
+        method = a.DepMethod;
+        rate = (double)a.DepRate;
+        source = a.SourceType;
+        bankId = a.BankID;
+        boxId = a.CashBoxID;
+        counter = a.CounterAccount is { } c ? counters.FirstOrDefault(x => x.ID == c) : null;
+        openingAccum = a.OpeningAccumDep;
+        notes = a.Notes;
+        centerId = a.CostCenterID;
+        if (a.Status == "DISPOSED")
+        {
+            disposalDate = a.DisposalDate;
+            proceeds = a.DisposalProceeds;
+            disposalTo = a.DisposalTo ?? "NONE";
+            disposalBankId = a.DisposalBankID;
+            disposalBoxId = a.DisposalCashBoxID;
+            withVat = a.DisposalVAT != 0;
+        }
+        else
+        {
+            disposalDate = DateTime.Today;
+            proceeds = 0;
+            disposalTo = "BANK";
+            withVat = false;
+        }
+    }
+
+    /// <summary>AssetMethodChanged: the straight line has no rate.</summary>
+    private void MethodChanged(string value)
+    {
+        method = value;
+        if (method == "SL")
+        {
+            rate = 0;
+        }
+    }
+
+    /// <summary>AssetSave.</summary>
+    private async Task Save()
+    {
+        int id = view?.Asset.AssetID ?? 0;
+        busy = true;
+        try
+        {
+            var (msg, saved) = await AssetSvc.SaveAsync(UserInfo.Acting(user), id,
+                new AssetRequest(name, account?.ID, purchaseDate, cost ?? 0, inputVat, salvage, life, depStart, source, bankId, boxId, counter?.ID,
+                                 openingAccum, notes, method, rate, centerId));
+            if (msg.Length > 0)
+            {
+                Say(L.T(msg), Severity.Warning);
+                return;
+            }
+            Say(L.T(id == 0 ? WorkPages.AssetSaved : WorkPages.AssetEdited), Severity.Success);
+            await Show(saved);
+        }
+        finally
+        {
+            busy = false;
+        }
+        await Refresh();
+    }
+
+    /// <summary>AssetDelete.</summary>
+    private async Task Delete()
+    {
+        if (view is null || !await ConfirmDialog.AskAsync(Dialogs, L.T("حذف"), L.T(WorkPages.AskDeleteAsset), L.T("حذف")))
+        {
+            return;
+        }
+        string msg = await AssetSvc.DeleteAsync(UserInfo.Acting(user), view.Asset.AssetID);
+        if (await AssetSvc.ShowAsync(view.Asset.AssetID, L.English) is null)
+        {
+            message = "";
+            await New();
+        }
+        else
+        {
+            Say(L.T(msg), Severity.Warning);
+        }
+        await Refresh();
+    }
+
+    /// <summary>AssetDispose.</summary>
+    private async Task DisposeAsset()
+    {
+        if (view is null)
+        {
+            Say(L.T(WorkPages.PickAsset), Severity.Warning);
+            return;
+        }
+        string day = ErpFormat.Date(disposalDate ?? DateTime.Today);
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("بيع / استبعاد"), L.T(WorkPages.AskDisposeAsset) + " " + day + "؟", L.T("بيع / استبعاد"),
+                                          Color.Primary))
+        {
+            return;
+        }
+        int id = view.Asset.AssetID;
+        string msg = await AssetSvc.DisposeAsync(UserInfo.Acting(user), id,
+            new DisposalRequest(disposalDate, proceeds, disposalTo, disposalBankId, disposalBoxId, withVat));
+        await Show(id);
+        if (!Disposed)
+        {
+            Say(L.T(msg), Severity.Warning);
+        }
+        else
+        {
+            message = msg.Length > 0 ? L.T(msg) : "";
+        }
+        await Refresh();
+    }
+
+    /// <summary>AssetUndoDisposal.</summary>
+    private async Task UndoDisposal()
+    {
+        if (view is null || !await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الاستبعاد"), L.T(WorkPages.AskUndoDisposal), L.T("إلغاء الاستبعاد"),
+                                                          Color.Primary))
+        {
+            return;
+        }
+        int id = view.Asset.AssetID;
+        string msg = await AssetSvc.UndoDisposalAsync(UserInfo.Acting(user), id);
+        await Show(id);
+        if (Disposed)
+        {
+            Say(L.T(msg), Severity.Warning);
+        }
+        await Refresh();
+    }
+}

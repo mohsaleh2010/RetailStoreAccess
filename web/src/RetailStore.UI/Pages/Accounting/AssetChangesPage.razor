@@ -1,0 +1,349 @@
+@page "/asset-changes"
+@attribute [Authorize]
+@inject AssetService AssetSvc
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template B (docs/ui-inventory.md section 8) for frmAssetChanges (plan 8, batch 8H-1, docs/104; ?id= = the OpenArgs of Access): PageHeader
+   (the fixed assets) -> the asset (LookupField of the assets in use) with its book value, cost centre and status as StatCard (lblAsset)
+   -> the revaluation (date, new value, months left = RevalMonthsLeft of the day, notes; delete the last one) beside the transfer (date,
+   to the cost centre, notes; delete the last one) -> EntityGrid of the revaluations (lstRevals) and of the transfers (lstTransfers). The
+   questions are those of AssetChangesRevalue / UndoReval / Transfer / UndoTransfer; the work is AssetService = modAssets. *@
+<PageHeader Title="@L.T("إعادة تقييم الأصول ونقلها")" Description="@L.T("قيمة جديدة للأصل وعمره الباقي، أو نقله إلى فرع أو مركز تكلفة آخر")"
+            Icon="@NavGroups.IconOf("asset-changes")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("fixed-assets")"
+                       Href="@(assetId > 0 ? "/fixed-assets?id=" + assetId : "/fixed-assets")">@L.T("الأصول الثابتة")</MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4 erp-prewrap" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="6">
+                <LookupField T="AssetRow" Label="@L.T("الأصل")" Items="assets" Value="picked" ValueChanged="Pick" CodeOf="a => a.AssetCode"
+                             NameOf="a => a.AssetName" />
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (view is null)
+    {
+        <EmptyState Icon="@NavGroups.IconOf("fixed-assets")" Title="@L.T(WorkPages.PickAssetOfAssets)" />
+    }
+    else
+    {
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("القيمة الدفترية")" Icon="@Icons.Material.Outlined.AccountBalanceWallet" Color="Color.Primary">
+                    <ValueContent><MoneyText Value="view.Asset.BookValue" /></ValueContent>
+                </StatCard>
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("مركز التكلفة")" Icon="@Icons.Material.Outlined.Hub" Color="Color.Info">
+                    <ValueContent>@(view.Asset.CenterName.Length > 0 ? view.Asset.CenterName : "-")</ValueContent>
+                </StatCard>
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("الحالة")" Icon="@Icons.Material.Outlined.Info" Color="@(view.Asset.Status == "ACTIVE" ? Color.Success : Color.Default)">
+                    <ValueContent>@(view.Asset.Status == "ACTIVE" ? L.T("قائم") : L.T("مستبعد"))</ValueContent>
+                </StatCard>
+            </MudItem>
+        </MudGrid>
+
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="12" lg="6">
+                <MudPaper Outlined="true" Class="pa-4 erp-fill">
+                    <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("إعادة التقييم")</MudText>
+                    <MudGrid Spacing="3">
+                        <MudItem xs="6">
+                            <MudDatePicker Date="revalDate" DateChanged="RevalDateChanged" Label="@L.T("التاريخ")" Variant="Variant.Outlined"
+                                           Margin="Margin.Dense" Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+                        </MudItem>
+                        <MudItem xs="6">
+                            <MudNumericField T="decimal?" @bind-Value="newValue" Label="@L.T("القيمة الجديدة")" Variant="Variant.Outlined"
+                                             Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num" />
+                        </MudItem>
+                        <MudItem xs="6">
+                            <MudNumericField T="int" @bind-Value="monthsLeft" Label="@L.T("العمر الباقي (شهر)")" Variant="Variant.Outlined"
+                                             Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num" />
+                        </MudItem>
+                        <MudItem xs="6">
+                            <MudTextField @bind-Value="revalNotes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="255" />
+                        </MudItem>
+                        <MudItem xs="12" Class="d-flex flex-wrap gap-2">
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.PublishedWithChanges"
+                                       OnClick="Revalue" Disabled="busy">@L.T("إعادة التقييم")</MudButton>
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="UndoReval"
+                                       Disabled="busy || view.Revaluations.Count == 0">@L.T("حذف آخر تقييم")</MudButton>
+                        </MudItem>
+                    </MudGrid>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" lg="6">
+                <MudPaper Outlined="true" Class="pa-4 erp-fill">
+                    <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("النقل إلى فرع أو مركز تكلفة آخر")</MudText>
+                    <MudGrid Spacing="3">
+                        <MudItem xs="6">
+                            <MudDatePicker @bind-Date="transferDate" Label="@L.T("التاريخ")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                           Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+                        </MudItem>
+                        <MudItem xs="6">
+                            <MudSelect T="int?" @bind-Value="toCenter" Label="@L.T("إلى مركز التكلفة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Clearable="true">
+                                @foreach (var c in centers)
+                                {
+                                    <MudSelectItem T="int?" Value="c.ID">@c.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="transferNotes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="255" />
+                        </MudItem>
+                        <MudItem xs="12" Class="d-flex flex-wrap gap-2">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.MoveUp" OnClick="Transfer"
+                                       Disabled="busy">@L.T("نقل الأصل")</MudButton>
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="UndoTransfer"
+                                       Disabled="busy || view.Transfers.Count == 0">@L.T("حذف آخر نقل")</MudButton>
+                        </MudItem>
+                    </MudGrid>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+
+        <EntityGrid T="RevaluationRow" Items="view.Revaluations" Filterable="false" Class="mb-4 erp-wide-grid" Title="@L.T("إعادة التقييم")"
+                    ExportName="@L.T("إعادة التقييم")" SearchText="@(r => r.RevalNumber)" EmptyText="@L.T("لا توجد إعادة تقييم للأصل.")">
+            <Columns>
+                <PropertyColumn T="RevaluationRow" TProperty="string" Property="r => r.RevalNumber" Title="@L.T("الرقم")" />
+                <TemplateColumn T="RevaluationRow" Title="@L.T("التاريخ")" SortBy="r => r.RevalDate">
+                    <CellTemplate><bdi class="erp-num" dir="ltr">@ErpFormat.Date(context.Item.RevalDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="RevaluationRow" Title="@L.T("القيمة الدفترية قبلها")" SortBy="r => r.BookValueBefore">
+                    <CellTemplate><MoneyText Value="context.Item.BookValueBefore" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="RevaluationRow" Title="@L.T("القيمة بعد التقييم")" SortBy="r => r.NewValue">
+                    <CellTemplate><MoneyText Value="context.Item.NewValue" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="RevaluationRow" Title="@L.T("الفرق")" SortBy="r => r.ValueChange">
+                    <CellTemplate><MoneyText Value="context.Item.ValueChange" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="RevaluationRow" Title="@L.T("فائض التقييم")" SortBy="r => r.SurplusPart">
+                    <CellTemplate><MoneyText Value="context.Item.SurplusPart" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="RevaluationRow" Title="@L.T("خسارة الانخفاض")" SortBy="r => r.LossPart">
+                    <CellTemplate><MoneyText Value="context.Item.LossPart" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="RevaluationRow" Title="@L.T("العمر الباقي")" SortBy="r => r.MonthsLeft">
+                    <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.MonthsLeft</bdi></CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+
+        <EntityGrid T="AssetTransferRow" Items="view.Transfers" Filterable="false" Class="mb-4 erp-wide-grid" Title="@L.T("نقل الأصل")"
+                    ExportName="@L.T("نقل الأصل")" SearchText="@(r => r.TransferNumber + " " + r.FromCenter + " " + r.ToCenter)"
+                    EmptyText="@L.T("لا يوجد نقل للأصل.")">
+            <Columns>
+                <PropertyColumn T="AssetTransferRow" TProperty="string" Property="r => r.TransferNumber" Title="@L.T("الرقم")" />
+                <TemplateColumn T="AssetTransferRow" Title="@L.T("التاريخ")" SortBy="r => r.TransferDate">
+                    <CellTemplate><bdi class="erp-num" dir="ltr">@ErpFormat.Date(context.Item.TransferDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="AssetTransferRow" TProperty="string" Property="r => r.FromCenter" Title="@L.T("من مركز")" />
+                <PropertyColumn T="AssetTransferRow" TProperty="string" Property="r => r.ToCenter" Title="@L.T("إلى مركز")" />
+                <TemplateColumn T="AssetTransferRow" Title="@L.T("قيمة الأصل")" SortBy="r => r.AssetValue">
+                    <CellTemplate><MoneyText Value="context.Item.AssetValue" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="AssetTransferRow" Title="@L.T("مجمع الإهلاك")" SortBy="r => r.AccumDep">
+                    <CellTemplate><MoneyText Value="context.Item.AccumDep" /></CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? Id { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Warning;
+    private List<AssetRow> assets = [];
+    private List<AssetChoice> centers = [];
+    private AssetRow? picked;
+    private int assetId;
+    private AssetChangesView? view;
+    private DateTime? revalDate = DateTime.Today, transferDate = DateTime.Today;
+    private decimal? newValue;
+    private int monthsLeft;
+    private int? toCenter;
+    private string? revalNotes, transferNotes;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), AssetService.ChangesForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        (_, _, centers) = await AssetSvc.ChoicesAsync(L.English);
+        assets = await AssetSvc.AssetsAsync(L.English);
+        if (Id is > 0)
+        {
+            await Pick(assets.FirstOrDefault(a => a.AssetID == Id.Value));
+        }
+    }
+
+    private void Say(string text, Severity s)
+    {
+        message = text;
+        severity = s;
+    }
+
+    private async Task Pick(AssetRow? a)
+    {
+        picked = a;
+        assetId = a?.AssetID ?? 0;
+        message = "";
+        await Refresh();
+    }
+
+    /// <summary>AssetChangesRefresh: the asset, an empty new value and the months left of the day.</summary>
+    private async Task Refresh()
+    {
+        view = assetId == 0 ? null : await AssetSvc.ChangesAsync(assetId, revalDate ?? DateTime.Today, L.English);
+        newValue = null;
+        monthsLeft = view?.MonthsLeft ?? 0;
+        assets = await AssetSvc.AssetsAsync(L.English);
+        picked = assets.FirstOrDefault(a => a.AssetID == assetId);
+    }
+
+    private async Task RevalDateChanged(DateTime? d)
+    {
+        revalDate = d;
+        if (assetId > 0)
+        {
+            var v = await AssetSvc.ChangesAsync(assetId, d ?? DateTime.Today, L.English);
+            monthsLeft = v?.MonthsLeft ?? monthsLeft;
+        }
+    }
+
+    /// <summary>AssetChangesRevalue.</summary>
+    private async Task Revalue()
+    {
+        if (newValue is null)
+        {
+            Say(L.T(WorkPages.NewValueMissing), Severity.Warning);
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إعادة التقييم"), L.T(WorkPages.AskRevalue) + " " + ErpFormat.Money(newValue) + "؟",
+                                          L.T("إعادة التقييم"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            var (msg, id) = await AssetSvc.RevalueAsync(UserInfo.Acting(user), assetId, revalDate, newValue.Value, monthsLeft, revalNotes);
+            if (id == 0)
+            {
+                Say(L.T(msg), Severity.Warning);
+            }
+            else
+            {
+                revalNotes = null;
+                Say(L.T(WorkPages.Revalued), Severity.Success);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+        await Refresh();
+    }
+
+    /// <summary>AssetChangesUndoReval.</summary>
+    private async Task UndoReval()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف آخر تقييم"), L.T(WorkPages.AskDeleteRevaluation), L.T("حذف")))
+        {
+            return;
+        }
+        string msg = await AssetSvc.DeleteLastRevaluationAsync(UserInfo.Acting(user), assetId);
+        if (msg.Length > 0)
+        {
+            Say(L.T(msg), Severity.Warning);
+        }
+        else
+        {
+            message = "";
+        }
+        await Refresh();
+    }
+
+    /// <summary>AssetChangesTransfer.</summary>
+    private async Task Transfer()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("نقل الأصل"), L.T(WorkPages.AskTransferAsset), L.T("نقل الأصل"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            var (msg, id) = await AssetSvc.TransferAsync(UserInfo.Acting(user), assetId, transferDate, toCenter, transferNotes);
+            if (id == 0)
+            {
+                Say(L.T(msg), Severity.Warning);
+            }
+            else
+            {
+                transferNotes = null;
+                Say(L.T(WorkPages.AssetTransferred), Severity.Success);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+        await Refresh();
+    }
+
+    /// <summary>AssetChangesUndoTransfer.</summary>
+    private async Task UndoTransfer()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف آخر نقل"), L.T(WorkPages.AskDeleteAssetTransfer), L.T("حذف")))
+        {
+            return;
+        }
+        string msg = await AssetSvc.DeleteLastTransferAsync(UserInfo.Acting(user), assetId);
+        if (msg.Length > 0)
+        {
+            Say(L.T(msg), Severity.Warning);
+        }
+        else
+        {
+            message = "";
+        }
+        await Refresh();
+    }
+}

@@ -656,6 +656,9 @@ WEB_EN = {
     # plan 8, batch 8G-4 (docs/103): the budget
     'تعديل السطر': 'Edit the line',
     'لا توجد أسطر': 'No lines',
+    # plan 8, batch 8H-1 (docs/104): fixed assets and their depreciation
+    'إهلاك الشهر التالي': 'Depreciation of the next month',
+    'لا إهلاك في هذا الشهر': 'No depreciation in this month',
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

@@ -1,0 +1,213 @@
+@page "/depreciation"
+@attribute [Authorize]
+@inject AssetService AssetSvc
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template C with a posting (docs/ui-inventory.md section 8) for frmDepreciation (plan 8, batch 8H-1, docs/104): PageHeader (the
+   fixed assets) -> the month to record until (txtThrough, the end of last month) with the record button and the delete of the last
+   month -> StatCard of the next month, its total and the last month recorded (lblNext) -> EntityGrid of what the next month will record
+   (lstPreview) -> EntityGrid of the months recorded (lstRuns). The questions are those of DepreciationRun / DepreciationUndo; the work
+   is AssetService = modAssets (RecordDepreciationThrough, DeleteLastRun). *@
+<PageHeader Title="@L.T("الإهلاك الشهري")" Description="@L.T("قيد إهلاك كل شهر بالترتيب: مصروف الإهلاك ومجمع الإهلاك لكل أصل")"
+            Icon="@NavGroups.IconOf("depreciation")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("fixed-assets")" Href="/fixed-assets">@L.T("الأصول الثابتة")</MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4 erp-prewrap" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="3">
+                <MudDatePicker @bind-Date="through" Label="@L.T("حتى شهر (أي يوم فيه)")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="9" Class="d-flex flex-wrap align-center gap-2">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.PlaylistAddCheck" OnClick="Run"
+                           Disabled="busy || preview?.NextMonth is null">@L.T("تسجيل الإهلاك حتى هذا الشهر")</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="Undo"
+                           Disabled="busy || preview?.LastMonth is null">@L.T("حذف آخر شهر")</MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (preview is not null)
+    {
+        @if (preview.NextMonth is null)
+        {
+            <EmptyState Icon="@NavGroups.IconOf("fixed-assets")" Title="@L.T("لا توجد أصول ثابتة.")" ActionText="@L.T("أصل جديد")"
+                        OnAction="@(() => Nav.NavigateTo("/fixed-assets"))" />
+        }
+        else
+        {
+            <MudGrid Spacing="3" Class="mb-4">
+                <MudItem xs="12" sm="4">
+                    <StatCard Title="@L.T(WorkPages.NextDepreciationMonth)" Icon="@Icons.Material.Outlined.CalendarMonth" Color="Color.Primary">
+                        <ValueContent><bdi class="erp-num" dir="ltr">@MonthText(preview.NextMonth)</bdi></ValueContent>
+                    </StatCard>
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <StatCard Title="@L.T("الإجمالي")" Icon="@Icons.Material.Outlined.TrendingDown" Color="Color.Warning">
+                        <ValueContent><MoneyText Value="preview.Total" /></ValueContent>
+                    </StatCard>
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <StatCard Title="@L.T("آخر شهر مسجل")" Icon="@Icons.Material.Outlined.History" Color="Color.Info">
+                        <ValueContent><bdi class="erp-num" dir="ltr">@(preview.LastMonth is null ? "-" : MonthText(preview.LastMonth))</bdi></ValueContent>
+                    </StatCard>
+                </MudItem>
+            </MudGrid>
+            <EntityGrid T="DepreciationPreviewRow" Items="preview.Lines" Loading="busy" Filterable="false" Class="mb-4"
+                        Title="@L.T("إهلاك الشهر التالي")" ExportName="@L.T("الإهلاك الشهري")" SearchText="@(r => r.AssetName)"
+                        EmptyText="@L.T("لا إهلاك في هذا الشهر.")">
+                <Columns>
+                    <PropertyColumn T="DepreciationPreviewRow" TProperty="string" Property="r => r.AssetName" Title="@L.T("الأصل")" />
+                    <TemplateColumn T="DepreciationPreviewRow" Title="@L.T("الإهلاك")" SortBy="r => r.Amount">
+                        <CellTemplate><MoneyText Value="context.Item.Amount" /></CellTemplate>
+                    </TemplateColumn>
+                </Columns>
+            </EntityGrid>
+        }
+    }
+
+    <EntityGrid T="DepreciationRunRow" Items="runs" Loading="busy" Filterable="false" Class="mb-4" Title="@L.T("قيود الإهلاك المسجلة")"
+                ExportName="@L.T("قيود الإهلاك المسجلة")" SearchText="@(r => r.RunNumber + " " + MonthText(r.RunMonth))"
+                EmptyText="@L.T("لا توجد قيود إهلاك.")">
+        <Columns>
+            <PropertyColumn T="DepreciationRunRow" TProperty="string" Property="r => r.RunNumber" Title="@L.T("القيد")" />
+            <TemplateColumn T="DepreciationRunRow" Title="@L.T("الشهر")" SortBy="r => r.RunMonth">
+                <CellTemplate><bdi class="erp-num" dir="ltr">@MonthText(context.Item.RunMonth)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="DepreciationRunRow" Title="@L.T("الأصول")" SortBy="r => r.Assets">
+                <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.Assets</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="DepreciationRunRow" Title="@L.T("الإهلاك")" SortBy="r => r.TotalAmount">
+                <CellTemplate><MoneyText Value="context.Item.TotalAmount" /></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="DepreciationRunRow" TProperty="string" Property="r => r.EmployeeName" Title="@L.T("المستخدم")" />
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Warning;
+    private DateTime? through = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddDays(-1);      // end of last month
+    private DepreciationPreview? preview;
+    private List<DepreciationRunRow> runs = [];
+
+    private static string MonthText(DateTime? d) => d?.ToString("yyyy/MM", System.Globalization.CultureInfo.InvariantCulture) ?? "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), AssetService.DepreciationForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            await Refresh();
+        }
+    }
+
+    private void Say(string text, Severity s)
+    {
+        message = text;
+        severity = s;
+    }
+
+    /// <summary>DepreciationRefresh.</summary>
+    private async Task Refresh()
+    {
+        busy = true;
+        try
+        {
+            preview = await AssetSvc.PreviewAsync();
+            runs = await AssetSvc.RunsAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>DepreciationRun.</summary>
+    private async Task Run()
+    {
+        if (through is null)
+        {
+            Say(L.T(WorkPages.PickDepreciationMonth), Severity.Warning);
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("الإهلاك الشهري"), L.T(WorkPages.AskRecordDepreciation) + " " + MonthText(through) + "؟",
+                                          L.T("تسجيل الإهلاك حتى هذا الشهر"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            var (msg, n) = await AssetSvc.RecordThroughAsync(UserInfo.Acting(user), through.Value);
+            if (n == 0)
+            {
+                Say(L.T(msg), Severity.Warning);
+            }
+            else
+            {
+                Say((msg.Length > 0 ? L.T(msg) + "\n" : "") + L.T(WorkPages.DepreciationRecorded) + " " + n + " " + L.T(WorkPages.DepreciationRecordedMonths),
+                    msg.Length > 0 ? Severity.Warning : Severity.Success);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+        await Refresh();
+    }
+
+    /// <summary>DepreciationUndo.</summary>
+    private async Task Undo()
+    {
+        var before = preview?.LastMonth;
+        if (before is null)
+        {
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف آخر شهر"), L.T(WorkPages.AskDeleteDepreciation) + " " + MonthText(before) + "؟", L.T("حذف")))
+        {
+            return;
+        }
+        string msg = await AssetSvc.DeleteLastRunAsync(UserInfo.Acting(user));
+        await Refresh();
+        if (preview?.LastMonth == before)
+        {
+            Say(L.T(msg), Severity.Warning);
+        }
+        else
+        {
+            message = "";
+        }
+    }
+}

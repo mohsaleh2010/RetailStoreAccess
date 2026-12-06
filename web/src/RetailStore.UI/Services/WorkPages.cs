@@ -46,6 +46,9 @@ public static class WorkPages
         new("vat-return", "frmVatReturn", "إقرار ضريبة القيمة المضافة", "خانات نموذج الإقرار الضريبي من المستندات، ثم الاعتماد وقيد التسوية والسداد"),
         new("opening-balances", "frmOpeningBalances", "أرصدة بداية التشغيل", "رصيد كل حساب وعميل ومورد وصندوق وبنك وصنف يوم بدء التشغيل، مقابل حساب الأرصدة الافتتاحية"),
         new("budget", "frmBudget", "الموازنة التقديرية", "مبلغ شهري لكل حساب إيرادات أو مصروفات (ويمكن لكل مركز)، ثم المقارنة بالفعلي"),
+        new("fixed-assets", "frmAssets", "الأصول الثابتة", "سجل الأصول وقيد شرائها، والإهلاك بالقسط الثابت أو المتناقص، والبيع أو الاستبعاد"),
+        new("depreciation", "frmDepreciation", "الإهلاك الشهري", "قيد إهلاك كل شهر بالترتيب: مصروف الإهلاك ومجمع الإهلاك لكل أصل"),
+        new("asset-changes", "frmAssetChanges", "إعادة تقييم الأصول ونقلها", "قيمة جديدة للأصل وعمره الباقي، أو نقله إلى فرع أو مركز تكلفة آخر"),
         new("financials", "frmFinancials", "القوائم المالية", "قائمة الدخل والميزانية من القيود، مع فترة المقارنة"),
         new("sales-returns", "frmSalesReturn", "مرتجعات المبيعات", "إشعار دائن من رقم الفاتورة: الكمية المرتجعة، والرد نقدًا أو الخصم من الرصيد"),
         new("purchase-returns", "frmPurchaseReturn", "مرتجعات المشتريات", "إرجاع أصناف فاتورة شراء للمورد: نقدًا أو خصمًا من المستحق له"),
@@ -243,6 +246,31 @@ public static class WorkPages
 
     /// <summary>The months of the lines (forms_budget.MONTHS).</summary>
     public static readonly string[] MonthNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+
+    /// <summary>The texts of frmAssets, frmDepreciation and frmAssetChanges (plan 8, batch 8H-1, docs/104: AssetSave, AssetDelete,
+    /// AssetDispose, AssetUndoDisposal, AssetOpenChanges, AssetRefresh, DepreciationRefresh, DepreciationRun, DepreciationUndo,
+    /// AssetChangesRefresh, AssetChangesRevalue, AssetChangesUndoReval, AssetChangesTransfer, AssetChangesUndoTransfer).</summary>
+    public const string AssetSaved = "تم حفظ الأصل وقيد شرائه.";
+    public const string AssetEdited = "تم حفظ التعديل.";
+    public const string AskDeleteAsset = "حذف الأصل وقيد شرائه؟";
+    public const string PickAsset = "اختر الأصل من القائمة.";
+    public const string AskDisposeAsset = "بيع أو استبعاد الأصل في";
+    public const string AskUndoDisposal = "إلغاء بيع / استبعاد الأصل؟";
+    public const string NewAssetFirstMonth = "أصل جديد: قسط الشهر الأول";
+    public const string NextDepreciationMonth = "الشهر التالي للتسجيل:";
+    public const string PickDepreciationMonth = "اختر آخر شهر يُسجَّل إهلاكه.";
+    public const string AskRecordDepreciation = "تسجيل الإهلاك لكل شهر لم يُسجَّل حتى";
+    public const string DepreciationRecorded = "تم تسجيل إهلاك";
+    public const string DepreciationRecordedMonths = "شهر.";
+    public const string AskDeleteDepreciation = "حذف قيد إهلاك شهر";
+    public const string PickAssetOfAssets = "اختر الأصل من شاشة الأصول الثابتة.";
+    public const string NewValueMissing = "اكتب القيمة الجديدة للأصل.";
+    public const string AskRevalue = "إعادة تقييم الأصل إلى";
+    public const string Revalued = "تمت إعادة التقييم وقيدها.";
+    public const string AskDeleteRevaluation = "حذف آخر إعادة تقييم للأصل؟";
+    public const string AskTransferAsset = "نقل الأصل إلى مركز التكلفة المختار؟";
+    public const string AssetTransferred = "تم نقل الأصل وقيده.";
+    public const string AskDeleteAssetTransfer = "حذف آخر نقل للأصل وإرجاعه إلى مركزه السابق؟";
 
     public static string SubTypeName(string subType) => subType == "STANDARD" ? "فاتورة ضريبية" : "فاتورة ضريبية مبسطة";
 
