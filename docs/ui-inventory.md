@@ -86,6 +86,8 @@
 | 59 | `/barcode-labels` | `Pages/Stock/BarcodeLabelsPage.razor` | مخازن | P (قائمة الطباعة ثم ورقة الملصقات SVG بمقاسات `LabelSettings`) | 334 | ✅ الدفعة 8ج-2 (تمت الموافقة) |
 | 60 | `/sales-orders` | `Pages/Sales/SalesOrdersPage.razor` | مبيعات | G (مسودة ← معتمدة ← تجهيز ← جزئي ← مُسلَّمة ← مفوترة، إذن بالباقي من الملخص) | 750 | ✅ الدفعة 8د-1 (تمت الموافقة) |
 | 61 | `/purchase-orders` | `Pages/Purchases/PurchaseOrdersPage.razor` | مشتريات | G (مسودة ← تحت الطلب ← جزئي ← مستلم ← مفوتر) + بطاقة اقتراح الشراء | 802 | ✅ الدفعة 8د-1 (تمت الموافقة) |
+| 62 | `/quotations` | `Pages/Sales/QuotationsPage.razor` | مبيعات | G (مسودة ← صادر ← طلبية أو فاتورة؛ مرفوض / منتهي ينهيها، فاتورة نقدي / آجل من قائمة) | 810 | ✅ الدفعة 8د-2 (بانتظار الموافقة) |
+| 63 | `/quotations/{id}/print` | `Pages/Sales/QuotationPrintPage.razor` | مبيعات | P (`rptQuotation`: الإجماليات المحفوظة، الشروط، خانات التوقيع) | 118 | ✅ الدفعة 8د-2 (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -567,3 +569,21 @@
 - وصف الصفحة في `WorkPages` اختلف عن نصها، ومفتاح بأقواس انقسم أجزاءً.
 
 **التحقق:** لقطات الصفحتين (ومعهما بطاقة الاقتراح) فاتح / داكن، عربي / إنجليزي، 1440 / 768، بلا تمرير أفقي للصفحة.
+
+## 31) الخطة 8، الدفعة 8د-2: عروض الأسعار للعملاء وطباعتها (✅ بانتظار الموافقة)
+الوثيقة: `docs/95-Web-Quotations.md`. صفحة بالقالب G منسوخة من `Pages/Sales/SalesOrdersPage.razor`، وطباعة بالقالب P منسوخة من `Pages/Sales/InvoicePrintPage.razor`:
+- `/quotations` في مجموعة المبيعات (`NavGroups`: `RequestQuote`)، قبل الطلبيات.
+- `/quotations/{id}/print` (A4 / A5 / 80 مم).
+
+| البند | ما عُمل |
+|---|---|
+| الخدمة | `QuotationService` = `modQuotations` (إنشاء، سطور، إصدار بـ `InvoiceCalculator`، إعادة للمسودة، رفض، حذف، نسخ، تحويل لطلبية، فوترة عبر `SalesService.PostSaleAsync` بـ `quotationId` مع `IsQuotationPriceAsync` و`MarkInvoicedAsync` داخل معاملة البيع، المنتهي المحسوب) |
+| الواجهة | `PageHeader` بالرقم والحالة (لونا «صادر» و«تحوّل إلى طلبية» من الصفحة)، `DocLifecycle` (الطلبية أو الفاتورة آخر مرحلة، مرفوض / منتهي ينهيها)، سطور تُعدَّل في المسودة وبعد الإصدار الصافي والضريبة والإجمالي، الملخص بالإجماليات، `MudMenu` للفاتورة نقدي / آجل، `ConfirmDialog` لكل سؤال من أسئلة Access، قائمة العروض بفلتر الحالة؛ الطباعة `PrintSheet` + `PrintTable` + خانات التوقيع (`erp-sheet-signs` في `erp.css`) |
+| الـ API | `/quotations` (11 عملية، `QUOTATIONS`) |
+| الاختبارات | xUnit `QuotationTests` (6)؛ `tests/test_web_quotations.py` (10) |
+
+**مشكلات وُجدت وحُلّت:**
+- قوس زائد في `OrdersApi.cs` بعد إضافة عمليات العروض.
+- «صادر» و«تحوّل إلى طلبية» ليستا في `StatusStyles`: الصفحة تعطيهما اللون دون تعديل المكوّن المشترك.
+
+**التحقق:** لقطات الصفحتين فاتح / داكن، عربي / إنجليزي، 1440 / 768، بلا تمرير أفقي للصفحة.

@@ -3,8 +3,8 @@ using RetailStore.UI.Services;
 
 namespace RetailStore.Web.Api;
 
-/// <summary>Customer orders, purchase orders and the purchase suggestion (plan 8, batch 8D-1, docs/94): the same services as their web
-/// pages (modSalesOrders and modPurchaseOrders in Access).</summary>
+/// <summary>Customer orders, purchase orders and the purchase suggestion (plan 8, batch 8D-1, docs/94) and the customer quotations
+/// (batch 8D-2, docs/95): the same services as their web pages (modSalesOrders, modPurchaseOrders and modQuotations in Access).</summary>
 public static class OrdersApi
 {
     private static IResult Done(HttpContext http, StockResult r, Func<IResult> ok) => r.Status switch
@@ -17,8 +17,15 @@ public static class OrdersApi
     private static IResult NoteCreated(HttpContext http, StockResult r) =>
         Done(http, r, () => Results.Created(ApiEndpoints.Prefix + "/stock-notes/" + r.Id, new PostedDocument(r.Id, r.Number, 0, 0)));
 
+    /// <summary>The body of POST /quotations/{id}/copy: the validity of the new draft.</summary>
+    public sealed record QuotationCopyRequest(DateTime? ValidUntil);
+
+    /// <summary>The body of POST /quotations/{id}/invoice: CASH or CREDIT.</summary>
+    public sealed record QuotationInvoiceRequest(string PaymentType);
+
     public static void Map(RouteGroupBuilder secured)
     {
+        MapQuotations(secured);
         var so = secured.MapGroup("/sales-orders").WithTags("Sales");
 
         so.MapGet("", async (HttpContext http, SalesOrderService service, string? status) =>
@@ -166,6 +173,95 @@ public static class OrdersApi
             Done(http, await service.DeleteAsync(UserInfo.Acting(http.User), id), Results.NoContent))
         .Needs("PURCHASE_ORDERS", "frmPurchaseOrder", ScreenAction.Delete).WithName("DeletePurchaseOrder")
         .WithSummary("Deletes a draft purchase order and its lines")
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+    }
+
+    private static void MapQuotations(RouteGroupBuilder secured)
+    {
+        var qt = secured.MapGroup("/quotations").WithTags("Sales");
+
+        qt.MapGet("", async (HttpContext http, QuotationService service, string? state) =>
+            Results.Ok(await service.QuotationsAsync(state, ApiResults.English(http))))
+        .Needs("QUOTATIONS", "frmQuotation").WithName("ListQuotations")
+        .WithSummary("The customer quotations, newest first: a state (DRAFT, ISSUED, EXPIRED, ORDERED, INVOICED, REJECTED)")
+        .WithDescription("EXPIRED is computed (an issued quotation past its validity date), never stored. Amount = the total with VAT " +
+                         "of an issued quotation, the value of the lines of a draft.")
+        .Produces<List<QuotationRow>>();
+
+        qt.MapGet("/{id:int}", async (int id, HttpContext http, QuotationService service) =>
+            await service.QuotationAsync(id, ApiResults.English(http)) is { } v ? Results.Ok(v) : ApiResults.NotFound(http))
+        .Needs("QUOTATIONS", "frmQuotation").WithName("GetQuotation")
+        .WithSummary("One quotation with its lines, its totals and the order or invoice it was turned into")
+        .Produces<QuotationView>().ProducesProblem(StatusCodes.Status404NotFound);
+
+        qt.MapPost("", async (QuotationRequest body, HttpContext http, QuotationService service) =>
+        {
+            var r = await service.CreateAsync(UserInfo.Acting(http.User), body with { Lines = body.Lines ?? [] });
+            return Done(http, r, () => Results.Created(ApiEndpoints.Prefix + "/quotations/" + r.Id, new PostedDocument(r.Id, r.Number, 0, 0)));
+        })
+        .Needs("QUOTATIONS", "frmQuotation", ScreenAction.Add).WithName("CreateQuotation")
+        .WithSummary("A draft quotation with its lines (modQuotations.CreateQuotation)")
+        .WithDescription("An active customer and a validity date not past; each line an active product with a quantity over zero " +
+                         "(smallest unit); a price of 0 takes QuotationDefaultPrice. Number QT-.")
+        .Produces<PostedDocument>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        qt.MapPut("/{id:int}/lines", async (int id, List<QuotationLineInput> body, HttpContext http, QuotationService service) =>
+            Done(http, await service.SaveLinesAsync(UserInfo.Acting(http.User), id, body ?? []), Results.NoContent))
+        .Needs("QUOTATIONS", "frmQuotation", ScreenAction.Edit).WithName("SaveQuotationLines")
+        .WithSummary("Replaces the lines of a draft quotation (a line sent with its QuotationLineID is kept and changed)")
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        qt.MapPost("/{id:int}/issue", async (int id, HttpContext http, QuotationService service) =>
+            Done(http, await service.IssueAsync(UserInfo.Acting(http.User), id), Results.NoContent))
+        .Needs("QUOTATIONS", "frmQuotation", ScreenAction.Edit).WithName("IssueQuotation")
+        .WithSummary("Issues a draft: its lines and totals priced by the invoice engine (modQuotations.IssueQuotation)")
+        .WithDescription("A price other than the customer's price needs PRICE_OVERRIDE.")
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        qt.MapPost("/{id:int}/unissue", async (int id, HttpContext http, QuotationService service) =>
+            Done(http, await service.UnissueAsync(UserInfo.Acting(http.User), id), Results.NoContent))
+        .Needs("QUOTATIONS", "frmQuotation", ScreenAction.Edit).WithName("UnissueQuotation")
+        .WithSummary("An issued quotation not turned into anything goes back to draft")
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        qt.MapPost("/{id:int}/reject", async (int id, HttpContext http, QuotationService service) =>
+            Done(http, await service.RejectAsync(UserInfo.Acting(http.User), id), Results.NoContent))
+        .Needs("QUOTATIONS", "frmQuotation", ScreenAction.Edit).WithName("RejectQuotation")
+        .WithSummary("The customer rejected a draft or an issued quotation (REJECTED)")
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        qt.MapPost("/{id:int}/copy", async (int id, QuotationCopyRequest body, HttpContext http, QuotationService service) =>
+        {
+            var r = await service.CopyAsync(UserInfo.Acting(http.User), id, body.ValidUntil);
+            return Done(http, r, () => Results.Created(ApiEndpoints.Prefix + "/quotations/" + r.Id, new PostedDocument(r.Id, r.Number, 0, 0)));
+        })
+        .Needs("QUOTATIONS", "frmQuotation", ScreenAction.Add).WithName("CopyQuotation")
+        .WithSummary("A new draft with the customer, lines, prices, terms and notes of a quotation (modQuotations.CopyQuotation)")
+        .Produces<PostedDocument>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        qt.MapPost("/{id:int}/order", async (int id, HttpContext http, QuotationService service) =>
+        {
+            var r = await service.ToOrderAsync(UserInfo.Acting(http.User), id);
+            return Done(http, r, () => Results.Created(ApiEndpoints.Prefix + "/sales-orders/" + r.Id, new PostedDocument(r.Id, r.Number, 0, 0)));
+        })
+        .Needs("QUOTATIONS", "frmQuotation", ScreenAction.Edit).WithName("QuotationToOrder")
+        .WithSummary("A draft customer order in the user's warehouse with the lines of an issued quotation (modQuotations.QuotationToOrder)")
+        .WithDescription("Needs SALES_ORDERS too. Approve the order on /sales-orders/{id}/approve (approving reserves the stock).")
+        .Produces<PostedDocument>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        qt.MapPost("/{id:int}/invoice", async (int id, bool? confirm, QuotationInvoiceRequest body, HttpContext http, QuotationService service) =>
+            SalesApi.Posted(http, await service.InvoiceAsync(UserInfo.Acting(http.User), id, body.PaymentType, confirm == true), "/sales/"))
+        .Needs("QUOTATIONS", "frmQuotation", ScreenAction.Edit).WithName("InvoiceQuotation")
+        .WithSummary("The sales invoice of an issued quotation at its prices (modQuotations.InvoiceQuotation)")
+        .WithDescription("Needs SALES_POS too; PaymentType CASH or CREDIT, from the user's warehouse. The quotation becomes INVOICED inside " +
+                         "the sale transaction. A question on the stock answers 409 (code confirm): invoice again with ?confirm=true.")
+        .Produces<PostedDocument>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status409Conflict)
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        qt.MapDelete("/{id:int}", async (int id, HttpContext http, QuotationService service) =>
+            Done(http, await service.DeleteAsync(UserInfo.Acting(http.User), id), Results.NoContent))
+        .Needs("QUOTATIONS", "frmQuotation", ScreenAction.Delete).WithName("DeleteQuotation")
+        .WithSummary("Deletes a draft quotation and its lines")
         .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
     }
 }

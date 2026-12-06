@@ -482,12 +482,19 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
 
     // ------------------------------------------------------------------ the sale
 
-    /// <summary>modSales.PostSaleFromCart (a POS sale, or the invoice of a delivery note: no quotation or restaurant order).
+    /// <summary>modQuotations.IsQuotationPrice: the price of a line of the issued quotation being invoiced (in the smallest unit).</summary>
+    private static async Task<bool> IsQuotationPriceAsync(RetailDbContext db, int quotationId, CartLine l) =>
+        quotationId > 0 && l.UnitID is null &&
+        await db.QuotationLines.AnyAsync(q => q.QuotationID == quotationId && q.ProductID == l.ProductID && q.UnitPrice == l.UnitPrice);
+
+    /// <summary>modSales.PostSaleFromCart (a POS sale, the invoice of a delivery note or of a quotation: no restaurant order).
     /// confirmStock = the user answered yes to the question on the stock (ALLOW_NEGATIVE_STOCK). stockNoteId = the invoice of a
     /// posted delivery note (StockNoteService.InvoiceNoteAsync, which checks STOCK_NOTES first, as InvoiceStockNote): the note
-    /// already took the goods out of its warehouse, so no stock moves; each line keeps the cost of the note line.</summary>
+    /// already took the goods out of its warehouse, so no stock moves; each line keeps the cost of the note line. quotationId =
+    /// the invoice of an issued quotation (QuotationService.InvoiceAsync = InvoiceQuotation): its prices are not a price change
+    /// (IsQuotationPrice) and it becomes INVOICED inside the sale transaction (MarkQuotationInvoiced).</summary>
     public async Task<SaleResult> PostSaleAsync(ActingUser user, SaleRequest sale, bool confirmStock = false, DeviceSaleInfo? device = null,
-                                                string? clientRef = null, int stockNoteId = 0)
+                                                string? clientRef = null, int stockNoteId = 0, int quotationId = 0)
     {
         string open = stockNoteId > 0 ? "" : await permissions.OpenProblemAsync(user.EmployeeID, "frmPOS");
         if (open.Length > 0)
@@ -524,7 +531,11 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
             {
                 return SaleResult.Refused("فاتورة إذن التسليم بالوحدة الصغرى للأصناف.");
             }
-            if (await PriceChangedAsync(db, p, l.UnitID, factor, l.UnitPrice, sale.CustomerID, repId))
+            if (await IsQuotationPriceAsync(db, quotationId, l))
+            {
+                // the price of the quotation being invoiced (modQuotations): checked when it was issued
+            }
+            else if (await PriceChangedAsync(db, p, l.UnitID, factor, l.UnitPrice, sale.CustomerID, repId))
             {
                 priceChanged = true;
             }
@@ -649,6 +660,10 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
         else
         {
             await StockNoteService.MarkNoteInvoicedAsync(db, stockNoteId, inv.SalesInvoiceID, null);   // modStockNotes
+        }
+        if (quotationId > 0)
+        {
+            await QuotationService.MarkInvoicedAsync(db, quotationId, inv.SalesInvoiceID);           // modQuotations
         }
         if (settle.Remaining != 0)
         {

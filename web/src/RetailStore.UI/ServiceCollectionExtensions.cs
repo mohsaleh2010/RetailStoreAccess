@@ -22,6 +22,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<StockDocService>();
         services.AddScoped<StockNoteService>();
         services.AddScoped<SalesOrderService>();
+        services.AddScoped<QuotationService>();
         services.AddScoped<PurchaseOrderService>();
         services.AddScoped<LabelService>();
         services.AddScoped<SecurityService>();

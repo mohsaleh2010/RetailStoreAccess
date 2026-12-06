@@ -13,6 +13,7 @@ public static class WorkPages
         new("pos", "frmPOS", "نقطة البيع", "فاتورة بيع: الأصناف بالباركود أو الاسم، والعميل، والدفع"),
         new("touch", "frmTouchPOS", "البيع باللمس", "أزرار كبيرة للأصناف بمجموعاتها، والدفع النقدي، لشاشات اللمس"),
         new("sales", "frmSalesInvoice", "فواتير المبيعات", "الفواتير بتاريخها وطباعتها مع رمز الفاتورة الإلكترونية"),
+        new("quotations", "frmQuotation", "عروض الأسعار", "عرض سعر للعميل يُصدر بأسعاره وضريبته، ثم يتحوّل إلى طلبية أو فاتورة"),
         new("sales-orders", "frmSalesOrder", "طلبيات العملاء", "طلبية العميل تُعتمد فتُحجز كمياتها، ثم تُسلَّم بأذونات التسليم وتُفوتر منها"),
         new("payments", "frmCustomerPayment", "سندات القبض", "تحصيل من العملاء نقدًا أو بالبطاقة أو التحويل"),
         new("purchase", "frmPurchaseInvoice", "فاتورة شراء", "الأصناف بسعر الشراء ووحدتها، والمورد، والدفع، والمخزن"),
@@ -86,6 +87,8 @@ public static class WorkPages
     public const string StockNoteSaved = "تم حفظ الإذن ";
     public const string StockNoteDone = "تمت العملية على الإذن ";
     public const string NoteInvoiced = "صدرت الفاتورة ";
+    public const string QuotationSaved = "تم حفظ العرض ";
+    public const string QuotationDone = "تمت العملية على العرض ";
     public const string OrderSaved = "تم حفظ الطلبية ";
     public const string OrderDone = "تمت العملية على الطلبية ";
     public const string PurchaseOrderSaved = "تم حفظ أمر الشراء ";

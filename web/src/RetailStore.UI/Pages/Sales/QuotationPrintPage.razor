@@ -1,0 +1,118 @@
+@page "/quotations/{Id:int}/print"
+@attribute [Authorize]
+@inject QuotationService Quotes
+@inject PermissionService Permissions
+@inject IStoreInfo Store
+@inject UiLanguage L
+
+@* Template P (plan 8, batch 8D-2, docs/95): the print of a quotation (rptQuotation over qryQuotationPrint) on A4, A5 or an 80mm
+   receipt: the store and the title, the number, date and validity, the customer, the lines (PrintTable; the code, net and tax
+   columns left out of a receipt), the totals the invoice engine saved when it was issued, the terms, the notes, the validity
+   line and the signatures. A draft is not printed (PrintQuotation refuses it). *@
+<PageTitle>@(L.T("طباعة") + " " + (quote?.QuotationNumber ?? ""))</PageTitle>
+@if (!loaded)
+{
+    <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+}
+else if (denied.Length > 0)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+}
+else if (quote is null)
+{
+    <EmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L.T("السجل غير موجود")" ActionText="@L.T("عروض الأسعار")"
+                ActionIcon="@Icons.Material.Outlined.ListAlt" ActionHref="quotations" />
+}
+else if (quote.Status == "DRAFT")
+{
+    <EmptyState Icon="@Icons.Material.Outlined.EditNote" Title="@L.T("أصدر العرض أولًا.")" ActionText="@L.T("عروض الأسعار")"
+                ActionIcon="@Icons.Material.Outlined.ListAlt" ActionHref="@BackHref" />
+}
+else
+{
+    <PrintSheet Title="@(L.T("عرض سعر") + " " + quote.QuotationNumber)" BackHref="@BackHref" @bind-Paper="paper">
+        <header class="erp-sheet-head">
+            <div>
+                <div class="erp-sheet-store">@storeName</div>
+                <div class="erp-sheet-title">@L.T("عرض سعر")</div>
+            </div>
+        </header>
+        <dl class="erp-sheet-info">
+            <dt>@L.T("رقم العرض")</dt><dd><bdi class="erp-num">@quote.QuotationNumber</bdi></dd>
+            <dt>@L.T("التاريخ")</dt><dd><bdi class="erp-num">@Day(quote.QuoteDate)</bdi></dd>
+            <dt>@L.T("ساري حتى")</dt><dd><bdi class="erp-num">@Day(quote.ValidUntil)</bdi></dd>
+            <dt>@L.T("السادة:")</dt><dd>@quote.CustomerName</dd>
+            @if (!string.IsNullOrEmpty(quote.CustomerVAT))
+            {
+                <dt>@L.T("الرقم الضريبي")</dt><dd><bdi class="erp-num">@quote.CustomerVAT</bdi></dd>
+            }
+            @if (!string.IsNullOrEmpty(quote.CustomerMobile))
+            {
+                <dt>@L.T("الجوال")</dt><dd><bdi class="erp-num">@quote.CustomerMobile</bdi></dd>
+            }
+            <dt>@L.T("أعدّه:")</dt><dd>@quote.EmployeeName</dd>
+        </dl>
+        <PrintTable T="QuotationLineView" Items="lines" Columns="columns" />
+        <dl class="erp-sheet-totals">
+            <dt>@L.T("الإجمالي بدون الضريبة")</dt><dd><MoneyText Value="quote.SubTotal" /></dd>
+            <dt>@L.T("ضريبة القيمة المضافة")</dt><dd><MoneyText Value="quote.Tax" /></dd>
+            <dt class="erp-sheet-grand">@L.T("الإجمالي شامل الضريبة")</dt>
+            <dd class="erp-sheet-grand"><MoneyText Value="quote.TotalAmount" ShowCurrency="true" Bold="true" /></dd>
+        </dl>
+        @if (!string.IsNullOrEmpty(quote.Terms))
+        {
+            <p class="erp-sheet-notes">@L.T("الشروط:") @quote.Terms</p>
+        }
+        @if (!string.IsNullOrEmpty(quote.Notes))
+        {
+            <p class="erp-sheet-notes">@L.T("ملاحظات:") @quote.Notes</p>
+        }
+        <p class="erp-sheet-notes">
+            @L.T("الأسعار سارية حتى") <bdi class="erp-num">@Day(quote.ValidUntil)</bdi>@L.T("، وتخضع لتوفر الكميات عند الطلب.")
+        </p>
+        <div class="erp-sheet-signs">
+            <span>@L.T("المبيعات")</span>
+            <span>@L.T("المدير")</span>
+            <span>@L.T("اعتماد العميل")</span>
+        </div>
+    </PrintSheet>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private QuotationView? quote;
+    private bool loaded;
+    private string denied = "", storeName = "", paper = "A4";
+    private List<QuotationLineView> lines = [];
+    private List<PrintTable<QuotationLineView>.Column> columns = [];
+
+    private string BackHref => "quotations?id=" + Id;
+
+    private static string Day(DateTime d) => d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), QuotationService.QuotationForm);
+        if (denied.Length == 0)
+        {
+            quote = await Quotes.QuotationAsync(Id, L.English);
+            lines = quote?.Lines ?? [];
+            storeName = await Store.StoreNameAsync(L.English);
+        }
+        columns =
+        [
+            new("#", l => (lines.IndexOf(l) + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), Number: true, Narrow: false),
+            new(L.T("الكود"), l => l.ProductCode, Narrow: false),
+            new(L.T("الصنف"), l => l.ProductName),
+            new(L.T("الكمية"), l => ErpFormat.Qty(l.Quantity) + " " + l.UnitName, Number: true),
+            new(L.T("السعر"), l => ErpFormat.Money(l.UnitPrice), Number: true),
+            new(L.T("الصافي"), l => ErpFormat.Money(l.NetAmount), Number: true, Narrow: false),
+            new(L.T("الضريبة"), l => ErpFormat.Money(l.Tax), Number: true, Narrow: false),
+            new(L.T("الإجمالي"), l => ErpFormat.Money(l.LineTotal), Number: true),
+        ];
+        loaded = true;
+    }
+}

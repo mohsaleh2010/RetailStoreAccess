@@ -1,0 +1,810 @@
+@page "/quotations"
+@attribute [Authorize]
+@inject QuotationService Quotes
+@inject StockNoteService Notes
+@inject PurchaseService Purchases
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* Template G (plan 8, batch 8D-2, docs/95) for the customer quotations of frmQuotation: the DocLifecycle bar (draft -> issued -> turned
+   into an order or an invoice; rejected or expired ends it) under PageHeader (the number and StatusChip, new F4, save F2, issue, print,
+   to order, invoice cash / credit, back to draft, rejected, delete, a new quotation from it) -> the head (customer, valid until, terms,
+   notes; then the order or invoice it became) -> the lines (scan or search a product, the quantity, the price: QuotationDefaultPrice)
+   or, once issued, the net, tax and total the invoice engine gave each line -> the summary card -> FilterPanel (state) and EntityGrid
+   of the quotations. The logic is QuotationService (modQuotations); the print is /quotations/{id}/print (template P). *@
+<PageHeader Title="@L.T("عروض الأسعار")" Description="@L.T("عرض سعر للعميل يُصدر بأسعاره وضريبته، ثم يتحوّل إلى طلبية أو فاتورة")"
+            Icon="@NavGroups.IconOf("quotations")" Group="@L.T("المبيعات")">
+    <Status>
+        @if (allowed)
+        {
+            @if (current is { } h)
+            {
+                <MudChip T="string" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.RequestQuote" Class="erp-status-chip">
+                    <bdi class="erp-num">@h.QuotationNumber</bdi>
+                </MudChip>
+                <StatusChip Status="@h.State" Text="@L.T(QuotationService.StatusName(h.State))" Color="@StateColor(h.State)" />
+            }
+            else
+            {
+                <StatusChip Status="DRAFT" />
+            }
+        }
+    </Status>
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NoteAdd" OnClick="New" Disabled="busy">
+                @L.T("عرض جديد")<kbd class="erp-kbd">F4</kbd>
+            </MudButton>
+            @if (Editable)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="Save" Disabled="@(busy || lines.Count == 0)">
+                    @L.T("حفظ مسودة")<kbd class="erp-kbd">F2</kbd>
+                </MudButton>
+            }
+            @if (current is { } c)
+            {
+                @if (c.Status == "DRAFT")
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="Delete" Disabled="busy">
+                        @L.T("حذف")
+                    </MudButton>
+                }
+                @if (c.Status == "ISSUED")
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Block" OnClick="Reject" Disabled="busy">
+                        @L.T("رفضه العميل")
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Undo" OnClick="Unissue" Disabled="busy">
+                        @L.T("إعادة لمسودة")
+                    </MudButton>
+                }
+                @if (c.Status != "DRAFT")
+                {
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.ContentCopy" OnClick="Copy" Disabled="busy">
+                        @L.T("عرض جديد منه")
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" Href="@PrintHref(c.QuotationID)" Disabled="busy">
+                        @L.T("طباعة")
+                    </MudButton>
+                }
+                @if (c.State == "ISSUED")
+                {
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Assignment" OnClick="ToOrder" Disabled="busy">
+                        @L.T("تحويل إلى طلبية")
+                    </MudButton>
+                    <MudMenu Label="@L.T("فاتورة بيع")" StartIcon="@Icons.Material.Outlined.ReceiptLong" Variant="Variant.Filled" Color="Color.Primary"
+                             Disabled="busy" AnchorOrigin="Origin.BottomCenter">
+                        <MudMenuItem OnClick="@(() => Invoice("CASH", false))">@L.T("نقدي")</MudMenuItem>
+                        <MudMenuItem OnClick="@(() => Invoice("CREDIT", false))">@L.T("آجل")</MudMenuItem>
+                    </MudMenu>
+                }
+                @if (c.Status == "DRAFT")
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Verified" OnClick="Issue" Disabled="busy">
+                        @L.T("إصدار العرض")
+                    </MudButton>
+                }
+            }
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnSave="SaveKey" OnNew="New" OnPrint="PrintKey" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+    }
+
+    <DocLifecycle Steps="LifecycleSteps" />
+    <div class="erp-doc mb-4">
+        <div class="erp-doc-main">
+            <MudPaper Outlined="true" Class="pa-4 mb-4">
+                @if (current is { } d)
+                {
+                    <dl class="erp-info-list">
+                        <dt>@L.T("العميل")</dt><dd>@d.CustomerName</dd>
+                        <dt>@L.T("التاريخ")</dt>
+                        <dd><bdi class="erp-num erp-nowrap" dir="ltr">@Stamp(d.QuoteDate)</bdi> - @d.EmployeeName</dd>
+                        <dt>@L.T("ساري حتى")</dt><dd><bdi class="erp-num" dir="ltr">@Day(d.ValidUntil)</bdi></dd>
+                        @if (d.SalesOrderID is { } oid)
+                        {
+                            <dt>@L.T("الطلبية")</dt>
+                            <dd><MudLink Href="@OrderHref(oid)"><bdi class="erp-num">@d.OrderNumber</bdi></MudLink></dd>
+                        }
+                        @if (d.SalesInvoiceID is { } iid)
+                        {
+                            <dt>@L.T("الفاتورة")</dt>
+                            <dd><MudLink Href="@InvoiceHref(iid)"><bdi class="erp-num">@d.InvoiceNumber</bdi></MudLink></dd>
+                        }
+                        @if (!string.IsNullOrEmpty(d.Terms))
+                        {
+                            <dt>@L.T("الشروط")</dt><dd>@d.Terms</dd>
+                        }
+                        @if (!string.IsNullOrEmpty(d.Notes))
+                        {
+                            <dt>@L.T("ملاحظات")</dt><dd>@d.Notes</dd>
+                        }
+                    </dl>
+                }
+                else
+                {
+                    <MudGrid Spacing="3">
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudSelect T="int" Value="customerId" ValueChanged="CustomerChanged" Label="@L.T("العميل")" Variant="Variant.Outlined"
+                                       Margin="Margin.Dense" Dense="true">
+                                <MudSelectItem T="int" Value="0">&nbsp;</MudSelectItem>
+                                @foreach (var p in customers)
+                                {
+                                    <MudSelectItem T="int" Value="@p.Id">@p.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudDatePicker @bind-Date="validUntil" Label="@L.T("ساري حتى")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                           DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudTextField T="string" @bind-Value="terms" Label="@L.T("الشروط")" Variant="Variant.Outlined"
+                                          Margin="Margin.Dense" MaxLength="255" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudTextField T="string" @bind-Value="notes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined"
+                                          Margin="Margin.Dense" MaxLength="255" />
+                        </MudItem>
+                    </MudGrid>
+                }
+                @if (Editable)
+                {
+                    <MudGrid Spacing="3" Class="mt-1">
+                        <MudItem xs="12" md="6">
+                            <MudTextField T="string" @ref="scan" @bind-Value="code" Label="@L.T("ابحث عن صنف أو اكتب الباركود")"
+                                          Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.Start"
+                                          AdornmentIcon="@Icons.Material.Outlined.QrCodeScanner" Immediate="true"
+                                          OnKeyDown="ScanKey" data-erp-search="true" data-erp-first="true" Clearable="true"
+                                          HelperText="@L.T("Enter للإضافة")" />
+                            @if (choices.Count > 0)
+                            {
+                                <MudPaper Outlined="true" Class="erp-pos-choices mt-1">
+                                    <MudList T="PurchaseProduct" Dense="true">
+                                        @foreach (var p in choices)
+                                        {
+                                            <MudListItem T="PurchaseProduct" OnClick="() => Add(p)">
+                                                <div class="erp-lookup-item">
+                                                    <span class="erp-lookup-code erp-num">@p.ProductCode</span>
+                                                    <span class="erp-lookup-name">@p.ProductName</span>
+                                                    <span class="erp-lookup-info"><QtyText Value="p.Available" /></span>
+                                                </div>
+                                            </MudListItem>
+                                        }
+                                    </MudList>
+                                </MudPaper>
+                            }
+                        </MudItem>
+                        <MudItem xs="12" md="6" Class="d-flex align-start">
+                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Add" OnClick="Find" Disabled="busy">
+                                @L.T("إضافة")
+                            </MudButton>
+                        </MudItem>
+                    </MudGrid>
+                }
+            </MudPaper>
+
+            @if (Editable)
+            {
+                <EntityGrid T="Line" Items="lines" Title="@L.T("الأصناف")" Filterable="false" ShowPager="false" RowsPerPage="500"
+                            EmptyText="@L.T("ابحث عن صنف أو اكتب الباركود")">
+                    <Columns>
+                        <PropertyColumn T="Line" TProperty="string" Property="l => l.Code" Title="@L.T("الرمز")" />
+                        <PropertyColumn T="Line" TProperty="string" Property="l => l.Name" Title="@L.T("الصنف")" />
+                        <TemplateColumn T="Line" Title="@L.T("الكمية")" Sortable="false" HeaderClass="erp-num" CellClass="erp-return-qty">
+                            <CellTemplate>
+                                <MudNumericField T="decimal" @bind-Value="context.Item.Quantity" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                                 HideSpinButtons="true" Min="0" Class="erp-cell-num" Immediate="true"
+                                                 Culture="System.Globalization.CultureInfo.InvariantCulture" aria-label="@L.T("الكمية")" />
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="Line" Title="@L.T("السعر")" Sortable="false" HeaderClass="erp-num" CellClass="erp-return-qty">
+                            <CellTemplate>
+                                <MudNumericField T="decimal" @bind-Value="context.Item.UnitPrice" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                                 HideSpinButtons="true" Min="0" Class="erp-cell-num" Immediate="true"
+                                                 Culture="System.Globalization.CultureInfo.InvariantCulture" aria-label="@L.T("السعر")" />
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="Line" Title="@L.T("القيمة")" Sortable="false" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="QuotationService.LineValue(context.Item.Quantity, context.Item.UnitPrice)" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="Line" Title="" Sortable="false" CellClass="erp-actions-col" HeaderClass="erp-actions-col">
+                            <CellTemplate>
+                                <MudTooltip Text="@L.T("حذف")">
+                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" Size="Size.Small"
+                                                   OnClick="() => lines.Remove(context.Item)" aria-label="@L.T("حذف")" />
+                                </MudTooltip>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary mt-2 d-block">
+                    @L.T("السعر يبدأ بقائمة أسعار العميل، أو سعر المندوب، أو سعر البيع. عند الإصدار تُحسب الضريبة والإجمالي بمحرك الفاتورة")
+                </MudText>
+            }
+            else if (current is { } v)
+            {
+                <EntityGrid T="QuotationLineView" Items="v.Lines" Title="@L.T("الأصناف")" Filterable="false" ShowPager="false" RowsPerPage="500"
+                            EmptyText="@L.T("لا توجد سجلات")">
+                    <Columns>
+                        <PropertyColumn T="QuotationLineView" TProperty="string" Property="l => l.ProductCode" Title="@L.T("الرمز")" />
+                        <PropertyColumn T="QuotationLineView" TProperty="string" Property="l => l.ProductName" Title="@L.T("الصنف")" />
+                        <TemplateColumn T="QuotationLineView" Title="@L.T("الكمية")" SortBy="l => l.Quantity" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><QtyText Value="context.Item.Quantity" Unit="@context.Item.UnitName" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="QuotationLineView" Title="@L.T("السعر")" SortBy="l => l.UnitPrice" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.UnitPrice" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="QuotationLineView" Title="@L.T("الصافي")" SortBy="l => l.NetAmount" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.NetAmount" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="QuotationLineView" Title="@L.T("الضريبة")" SortBy="l => l.Tax" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.Tax" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="QuotationLineView" Title="@L.T("الإجمالي")" SortBy="l => l.LineTotal" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.LineTotal" /></CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+            }
+        </div>
+
+        <aside class="erp-doc-side">
+            <MudPaper Outlined="true" Class="pa-4 erp-summary">
+                <MudText Typo="Typo.h6" Class="mb-3">@L.T("ملخص العرض")</MudText>
+                <dl class="erp-summary-list">
+                    <dt>@L.T("العميل")</dt><dd>@(current?.CustomerName ?? NameOf(customers, customerId))</dd>
+                    <dt>@L.T("ساري حتى")</dt>
+                    <dd><bdi class="erp-num" dir="ltr">@((current?.ValidUntil ?? validUntil) is { } vu ? Day(vu) : "-")</bdi></dd>
+                    <dt>@L.T("عدد الأصناف")</dt>
+                    <dd><bdi class="erp-num">@(Editable ? lines.Count : current?.Lines.Count ?? 0)</bdi></dd>
+                    @if (current is { } s && !Editable)
+                    {
+                        <dt>@L.T("الإجمالي بدون الضريبة")</dt><dd><MoneyText Value="s.SubTotal" /></dd>
+                        <dt>@L.T("ضريبة القيمة المضافة")</dt><dd><MoneyText Value="s.Tax" /></dd>
+                        <dt class="erp-summary-grand">@L.T("الإجمالي شامل الضريبة")</dt>
+                        <dd class="erp-summary-grand"><MoneyText Value="s.TotalAmount" /></dd>
+                    }
+                    else
+                    {
+                        <dt class="erp-summary-grand">@L.T("القيمة")</dt>
+                        <dd class="erp-summary-grand"><MoneyText Value="DraftValue" /></dd>
+                    }
+                </dl>
+                @if (current?.Status == "DRAFT")
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large" Class="mt-3"
+                               StartIcon="@Icons.Material.Outlined.Verified" OnClick="Issue" Disabled="busy">
+                        @L.T("إصدار العرض")
+                    </MudButton>
+                }
+                else if (current?.State == "ISSUED")
+                {
+                    <MudButton Variant="Variant.Outlined" FullWidth="true" Class="mt-3" StartIcon="@Icons.Material.Outlined.Print"
+                               Href="@PrintHref(current.QuotationID)">
+                        @L.T("طباعة")
+                    </MudButton>
+                }
+                else if (current is null)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large" Class="mt-3"
+                               StartIcon="@Icons.Material.Outlined.Save" OnClick="Save" Disabled="@(busy || lines.Count == 0)">
+                        @L.T("حفظ مسودة")
+                    </MudButton>
+                }
+            </MudPaper>
+        </aside>
+    </div>
+
+    <FilterPanel ShowDates="false" OnShow="Load" OnClear="Reset" Busy="listBusy" Title="@L.T("العروض")" Class="no-print">
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="string" @bind-Value="filterState" Label="@L.T("الحالة")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                <MudSelectItem T="string" Value="@string.Empty">@L.T("الكل")</MudSelectItem>
+                @foreach (var st in States)
+                {
+                    <MudSelectItem T="string" Value="@st">@L.T(QuotationService.StatusName(st))</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </FilterPanel>
+    <EntityGrid T="QuotationRow" Items="rows" Title="@L.T("العروض")" Export="export" ExportName="@L.T("عروض الأسعار")"
+                Loading="listBusy" Filterable="false" RowClick="r => Open(r.QuotationID)" RowClass="RowClassOf"
+                EmptyText="@L.T("لا توجد سجلات")">
+        <Columns>
+            <PropertyColumn T="QuotationRow" TProperty="string" Property="r => r.QuotationNumber" Title="@L.T("رقم العرض")" />
+            <TemplateColumn T="QuotationRow" Title="@L.T("التاريخ")" SortBy="r => r.QuoteDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Day(context.Item.QuoteDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="QuotationRow" TProperty="string" Property="r => r.CustomerName" Title="@L.T("العميل")" />
+            <TemplateColumn T="QuotationRow" Title="@L.T("ساري حتى")" SortBy="r => r.ValidUntil">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Day(context.Item.ValidUntil)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="QuotationRow" Title="@L.T("الحالة")" SortBy="r => r.State">
+                <CellTemplate>
+                    <StatusChip Status="@context.Item.State" Text="@L.T(QuotationService.StatusName(context.Item.State))" Color="@StateColor(context.Item.State)" />
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="QuotationRow" Title="@L.T("عدد الأصناف")" SortBy="r => r.LineCount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><bdi class="erp-num">@context.Item.LineCount</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="QuotationRow" Title="@L.T("الإجمالي")" SortBy="r => r.Amount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.Amount" /></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    private sealed class Line
+    {
+        public int? QuotationLineID;
+        public int ProductID;
+        public string Code { get; set; } = "";
+        public string Name { get; set; } = "";
+        public decimal Quantity { get; set; } = 1;
+        public decimal UnitPrice { get; set; }
+    }
+
+    private static readonly string[] States = ["DRAFT", "ISSUED", "EXPIRED", "ORDERED", "INVOICED", "REJECTED"];
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? QuotationId { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, listBusy;
+    private string denied = "", notes = "", terms = "", code = "", message = "", filterState = "";
+    private Severity severity = Severity.Info;
+    private int customerId;
+    private DateTime? validUntil = DateTime.Today.AddDays(QuotationService.ValidDays);
+    private QuotationView? current;
+    private MudTextField<string>? scan;
+    private List<QuotationRow> rows = [];
+    private List<Line> lines = [];
+    private List<PurchaseProduct> choices = [];
+    private List<(int Id, string Name)> customers = [];
+    private List<GridExport<QuotationRow>> export = [];
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    /// <summary>A new quotation or a draft: its lines are edited on the page (QuotationLineBeforeUpdate: only the lines of a draft).</summary>
+    private bool Editable => current is null || current.Status == "DRAFT";
+
+    /// <summary>The value of a draft at its prices (QuotationShow), each line valued by the service.</summary>
+    private decimal DraftValue => lines.Sum(l => QuotationService.LineValue(l.Quantity, l.UnitPrice));
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(EmployeeId, QuotationService.QuotationForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            export =
+            [
+                new(L.T("رقم العرض"), r => r.QuotationNumber),
+                new(L.T("التاريخ"), r => Day(r.QuoteDate)),
+                new(L.T("العميل"), r => r.CustomerName),
+                new(L.T("ساري حتى"), r => Day(r.ValidUntil)),
+                new(L.T("الحالة"), r => L.T(QuotationService.StatusName(r.State))),
+                new(L.T("عدد الأصناف"), r => r.LineCount),
+                new(L.T("الإجمالي"), r => r.Amount),
+            ];
+            customers = await Notes.PartiesAsync("DELIVERY", L.English);
+            await Load();
+            if (QuotationId is { } id)
+            {
+                await Open(id);
+            }
+        }
+    }
+
+    /// <summary>The cycle of a quotation (modQuotations): it becomes an order or an invoice; a rejected or expired one ends after
+    /// its issue.</summary>
+    private IReadOnlyList<LifecycleStep> LifecycleSteps
+    {
+        get
+        {
+            string last = current?.Status == "ORDERED" ? "ORDERED" : "INVOICED";
+            var cycle = new (string, string, string)[]
+            {
+                ("DRAFT", L.T("مسودة"), Icons.Material.Outlined.EditNote),
+                ("ISSUED", L.T("صادر"), Icons.Material.Outlined.Verified),
+                (last, L.T(QuotationService.StatusName(last)),
+                 last == "ORDERED" ? Icons.Material.Outlined.Assignment : Icons.Material.Outlined.ReceiptLong),
+            };
+            if (current is not { } d)
+            {
+                return Lifecycle.Steps(cycle, "DRAFT");
+            }
+            string? StampOf(string c) => c switch
+            {
+                "DRAFT" => Stamp(d.QuoteDate) + " - " + d.EmployeeName,
+                "ISSUED" when d.IssuedAt is { } at => Stamp(at),
+                "ORDERED" => d.OrderNumber,
+                "INVOICED" => d.InvoiceNumber,
+                _ => null,
+            };
+            if (d.State is "REJECTED" or "EXPIRED")
+            {
+                string reached = d.IssuedAt is not null ? "ISSUED" : "DRAFT";
+                return Lifecycle.Steps(cycle, d.State, StampOf, reached, L.T(QuotationService.StatusName(d.State)));
+            }
+            return Lifecycle.Steps(cycle, d.Status, StampOf);
+        }
+    }
+
+    /// <summary>The colors of the states StatusStyles does not know (issued, turned into an order).</summary>
+    private static Color? StateColor(string state) => state switch
+    {
+        "ISSUED" => Color.Info,
+        "ORDERED" => Color.Success,
+        _ => null,
+    };
+
+    private static string Stamp(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Day(DateTime d) => d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string PrintHref(int id) => $"quotations/{id}/print";
+
+    private static string OrderHref(int id) => "sales-orders?id=" + id;
+
+    private static string InvoiceHref(int id) => "sales/" + id;
+
+    private string RowClassOf(QuotationRow r, int _) => current?.QuotationID == r.QuotationID ? "erp-row-selected" : "";
+
+    private static string NameOf(List<(int Id, string Name)> list, int id) => list.FirstOrDefault(w => w.Id == id).Name ?? "-";
+
+    private async Task Load()
+    {
+        listBusy = true;
+        try
+        {
+            rows = await Quotes.QuotationsAsync(filterState, L.English);
+        }
+        finally
+        {
+            listBusy = false;
+        }
+    }
+
+    private async Task Reset()
+    {
+        filterState = "";
+        await Load();
+    }
+
+    private async Task Open(int id)
+    {
+        message = "";
+        choices = [];
+        current = await Quotes.QuotationAsync(id, L.English);
+        lines = current?.Status == "DRAFT"
+            ? current.Lines.Select(l => new Line { QuotationLineID = l.QuotationLineID, ProductID = l.ProductID, Code = l.ProductCode,
+                                                   Name = l.ProductName, Quantity = l.Quantity, UnitPrice = l.UnitPrice })
+                           .ToList()
+            : [];
+    }
+
+    private async Task New()
+    {
+        current = null;
+        lines = [];
+        choices = [];
+        notes = "";
+        terms = "";
+        code = "";
+        customerId = 0;
+        validUntil = DateTime.Today.AddDays(QuotationService.ValidDays);
+        message = "";
+        StateHasChanged();
+        await Task.Yield();
+        if (scan is not null)
+        {
+            await scan.FocusAsync();
+        }
+    }
+
+    /// <summary>The lines take the prices of the customer chosen (QuotationDefaultPrice).</summary>
+    private async Task CustomerChanged(int value)
+    {
+        customerId = value;
+        foreach (var l in lines)
+        {
+            l.UnitPrice = await Quotes.StartPriceAsync(UserInfo.Acting(user), customerId, l.ProductID);
+        }
+    }
+
+    private async Task ScanKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Find();
+        }
+    }
+
+    private async Task Find()
+    {
+        message = "";
+        choices = await Purchases.FindProductsAsync(EmployeeId, code, L.English, 0);
+        if (choices.Count == 0)
+        {
+            message = WorkPages.NoProduct;
+            severity = Severity.Warning;
+        }
+        else if (choices.Count == 1)
+        {
+            await Add(choices[0]);
+        }
+    }
+
+    private async Task Add(PurchaseProduct p)
+    {
+        choices = [];
+        code = "";
+        var same = lines.FirstOrDefault(l => l.ProductID == p.ProductID);
+        if (same is not null)
+        {
+            same.Quantity += 1;
+        }
+        else
+        {
+            lines.Add(new Line
+            {
+                ProductID = p.ProductID, Code = p.ProductCode, Name = p.ProductName,
+                UnitPrice = await Quotes.StartPriceAsync(UserInfo.Acting(user), current?.CustomerID ?? customerId, p.ProductID),
+            });
+        }
+        if (scan is not null)
+        {
+            await scan.FocusAsync();
+        }
+    }
+
+    private List<QuotationLineInput> Inputs() =>
+        lines.Select(l => new QuotationLineInput(l.QuotationLineID, l.ProductID, l.Quantity, l.UnitPrice)).ToList();
+
+    private async Task SaveKey()
+    {
+        if (Editable && lines.Count > 0 && !busy)
+        {
+            await Save();
+        }
+    }
+
+    private void PrintKey()
+    {
+        if (current is { Status: not "DRAFT" } c)
+        {
+            Nav.NavigateTo(PrintHref(c.QuotationID));
+        }
+    }
+
+    /// <summary>A new quotation is created; a draft has its lines saved again.</summary>
+    private async Task Save()
+    {
+        busy = true;
+        message = "";
+        try
+        {
+            var r = current is null
+                ? await Quotes.CreateAsync(UserInfo.Acting(user), new QuotationRequest(customerId, validUntil, terms, notes, Inputs()))
+                : await Quotes.SaveLinesAsync(UserInfo.Acting(user), current.QuotationID, Inputs());
+            if (r.Status != SaveStatus.Saved)
+            {
+                message = r.Message;
+                severity = Severity.Error;
+                return;
+            }
+            await Load();
+            await Open(r.Id);
+            message = WorkPages.QuotationSaved + r.Number;
+            severity = Severity.Success;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task<bool> Act(Func<Task<StockResult>> action)
+    {
+        busy = true;
+        message = "";
+        StockResult r;
+        try
+        {
+            r = await action();
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            message = r.Message;
+            severity = Severity.Error;
+            return false;
+        }
+        int id = current!.QuotationID;
+        await Load();
+        await Open(id);
+        message = WorkPages.QuotationDone + current?.QuotationNumber;
+        severity = Severity.Success;
+        return true;
+    }
+
+    /// <summary>QuotationAction "ISSUE": the draft lines on the page are saved first, then the quotation is priced by the invoice
+    /// engine; the screen offers to print it.</summary>
+    private async Task Issue()
+    {
+        var saved = await Quotes.SaveLinesAsync(UserInfo.Acting(user), current!.QuotationID, Inputs());
+        if (saved.Status != SaveStatus.Saved)
+        {
+            message = saved.Message;
+            severity = Severity.Error;
+            return;
+        }
+        if (await Act(() => Quotes.IssueAsync(UserInfo.Acting(user), current!.QuotationID))
+            && await ConfirmDialog.AskAsync(Dialogs, L.T("طباعة"), L.T("صدر العرض. طباعته الآن؟"), L.T("طباعة"), Color.Primary))
+        {
+            Nav.NavigateTo(PrintHref(current!.QuotationID));
+        }
+    }
+
+    private async Task Unissue()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("إعادة لمسودة"), L.T("إعادة العرض لمسودة؟"), L.T("إعادة لمسودة"), Color.Primary))
+        {
+            await Act(() => Quotes.UnissueAsync(UserInfo.Acting(user), current!.QuotationID));
+        }
+    }
+
+    private async Task Reject()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("رفضه العميل"), L.T("تسجيل أن العميل رفض العرض؟"), L.T("رفضه العميل")))
+        {
+            await Act(() => Quotes.RejectAsync(UserInfo.Acting(user), current!.QuotationID));
+        }
+    }
+
+    /// <summary>QuotationAction "COPY": a new draft valid for QUOTE_VALID_DAYS from today, opened on the page.</summary>
+    private async Task Copy()
+    {
+        var until = DateTime.Today.AddDays(QuotationService.ValidDays);
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("عرض جديد منه"), L.T("إنشاء عرض جديد بنفس الأصناف والأسعار، ساري حتى") + " " + Day(until),
+                                          L.T("عرض جديد منه"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        message = "";
+        StockResult r;
+        try
+        {
+            r = await Quotes.CopyAsync(UserInfo.Acting(user), current!.QuotationID, until);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            message = r.Message;
+            severity = Severity.Error;
+            return;
+        }
+        await Load();
+        await Open(r.Id);
+        message = WorkPages.QuotationSaved + r.Number;
+        severity = Severity.Success;
+    }
+
+    /// <summary>QuotationAction "ORDER": the draft order opens on its page (approve it there).</summary>
+    private async Task ToOrder()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("تحويل إلى طلبية"), L.T("تحويل العرض إلى طلبية عميل (مسودة في مخزنك)؟"),
+                                          L.T("تحويل إلى طلبية"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        message = "";
+        StockResult r;
+        try
+        {
+            r = await Quotes.ToOrderAsync(UserInfo.Acting(user), current!.QuotationID);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            message = r.Message;
+            severity = Severity.Error;
+            return;
+        }
+        Nav.NavigateTo(OrderHref(r.Id));
+    }
+
+    /// <summary>QuotationAction "INVOICE": the sale of the quotation (cash or credit); a question on the stock is asked, then the
+    /// sale is made again with the answer; the invoice opens on its page.</summary>
+    private async Task Invoice(string paymentType, bool confirmed)
+    {
+        if (!confirmed && !await ConfirmDialog.AskAsync(Dialogs, L.T("فاتورة بيع"), L.T("إنشاء فاتورة البيع من العرض؟"), L.T("فاتورة بيع"),
+                                                        Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        message = "";
+        SaleResult r;
+        try
+        {
+            r = await Quotes.InvoiceAsync(UserInfo.Acting(user), current!.QuotationID, paymentType, confirmed);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status == SaveStatus.NeedsConfirmation)
+        {
+            if (await ConfirmDialog.AskAsync(Dialogs, L.T("تأكيد"), L.T(r.Message), L.T("نعم"), Color.Primary))
+            {
+                await Invoice(paymentType, true);
+            }
+            return;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            message = r.Message;
+            severity = Severity.Error;
+            return;
+        }
+        Nav.NavigateTo(InvoiceHref(r.InvoiceID));
+    }
+
+    private async Task Delete()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("حذف مسودة العرض؟"), current!.QuotationNumber, L.T("حذف")))
+        {
+            busy = true;
+            StockResult r;
+            try
+            {
+                r = await Quotes.DeleteAsync(UserInfo.Acting(user), current!.QuotationID);
+            }
+            finally
+            {
+                busy = false;
+            }
+            if (r.Status != SaveStatus.Saved)
+            {
+                message = r.Message;
+                severity = Severity.Error;
+                return;
+            }
+            await New();
+            await Load();
+        }
+    }
+}

@@ -444,6 +444,9 @@ dt.erp-summary-grand { color: var(--mud-palette-text-primary); font-weight: 700;
 .erp-sheet-totals dd { text-align: end; padding-inline-start: 24px; }
 .erp-sheet-grand { font-weight: 700; font-size: 1.15em; border-block-start: 1px solid #111; padding-block-start: 4px; }
 .erp-sheet-notes { margin-block-start: 10px; white-space: pre-line; }
+/* the signature boxes at the foot of a printed quotation (rptQuotation) */
+.erp-sheet-signs { display: flex; justify-content: space-between; gap: 16px; margin-block-start: 48px; }
+.erp-sheet-signs > span { flex: 1; text-align: center; padding-block-start: 6px; border-block-start: 1px solid currentColor; }
 .erp-sheet .erp-money, .erp-sheet .erp-currency { color: inherit; }
 .erp-print-table { width: 100%; border-collapse: collapse; }
 .erp-print-table th, .erp-print-table td { padding: 4px 6px; border-block-end: 1px solid #ccc; text-align: start; vertical-align: top; }

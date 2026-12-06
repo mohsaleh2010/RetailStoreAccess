@@ -550,6 +550,16 @@ WEB_EN = {
     "في مسودة أمر": "In a draft order",
     "ملخص أمر الشراء": "Purchase order summary",
     "ملخص الطلبية": "Order summary",
+    # plan 8, batch 8D-2 (docs/95): customer quotations and their print
+    "إصدار العرض": "Issue quotation",
+    "إنشاء عرض جديد بنفس الأصناف والأسعار، ساري حتى": "Create a new quotation with the same products and prices, valid until",
+    "السعر يبدأ بقائمة أسعار العميل، أو سعر المندوب، أو سعر البيع. عند الإصدار تُحسب الضريبة والإجمالي بمحرك الفاتورة": "The price starts from the price list of the customer, or the rep price, or the selling price. On issue the VAT and the total are calculated by the invoice engine",
+    "العروض": "Quotations",
+    "تحويل إلى طلبية": "Convert to order",
+    "تم حفظ العرض": "Quotation saved",
+    "تمت العملية على العرض": "Done on quotation",
+    "عرض سعر للعميل يُصدر بأسعاره وضريبته، ثم يتحوّل إلى طلبية أو فاتورة": "A quotation to a customer is issued with its prices and VAT, then turned into an order or an invoice",
+    "ملخص العرض": "Quotation summary",
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
