@@ -20,6 +20,20 @@ window.erp = {
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     },
 
+    // a binary file made by the server (an Excel template), sent as base64
+    downloadBytes: function (fileName, base64, mime) {
+        const bytes = Uint8Array.from(atob(base64), function (c) { return c.charCodeAt(0); });
+        const blob = new Blob([bytes], { type: mime || "application/octet-stream" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    },
+
     // the first field of a record page (DataScreenFields marks it data-erp-first) takes the focus once it is drawn
     focusFirstField: function () {
         const el = document.querySelector("[data-erp-first='true']");

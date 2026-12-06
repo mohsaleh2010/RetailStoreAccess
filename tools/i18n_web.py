@@ -584,6 +584,23 @@ WEB_EN = {
     "لا توجد عمليات إقفال": "No closings yet",
     "إقفال": "Close",
     "إعادة الفتح": "Reopen",
+    # plan 8, batch 8G-3 (docs/102): the start-up opening balances
+    "أرصدة الحسابات العامة": "General account balances",
+    "تنزيل قالب الاستيراد": "Download the import template",
+    "إجمالي الأرصدة الافتتاحية": "Total opening balances",
+    "الجانب": "Side",
+    "المخزون الافتتاحي": "Opening stock",
+    "دائن (سحب على المكشوف": "Credit (overdraft",
+    "رصيد كل حساب وعميل ومورد وصندوق وبنك وصنف يوم بدء التشغيل، مقابل حساب الأرصدة الافتتاحية":
+        "The balance of every account, customer, supplier, cash box, bank and product on the start-up day, against the opening balances account",
+    "عليه (مدين": "Owes (debit",
+    "له (دائن": "Owed (credit",
+    "مدين (لنا": "Debit (ours",
+    "غير مرحّل": "Not posted",
+    "مرحّل": "Posted",
+    "لا توجد أرصدة افتتاحية بعد": "No opening balances yet",
+    "لا توجد أرصدة حسابات": "No account balances",
+    "لا توجد أسطر مخزون افتتاحي": "No opening stock lines",
     # plan 8, batch 8G-2 (docs/101): the VAT return
     "اختر الفترة الضريبية ثم احسب": "Choose the tax period, then calculate",
     "المسودة": "Draft",

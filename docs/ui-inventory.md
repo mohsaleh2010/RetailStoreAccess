@@ -102,6 +102,7 @@
 | 75 | `/period-closing` | `Pages/Accounting/PeriodClosingPage.razor` | حسابات | D (حالة الإقفال وصافي ربح السنة، إقفال فترة، إقفال سنة، السجل) | 274 | ✅ الدفعة 8ز-1 (بانتظار الموافقة) |
 | 76 | `/vat-return` | `Pages/Accounting/VatReturnPage.razor` | حسابات | D (الفترة، سطر الحالة، ثلاث بطاقات، خانات الإقرار، المسودة، الاعتماد، السداد، الإقرارات المحفوظة) | 614 | ✅ الدفعة 8ز-2 (بانتظار الموافقة) |
 | 77 | `/vat-return/{id}/print` | `Pages/Accounting/VatReturnPrintPage.razor` | حسابات | P (المحل، بيانات الإقرار، الخانات، الصافي، السداد، التوقيعات) | 101 | ✅ الدفعة 8ز-2 (بانتظار الموافقة) |
+| 78 | `/opening-balances` | `Pages/Accounting/OpeningBalancesPage.razor` | حسابات | D (التاريخ، إجمالي 3900 ومصادره، ست تبويبات: الحسابات، العملاء، الموردون، الصناديق، البنوك، المخزون بالاستيراد من Excel وقالبه) | 102 | ✅ الدفعة 8ز-3 (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -669,3 +670,9 @@
 الوثيقة: `docs/101-Web-VAT-Return.md`. الإقرار بالقالب D منسوخًا من `Pages/Home.razor` و`Pages/Accounting/PeriodClosingPage.razor` (الفترة، سطر الحالة `MudAlert`، صف `StatCard`، `EntityGrid` للخانات بصفوف الإجماليات `erp-row-total`، ثلاث بطاقات للمسودة والاعتماد والسداد، ثم `EntityGrid` للإقرارات المحفوظة بـ `RowClick`)، والطباعة بالقالب P (`PrintSheet` + `PrintTable`، المبلغ والتعديلات خارج إيصال 80 مم).
 - أُضيف إلى `erp.css` ثلاثة أصناف: `erp-prewrap` (سطر حالة بأكثر من سطر)، و`erp-fill` (بطاقات صف واحد بارتفاع واحد)، و`erp-row-total` (خانات الإجماليات).
 - اللقطات: فاتح / داكن، عربي / إنجليزي، 1440 / 768 بكسل، والطباعة.
+
+## 38) الخطة 8، الدفعة 8ز-3: أرصدة بداية التشغيل والمخزون الافتتاحي (✅ بانتظار الموافقة)
+الوثيقة: `docs/102-Web-Opening-Balances.md`. الصفحة بالقالب D منسوخة من `Pages/Accounting/VatReturnPage.razor` (بطاقتا التاريخ والإجمالي بـ `erp-fill`، `EntityGrid` للمصادر) مع `MudTabs` للتبويبات الست، ولكل تبويب بطاقة بالتلميح ومحرر السطر (`LookupField` للحساب والصنف) و`EntityGrid`.
+- رفع الملف بـ `MudFileUpload` (`CustomContent` + `OpenFilePickerAsync`، MudBlazor 9)، وقراءة `.xlsx` وكتابته بـ `RetailStore.Domain/Common/XlsxSheet` بلا مكتبة.
+- أُضيفت `erp.downloadBytes(fileName, base64, mime)` إلى `erp.js` في الـ Kit لتنزيل ملف ثنائي (قالب Excel).
+- اللقطات: فاتح / داكن، عربي / إنجليزي، 1440 / 768 بكسل.

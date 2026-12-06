@@ -99,6 +99,7 @@ public static class NavGroups
             ("fiscal-periods", Icons.Material.Outlined.DateRange),
             ("period-closing", Icons.Material.Outlined.Lock),
             ("vat-return", Icons.Material.Outlined.Percent),
+            ("opening-balances", Icons.Material.Outlined.Flag),
             ("cost-centers", Icons.Material.Outlined.Hub),
         ]),
         ("reports", "التقارير", Icons.Material.Outlined.Assessment,

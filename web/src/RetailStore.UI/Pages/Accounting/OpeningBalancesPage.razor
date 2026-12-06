@@ -1,0 +1,646 @@
+@page "/opening-balances"
+@attribute [Authorize]
+@inject OpeningService Opening
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject IJSRuntime JS
+@inject UiLanguage L
+
+@* Template D (docs/ui-inventory.md section 8) for frmOpeningBalances (plan 8, batch 8G-3, docs/102): PageHeader (the opening
+   balances report) -> the start-up date with its save (OpeningSaveDate, asked first) and lblDateHint -> the balance of the opening
+   balances account 3900 by source (qryOpeningTotals, refresh) as a StatCard and a grid -> MudTabs of the parts (general accounts,
+   customers, suppliers, cash boxes, banks, stock), each with the hint of OpeningShowPart, the editor of its line and its grid; the
+   stock part adds fill, import from Excel, the Excel template and post. The work is OpeningService = modOpening. *@
+<PageHeader Title="@L.T("أرصدة بداية التشغيل")"
+            Description="@L.T("رصيد كل حساب وعميل ومورد وصندوق وبنك وصنف يوم بدء التشغيل، مقابل حساب الأرصدة الافتتاحية")"
+            Icon="@NavGroups.IconOf("opening-balances")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Summarize" Href="/reports?report=OPENING_BALANCES">
+                @L.T("أرصدة أول المدة")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4 erp-prewrap" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="12" md="5">
+            <MudPaper Outlined="true" Class="pa-4 erp-fill">
+                <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("تاريخ بدء التشغيل")</MudText>
+                <div class="d-flex flex-wrap align-center gap-2">
+                    <MudDatePicker @bind-Date="openingDate" Label="@L.T("تاريخ بدء التشغيل")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveDate"
+                               Disabled="busy">@L.T("حفظ التاريخ")</MudButton>
+                </div>
+                <MudText Typo="Typo.body2" Class="mt-3 mud-text-secondary">@L.T(WorkPages.OpeningDateHint)</MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" md="7">
+            <MudPaper Outlined="true" Class="pa-4 erp-fill">
+                <div class="d-flex flex-wrap align-center justify-space-between gap-2 mb-3">
+                    <MudText Typo="Typo.subtitle1">@L.T("إجمالي الأرصدة الافتتاحية")</MudText>
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Refresh" OnClick="RefreshTotals" Disabled="busy">
+                        @L.T("تحديث الإجمالي")
+                    </MudButton>
+                </div>
+                @if (stale)
+                {
+                    <MudText Typo="Typo.body2" Class="mb-2 mud-text-secondary">@L.T(WorkPages.OpeningChanged)</MudText>
+                }
+                else if (totals is not null)
+                {
+                    <MudText Typo="Typo.body2" Class="mb-2 erp-prewrap" Color="@(totals.Total == 0 ? Color.Success : Color.Error)">
+                        @L.T(totals.Text)
+                    </MudText>
+                }
+                <EntityGrid T="OpeningSourceRow" Items="sources" Filterable="false" ShowPager="false" Loading="busy"
+                            EmptyText="@L.T("لا توجد أرصدة افتتاحية بعد.")">
+                    <Columns>
+                        <PropertyColumn T="OpeningSourceRow" TProperty="string" Property="r => r.TypeName" Title="@L.T("المصدر")" />
+                        <TemplateColumn T="OpeningSourceRow" Title="@L.T("مدين")" SortBy="r => r.Debit">
+                            <CellTemplate><MoneyText Value="context.Item.Debit" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="OpeningSourceRow" Title="@L.T("دائن")" SortBy="r => r.Credit">
+                            <CellTemplate><MoneyText Value="context.Item.Credit" /></CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    <MudTabs Outlined="true" Rounded="true" Border="true" ActivePanelIndexChanged="PartChanged" ActivePanelIndex="partIndex">
+        @foreach (var part in OpeningService.Parts)
+        {
+            <MudTabPanel Text="@L.T(OpeningService.PartTitle(part))" />
+        }
+    </MudTabs>
+
+    <MudPaper Outlined="true" Class="pa-4 mt-n1 mb-4">
+        <MudText Typo="Typo.body2" Class="mb-3 mud-text-secondary">@L.T(dateSet ? OpeningService.HintOf(Part) : WorkPages.OpeningDateFirst)</MudText>
+        @if (Part == "ACCOUNTS")
+        {
+            <MudGrid Spacing="3" Class="mb-3">
+                <MudItem xs="12" md="4">
+                    <LookupField T="OpeningAccountChoice" Label="@L.T("الحساب")" Items="accounts" @bind-Value="account"
+                                 NameOf="a => a.AccountName" Disabled="!dateSet" />
+                </MudItem>
+                <MudItem xs="6" md="2">
+                    <MudNumericField T="decimal" @bind-Value="debit" Label="@L.T("مدين")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" Disabled="!dateSet" />
+                </MudItem>
+                <MudItem xs="6" md="2">
+                    <MudNumericField T="decimal" @bind-Value="credit" Label="@L.T("دائن")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" Disabled="!dateSet" />
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <MudTextField @bind-Value="lineText" Label="@L.T("البيان")" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="!dateSet" />
+                </MudItem>
+                <MudItem xs="12" Class="d-flex gap-2">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveAccountLine"
+                               Disabled="busy || !dateSet">@(lineId == 0 ? L.T("إضافة") : L.T("حفظ"))</MudButton>
+                    @if (lineId != 0)
+                    {
+                        <MudButton Variant="Variant.Outlined" OnClick="NewAccountLine">@L.T("جديد")</MudButton>
+                    }
+                </MudItem>
+            </MudGrid>
+            <EntityGrid T="OpeningAccountRow" Items="accountLines" Loading="busy" Filterable="false" ExportName="@L.T("أرصدة الحسابات العامة")"
+                        SearchText="@(r => r.AccountCode + " " + r.AccountName + " " + r.LineText)" EmptyText="@L.T("لا توجد أرصدة حسابات.")">
+                <Columns>
+                    <PropertyColumn T="OpeningAccountRow" TProperty="int" Property="r => r.AccountCode" Title="@L.T("الكود")" />
+                    <PropertyColumn T="OpeningAccountRow" TProperty="string" Property="r => r.AccountName" Title="@L.T("الحساب")" />
+                    <TemplateColumn T="OpeningAccountRow" Title="@L.T("مدين")" SortBy="r => r.Debit">
+                        <CellTemplate><MoneyText Value="context.Item.Debit" /></CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn T="OpeningAccountRow" Title="@L.T("دائن")" SortBy="r => r.Credit">
+                        <CellTemplate><MoneyText Value="context.Item.Credit" /></CellTemplate>
+                    </TemplateColumn>
+                    <PropertyColumn T="OpeningAccountRow" TProperty="string" Property="r => r.LineText" Title="@L.T("البيان")" />
+                    <TemplateColumn T="OpeningAccountRow" Title="" Sortable="false">
+                        <CellTemplate>
+                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" aria-label="@L.T("تعديل")"
+                                           OnClick="() => EditAccountLine(context.Item)" />
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" Color="Color.Error" aria-label="@L.T("حذف")"
+                                           OnClick="() => DeleteAccountLine(context.Item)" />
+                        </CellTemplate>
+                    </TemplateColumn>
+                </Columns>
+            </EntityGrid>
+        }
+        else if (Part == "STOCK")
+        {
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PlaylistAdd" OnClick="FillStock" Disabled="busy || !dateSet">
+                    @L.T("كل الأصناف")
+                </MudButton>
+                <MudFileUpload T="IBrowserFile" Accept=".xlsx" FilesChanged="ImportStock" Disabled="busy || !dateSet">
+                    <CustomContent>
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.UploadFile" Disabled="busy || !dateSet"
+                                   OnClick="@context.OpenFilePickerAsync">
+                            @L.T("استيراد من Excel")
+                        </MudButton>
+                    </CustomContent>
+                </MudFileUpload>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Download" OnClick="DownloadTemplate" Disabled="busy">
+                    @L.T("تنزيل قالب الاستيراد")
+                </MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Publish" OnClick="PostStock"
+                           Disabled="busy || !dateSet">@L.T("ترحيل الرصيد")</MudButton>
+            </div>
+            <MudGrid Spacing="3" Class="mb-3">
+                <MudItem xs="12" md="4">
+                    <LookupField T="OpeningProductChoice" Label="@L.T("الصنف")" Items="products" @bind-Value="product"
+                                 CodeOf="p => p.ProductCode" NameOf="p => p.ProductName" Disabled="!dateSet" />
+                </MudItem>
+                <MudItem xs="12" md="3">
+                    <MudSelect T="int" @bind-Value="warehouseId" Label="@L.T("المخزن")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Disabled="!dateSet">
+                        @foreach (var w in warehouses)
+                        {
+                            <MudSelectItem T="int" Value="w.WarehouseID">@w.WarehouseName</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="6" md="2">
+                    <MudNumericField T="decimal" @bind-Value="quantity" Label="@L.T("الكمية")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" Disabled="!dateSet" />
+                </MudItem>
+                <MudItem xs="6" md="2">
+                    <MudNumericField T="decimal" @bind-Value="unitCost" Label="@L.T("تكلفة الوحدة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" Disabled="!dateSet" />
+                </MudItem>
+                <MudItem xs="12" md="1" Class="d-flex align-center">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="SaveStockLine" Disabled="busy || !dateSet">
+                        @(stockId == 0 ? L.T("إضافة") : L.T("حفظ"))
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+            <EntityGrid T="OpeningStockRow" Items="stockLines" Loading="busy" Filterable="false" ExportName="@L.T("المخزون الافتتاحي")"
+                        SearchText="@(r => r.ProductCode + " " + r.ProductName + " " + r.WarehouseName)" EmptyText="@L.T("لا توجد أسطر مخزون افتتاحي.")">
+                <Columns>
+                    <PropertyColumn T="OpeningStockRow" TProperty="string" Property="r => r.ProductCode" Title="@L.T("الكود")" />
+                    <PropertyColumn T="OpeningStockRow" TProperty="string" Property="r => r.ProductName" Title="@L.T("الصنف")" />
+                    <PropertyColumn T="OpeningStockRow" TProperty="string" Property="r => r.WarehouseName" Title="@L.T("المخزن")" />
+                    <TemplateColumn T="OpeningStockRow" Title="@L.T("الكمية")" SortBy="r => r.Quantity">
+                        <CellTemplate><QtyText Value="context.Item.Quantity" /></CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn T="OpeningStockRow" Title="@L.T("تكلفة الوحدة")" SortBy="r => r.UnitCost">
+                        <CellTemplate><MoneyText Value="context.Item.UnitCost" /></CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn T="OpeningStockRow" Title="@L.T("القيمة")" SortBy="r => r.Value">
+                        <CellTemplate><MoneyText Value="context.Item.Value" /></CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn T="OpeningStockRow" Title="@L.T("الحالة")" SortBy="r => r.Posted">
+                        <CellTemplate>
+                            @if (context.Item.Posted)
+                            {
+                                <StatusChip Text="@L.T("مرحّل")" Color="Color.Success" />
+                            }
+                            else
+                            {
+                                <StatusChip Text="@L.T("غير مرحّل")" Color="Color.Default" />
+                            }
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn T="OpeningStockRow" Title="" Sortable="false">
+                        <CellTemplate>
+                            @if (!context.Item.Posted)
+                            {
+                                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" aria-label="@L.T("تعديل")"
+                                               OnClick="() => EditStockLine(context.Item)" />
+                            }
+                            <MudIconButton Icon="@(context.Item.Posted ? Icons.Material.Outlined.Undo : Icons.Material.Outlined.Delete)" Size="Size.Small"
+                                           Color="Color.Error" aria-label="@(context.Item.Posted ? L.T("إلغاء الترحيل") : L.T("حذف"))"
+                                           OnClick="() => RemoveStockLine(context.Item)" />
+                        </CellTemplate>
+                    </TemplateColumn>
+                </Columns>
+            </EntityGrid>
+        }
+        else
+        {
+            @if (party is not null)
+            {
+                <MudGrid Spacing="3" Class="mb-3">
+                    <MudItem xs="12" md="5">
+                        <MudTextField T="string" Value="party.Name" Label="@L.T(OpeningService.PartTitle(Part))" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                      ReadOnly="true" />
+                    </MudItem>
+                    <MudItem xs="8" md="4">
+                        <MudNumericField T="decimal" @bind-Value="partyBalance" Label="@L.T("الرصيد الافتتاحي")" Variant="Variant.Outlined"
+                                         Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num" HelperText="@L.T(OpeningService.SideOf(Part, partyBalance))" />
+                    </MudItem>
+                    <MudItem xs="4" md="3" Class="d-flex align-center gap-2">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveParty"
+                                   Disabled="busy || !dateSet">@L.T("حفظ")</MudButton>
+                        <MudButton Variant="Variant.Text" OnClick="() => party = null">@L.T("إلغاء")</MudButton>
+                    </MudItem>
+                </MudGrid>
+            }
+            <EntityGrid T="OpeningPartyRow" Items="parties" Loading="busy" Filterable="false" ExportName="@L.T(OpeningService.PartTitle(Part))"
+                        SearchText="@(r => r.Name)" RowClick="PickParty" EmptyText="@L.T("لا توجد سجلات.")">
+                <Columns>
+                    <PropertyColumn T="OpeningPartyRow" TProperty="string" Property="r => r.Name" Title="@L.T(OpeningService.PartTitle(Part))" />
+                    <TemplateColumn T="OpeningPartyRow" Title="@L.T("الرصيد الافتتاحي")" SortBy="r => r.OpeningBalance">
+                        <CellTemplate><MoneyText Value="context.Item.OpeningBalance" /></CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn T="OpeningPartyRow" Title="@L.T("الجانب")" Sortable="false">
+                        <CellTemplate>@L.T(context.Item.Side)</CellTemplate>
+                    </TemplateColumn>
+                    @if (Part is "CUSTOMERS" or "SUPPLIERS")
+                    {
+                        <TemplateColumn T="OpeningPartyRow" Title="@L.T("الرصيد الحالي")" SortBy="r => r.CurrentBalance">
+                            <CellTemplate><MoneyText Value="context.Item.CurrentBalance ?? 0" /></CellTemplate>
+                        </TemplateColumn>
+                    }
+                    else
+                    {
+                        <TemplateColumn T="OpeningPartyRow" Title="@L.T("تاريخ الرصيد")" SortBy="r => r.OpeningDate">
+                            <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.OpeningDate)</bdi></CellTemplate>
+                        </TemplateColumn>
+                    }
+                </Columns>
+            </EntityGrid>
+        }
+    </MudPaper>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, stale, dateSet;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Warning;
+    private DateTime? openingDate;
+    private OpeningTotals? totals;
+    private List<OpeningSourceRow> sources = [];
+    private int partIndex;
+    private string Part => OpeningService.Parts[partIndex];
+
+    private List<OpeningAccountChoice> accounts = [];
+    private List<OpeningAccountRow> accountLines = [];
+    private OpeningAccountChoice? account;
+    private int lineId;
+    private decimal debit, credit;
+    private string? lineText;
+
+    private List<OpeningPartyRow> parties = [];
+    private OpeningPartyRow? party;
+    private decimal partyBalance;
+
+    private List<OpeningStockRow> stockLines = [];
+    private List<OpeningProductChoice> products = [];
+    private List<OpeningWarehouseChoice> warehouses = [];
+    private OpeningProductChoice? product;
+    private int stockId, warehouseId = OpeningService.MainWarehouse;
+    private decimal quantity, unitCost;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), OpeningService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            openingDate = await Opening.OpeningDateAsync();
+            dateSet = openingDate is not null;
+            await LoadPart();
+            await RefreshTotals();
+        }
+    }
+
+    private void Show(string text, Severity s)
+    {
+        message = text;
+        severity = s;
+    }
+
+    private string Lines(string text) => string.Join("\n", text.Split('\n').Select(L.T));
+
+    /// <summary>OpeningRefresh.</summary>
+    private async Task RefreshTotals()
+    {
+        busy = true;
+        try
+        {
+            totals = await Opening.TotalsAsync(UserInfo.Acting(user), L.English);
+            sources = totals.Sources;
+            stale = false;
+            if (totals.SyncMessage.Length > 0)
+            {
+                Show(L.T(totals.SyncMessage), Severity.Warning);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task PartChanged(int index)
+    {
+        partIndex = index;
+        party = null;
+        await LoadPart();
+    }
+
+    /// <summary>OpeningShowPart: the grid of the part.</summary>
+    private async Task LoadPart()
+    {
+        busy = true;
+        try
+        {
+            switch (Part)
+            {
+                case "ACCOUNTS":
+                    accounts = await Opening.AccountChoicesAsync(L.English);
+                    accountLines = await Opening.AccountLinesAsync(L.English);
+                    break;
+                case "STOCK":
+                    products = await Opening.ProductChoicesAsync(L.English);
+                    warehouses = await Opening.WarehousesAsync(L.English);
+                    stockLines = await Opening.StockLinesAsync(L.English);
+                    break;
+                default:
+                    parties = await Opening.PartiesAsync(Part, L.English);
+                    break;
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Changed()
+    {
+        stale = true;
+        await LoadPart();
+    }
+
+    /// <summary>OpeningSaveDate.</summary>
+    private async Task SaveDate()
+    {
+        if (openingDate is null)
+        {
+            Show(L.T(WorkPages.OpeningDateMissing), Severity.Warning);
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("تاريخ بدء التشغيل"),
+                L.T(WorkPages.AskOpeningDate) + " " + ErpFormat.Date(openingDate) + ". " + L.T(WorkPages.AskContinue), L.T("حفظ"), Color.Primary))
+        {
+            return;
+        }
+        string msg = await Opening.SaveDateAsync(UserInfo.Acting(user), openingDate);
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+            openingDate = await Opening.OpeningDateAsync();
+            return;
+        }
+        dateSet = true;
+        Show(L.T(WorkPages.OpeningDateSaved), Severity.Success);
+        await LoadPart();
+        await RefreshTotals();
+    }
+
+    private void NewAccountLine()
+    {
+        (lineId, account, debit, credit, lineText) = (0, null, 0, 0, null);
+    }
+
+    private void EditAccountLine(OpeningAccountRow row)
+    {
+        lineId = row.OpeningLineID;
+        account = accounts.FirstOrDefault(a => a.AccountCode == row.AccountCode) ?? new OpeningAccountChoice(row.AccountCode, row.AccountName);
+        (debit, credit, lineText) = (row.Debit, row.Credit, row.LineText);
+    }
+
+    /// <summary>OpeningLineBeforeUpdate.</summary>
+    private async Task SaveAccountLine()
+    {
+        string msg = await Opening.SaveAccountLineAsync(UserInfo.Acting(user), lineId, account?.AccountCode, debit, credit, lineText);
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+            return;
+        }
+        message = "";
+        NewAccountLine();
+        await Changed();
+    }
+
+    /// <summary>OpeningRemoveLine.</summary>
+    private async Task DeleteAccountLine(OpeningAccountRow row)
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف"), L.T(WorkPages.AskDeleteOpeningLine), L.T("حذف")))
+        {
+            return;
+        }
+        string msg = await Opening.DeleteAccountLineAsync(UserInfo.Acting(user), row.OpeningLineID);
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+            return;
+        }
+        message = "";
+        if (lineId == row.OpeningLineID)
+        {
+            NewAccountLine();
+        }
+        await Changed();
+    }
+
+    private void PickParty(OpeningPartyRow row)
+    {
+        party = row;
+        partyBalance = row.OpeningBalance;
+    }
+
+    /// <summary>OpeningPartyBeforeUpdate.</summary>
+    private async Task SaveParty()
+    {
+        if (party is null)
+        {
+            return;
+        }
+        string msg = await Opening.SavePartyBalanceAsync(UserInfo.Acting(user), Part, party.Id, partyBalance);
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+            return;
+        }
+        message = "";
+        party = null;
+        await Changed();
+    }
+
+    private void NewStockLine()
+    {
+        (stockId, product, warehouseId, quantity, unitCost) = (0, null, OpeningService.MainWarehouse, 0, 0);
+    }
+
+    private void EditStockLine(OpeningStockRow row)
+    {
+        stockId = row.OpeningStockID;
+        product = products.FirstOrDefault(p => p.ProductID == row.ProductID) ?? new OpeningProductChoice(row.ProductID, row.ProductCode, row.ProductName, row.UnitCost);
+        (warehouseId, quantity, unitCost) = (row.WarehouseID, row.Quantity, row.UnitCost);
+    }
+
+    /// <summary>OpeningStockBeforeUpdate.</summary>
+    private async Task SaveStockLine()
+    {
+        if (stockId == 0 && product is not null && unitCost == 0)
+        {
+            unitCost = product.Cost;
+        }
+        string msg = await Opening.SaveStockLineAsync(UserInfo.Acting(user), stockId, product?.ProductID, warehouseId, quantity, unitCost);
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+            return;
+        }
+        message = "";
+        NewStockLine();
+        await Changed();
+    }
+
+    /// <summary>OpeningStockRemoveLine: a posted line is unposted, else deleted.</summary>
+    private async Task RemoveStockLine(OpeningStockRow row)
+    {
+        bool ok = row.Posted
+            ? await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الترحيل"), L.T(WorkPages.AskUnpostStockLine), L.T("إلغاء الترحيل"))
+            : await ConfirmDialog.AskAsync(Dialogs, L.T("حذف"), L.T(WorkPages.AskDeleteStockLine), L.T("حذف"));
+        if (!ok)
+        {
+            return;
+        }
+        string msg = row.Posted ? await Opening.UnpostStockAsync(UserInfo.Acting(user), row.OpeningStockID)
+                                : await Opening.DeleteStockLineAsync(UserInfo.Acting(user), row.OpeningStockID);
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+        }
+        else
+        {
+            message = "";
+        }
+        await Changed();
+    }
+
+    /// <summary>OpeningStockFill.</summary>
+    private async Task FillStock()
+    {
+        var (msg, added) = await Opening.FillStockAsync(UserInfo.Acting(user));
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Warning);
+            return;
+        }
+        Show(L.T(WorkPages.StockFilledPrefix) + " " + added + " " + L.T(WorkPages.StockFilledSuffix), Severity.Info);
+        await Changed();
+    }
+
+    /// <summary>OpeningStockPost.</summary>
+    private async Task PostStock()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("ترحيل الرصيد"),
+                L.T(WorkPages.AskPostOpeningStock) + " " + ErpFormat.Date(openingDate) + "؟\n" + L.T(WorkPages.AskPostOpeningStockNote),
+                L.T("ترحيل الرصيد"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        (string msg, int posted, int skipped) result;
+        try
+        {
+            result = await Opening.PostStockAsync(UserInfo.Acting(user));
+        }
+        finally
+        {
+            busy = false;
+        }
+        await LoadPart();
+        if (result.msg.Length > 0)
+        {
+            Show(L.T(result.msg), Severity.Warning);
+            if (result.posted == 0)
+            {
+                return;
+            }
+        }
+        string text = L.T(WorkPages.StockPostedPrefix) + " " + result.posted + " " + L.T(WorkPages.StockPostedSuffix);
+        if (result.skipped > 0)
+        {
+            text += "\n" + L.T(WorkPages.StockSkippedPrefix) + " " + result.skipped + " " + L.T(WorkPages.StockSkippedSuffix);
+        }
+        Show(text, Severity.Success);
+        await RefreshTotals();
+    }
+
+    /// <summary>OpeningStockImport: the first sheet of the file.</summary>
+    private async Task ImportStock(IBrowserFile? file)
+    {
+        if (file is null)
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            List<List<string>> rows;
+            try
+            {
+                using var buffer = new MemoryStream();
+                await using (var stream = file.OpenReadStream(20 * 1024 * 1024))
+                {
+                    await stream.CopyToAsync(buffer);
+                }
+                buffer.Position = 0;
+                rows = RetailStore.Domain.Common.XlsxSheet.Read(buffer);
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException or InvalidOperationException)
+            {
+                Show(L.T(WorkPages.FileReadError) + " " + ex.Message, Severity.Error);
+                return;
+            }
+            string msg = await Opening.ImportStockAsync(UserInfo.Acting(user), rows.Select(r => (IReadOnlyList<string>)r).ToList(), file.Name);
+            Show(Lines(msg), Severity.Info);
+        }
+        finally
+        {
+            busy = false;
+        }
+        await Changed();
+    }
+
+    /// <summary>OpeningStockTemplate: the products still waiting for their opening stock, as an Excel file.</summary>
+    private async Task DownloadTemplate()
+    {
+        var rows = await Opening.TemplateRowsAsync(L.English);
+        var titles = OpeningService.TemplateTitles.Select(L.T).ToList();
+        byte[] bytes = RetailStore.Domain.Common.XlsxSheet.Write(titles, rows, !L.English);
+        string name = WorkPages.OpeningTemplateName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss", System.Globalization.CultureInfo.InvariantCulture) + ".xlsx";
+        await JS.InvokeVoidAsync("erp.downloadBytes", name, Convert.ToBase64String(bytes),
+                                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        Show(L.T(WorkPages.TemplateSavedNote), Severity.Info);
+    }
+}

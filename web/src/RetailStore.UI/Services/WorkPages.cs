@@ -44,6 +44,7 @@ public static class WorkPages
         new("fiscal-periods", "frmFiscalPeriods", "الفترات المالية", "السنوات أو الفترات المالية بالترتيب، وأرصدة أول كل فترة وميزانيتها الافتتاحية"),
         new("period-closing", "frmPeriodClosing", "إقفال الفترات والسنة المالية", "بعد الإقفال لا يُضاف ولا يُعدَّل ولا يُحذف أي مستند بتاريخ مقفل"),
         new("vat-return", "frmVatReturn", "إقرار ضريبة القيمة المضافة", "خانات نموذج الإقرار الضريبي من المستندات، ثم الاعتماد وقيد التسوية والسداد"),
+        new("opening-balances", "frmOpeningBalances", "أرصدة بداية التشغيل", "رصيد كل حساب وعميل ومورد وصندوق وبنك وصنف يوم بدء التشغيل، مقابل حساب الأرصدة الافتتاحية"),
         new("financials", "frmFinancials", "القوائم المالية", "قائمة الدخل والميزانية من القيود، مع فترة المقارنة"),
         new("sales-returns", "frmSalesReturn", "مرتجعات المبيعات", "إشعار دائن من رقم الفاتورة: الكمية المرتجعة، والرد نقدًا أو الخصم من الرصيد"),
         new("purchase-returns", "frmPurchaseReturn", "مرتجعات المشتريات", "إرجاع أصناف فاتورة شراء للمورد: نقدًا أو خصمًا من المستحق له"),
@@ -201,6 +202,30 @@ public static class WorkPages
     public static string VatStatusName(string status) => status == "FILED" ? "معتمد" : "مسودة";
 
     public static string PaymentTypeName(string type) => type == "CREDIT" ? "آجل" : "نقدي";
+
+    /// <summary>The texts of frmOpeningBalances (plan 8, batch 8G-3, docs/102: OpeningSaveDate, OpeningShowPart, OpeningRemoveLine,
+    /// OpeningGridAfterUpdate, OpeningStockFill, OpeningStockPost, OpeningStockImport, OpeningStockTemplate, OpeningStockRemoveLine).</summary>
+    public const string OpeningDateMissing = "أدخل تاريخ بدء التشغيل.";
+    public const string AskOpeningDate = "كل الأرصدة الافتتاحية تصبح بتاريخ";
+    public const string AskContinue = "متابعة؟";
+    public const string OpeningDateSaved = "تم حفظ تاريخ بدء التشغيل.";
+    public const string OpeningDateHint = "كل الأرصدة الافتتاحية بهذا التاريخ. لا يكون بعد أول مستند، ولا في فترة مقفلة.";
+    public const string OpeningDateFirst = "احفظ تاريخ بدء التشغيل أولًا، ثم أدخل الأرصدة.";
+    public const string OpeningChanged = "تغيرت الأرصدة: اضغط «تحديث الإجمالي».";
+    public const string AskDeleteOpeningLine = "حذف رصيد هذا الحساب؟";
+    public const string AskDeleteStockLine = "حذف هذا السطر؟";
+    public const string AskUnpostStockLine = "إلغاء ترحيل رصيد هذا الصنف؟ تُحذف حركته ويعود رصيده صفرًا.";
+    public const string StockFilledPrefix = "أُضيف";
+    public const string StockFilledSuffix = "صنفًا بكمية صفر. اكتب الكميات، ثم «ترحيل الرصيد».";
+    public const string AskPostOpeningStock = "ترحيل الرصيد الافتتاحي للأصناف بتاريخ";
+    public const string AskPostOpeningStockNote = "بعد الترحيل لا يُعدَّل الرصيد إلا بإلغاء ترحيله.";
+    public const string StockPostedPrefix = "رُحِّل رصيد";
+    public const string StockPostedSuffix = "صنفًا.";
+    public const string StockSkippedPrefix = "لم يُرحَّل";
+    public const string StockSkippedSuffix = "صنفًا لأن لها حركات أو لا تتابع المخزون.";
+    public const string TemplateSavedNote = "اكتب الكميات والتكلفة، ثم «استيراد من Excel».";
+    public const string FileReadError = "تعذر قراءة الملف:";
+    public const string OpeningTemplateName = "OpeningStock";
 
     public static string SubTypeName(string subType) => subType == "STANDARD" ? "فاتورة ضريبية" : "فاتورة ضريبية مبسطة";
 

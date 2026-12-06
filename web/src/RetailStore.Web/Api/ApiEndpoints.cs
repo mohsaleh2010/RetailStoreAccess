@@ -183,6 +183,7 @@ public static class ApiEndpoints
         AgingApi.Map(secured);
         FiscalApi.Map(secured);
         VatApi.Map(secured);
+        OpeningApi.Map(secured);
         OfficeApi.Map(secured);
         ReportsApi.Map(secured);
 
