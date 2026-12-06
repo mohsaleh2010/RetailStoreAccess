@@ -1,0 +1,174 @@
+@page "/roles"
+@attribute [Authorize]
+@inject UserAdminService Admin
+@inject PermissionService Permissions
+@inject ISnackbar Snackbar
+@inject UiLanguage L
+
+@* Template B (docs/ui-inventory.md section 8) for frmRoles + frmRolePermLines (plan 8, batch 8I, docs/106): PageHeader (save the
+   permissions F2, the users and screens links) -> the head (the role, its description and users: RolePicked) -> EntityGrid of every
+   permission with its check box (tmpRolePermissions), select all / none -> the note of the administrator role, which is never
+   limited. The work is UserAdminService.SaveRolePermissionsAsync = SaveRolePermissions + SaveRolePermissionSet, with the permission
+   of frmRoles. *@
+<PageHeader Title="@L.T("الأدوار والصلاحيات")" Description="@L.T("حدد ما يستطيع كل دور فعله")" Icon="@NavGroups.IconOf("roles")"
+            Group="@L.T("الإعدادات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("users")" Href="/users">@L.T("المستخدمون")</MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("user-screens")" Href="/user-screens">@L.T("صلاحيات الشاشات")</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="Save"
+                       Disabled="busy || locked">@L.T("حفظ الصلاحيات")<kbd class="erp-kbd">F2</kbd></MudButton>
+        }
+    </Actions>
+</PageHeader>
+<KeyboardShortcuts OnSave="Save" />
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="5">
+                <MudSelect T="int" Value="roleId" ValueChanged="RolePicked" Label="@L.T("الدور")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="RoleText">
+                    @foreach (var r in roles)
+                    {
+                        <MudSelectItem T="int" Value="@r.RoleID">@r.RoleName</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="7" Class="d-flex align-center">
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">@RoleInfo</MudText>
+            </MudItem>
+        </MudGrid>
+        @if (locked)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Variant="Variant.Text" Class="mt-3">
+                @L.T("دور مدير النظام يملك كل الصلاحيات دائمًا ولا يمكن تقييده.")
+            </MudAlert>
+        }
+    </MudPaper>
+
+    <EntityGrid T="RolePermissionRow" Items="lines" Title="@L.T("صلاحيات الدور")" Loading="busy" Filterable="false" RowsPerPage="100"
+                SearchText="@(p => p.PermissionName + " " + p.ModuleName + " " + p.PermissionKey)" EmptyText="@L.T("لا توجد صلاحيات")">
+        <ToolBarContent>
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.DoneAll" OnClick="() => SelectAll(true)"
+                       Disabled="locked">@L.T("تحديد الكل")</MudButton>
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.RemoveDone" OnClick="() => SelectAll(false)"
+                       Disabled="locked" Class="ms-2">@L.T("إلغاء الكل")</MudButton>
+        </ToolBarContent>
+        <Columns>
+            <TemplateColumn T="RolePermissionRow" Title="@L.T("ممنوحة")" SortBy="p => p.Granted">
+                <CellTemplate>
+                    <MudCheckBox T="bool" Value="@(granted.Contains(context.Item.PermissionKey))" Dense="true" Color="Color.Primary"
+                                 ValueChanged="v => Toggle(context.Item, v)" Disabled="locked"
+                                 aria-label="@context.Item.PermissionName" />
+                </CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="RolePermissionRow" TProperty="string" Property="p => p.PermissionName" Title="@L.T("الصلاحية")" />
+            <PropertyColumn T="RolePermissionRow" TProperty="string" Property="p => p.ModuleName" Title="@L.T("القسم")" />
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Warning;
+    private List<RoleRow> roles = [];
+    private List<RolePermissionRow> lines = [];
+    private HashSet<string> granted = [];
+    private int roleId;
+
+    private bool locked => roleId == AppData.AdminRoleId;
+
+    private string RoleText(int id) => roles.FirstOrDefault(r => r.RoleID == id)?.RoleName ?? "";
+
+    /// <summary>lblRoleInfo of RolePicked: the description, then the users of the role.</summary>
+    private string RoleInfo => roles.FirstOrDefault(r => r.RoleID == roleId) is { } r
+        ? (r.Description.Length > 0 ? L.T(r.Description) + "   " : "") + "(" + r.Users + " " + L.T("مستخدم") + ")"
+        : "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), UserAdminService.RolesForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            roles = await Admin.RolesAsync(L.English);
+            await RolePicked(roles.Any(r => r.RoleID == UserAdminService.FirstRole) ? UserAdminService.FirstRole : roles.FirstOrDefault()?.RoleID ?? 0);
+        }
+    }
+
+    /// <summary>RolePicked: the permissions of the role.</summary>
+    private async Task RolePicked(int id)
+    {
+        roleId = id;
+        busy = true;
+        try
+        {
+            lines = await Admin.RolePermissionsAsync(id, L.English);
+            granted = lines.Where(p => p.Granted).Select(p => p.PermissionKey).ToHashSet();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void Toggle(RolePermissionRow p, bool on)
+    {
+        if (on)
+        {
+            granted.Add(p.PermissionKey);
+        }
+        else
+        {
+            granted.Remove(p.PermissionKey);
+        }
+    }
+
+    /// <summary>RoleSelectAll.</summary>
+    private void SelectAll(bool on) => granted = on ? lines.Select(p => p.PermissionKey).ToHashSet() : [];
+
+    /// <summary>SaveRolePermissions.</summary>
+    private async Task Save()
+    {
+        if (!allowed || locked || busy)
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            string msg = await Admin.SaveRolePermissionsAsync(UserInfo.Acting(user), roleId, granted);
+            if (msg.Length > 0)
+            {
+                (message, severity) = (L.T(msg), Severity.Warning);
+                return;
+            }
+            message = "";
+            Snackbar.Add(L.T("تم حفظ صلاحيات الدور. تسري عند الفتح التالي لكل شاشة."), Severity.Success);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

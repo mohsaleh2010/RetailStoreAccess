@@ -1,4 +1,10 @@
 @page "/suppliers"
+@page "/suppliers/{RecordId}"
 @attribute [Authorize]
 
-<DataScreen T="Suppliers" Spec="ScreenSpecs.Suppliers" />
+@* /suppliers/{id} opens one supplier (the advanced search /search, SearchOpen). *@
+<DataScreen T="Suppliers" Spec="ScreenSpecs.Suppliers" RecordId="@RecordId" @key="RecordId" />
+
+@code {
+    [Parameter] public string? RecordId { get; set; }
+}

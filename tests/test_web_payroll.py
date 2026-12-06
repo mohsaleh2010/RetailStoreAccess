@@ -117,7 +117,7 @@ class ScreensTests(unittest.TestCase):
         self.assertIn("@if (Spec.AllowDelete)", page)
         api = read("web/src/RetailStore.Web/Api/ApiEndpoints.cs")
         self.assertIn('MapScreen(secured, ScreenSpecs.Employees, "PAYROLL", name: "EmployeePay")', api)
-        self.assertIn("if (spec.AllowAdd)", api)
+        self.assertIn("if (spec.AllowAdd && !spec.Single)", api)
 
     def test_the_screen_texts_are_those_of_the_access_screen(self):
         work = read(WORK)

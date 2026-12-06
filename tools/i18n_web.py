@@ -667,6 +667,26 @@ WEB_EN = {
     'نسب التأمينات': 'GOSI rates',
     'هذه الشاشة لا تحذف السجلات': 'This screen does not delete records',
     'هذه الشاشة لا تضيف سجلات جديدة': 'This screen does not add new records',
+    # plan 8, batch 8I (docs/106): users, roles, screen permissions, the audit trail, the search and the settings
+    'اختر الفترة ثم اضغط عرض': 'Choose the period, then press Show',
+    'البيع والتشغيل': 'Sales and operation',
+    'الحقول قبل وبعد': 'The fields before and after',
+    'الدخول والدور': 'Login and role',
+    'الدولة والضريبة': 'Country and tax',
+    'الشاشات': 'Screens',
+    'الصندوق والمخزن والخصم': 'Cash box, warehouse and discount',
+    'العمليات': 'Actions',
+    'العنوان الوطني': 'National address',
+    'المعروض': 'shown',
+    'النسخ الاحتياطي والملفات': 'Backup and files',
+    'انقر على النتيجة لفتحها': 'Click a result to open it',
+    'بيانات المحل': 'Store details',
+    'تغيير دولة التشغيل يتم من شاشة الإعدادات في': 'The operating country is changed on the settings screen in',
+    'لا توجد حقول مسجلة لهذه العملية': 'No fields were recorded for this action',
+    'لا توجد شاشات': 'No screens',
+    'لا توجد صلاحيات': 'No permissions',
+    'لا توجد عمليات في هذه الفترة': 'No actions in this period',
+    'مستخدم جديد': 'New user',
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

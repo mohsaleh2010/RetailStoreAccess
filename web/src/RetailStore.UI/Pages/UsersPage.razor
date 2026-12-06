@@ -1,0 +1,8 @@
+@page "/users"
+@attribute [Authorize]
+
+@* Template A (plan 8, batch 8I, docs/106): the Access screen frmUsers, a row of gen_web.WEB_SCREENS (ScreenSpecs.Users: the
+   programmer stays hidden, a user is never deleted but deactivated); the rules of modSecurity.ValidateEmployee are in
+   DataScreenService; the record has the buttons "password" and "unlock" (DataScreenFields, UserAdminService) and the
+   extra buttons of the screen are links to /roles, /user-screens and /audit-log. *@
+<DataScreen T="Employees" Spec="ScreenSpecs.Users" />

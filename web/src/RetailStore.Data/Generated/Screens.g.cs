@@ -753,8 +753,8 @@ public static partial class ScreenSpecs
         Name = "frmEmployeePay", Table = "Employees", Key = "EmployeeID", Route = "employee-pay", Icon = "users",
         Caption = "رواتب الموظفين", Subtitle = "الراتب والبدلات والتأمينات وقسط السلفة لكل موظف",
         KeyOf = e => e.EmployeeID,
-        FindAsync = (db, id) => db.Employees.FirstOrDefaultAsync(e => e.EmployeeID == (int)id),
-        Query = db => db.Employees,
+        FindAsync = (db, id) => db.Employees.Where(e => !e.IsDeveloper).FirstOrDefaultAsync(e => e.EmployeeID == (int)id),
+        Query = db => db.Employees.Where(e => !e.IsDeveloper),
         OrderBy = (q, db) => q.OrderBy(e => e.EmployeeName),
         Search = ["EmployeeName", "NationalID"],
         AllowAdd = false, AllowDelete = false,
@@ -780,7 +780,90 @@ public static partial class ScreenSpecs
         ],
     };
 
-    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses, LabelSettings, Categories, Units, ExpenseTypes, CostCenters, Banks, StockParties, Currencies, CurrencyRates, Accounts, CashBoxes, CashBoxUsers, SalesReps, SalesRepTargets, ProductUnits, PriceLists, PriceListItems, Expenses, RecurringExpenses, RouteStops, RepPrices, Employees];
+    public static readonly ScreenSpec<Employees> Users = new()
+    {
+        Name = "frmUsers", Table = "Employees", Key = "EmployeeID", Route = "users", Icon = "users",
+        Caption = "المستخدمون", Subtitle = "الموظفون وأسماء الدخول والأدوار",
+        KeyOf = e => e.EmployeeID,
+        FindAsync = (db, id) => db.Employees.Where(e => !e.IsDeveloper).FirstOrDefaultAsync(e => e.EmployeeID == (int)id),
+        Query = db => db.Employees.Where(e => !e.IsDeveloper),
+        OrderBy = (q, db) => q.OrderBy(e => e.EmployeeName),
+        Search = ["EmployeeName", "Username", "Mobile"],
+        AllowAdd = true, AllowDelete = false,
+        ActiveField = "IsActive",
+        RecordNoun = "المستخدم", NewTitle = "مستخدم جديد", FormMode = FormMode.Dialog, FormStyle = FormStyle.Tabs,
+        Unique = ["Username"],
+        Links = [new("كلمة المرور", "frmChangePassword"), new("صلاحيات الأدوار", "frmRoles"), new("صلاحيات الشاشات", "frmUserScreens"), new("سجل التدقيق", "frmAuditLog")],
+        Columns = [new("المستخدم", "Username", 2.4m), new("الاسم", "EmployeeName", 3.8m), new("الدور", "RoleID", 2.2m) { Lookup = new LookupSpec("Roles", "RoleID", "RoleName", "RoleNameEn") }],
+        Fields =
+        [
+            new FieldSpec<Employees> { Name = "EmployeeName", Kind = FieldKind.Text, Label = "اسم الموظف", Caption = "اسم الموظف", Span = 2, Section = "الدخول والدور", Required = true, MaxLength = 100, Get = e => e.EmployeeName, Set = (e, v) => e.EmployeeName = ValueConvert.Text(v) },
+            new FieldSpec<Employees> { Name = "Username", Kind = FieldKind.Text, Label = "اسم المستخدم", Caption = "اسم المستخدم", Hint = "بدون مسافات، 3 أحرف على الأقل", Section = "الدخول والدور", Required = true, MaxLength = 30, Get = e => e.Username, Set = (e, v) => e.Username = ValueConvert.Text(v) },
+            new FieldSpec<Employees> { Name = "RoleID", Kind = FieldKind.Lookup, Label = "الدور", Caption = "الدور", Section = "الدخول والدور", Required = true, Lookup = new LookupSpec("Roles", "RoleID", "RoleName", "RoleNameEn"), Get = e => e.RoleID, Set = (e, v) => e.RoleID = ValueConvert.Int(v) },
+            new FieldSpec<Employees> { Name = "JobTitle", Kind = FieldKind.Text, Label = "المسمى الوظيفي", Caption = "المسمى الوظيفي", Section = "الدخول والدور", MaxLength = 50, Get = e => e.JobTitle, Set = (e, v) => e.JobTitle = ValueConvert.TextN(v) },
+            new FieldSpec<Employees> { Name = "Mobile", Kind = FieldKind.Text, Label = "الجوال", Caption = "الجوال", Section = "الدخول والدور", MaxLength = 20, Get = e => e.Mobile, Set = (e, v) => e.Mobile = ValueConvert.TextN(v) },
+            new FieldSpec<Employees> { Name = "MaxDiscountPercent", Kind = FieldKind.Rate, Label = "أقصى نسبة خصم", Caption = "أقصى نسبة خصم", Hint = "أقصى خصم بدون موافقة (مثال 5%)", Section = "الصندوق والمخزن والخصم", Required = true, Min = 0m, Max = 1m, Get = e => e.MaxDiscountPercent, Set = (e, v) => e.MaxDiscountPercent = ValueConvert.Decimal(v) },
+            new FieldSpec<Employees> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Section = "الدخول والدور", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+            new FieldSpec<Employees> { Name = "CashBoxID", Kind = FieldKind.Lookup, Label = "صندوق النقدية", Caption = "صندوق النقدية", Hint = "نقدية مبيعات المستخدم وسنداته تدخل هذا الصندوق؛ فارغ = أول صندوق كاشير", Section = "الصندوق والمخزن والخصم", Lookup = new LookupSpec("CashBoxes", "CashBoxID", "BoxName", "BoxNameEn"), Get = e => e.CashBoxID, Set = (e, v) => e.CashBoxID = ValueConvert.IntN(v) },
+            new FieldSpec<Employees> { Name = "lblCashBoxNote", Kind = FieldKind.Info, Label = "المدير المسؤول عن الخزينة: اختر له الخزينة الرئيسية", Section = "الصندوق والمخزن والخصم" },
+            new FieldSpec<Employees> { Name = "WarehouseID", Kind = FieldKind.Lookup, Label = "مخزن المستخدم", Caption = "مخزن المستخدم", Hint = "مبيعات المستخدم ومشترياته وحركاته من هذا المخزن؛ فارغ = المخزن الرئيسي", Section = "الصندوق والمخزن والخصم", Lookup = new LookupSpec("Warehouses", "WarehouseID", "WarehouseName", "WarehouseNameEn"), Get = e => e.WarehouseID, Set = (e, v) => e.WarehouseID = ValueConvert.IntN(v) },
+            new FieldSpec<Employees> { Name = "MustChangePassword", Kind = FieldKind.Bool, Label = "يجب تغيير كلمة المرور", Caption = "يجب تغيير كلمة المرور", Section = "كلمة المرور", Get = e => e.MustChangePassword, Set = (e, v) => e.MustChangePassword = ValueConvert.Bool(v) },
+            new FieldSpec<Employees> { Name = "LastLoginAt", Kind = FieldKind.DateTime, Label = "آخر دخول", Caption = "آخر دخول", Section = "كلمة المرور", Locked = true, Get = e => e.LastLoginAt, Set = (e, v) => e.LastLoginAt = ValueConvert.DateN(v) },
+            new FieldSpec<Employees> { Name = "FailedLoginCount", Kind = FieldKind.Integer, Label = "محاولات الدخول الفاشلة", Caption = "محاولات الدخول الفاشلة", Section = "كلمة المرور", Locked = true, Required = true, Get = e => e.FailedLoginCount, Set = (e, v) => e.FailedLoginCount = ValueConvert.Short(v) },
+            new FieldSpec<Employees> { Name = "LockedUntil", Kind = FieldKind.DateTime, Label = "مقفل حتى", Caption = "مقفل حتى", Section = "كلمة المرور", Locked = true, Get = e => e.LockedUntil, Set = (e, v) => e.LockedUntil = ValueConvert.DateN(v) },
+            new FieldSpec<Employees> { Name = "lblPasswordState", Kind = FieldKind.Info, Label = "", Section = "كلمة المرور" },
+            new FieldSpec<Employees> { Name = "Notes", Kind = FieldKind.Memo, Label = "ملاحظات", Caption = "ملاحظات", Span = 2, Section = "الدخول والدور", Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
+        ],
+    };
+
+    public static readonly ScreenSpec<Settings> Settings = new()
+    {
+        Name = "frmSettings", Table = "Settings", Key = "SettingID", Route = "settings", Icon = "settings",
+        Caption = "الإعدادات", Subtitle = "بيانات المحل الضريبية وإعدادات التشغيل",
+        KeyOf = e => e.SettingID,
+        FindAsync = (db, id) => db.Settings.FirstOrDefaultAsync(e => e.SettingID == (int)id),
+        Query = db => db.Settings,
+        OrderBy = (q, db) => q.OrderBy(e => e.SettingID),
+        Search = [],
+        Single = true, SingleKey = 1,
+        TypedKey = true,
+        RecordNoun = "الإعدادات", NewTitle = "", FormMode = FormMode.Page, FormStyle = FormStyle.Sections,
+        Links = [new("التصنيفات", "frmCategories"), new("الوحدات", "frmUnits"), new("أنواع المصروفات", "frmExpenseTypes"), new("ملصقات الباركود", "frmLabelSettings"), new("تفعيل البرنامج", "frmActivation")],
+        Columns = [],
+        Fields =
+        [
+            new FieldSpec<Settings> { Name = "StoreName", Kind = FieldKind.Text, Label = "اسم المحل", Caption = "اسم المحل", Section = "بيانات المحل", Required = true, MaxLength = 150, Get = e => e.StoreName, Set = (e, v) => e.StoreName = ValueConvert.Text(v) },
+            new FieldSpec<Settings> { Name = "StoreNameEn", Kind = FieldKind.Text, Label = "اسم المحل بالإنجليزية", Caption = "اسم المحل بالإنجليزية", Section = "بيانات المحل", MaxLength = 150, Get = e => e.StoreNameEn, Set = (e, v) => e.StoreNameEn = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "CountryCode", Kind = FieldKind.Choice, Label = "دولة التشغيل", Caption = "دولة التشغيل", Hint = "العملة والضريبة والرقم الضريبي والفاتورة الإلكترونية. تتغير قبل تسجيل أي عملية فقط", Section = "الدولة والضريبة", Required = true, MaxLength = 2, Options = [new("SA", "المملكة العربية السعودية"), new("EG", "جمهورية مصر العربية")], Get = e => e.CountryCode, Set = (e, v) => e.CountryCode = ValueConvert.Text(v) },
+            new FieldSpec<Settings> { Name = "VATNumber", Kind = FieldKind.Text, Label = "الرقم الضريبي", Caption = "الرقم الضريبي", Hint = "15 رقمًا يبدأ وينتهي بـ 3", Section = "الدولة والضريبة", MaxLength = 15, Get = e => e.VATNumber, Set = (e, v) => e.VATNumber = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "CRNumber", Kind = FieldKind.Text, Label = "السجل التجاري", Caption = "السجل التجاري", Section = "الدولة والضريبة", MaxLength = 20, Get = e => e.CRNumber, Set = (e, v) => e.CRNumber = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "BuildingNo", Kind = FieldKind.Text, Label = "رقم المبنى", Caption = "رقم المبنى", Section = "العنوان الوطني", MaxLength = 10, Get = e => e.BuildingNo, Set = (e, v) => e.BuildingNo = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "StreetName", Kind = FieldKind.Text, Label = "الشارع", Caption = "الشارع", Section = "العنوان الوطني", MaxLength = 100, Get = e => e.StreetName, Set = (e, v) => e.StreetName = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "District", Kind = FieldKind.Text, Label = "الحي", Caption = "الحي", Section = "العنوان الوطني", MaxLength = 100, Get = e => e.District, Set = (e, v) => e.District = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "City", Kind = FieldKind.Text, Label = "المدينة", Caption = "المدينة", Section = "العنوان الوطني", MaxLength = 50, Get = e => e.City, Set = (e, v) => e.City = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "PostalCode", Kind = FieldKind.Text, Label = "الرمز البريدي", Caption = "الرمز البريدي", Section = "العنوان الوطني", MaxLength = 10, Get = e => e.PostalCode, Set = (e, v) => e.PostalCode = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "AdditionalNo", Kind = FieldKind.Text, Label = "الرقم الإضافي", Caption = "الرقم الإضافي", Section = "العنوان الوطني", MaxLength = 10, Get = e => e.AdditionalNo, Set = (e, v) => e.AdditionalNo = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "Phone", Kind = FieldKind.Text, Label = "الهاتف", Caption = "الهاتف", Section = "بيانات المحل", MaxLength = 20, Get = e => e.Phone, Set = (e, v) => e.Phone = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "Email", Kind = FieldKind.Text, Label = "البريد الإلكتروني", Caption = "البريد الإلكتروني", Section = "بيانات المحل", MaxLength = 100, Get = e => e.Email, Set = (e, v) => e.Email = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "VATRate", Kind = FieldKind.Rate, Label = "نسبة الضريبة", Caption = "نسبة الضريبة", Section = "الدولة والضريبة", Required = true, Min = 0m, Max = 1m, MaxExclusive = true, Get = e => e.VATRate, Set = (e, v) => e.VATRate = ValueConvert.Decimal(v) },
+            new FieldSpec<Settings> { Name = "PricesIncludeVAT", Kind = FieldKind.Bool, Label = "الأسعار شاملة الضريبة", Caption = "الأسعار شاملة الضريبة", Section = "الدولة والضريبة", Get = e => e.PricesIncludeVAT, Set = (e, v) => e.PricesIncludeVAT = ValueConvert.Bool(v) },
+            new FieldSpec<Settings> { Name = "AllowNegativeStock", Kind = FieldKind.Bool, Label = "السماح بالبيع بالسالب", Caption = "السماح بالبيع بالسالب", Section = "البيع والتشغيل", Get = e => e.AllowNegativeStock, Set = (e, v) => e.AllowNegativeStock = ValueConvert.Bool(v) },
+            new FieldSpec<Settings> { Name = "SlowMovingDays", Kind = FieldKind.Integer, Label = "أيام عدم الحركة", Caption = "أيام عدم الحركة", Section = "البيع والتشغيل", Required = true, Min = 1m, Get = e => e.SlowMovingDays, Set = (e, v) => e.SlowMovingDays = ValueConvert.Short(v) },
+            new FieldSpec<Settings> { Name = "BackupFolder", Kind = FieldKind.Text, Label = "مجلد النسخ الاحتياطي", Caption = "مجلد النسخ الاحتياطي", Section = "النسخ الاحتياطي والملفات", MaxLength = 255, Get = e => e.BackupFolder, Set = (e, v) => e.BackupFolder = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "BackupKeepCount", Kind = FieldKind.Integer, Label = "عدد النسخ المحتفظ بها", Caption = "عدد النسخ المحتفظ بها", Section = "النسخ الاحتياطي والملفات", Required = true, Min = 1m, Get = e => e.BackupKeepCount, Set = (e, v) => e.BackupKeepCount = ValueConvert.Short(v) },
+            new FieldSpec<Settings> { Name = "LogoPath", Kind = FieldKind.Text, Label = "مسار الشعار", Caption = "مسار الشعار", Section = "بيانات المحل", MaxLength = 255, Get = e => e.LogoPath, Set = (e, v) => e.LogoPath = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "ReceiptFooter", Kind = FieldKind.Text, Label = "تذييل الفاتورة", Caption = "تذييل الفاتورة", Section = "بيانات المحل", MaxLength = 255, Get = e => e.ReceiptFooter, Set = (e, v) => e.ReceiptFooter = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "POSMode", Kind = FieldKind.Choice, Label = "شاشة البيع", Caption = "شاشة البيع", Hint = "الشاشة التي يفتحها زر المبيعات", Section = "البيع والتشغيل", Required = true, MaxLength = 10, Options = [new("RETAIL", "المحلات (باركود)"), new("RESTAURANT", "المطاعم (شاشة لمس)"), new("CAFE", "الكافيهات (شاشة لمس)")], Get = e => e.POSMode, Set = (e, v) => e.POSMode = ValueConvert.Text(v) },
+            new FieldSpec<Settings> { Name = "ImagesFolder", Kind = FieldKind.Text, Label = "مجلد صور المنتجات", Caption = "مجلد صور المنتجات", Hint = "فارغ = مجلد Images بجانب ملف البيانات", Section = "النسخ الاحتياطي والملفات", MaxLength = 255, Get = e => e.ImagesFolder, Set = (e, v) => e.ImagesFolder = ValueConvert.TextN(v) },
+            new FieldSpec<Settings> { Name = "InvoicePrintMode", Kind = FieldKind.Choice, Label = "الطباعة عند حفظ الفاتورة", Caption = "الطباعة عند حفظ الفاتورة", Hint = "عند حفظ فاتورة البيع أو المرتجع", Section = "البيع والتشغيل", Required = true, MaxLength = 10, Options = [new("DIRECT", "طباعة مباشرة بدون معاينة"), new("PREVIEW", "عرض معاينة الطباعة"), new("NONE", "بدون طباعة")], Get = e => e.InvoicePrintMode, Set = (e, v) => e.InvoicePrintMode = ValueConvert.Text(v) },
+            new FieldSpec<Settings> { Name = "CreditBlockDays", Kind = FieldKind.Integer, Label = "إيقاف البيع الآجل لعميل متأخر أكثر من (يوم)", Caption = "إيقاف البيع الآجل لعميل متأخر أكثر من (يوم)", Hint = "0 = لا يتوقف البيع الآجل بسبب التأخير", Section = "البيع والتشغيل", Min = 0m, Get = e => e.CreditBlockDays, Set = (e, v) => e.CreditBlockDays = ValueConvert.ShortN(v) },
+            new FieldSpec<Settings> { Name = "DefaultBankID", Kind = FieldKind.Lookup, Label = "البنك الافتراضي للتحويلات البنكية", Caption = "البنك الافتراضي للتحويلات البنكية", Hint = "التحويلات البنكية في الفواتير والسندات تُقيَّد فيه", Section = "البيع والتشغيل", Lookup = new LookupSpec("Banks", "BankID", "BankName", "BankNameEn"), Get = e => e.DefaultBankID, Set = (e, v) => e.DefaultBankID = ValueConvert.IntN(v) },
+            new FieldSpec<Settings> { Name = "lblStoreNameNote", Kind = FieldKind.Info, Label = "", Section = "بيانات المحل" },
+            new FieldSpec<Settings> { Name = "AllowAdminCompanyName", Kind = FieldKind.Bool, Label = "السماح لمدير النظام بتغيير اسم المحل", Caption = "السماح لمدير النظام بتغيير اسم المحل", Hint = "يظهر للمبرمج فقط", Section = "بيانات المحل", Get = e => e.AllowAdminCompanyName, Set = (e, v) => e.AllowAdminCompanyName = ValueConvert.Bool(v) },
+        ],
+    };
+
+    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses, LabelSettings, Categories, Units, ExpenseTypes, CostCenters, Banks, StockParties, Currencies, CurrencyRates, Accounts, CashBoxes, CashBoxUsers, SalesReps, SalesRepTargets, ProductUnits, PriceLists, PriceListItems, Expenses, RecurringExpenses, RouteStops, RepPrices, Employees, Users, Settings];
 }
 
 /// <summary>The rows of the look-up lists of the screens: key, name (English when the interface is), active.</summary>
@@ -821,6 +904,10 @@ public static partial class Lookups
                 .Select(x => new LookupItem(x.BankID, english ? (x.BankNameEn ?? x.BankName) : x.BankName, x.IsActive)).ToListAsync(),
             "Customers" => await db.Customers.AsNoTracking().OrderBy(x => x.CustomerName)
                 .Select(x => new LookupItem(x.CustomerID, english ? (x.CustomerNameEn ?? x.CustomerName) : x.CustomerName, x.IsActive)).ToListAsync(),
+            "Roles" => await db.Roles.AsNoTracking().OrderBy(x => x.RoleName)
+                .Select(x => new LookupItem(x.RoleID, english ? (x.RoleNameEn ?? x.RoleName) : x.RoleName, true)).ToListAsync(),
+            "Warehouses" => await db.Warehouses.AsNoTracking().OrderBy(x => x.WarehouseName)
+                .Select(x => new LookupItem(x.WarehouseID, english ? (x.WarehouseNameEn ?? x.WarehouseName) : x.WarehouseName, x.IsActive)).ToListAsync(),
             _ => throw new ArgumentException("No look-up for " + table),
         };
 }

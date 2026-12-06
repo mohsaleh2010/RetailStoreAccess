@@ -24,6 +24,31 @@ public sealed class PermissionService(IDbContextFactory<RetailDbContext> factory
         return (await FactsAsync(db, employeeId))?.RoleID == AppData.AdminRoleId;
     }
 
+    /// <summary>modSecurity.IsDeveloper: the programmer (an active user).</summary>
+    public async Task<bool> IsDeveloperAsync(int employeeId)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        return (await FactsAsync(db, employeeId))?.IsDeveloper == true;
+    }
+
+    /// <summary>modSecurity.CanChangeStoreName: the programmer, or an administrator when the programmer allows it
+    /// (Settings.AllowAdminCompanyName).</summary>
+    public async Task<bool> CanChangeStoreNameAsync(int employeeId)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var u = await FactsAsync(db, employeeId);
+        if (u is null)
+        {
+            return false;
+        }
+        if (u.IsDeveloper)
+        {
+            return true;
+        }
+        return u.RoleID == AppData.AdminRoleId &&
+               await db.Settings.AsNoTracking().Where(s => s.SettingID == 1).Select(s => s.AllowAdminCompanyName).FirstOrDefaultAsync();
+    }
+
     /// <summary>modCommon.HasPermission: the programmer always; a user with his own screens, for a permission that
     /// opens screens: one of those screens is granted to him; otherwise the role has the permission.</summary>
     public async Task<bool> HasPermissionAsync(int employeeId, string permissionKey)

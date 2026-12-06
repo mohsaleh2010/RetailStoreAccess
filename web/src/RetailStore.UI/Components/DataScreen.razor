@@ -224,7 +224,7 @@ else
             await Refresh();
             return;
         }
-        var state = await Service.StateAsync(Spec, record, false);
+        var state = await Service.StateAsync(Spec, record, false, UserInfo.Acting(user));
         await EditAsync(record, false, state, DataScreenTitles.Of(Spec, record, false, L));
     }
 

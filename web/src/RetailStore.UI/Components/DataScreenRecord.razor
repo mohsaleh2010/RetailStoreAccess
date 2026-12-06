@@ -121,7 +121,7 @@ else
         else if (Spec.ParseKey(RecordId) is { } key && await Service.LoadAsync(Spec, key) is { } found)
         {
             record = found;
-            state = await Service.StateAsync(Spec, found, false);
+            state = await Service.StateAsync(Spec, found, false, UserInfo.Acting(user));
         }
         else
         {
@@ -212,7 +212,7 @@ else
             dirty = false;
             if (Spec.Single)
             {
-                state = await Service.StateAsync(Spec, record, false);
+                state = await Service.StateAsync(Spec, record, false, UserInfo.Acting(user));
             }
             else
             {

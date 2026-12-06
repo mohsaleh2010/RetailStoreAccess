@@ -47,7 +47,15 @@ WEB_SCREENS = [("products", "frmProducts"), ("customers", "frmCustomers"), ("sup
                # batch 8E-1 (docs/96): the routes and the price lists of the reps
                ("route-stops", "frmRouteStops"), ("rep-prices", "frmRepPrices"),
                # batch 8H-2 (docs/105): the salary data of each employee (no add, no delete: a user is added in frmUsers)
-               ("employee-pay", "frmEmployeePay")]
+               ("employee-pay", "frmEmployeePay"),
+               # batch 8I (docs/106): the users and the settings of the store
+               ("users", "frmUsers"), ("settings", "frmSettings")]
+
+# The name of the spec of a screen when its table has two screens (ScreenSpecs.<name>; default = the table name)
+SPEC_NAMES = {"frmUsers": "Users"}
+
+# The rows a screen never shows (C# condition on e): modForms.FormLoad hides the programmer from the screens of Employees
+SCREEN_FILTERS = {"Employees": "!e.IsDeveloper"}
 
 # A combo of an Access screen whose row source filters its table: the web look-up of the same rows
 # (rows constant -> look-up name, C# filter on x, order, text). Other combos show every row of the table (the inactive
@@ -136,6 +144,20 @@ WEB_FORM_LAYOUT = {
                      "Description"]),
         ("الجدول", ["Frequency", "DueDay", "StartDate", "EndDate", "NextDueDate", "LastCreatedDate"]),
         ("الدفع", ["CashBoxID", "BankID", "CostCenterID"]),
+    ]),
+    # batch 8I (docs/106): the users (frmUsers) and the settings of the store (frmSettings, kind SINGLE: template E)
+    "frmUsers": dict(noun="المستخدم", new="مستخدم جديد", mode="dialog", style="tabs", sections=[
+        ("الدخول والدور", ["EmployeeName", "Username", "RoleID", "JobTitle", "Mobile", "IsActive", "Notes"]),
+        ("الصندوق والمخزن والخصم", ["MaxDiscountPercent", "CashBoxID", "lblCashBoxNote", "WarehouseID"]),
+        ("كلمة المرور", ["lblPasswordState", "MustChangePassword", "LastLoginAt", "FailedLoginCount", "LockedUntil"]),
+    ]),
+    "frmSettings": dict(noun="الإعدادات", new="", mode="page", style="sections", sections=[
+        ("بيانات المحل", ["StoreName", "StoreNameEn", "lblStoreNameNote", "AllowAdminCompanyName", "Phone", "Email", "LogoPath",
+                          "ReceiptFooter"]),
+        ("الدولة والضريبة", ["CountryCode", "VATNumber", "CRNumber", "VATRate", "PricesIncludeVAT"]),
+        ("العنوان الوطني", ["BuildingNo", "StreetName", "District", "City", "PostalCode", "AdditionalNo"]),
+        ("البيع والتشغيل", ["POSMode", "InvoicePrintMode", "AllowNegativeStock", "SlowMovingDays", "CreditBlockDays", "DefaultBankID"]),
+        ("النسخ الاحتياطي والملفات", ["BackupFolder", "BackupKeepCount", "ImagesFolder"]),
     ]),
     # a SINGLE screen (one record) is a settings page (template E): its sections are the cards of the page
     "frmLabelSettings": dict(noun="إعدادات الملصقات", new="", mode="page", style="sections", sections=[
@@ -617,12 +639,13 @@ def _screen_spec(route: str, s: F.DataScreen) -> str:
     text_key = fld_by_name[s.pk].kind == "TEXT"            # Currencies: the code typed by the user is the key
     typed_key = fld_by_name[s.pk].kind != "AUTO"           # Accounts too: the number typed by the user is the key
     key_type = "(string)" if text_key else "(int)"
-    lines = [f"    public static readonly ScreenSpec<{t.name}> {t.name} = new()", "    {",
+    shown = f".Where(e => {SCREEN_FILTERS[t.name]})" if t.name in SCREEN_FILTERS else ""
+    lines = [f"    public static readonly ScreenSpec<{t.name}> {spec_name(s)} = new()", "    {",
              f'        Name = "{s.name}", Table = "{t.name}", Key = "{s.pk}", Route = "{route}", Icon = "{s.icon}",',
              f"        Caption = {cs_str(s.caption)}, Subtitle = {cs_str(s.subtitle)},",
              f"        KeyOf = e => e.{ident(s.pk)},",
-             f"        FindAsync = (db, id) => db.{t.name}.FirstOrDefaultAsync(e => e.{ident(s.pk)} == {key_type}id),",
-             f"        Query = db => db.{t.name},",
+             f"        FindAsync = (db, id) => db.{t.name}{shown}.FirstOrDefaultAsync(e => e.{ident(s.pk)} == {key_type}id),",
+             f"        Query = db => db.{t.name}{shown},",
              f"        OrderBy = (q, db) => {order},",
              "        Search = [" + ", ".join(cs_str(x[2:]) for x in s.search if x.startswith("t.")) + "],"]
     joined = join_search_cs(s)
@@ -658,6 +681,11 @@ def _screen_spec(route: str, s: F.DataScreen) -> str:
     lines.append("        ],")
     lines.append("    };")
     return "\n".join(lines)
+
+
+def spec_name(s: F.DataScreen) -> str:
+    """ScreenSpecs.<name> of a screen: its table, or SPEC_NAMES when the table has another screen on the web."""
+    return SPEC_NAMES.get(s.name, table(s.table).name)
 
 
 def _column_cs(header: str, field: str, width: float, extra: Dict[str, object]) -> str:
@@ -735,7 +763,7 @@ def _lookup_case(source: str) -> str:
 def build_screens() -> str:
     specs = "\n\n".join(_screen_spec(route, s) for route, s in web_screens())
     cases = "\n".join(_lookup_case(t) for t in lookup_tables())
-    all_specs = ", ".join(table(s.table).name for _r, s in web_screens())
+    all_specs = ", ".join(spec_name(s) for _r, s in web_screens())
     return f"""{HEADER}#nullable enable
 using Microsoft.EntityFrameworkCore;
 using RetailStore.Data.Entities;

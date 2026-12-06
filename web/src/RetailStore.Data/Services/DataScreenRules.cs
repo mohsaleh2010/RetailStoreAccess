@@ -4,6 +4,7 @@ using RetailStore.Data.DataScreens;
 using RetailStore.Data.Entities;
 using RetailStore.Data.Journal;
 using RetailStore.Data.Reports;
+using RetailStore.Domain;
 using RetailStore.Domain.Common;
 using RetailStore.Domain.Sales;
 
@@ -511,12 +512,20 @@ public sealed partial class DataScreenService
 
     /// <summary>The information lines the Access screen writes for its record (an Info field without a text):
     /// modRecurring.RecurringCurrent and modSalesReps.SalesRepCurrent. Name of the field -> its text ("" = none).</summary>
-    public async Task<Dictionary<string, string>> InfoAsync<T>(ScreenSpec<T> spec, T record, bool isNew, bool english) where T : class, new()
+    public async Task<Dictionary<string, string>> InfoAsync<T>(ScreenSpec<T> spec, T record, bool isNew, bool english, ActingUser? user = null)
+        where T : class, new()
     {
         var info = new Dictionary<string, string>();
         await using var db = await factory.CreateDbContextAsync();
         switch (record)
         {
+            case Employees emp when spec.Name == "frmUsers":
+                info["lblPasswordState"] = UserAdminService.PasswordState(emp, isNew, DateTime.Now);    // modSecurityScreens.UserCurrent
+                break;
+            case Settings:
+                info["lblStoreNameNote"] = await permissions.CanChangeStoreNameAsync((user ?? ActingUser.Nobody).EmployeeID)
+                    ? "" : "تغيير اسم المحل يتم عن طريق المبرمج.";                                   // modForms.SettingsScreenLoad
+                break;
             case RecurringExpenses r:
                 if (isNew)
                 {
@@ -560,5 +569,105 @@ public sealed partial class DataScreenService
                 break;
         }
         return info;
+    }
+
+    // ------------------------------------------------------------------ users and settings (plan 8, batch 8I, docs/106)
+
+    /// <summary>modSecurity.ValidateEmployee (frmUsers): the user name (3 characters at least, no spaces, trimmed); one's own account
+    /// stays active and keeps its role; an active administrator stays. before = the user in the database (null for a new one).</summary>
+    private static async Task<SaveResult?> ValidateEmployeeAsync(RetailDbContext db, Employees e, Employees? before, ActingUser user)
+    {
+        string name = (e.Username ?? "").Trim();
+        if (name.Length < 3 || name.Contains(' '))
+        {
+            return SaveResult.Refuse("اسم المستخدم 3 أحرف على الأقل وبدون مسافات.", "Username");
+        }
+        e.Username = name;
+        if (before is null)
+        {
+            return null;
+        }
+        if (e.EmployeeID == user.EmployeeID)
+        {
+            if (!e.IsActive)
+            {
+                return SaveResult.Refuse("لا يمكنك تعطيل حسابك وأنت مسجل الدخول به.", "IsActive");
+            }
+            if (e.RoleID != before.RoleID)
+            {
+                return SaveResult.Refuse("لا يمكنك تغيير دورك بنفسك.", "RoleID");
+            }
+        }
+        bool wasAdmin = before.RoleID == AppData.AdminRoleId && before.IsActive;
+        bool staysAdmin = e.RoleID == AppData.AdminRoleId && e.IsActive;
+        if (wasAdmin && !staysAdmin &&
+            !await db.Employees.AnyAsync(x => x.RoleID == AppData.AdminRoleId && x.IsActive && !x.IsDeveloper && x.EmployeeID != e.EmployeeID))
+        {
+            return SaveResult.Refuse("يجب أن يبقى مدير نظام نشط واحد على الأقل.");
+        }
+        return null;
+    }
+
+    /// <summary>modForms.SettingsScreenLoad: the shop name is changed by the programmer, or an administrator he allows; the permission
+    /// itself (AllowAdminCompanyName) by the programmer only; the operating country only in Access (modCountry.SettingsAfterSave
+    /// changes the defaults of the data file, which the web cannot do).</summary>
+    private async Task SettingsLockedAsync(HashSet<string> locked, ActingUser user)
+    {
+        if (!await permissions.CanChangeStoreNameAsync(user.EmployeeID))
+        {
+            locked.Add("StoreName");
+            locked.Add("StoreNameEn");
+        }
+        if (!await permissions.IsDeveloperAsync(user.EmployeeID))
+        {
+            locked.Add("AllowAdminCompanyName");
+        }
+        locked.Add("CountryCode");
+    }
+
+    /// <summary>The message of the web when the operating country is changed (Access changes it: modCountry.SettingsCountryCheck).</summary>
+    public const string CountryInAccess = "تغيير دولة التشغيل يتم من شاشة الإعدادات في Access.";
+
+    /// <summary>modForms.ValidateSettings: the shop name, the programmer's option, the country, the tax number of the country, then the
+    /// questions of an empty tax number and of a rate other than the country's (asked together; "yes" saves).</summary>
+    private async Task<SaveResult?> ValidateSettingsAsync(RetailDbContext db, Settings s, Settings? before, ActingUser user, bool confirmed)
+    {
+        before ??= await SettingsReader.ReadAsync(db);
+        if (!await permissions.CanChangeStoreNameAsync(user.EmployeeID) &&
+            ((s.StoreName ?? "") != (before.StoreName ?? "") || (s.StoreNameEn ?? "") != (before.StoreNameEn ?? "")))
+        {
+            return SaveResult.Refuse("تغيير اسم المحل يتم عن طريق المبرمج.", "StoreName");
+        }
+        if (!await permissions.IsDeveloperAsync(user.EmployeeID) && s.AllowAdminCompanyName != before.AllowAdminCompanyName)
+        {
+            return SaveResult.Refuse("هذا الخيار للمبرمج فقط.", "AllowAdminCompanyName");
+        }
+        string country = CountryRules.Normalize(s.CountryCode);
+        if (country != CountryRules.Normalize(before.CountryCode))
+        {
+            return SaveResult.Refuse(CountryInAccess, "CountryCode");                       // SettingsCountryCheck
+        }
+        string taxProblem = CountryRules.TaxNumberProblem(s.VATNumber, country);
+        if (taxProblem.Length > 0)
+        {
+            return SaveResult.Refuse(taxProblem, "VATNumber");
+        }
+        if (confirmed)
+        {
+            return null;
+        }
+        var questions = new List<string>();
+        if (string.IsNullOrWhiteSpace(s.VATNumber))
+        {
+            questions.Add("لم يُدخل الرقم الضريبي، ولن تكون الفواتير فواتير ضريبية نظامية.\n" + "هل تريد الحفظ على أي حال؟");
+        }
+        decimal rate = country == "EG" ? 0.14m : 0.15m;                                      // modCountry.CountryVatRate
+        if (s.VATRate != rate)
+        {
+            questions.Add("نسبة الضريبة ليست " + (rate * 100).ToString("0", CultureInfo.InvariantCulture) + "% المعمول بها في " +
+                          (country == "EG" ? "مصر" : "السعودية") + ". هل أنت متأكد؟");          // modCountry.CountryName
+        }
+        return questions.Count > 0 ? SaveResult.Ask(string.Join("\n", questions), questions.Count == 1 && string.IsNullOrWhiteSpace(s.VATNumber)
+                                                                                  ? "VATNumber" : "VATRate") : null;
     }
 }

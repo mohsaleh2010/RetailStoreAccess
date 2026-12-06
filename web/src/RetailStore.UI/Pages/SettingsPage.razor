@@ -1,0 +1,8 @@
+@page "/settings"
+@attribute [Authorize]
+
+@* Template E (plan 8, batch 8I, docs/106): the one record of Settings (frmSettings, kind SINGLE) on a page of cards, one per section
+   of gen_web.WEB_FORM_LAYOUT; the rules of modForms.ValidateSettings (the shop name by the programmer, the tax number of the
+   country, the questions of an empty number and of another rate) are in DataScreenService; the operating country is changed
+   in Access (modCountry). *@
+<DataScreen T="Settings" Spec="ScreenSpecs.Settings" />

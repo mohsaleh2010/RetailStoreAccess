@@ -1,0 +1,169 @@
+@page "/search"
+@attribute [Authorize]
+@inject SearchService Search
+@inject PermissionService Permissions
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* Template C (docs/ui-inventory.md section 8) for frmSearch (plan 8, batch 8I, docs/106): PageHeader -> FilterPanel (what to search,
+   the text; the period only for the invoices: SearchKindChanged) -> the count -> EntityGrid of the results with the columns of the
+   kind; a result opens its screen (SearchOpen: the product, the customer, the supplier, the sales or purchase invoice). The work is
+   SearchService.SearchAsync = RunSearch over the queries of forms.SEARCH_KINDS; the screen is open to every user. *@
+<PageHeader Title="@L.T("البحث المتقدم")" Description="@L.T("ابحث بالاسم أو الكود أو الباركود أو رقم الفاتورة أو الجوال")"
+            Icon="@NavGroups.IconOf("search")" Group="@L.T("التقارير")" />
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <FilterPanel Range="range" RangeChanged="r => range = r" ShowDates="Kind.Dated" OnShow="Run" OnClear="Clear" Busy="busy"
+                 ShowText="@L.T("بحث")" Class="no-print">
+        <MudItem xs="12" sm="4" md="3">
+            <MudSelect T="string" Value="kind" ValueChanged="KindChanged" Label="@L.T("ابحث في")" Variant="Variant.Outlined"
+                       Margin="Margin.Dense" Dense="true" ToStringFunc="k => L.T(SearchService.KindOf(k).Caption)">
+                @foreach (var k in SearchService.KindList)
+                {
+                    <MudSelectItem T="string" Value="@k.Key">@L.T(k.Caption)</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="8" md="5">
+            <MudTextField @bind-Value="text" Label="@L.T("كلمة البحث (اسم، كود، باركود، رقم، جوال)")" Variant="Variant.Outlined"
+                          Margin="Margin.Dense" Clearable="true" data-erp-first="true" data-erp-search OnKeyUp="KeyUp" Immediate="true" />
+        </MudItem>
+    </FilterPanel>
+
+    @if (rows is null)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.Search" Title="@L.T("البحث المتقدم")" Text="@L.T("ابحث بالاسم أو الكود أو الباركود أو رقم الفاتورة أو الجوال")" />
+    }
+    else
+    {
+        <MudText Typo="Typo.subtitle2" Class="mb-3 mud-text-secondary">
+            <bdi class="erp-num">@rows.Count</bdi> @L.T("نتيجة")
+            @if (rows.Count > 0)
+            {
+                <span> - @L.T("انقر على النتيجة لفتحها")</span>
+            }
+        </MudText>
+        <EntityGrid T="SearchRow" Items="rows" Title="@L.T(Kind.Caption)" Loading="busy" Filterable="false" RowClick="Open"
+                    Export="export" ExportName="@L.T(Kind.Caption)" EmptyText="@L.T("لا توجد نتائج")">
+            <Columns>
+                @for (int i = 0; i < Kind.Headers.Length; i++)
+                {
+                    int col = i;
+                    char type = Kind.Kinds[col];
+                    <TemplateColumn T="SearchRow" Title="@L.T(Kind.Headers[col])" SortBy="@(r => r.Cells[col])"
+                                    HeaderClass="@(type is 'm' or 'n' ? "erp-cell-num" : "")" CellClass="@(type is 'm' or 'n' ? "erp-cell-num" : "")">
+                        <CellTemplate>
+                            @switch (type)
+                            {
+                                case 'm':
+                                    <MoneyText Value="@(Convert.ToDecimal(context.Item.Cells[col] ?? 0m))" />
+                                    break;
+                                case 'n':
+                                    <QtyText Value="@(Convert.ToDecimal(context.Item.Cells[col] ?? 0m))" />
+                                    break;
+                                case 'd':
+                                    <bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.Cells[col] as DateTime?)</bdi>
+                                    break;
+                                default:
+                                    <bdi>@context.Item.Cells[col]</bdi>
+                                    break;
+                            }
+                        </CellTemplate>
+                    </TemplateColumn>
+                }
+            </Columns>
+        </EntityGrid>
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private bool allowed, loaded, busy;
+    private string denied = "", text = "", kind = "PRODUCT";
+    private DateRange range = new(null, null);
+    private List<SearchRow>? rows;
+    private List<GridExport<SearchRow>> export = [];
+
+    private SearchKindSpec Kind => SearchService.KindOf(kind);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), SearchService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+    }
+
+    /// <summary>SearchKindChanged: the columns of the kind, no results yet; the period only for the invoices.</summary>
+    private void KindChanged(string k)
+    {
+        kind = k;
+        rows = null;
+        if (!Kind.Dated)
+        {
+            range = new DateRange(null, null);
+        }
+    }
+
+    /// <summary>SearchClear.</summary>
+    private void Clear()
+    {
+        text = "";
+        range = new DateRange(null, null);
+        rows = null;
+    }
+
+    /// <summary>txtText_AfterUpdate: Enter searches.</summary>
+    private async Task KeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Run();
+        }
+    }
+
+    /// <summary>RunSearch.</summary>
+    private async Task Run()
+    {
+        busy = true;
+        try
+        {
+            rows = await Search.SearchAsync(kind, text, Kind.Dated ? range.Start : null, Kind.Dated ? range.End : null, L.English);
+            export = Kind.Headers.Select((h, i) => new GridExport<SearchRow>(L.T(h), r => Cell(r.Cells[i]))).ToList();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private static string Cell(object? v) => v switch
+    {
+        null => "",
+        DateTime d => ErpFormat.Date(d),
+        decimal m => m.ToString("0.00##", System.Globalization.CultureInfo.InvariantCulture),
+        _ => v.ToString() ?? "",
+    };
+
+    /// <summary>SearchOpen: the screen of the result.</summary>
+    private void Open(SearchRow r)
+    {
+        string route = kind switch
+        {
+            "CUSTOMER" => "/customers/",
+            "SUPPLIER" => "/suppliers/",
+            "SALE" => "/sales/",
+            "PURCHASE" => "/purchases/",
+            _ => "/products/",
+        };
+        Nav.NavigateTo(route + r.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+}

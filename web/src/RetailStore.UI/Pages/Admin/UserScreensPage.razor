@@ -1,0 +1,213 @@
+@page "/user-screens"
+@attribute [Authorize]
+@inject UserAdminService Admin
+@inject PermissionService Permissions
+@inject ISnackbar Snackbar
+@inject UiLanguage L
+
+@* Template B (docs/ui-inventory.md section 8) for frmUserScreens + frmUserScreenLines (plan 8, batch 8I, docs/106): PageHeader (save
+   F2, the roles and users links) -> the head (the user, his role, "own screen permissions": UserScreensPicked / CustomChanged) -> the note
+   of ShowUserScreensState -> EntityGrid of every screen with open / add / edit / delete (UserScreenLineChanged), "from the role",
+   "all screens", "none". The work is UserAdminService.SaveUserScreensAsync = SaveUserScreens + SaveUserScreensFor, with the
+   permission of frmUserScreens; an administrator is never limited. *@
+<PageHeader Title="@L.T("صلاحيات الشاشات")" Description="@L.T("الشاشات التي يفتحها كل مستخدم، والإضافة والتعديل والحذف في كل شاشة")"
+            Icon="@NavGroups.IconOf("user-screens")" Group="@L.T("الإعدادات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("users")" Href="/users">@L.T("المستخدمون")</MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("roles")" Href="/roles">@L.T("صلاحيات الأدوار")</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="Save"
+                       Disabled="busy || isAdmin || userId == 0">@L.T("حفظ")<kbd class="erp-kbd">F2</kbd></MudButton>
+        }
+    </Actions>
+</PageHeader>
+<KeyboardShortcuts OnSave="Save" />
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6">
+                <MudSelect T="int" Value="userId" ValueChanged="UserPicked" Label="@L.T("المستخدم")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="UserText">
+                    @foreach (var u in users)
+                    {
+                        <MudSelectItem T="int" Value="@u.EmployeeID">@UserText(u.EmployeeID)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" Class="d-flex align-center">
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">@L.T("الدور:") @(Chosen?.RoleName ?? "-")</MudText>
+            </MudItem>
+            <MudItem xs="12">
+                <MudCheckBox T="bool" Value="custom" ValueChanged="CustomChanged" Disabled="isAdmin" Color="Color.Primary" Dense="true"
+                             Label="@L.T("صلاحيات شاشات خاصة بهذا المستخدم (بدل صلاحيات دوره)")" />
+            </MudItem>
+        </MudGrid>
+        <MudAlert Severity="Severity.Info" Dense="true" Variant="Variant.Text" Class="mt-3">@L.T(Note)</MudAlert>
+    </MudPaper>
+
+    <EntityGrid T="UserScreenRow" Items="lines" Title="@L.T("الشاشات")" Loading="busy" Filterable="false" RowsPerPage="100"
+                SearchText="@(s => s.ScreenTitle + " " + s.ModuleName)" EmptyText="@L.T("لا توجد شاشات")">
+        <ToolBarContent>
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.Restore" OnClick="FromRole"
+                       Disabled="!editable">@L.T("من صلاحيات الدور")</MudButton>
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.DoneAll" OnClick="() => All(true)"
+                       Disabled="!editable" Class="ms-2">@L.T("كل الشاشات")</MudButton>
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.RemoveDone" OnClick="() => All(false)"
+                       Disabled="!editable" Class="ms-2">@L.T("إلغاء الكل")</MudButton>
+        </ToolBarContent>
+        <Columns>
+            <TemplateColumn T="UserScreenRow" Title="@L.T("فتح")" SortBy="s => s.CanOpen">
+                <CellTemplate>
+                    <MudCheckBox T="bool" Value="context.Item.CanOpen" ValueChanged="v => Changed(context.Item, nameof(UserScreenRow.CanOpen), v)"
+                                 Disabled="!editable" Dense="true" Color="Color.Primary" aria-label="@L.T("فتح")" />
+                </CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="UserScreenRow" TProperty="string" Property="s => s.ScreenTitle" Title="@L.T("الشاشة")" />
+            <PropertyColumn T="UserScreenRow" TProperty="string" Property="s => s.ModuleName" Title="@L.T("القسم")" />
+            <TemplateColumn T="UserScreenRow" Title="@L.T("إضافة / حفظ")" Sortable="false">
+                <CellTemplate>
+                    <MudCheckBox T="bool" Value="context.Item.CanAdd" ValueChanged="v => Changed(context.Item, nameof(UserScreenRow.CanAdd), v)"
+                                 Disabled="!editable || !context.Item.HasAdd" Dense="true" Color="Color.Primary" aria-label="@L.T("إضافة / حفظ")" />
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="UserScreenRow" Title="@L.T("تعديل")" Sortable="false">
+                <CellTemplate>
+                    <MudCheckBox T="bool" Value="context.Item.CanEdit" ValueChanged="v => Changed(context.Item, nameof(UserScreenRow.CanEdit), v)"
+                                 Disabled="!editable || !context.Item.HasEdit" Dense="true" Color="Color.Primary" aria-label="@L.T("تعديل")" />
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="UserScreenRow" Title="@L.T("حذف")" Sortable="false">
+                <CellTemplate>
+                    <MudCheckBox T="bool" Value="context.Item.CanDelete" ValueChanged="v => Changed(context.Item, nameof(UserScreenRow.CanDelete), v)"
+                                 Disabled="!editable || !context.Item.HasDelete" Dense="true" Color="Color.Primary" aria-label="@L.T("حذف")" />
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="UserScreenRow" Title="@L.T("ما ينطبق عليها")" Sortable="false">
+                <CellTemplate><MudText Typo="Typo.caption" Class="mud-text-secondary">@L.T(context.Item.ActionsNote)</MudText></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, custom;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Warning;
+    private List<ScreenUserRow> users = [];
+    private List<UserScreenRow> lines = [];
+    private int userId;
+
+    private ScreenUserRow? Chosen => users.FirstOrDefault(u => u.EmployeeID == userId);
+    private bool isAdmin => Chosen?.RoleID == AppData.AdminRoleId;
+    /// <summary>ShowUserScreensState: the lines are edited only with own screens, never for an administrator.</summary>
+    private bool editable => custom && !isAdmin;
+
+    private string UserText(int id) => users.FirstOrDefault(u => u.EmployeeID == id) is { } u ? u.EmployeeName + "  (" + u.Username + ")" : "";
+
+    /// <summary>The note lblNote of ShowUserScreensState.</summary>
+    private string Note => isAdmin ? WorkPages.AdminScreensNote : custom ? WorkPages.CustomScreensNote : WorkPages.RoleScreensNote;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), UserAdminService.ScreensForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            users = await Admin.ScreenUsersAsync(L.English);
+            await UserPicked(UserAdminService.FirstScreenUser(users));
+        }
+    }
+
+    /// <summary>UserScreensPicked: his own screens, else those of his role.</summary>
+    private async Task UserPicked(int id)
+    {
+        userId = id;
+        message = "";
+        custom = id > 0 && await Admin.UsesCustomScreensAsync(id);
+        await Fill(!custom);
+    }
+
+    private async Task Fill(bool fromRole)
+    {
+        busy = true;
+        try
+        {
+            lines = userId == 0 ? [] : await Admin.UserScreensAsync(userId, fromRole, L.English);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>UserScreensCustomChanged: back to the screens of the role when the box is cleared.</summary>
+    private async Task CustomChanged(bool on)
+    {
+        custom = on;
+        if (!on)
+        {
+            await Fill(true);
+        }
+    }
+
+    /// <summary>UserScreensFromRole.</summary>
+    private Task FromRole() => Fill(true);
+
+    /// <summary>UserScreensAll.</summary>
+    private void All(bool on) => UserAdminService.SetAll(lines, on);
+
+    /// <summary>UserScreenLineChanged.</summary>
+    private void Changed(UserScreenRow row, string field, bool value)
+    {
+        string msg = UserAdminService.LineChanged(row, field, value);
+        if (msg.Length > 0)
+        {
+            Snackbar.Add(L.T("هذا الإجراء غير موجود في شاشة") + " «" + row.ScreenTitle + "».", Severity.Info);
+        }
+    }
+
+    /// <summary>SaveUserScreens.</summary>
+    private async Task Save()
+    {
+        if (!allowed || busy || isAdmin || userId == 0)
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            string msg = await Admin.SaveUserScreensAsync(UserInfo.Acting(user), userId, custom, lines);
+            if (msg.Length > 0)
+            {
+                (message, severity) = (L.T(msg), Severity.Warning);
+                return;
+            }
+            message = "";
+            users = await Admin.ScreenUsersAsync(L.English);
+            Snackbar.Add(L.T("تم حفظ صلاحيات الشاشات. تسري من الدخول التالي للمستخدم."), Severity.Success);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

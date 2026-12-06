@@ -1,0 +1,213 @@
+@page "/audit-log"
+@attribute [Authorize]
+@inject AuditLogService AuditLog
+@inject PermissionService Permissions
+@inject UiLanguage L
+
+@* Template C (docs/ui-inventory.md section 8) for frmAuditLog (plan 8, batch 8I, docs/106): PageHeader (the printed report of the
+   period: /reports AUDIT_TRAIL) -> FilterPanel (the period, the user, the kind of operation, the table, a number or name of the
+   record: AuditScreenShow; the last 7 days on opening, AuditScreenLoad) -> the count -> EntityGrid of the operations, the latest
+   first -> the fields of the chosen one before and after with its details (AuditScreenPick). The work is AuditLogService = modAudit,
+   with the permission of frmAuditLog. *@
+<PageHeader Title="@L.T("سجل التدقيق")" Description="@L.T("من أضاف أو عدّل أو حذف، ومتى، ومن أي جهاز، والقيم قبل وبعد")"
+            Icon="@NavGroups.IconOf("audit-log")" Group="@L.T("الإعدادات")">
+    <Actions>
+        @if (allowed && reportsAllowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" Href="/reports?report=AUDIT_TRAIL">
+                @L.T("طباعة الفترة")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <FilterPanel Range="range" RangeChanged="r => range = r" OnShow="Show" OnClear="Reset" Busy="busy" Class="no-print">
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="int?" @bind-Value="who" Label="@L.T("المستخدم (فارغ = الكل)")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                       Dense="true" Clearable="true" ToStringFunc="UserText">
+                @foreach (var u in users)
+                {
+                    <MudSelectItem T="int?" Value="@u.Id">@u.Name</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="string" @bind-Value="action" Label="@L.T("العملية (فارغ = الكل)")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                       Dense="true" Clearable="true" ToStringFunc="ActionText">
+                @foreach (var a in AuditLogService.Actions)
+                {
+                    <MudSelectItem T="string" Value="@a.Key">@L.T(a.Name)</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="string" @bind-Value="table" Label="@L.T("الجدول (فارغ = الكل)")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                       Dense="true" Clearable="true">
+                @foreach (var t in tables)
+                {
+                    <MudSelectItem T="string" Value="@t">@t</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudTextField @bind-Value="text" Label="@L.T("رقم أو اسم السجل")" Variant="Variant.Outlined" Margin="Margin.Dense" data-erp-search />
+        </MudItem>
+    </FilterPanel>
+
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4" role="alert">@L.T(message)</MudAlert>
+    }
+
+    @if (shown is not null)
+    {
+        <MudText Typo="Typo.subtitle1" Color="Color.Primary" Class="mb-3">
+            <bdi class="erp-num">@shown.Total</bdi> @L.T("عملية")
+            @if (shown.Total > shown.Rows.Count)
+            {
+                <span class="mud-text-secondary">(@L.T("المعروض") <bdi class="erp-num">@shown.Rows.Count</bdi>)</span>
+            }
+        </MudText>
+        <EntityGrid T="AuditLogRow" Items="shown.Rows" Title="@L.T("العمليات")" Loading="busy" Filterable="false" Class="mb-4"
+                    SearchText="@(r => r.EmployeeName + " " + r.ObjectName + " " + r.RecordID + " " + r.RecordLabel + " " + r.ActionType)"
+                    RowClick="Pick" RowClass="@((r, _) => r.LogID == picked ? "erp-row-selected" : "")" Export="export"
+                    ExportName="@L.T("سجل التدقيق")" EmptyText="@L.T("لا توجد عمليات في هذه الفترة")">
+            <Columns>
+                <TemplateColumn T="AuditLogRow" Title="@L.T("الوقت")" SortBy="r => r.LogDate">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@When(context.Item.LogDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="AuditLogRow" TProperty="string" Property="r => r.EmployeeName" Title="@L.T("المستخدم")" />
+                <TemplateColumn T="AuditLogRow" Title="@L.T("العملية")" SortBy="r => r.ActionType">
+                    <CellTemplate>@ActionCell(context.Item.ActionType)</CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="AuditLogRow" TProperty="string" Property="r => r.ObjectName" Title="@L.T("الجدول")" />
+                <TemplateColumn T="AuditLogRow" Title="@L.T("الرقم")" SortBy="r => r.RecordID">
+                    <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.RecordID</bdi></CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="AuditLogRow" TProperty="string" Property="r => r.RecordLabel" Title="@L.T("السجل")" />
+                <PropertyColumn T="AuditLogRow" TProperty="string" Property="r => r.ComputerName" Title="@L.T("الجهاز")" />
+            </Columns>
+        </EntityGrid>
+
+        @if (picked > 0)
+        {
+            <MudPaper Outlined="true" Class="pa-4 mb-4">
+                <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("الحقول قبل وبعد")</MudText>
+                @if (details.Length > 0)
+                {
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary mb-3"><bdi>@details</bdi></MudText>
+                }
+                <EntityGrid T="AuditChangeRow" Items="changes" Filterable="false" ShowPager="false" RowsPerPage="200"
+                            EmptyText="@L.T("لا توجد حقول مسجلة لهذه العملية")">
+                    <Columns>
+                        <PropertyColumn T="AuditChangeRow" TProperty="string" Property="c => c.FieldCaption" Title="@L.T("الحقل")" />
+                        <TemplateColumn T="AuditChangeRow" Title="@L.T("قبل")" Sortable="false">
+                            <CellTemplate><bdi>@context.Item.OldValue</bdi></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="AuditChangeRow" Title="@L.T("بعد")" Sortable="false">
+                            <CellTemplate><bdi>@context.Item.NewValue</bdi></CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+            </MudPaper>
+        }
+    }
+    else if (message.Length == 0)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.History" Title="@L.T("سجل التدقيق")" Text="@L.T("اختر الفترة ثم اضغط عرض.")" />
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private bool allowed, loaded, busy, reportsAllowed;
+    private string denied = "", message = "", text = "", details = "";
+    private string? action, table;
+    private int? who;
+    private int picked;
+    private DateRange range = DefaultRange();
+    private List<(int Id, string Name)> users = [];
+    private List<string> tables = [];
+    private AuditLogResult? shown;
+    private List<AuditChangeRow> changes = [];
+    private List<GridExport<AuditLogRow>> export = [];
+
+    /// <summary>GDate(LogDate, True): the day and the time.</summary>
+    private static string When(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>AuditScreenLoad: the last 7 days.</summary>
+    private static DateRange DefaultRange() => new(DateTime.Today.AddDays(-7), DateTime.Today);
+
+    private string UserText(int? id) => users.FirstOrDefault(u => u.Id == id).Name ?? "";
+
+    private string ActionText(string? key) => AuditLogService.Actions.FirstOrDefault(a => a.Key == key) is { Name: not null } a ? L.T(a.Name) : "";
+
+    /// <summary>ActionName: the word translated, the code of a document kept.</summary>
+    private string ActionCell(string actionType)
+    {
+        var (word, code) = AuditLogService.ActionParts(actionType);
+        return code.Length > 0 ? L.T(word) + " (" + code + ")" : L.T(word);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), AuditLogService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            reportsAllowed = await Permissions.CanOpenScreenAsync(UserInfo.EmployeeId(user), "frmReportCenter");
+            users = await AuditLog.UsersAsync();
+            tables = await AuditLog.TablesAsync();
+            export =
+            [
+                new(L.T("الوقت"), r => When(r.LogDate)), new(L.T("المستخدم"), r => r.EmployeeName),
+                new(L.T("العملية"), r => ActionCell(r.ActionType)), new(L.T("الجدول"), r => r.ObjectName), new(L.T("الرقم"), r => r.RecordID),
+                new(L.T("السجل"), r => r.RecordLabel), new(L.T("الجهاز"), r => r.ComputerName),
+            ];
+            await Show();
+        }
+    }
+
+    private void Reset()
+    {
+        range = DefaultRange();
+        (who, action, table, text) = (null, null, null, "");
+    }
+
+    /// <summary>AuditScreenShow.</summary>
+    private async Task Show()
+    {
+        busy = true;
+        try
+        {
+            var (problem, result) = await AuditLog.ShowAsync(new AuditFilter(range.Start, range.End, who, action ?? "", table, text));
+            message = problem;
+            shown = problem.Length > 0 ? null : result;
+            picked = 0;
+            changes = [];
+            details = "";
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>AuditScreenPick.</summary>
+    private async Task Pick(AuditLogRow row)
+    {
+        picked = row.LogID;
+        (changes, details) = await AuditLog.PickAsync(row.LogID);
+    }
+}

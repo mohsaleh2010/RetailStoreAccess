@@ -192,9 +192,13 @@ public sealed partial class DataScreenService(IDbContextFactory<RetailDbContext>
 
     /// <summary>The fields locked on this record: the opening balance of a customer or supplier with movements,
     /// the credit and active flags of a system row (the cash customer).</summary>
-    public async Task<RecordState> StateAsync<T>(ScreenSpec<T> spec, T e, bool isNew) where T : class, new()
+    public async Task<RecordState> StateAsync<T>(ScreenSpec<T> spec, T e, bool isNew, ActingUser? user = null) where T : class, new()
     {
         var locked = new HashSet<string>();
+        if (e is Settings)
+        {
+            await SettingsLockedAsync(locked, user ?? ActingUser.Nobody);   // modForms.SettingsScreenLoad
+        }
         if (!isNew && spec.TypedKey)
         {
             locked.Add(spec.Key);                               // the code of a saved currency / account is its key
@@ -261,7 +265,7 @@ public sealed partial class DataScreenService(IDbContextFactory<RetailDbContext>
         {
             target = await spec.FindAsync(db, spec.KeyOf(edited)) ?? throw new InvalidOperationException("Record not found");
             before = CopyOf(spec, target);
-            var state = await StateAsync(spec, target, false);
+            var state = await StateAsync(spec, target, false, user);   // the fields this user may not change keep their value
             foreach (var f in spec.Fields.Where(f => f.IsData && !f.Locked && !state.LockedFields.Contains(f.Name)))
             {
                 f.Set(target, f.Get(edited));
@@ -289,6 +293,8 @@ public sealed partial class DataScreenService(IDbContextFactory<RetailDbContext>
             Customers or Suppliers => await ValidatePartnerAsync(db, target, isNew, confirmed),
             Expenses x => await ValidateExpenseAsync(db, x, before as Expenses, user, confirmed),
             Accounts a => await ValidateAccountAsync(db, a, before as Accounts),
+            Employees emp when spec.Name == "frmUsers" => await ValidateEmployeeAsync(db, emp, before as Employees, user),
+            Settings st => await ValidateSettingsAsync(db, st, before as Settings, user, confirmed),
             RecurringExpenses r => ValidateRecurring(r, before as RecurringExpenses),
             ProductUnits u => await ValidateProductUnitAsync(db, u),
             PriceListItems i => await ValidatePriceListItemAsync(db, i),

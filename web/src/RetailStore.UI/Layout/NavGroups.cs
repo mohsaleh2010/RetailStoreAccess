@@ -111,9 +111,15 @@ public static class NavGroups
         ("reports", "التقارير", Icons.Material.Outlined.Assessment,
         [
             ("reports", Icons.Material.Outlined.Summarize),
+            ("search", Icons.Material.Outlined.ManageSearch),
         ]),
         ("settings", "الإعدادات", Icons.Material.Outlined.Settings,
         [
+            ("settings", Icons.Material.Outlined.Tune),
+            ("users", Icons.Material.Outlined.People),
+            ("roles", Icons.Material.Outlined.AdminPanelSettings),
+            ("user-screens", Icons.Material.Outlined.Rule),
+            ("audit-log", Icons.Material.Outlined.History),
             ("label-settings", Icons.Material.Outlined.QrCode2),
         ]),
     ];

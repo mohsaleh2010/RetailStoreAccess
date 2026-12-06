@@ -1,6 +1,9 @@
 @typeparam T where T : class, new()
 @inject UiLanguage L
 @inject DataScreenService Service
+@inject UserAdminService Admin
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
 
 @* The fields of a data screen record (template A), shared by the dialog (DataScreenDialog) and the full page
    (DataScreenRecord): the fields of the spec in their order, two columns (a wide field or a memo on the whole row),
@@ -75,7 +78,7 @@ else
         if (!ReferenceEquals(infoFor, Record) && Spec.Fields.Any(f => f.Kind == FieldKind.Info && f.Label.Trim().Length == 0))
         {
             infoFor = Record;
-            info = await Service.InfoAsync(Spec, Record, IsNew, L.English);
+            info = await Service.InfoAsync(Spec, Record, IsNew, L.English, UserInfo.Acting(User));
         }
         if (ProblemField != shownProblem)
         {
@@ -100,6 +103,19 @@ else
                     <MudItem xs="12">
                         <MudAlert Severity="Severity.Info" Dense="true" Variant="Variant.Text">@L.T(line)</MudAlert>
                     </MudItem>
+                    @if (f.Name == "lblPasswordState" && !IsNew && Record is Employees emp)
+                    {
+                        @* the buttons "password" and "unlock" of frmUsers (frmChangePassword with the user, UnlockUser) *@
+                        <MudItem xs="12" Class="d-flex flex-wrap gap-2">
+                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Password" OnClick="() => SetPassword(emp)">
+                                @L.T("كلمة المرور")
+                            </MudButton>
+                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.LockOpen" OnClick="() => Unlock(emp)"
+                                       Disabled="@(emp.LockedUntil is null && emp.FailedLoginCount == 0)">
+                                @L.T("فك القفل")
+                            </MudButton>
+                        </MudItem>
+                    }
                 }
                 else if (f.Label.Trim().Length > 0 && f.Label.Trim() != f.Section)
                 {
@@ -201,6 +217,48 @@ else
             ProblemField = f.Name;
             await ProblemFieldChanged.InvokeAsync(f.Name);
             await OnProblem.InvokeAsync(L.T("القيمة في حقل") + " «" + L.T(f.Label) + "» " + L.T("غير صحيحة."));
+        }
+    }
+
+    /// <summary>frmUsers, button "password": the password of the user (UserPasswordDialog), then the state line again.</summary>
+    private async Task SetPassword(Employees emp)
+    {
+        var p = new DialogParameters<UserPasswordDialog>
+        {
+            { x => x.EmployeeId, emp.EmployeeID },
+            { x => x.ForName, emp.EmployeeName + " (" + emp.Username + ")" },
+            { x => x.Title, L.T("كلمة المرور") },
+            { x => x.User, User },
+        };
+        var dialog = await Dialogs.ShowAsync<UserPasswordDialog>(L.T("كلمة المرور"), p, EntityDialog.Options);
+        if (await dialog.Result is { Canceled: false })
+        {
+            Snackbar.Add(L.T("تم حفظ كلمة المرور."), Severity.Success);
+            await ReloadPasswordState(emp);
+        }
+    }
+
+    /// <summary>frmUsers, button "unlock" (UnlockUser).</summary>
+    private async Task Unlock(Employees emp)
+    {
+        string msg = await Admin.UnlockAsync(UserInfo.Acting(User), emp.EmployeeID);
+        if (msg.Length > 0)
+        {
+            Snackbar.Add(L.T(msg), Severity.Warning);
+            return;
+        }
+        emp.FailedLoginCount = 0;
+        emp.LockedUntil = null;
+        Snackbar.Add(L.T("تم فك قفل الحساب."), Severity.Success);
+        await ReloadPasswordState(emp);
+    }
+
+    /// <summary>The line lblPasswordState from the saved user (UserCurrent after the change).</summary>
+    private async Task ReloadPasswordState(Employees emp)
+    {
+        if (await Service.LoadAsync(Spec, emp.EmployeeID) is Employees saved)
+        {
+            info = await Service.InfoAsync(Spec, (T)(object)saved, false, L.English, UserInfo.Acting(User));
         }
     }
 

@@ -161,6 +161,8 @@ public static class ApiEndpoints
         MapScreen(secured, ScreenSpecs.RouteStops, "REP_ROUTES");          // batch 8E-1 (docs/96)
         MapScreen(secured, ScreenSpecs.RepPrices, "REP_ROUTES");
         MapScreen(secured, ScreenSpecs.Employees, "PAYROLL", name: "EmployeePay");   // batch 8H-2 (docs/105): no add, no delete
+        MapScreen(secured, ScreenSpecs.Users, "USERS", name: "Users");               // batch 8I (docs/106): no delete
+        MapScreen(secured, ScreenSpecs.Settings, "SETTINGS", name: "Settings");      // one row: list, get, lookups, change
         secured.MapPost("/recurring-expenses/create-due", async (HttpContext http, DataScreenService screens, int? recurringId) =>
         {
             var (created, problems) = await screens.CreateDueExpensesAsync(Acting(http), DateTime.Today, recurringId ?? 0);
@@ -189,6 +191,7 @@ public static class ApiEndpoints
         AssetsApi.Map(secured);
         PayrollApi.Map(secured);
         OfficeApi.Map(secured);
+        AdminApi.Map(secured);
         ReportsApi.Map(secured);
 
         // ---------------------------------------------------------------- the sales rep
@@ -249,7 +252,7 @@ public static class ApiEndpoints
         .WithSummary("The choices of the fields of " + what + " (look-ups and value lists)")
         .Produces<Dictionary<string, List<LookupItem>>>();
 
-        if (spec.AllowAdd)
+        if (spec.AllowAdd && !spec.Single)                    // a single-record screen (frmSettings) has one row, never another
         {
         g.MapPost("", async (Dictionary<string, JsonElement> body, bool? confirm, HttpContext http, DataScreenService screens) =>
         {
@@ -287,7 +290,7 @@ public static class ApiEndpoints
         .Produces<SavedRecord>().ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
-        if (!spec.AllowDelete)
+        if (!spec.AllowDelete || spec.Single)
         {
             return;                                             // frmEmployeePay: no delete button
         }

@@ -57,7 +57,23 @@ public static class WorkPages
         new("bank-reconciliation", "frmBankRecon", "التسوية البنكية", "مطابقة كشف البنك مع الدفاتر واعتماد التسوية"),
         new("manual-entries", "frmManualEntry", "القيود اليدوية", "قيد يومية يدوي بأسطره المدينة والدائنة، وتعديله وحذفه وعكسه"),
         new("reports", "frmReportCenter", "مركز التقارير", "تقارير البرنامج كلها من استعلاماته: المبيعات والمخزون والخزينة والحسابات"),
+        // plan 8, batch 8I (docs/106): the roles, the screens of each user, the audit trail and the advanced search
+        new("roles", "frmRoles", "الأدوار والصلاحيات", "حدد ما يستطيع كل دور فعله"),
+        new("user-screens", "frmUserScreens", "صلاحيات الشاشات", "الشاشات التي يفتحها كل مستخدم، والإضافة والتعديل والحذف في كل شاشة"),
+        new("audit-log", "frmAuditLog", "سجل التدقيق", "من أضاف أو عدّل أو حذف، ومتى، ومن أي جهاز، والقيم قبل وبعد"),
+        new("search", "frmSearch", "البحث المتقدم", "ابحث بالاسم أو الكود أو الباركود أو رقم الفاتورة أو الجوال"),
     ];
+
+    // ------------------------------------------------------------------ the users screens (batch 8I, docs/106): modSecurityScreens
+
+    /// <summary>lblNote of ShowUserScreensState: an administrator, a user with his own screens, a user who follows his role.</summary>
+    public const string AdminScreensNote = "مدير النظام يفتح كل الشاشات بكل الصلاحيات دائمًا.";
+    public const string CustomScreensNote = "حدد الشاشات والإجراءات ثم اضغط «حفظ». الصلاحيات الخاصة (تقارير الأرباح، تعديل السعر، " +
+                                            "الخصم...) تبقى من دور المستخدم في شاشة الأدوار.";
+    public const string RoleScreensNote = "المستخدم يتبع صلاحيات دوره كما في القائمة. فعّل «صلاحيات شاشات خاصة» لتحديد شاشاته وحده.";
+
+    /// <summary>lblRules of frmChangePassword (ChangePasswordLoad, MIN_PASSWORD_LENGTH = 6).</summary>
+    public const string PasswordRules = "6 أحرف على الأقل، ولا تساوي اسم المستخدم";
 
     /// <summary>The name of a ZatcaStatus, as EInvoiceReportQuery shows it (tools/queries.py).</summary>
     public static string StatusName(string status) => status switch
