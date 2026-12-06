@@ -96,8 +96,8 @@ public class CommissionTests
             Assert.Equal(("OUT", "COMMISSION", s.Rep, 40m), (v.VoucherType, v.Category, v.SalesRepID!.Value, v.Amount));
         }
         Assert.Equal(50m, (await s.Runs.PayablesAsync(false)).Single(p => p.SalesRepID == s.Rep).Payable);
-        Assert.Equal("اختر بند الصرف.", (await s.Treasury.PostCashVoucherAsync(TestDb.Admin,
-            new CashVoucherRequest("OUT", 1, null, "COMMISSION", 10, "", "", null))).Message);     // only through the commissions
+        Assert.Equal("اختر المندوب.", (await s.Treasury.PostCashVoucherAsync(TestDb.Admin,
+            new CashVoucherRequest("OUT", 1, null, "COMMISSION", 10, "", "", null))).Message);     // the cash voucher page names the rep (8F-1)
 
         // a rep paid from the run keeps it posted
         Assert.Equal("TEST مندوب العمولة: صُرف له جزء من هذه العمولات. ألغِ سند الصرف أولًا.",

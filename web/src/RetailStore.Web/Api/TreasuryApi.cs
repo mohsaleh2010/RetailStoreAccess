@@ -5,6 +5,9 @@ namespace RetailStore.Web.Api;
 
 /// <summary>The treasury, the banks, the accounting and the dashboard (plan 6E, docs/81): the same services as the screens of
 /// the web (modCash, modBank, modLedger, modFinancials, modDashboard in Access).</summary>
+/// <summary>A collection or a bounce of a cheque: Status COLLECTED (with BankID) or BOUNCED; StatusDate empty = today.</summary>
+public sealed record ChequeStatusRequest(string Status, DateTime? StatusDate, int? BankID);
+
 public static class TreasuryApi
 {
     private static IResult Done(HttpContext http, TreasuryResult r, string location) => r.Status switch
@@ -16,6 +19,10 @@ public static class TreasuryApi
 
     private static IResult Changed(HttpContext http, TreasuryResult r) =>
         r.Status == SaveStatus.Saved ? Results.NoContent() : ApiResults.Refused(http, r.Message);
+
+    private static IResult Cheque(HttpContext http, StockResult r, bool created) => r.Status != SaveStatus.Saved
+        ? ApiResults.Refused(http, r.Message)
+        : created ? Results.Created(ApiEndpoints.Prefix + "/cheques/" + r.Id, new PostedDocument(r.Id, r.Number, 0, 0)) : Results.NoContent();
 
     private static DateTime MonthStart => DateTime.Today.AddDays(1 - DateTime.Today.Day);
 
@@ -56,8 +63,10 @@ public static class TreasuryApi
             Done(http, await service.PostCashVoucherAsync(UserInfo.Acting(http.User), body), "/cash-vouchers/"))
         .Needs("CASH_BOX", "frmCashVoucher").WithName("PostCashVoucher")
         .WithSummary("A cash voucher: receipt, payment or transfer between boxes (modCash.PostCashVoucher)")
-        .WithDescription("VoucherType IN (Category OTHER or OWNER), OUT (Category EXPENSE with ExpenseTypeID, OWNER or OTHER) or " +
-                         "TRANSFER (ToCashBoxID). A payment or a transfer needs a box the user may use (its custodian, a box nobody " +
+        .WithDescription("VoucherType IN (Category OTHER, OWNER or ADVANCE = an advance paid back), OUT (Category EXPENSE with " +
+                         "ExpenseTypeID, OWNER, ADVANCE = an employee advance, COMMISSION = the commission of a rep, or OTHER) or " +
+                         "TRANSFER (ToCashBoxID). ADVANCE names the employee in PartyRefID (a payback no more than his advances); " +
+                         "COMMISSION names the rep (a payment voucher, no more than his posted commissions not paid). A payment or a transfer needs a box the user may use (its custodian, a box nobody " +
                          "keeps, or CASH_ALL_BOXES) and its balance. An expense voucher also records the expense. A transfer to a box " +
                          "that confirms receipt waits in transit until its custodian receives it. Numbers CIN- / COUT- / TRF-.")
         .Produces<PostedDocument>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
@@ -78,6 +87,50 @@ public static class TreasuryApi
             Changed(http, await service.CancelTransferAsync(UserInfo.Acting(http.User), id)))
         .Needs("CASH_BOX", "frmCashTransfers").WithName("CancelCashTransfer")
         .WithSummary("The sender takes back a transfer not received yet: the voucher is deleted (modCash.CancelCashTransfer)")
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        // ------------------------------------------------------------------ cheques (plan 8, batch 8F-1, docs/98)
+        var cheques = secured.MapGroup("/cheques").WithTags("Treasury");
+
+        cheques.MapGet("", async (HttpContext http, ChequeService service, string? direction, string? show) =>
+            Results.Ok(await service.ListAsync(direction == "OUT" ? "OUT" : "IN", show ?? "PENDING", ApiResults.English(http))))
+        .Needs("CHEQUES", "frmCheques").WithName("ListCheques")
+        .WithSummary("The cheques of one direction (IN from customers, OUT to suppliers) by their status, by due date (ChequesQuery)")
+        .WithDescription("show = PENDING (default), DUE (pending and due within 7 days or past due), COLLECTED, BOUNCED or ALL.")
+        .Produces<List<ChequeRow>>();
+
+        cheques.MapGet("/totals", async (ChequeService service, string? direction) =>
+            Results.Ok(await service.TotalsAsync(direction == "OUT" ? "OUT" : "IN")))
+        .Needs("CHEQUES", "frmCheques").WithName("ChequeTotals")
+        .WithSummary("The cheques of one direction under collection: in all, due within 7 days and past due")
+        .Produces<ChequeTotals>();
+
+        cheques.MapPost("", async (ChequeRequest body, HttpContext http, ChequeService service) =>
+            Cheque(http, await service.PostAsync(UserInfo.Acting(http.User), body), true))
+        .Needs("CHEQUES", "frmCheques", ScreenAction.Add).WithName("PostCheque")
+        .WithSummary("A received cheque of a customer or an issued cheque to a supplier (modCheque.PostCheque)")
+        .WithDescription("The cheque pays the balance of the party at once and waits under collection (1250) or in notes payable " +
+                         "(2110). An issued cheque names the bank it is drawn on. Number CHQ-.")
+        .Produces<PostedDocument>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        cheques.MapPost("/{id:int}/status", async (int id, ChequeStatusRequest body, HttpContext http, ChequeService service) =>
+            Cheque(http, await service.SetStatusAsync(UserInfo.Acting(http.User), id, body.Status, body.StatusDate ?? DateTime.Today, body.BankID), false))
+        .Needs("CHEQUES", "frmCheques", ScreenAction.Edit).WithName("SetChequeStatus")
+        .WithSummary("Collect a cheque in a bank / record its payment by the bank (COLLECTED), or its bounce (BOUNCED) (modCheque.SetChequeStatus)")
+        .WithDescription("A bounced cheque goes back on the balance of the customer or the supplier. Not before its due date for a " +
+                         "collection, never after today nor in a closed period.")
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        cheques.MapPost("/{id:int}/undo", async (int id, HttpContext http, ChequeService service) =>
+            Cheque(http, await service.UndoStatusAsync(UserInfo.Acting(http.User), id), false))
+        .Needs("CHEQUES", "frmCheques", ScreenAction.Edit).WithName("UndoChequeStatus")
+        .WithSummary("A collected or bounced cheque back under collection, unless reconciled in a bank reconciliation (modCheque.UndoChequeStatus)")
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        cheques.MapDelete("/{id:int}", async (int id, HttpContext http, ChequeService service) =>
+            Cheque(http, await service.DeleteAsync(UserInfo.Acting(http.User), id), false))
+        .Needs("CHEQUES", "frmCheques", ScreenAction.Delete).WithName("DeleteCheque")
+        .WithSummary("Delete a cheque still under collection: its amount goes back on the balance of the party (modCheque.DeleteCheque)")
         .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
         // ------------------------------------------------------------------ banks

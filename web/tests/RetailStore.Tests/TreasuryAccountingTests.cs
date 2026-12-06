@@ -66,7 +66,9 @@ public class TreasuryAccountingTests
         Assert.Equal(("الخزينة الرئيسية", 500m), (boxes[0].BoxName, boxes[0].Balance));       // MAIN before CASHIER
         Assert.Equal("أدخل المبلغ (أكبر من صفر).",
                      (await s.Treasury.PostCashVoucherAsync(TestDb.Admin, new("IN", 1, null, "OTHER", 0, "", "", null))).Message);
-        Assert.Equal("اختر بند القبض.", (await s.Treasury.PostCashVoucherAsync(TestDb.Admin, new("IN", 1, null, "ADVANCE", 5, "", "", null))).Message);
+        Assert.Equal("اختر بند القبض.", (await s.Treasury.PostCashVoucherAsync(TestDb.Admin, new("IN", 1, null, "EXPENSE", 5, "", "", null))).Message);
+        Assert.Equal("اختر الموظف صاحب السلفة.",            // an advance names its employee (8F-1, docs/98)
+                     (await s.Treasury.PostCashVoucherAsync(TestDb.Admin, new("IN", 1, null, "ADVANCE", 5, "", "", null))).Message);
         Assert.Equal("اختر نوع المصروف.", (await s.Treasury.PostCashVoucherAsync(TestDb.Admin, new("OUT", 1, null, "EXPENSE", 5, "", "", null))).Message);
         Assert.Equal("لا يمكن التحويل إلى نفس الصندوق.",
                      (await s.Treasury.PostCashVoucherAsync(TestDb.Admin, new("TRANSFER", 1, 1, null, 5, "", "", null))).Message);

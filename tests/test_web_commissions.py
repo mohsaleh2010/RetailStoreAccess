@@ -1,7 +1,7 @@
 """Plan 8, batch 8E-2 (docs/97-Web-Commissions.md): the commissions of the reps on the web.
   * CommissionService answers with the messages of modSalesReps, in their order (create, rebuild, post, unpost, delete);
   * a commission is paid by a cash voucher of category COMMISSION through TreasuryService.PostCommissionVoucherAsync, which
-    checks CommissionVoucherProblem before PostCashVoucher, as SaveCashVoucher does; the cash voucher page still refuses it;
+    checks CommissionVoucherProblem before PostCashVoucher, as SaveCashVoucher does (the cash voucher page takes it too since 8F-1);
   * the page follows template G, its print template P, and the API names every operation with its permission.
 The behaviour itself is tested in xUnit (web/tests/RetailStore.Tests/CommissionTests.cs), run by tests/test_web.py."""
 import os
@@ -81,11 +81,13 @@ class OrderTests(unittest.TestCase):
         steps = ["صرف العمولة يكون بسند صرف.", "اختر المندوب.", "المبلغ أكبر من عمولات المندوب المستحقة ("]
         in_order(self, method(read(SERVICE), "public static async Task<string> CommissionVoucherProblemAsync"), steps)
         in_order(self, vba("CommissionVoucherProblem"), steps)
-        pay = method(read(TREASURY), "public async Task<TreasuryResult> PostCommissionVoucherAsync")
-        in_order(self, pay, ["OpenProblemAsync", "ScreenAction.Add", "CommissionVoucherProblemAsync", "PostVoucherAsync"])
+        pay = method(read(TREASURY), "public Task<TreasuryResult> PostCommissionVoucherAsync")
+        self.assertIn("PostCashVoucherAsync(user, new CashVoucherRequest(\"OUT\", cashBoxId, null, \"COMMISSION\"", pay)
+        save = method(read(TREASURY), "public async Task<TreasuryResult> PostCashVoucherAsync")
+        in_order(self, save, ["OpenProblemAsync", "ScreenAction.Add", "CommissionVoucherProblemAsync", "PostVoucherAsync"])
         in_order(self, proc(read("src/vba/modCash.bas"), "SaveCashVoucher"),
                  ["CanScreenAction", "CommissionVoucherProblem", "PostCashVoucher", "SalesRepID"])
-        self.assertIn('SalesRepID = category == "COMMISSION" ? commissionRepId : null', read(TREASURY))
+        self.assertIn('SalesRepID = category == "COMMISSION" ? v.PartyRefID : null', read(TREASURY))
 
     def test_the_amounts_are_those_of_calc_commission(self):
         code = method(read(SERVICE), "public static decimal CalcCommission", "\n    }\n")

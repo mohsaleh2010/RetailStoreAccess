@@ -1,14 +1,16 @@
 @page "/cash-vouchers"
 @attribute [Authorize]
 @inject TreasuryService Treasury
+@inject CommissionService Commissions
 @inject PermissionService Permissions
 @inject UiLanguage L
 
 @* Template B for a voucher (docs/ui-inventory.md section 8), as /payments: PageHeader (new F4, save F2) -> the voucher above
    the list (its type, the box with its balance, the receiving box of a transfer or the category, the expense type, the
    amount, the party, the description) with its card beside it -> FilterPanel (the period) -> EntityGrid of the vouchers
-   (a transfer still on its way = StatusChip SENT). Posting is TreasuryService.PostCashVoucherAsync (modCash.PostCashVoucher)
-   with the permission of frmCashVoucher. *@
+   (a transfer still on its way = StatusChip SENT). Posting is TreasuryService.PostCashVoucherAsync (modCash.SaveCashVoucher +
+   PostCashVoucher) with the permission of frmCashVoucher; an advance names its employee (with his advance balance) and a
+   commission its rep (with his payable commissions, CommissionService.PayablesAsync), batch 8F-1 (docs/98). *@
 <PageHeader Title="@L.T("سندات النقدية والتحويل")" Description="@L.T("قبض وصرف نقدية من الصناديق، والتحويل بينها")"
             Icon="@NavGroups.IconOf("cash-vouchers")" Group="@L.T("الخزينة والبنوك")">
     <Status>
@@ -85,7 +87,7 @@ else
                     else
                     {
                         <MudItem xs="12" sm="6" md="4">
-                            <MudSelect T="string" @bind-Value="category" Label="@L.T("البند")" Variant="Variant.Outlined"
+                            <MudSelect T="string" Value="category" ValueChanged="CategoryChanged" Label="@L.T("البند")" Variant="Variant.Outlined"
                                        Margin="Margin.Dense" Dense="true" Required="true" ToStringFunc="CategoryText">
                                 @foreach (var c in Categories)
                                 {
@@ -93,6 +95,35 @@ else
                                 }
                             </MudSelect>
                         </MudItem>
+                        @if (category == "ADVANCE")
+                        {
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudSelect T="int?" @bind-Value="partyRefId" Label="@L.T("الموظف صاحب السلفة")" Variant="Variant.Outlined"
+                                           Margin="Margin.Dense" Dense="true" Required="true" RequiredError="@L.T("مطلوب")"
+                                           ToStringFunc="EmployeeText">
+                                    @foreach (var e in employees)
+                                    {
+                                        <MudSelectItem T="int?" Value="@e.Id">
+                                            @e.Name <span class="mud-text-secondary erp-num" dir="ltr">(@ErpFormat.Money(e.Balance))</span>
+                                        </MudSelectItem>
+                                    }
+                                </MudSelect>
+                            </MudItem>
+                        }
+                        else if (category == "COMMISSION")
+                        {
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudSelect T="int?" @bind-Value="partyRefId" Label="@L.T("المندوب")" Variant="Variant.Outlined"
+                                           Margin="Margin.Dense" Dense="true" Required="true" RequiredError="@L.T("مطلوب")" ToStringFunc="RepText">
+                                    @foreach (var p in payables)
+                                    {
+                                        <MudSelectItem T="int?" Value="@p.SalesRepID">
+                                            @p.RepName <span class="mud-text-secondary erp-num" dir="ltr">(@ErpFormat.Money(p.Payable))</span>
+                                        </MudSelectItem>
+                                    }
+                                </MudSelect>
+                            </MudItem>
+                        }
                         @if (voucherType == "OUT" && category == "EXPENSE")
                         {
                             <MudItem xs="12" sm="6" md="4">
@@ -197,6 +228,9 @@ else
     private string? party, description;
     private Severity severity = Severity.Info;
     private int boxId, toBoxId, expenseTypeId;
+    private int? partyRefId;
+    private List<(int Id, string Name, decimal Balance)> employees = [];
+    private List<RepPayableRow> payables = [];
     private decimal amount;
     private DateRange range = Today();
     private List<CashVoucherRow> rows = [];
@@ -219,6 +253,17 @@ else
     private string CategoryText(string? key) => Categories.Where(c => c.Key == key).Select(c => L.T(c.Name)).FirstOrDefault() ?? "";
 
     private string ExpenseText(int id) => expenseTypes.FirstOrDefault(t => t.Id == id).Name ?? "";
+
+    private string EmployeeText(int? id) => employees.FirstOrDefault(e => e.Id == id).Name ?? "";
+
+    private string RepText(int? id) => payables.FirstOrDefault(p => p.SalesRepID == id)?.RepName ?? "";
+
+    /// <summary>The employees with their advances and the reps with their payable commissions (cboEmployee of the voucher).</summary>
+    private async Task LoadParties()
+    {
+        employees = await Treasury.AdvanceEmployeesAsync();
+        payables = await Commissions.PayablesAsync(L.English);
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -245,6 +290,7 @@ else
         boxes = await Treasury.BoxesAsync(L.English);
         expenseTypes = await Treasury.ExpenseTypesAsync(L.English);
         boxId = await Treasury.UserBoxAsync(UserInfo.EmployeeId(user));
+        await LoadParties();
         await Load();
     }
 
@@ -271,6 +317,13 @@ else
     {
         voucherType = type;
         category = voucherType == "OUT" ? "EXPENSE" : "OTHER";
+        partyRefId = null;
+    }
+
+    private void CategoryChanged(string value)
+    {
+        category = value;
+        partyRefId = null;
     }
 
     private void Show(string text, Severity kind)
@@ -303,7 +356,8 @@ else
         try
         {
             var req = new CashVoucherRequest(voucherType, boxId, toBoxId == 0 ? null : toBoxId, voucherType == "TRANSFER" ? null : category, amount, party,
-                                             description, expenseTypeId == 0 ? null : expenseTypeId);
+                                             description, expenseTypeId == 0 ? null : expenseTypeId,
+                                             category is "ADVANCE" or "COMMISSION" && voucherType != "TRANSFER" ? partyRefId : null);
             var r = await Treasury.PostCashVoucherAsync(UserInfo.Acting(user), req);
             if (r.Status != SaveStatus.Saved)
             {
@@ -314,6 +368,7 @@ else
             amount = 0;
             party = description = null;
             boxes = await Treasury.BoxesAsync(L.English);
+            await LoadParties();
             await Load();
         }
         finally

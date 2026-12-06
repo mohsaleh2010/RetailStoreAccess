@@ -1,0 +1,177 @@
+@page "/cash-transfers"
+@attribute [Authorize]
+@inject TreasuryService Treasury
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject IJSRuntime JS
+@inject UiLanguage L
+
+@* Template C (docs/ui-inventory.md section 8) for frmCashTransfers (plan 8, batch 8F-1, docs/98): PageHeader (refresh, print) ->
+   the figures of the transfers in transit -> EntityGrid of the transfers between boxes waiting for the receipt of the receiving
+   box (receive / cancel, the cancel asked first through ConfirmDialog) -> the hint of the Access screen. The data is
+   TreasuryService.VouchersAsync (inTransitOnly) and ReceiveTransferAsync / CancelTransferAsync, with the permission of
+   frmCashTransfers. *@
+<PageHeader Title="@L.T("التحويلات بالطريق")" Description="@L.T("تحويلات بين الصناديق تنتظر تأكيد الاستلام من أمين الصندوق المستلم")"
+            Icon="@NavGroups.IconOf("cash-transfers")" Group="@L.T("الخزينة والبنوك")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Refresh" OnClick="Load" Disabled="busy">
+                @L.T("تحديث")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" OnClick="Print">
+                @L.T("طباعة")<kbd class="erp-kbd">Ctrl+P</kbd>
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnPrint="Print" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4 no-print" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+    }
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="12" sm="6">
+            <StatCard Title="@L.T("تحويلات بانتظار الاستلام")" Icon="@Icons.Material.Outlined.LocalShipping" Color="Color.Warning"
+                      Value="@rows.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <StatCard Title="@L.T("نقدية بالطريق")" Icon="@Icons.Material.Outlined.Payments" Color="Color.Primary">
+                <ValueContent><MoneyText Value="rows.Sum(v => v.Amount)" /></ValueContent>
+            </StatCard>
+        </MudItem>
+    </MudGrid>
+
+    <EntityGrid T="CashVoucherRow" Items="rows" Title="@L.T("التحويلات بالطريق")" Export="export" ExportName="@L.T("التحويلات بالطريق")"
+                Loading="busy" Filterable="false" Class="mb-4"
+                SearchText="@(v => v.VoucherNumber + " " + v.BoxName + " " + v.ToBoxName + " " + v.Description)"
+                EmptyText="@L.T("لا توجد تحويلات بانتظار الاستلام")">
+        <Columns>
+            <PropertyColumn T="CashVoucherRow" TProperty="string" Property="v => v.VoucherNumber" Title="@L.T("رقم السند")" />
+            <TemplateColumn T="CashVoucherRow" Title="@L.T("التاريخ")" SortBy="v => v.VoucherDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@context.Item.VoucherDate.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)</bdi></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="CashVoucherRow" TProperty="string" Property="v => v.BoxName" Title="@L.T("من صندوق")" />
+            <PropertyColumn T="CashVoucherRow" TProperty="string" Property="v => v.ToBoxName" Title="@L.T("إلى صندوق")" />
+            <TemplateColumn T="CashVoucherRow" Title="@L.T("المبلغ المحوَّل")" SortBy="v => v.Amount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.Amount" /></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="CashVoucherRow" TProperty="string" Property="v => v.Description" Title="@L.T("بيان التحويل")" />
+            <PropertyColumn T="CashVoucherRow" TProperty="string" Property="v => v.EmployeeName" Title="@L.T("المستخدم")" />
+            <TemplateColumn T="CashVoucherRow" Title="" Sortable="false" CellClass="erp-actions-col erp-nowrap no-print"
+                            HeaderClass="erp-actions-col no-print">
+                <CellTemplate>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Disabled="busy"
+                               StartIcon="@Icons.Material.Outlined.MoveToInbox" OnClick="() => Receive(context.Item)">
+                        @L.T("تأكيد الاستلام")
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" Disabled="busy"
+                               StartIcon="@Icons.Material.Outlined.Cancel" OnClick="() => Cancel(context.Item)">
+                        @L.T("إلغاء التحويل")
+                    </MudButton>
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+
+    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="no-print">
+        @L.T(WorkPages.TransfersHint)
+    </MudAlert>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Info;
+    private List<CashVoucherRow> rows = [];
+    private List<GridExport<CashVoucherRow>> export = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmCashTransfers");
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        export =
+        [
+            new(L.T("رقم السند"), v => v.VoucherNumber),
+            new(L.T("التاريخ"), v => v.VoucherDate.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)),
+            new(L.T("من صندوق"), v => v.BoxName),
+            new(L.T("إلى صندوق"), v => v.ToBoxName),
+            new(L.T("المبلغ المحوَّل"), v => v.Amount),
+            new(L.T("بيان التحويل"), v => v.Description),
+            new(L.T("المستخدم"), v => v.EmployeeName),
+        ];
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        busy = true;
+        try
+        {
+            rows = await Treasury.VouchersAsync(DateTime.Today, DateTime.Today, 0, true, L.English, 1000);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void Show(string text, Severity kind)
+    {
+        message = text;
+        severity = kind;
+    }
+
+    private async Task Receive(CashVoucherRow v) => await Run(() => Treasury.ReceiveTransferAsync(UserInfo.Acting(user), v.CashVoucherID));
+
+    private async Task Cancel(CashVoucherRow v)
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء التحويل"), L.T("إلغاء التحويل") + " " + v.VoucherNumber + "؟", L.T("نعم")))
+        {
+            await Run(() => Treasury.CancelTransferAsync(UserInfo.Acting(user), v.CashVoucherID));
+        }
+    }
+
+    private async Task Run(Func<Task<TreasuryResult>> action)
+    {
+        busy = true;
+        message = "";
+        try
+        {
+            var r = await action();
+            if (r.Status != SaveStatus.Saved)
+            {
+                Show(r.Message, Severity.Error);
+                return;
+            }
+            Show(WorkPages.TransferDone + r.Number, Severity.Success);
+        }
+        finally
+        {
+            busy = false;
+        }
+        await Load();
+    }
+
+    private async Task Print() => await JS.InvokeVoidAsync("print");
+}

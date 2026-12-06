@@ -560,7 +560,18 @@ WEB_EN = {
     "تمت العملية على العرض": "Done on quotation",
     "عرض سعر للعميل يُصدر بأسعاره وضريبته، ثم يتحوّل إلى طلبية أو فاتورة": "A quotation to a customer is issued with its prices and VAT, then turned into an order or an invoice",
     "ملخص العرض": "Quotation summary",
-    # plan 8, batch 8E-2 (docs/97): the commission runs and their payment
+    # plan 8, batch 8F-1 (docs/98): cheques, transfers in transit, advance and commission vouchers
+    "الشيك المحدد": "The chosen cheque",
+    "تسجيل ارتداد الشيك؟ يعود مبلغه على العميل": "Record the bounce of the cheque? Its amount goes back on the customer",
+    "تسجيل ارتداد الشيك؟ يعود مبلغه على المورد": "Record the bounce of the cheque? Its amount goes back on the supplier",
+    "شيك جديد": "New cheque",
+    "شيكات العملاء تحت التحصيل وشيكات الموردين حتى يصرفها البنك أو ترتد":
+        "Customer cheques under collection and supplier cheques until the bank pays them or they bounce",
+    "لا توجد شيكات": "No cheques",
+    "تاريخ الإصدار": "Issue date",
+    "تاريخ التحصيل / الارتداد": "Collected / bounced on",
+    "تاريخ الاستلام": "Date received",
+# plan 8, batch 8E-2 (docs/97): the commission runs and their payment
     "أسطر المسير": "Lines of the run",
     "إجماليات المسير": "Totals of the run",
     "إعادة إنشاء الأسطر": "Rebuild the lines",

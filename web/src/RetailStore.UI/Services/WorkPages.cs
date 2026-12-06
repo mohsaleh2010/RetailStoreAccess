@@ -31,6 +31,8 @@ public static class WorkPages
         new("stock-count", "frmStockCount", "الجرد", "جرد مخزن بالباركود أو بالكتابة، ثم ترحيل الفروقات تسويات"),
         new("treasury", "frmTreasury", "الخزينة", "رصيد كل صندوق وحركته، واستلام التحويلات بين الصناديق"),
         new("cash-vouchers", "frmCashVoucher", "سندات النقدية والتحويل", "قبض وصرف نقدية من الصناديق، والتحويل بينها"),
+        new("cash-transfers", "frmCashTransfers", "التحويلات بالطريق", "تحويلات بين الصناديق تنتظر تأكيد الاستلام من أمين الصندوق المستلم"),
+        new("cheques", "frmCheques", "الشيكات الواردة والصادرة", "شيكات العملاء تحت التحصيل وشيكات الموردين حتى يصرفها البنك أو ترتد"),
         new("bank-transactions", "frmBankTx", "الحركات البنكية", "أرصدة البنوك، والإيداع والسحب والتحويل وتسوية مدى"),
         new("accounting", "frmAccounting", "المحاسبة والمالية", "كل شاشات الحسابات في مكان واحد"),
         new("accounts", "frmAccounts", "دليل الحسابات", "شجرة الحسابات: الحسابات الرئيسية والفرعية ورصيد كل حساب"),
@@ -85,6 +87,37 @@ public static class WorkPages
     public const string CommissionPosted = "تم ترحيل مسير العمولات.";
     public const string CommissionUnposted = "عاد المسير مسودة.";
 
+    /// <summary>The messages of frmCheques (modCheque: SaveCheque, CollectCheque, BounceCheque, UndoCheque, DeleteSelectedCheque).</summary>
+    public const string ChequeSaved = "تم تسجيل الشيك ";
+    public const string ChequeCollected = "تم تحصيل الشيك في البنك.";
+    public const string ChequePaid = "تم تسجيل صرف الشيك.";
+    public const string ChequeBounced = "تم تسجيل ارتداد الشيك.";
+    public const string ChequeUndone = "عاد الشيك تحت التحصيل.";
+    public const string ChequeDeleted = "تم حذف الشيك.";
+    public const string AskBounceIn = "تسجيل ارتداد الشيك؟ يعود مبلغه على العميل.";
+    public const string AskBounceOut = "تسجيل ارتداد الشيك؟ يعود مبلغه على المورد.";
+    public const string AskUndoCheque = "إرجاع الشيك إلى «تحت التحصيل» وحذف قيد تحصيله أو ارتداده؟";
+    public const string AskDeleteCheque = "حذف الشيك المحدد وقيده؟";
+
+    /// <summary>The choices of cboShow of frmCheques.</summary>
+    public static readonly (string Key, string Name)[] ChequeShows =
+        [("PENDING", "تحت التحصيل"), ("DUE", "مستحقة خلال 7 أيام أو فات استحقاقها"), ("COLLECTED", "المحصَّلة / المصروفة"), ("BOUNCED", "المرتدة"), ("ALL", "الكل")];
+
+    /// <summary>The choices of cboDirection of frmCheques.</summary>
+    public static readonly (string Key, string Name)[] ChequeDirections = [("IN", "شيكات واردة (من العملاء)"), ("OUT", "شيكات صادرة (للموردين)")];
+
+    /// <summary>The status of a cheque as ChequesQuery names it.</summary>
+    public static string ChequeStatusName(string status, string direction) => status switch
+    {
+        "PENDING" => "تحت التحصيل",
+        "COLLECTED" => direction == "IN" ? "محصَّل" : "مصروف",
+        _ => "مرتد",
+    };
+
+    /// <summary>The hint of frmCashTransfers (TransfersLoad).</summary>
+    public const string TransfersHint = "التحويل يدخل الصندوق المستلم عند تأكيد استلامه، وحتى ذلك في حساب «نقدية بالطريق». " +
+                                        "إلغاء التحويل يعيد المبلغ للصندوق المرسِل.";
+
     public static string PaymentTypeName(string type) => type == "CREDIT" ? "آجل" : "نقدي";
 
     public static string SubTypeName(string subType) => subType == "STANDARD" ? "فاتورة ضريبية" : "فاتورة ضريبية مبسطة";
@@ -134,12 +167,14 @@ public static class WorkPages
         _ => "تحويل بين الصناديق",
     };
 
-    /// <summary>The categories of a cash voucher the web takes (modCash IN_CATEGORIES / OUT_CATEGORIES; the advance of an
-    /// employee and the commission of a rep stay in Access).</summary>
-    public static readonly (string Key, string Name)[] CashInCategories = [("OTHER", "قبض نقدية (إيرادات أخرى)"), ("OWNER", "إيداع من المالك")];
+    /// <summary>The categories of a cash voucher (modCash IN_CATEGORIES / OUT_CATEGORIES; the advance of an employee and the
+    /// commission of a rep since batch 8F-1, docs/98).</summary>
+    public static readonly (string Key, string Name)[] CashInCategories =
+        [("OTHER", "قبض نقدية (إيرادات أخرى)"), ("OWNER", "إيداع من المالك"), ("ADVANCE", "سداد سلفة موظف")];
 
     public static readonly (string Key, string Name)[] CashOutCategories =
-        [("EXPENSE", "مصروف (يُسجل في المصروفات)"), ("OWNER", "تسوية / مسحوبات المالك"), ("OTHER", "صرف آخر")];
+        [("EXPENSE", "مصروف (يُسجل في المصروفات)"), ("OWNER", "تسوية / مسحوبات المالك"), ("ADVANCE", "سلفة موظف"),
+         ("COMMISSION", "صرف عمولة مندوب"), ("OTHER", "صرف آخر")];
 
     /// <summary>Where the cash of a closing goes (frmCashClosing.cboDestination).</summary>
     public static readonly (string Key, string Name)[] ClosingDestinations =

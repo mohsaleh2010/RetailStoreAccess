@@ -43,7 +43,7 @@
 | **8ج** (8ج-1 ✅، 8ج-2 ✅) | المستندات المخزنية | `frmStockNote` (أذون التسليم والاستلام)، `frmStockDocument` (سندات الصرف والاستلام)، `frmStockCount` (الجرد)، `frmBarcodeLabels` (طباعة الملصقات) | `modStockNotes` (منها `InvoiceStockNote` عبر `SalesService` / `PurchaseService` بـ `StockNoteID`)، `modStockDocs`، الجرد في `modWarehouses` (`CreateStockCount` وترحيله)، `modLabels` (الملصقات صفحة طباعة من المتصفح بمقاسات `LabelSettings`) | كبير |
 | **8د** ✅ (8د-1 ✅، 8د-2 ✅) | العروض والطلبيات وأوامر الشراء | `frmQuotation`، `frmSalesOrder`، `frmPurchaseOrder` (مع اقتراح الشراء) | `modQuotations` (إصدار، تحويل لطلبية، فوترة عبر `PostSaleAsync` بـ `QuotationID`، رفض، نسخ، طباعة `rptQuotation`)، `modSalesOrders` (اعتماد وحجز، إذن تسليم من الطلبية، إلغاء، `SyncSalesOrder`)، `modPurchaseOrders` (`CreateSuggestedOrders`، إذن استلام من الأمر) | كبير |
 | **8هـ** (8هـ-1 ✅ بانتظار الموافقة، 8هـ-2 ✅ بانتظار الموافقة) | المندوبون من المكتب | `frmRepDay` (يوم المندوب)، `frmRepVisits`، `frmRouteStops`، `frmRepPrices`، `frmCommissions` | `modVanSales` (فتح اليوم، التحميل والتفريغ، جرد السيارة، التسوية، عجز المندوب سلفة)، `modRepRoutes` لكل المندوبين (الموجود في `RepService` لمندوب المستخدم فقط)، `modSalesReps` (مسير العمولات: إنشاء، إعادة حساب، ترحيل، إلغاء، حذف، صرف) | كبير |
-| **8و** | الخزينة والشيكات والتحصيل | `frmCashTransfers` (التحويلات بالطريق)، سندات `ADVANCE` و`COMMISSION` في `/cash-vouchers`، `frmCheques`، `frmAllocation` (ربط السداد بالفواتير)، `frmAging` (أعمار الديون) | `modCheque` (تسجيل، تحصيل، رد، تراجع، حذف)، سلفة الموظف وصرف العمولة من `modCash` / `modPayroll` / `modSalesReps`، التخصيص `CustomerAllocations`، `modAging` (`ComputeAging` موجودة في `CustomerAging`) | متوسط |
+| **8و** (8و-1 ✅ بانتظار الموافقة، 8و-2 التالية) | الخزينة والشيكات والتحصيل | `frmCashTransfers` (التحويلات بالطريق)، سندات `ADVANCE` و`COMMISSION` في `/cash-vouchers`، `frmCheques`، `frmAllocation` (ربط السداد بالفواتير)، `frmAging` (أعمار الديون) | `modCheque` (تسجيل، تحصيل، رد، تراجع، حذف)، سلفة الموظف وصرف العمولة من `modCash` / `modPayroll` / `modSalesReps`، التخصيص `CustomerAllocations`، `modAging` (`ComputeAging` موجودة في `CustomerAging`) | متوسط |
 | **8ز** | المحاسبة والإقفال والضريبة | `frmFiscalPeriods`، `frmPeriodClosing`، `frmVatReturn`، `frmOpeningBalances` بتبويباتها (`frmOpeningCustomers` / `Suppliers` / `Boxes` / `Banks` / `frmOpeningAccountLines` / `frmOpeningStock`)، `frmBudget` | `modFiscal`، `modClosing` (إقفال الفترة والسنة وفتحها)، `modVat` (الإقرار السعودي ونموذج 10 المصري، `EInvoiceOpenCount`)، `modOpening` (ومنها استيراد رصيد المخزون الافتتاحي من Excel برفع ملف)، `modBudget` (الموازنة ومقارنتها بالفعلي) | كبير |
 | **8ح** | الأصول الثابتة والرواتب | `frmAssets`، `frmDepreciation`، `frmAssetChanges`، `frmPayroll`، `frmEmployeePay` | `modAssets` (القسط الثابت والمتناقص، الإهلاك الشهري، إعادة التقييم، النقل بين المراكز، البيع والاستبعاد بالضريبة)، `modPayroll` (رواتب الموظفين، المسير، الترحيل، الصرف، السلف) | كبير |
 | **8ط** | المستخدمون والصلاحيات والإعدادات | `frmUsers`، `frmRoles`، `frmUserScreens`، `frmAuditLog`، `frmSettings`، `frmSearch` (البحث المتقدم) | `modSecurity` / `modSecurityScreens` (مستخدم بكلمة مرور ودور ومخزن، صلاحيات الدور، شاشات المستخدم، منع حذف آخر مدير)، `modAudit` (السجل وتفاصيل التغييرات)، `frmSettings` بأقسامها وقواعد الدولة (`modCountry`)، البحث | متوسط |
@@ -57,6 +57,10 @@
 - **8د-2: عروض الأسعار** (`docs/95`): `frmQuotation` بالقالب G مع الطباعة بالقالب P (`rptQuotation`)، بقواعد `modQuotations` (الإصدار بمحرك الفاتورة `CalcRun`، التحويل لطلبية، الفوترة عبر `PostSaleAsync` بـ `QuotationID`، الرفض، النسخ، الانتهاء المحسوب).
 - **8هـ-1: يوم المندوب والزيارات وخطوط السير وأسعار المندوبين** (`docs/96`): `frmRepDay` بالقالب D (فتح اليوم، التحميل والتفريغ تحويلات، جرد السيارة، العمل باسم المندوب في البيع والمرتجع والتحصيل وتصفية الصندوق، الإغلاق والعجز سلفة) بقواعد `modVanSales`، و`frmRepVisits` بالقالب C لكل المندوبين بقواعد `modRepRoutes`، و`frmRouteStops` و`frmRepPrices` شاشتا بيانات (القالب A).
 - **8هـ-2: عمولات المندوبين** (`docs/97`): `frmCommissions` + `frmCommissionLines` بالقالب B بقواعد `modSalesReps` (مسير العمولات: إنشاء، إعادة حساب، ترحيل، إلغاء، حذف، صرف).
+
+**تقسيم الدفعة 8و (قُرّر قبل تنفيذها، 2026-12-06):** الدفعة خمس شاشات من ثلاث وحدات، فقُسمت جزأين:
+- **8و-1: الشيكات والتحويلات بالطريق وسندات السلفة والعمولة** (`docs/98`): `frmCheques` بالقالب B بقواعد `modCheque` (التسجيل، التحصيل، الارتداد، إلغاء الحالة، الحذف)، و`frmCashTransfers` بالقالب C (الاستلام والإلغاء)، وبندا `ADVANCE` و`COMMISSION` في `/cash-vouchers` بفحوص `SaveCashVoucher` (`AdvanceEmployeeProblem`، `CommissionVoucherProblem`).
+- **8و-2: ربط السداد بالفواتير وأعمار الديون**: `frmAllocation` و`frmAging` بقواعد `modAging` (`AllocatePayment`، `RemoveAllocation`، `AutoAllocate`، `ComputeAging`).
 
 **التقدير:** 14 دفعة (منها 8.0)؛ كل دفعة تُعرض وتنتظر الموافقة. الدفعات الكبيرة (8ج، 8د، 8هـ، 8ز، 8ح، 8ي) قد تُقسم جزأين (مثل 8ز-1 الفترات والإقفال والإقرار، و8ز-2 الأرصدة الافتتاحية والموازنة) إذا كبر التسليم، ويُذكر ذلك في خطة الدفعة قبل تنفيذها.
 
@@ -121,8 +125,8 @@
 | `frmRouteStops` | خط سير المندوبين | 8هـ-1 ✅ | A |
 | `frmRepPrices` | أسعار المندوبين | 8هـ-1 ✅ | A |
 | `frmCommissions` + `frmCommissionLines` | عمولات المندوبين | 8هـ-2 ✅ | B |
-| `frmCashTransfers` | التحويلات بالطريق | 8و | C |
-| `frmCheques` | الشيكات | 8و | B |
+| `frmCashTransfers` | التحويلات بالطريق | 8و-1 ✅ | C |
+| `frmCheques` | الشيكات | 8و-1 ✅ | B |
 | `frmAllocation` | ربط السداد بالفواتير | 8و | B |
 | `frmAging` | أعمار الديون | 8و | C |
 | `frmFiscalPeriods` | الفترات المالية | 8ز | A |
@@ -168,3 +172,4 @@
 | 2026-12-05 | 8د-2 عروض الأسعار للعملاء وطباعتها (`docs/95`): `/quotations` بالقالب G و`/quotations/{id}/print` بالقالب P والـ API بقواعد `modQuotations` | ✅ تمت الموافقة |
 | 2026-12-06 | 8هـ-1 يوم المندوب والزيارات وخطوط السير وأسعار المندوبين (`docs/96`): `/rep-day` بالقالب D والعمل باسم المندوب، `/rep-visits` بالقالب C، `/route-stops` و`/rep-prices` شاشتا بيانات، والـ API بقواعد `modVanSales` و`modRepRoutes`؛ قُسمت 8هـ: 8هـ-2 = عمولات المندوبين (`docs/97`) | ✅ بانتظار الموافقة |
 | 2026-12-06 | 8هـ-2 عمولات المندوبين (`docs/97`): `/commissions` بالقالب G و`/commissions/{id}/print` بالقالب P بقواعد `modSalesReps` (إنشاء المسير، تعديل النسبة والتعديل، إعادة الإنشاء، الترحيل وإلغاؤه، الحذف)، وصرف العمولة بسند صرف نقدية من بند «صرف عمولة مندوب» (`PostCommissionVoucherAsync`)، والـ API `/commission-runs` | ✅ بانتظار الموافقة |
+| 2026-12-06 | 8و-1 الشيكات والتحويلات بالطريق وسندات السلفة والعمولة (`docs/98`): `/cheques` بالقالب B بقواعد `modCheque`، و`/cash-transfers` بالقالب C، وبندا السلفة والعمولة في `/cash-vouchers` بترتيب `SaveCashVoucher`؛ API `/cheques`؛ الدفعة قُسمت 8و-1 / 8و-2 | ✅ بانتظار الموافقة |

@@ -279,7 +279,7 @@ class ApiTests(unittest.TestCase):
         Access (the names of the cash movements and of the statement rows are those of tools/queries.py)."""
         code = "".join(read(f"web/src/RetailStore.Data/Services/{f}.cs") for f in ("TreasuryService", "AccountingService"))
         code = re.sub(r"//[^\n]*", "", code)                       # the comments quote Arabic outputs
-        vba = "".join(read(f"src/vba/{m}.bas") for m in ("modCash", "modBank", "modLedger", "modFinancials", "modClosing"))
+        vba = "".join(read(f"src/vba/{m}.bas") for m in ("modCash", "modBank", "modLedger", "modFinancials", "modClosing", "modPayroll"))
         vba_q = read("tools/queries.py")
         messages = {m.replace("\\n", "") for m in re.findall(r'"([^"]*[\u0600-\u06FF][^"]*)"', code)}
         self.assertGreater(len(messages), 60)
@@ -289,7 +289,10 @@ class ApiTests(unittest.TestCase):
 
     def test_the_cash_voucher_and_the_bank_transaction_follow_the_order_of_access(self):
         code = read("web/src/RetailStore.Data/Services/TreasuryService.cs")
-        post = code[code.index("public async Task<TreasuryResult> PostCashVoucherAsync"):code.index("public async Task<List<CashVoucherRow>> VouchersAsync")]
+        save = code[code.index("public async Task<TreasuryResult> PostCashVoucherAsync"):code.index("public static async Task<string> AdvanceEmployeeProblemAsync")]
+        order = ["OpenProblemAsync", "ScreenAction.Add", "AdvanceEmployeeProblemAsync", "CommissionVoucherProblemAsync", "PostVoucherAsync"]
+        self.assertEqual([save.index(x) for x in order], sorted(save.index(x) for x in order))   # modCash.SaveCashVoucher (docs/98)
+        post = code[code.index("private async Task<TreasuryResult> PostVoucherAsync"):code.index("public async Task<List<CashVoucherRow>> VouchersAsync")]
         order = ["\"CASH_BOX\"", "VoucherProblemAsync", "BoxUseProblemAsync", "CashBoxBalanceAsync", "BeginTransactionAsync", "NextNumberAsync(db, seq)",
                  "\"EXPENSE\")", "ConfirmReceipt", "CommitAsync", "\"CASH_\" + v.VoucherType"]
         self.assertEqual([post.index(x) for x in order], sorted(post.index(x) for x in order))

@@ -94,6 +94,8 @@
 | 67 | `/rep-prices` | `Pages/RepPricesPage.razor` → `DataScreen` | مبيعات | A | 4 | ✅ الدفعة 8هـ-1 (بانتظار الموافقة) |
 | 68 | `/commissions` | `Pages/Sales/CommissionsPage.razor` | مبيعات | G (مسودة ← مرحَّل، النسبة والتعديل في الأسطر، الإجماليات بجانبها، المستحق والصرف) | 634 | ✅ الدفعة 8هـ-2 (بانتظار الموافقة) |
 | 69 | `/commissions/{id}/print` | `Pages/Sales/CommissionPrintPage.razor` | مبيعات | P (`rptCommissionRun`: الأسطر، المجاميع، التوقيعات) | 94 | ✅ الدفعة 8هـ-2 (بانتظار الموافقة) |
+| 70 | `/cheques` | `Pages/Treasury/ChequesPage.razor` | حسابات (خزينة) | B (النوع والعرض، الشيك الجديد بجانبه المجاميع، الشيك المحدد، القائمة بأزرار كل صف) | 440 | ✅ الدفعة 8و-1 (بانتظار الموافقة) |
+| 71 | `/cash-transfers` | `Pages/Treasury/CashTransfersPage.razor` | حسابات (خزينة) | C (عدد التحويلات ومبلغها، القائمة بالاستلام والإلغاء، التلميح) | 177 | ✅ الدفعة 8و-1 (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -628,3 +630,21 @@
 - «تعديل (+/-)» و«المصروف» تُرجمتا Edit وExpense: صار العنوانان «التعديل» و«المدفوع».
 
 **التحقق:** لقطات `/commissions` فاتح عربي 1440 وداكن إنجليزي 1440 (بمسير منشأ) و768، و`/rep-day` و`/rep-visits` و`/route-stops` و`/rep-prices`، بلا تمرير أفقي للصفحة.
+
+## 34) الخطة 8، الدفعة 8و-1: الشيكات والتحويلات بالطريق وسندات السلفة والعمولة (✅ بانتظار الموافقة)
+الوثيقة: `docs/98-Web-Cheques.md`. صفحة الشيكات بالقالب B منسوخة من `Pages/Treasury/CashVouchersPage.razor`، والتحويلات بالطريق بالقالب C منسوخة من قائمة التحويلات في `Pages/Treasury/TreasuryPage.razor`.
+- `/cheques` و`/cash-transfers` في مجموعة الخزينة والبنوك (`NavGroups`: `Receipt` و`LocalShipping`)، بعد سندات النقدية.
+- `/cash-vouchers` (صف 21): بندا السلفة والعمولة، وقائمة «الموظف صاحب السلفة» برصيد سلفه أو «المندوب» بمستحقه.
+
+| البند | ما عُمل |
+|---|---|
+| الخدمة | `ChequeService` = `modCheque`؛ `TreasuryService.PostCashVoucherAsync` = `SaveCashVoucher` (السلفة والعمولة قبل `PostCashVoucher`) |
+| الواجهة | `PageHeader` (شيك جديد F4، طباعة، تسجيل F2)، النوع والعرض، الشيك الجديد مع بطاقة المجاميع (`erp-doc-side`)، الشيك المحدد، `EntityGrid` بأزرار الصف و`StatusChip`، الأسئلة عبر `ConfirmDialog` |
+| الـ API | `/cheques` (6 عمليات بـ `CHEQUES`) |
+| الاختبارات | xUnit `ChequeTests` (3)؛ `tests/test_web_cheques.py` (8) |
+
+**مشكلات وُجدت وحُلّت:**
+- `L.T(In ? "..." : "...")` يرفضه فحص النصوص: صار `In ? L.T("...") : L.T("...")`.
+- عمود «في» تُرجم «in»: صار «تاريخ التحصيل / الارتداد».
+
+**التحقق:** لقطات `/cheques` فاتح عربي 1440 (برسالة الخدمة) وداكن إنجليزي 1440 و768، و`/cash-transfers` و`/cash-vouchers`، بلا تمرير أفقي.

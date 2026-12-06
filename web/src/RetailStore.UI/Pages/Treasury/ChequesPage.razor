@@ -1,0 +1,440 @@
+@page "/cheques"
+@attribute [Authorize]
+@inject ChequeService Cheques
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject IJSRuntime JS
+@inject UiLanguage L
+
+@* Template B for frmCheques (plan 8, batch 8F-1, docs/98): PageHeader (the direction, new F4, save F2, print) -> the new cheque
+   (the customer or supplier, its number, the drawer bank of a received cheque, our bank, its date, due date, amount, notes) with
+   the totals card beside it (under collection, due within 7 days, past due) -> the date and bank of the action -> the list by
+   the choice cboShow, each row with its actions: collect / paid by the bank, bounce, undo the status, delete. The data is
+   ChequeService (modCheque: PostCheque, SetChequeStatus, UndoChequeStatus, DeleteCheque, ChequesRefresh), with the permission
+   of frmCheques; the questions of the Access screen go through ConfirmDialog. *@
+<PageHeader Title="@L.T("الشيكات الواردة والصادرة")" Description="@L.T("شيكات العملاء تحت التحصيل وشيكات الموردين حتى يصرفها البنك أو ترتد")"
+            Icon="@NavGroups.IconOf("cheques")" Group="@L.T("الخزينة والبنوك")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NoteAdd" OnClick="New" Disabled="busy">
+                @L.T("شيك جديد")<kbd class="erp-kbd">F4</kbd>
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" OnClick="Print">
+                @L.T("طباعة")<kbd class="erp-kbd">Ctrl+P</kbd>
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="Save" Disabled="busy">
+                @L.T("تسجيل الشيك")<kbd class="erp-kbd">F2</kbd>
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnSave="Save" OnNew="New" OnPrint="Print" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4 no-print" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4 no-print">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="4">
+                <MudSelect T="string" Value="direction" ValueChanged="DirectionChanged" Label="@L.T("النوع")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="DirectionText">
+                    @foreach (var d in WorkPages.ChequeDirections)
+                    {
+                        <MudSelectItem T="string" Value="@d.Key">@L.T(d.Name)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudSelect T="string" Value="show" ValueChanged="ShowChanged" Label="@L.T("عرض")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="ShowText">
+                    @foreach (var s in WorkPages.ChequeShows)
+                    {
+                        <MudSelectItem T="string" Value="@s.Key">@L.T(s.Name)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <div class="erp-doc mb-4 no-print">
+        <div class="erp-doc-main">
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudText Typo="Typo.h6" Class="mb-3">@L.T("تسجيل شيك جديد")</MudText>
+                <MudGrid Spacing="3">
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudSelect T="int?" @bind-Value="partyId" Label="@(In ? L.T("العميل") : L.T("المورد"))" Variant="Variant.Outlined"
+                                   Margin="Margin.Dense" Dense="true" Required="true" RequiredError="@L.T("مطلوب")" ToStringFunc="PartyText"
+                                   data-erp-first="true">
+                            @foreach (var p in parties)
+                            {
+                                <MudSelectItem T="int?" Value="@p.Id">@p.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudTextField T="string" @bind-Value="chequeNo" Label="@L.T("رقم الشيك")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                      MaxLength="30" Required="true" RequiredError="@L.T("مطلوب")" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudNumericField T="decimal" @bind-Value="amount" Label="@L.T("المبلغ")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                         HideSpinButtons="true" Min="0" Format="0.00" Class="erp-cell-num" Required="true"
+                                         RequiredError="@L.T("مطلوب")" Culture="System.Globalization.CultureInfo.InvariantCulture" />
+                    </MudItem>
+                    @if (In)
+                    {
+                        <MudItem xs="12" sm="6" md="4">
+                            <MudTextField T="string" @bind-Value="drawerBank" Label="@L.T("بنك الساحب (الوارد)")" Variant="Variant.Outlined"
+                                          Margin="Margin.Dense" MaxLength="100" />
+                        </MudItem>
+                    }
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudSelect T="int?" @bind-Value="bankId" Label="@L.T("بنكنا (الصادر: المسحوب عليه)")" Variant="Variant.Outlined"
+                                   Margin="Margin.Dense" Dense="true" Clearable="@In" Required="@(!In)" RequiredError="@L.T("مطلوب")"
+                                   ToStringFunc="BankText">
+                            @foreach (var b in banks)
+                            {
+                                <MudSelectItem T="int?" Value="@b.Id">@b.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudDatePicker @bind-Date="issueDate" Label="@(In ? L.T("تاريخ الاستلام") : L.T("تاريخ الإصدار"))" Variant="Variant.Outlined"
+                                       Margin="Margin.Dense" Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" Required="true"
+                                       RequiredError="@L.T("مطلوب")" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudDatePicker @bind-Date="dueDate" Label="@L.T("الاستحقاق")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" Required="true"
+                                       RequiredError="@L.T("مطلوب")" />
+                    </MudItem>
+                    <MudItem xs="12" md="@(In ? 4 : 8)">
+                        <MudTextField T="string" @bind-Value="notes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                      MaxLength="255" />
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </div>
+
+        <aside class="erp-doc-side">
+            <MudPaper Outlined="true" Class="pa-4 erp-summary">
+                <MudText Typo="Typo.h6" Class="mb-3">@(In ? L.T("شيكات تحت التحصيل") : L.T("شيكات صادرة لم تُصرف"))</MudText>
+                <dl class="erp-summary-list">
+                    <dt>@L.T("مستحقة خلال 7 أيام")</dt><dd><MoneyText Value="totals.DueSoon" /></dd>
+                    <dt>@L.T("فات استحقاقها")</dt>
+                    <dd>
+                        @if (totals.Late > 0)
+                        {
+                            <MudText Color="Color.Error" Typo="Typo.body2"><MoneyText Value="totals.Late" Bold="true" /></MudText>
+                        }
+                        else
+                        {
+                            <MoneyText Value="totals.Late" />
+                        }
+                    </dd>
+                    <dt class="erp-summary-grand">@L.T("الإجمالي")</dt>
+                    <dd class="erp-summary-grand"><MoneyText Value="totals.Pending" ShowCurrency="true" Bold="true" /></dd>
+                </dl>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large" Class="mt-3"
+                           StartIcon="@Icons.Material.Outlined.Save" OnClick="Save" Disabled="busy">
+                    @L.T("تسجيل الشيك")
+                </MudButton>
+            </MudPaper>
+        </aside>
+    </div>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4 no-print">
+        <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("الشيك المحدد")</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="4">
+                <MudDatePicker @bind-Date="actionDate" Label="@L.T("تاريخ العملية")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudSelect T="int?" @bind-Value="actionBankId" Label="@L.T("البنك (التحصيل / الصرف)")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" Clearable="true" ToStringFunc="BankText">
+                    @foreach (var b in banks)
+                    {
+                        <MudSelectItem T="int?" Value="@b.Id">@b.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudText Typo="Typo.subtitle1" Class="mb-3 erp-print-title">@L.T(DirectionText(direction)) - @L.T(ShowText(show))</MudText>
+    <EntityGrid T="ChequeRow" Items="rows" Title="@L.T("الشيكات")" Export="export" ExportName="@L.T("الشيكات الواردة والصادرة")"
+                Loading="listBusy" Filterable="false"
+                SearchText="@(r => r.ChequeRef + " " + r.ChequeNo + " " + r.PartyName + " " + r.BankName + " " + r.DrawerBank)"
+                EmptyText="@L.T("لا توجد شيكات")">
+        <Columns>
+            <PropertyColumn T="ChequeRow" TProperty="string" Property="r => r.ChequeRef" Title="@L.T("القيد")" />
+            <PropertyColumn T="ChequeRow" TProperty="string" Property="r => r.ChequeNo" Title="@L.T("رقم الشيك")" />
+            <PropertyColumn T="ChequeRow" TProperty="string" Property="r => r.PartyName" Title="@(In ? L.T("العميل") : L.T("المورد"))" />
+            <TemplateColumn T="ChequeRow" Title="@L.T("الاستحقاق")" SortBy="r => r.DueDate">
+                <CellTemplate>
+                    <bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.DueDate)</bdi>
+                    @if (context.Item.Status == "PENDING" && context.Item.DueDate < DateTime.Today)
+                    {
+                        <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Error" Size="Size.Small" Title="@L.T("فات استحقاقها")" />
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="ChequeRow" Title="@L.T("مبلغ الشيك")" SortBy="r => r.Amount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.Amount" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="ChequeRow" Title="@L.T("الحالة")" SortBy="r => r.Status">
+                <CellTemplate>
+                    <StatusChip Text="@L.T(WorkPages.ChequeStatusName(context.Item.Status, context.Item.Direction))"
+                                Color="@StatusColor(context.Item.Status)" />
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="ChequeRow" Title="@L.T("تاريخ التحصيل / الارتداد")" SortBy="r => r.StatusDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.StatusDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="ChequeRow" TProperty="string" Property="r => r.BankName ?? r.DrawerBank" Title="@L.T("البنك")" />
+            <TemplateColumn T="ChequeRow" Title="" Sortable="false" CellClass="erp-actions-col erp-nowrap no-print"
+                            HeaderClass="erp-actions-col no-print">
+                <CellTemplate>
+                    @if (context.Item.Status == "PENDING")
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Disabled="busy"
+                                   StartIcon="@Icons.Material.Outlined.AccountBalance" OnClick="() => Collect(context.Item)">
+                            @(In ? L.T("تحصيل في البنك") : L.T("صرفه البنك"))
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" Disabled="busy"
+                                   StartIcon="@Icons.Material.Outlined.Undo" OnClick="() => Bounce(context.Item)">
+                            @L.T("ارتداد")
+                        </MudButton>
+                        <MudTooltip Text="@L.T("حذف")">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" Size="Size.Small" Disabled="busy"
+                                           OnClick="() => Delete(context.Item)" aria-label="@L.T("حذف")" />
+                        </MudTooltip>
+                    }
+                    else
+                    {
+                        <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="busy"
+                                   StartIcon="@Icons.Material.Outlined.Replay" OnClick="() => Undo(context.Item)">
+                            @L.T("إلغاء الحالة")
+                        </MudButton>
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, listBusy;
+    private string denied = "", message = "", direction = "IN", show = "PENDING";
+    private string? chequeNo, drawerBank, notes;
+    private Severity severity = Severity.Info;
+    private int? partyId, bankId, actionBankId;
+    private decimal amount;
+    private DateTime? issueDate = DateTime.Today, dueDate = DateTime.Today, actionDate = DateTime.Today;
+    private ChequeTotals totals = new(0, 0, 0);
+    private List<ChequeRow> rows = [];
+    private List<(int Id, string Name)> parties = [], banks = [];
+    private List<GridExport<ChequeRow>> export = [];
+
+    private bool In => direction == "IN";
+
+    private string DirectionText(string? key) => WorkPages.ChequeDirections.Where(d => d.Key == key).Select(d => L.T(d.Name)).FirstOrDefault() ?? "";
+
+    private string ShowText(string? key) => WorkPages.ChequeShows.Where(s => s.Key == key).Select(s => L.T(s.Name)).FirstOrDefault() ?? "";
+
+    private string PartyText(int? id) => parties.FirstOrDefault(p => p.Id == id).Name ?? "";
+
+    private string BankText(int? id) => banks.FirstOrDefault(b => b.Id == id).Name ?? "";
+
+    private static Color StatusColor(string status) => status switch
+    {
+        "PENDING" => Color.Warning,
+        "COLLECTED" => Color.Success,
+        _ => Color.Error,
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), ChequeService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        export =
+        [
+            new(L.T("القيد"), r => r.ChequeRef),
+            new(L.T("رقم الشيك"), r => r.ChequeNo),
+            new(L.T("الجهة"), r => r.PartyName),
+            new(L.T("الاستحقاق"), r => ErpFormat.Date(r.DueDate)),
+            new(L.T("مبلغ الشيك"), r => r.Amount),
+            new(L.T("الحالة"), r => L.T(WorkPages.ChequeStatusName(r.Status, r.Direction))),
+            new(L.T("تاريخ التحصيل / الارتداد"), r => ErpFormat.Date(r.StatusDate)),
+            new(L.T("البنك"), r => r.BankName ?? r.DrawerBank),
+        ];
+        var b = await Cheques.BanksAsync(L.English);
+        banks = b.Banks;
+        actionBankId = b.Default is { } d && banks.Any(x => x.Id == d) ? d : null;
+        await DirectionChanged("IN");
+    }
+
+    private async Task DirectionChanged(string value)
+    {
+        direction = value;
+        partyId = null;
+        parties = await Cheques.PartiesAsync(direction, L.English);
+        if (In)
+        {
+            bankId = null;
+        }
+        else
+        {
+            drawerBank = null;
+        }
+        await Load();
+    }
+
+    private async Task ShowChanged(string value)
+    {
+        show = value;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        listBusy = true;
+        try
+        {
+            rows = await Cheques.ListAsync(direction, show, L.English);
+            totals = await Cheques.TotalsAsync(direction);
+        }
+        finally
+        {
+            listBusy = false;
+        }
+    }
+
+    private void Show(string text, Severity kind)
+    {
+        message = text;
+        severity = kind;
+    }
+
+    private async Task New()
+    {
+        partyId = null;
+        chequeNo = drawerBank = notes = null;
+        amount = 0;
+        issueDate = dueDate = DateTime.Today;
+        message = "";
+        await JS.InvokeVoidAsync("erp.focusFirstField");
+    }
+
+    private async Task Save()
+    {
+        if (busy)
+        {
+            return;
+        }
+        busy = true;
+        message = "";
+        try
+        {
+            var r = await Cheques.PostAsync(UserInfo.Acting(user),
+                new ChequeRequest(direction, partyId, chequeNo, In ? drawerBank : null, bankId, issueDate, dueDate, amount, notes));
+            if (r.Status != SaveStatus.Saved)
+            {
+                Show(r.Message, Severity.Error);
+                return;
+            }
+            if (r.Message.Length > 0)
+            {
+                Show(r.Message, Severity.Warning);
+            }
+            else
+            {
+                Show(WorkPages.ChequeSaved + r.Number + ".", Severity.Success);
+            }
+            chequeNo = notes = null;
+            amount = 0;
+        }
+        finally
+        {
+            busy = false;
+        }
+        await Load();
+    }
+
+    private Task Collect(ChequeRow c) =>
+        Run(() => Cheques.SetStatusAsync(UserInfo.Acting(user), c.ChequeID, "COLLECTED", actionDate, actionBankId),
+            c.Direction == "IN" ? WorkPages.ChequeCollected : WorkPages.ChequePaid);
+
+    private async Task Bounce(ChequeRow c)
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("ارتداد"), L.T(c.Direction == "IN" ? WorkPages.AskBounceIn : WorkPages.AskBounceOut),
+                                         L.T("ارتداد"), Color.Error))
+        {
+            await Run(() => Cheques.SetStatusAsync(UserInfo.Acting(user), c.ChequeID, "BOUNCED", actionDate, null), WorkPages.ChequeBounced);
+        }
+    }
+
+    private async Task Undo(ChequeRow c)
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الحالة"), L.T(WorkPages.AskUndoCheque), L.T("نعم"), Color.Primary))
+        {
+            await Run(() => Cheques.UndoStatusAsync(UserInfo.Acting(user), c.ChequeID), WorkPages.ChequeUndone);
+        }
+    }
+
+    private async Task Delete(ChequeRow c)
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("حذف"), L.T(WorkPages.AskDeleteCheque), L.T("حذف"), Color.Error))
+        {
+            await Run(() => Cheques.DeleteAsync(UserInfo.Acting(user), c.ChequeID), WorkPages.ChequeDeleted);
+        }
+    }
+
+    /// <summary>A refused action shows the message of modCheque; a message after a success is the warning of SyncJournal.</summary>
+    private async Task Run(Func<Task<StockResult>> action, string success)
+    {
+        busy = true;
+        message = "";
+        try
+        {
+            var r = await action();
+            if (r.Status != SaveStatus.Saved)
+            {
+                if (r.Message.Length > 0)
+                {
+                    Show(r.Message, Severity.Error);
+                }
+                return;
+            }
+            await Load();
+            Show(r.Message.Length > 0 ? r.Message : success, r.Message.Length > 0 ? Severity.Warning : Severity.Success);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Print() => await JS.InvokeVoidAsync("print");
+}

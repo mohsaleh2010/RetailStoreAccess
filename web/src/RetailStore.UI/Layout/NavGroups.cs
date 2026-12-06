@@ -73,6 +73,8 @@ public static class NavGroups
             ("cash-boxes", Icons.Material.Outlined.Inbox),
             ("cash-box-users", Icons.Material.Outlined.ManageAccounts),
             ("cash-vouchers", Icons.Material.Outlined.Toll),
+            ("cash-transfers", Icons.Material.Outlined.LocalShipping),
+            ("cheques", Icons.Material.Outlined.Receipt),
             ("cash-closing", Icons.Material.Outlined.LockClock),
             ("bank-transactions", Icons.Material.Outlined.AccountBalance),
             ("bank-reconciliation", Icons.Material.Outlined.FactCheck),
