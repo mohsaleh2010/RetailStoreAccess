@@ -1,0 +1,94 @@
+@page "/commissions/{Id:int}/print"
+@attribute [Authorize]
+@inject CommissionService Commissions
+@inject PermissionService Permissions
+@inject IStoreInfo Store
+@inject UiLanguage L
+
+@* Template P (plan 8, batch 8E-2, docs/97): the print of a commission run (rptCommissionRun over CommissionSheetQuery, landscape
+   in Access) on A4, A5 or an 80mm receipt: the store and the title with the month, the lines by rep name (PrintTable; the
+   collections, the base amount, the adjustment and the notes left out of a receipt), the sums of the money columns and the
+   three signatures of the report. A run without lines is not printed (no_data of the report). *@
+<PageTitle>@(L.T("طباعة") + " " + (view?.Run.RunNumber ?? ""))</PageTitle>
+@if (!loaded)
+{
+    <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+}
+else if (denied.Length > 0)
+{
+    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+}
+else if (view is null)
+{
+    <EmptyState Icon="@Icons.Material.Outlined.SearchOff" Title="@L.T("السجل غير موجود")" ActionText="@L.T("عمولات المندوبين")"
+                ActionIcon="@Icons.Material.Outlined.ListAlt" ActionHref="commissions" />
+}
+else if (view.Lines.Count == 0)
+{
+    <EmptyState Icon="@Icons.Material.Outlined.Percent" Title="@L.T("المسير بلا أسطر.")" ActionText="@L.T("عمولات المندوبين")"
+                ActionIcon="@Icons.Material.Outlined.ListAlt" ActionHref="@BackHref" />
+}
+else
+{
+    <PrintSheet Title="@(L.T("مسير عمولات المندوبين") + " " + view.Run.RunNumber)" BackHref="@BackHref" @bind-Paper="paper">
+        <header class="erp-sheet-head">
+            <div>
+                <div class="erp-sheet-store">@storeName</div>
+                <div class="erp-sheet-title">@L.T("مسير عمولات المندوبين")</div>
+            </div>
+        </header>
+        <dl class="erp-sheet-info">
+            <dt>@L.T("رقم المسير")</dt><dd><bdi class="erp-num">@view.Run.RunNumber</bdi></dd>
+            <dt>@L.T("الشهر")</dt><dd><bdi class="erp-num">@view.Run.RunMonth.ToString("yyyy/MM", System.Globalization.CultureInfo.InvariantCulture)</bdi></dd>
+            <dt>@L.T("الحالة")</dt><dd>@L.T(StatusStyles.For(view.Run.Status).Caption)</dd>
+        </dl>
+        <PrintTable T="CommissionLineRow" Items="view.Lines" Columns="columns" />
+        <dl class="erp-sheet-totals">
+            <dt>@L.T("صافي المبيعات")</dt><dd><MoneyText Value="view.NetSales" /></dd>
+            <dt>@L.T("التحصيل")</dt><dd><MoneyText Value="view.Collections" /></dd>
+            <dt class="erp-sheet-grand">@L.T("إجمالي العمولات")</dt>
+            <dd class="erp-sheet-grand"><MoneyText Value="view.Commission" ShowCurrency="true" Bold="true" /></dd>
+        </dl>
+        <div class="erp-sheet-signs">
+            <span>@L.T("أعدّه")</span>
+            <span>@L.T("راجعه")</span>
+            <span>@L.T("اعتمده")</span>
+        </div>
+    </PrintSheet>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private CommissionRunView? view;
+    private bool loaded;
+    private string denied = "", storeName = "", paper = "A4";
+    private List<PrintTable<CommissionLineRow>.Column> columns = [];
+
+    private string BackHref => "commissions?id=" + Id;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), CommissionService.Form);
+        if (denied.Length == 0)
+        {
+            view = await Commissions.RunAsync(Id, L.English);
+            storeName = await Store.StoreNameAsync(L.English);
+        }
+        columns =
+        [
+            new(L.T("المندوب"), l => l.RepName),
+            new(L.T("صافي المبيعات"), l => ErpFormat.Money(l.NetSales), Number: true),
+            new(L.T("التحصيل"), l => ErpFormat.Money(l.Collections), Number: true, Narrow: false),
+            new(L.T("الأساس"), l => l.CommissionBase == "COLLECTION" ? L.T("التحصيل") : L.T("المبيعات")),
+            new(L.T("مبلغ الأساس"), l => ErpFormat.Money(l.BaseAmount), Number: true, Narrow: false),
+            new(L.T("النسبة"), l => ErpFormat.Qty(l.CommissionRate * 100) + "%", Number: true),
+            new(L.T("التعديل"), l => ErpFormat.Money(l.Adjustment), Number: true, Narrow: false),
+            new(L.T("العمولة"), l => ErpFormat.Money(l.Commission), Number: true),
+            new(L.T("ملاحظات"), l => l.Notes ?? "", Narrow: false),
+        ];
+        loaded = true;
+    }
+}

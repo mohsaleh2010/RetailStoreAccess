@@ -309,7 +309,10 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
     // ------------------------------------------------------------------ cash vouchers
 
     /// <summary>modCash.VoucherProblem: the checks of a voucher entered by the user ("" = fine).</summary>
-    public static async Task<string> VoucherProblemAsync(RetailDbContext db, CashVoucherRequest v)
+    public static async Task<string> VoucherProblemAsync(RetailDbContext db, CashVoucherRequest v) => await VoucherProblemAsync(db, v, false);
+
+    /// <summary>commission = a commission voucher of the commissions page (SaveCashVoucher with the category COMMISSION).</summary>
+    private static async Task<string> VoucherProblemAsync(RetailDbContext db, CashVoucherRequest v, bool commission)
     {
         if (v.Amount <= 0)
         {
@@ -331,7 +334,7 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
             case "IN":
                 return InCategories.Contains(category) ? "" : "اختر بند القبض.";
             case "OUT":
-                if (!OutCategories.Contains(category))
+                if (!OutCategories.Contains(category) && !(commission && category == "COMMISSION"))
                 {
                     return "اختر بند الصرف.";
                 }
@@ -355,12 +358,17 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
         {
             return TreasuryResult.Refused(add);
         }
+        return await PostVoucherAsync(user, v, null);
+    }
+
+    private async Task<TreasuryResult> PostVoucherAsync(ActingUser user, CashVoucherRequest v, int? commissionRepId)
+    {
         if (!await permissions.HasPermissionAsync(user.EmployeeID, "CASH_BOX"))
         {
             return TreasuryResult.Refused("ليست لديك صلاحية سندات الخزينة.");
         }
         await using var db = await factory.CreateDbContextAsync();
-        string msg = await VoucherProblemAsync(db, v);
+        string msg = await VoucherProblemAsync(db, v, commissionRepId is not null);
         if (msg.Length == 0 && v.VoucherType != "IN")
         {
             msg = await BoxUseProblemAsync(db, user.EmployeeID, v.CashBoxID, user.RepDay);
@@ -407,7 +415,7 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
             ToCashBoxID = v.VoucherType == "TRANSFER" ? v.ToCashBoxID : null, Category = category, InTransit = inTransit, Amount = v.Amount,
             PartyName = party.Length > 0 ? SalesService.Clip(party, 100) : null,
             Description = description.Length > 0 ? SalesService.Clip(description, 255) : null, ExpenseID = expense?.ExpenseID,
-            EmployeeID = user.EmployeeID, CostCenterID = center,
+            EmployeeID = user.EmployeeID, CostCenterID = center, SalesRepID = category == "COMMISSION" ? commissionRepId : null,
         };
         db.CashVouchers.Add(voucher);
         await db.SaveChangesAsync();
@@ -416,6 +424,33 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
                         category + " Amount=" + Domain.Sales.InvoiceCalculator.Plain(v.Amount));
         await db.SaveChangesAsync();
         return new TreasuryResult(SaveStatus.Saved, "", voucher.CashVoucherID, number);
+    }
+
+    /// <summary>modCash.SaveCashVoucher with the category COMMISSION (modSalesReps): the screen, CommissionVoucherProblem
+    /// (a payment voucher, the rep, no more than his posted commissions not paid), then PostCashVoucher; the voucher keeps the rep.</summary>
+    public async Task<TreasuryResult> PostCommissionVoucherAsync(ActingUser user, int? salesRepId, int cashBoxId, decimal amount,
+                                                                 string? partyName, string? description)
+    {
+        string open = await permissions.OpenProblemAsync(user.EmployeeID, VoucherForm);
+        if (open.Length > 0)
+        {
+            return TreasuryResult.Refused(open);
+        }
+        string add = await permissions.ActionProblemAsync(user.EmployeeID, VoucherForm, ScreenAction.Add);
+        if (add.Length > 0)
+        {
+            return TreasuryResult.Refused(add);
+        }
+        await using (var db = await factory.CreateDbContextAsync())
+        {
+            string msg = await CommissionService.CommissionVoucherProblemAsync(db, "OUT", "COMMISSION", salesRepId, amount);
+            if (msg.Length > 0)
+            {
+                return TreasuryResult.Refused(msg);
+            }
+        }
+        return await PostVoucherAsync(user, new CashVoucherRequest("OUT", cashBoxId, null, "COMMISSION", amount, partyName, description, null),
+                                      salesRepId);
     }
 
     /// <summary>The cash vouchers of a period, newest first; inTransitOnly = the transfers waiting for their receipt.</summary>

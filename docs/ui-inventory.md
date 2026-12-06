@@ -92,6 +92,8 @@
 | 65 | `/rep-visits` | `Pages/Sales/RepVisitsPage.razor` | مبيعات | C (المندوب واليوم، البطاقات، خطة اليوم من خط السير، تسجيل النتيجة) | 383 | ✅ الدفعة 8هـ-1 (بانتظار الموافقة) |
 | 66 | `/route-stops` | `Pages/RouteStopsPage.razor` → `DataScreen` | مبيعات | A (يوم الأسبوع باسمه) | 4 | ✅ الدفعة 8هـ-1 (بانتظار الموافقة) |
 | 67 | `/rep-prices` | `Pages/RepPricesPage.razor` → `DataScreen` | مبيعات | A | 4 | ✅ الدفعة 8هـ-1 (بانتظار الموافقة) |
+| 68 | `/commissions` | `Pages/Sales/CommissionsPage.razor` | مبيعات | G (مسودة ← مرحَّل، النسبة والتعديل في الأسطر، الإجماليات بجانبها، المستحق والصرف) | 634 | ✅ الدفعة 8هـ-2 (بانتظار الموافقة) |
+| 69 | `/commissions/{id}/print` | `Pages/Sales/CommissionPrintPage.razor` | مبيعات | P (`rptCommissionRun`: الأسطر، المجاميع، التوقيعات) | 94 | ✅ الدفعة 8هـ-2 (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -608,3 +610,21 @@
 - صفحة التحويلات لم تكن تعدّل أصناف المسودة، والتحميل مسودة بلا أصناف كما في Access.
 - عمود يوم الأسبوع ظهر رقمًا في قائمة خط السير: `DataScreenService.Cell` يعرض اسم الاختيار لقائمة القيم الرقمية.
 - نصوص عربية في الصفحات خارج `L.T` (اختبار `test_razor_arabic_goes_through_t`): نُقلت إلى ثوابت `WorkPages`.
+
+## 33) الخطة 8، الدفعة 8هـ-2: عمولات المندوبين (✅ بانتظار الموافقة)
+الوثيقة: `docs/97-Web-Commissions.md`. صفحة بالقالب G منسوخة من `Pages/Sales/QuotationsPage.razor`، وطباعة بالقالب P منسوخة من `Pages/Sales/QuotationPrintPage.razor`:
+- `/commissions` في مجموعة المبيعات (`NavGroups`: `Percent`)، بعد زيارات المندوبين.
+- `/commissions/{id}/print` (A4 / A5 / 80 مم).
+
+| البند | ما عُمل |
+|---|---|
+| الخدمة | `CommissionService` = `modSalesReps` (إنشاء المسير من `RepPerformanceQuery`، حفظ الأسطر بتدقيق `EDIT`، إعادة الإنشاء، الترحيل وإلغاؤه ثم `SyncJournal`، الحذف، المستحق `RepCommissionBalanceQuery`، `CommissionVoucherProblemAsync`)؛ `TreasuryService.PostCommissionVoucherAsync` = `SaveCashVoucher` ببند `COMMISSION` |
+| الواجهة | `PageHeader` بالرقم والحالة، الشهر والمسير، `DocLifecycle`، سطر الحالة، `EntityGrid` للأسطر بحقول النسبة والتعديل والملاحظات في المسودة (العمولة من `CalcCommission`)، الإجماليات بجانبها، المستحق وبطاقة الصرف، قائمة المسيرات، `ConfirmDialog` لأسئلة Access؛ الطباعة `PrintSheet` + `PrintTable` + خانات التوقيع |
+| الـ API | `/commission-runs` (10 عمليات: 9 بـ `SALES_REPS`، والصرف بـ `CASH_BOX`) |
+| الاختبارات | xUnit `CommissionTests` (3)؛ `tests/test_web_commissions.py` (8) |
+
+**مشكلات وُجدت وحُلّت:**
+- القائمتان أظهرتا «0» قبل الاختيار (`int` بدل `int?`).
+- «تعديل (+/-)» و«المصروف» تُرجمتا Edit وExpense: صار العنوانان «التعديل» و«المدفوع».
+
+**التحقق:** لقطات `/commissions` فاتح عربي 1440 وداكن إنجليزي 1440 (بمسير منشأ) و768، و`/rep-day` و`/rep-visits` و`/route-stops` و`/rep-prices`، بلا تمرير أفقي للصفحة.

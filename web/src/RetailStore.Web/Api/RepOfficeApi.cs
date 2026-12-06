@@ -18,6 +18,12 @@ public static class RepOfficeApi
     /// <summary>The plan of a day of a rep from his route.</summary>
     public sealed record OfficePlanRequest(int SalesRepID, DateTime? Date);
 
+    /// <summary>A new commission run: any day of its month.</summary>
+    public sealed record CommissionRunRequest(DateTime Month);
+
+    /// <summary>A cash voucher paying the commissions of a rep (category COMMISSION).</summary>
+    public sealed record CommissionPayRequest(int? SalesRepID, int CashBoxID, decimal Amount, string? Description);
+
     private static IResult Done(HttpContext http, StockResult r, Func<IResult> ok) =>
         r.Status == SaveStatus.Saved ? ok() : ApiResults.Refused(http, r.Message);
 
@@ -131,5 +137,97 @@ public static class RepOfficeApi
         .Needs("REP_ROUTES", "frmRepVisits").WithName("DeleteVisit")
         .WithSummary("Deletes a visit not recorded yet (modRepRoutes.DeleteRepVisit), audited")
         .Produces<CreatedId>().ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        // ------------------------------------------------------------------ commissions (batch 8E-2, docs/97)
+        var runs = secured.MapGroup("/commission-runs").WithTags("Sales reps");
+
+        runs.MapGet("", async (CommissionService service) => Results.Ok(await service.RunsAsync()))
+        .Needs("SALES_REPS", "frmCommissions").WithName("ListCommissionRuns")
+        .WithSummary("The monthly commission runs, newest month first")
+        .Produces<List<CommissionRunRow>>();
+
+        runs.MapGet("/{id:int}", async (int id, HttpContext http, CommissionService service) =>
+            await service.RunAsync(id, ApiResults.English(http)) is { } v ? Results.Ok(v) : ApiResults.NotFound(http))
+        .Needs("SALES_REPS", "frmCommissions").WithName("GetCommissionRun")
+        .WithSummary("One commission run with its lines (a rep each) and their sums")
+        .Produces<CommissionRunView>().ProducesProblem(StatusCodes.Status404NotFound);
+
+        runs.MapPost("", async (CommissionRunRequest body, HttpContext http, CommissionService service) =>
+        {
+            var r = await service.CreateAsync(UserInfo.Acting(http.User), body.Month);
+            return Done(http, r, () => Results.Created(ApiEndpoints.Prefix + "/commission-runs/" + r.Id, new CreatedId(r.Id, r.Number)));
+        })
+        .Needs("SALES_REPS", "frmCommissions", ScreenAction.Add).WithName("CreateCommissionRun")
+        .WithSummary("The draft run of a month (modSalesReps.CreateCommissionRun): a line per rep with sales or collections")
+        .WithDescription("One run per month, a month that has started, outside a closed period. Number COM-.")
+        .Produces<CreatedId>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        runs.MapPut("/{id:int}/lines", async (int id, List<CommissionLineEdit> body, HttpContext http, CommissionService service) =>
+        {
+            var r = await service.SaveLinesAsync(UserInfo.Acting(http.User), id, body);
+            return Done(http, r, () => Results.NoContent());
+        })
+        .Needs("SALES_REPS", "frmCommissions", ScreenAction.Edit).WithName("SaveCommissionLines")
+        .WithSummary("The rate (0.02 = 2 %), adjustment and notes of the lines of a draft, then every commission again")
+        .Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        runs.MapPost("/{id:int}/rebuild", async (int id, HttpContext http, CommissionService service) =>
+        {
+            var r = await service.RebuildAsync(UserInfo.Acting(http.User), id);
+            return Done(http, r, () => Results.NoContent());
+        })
+        .Needs("SALES_REPS", "frmCommissions", ScreenAction.Edit).WithName("RebuildCommissionRun")
+        .WithSummary("The lines of a draft again from the month (modSalesReps.RebuildCommissionRun); the adjustments are lost")
+        .Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        runs.MapPost("/{id:int}/post", async (int id, HttpContext http, CommissionService service) =>
+        {
+            var r = await service.PostAsync(UserInfo.Acting(http.User), id);
+            return Done(http, r, () => Results.NoContent());
+        })
+        .Needs("SALES_REPS", "frmCommissions", ScreenAction.Edit).WithName("PostCommissionRun")
+        .WithSummary("Posts a draft run (modSalesReps.PostCommissionRun): its journal entry 5530 / 2330 by SyncJournal")
+        .Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        runs.MapPost("/{id:int}/unpost", async (int id, HttpContext http, CommissionService service) =>
+        {
+            var r = await service.UnpostAsync(UserInfo.Acting(http.User), id);
+            return Done(http, r, () => Results.NoContent());
+        })
+        .Needs("SALES_REPS", "frmCommissions", ScreenAction.Edit).WithName("UnpostCommissionRun")
+        .WithSummary("A posted run back to a draft (modSalesReps.UnpostCommissionRun), unless a rep was paid from it")
+        .Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        runs.MapDelete("/{id:int}", async (int id, HttpContext http, CommissionService service) =>
+        {
+            var r = await service.DeleteAsync(UserInfo.Acting(http.User), id);
+            return Done(http, r, () => Results.NoContent());
+        })
+        .Needs("SALES_REPS", "frmCommissions", ScreenAction.Delete).WithName("DeleteCommissionRun")
+        .WithSummary("Deletes a draft run with its lines (modSalesReps.DeleteCommissionRun), audited")
+        .Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        runs.MapGet("/payables", async (HttpContext http, CommissionService service) =>
+            Results.Ok(await service.PayablesAsync(ApiResults.English(http))))
+        .Needs("SALES_REPS", "frmCommissions").WithName("ListCommissionPayables")
+        .WithSummary("The commissions of every rep: posted, paid and payable (RepCommissionBalanceQuery)")
+        .Produces<List<RepPayableRow>>();
+
+        runs.MapPost("/payments", async (CommissionPayRequest body, HttpContext http, CommissionService service, TreasuryService treasury) =>
+        {
+            string party = body.SalesRepID is { } rep
+                ? (await service.PayablesAsync(ApiResults.English(http))).FirstOrDefault(p => p.SalesRepID == rep)?.RepName ?? ""
+                : "";
+            var r = await treasury.PostCommissionVoucherAsync(UserInfo.Acting(http.User), body.SalesRepID, body.CashBoxID, body.Amount,
+                                                              party, body.Description);
+            return r.Status == SaveStatus.Saved
+                ? Results.Created(ApiEndpoints.Prefix + "/cash-vouchers/" + r.Id, new CreatedId(r.Id, r.Number))
+                : ApiResults.Refused(http, r.Message);
+        })
+        .Needs("CASH_BOX", "frmCashVoucher", ScreenAction.Add).WithName("PayCommission")
+        .WithSummary("A cash voucher paying the commissions of a rep (SaveCashVoucher, category COMMISSION)")
+        .WithDescription("A payment voucher, the rep, no more than his posted commissions not paid; then the box, its custodians " +
+                         "and its balance as every cash voucher. The journal entry (2330 / the box) is made by SyncJournal.")
+        .Produces<CreatedId>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
     }
 }

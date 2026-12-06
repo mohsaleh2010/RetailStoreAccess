@@ -560,6 +560,20 @@ WEB_EN = {
     "تمت العملية على العرض": "Done on quotation",
     "عرض سعر للعميل يُصدر بأسعاره وضريبته، ثم يتحوّل إلى طلبية أو فاتورة": "A quotation to a customer is issued with its prices and VAT, then turned into an order or an invoice",
     "ملخص العرض": "Quotation summary",
+    # plan 8, batch 8E-2 (docs/97): the commission runs and their payment
+    "أسطر المسير": "Lines of the run",
+    "إجماليات المسير": "Totals of the run",
+    "إعادة إنشاء الأسطر": "Rebuild the lines",
+    "المسير": "Run",
+    "تم حفظ الأسطر": "The lines were saved",
+    "تم حفظ سند صرف نقدية رقم": "Saved cash payment voucher No.",
+    "حفظ الأسطر": "Save the lines",
+    "حفظ سند الصرف": "Save the payment voucher",
+    "رقم المسير": "Run No.",
+    "لا عمولات مرحَّلة": "No posted commissions",
+    "مسير عمولات المندوبين لكل شهر: مسودة تُعدَّل، ثم ترحيل قيدها، والصرف بسند صرف نقدية":
+        "The commission run of the reps for each month: a draft that is edited, then its entry posted, paid by a cash payment voucher",
+    "مسيرات العمولات": "Commission runs",
     # plan 8, batch 8E-1 (docs/96): the rep day, the visits, the routes and the rep prices
     "أنشئه في «المخازن» بنوع «سيارة مندوب» واختر المندوب": "Create it in Warehouses with the type Sales rep van and choose the rep",
     "أيام المندوبين": "Rep days",

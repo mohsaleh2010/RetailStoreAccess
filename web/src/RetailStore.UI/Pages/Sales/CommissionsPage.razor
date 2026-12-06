@@ -1,0 +1,634 @@
+@page "/commissions"
+@attribute [Authorize]
+@inject CommissionService Commissions
+@inject TreasuryService Treasury
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template G (plan 8, batch 8E-2, docs/97) for frmCommissions + frmCommissionLines: PageHeader (the run number and its StatusChip;
+   save the lines F2, rebuild, delete, unpost, print, post) -> the month and «create the run of the month», the run picked ->
+   DocLifecycle (draft -> posted) -> the lines (the rate and the adjustment typed in a draft, the commission of
+   CommissionService.CalcCommission) with the totals beside them -> the commissions payable of every rep and the cash voucher
+   that pays one (category COMMISSION) -> EntityGrid of the runs. The logic is CommissionService = modSalesReps and
+   TreasuryService.PostCommissionVoucherAsync = SaveCashVoucher, with the permission of the Access form. *@
+<PageHeader Title="@L.T("عمولات المندوبين")" Description="@L.T("مسير عمولات المندوبين لكل شهر: مسودة تُعدَّل، ثم ترحيل قيدها، والصرف بسند صرف نقدية")"
+            Icon="@NavGroups.IconOf("commissions")" Group="@L.T("المبيعات")">
+    <Status>
+        @if (allowed && view is { } v)
+        {
+            <MudChip T="string" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.Percent" Class="erp-status-chip">
+                <bdi class="erp-num">@v.Run.RunNumber</bdi>
+            </MudChip>
+            <StatusChip Status="@v.Run.Status" />
+        }
+    </Status>
+    <Actions>
+        @if (allowed && view is { } d)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" Href="@("commissions/" + d.Run.CommissionRunID + "/print")"
+                       Disabled="d.Lines.Count == 0">@L.T("طباعة")<kbd class="erp-kbd">Ctrl+P</kbd></MudButton>
+            @if (Draft)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveLines" Disabled="busy || !dirty">
+                    @L.T("حفظ الأسطر")<kbd class="erp-kbd">F2</kbd>
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Refresh" OnClick="Rebuild" Disabled="busy">
+                    @L.T("إعادة إنشاء الأسطر")
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="Delete"
+                           Disabled="busy">@L.T("حذف المسودة")</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.TaskAlt" OnClick="Post"
+                           Disabled="busy">@L.T("ترحيل المسير")</MudButton>
+            }
+            else
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Undo" OnClick="Unpost" Disabled="busy">
+                    @L.T("إلغاء الترحيل")
+                </MudButton>
+            }
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnSave="SaveKey" OnPrint="Print" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="3">
+                <MudDatePicker @bind-Date="month" Label="@L.T("الشهر")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               OpenTo="OpenTo.Month" FixDay="1" DateFormat="yyyy-MM" Culture="@ErpFormat.DateCulture(L.English)"
+                               data-erp-first="true" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3" Class="d-flex align-center">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PostAdd" OnClick="Create" Disabled="busy">
+                    @L.T("إنشاء مسير الشهر")
+                </MudButton>
+            </MudItem>
+            <MudItem xs="12" sm="12" md="6">
+                <MudSelect T="int?" Value="runId" ValueChanged="PickRun" Label="@L.T("المسير")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                           Dense="true">
+                    @foreach (var r in runs)
+                    {
+                        <MudSelectItem T="int?" Value="r.CommissionRunID">
+                            <bdi class="erp-num">@r.RunNumber</bdi> · <bdi class="erp-num">@MonthText(r.RunMonth)</bdi> · @L.T(StatusStyles.For(r.Status).Caption)
+                        </MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <DocLifecycle Steps="LifecycleSteps" />
+
+    @if (view is not { } v)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.Percent" Title="@L.T("اختر الشهر ثم «إنشاء مسير الشهر».")" />
+    }
+    else
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mb-4">@StateText(v)</MudAlert>
+        <div class="erp-doc mb-4">
+            <div class="erp-doc-main">
+                <EntityGrid T="CommissionLineRow" Items="v.Lines" Title="@L.T("أسطر المسير")" Filterable="false"
+                            EmptyText="@L.T("لا مبيعات ولا تحصيلات للمندوبين في هذا الشهر.")">
+                    <Columns>
+                        <PropertyColumn T="CommissionLineRow" TProperty="string" Property="l => l.RepName" Title="@L.T("المندوب")" />
+                        <TemplateColumn T="CommissionLineRow" Title="@L.T("صافي المبيعات")" SortBy="l => l.NetSales" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.NetSales" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="CommissionLineRow" Title="@L.T("التحصيل")" SortBy="l => l.Collections" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.Collections" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="CommissionLineRow" Title="@L.T("الأساس")" SortBy="l => l.CommissionBase">
+                            <CellTemplate>@BaseName(context.Item.CommissionBase)</CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="CommissionLineRow" Title="@L.T("مبلغ الأساس")" SortBy="l => l.BaseAmount" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.BaseAmount" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="CommissionLineRow" Title="@L.T("النسبة %")" SortBy="l => l.CommissionRate" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate>
+                                @if (Draft)
+                                {
+                                    <MudNumericField T="decimal" Value="Edit(context.Item).Percent" ValueChanged="p => RateChanged(context.Item, p)"
+                                                     Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num"
+                                                     Culture="System.Globalization.CultureInfo.InvariantCulture" aria-label="@L.T("النسبة %")" />
+                                }
+                                else
+                                {
+                                    <bdi class="erp-num">@ErpFormat.Qty(context.Item.CommissionRate * 100)</bdi>
+                                }
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="CommissionLineRow" Title="@L.T("التعديل")" SortBy="l => l.Adjustment" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate>
+                                @if (Draft)
+                                {
+                                    <MudNumericField T="decimal" Value="Edit(context.Item).Adjustment" ValueChanged="a => AdjustmentChanged(context.Item, a)"
+                                                     Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num"
+                                                     Culture="System.Globalization.CultureInfo.InvariantCulture" aria-label="@L.T("التعديل")" />
+                                }
+                                else
+                                {
+                                    <MoneyText Value="context.Item.Adjustment" />
+                                }
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="CommissionLineRow" Title="@L.T("العمولة")" SortBy="l => l.Commission" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="CommissionOf(context.Item)" Bold="true" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="CommissionLineRow" Title="@L.T("ملاحظات")">
+                            <CellTemplate>
+                                @if (Draft)
+                                {
+                                    <MudTextField T="string" Value="Edit(context.Item).Notes" ValueChanged="n => NotesChanged(context.Item, n)"
+                                                  Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="150" aria-label="@L.T("ملاحظات")" />
+                                }
+                                else
+                                {
+                                    @context.Item.Notes
+                                }
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+            </div>
+            <aside class="erp-doc-side">
+                <MudPaper Outlined="true" Class="pa-4">
+                    <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("إجماليات المسير")</MudText>
+                    <dl class="erp-summary-list">
+                        <dt>@L.T("الشهر")</dt><dd><bdi class="erp-num">@MonthText(v.Run.RunMonth)</bdi></dd>
+                        <dt>@L.T("المندوبون")</dt><dd><bdi class="erp-num">@v.Lines.Count</bdi></dd>
+                        <dt>@L.T("صافي المبيعات")</dt><dd><MoneyText Value="v.NetSales" /></dd>
+                        <dt>@L.T("التحصيل")</dt><dd><MoneyText Value="v.Collections" /></dd>
+                        <dt class="erp-summary-grand">@L.T("إجمالي العمولات")</dt>
+                        <dd class="erp-summary-grand"><MoneyText Value="TotalCommission" ShowCurrency="true" Bold="true" /></dd>
+                    </dl>
+                    @if (Draft)
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Class="mt-3" StartIcon="@Icons.Material.Outlined.TaskAlt"
+                                   OnClick="Post" Disabled="busy">@L.T("ترحيل المسير")</MudButton>
+                    }
+                </MudPaper>
+            </aside>
+        </div>
+    }
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="12" lg="7">
+            <EntityGrid T="RepPayableRow" Items="payables" Title="@L.T("عمولات المندوبين المستحقة")" Filterable="false"
+                        RowClick="r => PickPayee(r)" EmptyText="@L.T("لا عمولات مرحَّلة.")">
+                <Columns>
+                    <PropertyColumn T="RepPayableRow" TProperty="string" Property="r => r.RepName" Title="@L.T("المندوب")" />
+                    <TemplateColumn T="RepPayableRow" Title="@L.T("المرحَّل")" SortBy="r => r.Posted" HeaderClass="erp-num" CellClass="erp-num">
+                        <CellTemplate><MoneyText Value="context.Item.Posted" /></CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn T="RepPayableRow" Title="@L.T("المدفوع")" SortBy="r => r.Paid" HeaderClass="erp-num" CellClass="erp-num">
+                        <CellTemplate><MoneyText Value="context.Item.Paid" /></CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn T="RepPayableRow" Title="@L.T("المستحق")" SortBy="r => r.Payable" HeaderClass="erp-num" CellClass="erp-num">
+                        <CellTemplate><MoneyText Value="context.Item.Payable" Bold="true" /></CellTemplate>
+                    </TemplateColumn>
+                </Columns>
+            </EntityGrid>
+        </MudItem>
+        <MudItem xs="12" lg="5">
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("صرف عمولة مندوب")</MudText>
+                <MudGrid Spacing="3">
+                    <MudItem xs="12">
+                        <MudSelect T="int?" @bind-Value="payRep" Label="@L.T("المندوب")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                            @foreach (var r in payables.Where(p => p.Payable > 0))
+                            {
+                                <MudSelectItem T="int?" Value="r.SalesRepID">@r.RepName</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudSelect T="int" @bind-Value="payBox" Label="@L.T("الصندوق")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                            @foreach (var b in boxes)
+                            {
+                                <MudSelectItem T="int" Value="b.Id">@b.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudNumericField T="decimal" @bind-Value="payAmount" Label="@L.T("المبلغ")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                         HideSpinButtons="true" Class="erp-cell-num" Culture="System.Globalization.CultureInfo.InvariantCulture" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudTextField T="string" @bind-Value="payNotes" Label="@L.T("البيان")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                      MaxLength="255" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Payments" OnClick="Pay" Disabled="busy">
+                            @L.T("حفظ سند الصرف")
+                        </MudButton>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    <EntityGrid T="CommissionRunRow" Items="runs" Title="@L.T("مسيرات العمولات")" Export="export" ExportName="@L.T("عمولات المندوبين")"
+                Filterable="false" RowClick="r => Pick(r.CommissionRunID)" RowClass="RowClassOf"
+                EmptyText="@L.T("اختر الشهر ثم «إنشاء مسير الشهر».")">
+        <Columns>
+            <PropertyColumn T="CommissionRunRow" TProperty="string" Property="r => r.RunNumber" Title="@L.T("رقم المسير")" />
+            <TemplateColumn T="CommissionRunRow" Title="@L.T("الشهر")" SortBy="r => r.RunMonth">
+                <CellTemplate><bdi class="erp-num" dir="ltr">@MonthText(context.Item.RunMonth)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="CommissionRunRow" Title="@L.T("المندوبون")" SortBy="r => r.LineCount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><bdi class="erp-num">@context.Item.LineCount</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="CommissionRunRow" Title="@L.T("إجمالي العمولات")" SortBy="r => r.TotalAmount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.TotalAmount" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="CommissionRunRow" Title="@L.T("الحالة")" SortBy="r => r.Status">
+                <CellTemplate><StatusChip Status="@context.Item.Status" /></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? RunId { get; set; }
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private sealed class LineEdit
+    {
+        public decimal Percent { get; set; }
+        public decimal Adjustment { get; set; }
+        public string? Notes { get; set; }
+    }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, dirty;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Info;
+    private DateTime? month = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private int? runId, payRep;
+    private int payBox;
+    private decimal payAmount;
+    private string? payNotes;
+    private CommissionRunView? view;
+    private List<CommissionRunRow> runs = [];
+    private List<RepPayableRow> payables = [];
+    private List<(int Id, string Name, decimal Balance)> boxes = [];
+    private List<GridExport<CommissionRunRow>> export = [];
+    private readonly Dictionary<int, LineEdit> edits = [];
+
+    private ActingUser Who => UserInfo.Acting(user);
+    private bool Draft => view?.Run.Status == "DRAFT";
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), CommissionService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        export =
+        [
+            new(L.T("رقم المسير"), r => r.RunNumber),
+            new(L.T("الشهر"), r => MonthText(r.RunMonth)),
+            new(L.T("المندوبون"), r => r.LineCount.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            new(L.T("إجمالي العمولات"), r => ErpFormat.Money(r.TotalAmount)),
+            new(L.T("الحالة"), r => L.T(StatusStyles.For(r.Status).Caption)),
+        ];
+        boxes = await Treasury.BoxesAsync(L.English);
+        payBox = await Treasury.UserBoxAsync(UserInfo.EmployeeId(user));
+        await LoadLists();
+        int? first = RunId ?? runs.FirstOrDefault()?.CommissionRunID;            // CommissionsLoad: the latest month
+        if (first is { } id)
+        {
+            await Show(id);
+        }
+    }
+
+    private IReadOnlyList<LifecycleStep> LifecycleSteps
+    {
+        get
+        {
+            var cycle = new (string, string, string)[]
+            {
+                ("DRAFT", L.T("مسودة"), Icons.Material.Outlined.EditNote),
+                ("POSTED", L.T("مرحَّل"), Icons.Material.Outlined.TaskAlt),
+            };
+            if (view is not { } v)
+            {
+                return Lifecycle.Steps(cycle, "DRAFT");
+            }
+            return Lifecycle.Steps(cycle, v.Run.Status, code => code == "POSTED" && v.Run.PostedAt is { } at
+                ? at.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+                : null);
+        }
+    }
+
+    private static string MonthText(DateTime m) => m.ToString("yyyy/MM", System.Globalization.CultureInfo.InvariantCulture);
+
+    private string BaseName(string kind) => kind == "COLLECTION" ? L.T("التحصيل") : L.T("المبيعات");
+
+    /// <summary>CommissionsTotals: the state line of the run.</summary>
+    private string StateText(CommissionRunView v) => v.Run.Status == "DRAFT"
+        ? L.T("مسودة عمولات") + " " + MonthText(v.Run.RunMonth) + ": " +
+          L.T("عدّل النسبة أو التعديل ثم «ترحيل المسير». الصرف بسند صرف نقدية من بند «صرف عمولة مندوب».")
+        : L.T("عمولات") + " " + MonthText(v.Run.RunMonth) + " " + L.T("مرحَّلة في") + " " +
+          (v.Run.PostedAt ?? DateTime.Today).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    private LineEdit Edit(CommissionLineRow l)
+    {
+        if (!edits.TryGetValue(l.CommissionLineID, out var e))
+        {
+            e = new LineEdit { Percent = l.CommissionRate * 100, Adjustment = l.Adjustment, Notes = l.Notes };
+            edits[l.CommissionLineID] = e;
+        }
+        return e;
+    }
+
+    /// <summary>CommissionLineChanged: the commission of the line as its rate or adjustment is typed (the service's formula).</summary>
+    private decimal CommissionOf(CommissionLineRow l) => Draft
+        ? CommissionService.CalcCommission(l.BaseAmount, Edit(l).Percent / 100, Edit(l).Adjustment)
+        : l.Commission;
+
+    private decimal TotalCommission => view is { } v ? v.Lines.Sum(CommissionOf) : 0;
+
+    private void RateChanged(CommissionLineRow l, decimal percent)
+    {
+        Edit(l).Percent = percent;
+        dirty = true;
+    }
+
+    private void AdjustmentChanged(CommissionLineRow l, decimal adjustment)
+    {
+        Edit(l).Adjustment = adjustment;
+        dirty = true;
+    }
+
+    private void NotesChanged(CommissionLineRow l, string? notes)
+    {
+        Edit(l).Notes = notes;
+        dirty = true;
+    }
+
+    private string RowClassOf(CommissionRunRow r, int _) => view?.Run.CommissionRunID == r.CommissionRunID ? "erp-row-selected" : "";
+
+    private async Task LoadLists()
+    {
+        runs = await Commissions.RunsAsync();
+        payables = await Commissions.PayablesAsync(L.English);
+    }
+
+    private async Task Show(int id)
+    {
+        view = await Commissions.RunAsync(id, L.English);
+        runId = view?.Run.CommissionRunID;
+        edits.Clear();
+        dirty = false;
+    }
+
+    private async Task Pick(int id)
+    {
+        if (dirty && !await SaveLinesFirst())
+        {
+            return;
+        }
+        message = "";
+        await Show(id);
+    }
+
+    private async Task PickRun(int? id)
+    {
+        if (id is { } run)
+        {
+            await Pick(run);
+        }
+    }
+
+    private void PickPayee(RepPayableRow r)
+    {
+        payRep = r.SalesRepID;
+        payAmount = r.Payable;
+    }
+
+    private void Say(string text, Severity level)
+    {
+        message = text;
+        severity = level;
+    }
+
+    private void Refused(string text) => Say(L.T(text), Severity.Warning);
+
+    private async Task Create()
+    {
+        if (month is not { } m)
+        {
+            Refused(WorkPages.ChooseMonth);
+            return;
+        }
+        busy = true;
+        try
+        {
+            var r = await Commissions.CreateAsync(Who, m);
+            if (r.Status != SaveStatus.Saved)
+            {
+                Refused(r.Message);
+                return;
+            }
+            message = "";
+            await LoadLists();
+            await Show(r.Id);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private List<CommissionLineEdit> Edits() =>
+        view is { } v
+            ? v.Lines.Select(l => new CommissionLineEdit(l.CommissionLineID, Edit(l).Percent / 100, Edit(l).Adjustment, Edit(l).Notes)).ToList()
+            : [];
+
+    /// <summary>The typed lines are saved before another action (the subform of Access saves its row on leaving it).</summary>
+    private async Task<bool> SaveLinesFirst()
+    {
+        if (!dirty || view is null)
+        {
+            return true;
+        }
+        var r = await Commissions.SaveLinesAsync(Who, view.Run.CommissionRunID, Edits());
+        if (r.Status != SaveStatus.Saved)
+        {
+            Refused(r.Message);
+            return false;
+        }
+        dirty = false;
+        return true;
+    }
+
+    private async Task SaveKey()
+    {
+        if (Draft && dirty)
+        {
+            await SaveLines();
+        }
+    }
+
+    private async Task SaveLines()
+    {
+        busy = true;
+        try
+        {
+            if (await SaveLinesFirst())
+            {
+                int id = view!.Run.CommissionRunID;
+                await LoadLists();
+                await Show(id);
+                Say(L.T("تم حفظ الأسطر."), Severity.Success);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Act(Func<int, Task<StockResult>> action, string success, bool reload = true)
+    {
+        int id = view!.Run.CommissionRunID;
+        busy = true;
+        try
+        {
+            var r = await action(id);
+            if (r.Status != SaveStatus.Saved)
+            {
+                Refused(r.Message);
+                return;
+            }
+            await LoadLists();
+            if (reload)
+            {
+                await Show(id);
+            }
+            Say(r.Message.Length > 0 ? L.T(success) + " " + L.T(r.Message) : L.T(success), r.Message.Length > 0 ? Severity.Warning : Severity.Success);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Rebuild()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إعادة إنشاء الأسطر"),
+                                          L.T("إعادة إنشاء أسطر المسير من مبيعات وتحصيلات الشهر؟ تضيع التعديلات المكتوبة فيه."),
+                                          L.T("إعادة إنشاء الأسطر"), Color.Primary))
+        {
+            return;
+        }
+        await Act(id => Commissions.RebuildAsync(Who, id), WorkPages.CommissionRebuilt);
+    }
+
+    private async Task Post()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("ترحيل المسير"), L.T("ترحيل المسير وإنشاء قيد العمولات؟"), L.T("ترحيل المسير"),
+                                          Color.Primary))
+        {
+            return;
+        }
+        if (!await SaveLinesFirst())
+        {
+            return;
+        }
+        await Act(id => Commissions.PostAsync(Who, id), WorkPages.CommissionPosted);
+    }
+
+    private async Task Unpost()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الترحيل"), L.T("إلغاء ترحيل المسير وحذف قيده؟"), L.T("إلغاء الترحيل"),
+                                          Color.Primary))
+        {
+            return;
+        }
+        await Act(id => Commissions.UnpostAsync(Who, id), WorkPages.CommissionUnposted);
+    }
+
+    private async Task Delete()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف المسودة"), L.T("حذف مسودة مسير العمولات؟"), L.T("حذف")))
+        {
+            return;
+        }
+        int id = view!.Run.CommissionRunID;
+        busy = true;
+        try
+        {
+            var r = await Commissions.DeleteAsync(Who, id);
+            if (r.Status != SaveStatus.Saved)
+            {
+                Refused(r.Message);
+                return;
+            }
+            message = "";
+            view = null;
+            runId = null;
+            await LoadLists();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void Print()
+    {
+        if (view is { } v && v.Lines.Count > 0)
+        {
+            Nav.NavigateTo("commissions/" + v.Run.CommissionRunID + "/print");
+        }
+    }
+
+    /// <summary>SaveCashVoucher with the category COMMISSION: the voucher that pays the commissions of a rep.</summary>
+    private async Task Pay()
+    {
+        busy = true;
+        try
+        {
+            string party = payables.FirstOrDefault(p => p.SalesRepID == payRep)?.RepName ?? "";
+            var r = await Treasury.PostCommissionVoucherAsync(Who, payRep, payBox, payAmount, party, payNotes);
+            if (r.Status != SaveStatus.Saved)
+            {
+                Refused(r.Message);
+                return;
+            }
+            Say(L.T("تم حفظ سند صرف نقدية رقم") + " " + r.Number, Severity.Success);
+            payAmount = 0;
+            payNotes = null;
+            boxes = await Treasury.BoxesAsync(L.English);
+            payables = await Commissions.PayablesAsync(L.English);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

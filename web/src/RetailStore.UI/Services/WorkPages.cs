@@ -17,6 +17,7 @@ public static class WorkPages
         new("sales-orders", "frmSalesOrder", "طلبيات العملاء", "طلبية العميل تُعتمد فتُحجز كمياتها، ثم تُسلَّم بأذونات التسليم وتُفوتر منها"),
         new("rep-day", "frmRepDay", "يوم المندوب", "فتح يوم المندوب، وتحميل السيارة وتفريغها وجردها، والبيع باسمه، ثم التسوية"),
         new("rep-visits", "frmRepVisits", "زيارات المندوبين", "خطة اليوم من خط السير، والزيارات خارجه، وتسجيل نتيجة كل زيارة"),
+        new("commissions", "frmCommissions", "عمولات المندوبين", "مسير عمولات المندوبين لكل شهر: مسودة تُعدَّل، ثم ترحيل قيدها، والصرف بسند صرف نقدية"),
         new("payments", "frmCustomerPayment", "سندات القبض", "تحصيل من العملاء نقدًا أو بالبطاقة أو التحويل"),
         new("purchase", "frmPurchaseInvoice", "فاتورة شراء", "الأصناف بسعر الشراء ووحدتها، والمورد، والدفع، والمخزن"),
         new("purchase-orders", "frmPurchaseOrder", "أوامر الشراء", "أمر شراء للمورد يدويًا أو من اقتراح الشراء، ثم الاستلام بأذونات الاستلام"),
@@ -77,6 +78,12 @@ public static class WorkPages
     public const string RouteAlreadyPlanned = "عملاء خط السير موجودون في زيارات هذا اليوم.";
     public const string ChooseVisit = "اختر الزيارة من القائمة.";
     public const string RepDaySettled = "تمت تسوية يوم المندوب ";
+
+    /// <summary>The messages of frmCommissions (modSalesReps: CommissionsCreate, CommissionsRebuild / Post / Unpost).</summary>
+    public const string ChooseMonth = "اختر الشهر.";
+    public const string CommissionRebuilt = "تمت إعادة إنشاء الأسطر.";
+    public const string CommissionPosted = "تم ترحيل مسير العمولات.";
+    public const string CommissionUnposted = "عاد المسير مسودة.";
 
     public static string PaymentTypeName(string type) => type == "CREDIT" ? "آجل" : "نقدي";
 

@@ -37,6 +37,7 @@ public static class NavGroups
             ("rep-targets", Icons.Material.Outlined.TrackChanges),
             ("rep-day", Icons.Material.Outlined.LocalShipping),
             ("rep-visits", Icons.Material.Outlined.Route),
+            ("commissions", Icons.Material.Outlined.Percent),
             ("route-stops", Icons.Material.Outlined.Signpost),
             ("rep-prices", Icons.Material.Outlined.Sell),
         ]),
