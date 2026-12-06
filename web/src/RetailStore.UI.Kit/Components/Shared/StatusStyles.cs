@@ -26,6 +26,7 @@ public static class StatusStyles
         ["PENDING"] = new("بانتظار الإرسال", Color.Warning, Icons.Material.Outlined.Schedule),
         ["OPEN"] = new("مفتوح", Color.Info, Icons.Material.Outlined.LockOpen),
         ["CLOSED"] = new("مغلق", Color.Default, Icons.Material.Outlined.Lock),
+        ["SETTLED"] = new("تمت تسويته", Color.Success, Icons.Material.Outlined.TaskAlt),
         ["EXPIRED"] = new("منتهي", Color.Warning, Icons.Material.Outlined.EventBusy),
         ["REJECTED"] = new("مرفوض", Color.Error, Icons.Material.Outlined.Block),
         ["CANCELLED"] = new("ملغى", Color.Error, Icons.Material.Outlined.Cancel),

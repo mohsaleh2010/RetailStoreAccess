@@ -238,11 +238,12 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
     }
 
     /// <summary>The price of a new line for the POS screen.</summary>
-    public async Task<decimal> LinePriceAsync(int employeeId, int productId, int? unitId, int customerId)
+    public async Task<decimal> LinePriceAsync(int employeeId, int productId, int? unitId, int customerId, RepDayContext? day = null)
     {
         await using var db = await factory.CreateDbContextAsync();
         var p = await db.Products.AsNoTracking().FirstOrDefaultAsync(x => x.ProductID == productId);
-        return p is null ? 0 : await UnitSalePriceAsync(db, p, unitId, customerId, await RepService.RepIdOfAsync(db, employeeId));
+        return p is null ? 0 : await UnitSalePriceAsync(db, p, unitId, customerId,
+                                                        day?.SalesRepID ?? await RepService.RepIdOfAsync(db, employeeId));   // SessionRepID
     }
 
     /// <summary>The price is not a change (modSales.PostSaleFromCart step 1): the customer's list price
@@ -1018,7 +1019,8 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
     }
 
     /// <summary>modProductUnits.FindProductCode, then the active products whose name or code contains the text.</summary>
-    public async Task<List<SaleProduct>> FindProductsAsync(int employeeId, string text, int customerId, bool english, int take = 20)
+    public async Task<List<SaleProduct>> FindProductsAsync(int employeeId, string text, int customerId, bool english, int take = 20,
+                                                           RepDayContext? day = null)
     {
         string t = (text ?? "").Trim();
         if (t.Length == 0)
@@ -1026,8 +1028,8 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
             return [];
         }
         await using var db = await factory.CreateDbContextAsync();
-        int repId = await RepService.RepIdOfAsync(db, employeeId);
-        int warehouse = await RepService.UserWarehouseAsync(db, employeeId);
+        int repId = day?.SalesRepID ?? await RepService.RepIdOfAsync(db, employeeId);              // the rep day first (docs/96)
+        int warehouse = day?.WarehouseID ?? await RepService.UserWarehouseAsync(db, employeeId);
         var found = new List<(Products P, int? Unit)>();
         var exact = await db.Products.AsNoTracking().Where(p => p.IsActive && (p.Barcode == t || p.ProductCode == t)).OrderBy(p => p.ProductID)
             .FirstOrDefaultAsync();

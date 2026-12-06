@@ -32,6 +32,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BankReconService>();
         services.AddScoped<ManualEntryService>();
         services.AddScoped<RepDocService>();
+        services.AddScoped<RepDayService>();
+        services.AddScoped<RepService>();
+        services.AddScoped<RepDaySession>();   // the rep day the office acts for (docs/96)
         services.AddScoped<AccountingService>();
         services.AddScoped<DashboardService>();
         services.AddScoped<IndicatorsService>();

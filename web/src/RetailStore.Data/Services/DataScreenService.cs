@@ -5,6 +5,7 @@ using RetailStore.Data.DataScreens;
 using RetailStore.Data.Entities;
 using RetailStore.Data.Journal;
 using RetailStore.Domain.Common;
+using RetailStore.Domain.Localization;
 
 namespace RetailStore.Data.Services;
 
@@ -151,9 +152,11 @@ public sealed partial class DataScreenService(IDbContextFactory<RetailDbContext>
             v = Prop(e, spec.NameEnField) is string en && en.Trim().Length > 0 ? en : v;
         }
         var f = spec.Field(field);
-        if (f?.Options is not null && v is string code)
+        if (f?.Options is not null && v is string or byte or short or int)
         {
-            return f.Options.FirstOrDefault(o => o.Value == code)?.Text ?? code;
+            string code = Convert.ToString(v, CultureInfo.InvariantCulture) ?? "";
+            string text = f.Options.FirstOrDefault(o => o.Value == code)?.Text ?? code;   // a value list (the weekday of a route stop)
+            return english ? Translator.ToEnglish(text) : text;
         }
         return v switch
         {

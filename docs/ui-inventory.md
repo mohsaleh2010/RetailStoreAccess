@@ -88,6 +88,10 @@
 | 61 | `/purchase-orders` | `Pages/Purchases/PurchaseOrdersPage.razor` | مشتريات | G (مسودة ← تحت الطلب ← جزئي ← مستلم ← مفوتر) + بطاقة اقتراح الشراء | 802 | ✅ الدفعة 8د-1 (تمت الموافقة) |
 | 62 | `/quotations` | `Pages/Sales/QuotationsPage.razor` | مبيعات | G (مسودة ← صادر ← طلبية أو فاتورة؛ مرفوض / منتهي ينهيها، فاتورة نقدي / آجل من قائمة) | 810 | ✅ الدفعة 8د-2 (تمت الموافقة) |
 | 63 | `/quotations/{id}/print` | `Pages/Sales/QuotationPrintPage.razor` | مبيعات | P (`rptQuotation`: الإجماليات المحفوظة، الشروط، خانات التوقيع) | 118 | ✅ الدفعة 8د-2 (تمت الموافقة) |
+| 64 | `/rep-day` | `Pages/Sales/RepDayPage.razor` | مبيعات | D (مفتوح ← تمت تسويته، بطاقات اليوم، أزرار العمل باسم المندوب، الملخص بجانبها، قائمة الأيام) | 526 | ✅ الدفعة 8هـ-1 (بانتظار الموافقة) |
+| 65 | `/rep-visits` | `Pages/Sales/RepVisitsPage.razor` | مبيعات | C (المندوب واليوم، البطاقات، خطة اليوم من خط السير، تسجيل النتيجة) | 383 | ✅ الدفعة 8هـ-1 (بانتظار الموافقة) |
+| 66 | `/route-stops` | `Pages/RouteStopsPage.razor` → `DataScreen` | مبيعات | A (يوم الأسبوع باسمه) | 4 | ✅ الدفعة 8هـ-1 (بانتظار الموافقة) |
+| 67 | `/rep-prices` | `Pages/RepPricesPage.razor` → `DataScreen` | مبيعات | A | 4 | ✅ الدفعة 8هـ-1 (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -587,3 +591,20 @@
 - «صادر» و«تحوّل إلى طلبية» ليستا في `StatusStyles`: الصفحة تعطيهما اللون دون تعديل المكوّن المشترك.
 
 **التحقق:** لقطات الصفحتين فاتح / داكن، عربي / إنجليزي، 1440 / 768، بلا تمرير أفقي للصفحة.
+
+## 32) الخطة 8، الدفعة 8هـ-1: يوم المندوب والزيارات وخطوط السير وأسعار المندوبين (✅ بانتظار الموافقة)
+الوثيقة: `docs/96-Web-Rep-Days.md`. صفحة يوم المندوب بالقالب D منسوخة من `Pages/Home.razor` مع `DocLifecycle` للقالب G، وصفحة الزيارات بالقالب C منسوخة من `Pages/Accounting/LedgerPage.razor`، وشاشتا بيانات:
+- `/rep-day` (`NavGroups`: `LocalShipping`) و`/rep-visits` (`Route`) و`/route-stops` (`Signpost`) و`/rep-prices` (`Sell`) في مجموعة المبيعات.
+
+| البند | ما عُمل |
+|---|---|
+| الخدمة | `RepDayService` = `modVanSales` (فتح، حذف، تحميل وتفريغ بتحويلات `StockService`، جرد السيارة `StockDocService`، العمل باسم المندوب `ActAsync` / `StillOpenAsync`، إغلاق بعجز سلفة ثم `SyncJournal`، الملخص من `RepDaySummaryQuery` عبر `SavedQueryRunner`)؛ `RepService` للزيارات لأي مندوب يختاره المكتب |
+| العمل باسم المندوب | `RepDaySession` (خدمة scoped في `RetailStore.UI/Services` = `StartActingAsRep` / `StopActingAsRep`)، و`RepDay.Apply(user)` في نقطة البيع والمرتجعات والمقبوضات والتصفية، وشريط في `MainLayout` بزر الإنهاء |
+| الواجهة | `PageHeader` بالرقم والحالة (`SETTLED` «تمت تسويته» أُضيف إلى `StatusStyles`)، `DocLifecycle`، `StatCard`، أزرار العمل، الملخص بجانبها، `FilterPanel` + `EntityGrid` للأيام والزيارات، `ConfirmDialog` لأسئلة Access؛ `/transfers?id=` بزر «تعديل الأصناف» للمسودة، و`/stock-count?id=` |
+| الـ API | `/rep-days` (8 عمليات، `REP_DAYS`)، `/rep-visits` (5، `REP_ROUTES`)، `/route-stops` و`/rep-prices` (6 لكل منهما، `REP_ROUTES`) |
+| الاختبارات | xUnit `RepDayTests` (2)؛ `tests/test_web_rep_days.py` (11) |
+
+**مشكلات وُجدت وحُلّت:**
+- صفحة التحويلات لم تكن تعدّل أصناف المسودة، والتحميل مسودة بلا أصناف كما في Access.
+- عمود يوم الأسبوع ظهر رقمًا في قائمة خط السير: `DataScreenService.Cell` يعرض اسم الاختيار لقائمة القيم الرقمية.
+- نصوص عربية في الصفحات خارج `L.T` (اختبار `test_razor_arabic_goes_through_t`): نُقلت إلى ثوابت `WorkPages`.

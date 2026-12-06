@@ -702,7 +702,53 @@ public static partial class ScreenSpecs
         ],
     };
 
-    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses, LabelSettings, Categories, Units, ExpenseTypes, CostCenters, Banks, StockParties, Currencies, CurrencyRates, Accounts, CashBoxes, CashBoxUsers, SalesReps, SalesRepTargets, ProductUnits, PriceLists, PriceListItems, Expenses, RecurringExpenses];
+    public static readonly ScreenSpec<RouteStops> RouteStops = new()
+    {
+        Name = "frmRouteStops", Table = "RouteStops", Key = "RouteStopID", Route = "route-stops", Icon = "customers",
+        Caption = "خط سير المندوبين", Subtitle = "أيام زيارة كل عميل لكل مندوب: منها تُنشأ خطة زيارات اليوم",
+        KeyOf = e => e.RouteStopID,
+        FindAsync = (db, id) => db.RouteStops.FirstOrDefaultAsync(e => e.RouteStopID == (int)id),
+        Query = db => db.RouteStops,
+        OrderBy = (q, db) => q.OrderBy(e => db.SalesReps.Where(x => x.SalesRepID == e.SalesRepID).Select(x => x.RepName).FirstOrDefault()).ThenBy(e => e.VisitWeekday).ThenBy(e => e.StopOrder).ThenBy(e => db.Customers.Where(x => x.CustomerID == e.CustomerID).Select(x => x.CustomerName).FirstOrDefault()),
+        Search = [],
+        JoinSearch = (db, text) => e => db.SalesReps.Any(x => x.SalesRepID == e.SalesRepID && ((x.RepName ?? "").Contains(text) || (x.RepNameEn ?? "").Contains(text))) || db.Customers.Any(x => x.CustomerID == e.CustomerID && ((x.CustomerName ?? "").Contains(text) || (x.CustomerNameEn ?? "").Contains(text))),
+        ActiveField = "IsActive",
+        RecordNoun = "محطة خط السير", NewTitle = "عميل جديد في خط السير", FormMode = FormMode.Dialog, FormStyle = FormStyle.Sections,
+        Columns = [new("المندوب", "SalesRepID", 3.0m) { Lookup = new LookupSpec("SalesReps", "SalesRepID", "RepName", "RepNameEn") }, new("اليوم", "VisitWeekday", 1.8m), new("الترتيب", "StopOrder", 1.2m), new("العميل", "CustomerID", 3.6m) { Lookup = new LookupSpec("Customers", "CustomerID", "CustomerName", "CustomerNameEn") }],
+        Fields =
+        [
+            new FieldSpec<RouteStops> { Name = "SalesRepID", Kind = FieldKind.Lookup, Label = "المندوب", Caption = "المندوب", Required = true, Lookup = new LookupSpec("SalesReps", "SalesRepID", "RepName", "RepNameEn"), Get = e => e.SalesRepID, Set = (e, v) => e.SalesRepID = ValueConvert.Int(v) },
+            new FieldSpec<RouteStops> { Name = "CustomerID", Kind = FieldKind.Lookup, Label = "العميل", Caption = "العميل", Required = true, Lookup = new LookupSpec("Customers", "CustomerID", "CustomerName", "CustomerNameEn"), Get = e => e.CustomerID, Set = (e, v) => e.CustomerID = ValueConvert.Int(v) },
+            new FieldSpec<RouteStops> { Name = "VisitWeekday", Kind = FieldKind.Choice, Label = "يوم الزيارة", Caption = "يوم الزيارة", Required = true, Min = 1m, Max = 7m, Options = [new("1", "الأحد"), new("2", "الاثنين"), new("3", "الثلاثاء"), new("4", "الأربعاء"), new("5", "الخميس"), new("6", "الجمعة"), new("7", "السبت")], Get = e => e.VisitWeekday, Set = (e, v) => e.VisitWeekday = ValueConvert.Byte(v) },
+            new FieldSpec<RouteStops> { Name = "StopOrder", Kind = FieldKind.Integer, Label = "الترتيب في خط السير", Caption = "الترتيب في خط السير", Hint = "ترتيب العميل في خط سير ذلك اليوم", Required = true, Get = e => e.StopOrder, Set = (e, v) => e.StopOrder = ValueConvert.Short(v) },
+            new FieldSpec<RouteStops> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+            new FieldSpec<RouteStops> { Name = "Notes", Kind = FieldKind.Text, Label = "ملاحظات", Caption = "ملاحظات", Span = 2, MaxLength = 255, Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
+            new FieldSpec<RouteStops> { Name = "lblRouteNote", Kind = FieldKind.Info, Label = "يزور المندوب العميل في هذا اليوم من كل أسبوع؛ لعدة أيام أضف سطرًا لكل يوم" },
+        ],
+    };
+
+    public static readonly ScreenSpec<RepPrices> RepPrices = new()
+    {
+        Name = "frmRepPrices", Table = "RepPrices", Key = "RepPriceID", Route = "rep-prices", Icon = "customers",
+        Caption = "أسعار المندوبين", Subtitle = "قائمة أسعار المندوب: سعر خاص للصنف حين يبيع المندوب أو يُباع باسمه",
+        KeyOf = e => e.RepPriceID,
+        FindAsync = (db, id) => db.RepPrices.FirstOrDefaultAsync(e => e.RepPriceID == (int)id),
+        Query = db => db.RepPrices,
+        OrderBy = (q, db) => q.OrderBy(e => db.SalesReps.Where(x => x.SalesRepID == e.SalesRepID).Select(x => x.RepName).FirstOrDefault()).ThenBy(e => db.Products.Where(x => x.ProductID == e.ProductID).Select(x => x.ProductName).FirstOrDefault()),
+        Search = [],
+        JoinSearch = (db, text) => e => db.SalesReps.Any(x => x.SalesRepID == e.SalesRepID && ((x.RepName ?? "").Contains(text) || (x.RepNameEn ?? "").Contains(text))) || db.Products.Any(x => x.ProductID == e.ProductID && ((x.ProductName ?? "").Contains(text) || (x.ProductCode ?? "").Contains(text))),
+        RecordNoun = "سعر المندوب", NewTitle = "سعر مندوب جديد", FormMode = FormMode.Dialog, FormStyle = FormStyle.Sections,
+        Columns = [new("المندوب", "SalesRepID", 3.2m) { Lookup = new LookupSpec("SalesReps", "SalesRepID", "RepName", "RepNameEn") }, new("الصنف", "ProductID", 4.0m) { Lookup = new LookupSpec("Products", "ProductID", "ProductName", "ProductNameEn") }, new("السعر", "UnitPrice", 1.8m)],
+        Fields =
+        [
+            new FieldSpec<RepPrices> { Name = "SalesRepID", Kind = FieldKind.Lookup, Label = "المندوب", Caption = "المندوب", Required = true, Lookup = new LookupSpec("SalesReps", "SalesRepID", "RepName", "RepNameEn"), Get = e => e.SalesRepID, Set = (e, v) => e.SalesRepID = ValueConvert.Int(v) },
+            new FieldSpec<RepPrices> { Name = "ProductID", Kind = FieldKind.Lookup, Label = "الصنف", Caption = "الصنف", Required = true, Lookup = new LookupSpec("Products", "ProductID", "ProductName", "ProductNameEn"), Get = e => e.ProductID, Set = (e, v) => e.ProductID = ValueConvert.Int(v) },
+            new FieldSpec<RepPrices> { Name = "UnitPrice", Kind = FieldKind.Money, Label = "سعر البيع للمندوب", Caption = "سعر البيع للمندوب", Hint = "شامل الضريبة كسعر البيع في نقطة البيع", Required = true, Min = 0m, Get = e => e.UnitPrice, Set = (e, v) => e.UnitPrice = ValueConvert.Decimal(v) },
+            new FieldSpec<RepPrices> { Name = "lblRepPriceNote", Kind = FieldKind.Info, Label = "يحل محل سعر البيع في الفاتورة والطلبية؛ تغييره في الفاتورة يحتاج صلاحية تعديل السعر" },
+        ],
+    };
+
+    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses, LabelSettings, Categories, Units, ExpenseTypes, CostCenters, Banks, StockParties, Currencies, CurrencyRates, Accounts, CashBoxes, CashBoxUsers, SalesReps, SalesRepTargets, ProductUnits, PriceLists, PriceListItems, Expenses, RecurringExpenses, RouteStops, RepPrices];
 }
 
 /// <summary>The rows of the look-up lists of the screens: key, name (English when the interface is), active.</summary>
@@ -741,6 +787,8 @@ public static partial class Lookups
                 .Select(x => new LookupItem(x.PaymentMethodID, english ? (x.MethodNameEn ?? x.MethodName) : x.MethodName, x.IsActive)).ToListAsync(),
             "Banks" => await db.Banks.AsNoTracking().OrderBy(x => x.BankName)
                 .Select(x => new LookupItem(x.BankID, english ? (x.BankNameEn ?? x.BankName) : x.BankName, x.IsActive)).ToListAsync(),
+            "Customers" => await db.Customers.AsNoTracking().OrderBy(x => x.CustomerName)
+                .Select(x => new LookupItem(x.CustomerID, english ? (x.CustomerNameEn ?? x.CustomerName) : x.CustomerName, x.IsActive)).ToListAsync(),
             _ => throw new ArgumentException("No look-up for " + table),
         };
 }

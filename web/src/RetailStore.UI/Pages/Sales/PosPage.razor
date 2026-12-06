@@ -5,6 +5,7 @@
 @inject PermissionService Permissions
 @inject IDialogService Dialogs
 @inject UiLanguage L
+@inject RepDaySession RepDay
 
 @* Template B of the redesign (docs/ui-inventory.md section 8): PageHeader (new invoice, save) -> the head of the sale
    (scan, customer, payment) -> InvoiceLinesEditor (the unit of each line, prices from the service) -> the totals card,
@@ -241,7 +242,7 @@ else
     private static LineTag TagOf(InvoiceLine<SaleProduct> line) => line.Tag as LineTag ?? new LineTag();
 
     private async Task<IEnumerable<SaleProduct>> SearchProducts(string? text, CancellationToken cancel) =>
-        string.IsNullOrWhiteSpace(text) ? [] : await Sales.FindProductsAsync(EmployeeId, text, customerId, L.English);
+        string.IsNullOrWhiteSpace(text) ? [] : await Sales.FindProductsAsync(EmployeeId, text, customerId, L.English, day: RepDay.Day);
 
     private async Task ScanKey(KeyboardEventArgs e)
     {
@@ -258,7 +259,7 @@ else
         {
             return;
         }
-        choices = await Sales.FindProductsAsync(EmployeeId, code, customerId, L.English);
+        choices = await Sales.FindProductsAsync(EmployeeId, code, customerId, L.English, day: RepDay.Day);
         if (choices.Count == 0)
         {
             Show(WorkPages.NoProduct, Severity.Warning);
@@ -310,7 +311,7 @@ else
         var tag = TagOf(line);
         tag.UnitID = unit;
         tag.UnitName = tag.Units.FirstOrDefault(u => u.UnitID == unit)?.UnitName ?? "";
-        line.Price = tag.ListPrice = await Sales.LinePriceAsync(EmployeeId, line.Product!.ProductID, unit, customerId);
+        line.Price = tag.ListPrice = await Sales.LinePriceAsync(EmployeeId, line.Product!.ProductID, unit, customerId, RepDay.Day);
     }
 
     /// <summary>modPOS.RepriceCart: the lines still at the price the program gave them take the price of the new customer.</summary>
@@ -323,7 +324,7 @@ else
         customerId = c.Id;
         foreach (var line in Filled.Where(l => l.Price == TagOf(l).ListPrice))
         {
-            line.Price = TagOf(line).ListPrice = await Sales.LinePriceAsync(EmployeeId, line.Product!.ProductID, TagOf(line).UnitID, customerId);
+            line.Price = TagOf(line).ListPrice = await Sales.LinePriceAsync(EmployeeId, line.Product!.ProductID, TagOf(line).UnitID, customerId, RepDay.Day);
         }
     }
 
@@ -357,7 +358,7 @@ else
         savedId = 0;
         try
         {
-            var r = await Sales.PostSaleAsync(UserInfo.Acting(user),
+            var r = await Sales.PostSaleAsync(RepDay.Apply(UserInfo.Acting(user)),
                 new SaleRequest(customerId, paymentType, methodId, invoiceDiscount, tendered, notes,
                                 Filled.Select(l => new CartLine(l.Product!.ProductID, l.Quantity, l.Price, l.Discount, TagOf(l).UnitID)).ToList()),
                 confirmed);

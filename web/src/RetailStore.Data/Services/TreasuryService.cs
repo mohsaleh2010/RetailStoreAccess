@@ -281,11 +281,15 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
                   where b.CashBoxID == boxId && s.EmployeeID != null
                   select b).AnyAsync();
 
-    /// <summary>modCash.CanUseBox: every box with CASH_ALL_BOXES; else the boxes the user keeps and the boxes nobody keeps (the
-    /// web works outside a rep day).</summary>
-    public async Task<bool> CanUseBoxAsync(RetailDbContext db, int employeeId, int boxId)
+    /// <summary>modCash.CanUseBox: every box with CASH_ALL_BOXES; the custody box of the rep day the user acts for (day, docs/96);
+    /// else the boxes the user keeps and the boxes nobody keeps.</summary>
+    public async Task<bool> CanUseBoxAsync(RetailDbContext db, int employeeId, int boxId, RepDayContext? day = null)
     {
         if (await permissions.HasPermissionAsync(employeeId, "CASH_ALL_BOXES"))
+        {
+            return true;
+        }
+        if (day is not null && day.CashBoxID == boxId)
         {
             return true;
         }
@@ -296,8 +300,8 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
         boxId is { } id ? await db.CashBoxes.Where(b => b.CashBoxID == id).Select(b => b.BoxName).FirstOrDefaultAsync() ?? "" : "";
 
     /// <summary>modCash.BoxUseProblem.</summary>
-    public async Task<string> BoxUseProblemAsync(RetailDbContext db, int employeeId, int boxId) =>
-        await CanUseBoxAsync(db, employeeId, boxId) ? "" : "لست من أمناء " + await BoxNameAsync(db, boxId) + ": لا يمكنك الصرف أو التحويل منه.";
+    public async Task<string> BoxUseProblemAsync(RetailDbContext db, int employeeId, int boxId, RepDayContext? day = null) =>
+        await CanUseBoxAsync(db, employeeId, boxId, day) ? "" : "لست من أمناء " + await BoxNameAsync(db, boxId) + ": لا يمكنك الصرف أو التحويل منه.";
 
     private static async Task<bool> BoxIsActiveAsync(RetailDbContext db, int? boxId) =>
         boxId is { } id && await db.CashBoxes.AnyAsync(b => b.IsActive && b.CashBoxID == id);
@@ -359,7 +363,7 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
         string msg = await VoucherProblemAsync(db, v);
         if (msg.Length == 0 && v.VoucherType != "IN")
         {
-            msg = await BoxUseProblemAsync(db, user.EmployeeID, v.CashBoxID);
+            msg = await BoxUseProblemAsync(db, user.EmployeeID, v.CashBoxID, user.RepDay);
         }
         if (msg.Length == 0 && v.VoucherType != "IN")
         {
@@ -454,7 +458,7 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
         {
             msg = "ليست لديك صلاحية الخزينة.";
         }
-        else if (!await CanUseBoxAsync(db, user.EmployeeID, v.ToCashBoxID!.Value))
+        else if (!await CanUseBoxAsync(db, user.EmployeeID, v.ToCashBoxID!.Value, user.RepDay))
         {
             msg = "يستلم التحويل أمين " + await BoxNameAsync(db, v.ToCashBoxID) + ".";
         }
@@ -489,9 +493,9 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
         {
             msg = "ليست لديك صلاحية سندات الخزينة.";
         }
-        else if (!await CanUseBoxAsync(db, user.EmployeeID, v.CashBoxID))
+        else if (!await CanUseBoxAsync(db, user.EmployeeID, v.CashBoxID, user.RepDay))
         {
-            msg = await BoxUseProblemAsync(db, user.EmployeeID, v.CashBoxID);
+            msg = await BoxUseProblemAsync(db, user.EmployeeID, v.CashBoxID, user.RepDay);
         }
         else if (v.ClosingID is not null)
         {
@@ -556,17 +560,19 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
     public const string ClosingForm = "frmCashClosing";
 
     /// <summary>modCash.ClosingAllowed: a cashier closes his own box; who manages the treasury closes the boxes he may use.</summary>
-    public async Task<bool> ClosingAllowedAsync(RetailDbContext db, int employeeId, int boxId)
+    public async Task<bool> ClosingAllowedAsync(RetailDbContext db, int employeeId, int boxId, RepDayContext? day = null)
     {
-        if (boxId == await Sales.CurrentCashBoxAsync(db, employeeId) || await IsBoxCustodianAsync(db, employeeId, boxId))
+        int current = day?.CashBoxID ?? await Sales.CurrentCashBoxAsync(db, employeeId);   // CurrentCashBoxID: the rep day's box first
+        if (boxId == current || await IsBoxCustodianAsync(db, employeeId, boxId))
         {
             return true;
         }
-        return await permissions.HasPermissionAsync(employeeId, "CASH_BOX") && await CanUseBoxAsync(db, employeeId, boxId);
+        return await permissions.HasPermissionAsync(employeeId, "CASH_BOX") && await CanUseBoxAsync(db, employeeId, boxId, day);
     }
 
     /// <summary>ClosingLoad: the active boxes the user may close (all with CASH_ALL_BOXES), his own first, and the main safes.</summary>
-    public async Task<(List<ClosingBox> Boxes, List<ClosingBox> Safes, int Default)> ClosingBoxesAsync(int employeeId, bool english)
+    public async Task<(List<ClosingBox> Boxes, List<ClosingBox> Safes, int Default)> ClosingBoxesAsync(int employeeId, bool english,
+                                                                                                         RepDayContext? day = null)
     {
         await using var db = await factory.CreateDbContextAsync();
         bool all = await permissions.HasPermissionAsync(employeeId, "CASH_ALL_BOXES");
@@ -574,14 +580,14 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
         var mine = new List<ClosingBox>();
         foreach (var b in boxes)
         {
-            if (all || await ClosingAllowedAsync(db, employeeId, b.CashBoxID))
+            if (all || await ClosingAllowedAsync(db, employeeId, b.CashBoxID, day))
             {
                 mine.Add(new ClosingBox(b.CashBoxID, Name(b.BoxName, b.BoxNameEn, english), b.BoxType));
             }
         }
         var safes = boxes.Where(b => b.BoxType == "MAIN").Select(b => new ClosingBox(b.CashBoxID, Name(b.BoxName, b.BoxNameEn, english), b.BoxType))
             .ToList();
-        int own = await Sales.CurrentCashBoxAsync(db, employeeId);
+        int own = day?.CashBoxID ?? await Sales.CurrentCashBoxAsync(db, employeeId);
         return (mine, safes, mine.Any(b => b.CashBoxID == own) ? own : mine.FirstOrDefault()?.CashBoxID ?? 0);
     }
 
@@ -643,7 +649,7 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
         {
             return TreasuryResult.Refused("اختر الصندوق.");
         }
-        if (!await ClosingAllowedAsync(db, user.EmployeeID, c.CashBoxID))
+        if (!await ClosingAllowedAsync(db, user.EmployeeID, c.CashBoxID, user.RepDay))
         {
             return TreasuryResult.Refused("يمكنك تصفية صناديقك فقط.");
         }

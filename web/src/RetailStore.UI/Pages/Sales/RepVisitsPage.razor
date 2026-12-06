@@ -1,0 +1,383 @@
+@page "/rep-visits"
+@attribute [Authorize]
+@inject RepService Reps
+@inject SalesService Sales
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template C (plan 8, batch 8E-1, docs/96) for frmRepVisits: PageHeader (the route and the rep prices as links) ->
+   FilterPanel (the rep and the day) -> StatCards (visits, done, not done, outside the route) -> the plan of the day from the
+   route and a visit outside it -> EntityGrid of the visits (a row picks it) -> the card of the visit picked: its result
+   (the suggested one first: a sale, else an order, else a payment of the customer that day) and notes, record or delete.
+   The logic is RepService = modRepRoutes (CreateVisitPlan, AddRepVisit, RecordRepVisit, DeleteRepVisit) for every rep, with
+   the permission of its Access form. *@
+<PageHeader Title="@L.T("زيارات المندوبين")" Description="@L.T("خطة اليوم من خط السير، والزيارات خارجه، وتسجيل نتيجة كل زيارة")"
+            Icon="@NavGroups.IconOf("rep-visits")" Group="@L.T("المبيعات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("route-stops")" Href="route-stops">@L.T("خط السير")</MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("rep-prices")" Href="rep-prices">@L.T("أسعار المندوبين")</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.EventAvailable" OnClick="Plan"
+                       Disabled="@(busy || repId == 0)">@L.T("خطة اليوم من خط السير")</MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+    }
+    <FilterPanel ShowDates="false" OnShow="Show" OnClear="Reset" Busy="listBusy" Title="@L.T("المندوب واليوم")" Class="no-print">
+        <MudItem xs="12" sm="6" md="4">
+            <MudSelect T="int" Value="repId" ValueChanged="RepChanged" Label="@L.T("المندوب")" Variant="Variant.Outlined"
+                       Margin="Margin.Dense" Dense="true">
+                <MudSelectItem T="int" Value="0">&nbsp;</MudSelectItem>
+                @foreach (var r in reps)
+                {
+                    <MudSelectItem T="int" Value="@r.Id">@r.Name</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudDatePicker Date="day" DateChanged="DayChanged" Label="@L.T("اليوم")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                           Culture="@ErpFormat.DateCulture(L.English)" DateFormat="yyyy-MM-dd" />
+        </MudItem>
+    </FilterPanel>
+
+    @if (repId == 0 || day is null)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.Route" Title="@L.T("اختر المندوب واليوم.")" />
+    }
+    else
+    {
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="6" lg="3">
+                <StatCard Title="@L.T("الزيارات")" Icon="@Icons.Material.Outlined.Groups" Value="@visits.Count.ToString()" />
+            </MudItem>
+            <MudItem xs="6" lg="3">
+                <StatCard Title="@L.T("تمت")" Icon="@Icons.Material.Outlined.TaskAlt" Color="Color.Success" Value="@Done.ToString()" />
+            </MudItem>
+            <MudItem xs="6" lg="3">
+                <StatCard Title="@L.T("لم تتم")" Icon="@Icons.Material.Outlined.Schedule" Color="Color.Warning"
+                          Value="@((visits.Count - Done).ToString())" />
+            </MudItem>
+            <MudItem xs="6" lg="3">
+                <StatCard Title="@L.T("خارج خط السير")" Icon="@Icons.Material.Outlined.AltRoute" Color="Color.Info"
+                          Value="@visits.Count(v => !v.IsPlanned).ToString()" />
+            </MudItem>
+        </MudGrid>
+
+        <MudPaper Outlined="true" Class="pa-4 mb-4 no-print">
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="6">
+                    <LookupField T="CustomerChoice" Label="@L.T("زيارة خارج خط السير: العميل")" Items="customers" Value="customer"
+                                 ValueChanged="c => customer = c" NameOf="c => c.Name" />
+                </MudItem>
+                <MudItem xs="12" md="6" Class="d-flex align-start">
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AddLocationAlt" OnClick="Add"
+                               Disabled="busy">@L.T("إضافة زيارة")</MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+
+        <div class="erp-doc mb-4">
+            <div class="erp-doc-main">
+                <EntityGrid T="RepVisit" Items="visits" Title="@L.T("الزيارات")" Export="export" ExportName="@L.T("زيارات المندوبين")"
+                            Loading="listBusy" Filterable="false" RowClick="r => Pick(r)" RowClass="RowClassOf"
+                            EmptyText="@NoVisits">
+                    <Columns>
+                        <TemplateColumn T="RepVisit" Title="@L.T("الترتيب")" SortBy="r => r.StopOrder" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><bdi class="erp-num">@context.Item.StopOrder</bdi></CellTemplate>
+                        </TemplateColumn>
+                        <PropertyColumn T="RepVisit" TProperty="string" Property="r => r.CustomerName" Title="@L.T("العميل")" />
+                        <TemplateColumn T="RepVisit" Title="@L.T("الخطة")" SortBy="r => r.IsPlanned">
+                            <CellTemplate>@L.T(WorkPages.VisitPlanName(context.Item.IsPlanned))</CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="RepVisit" Title="@L.T("النتيجة")" SortBy="r => r.Result">
+                            <CellTemplate>
+                                <StatusChip Text="@L.T(ResultName(context.Item.Result))" Color="@ResultColor(context.Item.Result)" />
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="RepVisit" Title="@L.T("الوقت")" SortBy="r => r.VisitedAt">
+                            <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.VisitedAt?.ToString("HH:mm")</bdi></CellTemplate>
+                        </TemplateColumn>
+                        <PropertyColumn T="RepVisit" TProperty="string" Property="r => r.Notes" Title="@L.T("ملاحظات الزيارة")" />
+                    </Columns>
+                </EntityGrid>
+            </div>
+            <aside class="erp-doc-side">
+                <MudPaper Outlined="true" Class="pa-4 erp-summary">
+                    <MudText Typo="Typo.h6" Class="mb-3">@L.T("نتيجة الزيارة")</MudText>
+                    @if (picked is { } p)
+                    {
+                        <MudText Typo="Typo.subtitle2" Class="mb-3">@p.CustomerName</MudText>
+                        <MudSelect T="string" @bind-Value="result" Label="@L.T("النتيجة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   Dense="true" Class="mb-3">
+                            <MudSelectItem T="string" Value="@string.Empty">&nbsp;</MudSelectItem>
+                            @foreach (var resultCode in RepService.VisitResults)
+                            {
+                                <MudSelectItem T="string" Value="@resultCode">@L.T(ResultName(resultCode))</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudTextField T="string" @bind-Value="notes" Label="@L.T("ملاحظات الزيارة")" Variant="Variant.Outlined"
+                                      Margin="Margin.Dense" MaxLength="255" Lines="2" Class="mb-3" />
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" StartIcon="@Icons.Material.Outlined.Save"
+                                   OnClick="Record" Disabled="busy" Class="mb-2">@L.T("تسجيل الزيارة")</MudButton>
+                        @if (p.Result == "PENDING")
+                        {
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" FullWidth="true" StartIcon="@Icons.Material.Outlined.Delete"
+                                       OnClick="Delete" Disabled="busy">@L.T("حذف الزيارة")</MudButton>
+                        }
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.body2" Class="mud-text-secondary">@L.T("اختر الزيارة من القائمة.")</MudText>
+                    }
+                </MudPaper>
+            </aside>
+        </div>
+    }
+}
+
+@code {
+    private sealed record CustomerChoice(int Id, string Name);
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "rep")] public int? RepParam { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, listBusy;
+    private string denied = "", message = "", result = "", notes = "";
+    private Severity severity = Severity.Info;
+    private int repId;
+    private DateTime? day = DateTime.Today;
+    private List<(int Id, string Name)> reps = [];
+    private List<CustomerChoice> customers = [];
+    private CustomerChoice? customer;
+    private List<RepVisit> visits = [];
+    private RepVisit? picked;
+    private List<GridExport<RepVisit>> export = [];
+
+    private ActingUser Who => UserInfo.Acting(user);
+    private int Done => visits.Count(v => v.Result != "PENDING");
+
+    /// <summary>RepVisitsShow: no visits yet: the plan adds the customers of the weekday.</summary>
+    private string NoVisits => day is { } d
+        ? L.T("لا زيارات في هذا اليوم. «خطة اليوم من خط السير» تضيف عملاء يوم") + " " + L.T(RepService.WeekdayName(RepService.VisitWeekdayOf(d))) + "."
+        : "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        int me = UserInfo.EmployeeId(user);
+        denied = await Permissions.OpenProblemAsync(me, "frmRepVisits");
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        export =
+        [
+            new(L.T("الترتيب"), r => r.StopOrder),
+            new(L.T("العميل"), r => r.CustomerName),
+            new(L.T("الخطة"), r => L.T(WorkPages.VisitPlanName(r.IsPlanned))),
+            new(L.T("النتيجة"), r => L.T(ResultName(r.Result))),
+            new(L.T("الوقت"), r => r.VisitedAt?.ToString("HH:mm") ?? ""),
+            new(L.T("ملاحظات الزيارة"), r => r.Notes ?? ""),
+        ];
+        reps = await Reps.ActiveRepsAsync(L.English);
+        customers = (await Sales.CustomersAsync(L.English)).Select(c => new CustomerChoice(c.Id, c.Name)).ToList();
+        int own = await Reps.RepIdOfAsync(me);                    // RepVisitsLoad: SessionRepID, else the rep of OpenArgs
+        repId = RepParam ?? own;
+        if (reps.All(r => r.Id != repId))
+        {
+            repId = 0;
+        }
+        await Show();
+    }
+
+    private static string ResultName(string? code) => WorkPages.VisitResultName(code);
+
+    private static Color ResultColor(string? code) => code switch
+    {
+        "ORDER" or "SALE" or "PAYMENT" => Color.Success,
+        "NO_SALE" or "CLOSED" => Color.Default,
+        _ => Color.Warning,
+    };
+
+    private string RowClassOf(RepVisit r, int _) => picked?.RepVisitID == r.RepVisitID ? "erp-row-selected" : "";
+
+    private async Task Show()
+    {
+        if (repId == 0 || day is null)
+        {
+            visits = [];
+            picked = null;
+            return;
+        }
+        listBusy = true;
+        try
+        {
+            visits = await Reps.VisitsAsync(repId, day.Value, L.English);
+            if (picked is not null)
+            {
+                picked = visits.FirstOrDefault(v => v.RepVisitID == picked.RepVisitID);
+            }
+        }
+        finally
+        {
+            listBusy = false;
+        }
+    }
+
+    private async Task RepChanged(int id)
+    {
+        repId = id;
+        picked = null;
+        await Show();
+    }
+
+    private async Task DayChanged(DateTime? d)
+    {
+        day = d;
+        picked = null;
+        await Show();
+    }
+
+    private async Task Reset()
+    {
+        day = DateTime.Today;
+        picked = null;
+        await Show();
+    }
+
+    /// <summary>RepVisitPicked: its result, else the one the documents of the customer suggest, and its notes.</summary>
+    private async Task Pick(RepVisit v)
+    {
+        picked = v;
+        result = await Reps.ShownResultAsync(v.RepVisitID);
+        notes = v.Notes ?? "";
+    }
+
+    private void Say(string text, Severity level)
+    {
+        message = text;
+        severity = level;
+    }
+
+    private async Task Plan()
+    {
+        busy = true;
+        message = "";
+        try
+        {
+            var (problem, added) = await Reps.CreateVisitPlanAsync(Who, repId, day ?? DateTime.Today);
+            if (problem.Length > 0)
+            {
+                Say(problem, Severity.Warning);
+                return;
+            }
+            await Show();
+            if (added == 0)
+            {
+                Say(WorkPages.RouteAlreadyPlanned, Severity.Info);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Add()
+    {
+        busy = true;
+        message = "";
+        try
+        {
+            var (problem, id) = await Reps.AddVisitAsync(Who, repId, customer?.Id ?? 0, day ?? DateTime.Today);
+            if (problem.Length > 0)
+            {
+                Say(problem, Severity.Warning);
+                return;
+            }
+            customer = null;
+            await Show();
+            if (visits.FirstOrDefault(v => v.RepVisitID == id) is { } added)
+            {
+                await Pick(added);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Record()
+    {
+        if (picked is null)
+        {
+            Say(WorkPages.ChooseVisit, Severity.Warning);
+            return;
+        }
+        busy = true;
+        message = "";
+        try
+        {
+            string problem = await Reps.RecordVisitAsync(Who, picked.RepVisitID, result, notes);
+            if (problem.Length > 0)
+            {
+                Say(problem, Severity.Warning);
+                return;
+            }
+            await Show();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Delete()
+    {
+        if (picked is null)
+        {
+            Say(WorkPages.ChooseVisit, Severity.Warning);
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف الزيارة"), L.T("حذف الزيارة؟"), L.T("حذف")))
+        {
+            return;
+        }
+        busy = true;
+        message = "";
+        try
+        {
+            string problem = await Reps.DeleteVisitAsync(Who, picked.RepVisitID);
+            if (problem.Length > 0)
+            {
+                Say(problem, Severity.Warning);
+                return;
+            }
+            picked = null;
+            await Show();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

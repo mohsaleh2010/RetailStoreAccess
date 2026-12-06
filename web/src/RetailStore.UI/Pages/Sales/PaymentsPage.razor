@@ -4,6 +4,7 @@
 @inject PermissionService Permissions
 @inject IDialogService Dialogs
 @inject UiLanguage L
+@inject RepDaySession RepDay
 
 @* Template B for a voucher (docs/ui-inventory.md section 8): PageHeader (new F4, save F2) -> the voucher shown above the
    list (customer with his balance, amount, method, notes) with its card beside it -> FilterPanel (the period, the search
@@ -247,7 +248,7 @@ else
         busy = true;
         try
         {
-            var r = await Sales.PostPaymentAsync(UserInfo.Acting(user), new PaymentRequest(customerId, amount, methodId, notes), confirmed);
+            var r = await Sales.PostPaymentAsync(RepDay.Apply(UserInfo.Acting(user)), new PaymentRequest(customerId, amount, methodId, notes), confirmed);
             if (r.Status == SaveStatus.NeedsConfirmation)
             {
                 busy = false;

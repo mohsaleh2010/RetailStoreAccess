@@ -238,6 +238,7 @@ else
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? CountId { get; set; }   // the van count of a rep day (/rep-day)
     private ClaimsPrincipal? user;
     private bool allowed, loaded, busy, listBusy, diffOnly, starting;
     private string denied = "", code = "", message = "", status = "";
@@ -306,7 +307,11 @@ else
             (warehouses, warehouseId) = await Stock.WarehousesAsync(EmployeeId, L.English);
             categories = await Docs.CategoriesAsync(L.English);
             await Load();
-            if (await Docs.StartCountAsync(EmployeeId) is { } id)
+            if (CountId is { } shown)
+            {
+                await Open(shown);
+            }
+            else if (await Docs.StartCountAsync(EmployeeId) is { } id)
             {
                 await Open(id);
             }

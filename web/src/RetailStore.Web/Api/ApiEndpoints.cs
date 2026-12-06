@@ -158,6 +158,8 @@ public static class ApiEndpoints
         MapScreen(secured, ScreenSpecs.PriceListItems, "PRODUCTS");
         MapScreen(secured, ScreenSpecs.Expenses, "EXPENSES");
         MapScreen(secured, ScreenSpecs.RecurringExpenses, "EXPENSES");
+        MapScreen(secured, ScreenSpecs.RouteStops, "REP_ROUTES");          // batch 8E-1 (docs/96)
+        MapScreen(secured, ScreenSpecs.RepPrices, "REP_ROUTES");
         secured.MapPost("/recurring-expenses/create-due", async (HttpContext http, DataScreenService screens, int? recurringId) =>
         {
             var (created, problems) = await screens.CreateDueExpensesAsync(Acting(http), DateTime.Today, recurringId ?? 0);
@@ -176,6 +178,7 @@ public static class ApiEndpoints
         StockDocsApi.Map(secured);
         StockNotesApi.Map(secured);
         OrdersApi.Map(secured);
+        RepOfficeApi.Map(secured);
         TreasuryApi.Map(secured);
         OfficeApi.Map(secured);
         ReportsApi.Map(secured);

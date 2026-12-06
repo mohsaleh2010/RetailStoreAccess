@@ -5,6 +5,7 @@
 @inject PermissionService Permissions
 @inject IDialogService Dialogs
 @inject UiLanguage L
+@inject RepDaySession RepDay
 
 @* The cashier closing on the web (docs/87): frmCashClosing, modCash.PostCashClosing. Template B (docs/ui-inventory.md
    section 8): PageHeader (save F2) -> the box and its period, the counted cash, where it goes, the amount moved, the notes
@@ -205,10 +206,10 @@ else
         {
             return;
         }
-        var b = await Pos.ClosingBoxesAsync(UserInfo.EmployeeId(user), L.English);
-        (boxes, safes) = (b.Boxes, b.Safes);
+        var (allowedBoxes, mainSafes, defaultBox) = await Treasury.ClosingBoxesAsync(UserInfo.EmployeeId(user), L.English, RepDay.Day);
+        (boxes, safes) = (allowedBoxes, mainSafes);
         toBox = safes.FirstOrDefault()?.CashBoxID ?? 0;
-        await LoadAsync(b.DefaultBoxID > 0 ? b.DefaultBoxID : boxes.FirstOrDefault()?.CashBoxID ?? 0);
+        await LoadAsync(defaultBox > 0 ? defaultBox : boxes.FirstOrDefault()?.CashBoxID ?? 0);
     }
 
     private async Task LoadAsync(int id)
@@ -256,7 +257,7 @@ else
         busy = true;
         try
         {
-            var r = await Treasury.PostCashClosingAsync(UserInfo.Acting(user),
+            var r = await Treasury.PostCashClosingAsync(RepDay.Apply(UserInfo.Acting(user)),
                 new CashClosingRequest(boxId, counted ?? 0, destination, destination == "MAIN" ? toBox : null,
                                        destination == "KEEP" ? 0 : transfer ?? 0, notes));
             if (r.Status != SaveStatus.Saved)

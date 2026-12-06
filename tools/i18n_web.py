@@ -560,6 +560,36 @@ WEB_EN = {
     "تمت العملية على العرض": "Done on quotation",
     "عرض سعر للعميل يُصدر بأسعاره وضريبته، ثم يتحوّل إلى طلبية أو فاتورة": "A quotation to a customer is issued with its prices and VAT, then turned into an order or an invoice",
     "ملخص العرض": "Quotation summary",
+    # plan 8, batch 8E-1 (docs/96): the rep day, the visits, the routes and the rep prices
+    "أنشئه في «المخازن» بنوع «سيارة مندوب» واختر المندوب": "Create it in Warehouses with the type Sales rep van and choose the rep",
+    "أيام المندوبين": "Rep days",
+    "إغلاق اليوم (التسوية": "Close the day (settle",
+    "إنهاء العمل باسم المندوب": "Stop working as the rep",
+    "البيع والمرتجع والتحصيل والتصفية تعمل باسم المندوب: من مخزن السيارة وصندوق العهدة":
+        "Sales, returns, receipts and the closing run as the rep: from the van warehouse and the custody box",
+    "المخزن الذي تُحمَّل منه السيارة": "Warehouse the van loads from",
+    "المندوب واليوم": "Rep and day",
+    "تسوية اليوم": "Day settlement",
+    "تعديل الأصناف": "Edit items",
+    "تعمل الآن باسم المندوب: البيع والمرتجع والتحصيل من مخزن السيارة وصندوق العهدة حتى تُنهي العمل باسمه":
+        "You are working as the rep: sales, returns and receipts use the van warehouse and the custody box until you stop",
+    "تفريغ السيارة": "Unload the van",
+    "تمت تسوية يوم المندوب": "Rep day settled",
+    "خطة اليوم من خط السير، والزيارات خارجه، وتسجيل نتيجة كل زيارة":
+        "The plan of the day from the route, visits outside it and the result of each visit",
+    "زيارة خارج خط السير: العميل": "Visit outside the route: customer",
+    "سعر مندوب جديد": "New rep price",
+    "صندوق العهدة": "Custody box",
+    "طباعة التسوية": "Print the settlement",
+    "عمل اليوم": "Work of the day",
+    "عميل جديد في خط السير": "New customer on the route",
+    "فتح يوم المندوب، وتحميل السيارة وتفريغها وجردها، والبيع باسمه، ثم التسوية":
+        "Open the rep day, load, unload and count the van, sell as the rep, then settle",
+    "لا يوجد مندوب له مخزن سيارة نشط": "No rep has an active van warehouse",
+    "محطة خط السير": "Route stop",
+    "وقت التسوية": "Settled at",
+    "يحمّل من": "Loads from",
+    "يوم جديد": "New day",
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

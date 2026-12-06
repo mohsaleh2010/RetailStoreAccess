@@ -95,7 +95,7 @@ public class ApiTests
         Assert.Equal(HttpStatusCode.OK, (await next.GetAsync("/api/v1/products")).StatusCode);
         var me = await Json(await next.GetAsync("/api/v1/me"));
         Assert.Contains("PRODUCTS", me.GetProperty("permissions").EnumerateArray().Select(p => p.GetString()));
-        Assert.Equal(23, me.GetProperty("screens").GetArrayLength());   // the four tables, the label settings (batch 8.0), the 8 of batch 8A, the 10 of 8B
+        Assert.Equal(25, me.GetProperty("screens").GetArrayLength());   // the four tables, the label settings (batch 8.0), the 8 of batch 8A, the 10 of 8B, the 2 of 8E-1
 
         await using var db = host.Db.CreateDbContext();
         var login = await db.AuditLog.Where(l => l.ActionType == "LOGIN").OrderBy(l => l.LogID).FirstAsync();
@@ -238,7 +238,8 @@ public class ApiTests
                                                    ValidFrom = DateTime.Today.AddDays(5) });            // not yet
         db.RouteStops.Add(new RouteStops { SalesRepID = rep.SalesRepID, CustomerID = customer.CustomerID,
                                            VisitWeekday = (byte)RepService.VisitWeekdayOf(DateTime.Today), StopOrder = 1 });
-        db.RouteStops.Add(new RouteStops { SalesRepID = rep.SalesRepID, CustomerID = other.CustomerID, VisitWeekday = 1, StopOrder = 2 });
+        db.RouteStops.Add(new RouteStops { SalesRepID = rep.SalesRepID, CustomerID = other.CustomerID,   // another weekday than today's
+                                           VisitWeekday = (byte)(RepService.VisitWeekdayOf(DateTime.Today) % 7 + 1), StopOrder = 2 });
         db.InventoryTransactions.Add(new InventoryTransactions { ProductID = a.ProductID, TransactionTypeID = 1, Quantity = 12, WarehouseID = van.WarehouseID });
         db.InventoryTransactions.Add(new InventoryTransactions { ProductID = a.ProductID, TransactionTypeID = 1, Quantity = -2, WarehouseID = van.WarehouseID });
         await db.SaveChangesAsync();
@@ -447,7 +448,7 @@ public class ApiTests
                 Assert.Equal(path.Name != "/api/v1/auth/token", op.Value.TryGetProperty("security", out _));
             }
         }
-        Assert.Equal(3 + 4 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2 + 8 * 6 + 10 * 6 + 1 + 7 + 8 + 8 + 1 + 10 + 11 + 11, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87, the 8 master data screens of batch 8A (docs/90), the 10 of 8B and create-due (docs/91), the stock vouchers (7) and counts (8) of 8C-1 (docs/92), the notes (8) and labels (1) of 8C-2 (docs/93), the customer orders (10) and purchase orders with the suggestion (11) of 8D-1 (docs/94), the quotations (11) of 8D-2 (docs/95)
+        Assert.Equal(3 + 4 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2 + 8 * 6 + 10 * 6 + 1 + 7 + 8 + 8 + 1 + 10 + 11 + 11 + 2 * 6 + 13, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87, the 8 master data screens of batch 8A (docs/90), the 10 of 8B and create-due (docs/91), the stock vouchers (7) and counts (8) of 8C-1 (docs/92), the notes (8) and labels (1) of 8C-2 (docs/93), the customer orders (10) and purchase orders with the suggestion (11) of 8D-1 (docs/94), the quotations (11) of 8D-2 (docs/95), the route stops and rep prices screens (2 x 6) and the rep days (8) and visits (5) of 8E-1 (docs/96)
         Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/api/docs")).StatusCode);
     }
 }

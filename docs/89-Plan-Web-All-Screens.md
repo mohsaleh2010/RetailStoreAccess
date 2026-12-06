@@ -42,7 +42,7 @@
 | **8ب** ✅ | البيانات ذات القواعد | `frmAccounts` (شجرة الحسابات)، `frmCashBoxes`، `frmCashBoxUsers`، `frmSalesReps`، `frmRepTargets`، `frmProductUnits`، `frmPriceLists`، `frmPriceListItems`، `frmExpenses`، `frmRecurring` | `modAccounts` (المستويات، ومنع حذف حساب له حركة)، الصندوق `CUSTODY` بمندوبه، `modProductUnits`، `modPriceLists` (`PriceListItemPrice`)، `modRecurring` (توليد المصروفات المستحقة) | متوسط |
 | **8ج** (8ج-1 ✅، 8ج-2 ✅) | المستندات المخزنية | `frmStockNote` (أذون التسليم والاستلام)، `frmStockDocument` (سندات الصرف والاستلام)، `frmStockCount` (الجرد)، `frmBarcodeLabels` (طباعة الملصقات) | `modStockNotes` (منها `InvoiceStockNote` عبر `SalesService` / `PurchaseService` بـ `StockNoteID`)، `modStockDocs`، الجرد في `modWarehouses` (`CreateStockCount` وترحيله)، `modLabels` (الملصقات صفحة طباعة من المتصفح بمقاسات `LabelSettings`) | كبير |
 | **8د** ✅ (8د-1 ✅، 8د-2 ✅) | العروض والطلبيات وأوامر الشراء | `frmQuotation`، `frmSalesOrder`، `frmPurchaseOrder` (مع اقتراح الشراء) | `modQuotations` (إصدار، تحويل لطلبية، فوترة عبر `PostSaleAsync` بـ `QuotationID`، رفض، نسخ، طباعة `rptQuotation`)، `modSalesOrders` (اعتماد وحجز، إذن تسليم من الطلبية، إلغاء، `SyncSalesOrder`)، `modPurchaseOrders` (`CreateSuggestedOrders`، إذن استلام من الأمر) | كبير |
-| **8هـ** | المندوبون من المكتب | `frmRepDay` (يوم المندوب)، `frmRepVisits`، `frmRouteStops`، `frmRepPrices`، `frmCommissions` | `modVanSales` (فتح اليوم، التحميل والتفريغ، جرد السيارة، التسوية، عجز المندوب سلفة)، `modRepRoutes` لكل المندوبين (الموجود في `RepService` لمندوب المستخدم فقط)، `modSalesReps` (مسير العمولات: إنشاء، إعادة حساب، ترحيل، إلغاء، حذف، صرف) | كبير |
+| **8هـ** (8هـ-1 ✅ بانتظار الموافقة، 8هـ-2) | المندوبون من المكتب | `frmRepDay` (يوم المندوب)، `frmRepVisits`، `frmRouteStops`، `frmRepPrices`، `frmCommissions` | `modVanSales` (فتح اليوم، التحميل والتفريغ، جرد السيارة، التسوية، عجز المندوب سلفة)، `modRepRoutes` لكل المندوبين (الموجود في `RepService` لمندوب المستخدم فقط)، `modSalesReps` (مسير العمولات: إنشاء، إعادة حساب، ترحيل، إلغاء، حذف، صرف) | كبير |
 | **8و** | الخزينة والشيكات والتحصيل | `frmCashTransfers` (التحويلات بالطريق)، سندات `ADVANCE` و`COMMISSION` في `/cash-vouchers`، `frmCheques`، `frmAllocation` (ربط السداد بالفواتير)، `frmAging` (أعمار الديون) | `modCheque` (تسجيل، تحصيل، رد، تراجع، حذف)، سلفة الموظف وصرف العمولة من `modCash` / `modPayroll` / `modSalesReps`، التخصيص `CustomerAllocations`، `modAging` (`ComputeAging` موجودة في `CustomerAging`) | متوسط |
 | **8ز** | المحاسبة والإقفال والضريبة | `frmFiscalPeriods`، `frmPeriodClosing`، `frmVatReturn`، `frmOpeningBalances` بتبويباتها (`frmOpeningCustomers` / `Suppliers` / `Boxes` / `Banks` / `frmOpeningAccountLines` / `frmOpeningStock`)، `frmBudget` | `modFiscal`، `modClosing` (إقفال الفترة والسنة وفتحها)، `modVat` (الإقرار السعودي ونموذج 10 المصري، `EInvoiceOpenCount`)، `modOpening` (ومنها استيراد رصيد المخزون الافتتاحي من Excel برفع ملف)، `modBudget` (الموازنة ومقارنتها بالفعلي) | كبير |
 | **8ح** | الأصول الثابتة والرواتب | `frmAssets`، `frmDepreciation`، `frmAssetChanges`، `frmPayroll`، `frmEmployeePay` | `modAssets` (القسط الثابت والمتناقص، الإهلاك الشهري، إعادة التقييم، النقل بين المراكز، البيع والاستبعاد بالضريبة)، `modPayroll` (رواتب الموظفين، المسير، الترحيل، الصرف، السلف) | كبير |
@@ -55,6 +55,8 @@
 **تقسيم الدفعة 8د (قُرّر قبل تنفيذها، 2026-12-05):** الدفعة كبيرة (ثلاث وحدات VBA بنحو 2200 سطر)، فقُسمت جزأين:
 - **8د-1: طلبيات العملاء وأوامر الشراء مع اقتراح الشراء** (`docs/94`): `frmSalesOrder` و`frmPurchaseOrder` بالقالب G (مسودة ← معتمد ← ... ← مفوتر)، بقواعد `modSalesOrders` و`modPurchaseOrders` (الاعتماد والحجز، التجهيز، الإعادة للمسودة، الإلغاء أو الإغلاق، الحذف، إذن التسليم أو الاستلام من الطلبية بما بقي من كل سطر، `CreateSuggestedOrders`). الأذون نفسها وفاتورتها ومزامنة الطلبية معها موجودة من 8ج-2. الجزآن يُسلَّمان بالأذون، فهما معًا.
 - **8د-2: عروض الأسعار** (`docs/95`): `frmQuotation` بالقالب G مع الطباعة بالقالب P (`rptQuotation`)، بقواعد `modQuotations` (الإصدار بمحرك الفاتورة `CalcRun`، التحويل لطلبية، الفوترة عبر `PostSaleAsync` بـ `QuotationID`، الرفض، النسخ، الانتهاء المحسوب).
+- **8هـ-1: يوم المندوب والزيارات وخطوط السير وأسعار المندوبين** (`docs/96`): `frmRepDay` بالقالب D (فتح اليوم، التحميل والتفريغ تحويلات، جرد السيارة، العمل باسم المندوب في البيع والمرتجع والتحصيل وتصفية الصندوق، الإغلاق والعجز سلفة) بقواعد `modVanSales`، و`frmRepVisits` بالقالب C لكل المندوبين بقواعد `modRepRoutes`، و`frmRouteStops` و`frmRepPrices` شاشتا بيانات (القالب A).
+- **8هـ-2: عمولات المندوبين** (`docs/97`): `frmCommissions` + `frmCommissionLines` بالقالب B بقواعد `modSalesReps` (مسير العمولات: إنشاء، إعادة حساب، ترحيل، إلغاء، حذف، صرف).
 
 **التقدير:** 14 دفعة (منها 8.0)؛ كل دفعة تُعرض وتنتظر الموافقة. الدفعات الكبيرة (8ج، 8د، 8هـ، 8ز، 8ح، 8ي) قد تُقسم جزأين (مثل 8ز-1 الفترات والإقفال والإقرار، و8ز-2 الأرصدة الافتتاحية والموازنة) إذا كبر التسليم، ويُذكر ذلك في خطة الدفعة قبل تنفيذها.
 
@@ -114,11 +116,11 @@
 | `frmQuotation` + `frmQuotationLines` | عروض الأسعار للعملاء | 8د-2 ✅ | G + P |
 | `frmSalesOrder` + `frmSalesOrderLines` | طلبيات العملاء | 8د-1 ✅ | G |
 | `frmPurchaseOrder` + `frmPurchaseOrderLines` | أوامر الشراء (مع اقتراح الشراء) | 8د-1 ✅ | G |
-| `frmRepDay` | يوم المندوب | 8هـ | D |
-| `frmRepVisits` | زيارات المندوبين | 8هـ | C |
-| `frmRouteStops` | خط سير المندوبين | 8هـ | A |
-| `frmRepPrices` | أسعار المندوبين | 8هـ | A |
-| `frmCommissions` + `frmCommissionLines` | عمولات المندوبين | 8هـ | B |
+| `frmRepDay` | يوم المندوب | 8هـ-1 ✅ | D |
+| `frmRepVisits` | زيارات المندوبين | 8هـ-1 ✅ | C |
+| `frmRouteStops` | خط سير المندوبين | 8هـ-1 ✅ | A |
+| `frmRepPrices` | أسعار المندوبين | 8هـ-1 ✅ | A |
+| `frmCommissions` + `frmCommissionLines` | عمولات المندوبين | 8هـ-2 | B |
 | `frmCashTransfers` | التحويلات بالطريق | 8و | C |
 | `frmCheques` | الشيكات | 8و | B |
 | `frmAllocation` | ربط السداد بالفواتير | 8و | B |
@@ -164,3 +166,4 @@
 | 2026-12-05 | 8ج-2 أذون التسليم والاستلام وملصقات الباركود (`docs/93`): `/stock-notes` بالقالب G والفاتورة من الإذن بلا حركة ثانية، و`/barcode-labels` بورقة ملصقات بمقاسات `LabelSettings`، والـ API؛ وإصلاح علامة العملة في ملصقات Access والبيع باللمس | ✅ تمت الموافقة |
 | 2026-12-05 | 8د-1 طلبيات العملاء وأوامر الشراء مع اقتراح الشراء (`docs/94`): الصفحتان بالقالب G والـ API بقواعد `modSalesOrders` و`modPurchaseOrders`؛ قُسمت 8د: 8د-2 = عروض الأسعار وطباعتها (`docs/95`) | ✅ تمت الموافقة |
 | 2026-12-05 | 8د-2 عروض الأسعار للعملاء وطباعتها (`docs/95`): `/quotations` بالقالب G و`/quotations/{id}/print` بالقالب P والـ API بقواعد `modQuotations` | ✅ تمت الموافقة |
+| 2026-12-06 | 8هـ-1 يوم المندوب والزيارات وخطوط السير وأسعار المندوبين (`docs/96`): `/rep-day` بالقالب D والعمل باسم المندوب، `/rep-visits` بالقالب C، `/route-stops` و`/rep-prices` شاشتا بيانات، والـ API بقواعد `modVanSales` و`modRepRoutes`؛ قُسمت 8هـ: 8هـ-2 = عمولات المندوبين (`docs/97`) | ✅ بانتظار الموافقة |

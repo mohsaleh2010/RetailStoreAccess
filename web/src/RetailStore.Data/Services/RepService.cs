@@ -404,6 +404,26 @@ public sealed class RepService(IDbContextFactory<RetailDbContext> factory, Permi
         return "";
     }
 
+    /// <summary>modRepRoutes.RepVisitPicked: the result shown for a visit: its own, else the suggested one ("" = none).</summary>
+    public async Task<string> ShownResultAsync(int visitId)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var v = await db.RepVisits.AsNoTracking().FirstOrDefaultAsync(x => x.RepVisitID == visitId);
+        if (v is null)
+        {
+            return "";
+        }
+        return v.Result == "PENDING" ? await SuggestedResultAsync(db, v) : v.Result;
+    }
+
+    /// <summary>The active reps (cboRep of frmRepVisits).</summary>
+    public async Task<List<(int Id, string Name)>> ActiveRepsAsync(bool english)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var reps = await db.SalesReps.AsNoTracking().Where(r => r.IsActive).ToListAsync();
+        return reps.Select(r => (r.SalesRepID, Name(r.RepName, r.RepNameEn, english))).OrderBy(r => r.Item2, StringComparer.Ordinal).ToList();
+    }
+
     /// <summary>modRepRoutes.RecordRepVisit: the result (empty = the suggested one) and the notes, audited.
     /// repId limits the visit to that rep (0 = any).</summary>
     public async Task<string> RecordVisitAsync(ActingUser user, int visitId, string? result, string? notes, int repId = 0)

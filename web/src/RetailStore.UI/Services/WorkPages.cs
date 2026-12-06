@@ -15,6 +15,8 @@ public static class WorkPages
         new("sales", "frmSalesInvoice", "فواتير المبيعات", "الفواتير بتاريخها وطباعتها مع رمز الفاتورة الإلكترونية"),
         new("quotations", "frmQuotation", "عروض الأسعار", "عرض سعر للعميل يُصدر بأسعاره وضريبته، ثم يتحوّل إلى طلبية أو فاتورة"),
         new("sales-orders", "frmSalesOrder", "طلبيات العملاء", "طلبية العميل تُعتمد فتُحجز كمياتها، ثم تُسلَّم بأذونات التسليم وتُفوتر منها"),
+        new("rep-day", "frmRepDay", "يوم المندوب", "فتح يوم المندوب، وتحميل السيارة وتفريغها وجردها، والبيع باسمه، ثم التسوية"),
+        new("rep-visits", "frmRepVisits", "زيارات المندوبين", "خطة اليوم من خط السير، والزيارات خارجه، وتسجيل نتيجة كل زيارة"),
         new("payments", "frmCustomerPayment", "سندات القبض", "تحصيل من العملاء نقدًا أو بالبطاقة أو التحويل"),
         new("purchase", "frmPurchaseInvoice", "فاتورة شراء", "الأصناف بسعر الشراء ووحدتها، والمورد، والدفع، والمخزن"),
         new("purchase-orders", "frmPurchaseOrder", "أوامر الشراء", "أمر شراء للمورد يدويًا أو من اقتراح الشراء، ثم الاستلام بأذونات الاستلام"),
@@ -57,6 +59,24 @@ public static class WorkPages
         "CANCELLED" => "ملغى",
         _ => "لا يُرسل",
     };
+
+    /// <summary>modRepRoutes.VisitResultRows: the name of a visit result (PENDING = not done yet).</summary>
+    public static string VisitResultName(string? code) => code switch
+    {
+        "ORDER" => "طلبية",
+        "SALE" => "بيع",
+        "PAYMENT" => "تحصيل",
+        "NO_SALE" => "بلا نتيجة",
+        "CLOSED" => "المحل مغلق",
+        _ => "لم تتم",
+    };
+
+    /// <summary>RepVisitListQuery.PlanName.</summary>
+    public static string VisitPlanName(bool planned) => planned ? "من خط السير" : "خارج الخط";
+
+    public const string RouteAlreadyPlanned = "عملاء خط السير موجودون في زيارات هذا اليوم.";
+    public const string ChooseVisit = "اختر الزيارة من القائمة.";
+    public const string RepDaySettled = "تمت تسوية يوم المندوب ";
 
     public static string PaymentTypeName(string type) => type == "CREDIT" ? "آجل" : "نقدي";
 

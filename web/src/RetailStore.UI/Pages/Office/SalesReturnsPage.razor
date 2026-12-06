@@ -3,6 +3,7 @@
 @inject SalesService Sales
 @inject PermissionService Permissions
 @inject UiLanguage L
+@inject RepDaySession RepDay
 
 @* The sales return on the web (docs/87): frmSalesReturn, modSales.PostSalesReturn.
    Template B (docs/ui-inventory.md section 8): PageHeader (new F4, save F2) -> the head (the invoice by its number, the
@@ -328,7 +329,7 @@ else
         {
             var req = new SalesReturnRequest(invoice!.SalesInvoiceID, reason, invoice.CashCustomer ? "CASH" : refund, method,
                                              invoice.Lines.Select(l => new ReturnLineRequest(l.SalesDetailID, qty[l.SalesDetailID], toStock[l.SalesDetailID])).ToArray());
-            var r = await Sales.PostSalesReturnAsync(UserInfo.Acting(user), req);
+            var r = await Sales.PostSalesReturnAsync(RepDay.Apply(UserInfo.Acting(user)), req);
             if (r.Status != SaveStatus.Saved)
             {
                 Show(r.Message, Severity.Error);

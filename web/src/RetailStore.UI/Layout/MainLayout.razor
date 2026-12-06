@@ -5,6 +5,7 @@
 @inject PermissionService Permissions
 @inject IJSRuntime JS
 @inject NavState NavMemory
+@inject RepDaySession RepDay
 @implements IDisposable
 
 @* The frame of every interactive page: the direction follows the language (Arabic rtl / English ltr), the light or dark
@@ -90,6 +91,23 @@
         <MudMainContent Class="erp-main">
             <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge" Class="pa-4">
                 <MustChangePasswordGuard />
+                @if (RepDay.Day is not null)
+                {
+                    @* modVanSales.StartActingAsRep: the documents of this session are the rep's until the work ends (docs/96) *@
+                    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mb-4 no-print erp-acting-rep"
+                              Icon="@Icons.Material.Outlined.LocalShipping">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+                            <span>@L.T("تعمل الآن باسم المندوب: البيع والمرتجع والتحصيل من مخزن السيارة وصندوق العهدة حتى تُنهي العمل باسمه.")</span>
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Info">
+                                @RepDay.RepName · <bdi dir="ltr">@RepDay.DayNumber</bdi>
+                            </MudChip>
+                            <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="rep-day"
+                                       StartIcon="@Icons.Material.Outlined.Today">@L.T("يوم المندوب")</MudButton>
+                            <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Error" OnClick="RepDay.Stop"
+                                       StartIcon="@Icons.Material.Outlined.Close">@L.T("إنهاء العمل باسم المندوب")</MudButton>
+                        </MudStack>
+                    </MudAlert>
+                }
                 <CascadingValue Name="ErpGroupLink" Value="groupLink" IsFixed="true">
                     @Body
                 </CascadingValue>
@@ -130,6 +148,7 @@
         groupLink = caption => links.TryGetValue(caption, out var href) ? href : null;
         Nav.LocationChanged += LocationChanged;
         NavMemory.Changed += Repaint;
+        RepDay.Changed += Repaint;
         current = CurrentItem(Nav.Uri);
     }
 
@@ -191,6 +210,7 @@
     {
         Nav.LocationChanged -= LocationChanged;
         NavMemory.Changed -= Repaint;
+        RepDay.Changed -= Repaint;
     }
 
     private async Task ToggleDark()

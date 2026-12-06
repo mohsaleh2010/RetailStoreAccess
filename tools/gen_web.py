@@ -43,7 +43,9 @@ WEB_SCREENS = [("products", "frmProducts"), ("customers", "frmCustomers"), ("sup
                ("accounts", "frmAccounts"), ("cash-boxes", "frmCashBoxes"), ("cash-box-users", "frmCashBoxUsers"),
                ("sales-reps", "frmSalesReps"), ("rep-targets", "frmRepTargets"), ("product-units", "frmProductUnits"),
                ("price-lists", "frmPriceLists"), ("price-list-items", "frmPriceListItems"), ("expenses", "frmExpenses"),
-               ("recurring-expenses", "frmRecurring")]
+               ("recurring-expenses", "frmRecurring"),
+               # batch 8E-1 (docs/96): the routes and the price lists of the reps
+               ("route-stops", "frmRouteStops"), ("rep-prices", "frmRepPrices")]
 
 # A combo of an Access screen whose row source filters its table: the web look-up of the same rows
 # (rows constant -> look-up name, C# filter on x, order, text). Other combos show every row of the table (the inactive
@@ -113,6 +115,9 @@ WEB_FORM_LAYOUT = {
     "frmProductUnits": dict(noun="وحدة الصنف", new="وحدة صنف جديدة", mode="dialog", style="sections", sections=[]),
     "frmPriceLists": dict(noun="قائمة الأسعار", new="قائمة أسعار جديدة", mode="dialog", style="sections", sections=[]),
     "frmPriceListItems": dict(noun="سعر القائمة", new="سعر جديد في قائمة", mode="dialog", style="sections", sections=[]),
+    # batch 8E-1 (docs/96)
+    "frmRouteStops": dict(noun="محطة خط السير", new="عميل جديد في خط السير", mode="dialog", style="sections", sections=[]),
+    "frmRepPrices": dict(noun="سعر المندوب", new="سعر مندوب جديد", mode="dialog", style="sections", sections=[]),
     "frmExpenses": dict(noun="المصروف", new="مصروف جديد", mode="dialog", style="sections", sections=[
         ("المصروف", ["ExpenseNumber", "ExpenseDate", "ExpenseTypeID", "SupplierInvoiceRef", "Description"]),
         ("المبلغ", ["CurrencyCode", "ExchangeRate", "ForeignAmount", "ForeignTax", "Amount", "Tax", "TotalAmount"]),

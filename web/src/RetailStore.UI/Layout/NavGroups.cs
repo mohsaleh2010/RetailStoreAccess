@@ -35,6 +35,10 @@ public static class NavGroups
             ("customers", Icons.Material.Outlined.People),
             ("sales-reps", Icons.Material.Outlined.Badge),
             ("rep-targets", Icons.Material.Outlined.TrackChanges),
+            ("rep-day", Icons.Material.Outlined.LocalShipping),
+            ("rep-visits", Icons.Material.Outlined.Route),
+            ("route-stops", Icons.Material.Outlined.Signpost),
+            ("rep-prices", Icons.Material.Outlined.Sell),
         ]),
         ("purchases", "المشتريات", Icons.Material.Outlined.LocalShipping,
         [

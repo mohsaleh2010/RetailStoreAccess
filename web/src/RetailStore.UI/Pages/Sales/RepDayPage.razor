@@ -1,0 +1,526 @@
+@page "/rep-day"
+@attribute [Authorize]
+@inject RepDayService Days
+@inject StockService Stock
+@inject PermissionService Permissions
+@inject RepDaySession Acting
+@inject NavigationManager Nav
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template D (plan 8, batch 8E-1, docs/96) for frmRepDay: PageHeader (the day number and its StatusChip, a new day F4, print
+   the settlement) -> DocLifecycle (open -> settled) -> a new day (the rep and the store the van loads from) or the day:
+   StatCards (sales, collections, the van now, the custody box now), the work of the day as buttons in the order of the day
+   (load, sell / return / receive as the rep, count the van, unload, close the custody box, settle) and the summary of
+   RepDaySummaryRows -> EntityGrid of the days (a row opens it). The logic is RepDayService = modVanSales with the
+   permission of its Access form; acting as the rep is RepDaySession (StartActingAsRep). *@
+<PageHeader Title="@L.T("يوم المندوب")" Description="@L.T("فتح يوم المندوب، وتحميل السيارة وتفريغها وجردها، والبيع باسمه، ثم التسوية")"
+            Icon="@NavGroups.IconOf("rep-day")" Group="@L.T("المبيعات")">
+    <Status>
+        @if (allowed && view is { } v)
+        {
+            <MudChip T="string" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.LocalShipping" Class="erp-status-chip">
+                <bdi class="erp-num">@v.Day.DayNumber</bdi>
+            </MudChip>
+            <StatusChip Status="@v.Day.Status" />
+        }
+    </Status>
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NoteAdd" OnClick="New" Disabled="busy">
+                @L.T("يوم جديد")<kbd class="erp-kbd">F4</kbd>
+            </MudButton>
+            @if (view is { } d)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" Href="@("reports?report=REP_DAYS")">
+                    @L.T("طباعة التسوية")
+                </MudButton>
+                @if (d.Day.Status == "OPEN")
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="Delete"
+                               Disabled="busy">@L.T("حذف اليوم")</MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.TaskAlt" OnClick="Settle"
+                               Disabled="busy">@L.T("إغلاق اليوم (التسوية)")</MudButton>
+                }
+            }
+            else
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.LockOpen" OnClick="Open"
+                           Disabled="busy">@L.T("فتح يوم")<kbd class="erp-kbd">F2</kbd></MudButton>
+            }
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnSave="SaveKey" OnNew="New" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+    }
+    <DocLifecycle Steps="LifecycleSteps" />
+
+    @if (view is { } v)
+    {
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="12" sm="6" lg="3">
+                <StatCard Title="@L.T("المبيعات")" Icon="@Icons.Material.Outlined.PointOfSale"
+                          Subtitle="@(v.InvoiceCount + " " + L.T("فاتورة"))">
+                    <ValueContent><MoneyText Value="v.SalesTotal" ShowCurrency="true" /></ValueContent>
+                </StatCard>
+            </MudItem>
+            <MudItem xs="12" sm="6" lg="3">
+                <StatCard Title="@L.T("التحصيل من العملاء")" Icon="@Icons.Material.Outlined.Payments" Color="Color.Secondary">
+                    <ValueContent><MoneyText Value="v.Collections" ShowCurrency="true" /></ValueContent>
+                </StatCard>
+            </MudItem>
+            <MudItem xs="12" sm="6" lg="3">
+                <StatCard Title="@L.T("الباقي في السيارة الآن")" Icon="@Icons.Material.Outlined.Inventory2" Color="Color.Info"
+                          Subtitle="@L.T("بمتوسط التكلفة")">
+                    <ValueContent><MoneyText Value="v.VanValue" ShowCurrency="true" /></ValueContent>
+                </StatCard>
+            </MudItem>
+            <MudItem xs="12" sm="6" lg="3">
+                <StatCard Title="@L.T("رصيد صندوق العهدة الآن")" Icon="@Icons.Material.Outlined.Savings" Color="Color.Success">
+                    <ValueContent><MoneyText Value="v.BoxBalance" ShowCurrency="true" /></ValueContent>
+                </StatCard>
+            </MudItem>
+        </MudGrid>
+
+        <div class="erp-doc mb-4">
+            <div class="erp-doc-main">
+                <MudPaper Outlined="true" Class="pa-4 mb-4">
+                    <dl class="erp-info-list">
+                        <dt>@L.T("المندوب")</dt><dd>@v.Day.RepName</dd>
+                        <dt>@L.T("التاريخ")</dt><dd><bdi class="erp-num erp-nowrap" dir="ltr">@Stamp(v.Day.OpenedAt)</bdi></dd>
+                        <dt>@L.T("مخزن السيارة")</dt><dd>@v.Day.VanName</dd>
+                        <dt>@L.T("صندوق العهدة")</dt><dd>@v.Day.BoxName</dd>
+                        <dt>@L.T("يحمّل من")</dt><dd>@v.StoreName</dd>
+                        @if (v.Day.SettledAt is { } at)
+                        {
+                            <dt>@L.T("وقت التسوية")</dt><dd><bdi class="erp-num erp-nowrap" dir="ltr">@Stamp(at)</bdi></dd>
+                        }
+                    </dl>
+                </MudPaper>
+
+                @if (v.Day.Status == "OPEN")
+                {
+                    <MudPaper Outlined="true" Class="pa-4 mb-4">
+                        <MudText Typo="Typo.h6" Class="mb-3">@L.T("عمل اليوم")</MudText>
+                        <MudGrid Spacing="3">
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudButton Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Outlined.Upload"
+                                           OnClick="Load" Disabled="busy">@L.T("تحميل السيارة")</MudButton>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudButton Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Outlined.ShoppingCart"
+                                           OnClick="@(() => ActAs("pos"))" Disabled="busy">@L.T("بيع")</MudButton>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudButton Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Outlined.AssignmentReturn"
+                                           OnClick="@(() => ActAs("sales-returns"))" Disabled="busy">@L.T("مرتجع")</MudButton>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudButton Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Outlined.Payments"
+                                           OnClick="@(() => ActAs("payments"))" Disabled="busy">@L.T("تحصيل")</MudButton>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudButton Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Outlined.Checklist"
+                                           OnClick="Count" Disabled="busy">@L.T("جرد السيارة")</MudButton>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudButton Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Outlined.Download"
+                                           OnClick="Unload" Disabled="busy">@L.T("تفريغ السيارة")</MudButton>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudButton Variant="Variant.Outlined" FullWidth="true" StartIcon="@Icons.Material.Outlined.LockClock"
+                                           OnClick="@(() => ActAs("cash-closing"))" Disabled="busy">@L.T("تصفية الصندوق")</MudButton>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="8" Class="d-flex align-center">
+                                @if (Acting.Day?.RepDayID == v.Day.RepDayID)
+                                {
+                                    <MudButton Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Close"
+                                               OnClick="Acting.Stop">@L.T("إنهاء العمل باسم المندوب")</MudButton>
+                                }
+                                else
+                                {
+                                    <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                                        @L.T("البيع والمرتجع والتحصيل والتصفية تعمل باسم المندوب: من مخزن السيارة وصندوق العهدة.")
+                                    </MudText>
+                                }
+                            </MudItem>
+                        </MudGrid>
+                    </MudPaper>
+                }
+            </div>
+            <aside class="erp-doc-side">
+                <MudPaper Outlined="true" Class="pa-4 erp-summary">
+                    <MudText Typo="Typo.h6" Class="mb-3">@L.T("تسوية اليوم")</MudText>
+                    <dl class="erp-summary-list">
+                        @foreach (var line in v.Lines)
+                        {
+                            @if (line.Amount is null)
+                            {
+                                <dt class="erp-summary-grand">@L.T(line.Caption)</dt><dd></dd>
+                            }
+                            else
+                            {
+                                <dt>@CaptionOf(line.Caption)</dt><dd><MoneyText Value="line.Amount.Value" /></dd>
+                            }
+                        }
+                    </dl>
+                </MudPaper>
+            </aside>
+        </div>
+    }
+    else
+    {
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudText Typo="Typo.h6" Class="mb-3">@L.T("يوم جديد")</MudText>
+            @if (reps.Count == 0)
+            {
+                <EmptyState Icon="@Icons.Material.Outlined.LocalShipping" Title="@L.T("لا يوجد مندوب له مخزن سيارة نشط")"
+                            Text="@L.T("أنشئه في «المخازن» بنوع «سيارة مندوب» واختر المندوب.")" />
+            }
+            else
+            {
+                <MudGrid Spacing="3">
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudSelect T="int" @bind-Value="repId" Label="@L.T("المندوب")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   Dense="true" data-erp-first="true">
+                            <MudSelectItem T="int" Value="0">&nbsp;</MudSelectItem>
+                            @foreach (var r in reps)
+                            {
+                                <MudSelectItem T="int" Value="@r.SalesRepID">@r.RepName</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudSelect T="int" @bind-Value="storeId" Label="@L.T("المخزن الذي تُحمَّل منه السيارة")" Variant="Variant.Outlined"
+                                   Margin="Margin.Dense" Dense="true">
+                            @foreach (var w in warehouses)
+                            {
+                                <MudSelectItem T="int" Value="@w.Id">@w.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" md="4" Class="d-flex align-start">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.LockOpen"
+                                   OnClick="Open" Disabled="busy">@L.T("فتح يوم")</MudButton>
+                    </MudItem>
+                </MudGrid>
+            }
+        </MudPaper>
+    }
+
+    <FilterPanel ShowDates="false" OnShow="LoadList" OnClear="Reset" Busy="listBusy" Title="@L.T("أيام المندوبين")" Class="no-print">
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="string" Value="status" ValueChanged="StatusChanged" Label="@L.T("الحالة")" Variant="Variant.Outlined"
+                       Margin="Margin.Dense" Dense="true">
+                <MudSelectItem T="string" Value="@string.Empty">@L.T("الكل")</MudSelectItem>
+                <MudSelectItem T="string" Value="@("OPEN")">@L.T("مفتوح")</MudSelectItem>
+                <MudSelectItem T="string" Value="@("SETTLED")">@L.T("تمت تسويته")</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+    </FilterPanel>
+    <EntityGrid T="RepDayRow" Items="rows" Title="@L.T("أيام المندوبين")" Export="export" ExportName="@L.T("يوم المندوب")"
+                Loading="listBusy" Filterable="false" RowClick="r => Show(r.RepDayID)" RowClass="RowClassOf"
+                EmptyText="@L.T("لا يوجد يوم. اختر المندوب ثم «فتح يوم».")">
+        <Columns>
+            <PropertyColumn T="RepDayRow" TProperty="string" Property="r => r.DayNumber" Title="@L.T("رقم اليوم")" />
+            <TemplateColumn T="RepDayRow" Title="@L.T("التاريخ")" SortBy="r => r.DayDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Day(context.Item.DayDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="RepDayRow" TProperty="string" Property="r => r.RepName" Title="@L.T("المندوب")" />
+            <PropertyColumn T="RepDayRow" TProperty="string" Property="r => r.VanName" Title="@L.T("مخزن السيارة")" />
+            <PropertyColumn T="RepDayRow" TProperty="string" Property="r => r.BoxName" Title="@L.T("صندوق العهدة")" />
+            <TemplateColumn T="RepDayRow" Title="@L.T("الحالة")" SortBy="r => r.Status">
+                <CellTemplate><StatusChip Status="@context.Item.Status" /></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? DayId { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, listBusy;
+    private string denied = "", message = "", status = "";
+    private Severity severity = Severity.Info;
+    private int repId, storeId;
+    private RepDayView? view;
+    private List<RepDayRow> rows = [];
+    private List<RepDayRep> reps = [];
+    private List<(int Id, string Name)> warehouses = [];
+    private List<GridExport<RepDayRow>> export = [];
+
+    private ActingUser Who => UserInfo.Acting(user);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), RepDayService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        export =
+        [
+            new(L.T("رقم اليوم"), r => r.DayNumber),
+            new(L.T("التاريخ"), r => Day(r.DayDate)),
+            new(L.T("المندوب"), r => r.RepName),
+            new(L.T("مخزن السيارة"), r => r.VanName),
+            new(L.T("صندوق العهدة"), r => r.BoxName),
+            new(L.T("الحالة"), r => L.T(StatusStyles.For(r.Status).Caption)),
+        ];
+        reps = await Days.RepsAsync(L.English);
+        (warehouses, _) = await Stock.WarehousesAsync(UserInfo.EmployeeId(user), L.English);
+        storeId = warehouses.FirstOrDefault(w => w.Id == 1).Id is > 0 ? 1 : warehouses.FirstOrDefault().Id;   // MAIN_WAREHOUSE_ID
+        await LoadList();
+        int? first = DayId ?? Acting.Day?.RepDayID ?? rows.FirstOrDefault()?.RepDayID;               // RepDayLoad: the latest day
+        if (first is { } id)
+        {
+            await Show(id);
+        }
+    }
+
+    /// <summary>The cycle of a day: OPEN, then SETTLED.</summary>
+    private IReadOnlyList<LifecycleStep> LifecycleSteps
+    {
+        get
+        {
+            var cycle = new (string, string, string)[]
+            {
+                ("OPEN", L.T("مفتوح"), Icons.Material.Outlined.LockOpen),
+                ("SETTLED", L.T("تمت تسويته"), Icons.Material.Outlined.TaskAlt),
+            };
+            if (view is not { } v)
+            {
+                return Lifecycle.Steps(cycle, "OPEN");
+            }
+            return Lifecycle.Steps(cycle, v.Day.Status, code => code switch
+            {
+                "OPEN" => Stamp(v.Day.OpenedAt),
+                "SETTLED" when v.Day.SettledAt is { } at => Stamp(at),
+                _ => null,
+            });
+        }
+    }
+
+    private static string Stamp(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+    private static string Day(DateTime d) => d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>A caption with a count in brackets (the sales invoices of the day) is translated without its count.</summary>
+    private string CaptionOf(string caption)
+    {
+        int open = caption.IndexOf(" (", StringComparison.Ordinal);
+        return open > 0 && caption.EndsWith(')') && caption[(open + 2)..^1].All(char.IsDigit)
+            ? L.T(caption[..open]) + caption[open..]
+            : L.T(caption);
+    }
+
+    private string RowClassOf(RepDayRow r, int _) => view?.Day.RepDayID == r.RepDayID ? "erp-row-selected" : "";
+
+    private async Task LoadList()
+    {
+        listBusy = true;
+        try
+        {
+            rows = await Days.DaysAsync(L.English, status);
+        }
+        finally
+        {
+            listBusy = false;
+        }
+    }
+
+    private async Task StatusChanged(string value)
+    {
+        status = value;
+        await LoadList();
+    }
+
+    private async Task Reset()
+    {
+        status = "";
+        await LoadList();
+    }
+
+    private async Task Show(int id)
+    {
+        message = "";
+        view = await Days.DayViewAsync(id, L.English);
+    }
+
+    private void New()
+    {
+        view = null;
+        message = "";
+        repId = 0;
+    }
+
+    private async Task SaveKey()
+    {
+        if (view is null && !busy)
+        {
+            await Open();
+        }
+    }
+
+    private void Refused(string text)
+    {
+        message = text;
+        severity = Severity.Warning;
+    }
+
+    /// <summary>RepDayOpen: the day of the rep chosen, then it is shown.</summary>
+    private async Task Open()
+    {
+        busy = true;
+        message = "";
+        try
+        {
+            var r = await Days.OpenAsync(Who, repId == 0 ? null : repId, storeId == 0 ? null : storeId);
+            if (r.Status != SaveStatus.Saved)
+            {
+                Refused(r.Message);
+                return;
+            }
+            await LoadList();
+            await Show(r.Id);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task<StockResult?> Run(Func<Task<StockResult>> action)
+    {
+        busy = true;
+        message = "";
+        try
+        {
+            var r = await action();
+            if (r.Status != SaveStatus.Saved)
+            {
+                Refused(r.Message);
+                return null;
+            }
+            return r;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>LOAD: a draft transfer store -> van, opened on /transfers for its lines, then «send».</summary>
+    private async Task Load()
+    {
+        if (await Run(() => Days.LoadAsync(Who, view!.Day.RepDayID)) is { } r)
+        {
+            Nav.NavigateTo("transfers?id=" + r.Id);
+        }
+    }
+
+    /// <summary>UNLOAD: a draft transfer van -> store with everything left in the van, opened on /transfers.</summary>
+    private async Task Unload()
+    {
+        if (await Run(() => Days.UnloadAsync(Who, view!.Day.RepDayID)) is { } r)
+        {
+            Nav.NavigateTo("transfers?id=" + r.Id);
+        }
+    }
+
+    /// <summary>COUNT: acting as the rep, then the open count of the van (else a new one) on /stock-count.</summary>
+    private async Task Count()
+    {
+        if (!await StartActing())
+        {
+            return;
+        }
+        if (await Run(() => Days.CountAsync(Who, view!.Day.RepDayID)) is { } r)
+        {
+            Nav.NavigateTo("stock-count?id=" + r.Id);
+        }
+    }
+
+    private async Task<bool> StartActing()
+    {
+        var v = view!;
+        var (problem, day) = await Days.ActAsync(Who, v.Day.RepDayID);
+        if (day is null)
+        {
+            Refused(problem);
+            return false;
+        }
+        Acting.Start(day, v.Day.DayNumber, v.Day.RepName);
+        return true;
+    }
+
+    /// <summary>SALE / RETURN / PAYMENT / CASH: acting as the rep (StartActingAsRep), then the screen of the work.</summary>
+    private async Task ActAs(string route)
+    {
+        if (await StartActing())
+        {
+            Nav.NavigateTo(route);
+        }
+    }
+
+    private async Task Settle()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إغلاق اليوم (التسوية)"), L.T("إغلاق يوم المندوب؟ لا يُفتح بعد إغلاقه."),
+                                          L.T("إغلاق اليوم"), Color.Primary))
+        {
+            return;
+        }
+        int id = view!.Day.RepDayID;
+        if (await Run(() => Days.SettleAsync(Who, id)) is { } r)
+        {
+            if (Acting.Day?.RepDayID == id)
+            {
+                Acting.Stop();
+            }
+            await LoadList();
+            await Show(id);
+            message = r.Message.Length > 0 ? r.Message : WorkPages.RepDaySettled + r.Number;
+            severity = r.Message.Length > 0 ? Severity.Warning : Severity.Success;
+        }
+    }
+
+    private async Task Delete()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف اليوم"), L.T("حذف يوم المندوب؟"), L.T("حذف")))
+        {
+            return;
+        }
+        int id = view!.Day.RepDayID;
+        if (await Run(() => Days.DeleteAsync(Who, id)) is not null)
+        {
+            if (Acting.Day?.RepDayID == id)
+            {
+                Acting.Stop();
+            }
+            await LoadList();
+            view = null;
+            if (rows.FirstOrDefault() is { } latest)
+            {
+                await Show(latest.RepDayID);
+            }
+        }
+    }
+}
