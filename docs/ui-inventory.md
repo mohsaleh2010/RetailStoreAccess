@@ -116,6 +116,9 @@
 | 89 | `/audit-log` | `Pages/Admin/AuditLogPage.razor` | إعدادات | C (الفترة والمستخدم والعملية والجدول والسجل، العدد، العمليات، الحقول قبل وبعد والتفاصيل، طباعة الفترة) | 106 | ✅ الدفعة 8ط (بانتظار الموافقة) |
 | 90 | `/search` | `Pages/Admin/SearchPage.razor` | تقارير | C (النوع والنص والفترة للفواتير، النتائج بأعمدة النوع، النقر يفتح الشاشة) | 106 | ✅ الدفعة 8ط (بانتظار الموافقة) |
 | 91 | `/settings` | `Pages/SettingsPage.razor` (صف `WEB_SCREENS`) | إعدادات | E (خمس بطاقات: بيانات المحل، الدولة والضريبة، العنوان الوطني، البيع والتشغيل، النسخ الاحتياطي والملفات؛ اسم المحل ودولة التشغيل مقفلان) | 106 | ✅ الدفعة 8ط (بانتظار الموافقة) |
+| 92 | `/einvoices` | `Pages/EInvoicing/EInvoicesPage.razor` | مبيعات | C + عمليات (البيئة والتفعيل، بطاقات المنصة والمعروض والمتأخر، الفترة والحالة، طلبات المستند المختار، إرسال / تحديث / إلغاء) | 107 | ✅ الدفعة 8ي-1 (بانتظار الموافقة) |
+| 93 | `/office-sync` | `Pages/Admin/OfficeSyncPage.razor` | إعدادات | D (سطر الحالة، ثلاث بطاقات، الإعداد، سجل التشغيل، تشغيل الآن) | 107 | ✅ الدفعة 8ي-1 (بانتظار الموافقة) |
+| 94 | `/english-names` | `Pages/Admin/EnglishNamesPage.razor` | إعدادات | B (الجدول و«بدون اسم إنجليزي فقط»، جدول الأسماء بخانة تُكتب، الملخص الجانبي، اقتراح وحفظ) | 107 | ✅ الدفعة 8ي-1 (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 
@@ -710,5 +713,10 @@
 الوثيقة: `docs/106-Web-Users-Settings.md`. `/users` و`/settings` صفان في `WEB_SCREENS` (A بنافذة تبويبات، وE بصفحة بطاقات `Single`)؛ و`/roles` و`/user-screens` بالقالب B (رأس الاختيار ثم `EntityGrid` بخانات الاختيار وأزرار الكل / لا شيء)؛ و`/audit-log` و`/search` بالقالب C (`FilterPanel`، سطر العدد، `EntityGrid`، والتفاصيل تحت السطر المختار).
 - `DataScreenFields` يعرض لسطر حالة كلمة المرور في سجل المستخدم المحفوظ زرّي «كلمة المرور» (`UserPasswordDialog` على `EntityDialog`) و«فك القفل».
 - `DataScreen` / `DataScreenRecord` / `DataScreenFields` تمرر المستخدم إلى `StateAsync` / `InfoAsync` (الحقول المقفلة لهذا المستخدم).
+- لا مكون مشترك جديد ولا صنف CSS جديد.
+- اللقطات: فاتح / داكن، عربي / إنجليزي، 1440 / 768 بكسل، بلا تمرير أفقي للصفحة.
+
+## 43) الخطة 8، الدفعة 8ي-1: الفاتورة الإلكترونية ومهام المكتب والأسماء الإنجليزية (✅ بانتظار الموافقة)
+الوثيقة: `docs/107-Web-EInvoicing-Office-Names.md`. `/einvoices` بالقالب C مع عمليات (بطاقة الإعداد، `StatCard`، `FilterPanel`، `EntityGrid`، ثم طلبات المستند المختار وأزراره، والإلغاء بنافذة `EInvoiceCancelDialog` على `EntityDialog`)؛ و`/office-sync` بالقالب D (تنبيه الحالة، `StatCard`، الإعداد، سجل التشغيل)؛ و`/english-names` بالقالب B (رأس الاختيار، `EntityGrid` بخانة الاسم الإنجليزي، الملخص في `erp-doc-side`، والسؤال قبل ترك ما لم يُحفظ).
 - لا مكون مشترك جديد ولا صنف CSS جديد.
 - اللقطات: فاتح / داكن، عربي / إنجليزي، 1440 / 768 بكسل، بلا تمرير أفقي للصفحة.

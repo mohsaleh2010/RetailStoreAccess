@@ -704,6 +704,7 @@ WEB_EN = {
     "لا توجد مستندات بهذا الاختيار في الفترة": "No documents for this choice in the period",
     "لم تُحفظ بعد": "Not saved yet",
     "لم يُرسل هذا المستند بعد": "This document was not sent yet",
+    "غير مفعّلة": "Not enabled",
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

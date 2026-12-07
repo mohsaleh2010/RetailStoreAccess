@@ -49,7 +49,7 @@ else if (state is not null)
             @L.T("آخر تشغيل:") <bdi class="erp-num" dir="ltr">@When(at)</bdi>
             @if (state.LastResult.Length > 0)
             {
-                <span> - <bdi>@L.T(state.LastResult)</bdi></span>
+                <span>@(" - ")<bdi>@L.T(state.LastResult)</bdi></span>
             }
         }
         else
@@ -58,7 +58,7 @@ else if (state is not null)
         }
         @if (state.AutoNote.Length > 0)
         {
-            <span> @L.T(state.AutoNote)</span>
+            <span>@(" " + L.T(state.AutoNote))</span>
         }
     </MudAlert>
 

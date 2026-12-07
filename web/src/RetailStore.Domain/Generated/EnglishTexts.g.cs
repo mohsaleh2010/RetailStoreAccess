@@ -3035,6 +3035,7 @@ public static partial class EnglishTexts
         ["غير مسموح بالآجل"] = "Credit not allowed",
         ["غير مسموح له بالبيع الآجل"] = "is not allowed to buy on credit",
         ["غير مطابق"] = "is not",
+        ["غير مفعّلة"] = "Not enabled",
         ["غير مقفلة"] = "Not closed",
         ["غير ملائم"] = "Unsuitable",
         ["غير موجودة أو غير نشطة"] = "does not exist or is not active",

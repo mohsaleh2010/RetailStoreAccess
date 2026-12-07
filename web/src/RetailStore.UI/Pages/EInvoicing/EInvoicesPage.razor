@@ -76,8 +76,7 @@ else if (state is not null)
     <MudGrid Spacing="3" Class="mb-4">
         <MudItem xs="12" sm="4">
             <StatCard Title="@L.T("المنصة")" Icon="@Icons.Material.Outlined.Cloud" Color="Color.Primary"
-                      Value="@(state.Enabled ? L.T(state.PlatformName) : L.T("الفاتورة الإلكترونية غير مفعّلة (الإعدادات)"))"
-                      Subtitle="@(state.Enabled ? L.T(state.EnvironmentName) : null)" />
+                      Value="@(state.Enabled ? L.T(state.EnvironmentName) : L.T("غير مفعّلة"))" Subtitle="@L.T(state.PlatformName)" />
         </MudItem>
         <MudItem xs="12" sm="4">
             <StatCard Title="@L.T("المستندات المعروضة")" Icon="@Icons.Material.Outlined.Description" Color="Color.Info"
@@ -109,7 +108,7 @@ else if (state is not null)
                     ExportName="@L.T("الفاتورة الإلكترونية")" EmptyText="@L.T("لا توجد مستندات بهذا الاختيار في الفترة")">
             <Columns>
                 <TemplateColumn T="EInvoiceDocRow" Title="@L.T("رقم المستند")" SortBy="r => r.DocNumber">
-                    <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.DocNumber</bdi></CellTemplate>
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@context.Item.DocNumber</bdi></CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="EInvoiceDocRow" Title="@L.T("التاريخ")" SortBy="r => r.DocDate">
                     <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@When(context.Item.DocDate)</bdi></CellTemplate>
