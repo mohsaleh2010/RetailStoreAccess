@@ -1,0 +1,216 @@
+@page "/english-names"
+@attribute [Authorize]
+@inject EnglishNamesService Names
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template B (docs/ui-inventory.md section 8) for frmEnglishNames + frmEnglishNameLines (plan 8, batch 8J-1, docs/107): PageHeader
+   (suggest for the empty ones, save F2) -> the head (the table or all, «without an English name only», refresh: EnglishNamesShow)
+   -> the lines: each name with its English name typed in the grid -> the summary card (records, changed). «Suggest» writes
+   Transliterate in the empty names only (EnglishNamesSuggest), nothing is saved until «save» (SaveEnglishNameRows). The work is
+   EnglishNamesService = modEnglishNames, with the permission of frmEnglishNames. *@
+<PageHeader Title="@L.T("الأسماء الإنجليزية")" Description="@L.T("اسم إنجليزي لكل عميل ومورد ومنتج وصندوق وحساب: يظهر في الواجهة الإنجليزية")"
+            Icon="@NavGroups.IconOf("english-names")" Group="@L.T("الإعدادات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AutoFixHigh" Disabled="busy" OnClick="Suggest">
+                @L.T("اقتراح للفارغ")
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" Disabled="busy || ChangedCount == 0" OnClick="Save">
+                @L.T("حفظ") <kbd class="erp-kbd">F2</kbd>
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (note is not null)
+    {
+        <MudAlert Severity="@(note.Warning ? Severity.Warning : Severity.Success)" Variant="Variant.Outlined" Class="mb-4 erp-prewrap"
+                  role="@(note.Warning ? "alert" : "status")" ShowCloseIcon="true" CloseIconClicked="() => note = null">
+            @L.T(note.Message)
+        </MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4 no-print">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="5">
+                <MudSelect T="string" Value="table" ValueChanged="TableChanged" Label="@L.T("الجدول")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                           Dense="true" Disabled="busy">
+                    <MudSelectItem T="string" Value="@EnglishNamesService.AllTables">@L.T("كل الجداول")</MudSelectItem>
+                    @foreach (var t in RetailStore.Domain.Common.Transliteration.Tables)
+                    {
+                        <MudSelectItem T="string" Value="@t.Table">@L.T(t.Caption)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4" Class="d-flex align-center">
+                <MudSwitch T="bool" Value="missingOnly" ValueChanged="MissingChanged" Color="Color.Primary" Disabled="busy"
+                           Label="@L.T("بدون اسم إنجليزي فقط")" />
+            </MudItem>
+            <MudItem xs="12" md="3" Class="d-flex align-center">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Refresh" Disabled="busy" OnClick="Refresh">
+                    @L.T("تحديث القائمة")
+                </MudButton>
+            </MudItem>
+            <MudItem xs="12">
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                    @L.T("زر الاقتراح يكتب الاسم العربي بحروف لاتينية في الخانات الفارغة فقط. راجعه وعدّله ثم احفظ. الاسم الفارغ يظهر بالعربية في الواجهة الإنجليزية.")
+                </MudText>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <div class="erp-doc">
+        <div class="erp-doc-main">
+            <EntityGrid T="EnglishNameRow" Items="rows" Title="@L.T("الأسماء")" Loading="busy" Filterable="false" RowsPerPage="50"
+                        SearchText="@(r => r.ArabicName + " " + r.EnglishName)" EmptyText="@L.T("لا توجد أسماء بهذا الاختيار")"
+                        RowClass="@((r, _) => r.Changed ? "erp-row-selected" : "")">
+                <Columns>
+                    <TemplateColumn T="EnglishNameRow" Title="@L.T("الجدول")" SortBy="r => r.TableTitle">
+                        <CellTemplate>@L.T(context.Item.TableTitle)</CellTemplate>
+                    </TemplateColumn>
+                    <PropertyColumn T="EnglishNameRow" TProperty="string" Property="r => r.ArabicName" Title="@L.T("الاسم بالعربية")" />
+                    <TemplateColumn T="EnglishNameRow" Title="@L.T("الاسم بالإنجليزية")" SortBy="@(r => r.EnglishName ?? string.Empty)">
+                        <CellTemplate>
+                            <MudTextField T="string" Value="context.Item.EnglishName" ValueChanged="v => context.Item.EnglishName = v"
+                                          Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="context.Item.MaxLen" dir="ltr"
+                                          Immediate="true" aria-label="@L.T("الاسم بالإنجليزية")" />
+                        </CellTemplate>
+                    </TemplateColumn>
+                </Columns>
+            </EntityGrid>
+        </div>
+        <aside class="erp-doc-side">
+            <MudPaper Outlined="true" Class="pa-4">
+                <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("الملخص")</MudText>
+                <div class="d-flex justify-space-between mb-2">
+                    <MudText Typo="Typo.body2">@L.T("السجلات")</MudText>
+                    <MudText Typo="Typo.body2"><bdi class="erp-num">@rows.Count</bdi></MudText>
+                </div>
+                <div class="d-flex justify-space-between mb-2">
+                    <MudText Typo="Typo.body2">@L.T("بلا اسم إنجليزي")</MudText>
+                    <MudText Typo="Typo.body2"><bdi class="erp-num">@rows.Count(r => string.IsNullOrWhiteSpace(r.EnglishName))</bdi></MudText>
+                </div>
+                <div class="d-flex justify-space-between mb-4">
+                    <MudText Typo="Typo.body2" Color="Color.Primary">@L.T("لم تُحفظ بعد")</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Primary"><bdi class="erp-num">@ChangedCount</bdi></MudText>
+                </div>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" StartIcon="@Icons.Material.Outlined.Save"
+                           Disabled="busy || ChangedCount == 0" OnClick="Save">@L.T("حفظ")</MudButton>
+            </MudPaper>
+        </aside>
+    </div>
+    <KeyboardShortcuts OnSave="Save" />
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, missingOnly = true;
+    private string denied = "", table = EnglishNamesService.AllTables;
+    private List<EnglishNameRow> rows = [];
+    private ScreenNote? note;
+
+    private int ChangedCount => rows.Count(r => r.Changed);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), EnglishNamesService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            await Load();
+        }
+    }
+
+    /// <summary>EnglishNamesShow.</summary>
+    private async Task Load()
+    {
+        busy = true;
+        try
+        {
+            rows = await Names.ListAsync(table, missingOnly);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>Another choice drops what was typed and not saved: asked first.</summary>
+    private async Task<bool> MayDropAsync() =>
+        ChangedCount == 0 || await ConfirmDialog.AskAsync(Dialogs, L.T("الأسماء الإنجليزية"),
+                                                          L.T("توجد أسماء لم تُحفظ بعد. هل تريد تركها؟"), L.T("متابعة"));
+
+    private async Task TableChanged(string t)
+    {
+        if (await MayDropAsync())
+        {
+            table = t;
+            await Load();
+        }
+    }
+
+    private async Task MissingChanged(bool on)
+    {
+        if (await MayDropAsync())
+        {
+            missingOnly = on;
+            await Load();
+        }
+    }
+
+    private async Task Refresh()
+    {
+        if (await MayDropAsync())
+        {
+            await Load();
+        }
+    }
+
+    /// <summary>EnglishNamesSuggest.</summary>
+    private void Suggest()
+    {
+        int n = EnglishNamesService.Suggest(rows);
+        note = ScreenNote.Info(EnglishNamesService.SuggestedMessage(n));
+    }
+
+    /// <summary>SaveEnglishNames: the changed lines, then the list again.</summary>
+    private async Task Save()
+    {
+        if (busy || ChangedCount == 0)
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            var changes = rows.Where(r => r.Changed).Select(r => new EnglishNameChange(r.Table, r.Key, r.EnglishName)).ToList();
+            var (problem, saved) = await Names.SaveAsync(UserInfo.Acting(user), changes);
+            if (problem.Length > 0)
+            {
+                note = ScreenNote.Warn(problem);
+                return;
+            }
+            note = ScreenNote.Info(EnglishNamesService.SavedMessage(saved));
+            rows = await Names.ListAsync(table, missingOnly);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

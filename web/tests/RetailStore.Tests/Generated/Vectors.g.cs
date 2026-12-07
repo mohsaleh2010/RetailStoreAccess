@@ -67,6 +67,25 @@ public static class Vectors
         ("", ""),
     ];
 
+    /// <summary>tools/translit.py: an Arabic name -> the English name suggested (modEnglishNames.Transliterate); docs/42, docs/107.</summary>
+    public static readonly (string Arabic, string English)[] Transliterations =
+    [
+        ("مؤسسة النور للتجارة", "Establishment Al-Nor Trading"),
+        ("شركة محمد عبدالله وشركاه", "Company Mohammed Abdullah and Partners"),
+        ("عبدالكريم", "Abdulkrim"),
+        ("يوسف الوليد", "Yousef Al-Wlid"),
+        ("وليد", "Wlid"),
+        ("صندوق الفرع الرئيسي", "Box Al-Branch Main"),
+        ("مَكتبُ الرياض ١٢", "Office Riyadh 12"),
+        ("الخزينة، فرع جدة؛ ؟", "Treasury, Branch Jeddah, ?"),
+        ("بنك  الراجحي", "Bank Al-Rajhi"),
+        ("ء", ""),
+        ("Shop 1", "Shop 1"),
+        ("", ""),
+        ("  عميل  نقدي  ", "Customer Cash"),
+        ("آل سعود", "Al Saud"),
+    ];
+
     public static readonly (string Label, bool IncludeVat, decimal InvoiceDiscount, (decimal Qty, decimal Price, decimal Discount, decimal Rate)[] Lines,
                             (decimal Unit, decimal Discount, decimal Net, decimal Tax, decimal Total)[] Out,
                             (decimal SubTotal, decimal Discount, decimal Taxable, decimal Tax, decimal Total) Totals)[] Pricing =

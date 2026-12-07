@@ -62,6 +62,10 @@ public static class WorkPages
         new("user-screens", "frmUserScreens", "صلاحيات الشاشات", "الشاشات التي يفتحها كل مستخدم، والإضافة والتعديل والحذف في كل شاشة"),
         new("audit-log", "frmAuditLog", "سجل التدقيق", "من أضاف أو عدّل أو حذف، ومتى، ومن أي جهاز، والقيم قبل وبعد"),
         new("search", "frmSearch", "البحث المتقدم", "ابحث بالاسم أو الكود أو الباركود أو رقم الفاتورة أو الجوال"),
+        // plan 8, batch 8J-1 (docs/107): e-invoicing, the office tasks and the English names
+        new("einvoices", "frmEInvoices", "الفاتورة الإلكترونية", "حالة إرسال فواتير البيع والمرتجعات للمنظومة، وإعادة الإرسال"),
+        new("office-sync", "frmOfficeSync", "مهام المكتب", "تحديث القيود وإرسال الفواتير الإلكترونية لمستندات الويب ونقاط البيع وتطبيق المندوب"),
+        new("english-names", "frmEnglishNames", "الأسماء الإنجليزية", "اسم إنجليزي لكل عميل ومورد ومنتج وصندوق وحساب: يظهر في الواجهة الإنجليزية"),
     ];
 
     // ------------------------------------------------------------------ the users screens (batch 8I, docs/106): modSecurityScreens

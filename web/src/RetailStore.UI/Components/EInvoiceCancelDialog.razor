@@ -1,0 +1,27 @@
+@inject EInvoiceScreenService EInvoices
+@inject UiLanguage L
+
+@* The InputBox of EInvoicesCancelPicked (frmEInvoices, Egypt): the reason of the cancellation sent to ETA. The work is
+   EInvoiceScreenService.CancelPickedAsync; its answer goes back to the page through OnDone (an empty reason does nothing). *@
+<EntityDialog Title="@L.T("إلغاء المستند")" Icon="@Icons.Material.Outlined.Cancel" OnSave="SaveAsync" SaveText="@L.T("إلغاء المستند")">
+    <MudText Typo="Typo.subtitle2" Color="Color.Primary" Class="mb-3"><bdi dir="ltr">@DocNumber</bdi></MudText>
+    <MudTextField @bind-Value="reason" Label="@L.T("سبب إلغاء المستند لدى المصلحة:")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                  Lines="2" data-erp-first="true" />
+</EntityDialog>
+
+@code {
+    [Parameter] public string DocKind { get; set; } = "";
+    [Parameter] public int DocId { get; set; }
+    [Parameter] public string DocNumber { get; set; } = "";
+    [Parameter] public ClaimsPrincipal? User { get; set; }
+    [Parameter] public EventCallback<ScreenNote?> OnDone { get; set; }
+
+    private string reason = "";
+
+    private async Task<string> SaveAsync()
+    {
+        var note = await EInvoices.CancelPickedAsync(UserInfo.Acting(User), DocKind, DocId, reason);
+        await OnDone.InvokeAsync(note);
+        return "";
+    }
+}

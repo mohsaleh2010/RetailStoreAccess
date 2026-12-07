@@ -851,6 +851,51 @@ public static partial class EnglishTexts
 """
 
 
+def build_english_names() -> str:
+    """The tables of frmEnglishNames (master_en.names_screen_specs = modEnglishNames.NAME_TABLES) and the tables of
+    Transliterate (tools/translit.py = TRANSLIT_LETTERS / TRANSLIT_WORDS), for the web page /english-names (docs/107)."""
+    import translit as TL
+    tables = "\n".join(f"        new({cs_str(t)}, {cs_str(k)}, {cs_str(a)}, {cs_str(e)}, {size}, {cs_str(cap)}),"
+                       for t, k, a, e, size, cap in master_en.names_screen_specs())
+    letters = "\n".join(f"        [{cs_str(k)}] = {cs_str(v)}," for k, v in TL.LETTERS.items())
+    first = ", ".join(f"[{cs_str(k)}] = {cs_str(v)}" for k, v in TL.FIRST_LETTERS.items())
+    words = "\n".join(f"        [{cs_str(k)}] = {cs_str(v)}," for k, v in TL.WORDS.items())
+    return f"""{HEADER}namespace RetailStore.Domain.Common;
+
+/// <summary>A table of the English names screen: its key, Arabic and English name fields, the size of the English field and its
+/// caption (modEnglishNames.NAME_TABLES). Every key is a number.</summary>
+public sealed record EnglishNameTable(string Table, string KeyField, string ArabicField, string EnglishField, int Size, string Caption);
+
+public static partial class Transliteration
+{{
+    /// <summary>The tables of frmEnglishNames, in their order.</summary>
+    public static readonly IReadOnlyList<EnglishNameTable> Tables =
+    [
+{tables}
+    ];
+
+    /// <summary>An Arabic letter -> its Latin letters (TRANSLIT_LETTERS).</summary>
+    public static readonly IReadOnlyDictionary<string, string> Letters = new Dictionary<string, string>
+    {{
+{letters}
+    }};
+
+    /// <summary>Waw and ya at the start of a word.</summary>
+    public static readonly IReadOnlyDictionary<string, string> FirstLetters = new Dictionary<string, string> {{ {first} }};
+
+    /// <summary>Whole words -> their usual English (TRANSLIT_WORDS).</summary>
+    public static readonly IReadOnlyDictionary<string, string> Words = new Dictionary<string, string>
+    {{
+{words}
+    }};
+}}
+"""
+
+
+TRANSLIT_SAMPLES = ["مؤسسة النور للتجارة", "شركة محمد عبدالله وشركاه", "عبدالكريم", "يوسف الوليد", "وليد", "صندوق الفرع الرئيسي",
+                    "مَكتبُ الرياض ١٢", "الخزينة، فرع جدة؛ ؟", "بنك  الراجحي", "ء", "Shop 1", "", "  عميل  نقدي  ", "آل سعود"]
+
+
 # ------------------------------------------------------------------ test vectors from the Python mirrors
 
 TRANSLATION_SAMPLES = ["المنتجات", "حفظ", "اسم المستخدم أو كلمة المرور غير صحيحة.", "الرئيسية",
@@ -878,6 +923,8 @@ def build_vectors() -> str:
         for c, p, d, k, price, item, value, q in SCALE.vector_results())
     barcodes = "\n".join(f"        ({cs_str(c)}, {cs_str(BARCODE.barcode_modules(c))}),"
                           for c in BARCODE_SAMPLES)
+    import translit as TL
+    translits = "\n".join(f"        ({cs_str(c)}, {cs_str(TL.transliterate(c))})," for c in TRANSLIT_SAMPLES)
     return f"""{HEADER}namespace RetailStore.Tests;
 
 /// <summary>Expected values computed by the Python mirrors (security_reference, i18n.translate, pricing,
@@ -909,6 +956,12 @@ public static class Vectors
     public static readonly (string Code, string Modules)[] Barcodes =
     [
 {barcodes}
+    ];
+
+    /// <summary>tools/translit.py: an Arabic name -> the English name suggested (modEnglishNames.Transliterate); docs/42, docs/107.</summary>
+    public static readonly (string Arabic, string English)[] Transliterations =
+    [
+{translits}
     ];
 {pricing}}}
 """
@@ -1006,6 +1059,7 @@ FILES = {
     "web/src/RetailStore.Data/Generated/TableFields.g.cs": build_captions,
     "web/src/RetailStore.Domain/Generated/AppData.g.cs": build_appdata,
     "web/src/RetailStore.Domain/Generated/EnglishTexts.g.cs": build_english,
+    "web/src/RetailStore.Domain/Generated/EnglishNames.g.cs": build_english_names,
     "web/tests/RetailStore.Tests/Generated/Vectors.g.cs": build_vectors,
 }
 

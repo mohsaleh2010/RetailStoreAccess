@@ -32,6 +32,7 @@ public static class NavGroups
             ("sales-orders", Icons.Material.Outlined.Assignment),
             ("payments", Icons.Material.Outlined.Payments),
             ("sales-returns", Icons.Material.Outlined.AssignmentReturn),
+            ("einvoices", Icons.Material.Outlined.CloudUpload),
             ("customers", Icons.Material.Outlined.People),
             ("sales-reps", Icons.Material.Outlined.Badge),
             ("rep-targets", Icons.Material.Outlined.TrackChanges),
@@ -120,6 +121,8 @@ public static class NavGroups
             ("roles", Icons.Material.Outlined.AdminPanelSettings),
             ("user-screens", Icons.Material.Outlined.Rule),
             ("audit-log", Icons.Material.Outlined.History),
+            ("office-sync", Icons.Material.Outlined.Sync),
+            ("english-names", Icons.Material.Outlined.Translate),
             ("label-settings", Icons.Material.Outlined.QrCode2),
         ]),
     ];

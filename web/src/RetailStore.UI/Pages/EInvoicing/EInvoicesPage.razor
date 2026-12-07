@@ -1,0 +1,330 @@
+@page "/einvoices"
+@attribute [Authorize]
+@inject EInvoiceScreenService EInvoices
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template C (docs/ui-inventory.md section 8) with the operations of frmEInvoices (plan 8, batch 8J-1, docs/107): PageHeader (print the
+   report EINVOICE_DOCS, send every pending document) -> the settings of e-invoicing (environment and switch, saved at once:
+   EInvoiceSettingChanged) -> StatCard row (platform and environment, documents shown, pending more than 20 hours) -> FilterPanel (the
+   period and the choice: EInvoicesShow; this month and «needs attention» on opening, EInvoicesLoad) -> EntityGrid of the sales invoices
+   and returns with their status -> the chosen document: send again, follow (Egypt), cancel at ETA (Egypt), and its requests with the
+   replies of the platform (EInvoicesPick). The work is EInvoiceScreenService = modEInvoice, sending through EInvoiceService. *@
+<PageHeader Title="@L.T("الفاتورة الإلكترونية")" Description="@L.T("حالة إرسال فواتير البيع والمرتجعات للمنظومة، وإعادة الإرسال")"
+            Icon="@NavGroups.IconOf("einvoices")" Group="@L.T("المبيعات")">
+    <Actions>
+        @if (allowed)
+        {
+            @if (reportsAllowed)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" Href="/reports?report=EINVOICE_DOCS">
+                    @L.T("طباعة التقرير")
+                </MudButton>
+            }
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Send" Disabled="busy" OnClick="SendAll">
+                @L.T("إرسال كل المعلّق")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else if (state is not null)
+{
+    @if (note is not null)
+    {
+        <MudAlert Severity="@(note.Warning ? Severity.Warning : Severity.Success)" Variant="Variant.Outlined" Class="mb-4 erp-prewrap"
+                  role="@(note.Warning ? "alert" : "status")" ShowCloseIcon="true" CloseIconClicked="() => note = null">
+            @L.T(note.Message)
+        </MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="4">
+                <MudSelect T="string" Value="environment" ValueChanged="EnvironmentChanged" Label="@L.T("البيئة")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" Disabled="busy">
+                    @foreach (var e in EInvoiceScreenService.Environments)
+                    {
+                        <MudSelectItem T="string" Value="@e.Key">@L.T(e.Name)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4" Class="d-flex align-center">
+                <MudSwitch T="bool" Value="enabled" ValueChanged="EnabledChanged" Color="Color.Primary" Disabled="busy" Label="@L.T("تفعيل الإرسال")" />
+            </MudItem>
+            <MudItem xs="12" md="4" Class="d-flex align-center">
+                @if (state.ReadyProblem.Length > 0)
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Warning">@L.T(state.ReadyProblem)</MudText>
+                }
+                else
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Success">@L.T("الربط جاهز للإرسال.")</MudText>
+                }
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("المنصة")" Icon="@Icons.Material.Outlined.Cloud" Color="Color.Primary"
+                      Value="@(state.Enabled ? L.T(state.PlatformName) : L.T("الفاتورة الإلكترونية غير مفعّلة (الإعدادات)"))"
+                      Subtitle="@(state.Enabled ? L.T(state.EnvironmentName) : null)" />
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("المستندات المعروضة")" Icon="@Icons.Material.Outlined.Description" Color="Color.Info"
+                      Value="@(docs?.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "-")" />
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("متأخرة أكثر من 20 ساعة")" Icon="@Icons.Material.Outlined.Schedule"
+                      Color="@(state.Overdue > 0 ? Color.Error : Color.Success)"
+                      Value="@state.Overdue.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+        </MudItem>
+    </MudGrid>
+
+    <FilterPanel Range="range" RangeChanged="r => range = r" OnShow="Show" OnClear="Reset" Busy="busy" Class="no-print">
+        <MudItem xs="12" sm="6" md="4">
+            <MudSelect T="string" @bind-Value="choice" Label="@L.T("المستندات")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                @foreach (var c in EInvoiceScreenService.Choices)
+                {
+                    <MudSelectItem T="string" Value="@c.Key">@L.T(c.Name)</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </FilterPanel>
+
+    @if (docs is not null)
+    {
+        <EntityGrid T="EInvoiceDocRow" Items="docs" Title="@L.T("المستندات")" Loading="busy" Filterable="false" Class="mb-4"
+                    SearchText="@(r => r.DocNumber + " " + r.CustomerName + " " + r.StatusName + " " + r.LastError)"
+                    RowClick="Pick" RowClass="@((r, _) => IsPicked(r) ? "erp-row-selected" : "")" Export="export"
+                    ExportName="@L.T("الفاتورة الإلكترونية")" EmptyText="@L.T("لا توجد مستندات بهذا الاختيار في الفترة")">
+            <Columns>
+                <TemplateColumn T="EInvoiceDocRow" Title="@L.T("رقم المستند")" SortBy="r => r.DocNumber">
+                    <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.DocNumber</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="EInvoiceDocRow" Title="@L.T("التاريخ")" SortBy="r => r.DocDate">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@When(context.Item.DocDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="EInvoiceDocRow" Title="@L.T("نوع المستند")" SortBy="r => r.DocKindName">
+                    <CellTemplate>@L.T(context.Item.DocKindName)</CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="EInvoiceDocRow" TProperty="string" Property="r => r.CustomerName" Title="@L.T("العميل")" />
+                <TemplateColumn T="EInvoiceDocRow" Title="@L.T("الإجمالي")" SortBy="r => r.TotalAmount" HeaderClass="erp-cell-num" CellClass="erp-cell-num">
+                    <CellTemplate><MoneyText Value="context.Item.TotalAmount" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="EInvoiceDocRow" Title="@L.T("حالة الإرسال")" SortBy="r => r.StatusName">
+                    <CellTemplate><StatusChip Text="@L.T(context.Item.StatusName)" Color="StatusStyles.EInvoiceColor(context.Item.EStatus)" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="EInvoiceDocRow" Title="@L.T("عدد المحاولات")" SortBy="r => r.Attempts" HeaderClass="erp-cell-num" CellClass="erp-cell-num">
+                    <CellTemplate><bdi class="erp-num">@context.Item.Attempts</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="EInvoiceDocRow" Title="@L.T("آخر خطأ")" Sortable="false">
+                    <CellTemplate><bdi>@context.Item.LastError</bdi></CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+
+        @if (picked is not null)
+        {
+            <MudPaper Outlined="true" Class="pa-4 mb-4">
+                <div class="d-flex flex-wrap align-center gap-2 mb-3">
+                    <MudText Typo="Typo.subtitle1" Class="flex-grow-1">
+                        @L.T("طلبات المستند المختار وردود المنظومة") — <bdi dir="ltr" class="erp-num">@picked.DocNumber</bdi>
+                    </MudText>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Send" Disabled="busy" OnClick="SendPicked">
+                        @L.T("إرسال المختار")
+                    </MudButton>
+                    @if (state.Country == "EG")
+                    {
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Sync" Disabled="busy" OnClick="Refresh">
+                            @L.T("تحديث الحالة")
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Cancel" Disabled="busy" OnClick="Cancel">
+                            @L.T("إلغاء المستند")
+                        </MudButton>
+                    }
+                </div>
+                <EntityGrid T="EInvoiceLogRow" Items="log" Filterable="false" ShowPager="false" RowsPerPage="200"
+                            EmptyText="@L.T("لم يُرسل هذا المستند بعد")">
+                    <Columns>
+                        <TemplateColumn T="EInvoiceLogRow" Title="@L.T("الوقت")" SortBy="l => l.LoggedAt">
+                            <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Stamp(context.Item.LoggedAt)</bdi></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="EInvoiceLogRow" Title="@L.T("العملية")" SortBy="l => l.Action">
+                            <CellTemplate><bdi dir="ltr">@context.Item.Action</bdi></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="EInvoiceLogRow" Title="@L.T("نتيجة الطلب")" SortBy="l => l.Result">
+                            <CellTemplate><bdi dir="ltr">@context.Item.Result</bdi></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="EInvoiceLogRow" Title="@L.T("رمز الرد")" SortBy="l => l.HttpStatus" HeaderClass="erp-cell-num" CellClass="erp-cell-num">
+                            <CellTemplate><bdi class="erp-num">@context.Item.HttpStatus</bdi></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="EInvoiceLogRow" Title="@L.T("رسالة المنظومة")" Sortable="false">
+                            <CellTemplate><bdi>@context.Item.Message</bdi></CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </EntityGrid>
+            </MudPaper>
+        }
+    }
+    else
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.Cloud" Title="@L.T("الفاتورة الإلكترونية")" Text="@L.T("اختر الفترة ثم اضغط عرض.")" />
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, reportsAllowed, enabled;
+    private string denied = "", choice = "ATTENTION", environment = "TEST";
+    private DateRange range = FilterPanel.ThisMonth();
+    private EInvoiceScreenState? state;
+    private List<EInvoiceDocRow>? docs;
+    private EInvoiceDocRow? picked;
+    private List<EInvoiceLogRow> log = [];
+    private ScreenNote? note;
+    private List<GridExport<EInvoiceDocRow>> export = [];
+
+    private static string When(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Stamp(DateTime d) => d.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+
+    private bool IsPicked(EInvoiceDocRow r) => picked is not null && r.DocKind == picked.DocKind && r.DocID == picked.DocID;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), EInvoiceScreenService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            reportsAllowed = await Permissions.CanOpenScreenAsync(UserInfo.EmployeeId(user), "frmReportCenter");
+            export =
+            [
+                new(L.T("رقم المستند"), r => r.DocNumber), new(L.T("التاريخ"), r => When(r.DocDate)), new(L.T("نوع المستند"), r => L.T(r.DocKindName)),
+                new(L.T("العميل"), r => r.CustomerName), new(L.T("الإجمالي"), r => ErpFormat.Money(r.TotalAmount)),
+                new(L.T("حالة الإرسال"), r => L.T(r.StatusName)), new(L.T("عدد المحاولات"), r => r.Attempts.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                new(L.T("آخر خطأ"), r => r.LastError),
+            ];
+            await LoadState();
+            await Show();
+        }
+    }
+
+    private async Task LoadState()
+    {
+        state = await EInvoices.StateAsync(DateTime.Now);
+        (enabled, environment) = (state.Enabled, state.Environment);
+    }
+
+    private void Reset()
+    {
+        range = FilterPanel.ThisMonth();
+        choice = "ATTENTION";
+    }
+
+    /// <summary>EInvoicesShow.</summary>
+    private async Task Show()
+    {
+        busy = true;
+        try
+        {
+            docs = await EInvoices.DocsAsync(range.Start, range.End, choice, L.English);
+            if (picked is not null && !docs.Any(IsPicked))
+            {
+                picked = null;
+                log = [];
+            }
+            else if (picked is not null)
+            {
+                log = await EInvoices.LogAsync(picked.DocKind, picked.DocID);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>EInvoicesPick.</summary>
+    private async Task Pick(EInvoiceDocRow row)
+    {
+        picked = row;
+        log = await EInvoices.LogAsync(row.DocKind, row.DocID);
+    }
+
+    /// <summary>EInvoiceSettingChanged: a refused change puts the saved values back.</summary>
+    private async Task SaveSettings(string env, bool on)
+    {
+        busy = true;
+        try
+        {
+            string problem = await EInvoices.SaveSettingsAsync(UserInfo.Acting(user), env, on);
+            note = problem.Length > 0 ? ScreenNote.Warn(problem) : null;
+            await LoadState();
+        }
+        finally
+        {
+            busy = false;
+        }
+        await Show();
+    }
+
+    private Task EnvironmentChanged(string env) => SaveSettings(env, enabled);
+
+    private Task EnabledChanged(bool on) => SaveSettings(environment, on);
+
+    private async Task Run(Func<ActingUser, Task<ScreenNote>> work)
+    {
+        busy = true;
+        try
+        {
+            note = await work(UserInfo.Acting(user));
+            await LoadState();
+        }
+        finally
+        {
+            busy = false;
+        }
+        await Show();
+    }
+
+    private Task SendAll() => Run(u => EInvoices.SendAllAsync(u));
+
+    private Task SendPicked() => picked is null ? Task.CompletedTask : Run(u => EInvoices.SendPickedAsync(u, picked.DocKind, picked.DocID));
+
+    private Task Refresh() => Run(u => EInvoices.RefreshAsync(u));
+
+    /// <summary>EInvoicesCancelPicked: the reason in a dialog, then the answer of ETA.</summary>
+    private async Task Cancel()
+    {
+        if (picked is null)
+        {
+            return;
+        }
+        ScreenNote? answer = null;
+        var p = new DialogParameters<EInvoiceCancelDialog>
+        {
+            { d => d.DocKind, picked.DocKind }, { d => d.DocId, picked.DocID }, { d => d.DocNumber, picked.DocNumber }, { d => d.User, user },
+            { d => d.OnDone, EventCallback.Factory.Create<ScreenNote?>(this, n => answer = n) },
+        };
+        var dialog = await Dialogs.ShowAsync<EInvoiceCancelDialog>(L.T("إلغاء المستند"), p, EntityDialog.Options);
+        if (await dialog.Result is { Canceled: false } && answer is not null)
+        {
+            note = answer;
+            await LoadState();
+            await Show();
+        }
+    }
+}

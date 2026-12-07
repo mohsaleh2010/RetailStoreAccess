@@ -687,6 +687,23 @@ WEB_EN = {
     'لا توجد صلاحيات': 'No permissions',
     'لا توجد عمليات في هذه الفترة': 'No actions in this period',
     'مستخدم جديد': 'New user',
+    # plan 8, batch 8J-1 (docs/107): e-invoicing, the office tasks and the English names
+    "اكتب اسم جهاز Access الذي يشغّل المهام، أو اسم خدمة مهام المكتب على Windows. هذا الخادم":
+        "Type the name of the Access computer that runs the tasks, or the name of the office tasks Windows service. This server",
+    "الأسماء": "Names",
+    "الإعداد": "Setting",
+    "الربط جاهز للإرسال": "The link is ready to send",
+    "السجلات": "Records",
+    "المستندات المعروضة": "Documents shown",
+    "الملخص": "Summary",
+    "المنصة": "Platform",
+    "بلا اسم إنجليزي": "Without an English name",
+    "توجد أسماء لم تُحفظ بعد. هل تريد تركها": "Some names are not saved yet. Leave them",
+    "سجل التشغيل": "Run log",
+    "لا توجد أسماء بهذا الاختيار": "No names for this choice",
+    "لا توجد مستندات بهذا الاختيار في الفترة": "No documents for this choice in the period",
+    "لم تُحفظ بعد": "Not saved yet",
+    "لم يُرسل هذا المستند بعد": "This document was not sent yet",
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

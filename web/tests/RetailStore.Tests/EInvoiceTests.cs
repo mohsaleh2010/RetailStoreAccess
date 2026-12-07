@@ -171,7 +171,7 @@ public class EInvoiceServiceTests
 {
     private static readonly DateTime T0 = new(2026, 11, 17, 10, 0, 0);
 
-    private sealed class Store : IDisposable
+    internal sealed class Store : IDisposable
     {
         public TestDb Db { get; } = new();
         public string KeyFile { get; } = Path.Combine(Path.GetTempPath(), "rs-test-key-" + Guid.NewGuid().ToString("N") + ".pem");

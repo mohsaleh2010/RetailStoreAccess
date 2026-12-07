@@ -1,0 +1,225 @@
+@page "/office-sync"
+@attribute [Authorize]
+@inject OfficeSyncScreenService Office
+@inject PermissionService Permissions
+@inject UiLanguage L
+
+@* Template D (docs/ui-inventory.md section 8) for frmOfficeSync (plan 8, batch 8J-1, docs/107): PageHeader (run now) -> the state of
+   the office tasks (the last run and its problem, stopped / on another computer, red when stale or failed: OfficeSyncShow) -> StatCard
+   row (last run, every how many minutes, e-invoices waiting) -> the setting (the computer that runs them, every how many minutes:
+   OfficeSyncSave) -> EntityGrid of the last 200 runs. The work is OfficeSyncScreenService = modOfficeSync; «run now» runs
+   OfficeSyncService (RunOfficeSync) on the web server, written in the log with its name. *@
+<PageHeader Title="@L.T("مهام المكتب")" Description="@L.T("تحديث القيود وإرسال الفواتير الإلكترونية لمستندات الويب ونقاط البيع وتطبيق المندوب")"
+            Icon="@NavGroups.IconOf("office-sync")" Group="@L.T("الإعدادات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Refresh" Disabled="busy" OnClick="Load">@L.T("تحديث")</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.PlayArrow" Disabled="busy" OnClick="RunNow">
+                @L.T("تشغيل الآن")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else if (state is not null)
+{
+    @if (busy)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mb-3" />
+    }
+    @if (note is not null)
+    {
+        <MudAlert Severity="@(note.Warning ? Severity.Warning : Severity.Success)" Variant="Variant.Outlined" Class="mb-4 erp-prewrap"
+                  role="@(note.Warning ? "alert" : "status")" ShowCloseIcon="true" CloseIconClicked="() => note = null">
+            @L.T(note.Message)
+        </MudAlert>
+    }
+
+    <MudAlert Severity="@(state.Danger ? Severity.Error : Severity.Success)" Variant="Variant.Text" Class="mb-4" role="status">
+        @if (state.LastAt is { } at)
+        {
+            @L.T("آخر تشغيل:") <bdi class="erp-num" dir="ltr">@When(at)</bdi>
+            @if (state.LastResult.Length > 0)
+            {
+                <span> - <bdi>@L.T(state.LastResult)</bdi></span>
+            }
+        }
+        else
+        {
+            @L.T("لم تعمل مهام المكتب بعد.")
+        }
+        @if (state.AutoNote.Length > 0)
+        {
+            <span> @L.T(state.AutoNote)</span>
+        }
+    </MudAlert>
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("آخر تشغيل")" Icon="@Icons.Material.Outlined.History" Color="@(state.Danger ? Color.Error : Color.Success)"
+                      Value="@(state.LastAt is { } t ? When(t) : "-")" />
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("كل (دقيقة)")" Icon="@Icons.Material.Outlined.Timer" Color="Color.Primary"
+                      Value="@state.Minutes.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                      Subtitle="@(state.Computer.Length > 0 ? state.Computer : L.T("يدويًا فقط"))" />
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("فواتير إلكترونية تنتظر الإرسال")" Icon="@Icons.Material.Outlined.Send"
+                      Color="@(state.Waiting > 0 ? Color.Warning : Color.Info)"
+                      Value="@(state.EInvoiceEnabled ? state.Waiting.ToString(System.Globalization.CultureInfo.InvariantCulture) : "-")"
+                      Subtitle="@(state.EInvoiceEnabled ? null : L.T("الفاتورة الإلكترونية غير مفعّلة: المهام تحدّث القيود فقط."))" />
+        </MudItem>
+    </MudGrid>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("الإعداد")</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="5">
+                <MudTextField @bind-Value="computer" Label="@L.T("جهاز مهام المكتب (فارغ = يدويًا فقط)")" Variant="Variant.Outlined"
+                              Margin="Margin.Dense" MaxLength="64" data-erp-first="true" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudTextField @bind-Value="minutes" Label="@L.T("كل (دقيقة)")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              InputMode="InputMode.numeric" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="12" md="4" Class="d-flex align-center">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" Disabled="busy" OnClick="Save">
+                    @L.T("حفظ الإعداد") <kbd class="erp-kbd">F2</kbd>
+                </MudButton>
+            </MudItem>
+            <MudItem xs="12">
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                    @L.T("اكتب اسم جهاز Access الذي يشغّل المهام، أو اسم خدمة مهام المكتب على Windows. هذا الخادم:")
+                    <bdi dir="ltr" class="erp-num">@state.ThisComputer</bdi>
+                </MudText>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <EntityGrid T="OfficeSyncLogRow" Items="log" Title="@L.T("سجل التشغيل")" Loading="busy" Filterable="false" Export="export"
+                ExportName="@L.T("مهام المكتب")" EmptyText="@L.T("لم تعمل مهام المكتب بعد.")"
+                SearchText="@(r => r.ComputerName + " " + r.Problem)">
+        <Columns>
+            <TemplateColumn T="OfficeSyncLogRow" Title="@L.T("الوقت")" SortBy="r => r.RunAt">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@When(context.Item.RunAt)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="OfficeSyncLogRow" Title="@L.T("الجهاز")" SortBy="r => r.ComputerName">
+                <CellTemplate><bdi dir="ltr">@context.Item.ComputerName</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="OfficeSyncLogRow" Title="@L.T("الطريقة")" SortBy="r => r.RunKind">
+                <CellTemplate>@L.T(OfficeSyncScreenService.KindName(context.Item.RunKind))</CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="OfficeSyncLogRow" Title="@L.T("قيود جديدة")" SortBy="r => r.JournalAdded" HeaderClass="erp-cell-num" CellClass="erp-cell-num">
+                <CellTemplate><bdi class="erp-num">@context.Item.JournalAdded</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="OfficeSyncLogRow" Title="@L.T("قيود معدّلة")" SortBy="r => r.JournalUpdated" HeaderClass="erp-cell-num" CellClass="erp-cell-num">
+                <CellTemplate><bdi class="erp-num">@context.Item.JournalUpdated</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="OfficeSyncLogRow" Title="@L.T("قيود محذوفة")" SortBy="r => r.JournalRemoved" HeaderClass="erp-cell-num" CellClass="erp-cell-num">
+                <CellTemplate><bdi class="erp-num">@context.Item.JournalRemoved</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="OfficeSyncLogRow" Title="@L.T("أُرسلت")" SortBy="r => r.EInvoicesSent" HeaderClass="erp-cell-num" CellClass="erp-cell-num">
+                <CellTemplate><bdi class="erp-num">@context.Item.EInvoicesSent</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="OfficeSyncLogRow" Title="@L.T("لم تُرسل")" SortBy="r => r.EInvoicesFailed" HeaderClass="erp-cell-num" CellClass="erp-cell-num">
+                <CellTemplate><bdi class="erp-num">@context.Item.EInvoicesFailed</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="OfficeSyncLogRow" Title="@L.T("نتيجة التشغيل")" Sortable="false">
+                <CellTemplate>
+                    @if (context.Item.Problem.Length > 0)
+                    {
+                        <MudText Typo="Typo.body2" Color="Color.Error"><bdi>@L.T(context.Item.Problem)</bdi></MudText>
+                    }
+                    else
+                    {
+                        @L.T("بلا مشكلة")
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+    <KeyboardShortcuts OnSave="Save" />
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "", computer = "", minutes = "";
+    private OfficeSyncScreenState? state;
+    private List<OfficeSyncLogRow> log = [];
+    private ScreenNote? note;
+    private List<GridExport<OfficeSyncLogRow>> export = [];
+
+    private static string When(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), OfficeSyncScreenService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            export =
+            [
+                new(L.T("الوقت"), r => When(r.RunAt)), new(L.T("الجهاز"), r => r.ComputerName), new(L.T("الطريقة"), r => L.T(OfficeSyncScreenService.KindName(r.RunKind))),
+                new(L.T("قيود جديدة"), r => r.JournalAdded.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                new(L.T("قيود معدّلة"), r => r.JournalUpdated.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                new(L.T("قيود محذوفة"), r => r.JournalRemoved.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                new(L.T("أُرسلت"), r => r.EInvoicesSent.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                new(L.T("لم تُرسل"), r => r.EInvoicesFailed.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                new(L.T("نتيجة التشغيل"), r => r.Problem.Length > 0 ? L.T(r.Problem) : L.T("بلا مشكلة")),
+            ];
+            await Load();
+            (computer, minutes) = (state!.Computer, state.Minutes.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
+    /// <summary>OfficeSyncShow.</summary>
+    private async Task Load()
+    {
+        state = await Office.StateAsync(DateTime.Now);
+        log = await Office.LogAsync();
+    }
+
+    /// <summary>OfficeSyncSave.</summary>
+    private async Task Save()
+    {
+        busy = true;
+        try
+        {
+            string problem = await Office.SaveAsync(UserInfo.Acting(user), computer, minutes);
+            note = problem.Length > 0 ? ScreenNote.Warn(problem) : ScreenNote.Info(OfficeSyncScreenService.SavedMessage);
+            await Load();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>OfficeSyncRunNow.</summary>
+    private async Task RunNow()
+    {
+        busy = true;
+        try
+        {
+            note = (await Office.RunNowAsync(UserInfo.Acting(user))).Note;
+            await Load();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

@@ -45,6 +45,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<UserAdminService>();
         services.AddScoped<AuditLogService>();
         services.AddScoped<SearchService>();
+        services.AddScoped<EInvoiceScreenService>();   // plan 8, batch 8J-1 (docs/107)
+        services.AddScoped<OfficeSyncScreenService>();
+        services.AddScoped<EnglishNamesService>();
         services.AddScoped<RepService>();
         services.AddScoped<RepDaySession>();   // the rep day the office acts for (docs/96)
         services.AddScoped<AccountingService>();

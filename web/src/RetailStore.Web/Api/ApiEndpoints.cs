@@ -192,6 +192,7 @@ public static class ApiEndpoints
         PayrollApi.Map(secured);
         OfficeApi.Map(secured);
         AdminApi.Map(secured);
+        EInvoicingApi.Map(secured);
         ReportsApi.Map(secured);
 
         // ---------------------------------------------------------------- the sales rep
