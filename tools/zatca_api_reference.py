@@ -58,3 +58,25 @@ def reply_result(http_status, body, standard):
     if http_status == 429 or http_status >= 500:
         return "NETWORK", "", f"المنظومة غير متاحة الآن (رمز {http_status})."
     return "ERROR", "", f"رد غير متوقع من الهيئة (رمز {http_status}): {body[:200]}"
+
+
+# the caption of each sample in the report of the compliance checks (ZatcaComplianceChecks)
+SAMPLE_NAMES = ["فاتورة ضريبية", "إشعار دائن ضريبي", "إشعار مدين ضريبي", "فاتورة مبسطة", "إشعار دائن مبسط", "إشعار مدين مبسط"]
+
+# the buyer of the standard samples (ZatcaSampleXml)
+SAMPLE_BUYER = dict(name="Compliance Test Buyer", vat="399999999800003", crn="", street="Prince Sultan", building="2322",
+                    plot="", district="Al-Murabba", city="Riyadh", postal="23333")
+
+
+def sample_invoice(type_code, sub_type, icv, pih, uuid, seller, issue_date, issue_time) -> dict:
+    """ZatcaSampleXml: a compliance sample, one line of 100.00 + 15% VAT, the seller of the settings, a fixed buyer for
+    the standard documents, the original invoice and the reason for the notes (a dict of zatca_xml_reference.invoice_xml)."""
+    standard = sub_type == "0100000"
+    note = type_code != "388"
+    line = dict(id=1, qty=1, unit_code="PCE", net="100", discount="0", tax="15", total="115", name="Compliance item",
+                category="S", percent=15, price="100")
+    return dict(id=f"SME{icv:05d}", uuid=uuid, issue_date=issue_date, issue_time=issue_time, type_code=type_code,
+                sub_type=sub_type, currency="SAR", billing_ref="SME00001" if note else "", icv=icv, pih=pih, seller=seller,
+                buyer=SAMPLE_BUYER if standard else None, delivery_date=issue_date if standard else "", payment_code="10",
+                reason="Compliance check" if note else "", tax_total="15", subtotals=[("100", "15", "S", 15)],
+                line_ext="100", tax_excl="100", tax_incl="115", lines=[line])

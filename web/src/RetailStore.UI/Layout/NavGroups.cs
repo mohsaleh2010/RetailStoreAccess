@@ -123,6 +123,8 @@ public static class NavGroups
             ("audit-log", Icons.Material.Outlined.History),
             ("office-sync", Icons.Material.Outlined.Sync),
             ("english-names", Icons.Material.Outlined.Translate),
+            ("zatca-setup", Icons.Material.Outlined.VerifiedUser),
+            ("eta-setup", Icons.Material.Outlined.Key),
             ("label-settings", Icons.Material.Outlined.QrCode2),
         ]),
     ];

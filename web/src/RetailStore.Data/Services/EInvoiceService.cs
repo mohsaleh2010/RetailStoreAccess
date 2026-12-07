@@ -57,8 +57,9 @@ public sealed class ProcessEtaSigner : IEtaSigner
 /// signing with the device key and reporting / clearance) and the Egyptian Tax Authority (modEtaReceipt: e-receipt, chain of
 /// UUIDs; modEtaInvoice: B2B e-invoice signed by the signing program). It reads and writes the same fields as Access
 /// (ZatcaStatus, EInvoiceXml, InvoiceHash, QRCodeData, EtaUUID ..., Settings.LastInvoiceHash / EtaLastUUID, EInvoiceLog),
-/// so Access, the web and the office service can each send a document. The onboarding of the device stays in Access.</summary>
-public sealed class EInvoiceService(IDbContextFactory<RetailDbContext> factory, HttpClient http, IEtaSigner? signer = null,
+/// so Access, the web and the office service can each send a document. The onboarding of the device is EInvoiceService.Onboarding.cs
+/// (plan 8, batch 8J-2, docs/108).</summary>
+public sealed partial class EInvoiceService(IDbContextFactory<RetailDbContext> factory, HttpClient http, IEtaSigner? signer = null,
                                     Func<DateTime>? clock = null)
 {
     private const string NL = "\r\n";

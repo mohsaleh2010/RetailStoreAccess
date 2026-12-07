@@ -534,3 +534,10 @@ dt.erp-summary-grand { color: var(--mud-palette-text-primary); font-weight: 700;
    scrolls inside its box (erp-wide-grid) */
 .erp-pay-lines .mud-table-cell .mud-input-control { min-inline-size: 104px; }
 .erp-pay-lines .mud-table-cell .mud-input-control.erp-pay-notes { min-inline-size: 180px; }
+
+/* The setup of the e-invoicing platforms (docs/108): paths, keys and certificates are written left to right in both languages;
+   a certificate wraps anywhere; the three steps of the onboarding are cards of the same height. */
+.erp-ltr-field input, .erp-ltr-field textarea { direction: ltr; text-align: start; }
+.erp-code-field textarea { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; word-break: break-all; }
+.erp-step-card { block-size: 100%; display: flex; flex-direction: column; align-items: flex-start; }
+.erp-step-card .mud-button-root { margin-block-start: auto; }

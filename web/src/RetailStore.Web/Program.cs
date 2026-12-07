@@ -37,6 +37,12 @@ string keysFolder = builder.Configuration["Hosting:KeysFolder"] is { Length: > 0
 builder.Services.AddDataProtection()
     .SetApplicationName("RetailStore.Web")
     .PersistKeysToFileSystem(new DirectoryInfo(keysFolder));
+// The keys of the device made by the ZATCA onboarding of the web (docs/108) stay in App_Data/ZATCA (EInvoice:KeyFolder):
+// an upload never touches App_Data, and the office tasks of the site sign with them.
+builder.Services.AddSingleton(new RetailStore.Data.Services.EInvoiceSetupOptions(
+    builder.Configuration["EInvoice:KeyFolder"] is { Length: > 0 } keyFolder
+        ? keyFolder
+        : Path.Combine(builder.Environment.ContentRootPath, "App_Data", "ZATCA")));
 bool forwardedHeaders = builder.Configuration.GetValue("Hosting:ForwardedHeaders", false);
 if (forwardedHeaders)
 {

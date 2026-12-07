@@ -1,0 +1,329 @@
+@page "/zatca-setup"
+@attribute [Authorize]
+@inject EInvoiceSetupService Setup
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject IJSRuntime JS
+@inject UiLanguage L
+
+@* Template E, a setup in steps (docs/ui-inventory.md sections 8 and 25) for frmZatcaSetup (plan 8, batch 8J-2, docs/108): PageHeader
+   (the e-invoicing screen) -> StatCard row (the stage, the environment, the certificate, the key file) -> SettingsLayout: «the device at
+   ZATCA» (the stage line of ZatcaOnboardShow, branch, activity, OTP and the three steps of ZatcaOnboardStep, run in C# by
+   EInvoiceService), «the key and the certificate» (ZatcaSetupLoad / ZatcaSetupShowCert / ZatcaSetupSave), «trying without ZATCA»
+   (ZatcaSetupTestCertificate, ZatcaSetupExportXml as a download) -> FormFooter (save F2). The work is EInvoiceSetupService. *@
+<PageHeader Title="@L.T("إعداد ربط منصة فاتورة")" Description="@L.T("مفتاح الجهاز وشهادته وبرنامج التوقيع (السعودية)")"
+            Icon="@NavGroups.IconOf("zatca-setup")" Group="@L.T("الإعدادات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("einvoices")" Href="einvoices">@L.T("الفاتورة الإلكترونية")</MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else if (state is not null)
+{
+    @if (busy)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mb-3" />
+    }
+    @if (state.Country != "SA")
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mb-4">
+            @L.T("منصة فاتورة للمنشآت في السعودية فقط (دولة التشغيل في الإعدادات).")
+            <MudLink Href="eta-setup" Class="ms-2">@L.T("إعداد ربط منظومة الإيصال الإلكتروني")</MudLink>
+        </MudAlert>
+    }
+    @if (note is not null)
+    {
+        <MudAlert Severity="@(note.Warning ? Severity.Warning : Severity.Success)" Variant="Variant.Outlined" Class="mb-4 erp-prewrap"
+                  role="@(note.Warning ? "alert" : "status")" ShowCloseIcon="true" CloseIconClicked="() => note = null">
+            @L.T(note.Message)
+        </MudAlert>
+    }
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="12" sm="6" md="3">
+            <StatCard Title="@L.T("مرحلة تسجيل الجهاز")" Icon="@Icons.Material.Outlined.VerifiedUser" Color="@(state.Stage == "PRODUCTION" ? Color.Success : Color.Warning)"
+                      Value="@L.T(EInvoiceSetupService.StageName(state.Stage))" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <StatCard Title="@L.T("البيئة")" Icon="@Icons.Material.Outlined.Cloud" Color="Color.Primary" Value="@L.T(state.EnvironmentName)" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <StatCard Title="@L.T("شهادة الجهاز")" Icon="@Icons.Material.Outlined.WorkspacePremium" Color="@(state.CertProblem.Length == 0 ? Color.Success : Color.Default)"
+                      Value="@(state.CertProblem.Length == 0 ? L.T("موجودة") : L.T("لا توجد"))" Subtitle="@(state.CertSerial.Length > 0 ? state.CertSerial : null)" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <StatCard Title="@L.T("ملف المفتاح الخاص")" Icon="@Icons.Material.Outlined.Key" Color="@(state.KeyFileHere ? Color.Success : Color.Error)"
+                      Value="@(state.KeyFileHere ? L.T("موجود على الخادم") : L.T("غير موجود على الخادم"))" />
+        </MudItem>
+    </MudGrid>
+
+    <SettingsLayout Sections="sections">
+        <SettingsSection Key="onboard" Title="@L.T("تسجيل الجهاز لدى الهيئة")" Icon="@Icons.Material.Outlined.HowToReg"
+                         Description="@L.T("رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية.")">
+            <MudAlert Severity="@(state.Stage == "PRODUCTION" ? Severity.Success : Severity.Info)" Variant="Variant.Text" Class="mb-3" role="status">
+                @L.T(state.StageText)
+            </MudAlert>
+            <MudGrid Spacing="3" Class="mb-3">
+                <MudItem xs="12" sm="6" md="4">
+                    <MudTextField @bind-Value="branch" Label="@L.T("اسم الفرع")" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="100" data-erp-first="true" />
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4">
+                    <MudTextField @bind-Value="industry" Label="@L.T("نشاط المنشأة (مثل Retail)")" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="100" />
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4">
+                    <MudTextField @bind-Value="otp" Label="@L.T("رمز التحقق OTP")" Variant="Variant.Outlined" Margin="Margin.Dense" InputMode="InputMode.numeric"
+                                  Class="erp-cell-num" />
+                </MudItem>
+            </MudGrid>
+            <MudGrid Spacing="3">
+                @foreach (var (no, title, text) in EInvoiceSetupService.ZatcaSteps)
+                {
+                    var stepNo = no;
+                    bool done = StepDone(stepNo);
+                    <MudItem xs="12" md="4">
+                        <MudPaper Outlined="true" Class="pa-3 erp-step-card">
+                            <div class="d-flex align-center gap-2 mb-2">
+                                <MudAvatar Size="Size.Small" Color="@(done ? Color.Success : stepNo == NextStep ? Color.Primary : Color.Default)">
+                                    @if (done)
+                                    {
+                                        <MudIcon Icon="@Icons.Material.Outlined.Check" Size="Size.Small" />
+                                    }
+                                    else
+                                    {
+                                        <bdi class="erp-num">@stepNo</bdi>
+                                    }
+                                </MudAvatar>
+                                <MudText Typo="Typo.subtitle2">@L.T(title)</MudText>
+                            </div>
+                            <MudText Typo="Typo.body2" Class="mud-text-secondary mb-3">@L.T(text)</MudText>
+                            <MudButton Variant="Variant.Outlined" Color="@(stepNo == NextStep ? Color.Primary : Color.Default)" Disabled="busy"
+                                       StartIcon="@Icons.Material.Outlined.PlayArrow" OnClick="() => Step(stepNo)">
+                                @L.T(title)
+                            </MudButton>
+                        </MudPaper>
+                    </MudItem>
+                }
+            </MudGrid>
+            @if (state.DeviceSerial.Length > 0)
+            {
+                <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-3">
+                    @L.T("الرقم التسلسلي للجهاز لدى الهيئة") <bdi dir="ltr" class="erp-num">@state.DeviceSerial</bdi>
+                </MudText>
+            }
+        </SettingsSection>
+
+        <SettingsSection Key="keys" Title="@L.T("مفتاح الجهاز وشهادته")" Icon="@Icons.Material.Outlined.Key"
+                         Description="@L.T("الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA على خادم الويب. يرسل الفواتير الجهاز الذي عليه ملف المفتاح: الويب وخدمة مهام المكتب على الخادم نفسه، أو انسخ الملف إلى المسار نفسه على جهاز Access.")">
+            <MudGrid Spacing="3">
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="openSsl" Label="@L.T("مسار برنامج OpenSSL (فارغ = openssl من مسار النظام)")" Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" MaxLength="255" HelperText="@L.T("يستعمله Access وحده، والويب لا يحتاج إليه.")" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="keyFile" Label="@L.T("ملف المفتاح الخاص للجهاز (يبقى على جهاز آمن)")" Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" MaxLength="255" Class="erp-ltr-field" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="certificate" Label="@L.T("شهادة الجهاز (CSID): تُملأ من الخطوة 3، أو تُلصق كما تصدرها الهيئة")"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" Lines="5" Class="erp-ltr-field erp-code-field" />
+                    @{ var info = EInvoiceSetupService.CertInfo(certificate); }
+                    <MudText Typo="Typo.body2" Color="@(info.Problem.Length == 0 ? Color.Primary : Color.Default)" Class="mt-2">
+                        @if (info.Problem.Length > 0)
+                        {
+                            @L.T(info.Problem)
+                        }
+                        else
+                        {
+                            @L.T("الجهة المصدرة: ") <bdi dir="ltr">@info.Issuer</bdi>
+                            <span class="ms-4">@L.T("الرقم التسلسلي: ") <bdi dir="ltr" class="erp-num">@info.Serial</bdi></span>
+                        }
+                    </MudText>
+                </MudItem>
+            </MudGrid>
+        </SettingsSection>
+
+        <SettingsSection Key="trial" Title="@L.T("للتجربة بلا هيئة")" Icon="@Icons.Material.Outlined.Science"
+                         Description="@L.T("«شهادة تجريبية» في البيئة التجريبية فقط، ثم «ملف XML لفاتورة» لفحص الملف الموقّع ببرنامج الهيئة.")">
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="4" Class="d-flex align-center">
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.WorkspacePremium" Disabled="busy" OnClick="TestCertificate">
+                        @L.T("شهادة تجريبية")
+                    </MudButton>
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4">
+                    <MudTextField @bind-Value="invoiceNumber" Label="@L.T("رقم فاتورة البيع:")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  Class="erp-ltr-field" />
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4" Class="d-flex align-center">
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Download" Disabled="busy" OnClick="ExportXml">
+                        @L.T("ملف XML لفاتورة")
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </SettingsSection>
+    </SettingsLayout>
+
+    <FormFooter Dirty="Dirty" Busy="busy" OnSave="Save" />
+    <KeyboardShortcuts OnSave="Save" />
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "", branch = "", industry = "", otp = "", openSsl = "", keyFile = "", certificate = "", invoiceNumber = "";
+    private ZatcaSetupState? state;
+    private ScreenNote? note;
+    private List<SettingsLayout.Section> sections = [];
+
+    private bool Dirty => state is not null && (openSsl != state.OpenSslPath || keyFile != state.KeyFile ||
+                                                RetailStore.Domain.EInvoicing.ZatcaDocument.CertificateBody(certificate) != state.Certificate);
+
+    private int NextStep => state?.Stage switch { "COMPLIANCE" => 2, "CHECKED" => 3, "PRODUCTION" => 0, _ => 1 };
+
+    private bool StepDone(int no) => state?.Stage switch
+    {
+        "COMPLIANCE" => no == 1,
+        "CHECKED" => no <= 2,
+        "PRODUCTION" => true,
+        _ => false,
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), EInvoiceSetupService.ZatcaForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            sections =
+            [
+                new("onboard", L.T("تسجيل الجهاز لدى الهيئة"), Icons.Material.Outlined.HowToReg),
+                new("keys", L.T("مفتاح الجهاز وشهادته"), Icons.Material.Outlined.Key),
+                new("trial", L.T("للتجربة بلا هيئة"), Icons.Material.Outlined.Science),
+            ];
+            await Load(true);
+        }
+    }
+
+    /// <summary>ZatcaSetupLoad + ZatcaOnboardShow (the branch and the activity are filled only when empty).</summary>
+    private async Task Load(bool fields)
+    {
+        state = await Setup.ZatcaStateAsync();
+        (openSsl, keyFile, certificate) = (state.OpenSslPath, state.KeyFile, state.Certificate);
+        if (fields || branch.Length == 0)
+        {
+            branch = L.T(state.Branch);
+        }
+        if (fields || industry.Length == 0)
+        {
+            industry = state.Industry;
+        }
+    }
+
+    /// <summary>ZatcaSetupSave.</summary>
+    private async Task Save()
+    {
+        busy = true;
+        try
+        {
+            string problem = await Setup.ZatcaSaveAsync(UserInfo.Acting(user), openSsl, keyFile, certificate);
+            note = problem.Length > 0 ? ScreenNote.Warn(problem) : ScreenNote.Info(EInvoiceSetupService.SavedMessage);
+            if (problem.Length == 0)
+            {
+                await Load(false);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>ZatcaOnboardStep: a question first when the service asks (AskYesNo), then the step again.</summary>
+    private async Task Step(int no)
+    {
+        busy = true;
+        try
+        {
+            var answer = await Setup.ZatcaStepAsync(UserInfo.Acting(user), no, otp, branch, industry, false);
+            if (answer.Question is { } q)
+            {
+                busy = false;
+                if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إعداد ربط منصة فاتورة"), L.T(q), L.T("متابعة"), Color.Primary))
+                {
+                    return;
+                }
+                busy = true;
+                StateHasChanged();
+                answer = await Setup.ZatcaStepAsync(UserInfo.Acting(user), no, otp, branch, industry, true);
+            }
+            note = answer.Note;
+            await Load(false);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>ZatcaSetupTestCertificate.</summary>
+    private async Task TestCertificate()
+    {
+        busy = true;
+        try
+        {
+            var answer = await Setup.ZatcaTestCertificateAsync(UserInfo.Acting(user), false);
+            if (answer.Question is { } q)
+            {
+                busy = false;
+                if (!await ConfirmDialog.AskAsync(Dialogs, L.T("شهادة تجريبية"), L.T(q), L.T("استبدال"), Color.Primary))
+                {
+                    return;
+                }
+                busy = true;
+                answer = await Setup.ZatcaTestCertificateAsync(UserInfo.Acting(user), true);
+            }
+            note = answer.Note;
+            await Load(false);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>ZatcaSetupExportXml: the signed file is downloaded instead of written beside the program.</summary>
+    private async Task ExportXml()
+    {
+        busy = true;
+        try
+        {
+            if (await Setup.ZatcaExportXmlAsync(invoiceNumber) is not { } r)
+            {
+                return;
+            }
+            note = r.Note;
+            if (r.Xml.Length > 0)
+            {
+                await JS.InvokeVoidAsync("erp.downloadBytes", r.FileName, Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(r.Xml)),
+                                         "application/xml");
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

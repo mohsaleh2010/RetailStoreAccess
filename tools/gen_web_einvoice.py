@@ -200,6 +200,13 @@ def build() -> str:
     qr = ZX.qr_code(SELLER["name"], SELLER["vat"], "2026-10-08T14:05:09", "115", "15", inv_hash, FAKE_SIGNATURE,
                     cert["public_key"], cert["signature"])
     signed = ZX.signed_document(xml, ext, qr)
+    samples = []
+    for i, (type_code, sub_type) in enumerate(ZA.SAMPLES):
+        d = ZA.sample_invoice(type_code, sub_type, i + 1, ZX.INITIAL_PIH, f"00000000-0000-0000-0000-00000000000{i + 1}",
+                              SELLER, "2026-12-07", "09:30:00")
+        samples.append(f"        ({cs(type_code)}, {cs(sub_type)}, {cs(ZA.SAMPLE_NAMES[i])}, {cs(ZX.invoice_hash(ZX.invoice_xml(d)))}),")
+    csr = ZA.csr_config("SIMULATION", "a1b2#c3$d4", "399999999900003", "1234 الملك فهد, العليا, الرياض", "Retail",
+                        "EGS-a1b2c3d4", "الفرع  الرئيسي", "مؤسسة النور & أولاده")
     zreplies = tuple_list([(str(st), cs(body), "true" if std else "false", *(cs(x) for x in ZA.reply_result(st, body, std)))
                            for st, body, std in ZATCA_REPLIES])
 
@@ -248,6 +255,16 @@ public static class EInvoiceVectors
     public const string SampleQr = {cs(qr)};
     public const string SampleSigned = {cs(signed)};
     public const string SignedPropertiesDigest = {cs(ZX.hex_digest_b64(ZX.signed_properties(SIGNING_TIME, cert, True).encode()))};
+
+    /// <summary>The six compliance samples (zatca_api_reference.sample_invoice of SELLER on 2026-12-07 09:30:00, the uuid
+    /// ...00n, ICV n, the initial previous hash): type, sub-type, caption and the hash of the unsigned document.</summary>
+    public static readonly (string TypeCode, string SubType, string Caption, string Hash)[] ZatcaSamples =
+    [
+{nl.join(samples)}
+    ];
+
+    /// <summary>zatca_api_reference.csr_config("SIMULATION", "a1b2#c3$d4", ...).</summary>
+    public const string ZatcaCsrConfig = {cs(csr)};
 
     public static readonly (int Status, string Body, bool Standard, string Result, string DocStatus, string Message)[] ZatcaReplies =
     [

@@ -705,6 +705,31 @@ WEB_EN = {
     "لم تُحفظ بعد": "Not saved yet",
     "لم يُرسل هذا المستند بعد": "This document was not sent yet",
     "غير مفعّلة": "Not enabled",
+    # plan 8, batch 8J-2 (docs/108): the setup of the e-invoicing platforms
+    "استبدال": "Replace", "الخطوة 1 تمت": "Step 1 done", "الخطوة 2 تمت": "Step 2 done", "غير مسجّل": "Not onboarded",
+    "مسجّل لدى الهيئة": "Onboarded at ZATCA", "مرحلة تسجيل الجهاز": "Onboarding stage", "شهادة الجهاز": "Device certificate",
+    "موجودة": "Present", "ملف المفتاح الخاص": "Private key file", "موجود على الخادم": "On the server",
+    "غير موجود على الخادم": "Not on the server", "مفتاح الجهاز وشهادته": "Device key and certificate",
+    "للتجربة بلا هيئة": "Trying without ZATCA", "الرقم التسلسلي للجهاز لدى الهيئة": "Device serial number at ZATCA",
+    "محفوظ: اتركه فارغًا للإبقاء عليه": "Saved: leave it empty to keep it",
+    "يستعمله Access وحده، والويب لا يحتاج إليه": "Used by Access only, the web does not need it",
+    "الشهادة التي توقّع بها الفواتير الحقيقية": "The certificate that signs the real invoices",
+    "ست عينات موقّعة: فاتورة وإشعار دائن وإشعار مدين، ضريبية ومبسطة": "Six signed samples: invoice, credit note and debit note, standard and simplified",
+    "مفتاح جديد وطلب شهادة يُرسل مع رمز التحقق، فتصدر الهيئة شهادة الامتثال":
+        "A new key and a certificate request sent with the OTP, then ZATCA issues the compliance certificate",
+    "الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA على خادم الويب. يرسل الفواتير الجهاز الذي عليه ملف المفتاح: الويب وخدمة مهام المكتب على الخادم نفسه، أو انسخ الملف إلى المسار نفسه على جهاز":
+        "Step 1 makes a new key in the ZATCA folder of the web server. The computer that holds the key file sends the invoices: the web "
+        "and the office tasks service on the same server, or copy the file to the same path on the",
+    "الفاتورة الإلكترونية للشركات: بيانات دخول البرنامج، وبرنامج التوقيع الذي يقرأ فلاشة التوقيع على خادم الويب":
+        "The e-invoice to businesses: the login of the program, and the signing program that reads the USB token on the web server",
+    "بيانات دخول جهاز نقطة البيع والبرنامج وبرنامج التوقيع لدى مصلحة الضرائب (مصر":
+        "The login of the POS and of the program and the signing program at the Tax Authority (Egypt",
+    "تسجيل الجهاز لدى هيئة الزكاة والضريبة والجمارك بخطواته الثلاث، ومفتاحه وشهادته (السعودية":
+        "The onboarding of the device at ZATCA in three steps, its key and its certificate (Saudi Arabia",
+    "رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية":
+        "The OTP of the Fatoora portal (any number such as 123345 in the test environment). After step 3 enable sending in the e-invoicing screen",
+    "شهادة تجريبية» في البيئة التجريبية فقط، ثم «ملف XML لفاتورة» لفحص الملف الموقّع ببرنامج الهيئة":
+        "Test certificate in the test environment only, then XML file of an invoice to check the signed file with the ZATCA SDK",
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

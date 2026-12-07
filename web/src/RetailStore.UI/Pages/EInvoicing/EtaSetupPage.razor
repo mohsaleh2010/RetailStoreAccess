@@ -1,0 +1,160 @@
+@page "/eta-setup"
+@attribute [Authorize]
+@inject EInvoiceSetupService Setup
+@inject PermissionService Permissions
+@inject UiLanguage L
+
+@* Template E (docs/ui-inventory.md sections 8 and 25) for frmEtaSetup (plan 8, batch 8J-2, docs/108): PageHeader (try the login:
+   EtaSetupTestLogin) -> the readiness of the setup (EtaSetupShow, red while something is missing) -> SettingsLayout: «the POS of the
+   e-receipt» and «the e-invoice to businesses» with the thirteen fields of EtaSetupLoad -> FormFooter (save F2: EtaSetupSave). A secret
+   is never sent to the browser: its box stays empty, and an empty box keeps the saved value. The work is EInvoiceSetupService. *@
+<PageHeader Title="@L.T("إعداد ربط منظومة الإيصال الإلكتروني")" Description="@L.T("جهاز نقطة البيع المسجّل في بوابة مصلحة الضرائب (مصر)")"
+            Icon="@NavGroups.IconOf("eta-setup")" Group="@L.T("الإعدادات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@NavGroups.IconOf("einvoices")" Href="einvoices">@L.T("الفاتورة الإلكترونية")</MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Login" Disabled="busy" OnClick="TestLogin">@L.T("تجربة الدخول")</MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else if (state is not null)
+{
+    @if (busy)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mb-3" />
+    }
+    @if (note is not null)
+    {
+        <MudAlert Severity="@(note.Warning ? Severity.Warning : Severity.Success)" Variant="Variant.Outlined" Class="mb-4 erp-prewrap"
+                  role="@(note.Warning ? "alert" : "status")" ShowCloseIcon="true" CloseIconClicked="() => note = null">
+            @L.T(note.Message)
+        </MudAlert>
+    }
+    <MudAlert Severity="@(state.ReadyProblem.Length == 0 ? Severity.Success : Severity.Error)" Variant="Variant.Text" Class="mb-4 erp-prewrap" role="status">
+        @(state.ReadyProblem.Length == 0 ? L.T(EInvoiceSetupService.EtaReadyText) : L.T(state.ReadyProblem.TrimEnd()))
+    </MudAlert>
+
+    <SettingsLayout Sections="sections">
+        <SettingsSection Key="pos" Title="@L.T("جهاز نقطة البيع (الإيصال)")" Icon="@Icons.Material.Outlined.PointOfSale"
+                         Description="@L.T("سجّل الجهاز في بوابة المصلحة ثم انسخ بياناته هنا. الرقم الضريبي والعنوان من الإعدادات، وكود المصلحة لكل صنف من شاشة المنتجات، ورمز الوحدة من وحدات القياس.")">
+            <MudGrid Spacing="3">
+                @foreach (var f in EInvoiceSetupService.EtaFields.Take(8))
+                {
+                    @Field(f, f.Field == "EtaClientId")
+                }
+            </MudGrid>
+        </SettingsSection>
+        <SettingsSection Key="erp" Title="@L.T("البرنامج (الفاتورة الإلكترونية)")" Icon="@Icons.Material.Outlined.Business"
+                         Description="@L.T("الفاتورة الإلكترونية للشركات: بيانات دخول البرنامج، وبرنامج التوقيع الذي يقرأ فلاشة التوقيع على خادم الويب.")">
+            <MudGrid Spacing="3">
+                @foreach (var f in EInvoiceSetupService.EtaFields.Skip(8))
+                {
+                    @Field(f, false)
+                }
+            </MudGrid>
+        </SettingsSection>
+    </SettingsLayout>
+
+    <FormFooter Dirty="Dirty" Busy="busy" OnSave="Save" />
+    <KeyboardShortcuts OnSave="Save" />
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "";
+    private EtaSetupState? state;
+    private ScreenNote? note;
+    private Dictionary<string, string> values = [];
+    private List<SettingsLayout.Section> sections = [];
+
+    /// <summary>A field of the screen: a secret is a password box that shows whether a value is saved, never the value.</summary>
+    private RenderFragment Field(EtaSetupField f, bool first) => __builder =>
+    {
+        <MudItem xs="12" sm="@(f.Field == "EtaSignerArgs" ? 12 : 6)">
+            @if (f.Secret)
+            {
+                <MudTextField @bind-Value="values[f.Field]" Label="@L.T(f.Caption)" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              InputType="InputType.Password" Class="erp-ltr-field" autocomplete="new-password"
+                              HelperText="@(state!.SecretsSet[f.Field] ? L.T("محفوظ: اتركه فارغًا للإبقاء عليه") : null)" />
+            }
+            else
+            {
+                <MudTextField @bind-Value="values[f.Field]" Label="@L.T(f.Caption)" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              Class="erp-ltr-field" data-erp-first="@(first ? "true" : null)" />
+            }
+        </MudItem>
+    };
+
+    private bool Dirty => state is not null && EInvoiceSetupService.EtaFields.Any(f =>
+        f.Secret ? values[f.Field].Length > 0 : values[f.Field] != state.Values[f.Field]);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), EInvoiceSetupService.EtaForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            sections =
+            [
+                new("pos", L.T("جهاز نقطة البيع (الإيصال)"), Icons.Material.Outlined.PointOfSale),
+                new("erp", L.T("البرنامج (الفاتورة الإلكترونية)"), Icons.Material.Outlined.Business),
+            ];
+            await Load();
+        }
+    }
+
+    /// <summary>EtaSetupLoad + EtaSetupShow.</summary>
+    private async Task Load()
+    {
+        state = await Setup.EtaStateAsync();
+        values = EInvoiceSetupService.EtaFields.ToDictionary(f => f.Field, f => f.Secret ? "" : state.Values[f.Field]);
+    }
+
+    /// <summary>EtaSetupSave: an empty secret box keeps the saved secret.</summary>
+    private async Task Save()
+    {
+        busy = true;
+        try
+        {
+            var sent = EInvoiceSetupService.EtaFields.ToDictionary(f => f.Field,
+                f => f.Secret && values[f.Field].Length == 0 ? null : (string?)values[f.Field]);
+            string problem = await Setup.EtaSaveAsync(UserInfo.Acting(user), sent);
+            note = problem.Length > 0 ? ScreenNote.Warn(problem) : ScreenNote.Info(EInvoiceSetupService.SavedMessage);
+            if (problem.Length == 0)
+            {
+                await Load();
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>EtaSetupTestLogin (with the saved data).</summary>
+    private async Task TestLogin()
+    {
+        busy = true;
+        try
+        {
+            note = await Setup.EtaTestLoginAsync(UserInfo.Acting(user));
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}
