@@ -87,7 +87,8 @@ class MenuAndTemplatesTests(unittest.TestCase):
             ("Pages", "Accounting", "AccountsPage.razor"): "<TreeBrowser ",
             ("Pages", "Stock", "TransfersPage.razor"): "<DocLifecycle ",
             ("Pages", "Sales", "InvoicePrintPage.razor"): "<PrintSheet ",
-            ("Pages", "Sales", "TouchPage.razor"): "<NumPad ",
+            ("Pages", "Sales", "TouchPage.razor"): "<TouchTile ",
+            ("Components", "TouchPayDialog.razor"): "<NumPad ",          # 8L: the number pad is frmTouchPay (docs/110)
             ("Components", "DataScreenRecord.razor"): "<SettingsLayout ",
         }
         for parts, tag in pilots.items():
@@ -106,7 +107,11 @@ class MenuAndTemplatesTests(unittest.TestCase):
         text = read("RetailStore.UI", "Pages", "Sales", "TouchPage.razor")
         self.assertIn("Sales.PostSaleAsync(", text)
         self.assertIn("InvoiceLines.Calculate(", text)
-        self.assertIn('OpenProblemAsync(EmployeeId, "frmTouchPOS")', text)
+        # 8L (docs/110): the route chooses the restaurant (frmTouchPOS) or the cafe (frmCafePOS)
+        self.assertIn("Touch.OpenProblemAsync(EmployeeId, Cafe)", text)
+        service = read("RetailStore.Data", "Services", "TouchService.cs")
+        self.assertIn('RestaurantForm = "frmTouchPOS"', service)
+        self.assertIn('CafeForm = "frmCafePOS"', service)
 
 
 if __name__ == "__main__":

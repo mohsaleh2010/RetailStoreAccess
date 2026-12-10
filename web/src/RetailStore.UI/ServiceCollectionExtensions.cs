@@ -38,6 +38,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AgingService>();
         services.AddScoped<FiscalService>();
         services.AddScoped<VatService>();
+        services.AddScoped<TouchService>();
         services.AddScoped<OpeningService>();
         services.AddScoped<BudgetService>();
         services.AddScoped<AssetService>();

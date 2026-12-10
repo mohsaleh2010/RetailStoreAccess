@@ -13,7 +13,12 @@ public sealed record CartLine(int ProductID, decimal Quantity, decimal UnitPrice
 /// <summary>A sale (modSales.PostSaleFromCart): PaymentType CASH or CREDIT; Tendered null = the total of a cash sale,
 /// nothing for a credit sale.</summary>
 public sealed record SaleRequest(int CustomerID, string PaymentType, int? PaymentMethodID, decimal InvoiceDiscount, decimal? Tendered,
-                                 string? Notes, IReadOnlyList<CartLine> Lines);
+                                 string? Notes, IReadOnlyList<CartLine> Lines, TouchOrderInfo? Order = null);
+
+/// <summary>A restaurant or cafe order (modTouchPOS, docs/110): OrderType DINE_IN / TAKEAWAY / DELIVERY, the table, the delivery
+/// phone and address, the name on the cup; Cafe = made on frmCafePOS (else frmTouchPOS), the screen whose permission it needs.</summary>
+public sealed record TouchOrderInfo(string OrderType, string? TableNo = null, string? DeliveryPhone = null, string? DeliveryAddress = null,
+                                    string? OrderName = null, bool Cafe = false);
 
 /// <summary>A sale recorded on a POS device (docs/83): its number on the device (ClientRef, kept in
 /// SalesInvoices.ClientRef so a sale sent twice is added once), the invoice number the device printed, and the time it was
@@ -69,7 +74,8 @@ public sealed record InvoiceView(int SalesInvoiceID, string InvoiceNumber, DateT
                                  decimal TaxableAmount, decimal Tax, decimal TotalAmount, decimal PaidAmount, decimal RemainingAmount,
                                  decimal AmountTendered, decimal ChangeDue, DateTime? DueDate, string? Notes, string InvoiceSubType,
                                  string? InvoiceUUID, int? ICV, string? QRCodeData, string ZatcaStatus, string EmployeeName,
-                                 string? WarehouseName, string? RepName, List<InvoiceLineView> Lines);
+                                 string? WarehouseName, string? RepName, List<InvoiceLineView> Lines,
+                                 TouchOrderInfo? Order = null);
 
 public sealed record InvoiceRow(int SalesInvoiceID, string InvoiceNumber, DateTime InvoiceDate, string CustomerName, string PaymentType,
                                 decimal TotalAmount, decimal PaidAmount, decimal RemainingAmount, string ZatcaStatus, string EmployeeName);
@@ -497,10 +503,23 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
     public async Task<SaleResult> PostSaleAsync(ActingUser user, SaleRequest sale, bool confirmStock = false, DeviceSaleInfo? device = null,
                                                 string? clientRef = null, int stockNoteId = 0, int quotationId = 0)
     {
-        string open = stockNoteId > 0 ? "" : await permissions.OpenProblemAsync(user.EmployeeID, "frmPOS");
+        string form = sale.Order is null ? "frmPOS" : (sale.Order.Cafe ? "frmCafePOS" : "frmTouchPOS");
+        string open = stockNoteId > 0 ? "" : await permissions.OpenProblemAsync(user.EmployeeID, form);
         if (open.Length > 0)
         {
             return SaleResult.Refused(open);
+        }
+        if (sale.Order is { } order)                     // modPOS.SavePOS: TouchOrderProblem before PostSaleFromCart
+        {
+            if (order.OrderType is not (TouchOrder.DineIn or TouchOrder.Takeaway or TouchOrder.Delivery))
+            {
+                return SaleResult.Refused(TouchOrder.BadOrderType);
+            }
+            string orderProblem = TouchOrder.Problem(order.OrderType, order.DeliveryPhone, order.DeliveryAddress);
+            if (orderProblem.Length > 0)
+            {
+                return SaleResult.Refused(orderProblem);
+            }
         }
         await using var db = await factory.CreateDbContextAsync();
         var settings = await SettingsReader.ReadAsync(db);
@@ -631,6 +650,9 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
             BankID = await BankForAsync(db, settings, method, settle.Paid),
             CostCenterID = await CostCenterForAsync(db, user.EmployeeID), SalesRepID = rep, WarehouseID = warehouse,
             Notes = Clip(sale.Notes, 255),
+            OrderType = sale.Order?.OrderType, TableNo = Clip(sale.Order?.TableNo?.Trim(), 10),
+            DeliveryPhone = Clip(sale.Order?.DeliveryPhone?.Trim(), 20), DeliveryAddress = Clip(sale.Order?.DeliveryAddress?.Trim(), 255),
+            OrderName = Clip(sale.Order?.OrderName?.Trim(), 50),
         };
         await SetZatcaFieldsAsync(db, settings, inv, string.IsNullOrEmpty(customer!.VATNumber) ? "SIMPLIFIED" : "STANDARD", now);
         db.SalesInvoices.Add(inv);
@@ -1134,7 +1156,9 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
                                    return new InvoiceLineView(x.d.LineNumber, x.d.ProductID, x.ProductCode, Name(x.ProductName, x.ProductNameEn, english),
                                                               un, x.d.Quantity, x.d.UnitPrice, x.d.Discount, x.d.NetAmount, x.d.VATRate, x.d.Tax,
                                                               x.d.LineTotal, x.d.LineNote);
-                               }).ToList());
+                               }).ToList(),
+                               h.OrderType is null ? null
+                                   : new TouchOrderInfo(h.OrderType, h.TableNo, h.DeliveryPhone, h.DeliveryAddress, h.OrderName));
     }
 
     /// <summary>The invoices of a period, newest first (a search in the number or the customer's name).</summary>

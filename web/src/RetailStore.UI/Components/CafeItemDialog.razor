@@ -1,0 +1,81 @@
+@inject UiLanguage L
+
+@* frmCafeItem (template T, batch 8L, docs/110): a drink with sizes: the size (small = the selling price, medium, large; a size
+   without a price is not shown), the add-ons (products of an add-on category, more than one), the notes (CAFE_NOTES) and the
+   quantity 1..99; the total is (size + add-ons) x quantity (ItemShow). The add button gives the choice back to the page through
+   OnDone (ItemConfirm: the drink line with its note of the size and notes, then each add-on as its own line of the same quantity). *@
+<EntityDialog Title="@Product.Product.ProductName" Icon="@Icons.Material.Outlined.LocalCafe" OnSave="SaveAsync" SaveText="@L.T("إضافة للطلب")">
+    <MudText Typo="Typo.subtitle2" Class="mb-2">@L.T("الحجم")</MudText>
+    <div class="erp-cafe-choices" role="group" aria-label="@L.T("الحجم")">
+        @foreach (var code in TouchOrder.Sizes)
+        {
+            var price = Product.SizePrice(code);
+            if (price is { } p)
+            {
+                <TouchTile Text="@L.T(TouchOrder.SizeName(code))" Note="@ErpFormat.Money(p)" Compact="true" Selected="@(size == code)"
+                           OnClick="() => size = code" />
+            }
+        }
+    </div>
+    @if (AddOns.Count > 0)
+    {
+        <MudText Typo="Typo.subtitle2" Class="mb-2">@L.T("الإضافات")</MudText>
+        <div class="erp-cafe-choices" role="group" aria-label="@L.T("الإضافات")">
+            @foreach (var a in AddOns)
+            {
+                <TouchTile Text="@a.Product.ProductName" Note="@("+" + ErpFormat.Money(a.SellingPrice))" Compact="true"
+                           Selected="@addOns.Contains(a.Product.ProductID)" OnClick="() => Toggle(addOns, a.Product.ProductID)" />
+            }
+        </div>
+    }
+    <MudText Typo="Typo.subtitle2" Class="mb-2">@L.T("ملاحظات")</MudText>
+    <div class="erp-cafe-choices" role="group" aria-label="@L.T("ملاحظات")">
+        @for (int i = 1; i <= TouchOrder.CafeNotes.Count; i++)
+        {
+            int n = i;
+            <TouchTile Text="@L.T(TouchOrder.CafeNotes[n - 1])" Compact="true" Selected="@notes.Contains(n)" OnClick="() => Toggle(notes, n)" />
+        }
+    </div>
+    <div class="erp-cafe-qty mb-2">
+        <MudIconButton Icon="@Icons.Material.Outlined.Remove" Variant="Variant.Outlined" OnClick="() => Step(-1)" aria-label="@L.T("أقل")" />
+        <bdi class="erp-num">@qty</bdi>
+        <MudIconButton Icon="@Icons.Material.Outlined.Add" Variant="Variant.Outlined" OnClick="() => Step(1)" aria-label="@L.T("أكثر")" />
+    </div>
+    <MudText Typo="Typo.h6" Align="Align.Center">@L.T("الإجمالي") <MoneyText Value="@Total" ShowCurrency="true" Bold="true" /></MudText>
+</EntityDialog>
+
+@code {
+    /// <summary>What the drink dialog chose: the size, its price, the add-ons, the notes (1-based) and the quantity.</summary>
+    public sealed record Choice(string Size, decimal SizePrice, IReadOnlyList<TouchProduct> AddOns, IReadOnlyList<int> Notes, int Quantity);
+
+    [Parameter, EditorRequired] public TouchProduct Product { get; set; } = default!;
+    [Parameter] public List<TouchProduct> AddOns { get; set; } = [];
+    [Parameter] public EventCallback<Choice> OnDone { get; set; }
+
+    private string size = "S";
+    private int qty = 1;
+    private readonly HashSet<int> addOns = [];
+    private readonly HashSet<int> notes = [];
+
+    private decimal SizePrice => Product.SizePrice(size) ?? 0;
+
+    private decimal Total => (SizePrice + AddOns.Where(a => addOns.Contains(a.Product.ProductID)).Sum(a => a.SellingPrice)) * qty;
+
+    private static void Toggle(HashSet<int> set, int item)
+    {
+        if (!set.Remove(item))
+        {
+            set.Add(item);
+        }
+    }
+
+    /// <summary>ItemQty: 1 to 99.</summary>
+    private void Step(int by) => qty = Math.Clamp(qty + by, 1, 99);
+
+    private async Task<string> SaveAsync()
+    {
+        await OnDone.InvokeAsync(new Choice(size, SizePrice, AddOns.Where(a => addOns.Contains(a.Product.ProductID)).ToList(),
+                                            notes.OrderBy(n => n).ToList(), qty));
+        return "";
+    }
+}

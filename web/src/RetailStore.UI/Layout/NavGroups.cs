@@ -27,6 +27,7 @@ public static class NavGroups
         [
             ("pos", Icons.Material.Outlined.ShoppingCart),
             ("touch", Icons.Material.Outlined.TouchApp),
+            ("cafe", Icons.Material.Outlined.LocalCafe),
             ("sales", Icons.Material.Outlined.ReceiptLong),
             ("quotations", Icons.Material.Outlined.RequestQuote),
             ("sales-orders", Icons.Material.Outlined.Assignment),

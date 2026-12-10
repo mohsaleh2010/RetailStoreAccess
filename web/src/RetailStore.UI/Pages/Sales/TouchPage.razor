@@ -1,23 +1,34 @@
 @page "/touch"
+@page "/cafe"
 @attribute [Authorize]
 @inject SalesService Sales
-@inject DataScreenService Screens
-@inject PermissionService Permissions
+@inject TouchService Touch
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 @inject UiLanguage L
+@inject NavigationManager Nav
 
-@* Template T (touch, batch 8.0 pilot): a cash sale by touch (frmTouchPOS): the groups (categories) as a bar of buttons,
-   the items of the group as big buttons (TouchTile, the price of a new line of SalesService), the cart beside them (one
-   more / one less / remove), the amount paid on a NumPad and one big pay button. The sale is SalesService.PostSaleAsync
-   as /pos posts it (the cash customer, CASH, its question through ConfirmDialog); the totals come from the invoice engine
-   (InvoiceLines.Calculate). The restaurant and cafe screens (tables, sizes, kitchen notes) come in 8l. *@
-<PageHeader Title="@L.T("البيع باللمس")" Icon="@NavGroups.IconOf("touch")" Group="@L.T("المبيعات")">
+@* Template T (batch 8.0 pilot, completed in 8L, docs/110): the restaurant (/touch = frmTouchPOS + frmTouchLines + frmTouchPay)
+   and cafe (/cafe = frmCafePOS + frmCafeItem) touch screens of modTouchPOS, one page whose route chooses the screen. The order
+   bar on top of the cart: restaurant = dine-in (a table 1..40) / takeaway / delivery (a customer, who brings his mobile and
+   address, DeliveryCustomerChanged; the prices of the cart follow him, RepriceCart); cafe = takeaway (the default) / dine-in
+   and the name on the cup. The categories (not the add-ons) are coloured tiles (Categories.TileColor), the products of the
+   chosen one under them; a cafe drink with sizes opens CafeItemDialog, any other product is one more on its line (AddLine).
+   The cart: one more / one less / gone at zero, the note of a cafe line. Pay: cash = TouchPayDialog (frmTouchPay, its
+   NumPad), card = the exact total by the card method (TouchPayCard). The sale is SalesService.PostSaleAsync with a
+   TouchOrderInfo (TouchOrderProblem first, the order fields on the invoice, LineNote on each line); its question through
+   ConfirmDialog; the totals from the invoice engine (InvoiceLines.Calculate). *@
+<PageHeader Title="@(Cafe ? L.T("نقطة بيع الكافيه") : L.T("نقطة بيع المطعم"))" Icon="@NavGroups.IconOf(Cafe ? "cafe" : "touch")" Group="@L.T("المبيعات")">
     <Actions>
         @if (allowed)
         {
-            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.RemoveShoppingCart" OnClick="Clear"
-                       Disabled="@(busy || Filled.Count == 0)" Size="Size.Large">@L.T("فاتورة جديدة")</MudButton>
+            @if (lastInvoiceId > 0)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" Href="@($"sales/{lastInvoiceId}/print")"
+                           Size="Size.Large">@L.T("طباعة آخر فاتورة")</MudButton>
+            }
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.RemoveShoppingCart" OnClick="NewOrder"
+                       Disabled="@(busy || Filled.Count == 0)" Size="Size.Large">@L.T("طلب جديد")</MudButton>
         }
     </Actions>
 </PageHeader>
@@ -32,25 +43,64 @@
 else
 {
     <div class="erp-touch">
-        <nav class="erp-touch-groups" aria-label="@L.T("المجموعات")">
+        <nav class="erp-touch-groups" aria-label="@L.T("الفئات")">
             @foreach (var g in groups)
             {
-                <TouchTile Text="@g.Text" Compact="true" Selected="@(g.Key.ToString() == groupKey)" OnClick="() => OpenGroup(g)" />
+                <TouchTile Text="@g.Name" Compact="true" Tone="@g.TileColor" Selected="@(g.CategoryID == groupId)" OnClick="() => OpenGroup(g)" />
             }
         </nav>
         <section class="erp-touch-items" aria-label="@L.T("الأصناف")">
-            @if (items.Count == 0)
+            @if (loaded && groups.Count == 0)
+            {
+                <EmptyState Icon="@Icons.Material.Outlined.Category" Title="@L.T("لا توجد فئات فيها أصناف نشطة")" />
+            }
+            else if (items.Count == 0)
             {
                 <EmptyState Icon="@Icons.Material.Outlined.TouchApp" Title="@L.T("لا توجد أصناف في هذه المجموعة")" />
             }
             @foreach (var p in items)
             {
-                <TouchTile Text="@p.ProductName" Note="@ErpFormat.Money(p.Price)" OnClick="() => Add(p)" Disabled="busy" />
+                <TouchTile Text="@p.Product.ProductName" Tone="@GroupColor" Disabled="busy" OnClick="() => Pick(p)"
+                           Note="@(Cafe && p.HasSizes ? L.T("أحجام") + " " + ErpFormat.Money(p.SellingPrice) : ErpFormat.Money(p.Product.Price))" />
             }
         </section>
-        <aside class="erp-touch-cart" aria-label="@L.T("السلة")">
+        <aside class="erp-touch-cart" aria-label="@L.T("الطلب")">
             <MudPaper Outlined="true" Class="erp-touch-cart-paper">
-                <MudText Typo="Typo.h6" Class="mb-2">@L.T("السلة")</MudText>
+                @{ var calc = Calc; }
+                <div class="erp-touch-order">
+                    <div class="erp-touch-order-types" role="group" aria-label="@L.T("نوع الطلب")">
+                        @foreach (var (type, caption) in OrderTypes)
+                        {
+                            <MudButton Variant="@(orderType == type ? Variant.Filled : Variant.Outlined)" Color="Color.Primary"
+                                       aria-pressed="@(orderType == type ? "true" : "false")" OnClick="() => SetOrderType(type)">@caption</MudButton>
+                        }
+                    </div>
+                    @if (Cafe)
+                    {
+                        <MudTextField @bind-Value="orderName" Label="@L.T("اسم العميل على الكوب")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                      MaxLength="50" Immediate="true" />
+                    }
+                    else if (orderType == TouchOrder.DineIn)
+                    {
+                        <MudSelect T="string" @bind-Value="tableNo" Label="@L.T("رقم الطاولة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   Clearable="true">
+                            @foreach (var t in TouchOrder.Tables)
+                            {
+                                <MudSelectItem T="string" Value="@t">@t</MudSelectItem>
+                            }
+                        </MudSelect>
+                    }
+                    else if (orderType == TouchOrder.Delivery)
+                    {
+                        <LookupField T="CustomerChoice" Label="@L.T("العميل")" Items="customers" Value="Customer" ValueChanged="DeliveryCustomerChanged"
+                                     NameOf="c => c.Name" />
+                        <MudTextField @bind-Value="deliveryPhone" Label="@L.T("الجوال")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                      MaxLength="20" InputMode="InputMode.tel" Required="true" RequiredError="@L.T("مطلوب")" />
+                        <MudTextField @bind-Value="deliveryAddress" Label="@L.T("العنوان")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                      MaxLength="255" Lines="2" Required="true" RequiredError="@L.T("مطلوب")" />
+                    }
+                    <div class="erp-touch-order-title" role="status">@TouchTexts.OrderText(L, orderType, tableNo, Cafe ? orderName : null)</div>
+                </div>
                 @if (Filled.Count == 0)
                 {
                     <EmptyState Icon="@Icons.Material.Outlined.ShoppingCart" Title="@L.T("اضغط صنفًا لإضافته")" Class="erp-empty-compact" />
@@ -59,7 +109,11 @@ else
                     @foreach (var line in Filled)
                     {
                         <li class="erp-touch-line">
-                            <span class="erp-touch-line-name">@line.Product!.ProductName</span>
+                            <span class="erp-touch-line-name">@TagOf(line).Name</span>
+                            @if (!string.IsNullOrEmpty(TagOf(line).Note))
+                            {
+                                <span class="erp-touch-line-note">@NoteText(TagOf(line).Note!)</span>
+                            }
                             <span class="erp-touch-line-qty">
                                 <MudIconButton Icon="@Icons.Material.Outlined.Remove" Variant="Variant.Outlined" OnClick="() => Step(line, -1)"
                                                aria-label="@L.T("أقل")" />
@@ -67,44 +121,74 @@ else
                                 <MudIconButton Icon="@Icons.Material.Outlined.Add" Variant="Variant.Outlined" OnClick="() => Step(line, 1)"
                                                aria-label="@L.T("أكثر")" />
                             </span>
-                            <MoneyText Value="@LineTotal(line)" Bold="true" />
+                            <MoneyText Value="@(line.Amounts?.Total ?? 0)" Bold="true" />
                         </li>
                     }
                 </ul>
                 <dl class="erp-summary-list mt-3">
-                    <dt class="erp-summary-grand">@L.T("الإجمالي")</dt>
-                    <dd class="erp-summary-grand"><MoneyText Value="@Total" ShowCurrency="true" Bold="true" /></dd>
-                    <dt>@L.T("المدفوع")</dt><dd><bdi class="erp-num">@(paid.Length == 0 ? ErpFormat.Money(Total) : paid)</bdi></dd>
-                    @if (Change > 0)
+                    @if (calc is { Ok: true } c && c.Tax != 0)
                     {
-                        <dt>@L.T("الباقي للعميل")</dt><dd><MoneyText Value="@Change" Bold="true" /></dd>
+                        <dt>@L.T("قبل الضريبة")</dt><dd><MoneyText Value="@c.Taxable" /></dd>
+                        <dt>@L.T("ضريبة القيمة المضافة")</dt><dd><MoneyText Value="@c.Tax" /></dd>
                     }
+                    <dt class="erp-summary-grand">@L.T("الإجمالي")</dt>
+                    <dd class="erp-summary-grand"><MoneyText Value="@(calc.Ok ? calc.Total : 0)" ShowCurrency="true" Bold="true" /></dd>
                 </dl>
-                <NumPad @bind-Value="paid" />
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true" Class="erp-touch-pay"
-                           StartIcon="@Icons.Material.Outlined.Payments" OnClick="() => Pay(false)" Disabled="@(busy || Filled.Count == 0)">
-                    @L.T("دفع نقدي")
-                </MudButton>
+                @if (problem.Length > 0)
+                {
+                    <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="mt-2" role="alert">@L.T(problem)</MudAlert>
+                }
+                <div class="erp-touch-pay-row mt-3">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Class="erp-touch-pay"
+                               StartIcon="@Icons.Material.Outlined.Payments" OnClick="PayCash" Disabled="@(busy || Filled.Count == 0)">
+                        @L.T("دفع نقدي")
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Large" Class="erp-touch-pay"
+                               StartIcon="@Icons.Material.Outlined.CreditCard" OnClick="PayCard" Disabled="@(busy || Filled.Count == 0)">
+                        @L.T("بطاقة")
+                    </MudButton>
+                </div>
             </MudPaper>
         </aside>
     </div>
 }
 
 @code {
+    /// <summary>true = the cafe screen (/cafe, frmCafePOS), else the restaurant (/touch, frmTouchPOS).</summary>
+    private bool Cafe;
+    private bool? shown;
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
     private const string VatStandard = "S";
+
+    /// <summary>The line as the cart keeps it (tmpPOSLines.ProductName, LineNote, the price the program gave it).</summary>
+    private sealed record LineTag(string Name, string? Note, decimal ListPrice);
+
+    private sealed record CustomerChoice(int Id, string Name);
+
     private ClaimsPrincipal? user;
     private bool allowed, loaded, busy;
-    private string denied = "", groupKey = "", paid = "";
-    private int cashCustomer;
+    private string denied = "", problem = "";
+    private int cashCustomer, customerId, groupId, lastInvoiceId;
     private decimal vatRate;
     private bool includeVat;
-    private List<LookupItem> groups = [];
-    private List<SaleProduct> items = [];
+    private string orderType = TouchOrder.RestaurantDefault;
+    private string? tableNo, deliveryPhone, deliveryAddress, orderName;
+    private List<TouchCategory> groups = [];
+    private List<TouchProduct> items = [];
+    private List<TouchProduct> addOns = [];
+    private List<CustomerChoice> customers = [];
     private List<InvoiceLine<SaleProduct>> lines = [];
 
     private int EmployeeId => UserInfo.EmployeeId(user);
+
+    private (string Type, string Caption)[] OrderTypes => Cafe
+        ? [(TouchOrder.Takeaway, L.T("سفري")), (TouchOrder.DineIn, L.T("محلي"))]
+        : [(TouchOrder.DineIn, L.T("داخلي")), (TouchOrder.Takeaway, L.T("سفري")), (TouchOrder.Delivery, L.T("توصيل"))];
+
+    private string? GroupColor => groups.FirstOrDefault(g => g.CategoryID == groupId)?.TileColor;
+
+    private CustomerChoice? Customer => customers.FirstOrDefault(c => c.Id == customerId);
 
     private List<InvoiceLine<SaleProduct>> Filled => lines.Where(l => !l.IsEmpty).ToList();
 
@@ -112,51 +196,174 @@ else
 
     private decimal Total => Calc is { Ok: true } c ? c.Total : 0;
 
-    private decimal? Tendered => decimal.TryParse(paid, System.Globalization.NumberStyles.Number,
-                                                  System.Globalization.CultureInfo.InvariantCulture, out var t) ? t : null;
+    private static LineTag TagOf(InvoiceLine<SaleProduct> line) => (LineTag)line.Tag!;
 
-    private decimal Change => Tendered is { } t && t > Total ? t - Total : 0;
-
-    protected override async Task OnInitializedAsync()
+    /// <summary>The route chooses the screen; going from one to the other starts it again (the same component serves both).</summary>
+    protected override async Task OnParametersSetAsync()
     {
-        user = AuthState is null ? null : (await AuthState).User;
-        denied = await Permissions.OpenProblemAsync(EmployeeId, "frmTouchPOS");
-        allowed = denied.Length == 0;
-        loaded = true;
-        if (!allowed)
+        Cafe = Nav.ToBaseRelativePath(Nav.Uri).StartsWith("cafe", StringComparison.OrdinalIgnoreCase);
+        if (shown == Cafe)
         {
             return;
         }
+        shown = Cafe;
+        loaded = allowed = false;
+        lines = [];
+        items = [];
+        groups = [];
+        lastInvoiceId = 0;
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Touch.OpenProblemAsync(EmployeeId, Cafe);
+        allowed = denied.Length == 0;
+        if (!allowed)
+        {
+            loaded = true;
+            return;
+        }
         (vatRate, includeVat, cashCustomer, _) = await Sales.SaleSettingsAsync();
-        groups = (await Screens.LookupAsync(ScreenSpecs.Products.Field("CategoryID")!.Lookup!, L.English)).Where(g => g.Active).ToList();
+        groups = await Touch.CategoriesAsync(L.English);
+        if (Cafe)
+        {
+            addOns = await Touch.AddOnsAsync(L.English);
+        }
+        else
+        {
+            customers = (await Sales.CustomersAsync(L.English)).Select(c => new CustomerChoice(c.Id, c.Name)).ToList();
+        }
+        ResetOrder();
         if (groups.Count > 0)
         {
             await OpenGroup(groups[0]);
         }
+        loaded = true;
     }
 
-    private async Task OpenGroup(LookupItem g)
+    /// <summary>ResetTouchOrder: the default type, no table, no delivery, no name, the cash customer.</summary>
+    private void ResetOrder()
     {
-        groupKey = g.Key.ToString() ?? "";
-        items = await Sales.CategoryProductsAsync(EmployeeId, Convert.ToInt32(g.Key, System.Globalization.CultureInfo.InvariantCulture),
-                                                  cashCustomer, L.English);
+        orderType = Cafe ? TouchOrder.CafeDefault : TouchOrder.RestaurantDefault;
+        tableNo = deliveryPhone = deliveryAddress = orderName = null;
+        customerId = cashCustomer;
+        problem = "";
     }
 
-    /// <summary>A touched item: one more on its line, else a new line in the smallest unit at the price of the program.</summary>
-    private void Add(SaleProduct p)
+    private async Task OpenGroup(TouchCategory g)
     {
-        var same = Filled.FirstOrDefault(l => l.Product!.ProductID == p.ProductID);
+        groupId = g.CategoryID;
+        items = await Touch.ProductsAsync(EmployeeId, g.CategoryID, customerId, L.English);
+    }
+
+    /// <summary>SetOrderType: away from delivery the cash customer comes back (and his prices), away from dine-in the table goes.</summary>
+    private async Task SetOrderType(string type)
+    {
+        orderType = type;
+        problem = "";
+        if (Cafe)
+        {
+            return;
+        }
+        if (type != TouchOrder.Delivery)
+        {
+            deliveryPhone = deliveryAddress = null;
+            await ChangeCustomer(cashCustomer);
+        }
+        if (type != TouchOrder.DineIn)
+        {
+            tableNo = null;
+        }
+    }
+
+    /// <summary>DeliveryCustomerChanged: his prices, then his mobile and address (none for the cash customer).</summary>
+    private async Task DeliveryCustomerChanged(CustomerChoice? c)
+    {
+        await ChangeCustomer(c?.Id ?? cashCustomer);
+        if (await Touch.DeliveryContactAsync(customerId) is { } contact)
+        {
+            deliveryPhone = contact.Phone;
+            deliveryAddress = contact.Address;
+        }
+    }
+
+    /// <summary>CustomerChanged -> RepriceCart: the lines still at the price the program gave them take the price of the customer.</summary>
+    private async Task ChangeCustomer(int id)
+    {
+        if (id == customerId)
+        {
+            return;
+        }
+        customerId = id;
+        var priced = Filled.Where(l => l.Price == TagOf(l).ListPrice).ToList();
+        if (priced.Count > 0)
+        {
+            var prices = await Touch.PricesAsync(EmployeeId, priced.Select(l => l.Product!.ProductID), customerId);
+            foreach (var l in priced)
+            {
+                if (prices.TryGetValue(l.Product!.ProductID, out var p))
+                {
+                    l.Price = p;
+                    l.Tag = TagOf(l) with { ListPrice = p };
+                }
+            }
+        }
+        var g = groups.FirstOrDefault(x => x.CategoryID == groupId);
+        if (g is not null)
+        {
+            await OpenGroup(g);
+        }
+    }
+
+    /// <summary>ProductTileClick: a cafe drink with sizes opens its dialog, anything else is one more (AddLine).</summary>
+    private async Task Pick(TouchProduct p)
+    {
+        problem = "";
+        if (Cafe && p.HasSizes)
+        {
+            CafeItemDialog.Choice? choice = null;
+            var parameters = new DialogParameters<CafeItemDialog>
+            {
+                { d => d.Product, p }, { d => d.AddOns, addOns },
+                { d => d.OnDone, EventCallback.Factory.Create<CafeItemDialog.Choice>(this, c => choice = c) },
+            };
+            var dialog = await Dialogs.ShowAsync<CafeItemDialog>(p.Product.ProductName, parameters, EntityDialog.WideOptions);
+            if (await dialog.Result is { Canceled: false } && choice is not null)
+            {
+                AddChoice(p, choice);
+                Snackbar.Add(L.T("تمت الإضافة للطلب"), Severity.Success);
+            }
+            return;
+        }
+        AddLine(p.Product, 1, p.Product.Price, p.Product.ProductName, null);
+    }
+
+    /// <summary>ItemConfirm: the drink at its size price with the note of its size and notes, then each add-on as its own line.</summary>
+    private void AddChoice(TouchProduct drink, CafeItemDialog.Choice c)
+    {
+        string note = TouchOrder.CafeLineNote(TouchOrder.SizeName(c.Size), c.Notes);
+        AddLine(drink.Product, c.Quantity, c.SizePrice, drink.Product.ProductName + " (" + note + ")", note);
+        foreach (var a in c.AddOns)
+        {
+            AddLine(a.Product, c.Quantity, a.SellingPrice, "   + " + a.Product.ProductName, TouchOrder.AddOnNote);
+        }
+    }
+
+    /// <summary>AddLine / AddCartLine: the same product at the same price with the same note and name adds to its line.</summary>
+    private void AddLine(SaleProduct p, decimal qty, decimal price, string name, string? note)
+    {
+        var same = Filled.FirstOrDefault(l => l.Product!.ProductID == p.ProductID && l.Price == price && l.Discount == 0
+                                              && TagOf(l).Note == note && TagOf(l).Name == name);
         if (same is not null)
         {
-            same.Quantity += 1;
+            same.Quantity += qty;
             return;
         }
         lines.Add(new InvoiceLine<SaleProduct>
         {
-            Product = p, Quantity = 1, Price = p.Price, VatRate = p.VATCategory == VatStandard ? vatRate : 0,
+            Product = p, Quantity = qty, Price = price, VatRate = p.VATCategory == VatStandard ? vatRate : 0,
+            Tag = new LineTag(name, note, price),
         });
     }
 
+    /// <summary>TouchQtyStep: one more or one less; the line goes at zero.</summary>
     private void Step(InvoiceLine<SaleProduct> line, int by)
     {
         line.Quantity += by;
@@ -166,49 +373,76 @@ else
         }
     }
 
-    private decimal LineTotal(InvoiceLine<SaleProduct> line)
-    {
-        var r = Calc;
-        int i = lines.IndexOf(line);
-        return r.Ok && i >= 0 && i < r.Lines.Count ? r.Lines[i].Total : 0;
-    }
+    /// <summary>The note of a line in the language of the page: each part of the note (size, notes) is a key.</summary>
+    private string NoteText(string note) => string.Join(L.English ? ", " : "، ", note.Split("، ").Select(L.T));
 
-    private void Clear()
+    private void NewOrder()
     {
         lines = [];
-        paid = "";
+        ResetOrder();
     }
 
-    private async Task Pay(bool confirmed)
+    /// <summary>TouchPayCash: the amount handed over on frmTouchPay, then the sale.</summary>
+    private async Task PayCash()
+    {
+        if (busy || Filled.Count == 0)
+        {
+            return;
+        }
+        decimal? amount = null;
+        var parameters = new DialogParameters<TouchPayDialog>
+        {
+            { d => d.Total, Total }, { d => d.OnDone, EventCallback.Factory.Create<decimal>(this, a => amount = a) },
+        };
+        var dialog = await Dialogs.ShowAsync<TouchPayDialog>(L.T("الدفع نقدًا"), parameters, EntityDialog.Options);
+        if (await dialog.Result is { Canceled: false } && amount is { } a)
+        {
+            await Save(1, a, false);
+        }
+    }
+
+    /// <summary>TouchPayCard: the exact total by the card method.</summary>
+    private Task PayCard() => Save(TouchOrder.CardMethodId, null, false);
+
+    private async Task Save(int methodId, decimal? tendered, bool confirmed)
     {
         if (busy || Filled.Count == 0)
         {
             return;
         }
         busy = true;
+        problem = "";
         try
         {
+            var order = new TouchOrderInfo(orderType, Cafe ? null : tableNo, deliveryPhone, deliveryAddress, Cafe ? orderName : null, Cafe);
             var r = await Sales.PostSaleAsync(UserInfo.Acting(user),
-                new SaleRequest(cashCustomer, "CASH", 1, 0, Tendered, null,
-                                Filled.Select(l => new CartLine(l.Product!.ProductID, l.Quantity, l.Price)).ToList()),
+                new SaleRequest(customerId, "CASH", methodId, 0, tendered, null,
+                                Filled.Select(l => new CartLine(l.Product!.ProductID, l.Quantity, l.Price, 0, null, TagOf(l).Note)).ToList(),
+                                order),
                 confirmed);
             if (r.Status == SaveStatus.NeedsConfirmation)
             {
                 busy = false;
                 if (await ConfirmDialog.AskAsync(Dialogs, L.T("تأكيد"), L.T(r.Message), L.T("نعم"), Color.Primary))
                 {
-                    await Pay(true);
+                    await Save(methodId, tendered, true);
                 }
                 return;
             }
             if (r.Status == SaveStatus.Refused)
             {
-                Snackbar.Add(L.T(r.Message), Severity.Error);
+                problem = r.Message;
                 return;
             }
+            lastInvoiceId = r.InvoiceID;
             Snackbar.Add(L.T(WorkPages.InvoiceSaved) + r.InvoiceNumber + (r.Change > 0 ? L.T(WorkPages.ChangeDue) + WorkPages.Money(r.Change) : ""),
                          Severity.Success);
-            Clear();
+            lines = [];
+            ResetOrder();
+            if (groups.FirstOrDefault(x => x.CategoryID == groupId) is { } g)
+            {
+                await OpenGroup(g);
+            }
         }
         finally
         {

@@ -175,6 +175,7 @@ public static class ApiEndpoints
 
         // ---------------------------------------------------------------- sales and receipts (docs/79)
         SalesApi.Map(secured);
+        TouchApi.Map(secured);
         PosApi.Map(secured);
         PurchaseApi.Map(secured);
         StockApi.Map(secured);

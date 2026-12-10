@@ -1,7 +1,9 @@
 @* Template T (touch, batch 8.0): a big button of a touch screen (a group, an item, a payment): at least 88px high,
    its icon or the first letter of its text, its text on two lines at most, a note under it (a price), and a chosen state.
-   Example: <TouchTile Text="@p.Name" Note="@ErpFormat.Money(p.Price)" OnClick="() => Add(p)" /> *@
-<button type="button" class="@("erp-touch-tile" + (Selected ? " erp-touch-tile-selected" : "") + (Compact ? " erp-touch-tile-compact" : ""))"
+   Tone = the colour of a category (Categories.TileColor: BLUE, GREEN, ORANGE, PURPLE, RED, INDIGO, TEAL, PINK, BROWN, GREY;
+   modTouchPOS.TileColorValue) on the icon and the edge of the button.
+   Example: <TouchTile Text="@p.Name" Note="@ErpFormat.Money(p.Price)" OnClick="() => Add(p)" Tone="@group.TileColor" /> *@
+<button type="button" class="@("erp-touch-tile" + (Selected ? " erp-touch-tile-selected" : "") + (Compact ? " erp-touch-tile-compact" : "") + ToneClass)"
         @onclick="OnClick" disabled="@Disabled" aria-pressed="@(Selected ? "true" : null)">
     <span class="erp-touch-tile-icon">
         @if (!string.IsNullOrEmpty(Icon))
@@ -29,6 +31,13 @@
     /// <summary>A lower button (the groups bar).</summary>
     [Parameter] public bool Compact { get; set; }
     [Parameter] public EventCallback OnClick { get; set; }
+
+    /// <summary>The colour of the category, or nothing (the colours of the theme).</summary>
+    [Parameter] public string? Tone { get; set; }
+
+    private static readonly HashSet<string> Tones = ["BLUE", "GREEN", "ORANGE", "PURPLE", "RED", "INDIGO", "TEAL", "PINK", "BROWN", "GREY"];
+
+    private string ToneClass => Tone is { } t && Tones.Contains(t.ToUpperInvariant()) ? " erp-tone-" + t.ToLowerInvariant() : "";
 
     private string Initial => Text.Trim().Length > 0 ? Text.Trim()[..1] : "";
 }

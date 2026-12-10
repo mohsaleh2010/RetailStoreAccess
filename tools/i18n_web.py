@@ -448,7 +448,6 @@ WEB_EN = {
     'هذا الجوال': 'This phone',
     # phase 8, batch 8.0 (the design system widened: menu, form sections, templates E F G P T)
     'آخر ما فتحته': 'Recently opened',
-    'أزرار كبيرة للأصناف بمجموعاتها، والدفع النقدي، لشاشات اللمس': 'Big item buttons by group and cash payment, for touch screens',
     'أقسام الإعدادات': 'Settings sections',
     'أقل': 'Less',
     'أكثر': 'More',
@@ -457,12 +456,9 @@ WEB_EN = {
     'إيصال 80 مم': '80 mm receipt',
     'اختر حسابًا من الشجرة': 'Choose an account in the tree',
     'اضغط صنفًا لإضافته': 'Touch an item to add it',
-    'البيع باللمس': 'Touch sale',
     'الحسابات التابعة': 'Sub-accounts',
     'الرصيد من أول السنة': 'Balance since the start of the year',
-    'السلة': 'Cart',
     'القسم غير موجود': 'Section not found',
-    'المجموعات': 'Groups',
     'المفضلة': 'Favourites',
     'الملصق والورق': 'Label and paper',
     'بحث بالرقم أو الاسم': 'Search by number or name',
@@ -765,6 +761,19 @@ WEB_EN = {
     "نسخة احتياطية من قاعدة البيانات على الخادم، أو نسخة بيانات للتنزيل، وقائمة النسخ والاستعادة": "A backup of the database on the server, or a data copy to download, the backup list and the restore",
     "نسخة الخادم": "Server backup",
     "نسخة بيانات": "Data copy",
+    # batch 8L (docs/110): the restaurant and cafe touch screens
+    "أحجام": "Sizes",
+    "اسم العميل على الكوب": "Name on the cup",
+    "الطلب": "Order",
+    "بطاقة": "Card",
+    "شاشة لمس: المشروب بحجمه وإضافاته وملاحظاته، واسم العميل على الكوب، والدفع نقدًا أو بطاقة": "Touch screen: the drink with its size, add-ons and notes, the name on the cup, cash or card payment",
+    "شاشة لمس: طلب داخلي بطاولته أو سفري أو توصيل، والأصناف بفئاتها الملونة، والدفع نقدًا أو بطاقة": "Touch screen: dine-in at a table, takeaway or delivery, the items by coloured categories, cash or card payment",
+    "طباعة آخر فاتورة": "Print last invoice",
+    "طلب جديد": "New order",
+    "لا توجد فئات فيها أصناف نشطة": "No category has active items",
+    "مبالغ سريعة": "Quick amounts",
+    "نوع الطلب": "Order type",
+    "نوع الطلب: داخلي أو سفري أو توصيل": "Order type: dine-in, takeaway or delivery",
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

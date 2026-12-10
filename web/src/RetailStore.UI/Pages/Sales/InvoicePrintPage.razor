@@ -42,6 +42,18 @@ else
             }
             <dt>@L.T("نوع الدفع")</dt><dd>@L.T(WorkPages.PaymentTypeName(invoice.PaymentType))@(invoice.MethodName is null ? "" : " - " + invoice.MethodName)</dd>
             <dt>@L.T("الكاشير")</dt><dd>@invoice.EmployeeName</dd>
+            @if (invoice.Order is { } order)
+            {
+                <dt>@L.T("نوع الطلب")</dt><dd>@TouchTexts.OrderText(L, order.OrderType, order.TableNo, order.OrderName)</dd>
+                @if (!string.IsNullOrEmpty(order.DeliveryPhone))
+                {
+                    <dt>@L.T("جوال التوصيل")</dt><dd><bdi class="erp-num">@order.DeliveryPhone</bdi></dd>
+                }
+                @if (!string.IsNullOrEmpty(order.DeliveryAddress))
+                {
+                    <dt>@L.T("عنوان التوصيل")</dt><dd>@order.DeliveryAddress</dd>
+                }
+            }
         </dl>
         <PrintTable T="InvoiceLineView" Items="invoice.Lines" Columns="columns" />
         <dl class="erp-sheet-totals">

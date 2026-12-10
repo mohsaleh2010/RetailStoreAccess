@@ -52,7 +52,7 @@
 > **قُسمت 8ي جزأين:** 8ي-1 (`docs/107`): `frmEInvoices` و`frmOfficeSync` و`frmEnglishNames`؛ و8ي-2 (`docs/108`): إعداد ربط فاتورة (`frmZatcaSetup`، من `modZatcaApi` إلى C#) وإعداد منظومة مصر (`frmEtaSetup`).
 
 | **8ك** (✅ بانتظار الموافقة، `docs/109`) | قاعدة البيانات والنسخ الاحتياطي والتفعيل | `frmBackup`، `frmSqlServer`، `frmActivation` | `modBackup` على الخادم (`BACKUP DATABASE ... COPY_ONLY` حيث يُسمح، وإلا نسخة بيانات للتنزيل على غرار `ServerDataCopy`، وقائمة النسخ من `msdb`، والاستعادة للمدير فقط إن سمح الخادم)؛ حالة القاعدة على الويب (الإصدار `QueriesVersion`، `ServerLiveSince`، تشغيل سكربت الترقية `RetailStore_Schema.sql` / `Queries.sql` على مراحل)؛ التفعيل (انظر القرار 1) | متوسط |
-| **8ل** | نقاط البيع باللمس | `frmTouchPOS` مع `frmTouchPay` (المطعم)، `frmCafePOS` مع `frmCafeItem` (الكافيه) | `modTouchPOS` (المجموعات والأصناف بالأزرار، خيارات المشروب، الدفع نقدًا) فوق `SalesService.PostSaleAsync`؛ صفحتان على الويب بأزرار كبيرة، وتُضاف إلى برنامج Windows عند الطلب (القرار 6) | متوسط |
+| **8ل** ✅ | نقاط البيع باللمس | `frmTouchPOS` مع `frmTouchPay` (المطعم)، `frmCafePOS` مع `frmCafeItem` (الكافيه) | `modTouchPOS` (المجموعات والأصناف بالأزرار، خيارات المشروب، الدفع نقدًا) فوق `SalesService.PostSaleAsync`؛ صفحتان على الويب بأزرار كبيرة، وتُضاف إلى برنامج Windows عند الطلب (القرار 6) | متوسط |
 | **8م** | الإغلاق | لا شاشات جديدة | مراجعة التغطية (اختبار 8أ بلا قائمة باقية)، `ui-inventory` و`Screens-Index` (عمود «على الويب»)، دليل المستخدم للويب، `AGENTS.md`، مراجعة الأداء (`ServerData` والصفحات الكبيرة) | صغير |
 
 **تقسيم الدفعة 8د (قُرّر قبل تنفيذها، 2026-12-05):** الدفعة كبيرة (ثلاث وحدات VBA بنحو 2200 سطر)، فقُسمت جزأين:

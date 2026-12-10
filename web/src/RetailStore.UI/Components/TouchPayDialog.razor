@@ -1,0 +1,65 @@
+@inject UiLanguage L
+
+@* frmTouchPay (template T, batch 8L, docs/110): the amount the customer hands over, typed on the number pad (two decimals,
+   nine characters: modTouchPOS.PayAppend) or picked from the quick amounts (500, 200, 100, 50, exact); nothing typed =
+   the exact total (PayAmountOf). The line under it is PayShow; a smaller amount is refused (PayConfirm). The amount goes back
+   to the page through OnDone, which saves the sale. *@
+<EntityDialog Title="@L.T("الدفع نقدًا")" Icon="@Icons.Material.Outlined.Payments" OnSave="SaveAsync" SaveText="@L.T("تأكيد الدفع")">
+    <div class="erp-pay-amounts">
+        <div>
+            <MudText Typo="Typo.caption">@L.T("الإجمالي")</MudText>
+            <div class="erp-pay-figure"><MoneyText Value="@Total" /></div>
+        </div>
+        <div>
+            <MudText Typo="Typo.caption">@L.T("المبلغ المستلم")</MudText>
+            <div class="erp-pay-figure"><MoneyText Value="@Amount" /></div>
+        </div>
+    </div>
+    <p class="@(Change.Enough ? "erp-pay-change-ok" : "erp-pay-change-short")" role="status">@ChangeText</p>
+    <div class="erp-pay-quick" role="group" aria-label="@L.T("مبالغ سريعة")">
+        @foreach (var q in TouchOrder.QuickAmounts)
+        {
+            <MudButton Variant="Variant.Outlined" OnClick="() => Quick(q)">
+                @if (q == 0)
+                {
+                    @L.T("بالضبط")
+                }
+                else
+                {
+                    <bdi class="erp-num">@ErpFormat.Money(q)</bdi>
+                }
+            </MudButton>
+        }
+    </div>
+    <NumPad @bind-Value="typed" Decimals="2" MaxLength="9" />
+</EntityDialog>
+
+@code {
+    [Parameter] public decimal Total { get; set; }
+    [Parameter] public EventCallback<decimal> OnDone { get; set; }
+
+    private string typed = "";
+
+    private decimal Amount => TouchOrder.PayAmountOf(typed, Total);
+
+    private (string Text, bool Enough) Change => TouchOrder.PayChange(Amount, Total);
+
+    /// <summary>The change line of PayShow: the Arabic part translated, the figure kept.</summary>
+    private string ChangeText => Change.Enough
+        ? L.T("الباقي للعميل:") + " " + ErpFormat.Money(Amount - Total)
+        : L.T("المبلغ أقل من الإجمالي بـ") + " " + ErpFormat.Money(Total - Amount);
+
+    /// <summary>PayQuick: 0 = the exact total (nothing typed).</summary>
+    private void Quick(decimal amount) =>
+        typed = amount <= 0 ? "" : amount.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private async Task<string> SaveAsync()
+    {
+        if (!Change.Enough)
+        {
+            return ChangeText;
+        }
+        await OnDone.InvokeAsync(Amount);
+        return "";
+    }
+}

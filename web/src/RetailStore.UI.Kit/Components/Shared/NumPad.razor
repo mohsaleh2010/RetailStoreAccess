@@ -1,8 +1,9 @@
 @inject UiLanguage L
 
 @* Template T (touch, batch 8.0): the keys of a number typed by touch (the amount paid, a quantity): 0-9, the decimal
-   point, delete the last digit and clear; the typed text is Value (invariant digits, at most 3 decimals).
-   Example: <NumPad @bind-Value="paid" /> *@
+   point, delete the last digit and clear; the typed text is Value (invariant digits, at most Decimals decimals and
+   MaxLength characters, 0 = no limit; the pay pad of frmTouchPay = 2 and 9, modTouchPOS.PayAppend).
+   Example: <NumPad @bind-Value="paid" /> or <NumPad @bind-Value="paid" Decimals="2" MaxLength="9" /> *@
 <div class="erp-numpad" role="group" aria-label="@L.T("لوحة الأرقام")">
     @foreach (var k in Keys)
     {
@@ -25,18 +26,20 @@
 
     [Parameter] public string Value { get; set; } = "";
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public int Decimals { get; set; } = 3;
+    [Parameter] public int MaxLength { get; set; }
 
     private string Label(string k) => k switch { "<" => L.T("حذف رقم"), "C" => L.T("مسح"), _ => k };
 
     private async Task Press(string key)
     {
-        Value = Apply(Value, key);
+        Value = Apply(Value, key, Decimals, MaxLength);
         await ValueChanged.InvokeAsync(Value);
     }
 
     /// <summary>The text after a key: a digit added (no leading zeros, at most 3 decimals), one decimal point, the last
     /// character deleted ("<") or everything cleared ("C").</summary>
-    public static string Apply(string value, string key)
+    public static string Apply(string value, string key, int decimals = 3, int maxLength = 0)
     {
         value ??= "";
         switch (key)
@@ -49,7 +52,11 @@
                 return value.Contains('.') ? value : (value.Length == 0 ? "0." : value + ".");
             default:
                 int dot = value.IndexOf('.');
-                if (dot >= 0 && value.Length - dot > 3)
+                if (dot >= 0 && value.Length - dot > decimals)
+                {
+                    return value;
+                }
+                if (maxLength > 0 && value.Length >= maxLength)
                 {
                     return value;
                 }
