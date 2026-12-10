@@ -860,8 +860,9 @@ def build_appdata_vba() -> str:
     return text
 
 
-def build_screens_md() -> str:
-    """docs/dev/Screens-Index.md: every screen, how it is opened, its table and its permission."""
+def build_screens_md(web=None) -> str:
+    """docs/dev/Screens-Index.md: every screen, how it is opened, its table, its permission and where it is on the web
+    (web = form -> text, gen_web.web_place_of_forms; plan 8, batch 8M, docs/111)."""
     models = F.all_forms()
     perms = F.SCREEN_PERMISSIONS
     subforms = {}
@@ -895,12 +896,15 @@ def build_screens_md() -> str:
     out = ["# فهرس الشاشات (Screens Index)", "",
            "> ملف مُولَّد تلقائيًا من `tools/forms*.py` بواسطة `tools/generate.py` – لا تعدّله يدويًا.", "",
            f"عدد الشاشات: **{len(models)}**. شرح طريقة بناء الشاشات في [03-Forms.md](03-Forms.md).", "",
-           "| # | الشاشة | العنوان | النوع | الجدول | الصلاحية | تُفتح من |",
-           "|---|---|---|---|---|---|---|"]
+           "عمود «على الويب»: صفحة الشاشة على موقع الويب (الخطة 8، `docs/89`)، أو «ضمن» الصفحة التي هي جزء منها: نافذة أو تبويب"
+           " أو أسطر مستند. دليل استعمال الويب في [`docs/111`](../111-Web-Closing-User-Guide.md).", "",
+           "| # | الشاشة | العنوان | النوع | الجدول | الصلاحية | تُفتح من | على الويب |",
+           "|---|---|---|---|---|---|---|---|"]
     for i, m in enumerate(models, 1):
         perm = perms.get(m.name)
         perm = "مع الشاشة الأم" if m.name in subforms else ("الكل" if perm == "" else (perm or "-"))
         opened = "، ".join(sorted(callers[m.name])) or "-"
-        out.append(f"| {i} | `{m.name}` | {m.caption} | {kind(m)} | {source(m)} | {perm} | {opened} |")
+        place = (web or {}).get(m.name) or "-"
+        out.append(f"| {i} | `{m.name}` | {m.caption} | {kind(m)} | {source(m)} | {perm} | {opened} | {place} |")
     return "\n".join(out) + "\n"
 

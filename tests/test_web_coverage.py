@@ -1,6 +1,8 @@
 """Plan 8 (docs/89, principle 7; added in batch 8A, docs/90): every Access screen of SCREEN_LIST has a page on the web
 or waits in a batch of appendix A of docs/89, so no screen is forgotten while the batches move them. A row of the
-appendix marked done (its batch cell holds ✅) must be on the web. Batch 8M ends with no row left waiting."""
+appendix marked done (its batch cell holds ✅) must be on the web. Batch 8M (docs/111) ended the plan with no row left
+waiting: every screen of SCREEN_LIST has its page, every row of the appendix is done, and every Access form (sub-forms,
+dialogs and tabs too) has its place on the web in docs/dev/Screens-Index.md."""
 import os
 import re
 import sys
@@ -46,12 +48,40 @@ class CoverageTests(unittest.TestCase):
         missing = [name for name, *_ in SCREEN_LIST if name not in on_web and name not in waiting]
         self.assertEqual([], missing, "add the screen to a batch of docs/89 (appendix A) or give it a web page")
 
+    def test_the_plan_ended_with_every_screen_on_the_web(self):
+        """Batch 8M: no screen of SCREEN_LIST waits in a batch, and no row of appendix A is left without ✅."""
+        on_web = web_forms()
+        self.assertEqual([], [name for name, *_ in SCREEN_LIST if name not in on_web])
+        self.assertEqual([], [screens for screens, batch in appendix_rows() if "✅" not in batch])
+
+    def test_every_access_form_has_its_place_on_the_web(self):
+        """docs/dev/Screens-Index.md, column «على الويب»: a page, or the page a sub-form, dialog or tab is part of; every
+        route named there is a page of the web."""
+        models = F.all_forms()
+        place = gen_web.web_place_of_forms(models)
+        self.assertEqual([], [m.name for m in models if not place[m.name]])
+        pages = set()
+        for folder in ("RetailStore.UI", "RetailStore.Web"):
+            for base, _dirs, files in os.walk(os.path.join(ROOT, "web", "src", folder)):
+                for name in files:
+                    if name.endswith(".razor"):
+                        with open(os.path.join(base, name), encoding="utf-8") as fh:
+                            pages.update(re.findall(r'@page "([^"{]+?)/?"', fh.read()))
+        pages.add("/")
+        named = {r for text in place.values() for r in re.findall(r"`(/[\w/-]*)`", text)}
+        self.assertEqual(set(), named - pages, "a route of Screens-Index that is no page of the web")
+        with open(os.path.join(ROOT, "docs", "dev", "Screens-Index.md"), encoding="utf-8") as fh:
+            self.assertIn("| على الويب |", fh.read())
+
     def test_a_row_marked_done_is_on_the_web(self):
         on_web = web_forms()
+        place = gen_web.web_place_of_forms(F.all_forms())
         for screens, batch in appendix_rows():
             if "✅" in batch:
-                # the first screen of the row is the page; the others are its lines or tabs
-                self.assertIn(screens[0], on_web, f"{screens[0]} is marked done ({batch}) but has no web page")
+                # the first screen of the row is the page; the others are its lines or tabs. A row of tabs only (the opening
+                # balances, the lines of the opening accounts) is part of the page of its parent (gen_web.web_place_of_forms).
+                if screens[0] not in on_web:
+                    self.assertTrue(place[screens[0]].startswith("ضمن"), f"{screens[0]} is marked done ({batch}) but has no web page")
 
     def test_every_web_form_is_an_access_screen(self):
         names = {name for name, *_ in SCREEN_LIST}

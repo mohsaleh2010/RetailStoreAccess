@@ -139,26 +139,16 @@ public static class NavGroups
             .Select(s => new NavItem(s.Route, s.Name, s.Caption, IconOf(s.Route), s.Subtitle))
             .Concat(WorkPages.All.Select(w => new NavItem(w.Route, w.FormName, w.Caption, IconOf(w.Route), w.Subtitle)));
 
-    /// <summary>The groups with the screens this user may open (PermissionService.CanOpenScreenAsync), empty groups left
-    /// out. The permission of a form is asked once even when two pages share it.</summary>
+    /// <summary>The groups with the screens this user may open (PermissionService.OpenableFormsAsync = CanOpenScreenAsync of
+    /// every form, read once: docs/111), empty groups left out.</summary>
     public static async Task<List<NavGroup>> ForUserAsync(PermissionService permissions, int employeeId)
     {
         var allowed = new List<NavItem>();
         if (employeeId > 0)
         {
-            var answers = new Dictionary<string, bool>();
-            foreach (var item in AllItems())
-            {
-                if (!answers.TryGetValue(item.FormName, out bool can))
-                {
-                    can = await permissions.CanOpenScreenAsync(employeeId, item.FormName);
-                    answers[item.FormName] = can;
-                }
-                if (can)
-                {
-                    allowed.Add(item);
-                }
-            }
+            var items = AllItems().ToList();
+            var open = await permissions.OpenableFormsAsync(employeeId, items.Select(i => i.FormName));
+            allowed.AddRange(items.Where(i => open.Contains(i.FormName)));
         }
         return Group(allowed);
     }

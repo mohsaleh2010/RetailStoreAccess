@@ -897,7 +897,7 @@ def main():
     # Access imports .bas files in the system ANSI code page -> Windows-1256 + CRLF
     write("dist/vba/modBuildSchema.bas", vba, encoding="cp1256", newline="\r\n")
     write("docs/02-Tables-Reference.md", build_reference_md())
-    write("docs/dev/Screens-Index.md", gen_forms.build_screens_md())
+    write("docs/dev/Screens-Index.md", gen_forms.build_screens_md(gen_web.web_place_of_forms(gen_web.F.all_forms())))
 
     rel = gen_relations.build_relations_vba()
     write("src/vba/modBuildRelations.bas", rel)

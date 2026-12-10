@@ -109,6 +109,60 @@ public sealed class PermissionService(IDbContextFactory<RetailDbContext> factory
 
     public async Task<bool> CanOpenScreenAsync(int employeeId, string formName) => (await OpenProblemAsync(employeeId, formName)).Length == 0;
 
+    /// <summary>CanOpenScreenAsync for many forms at once (the side menu, the home page and the section pages, docs/111): the
+    /// rules of OpenProblemAsync / HasPermissionAsync in their order, read in four queries instead of about five for every
+    /// form. The forms the user may open; names compared without case, as SQL Server does.</summary>
+    public async Task<HashSet<string>> OpenableFormsAsync(int employeeId, IEnumerable<string> formNames)
+    {
+        var forms = formNames.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var open = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        await using var db = await factory.CreateDbContextAsync();
+        var u = await FactsAsync(db, employeeId);
+        if (u is null)
+        {
+            return open;
+        }
+        if (u.IsDeveloper)
+        {
+            open.UnionWith(forms);
+            return open;
+        }
+        var screens = await db.Screens.AsNoTracking().Select(s => new { s.ScreenName, s.PermissionKey }).ToListAsync();
+        var screenNames = new HashSet<string>(screens.Select(s => s.ScreenName), StringComparer.OrdinalIgnoreCase);
+        var keysOfScreens = new HashSet<string>(screens.Where(s => s.PermissionKey != null).Select(s => s.PermissionKey!),
+                                                StringComparer.OrdinalIgnoreCase);
+        bool custom = UsesCustomScreens(u);
+        var ticked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (custom)
+        {
+            ticked.UnionWith(await db.UserScreens.AsNoTracking().Where(s => s.EmployeeID == employeeId && s.CanOpen)
+                                 .Select(s => s.ScreenName).ToListAsync());
+        }
+        var roleKeys = new HashSet<string>(await db.RolePermissions.AsNoTracking().Where(r => r.RoleID == u.RoleID)
+                                               .Select(r => r.PermissionKey).ToListAsync(), StringComparer.OrdinalIgnoreCase);
+        // HasPermissionAsync of a key: his ticked screens of that key when it opens screens, else his role
+        bool Has(string key) => custom && keysOfScreens.Contains(key)
+            ? screens.Any(s => ticked.Contains(s.ScreenName) && string.Equals(s.PermissionKey, key, StringComparison.OrdinalIgnoreCase))
+            : roleKeys.Contains(key);
+        foreach (string form in forms)
+        {
+            bool can;
+            if (custom && screenNames.Contains(form))
+            {
+                can = ticked.Contains(form);
+            }
+            else
+            {
+                can = !AppData.ScreenPermissions.TryGetValue(form, out var key) || key.Length == 0 || Has(key);
+            }
+            if (can)
+            {
+                open.Add(form);
+            }
+        }
+        return open;
+    }
+
     /// <summary>modSecurity.CanScreenAction: only a user with his own screen permissions is limited, and only in a
     /// screen that has the action. "" when allowed, else the message.</summary>
     public async Task<string> ActionProblemAsync(int employeeId, string formName, ScreenAction action)

@@ -110,4 +110,42 @@ public class PermissionTests
         Assert.True(await t.Permissions.HasPermissionAsync(2, "PRODUCTS"));
         Assert.False(await t.Permissions.HasPermissionAsync(2, "CUSTOMERS"));
     }
+
+    [Fact]
+    public async Task The_menu_reads_every_screen_at_once_with_the_same_answers()
+    {
+        // docs/111: OpenableFormsAsync (the side menu, the home page, the section pages) = CanOpenScreenAsync of each form
+        using var t = new TestDb();
+        await AddUser(t, 2, 3);                                   // cashier
+        await AddUser(t, 3, 2, custom: true);                     // his own screens
+        await AddUser(t, 4, 3, custom: true);                     // his own screens, none ticked
+        await AddUser(t, 5, AppData.AdminRoleId, custom: true);   // an administrator is never limited by his screens
+        await using (var db = t.CreateDbContext())
+        {
+            db.UserScreens.Add(new UserScreens { EmployeeID = 3, ScreenName = "frmProducts", CanOpen = true });
+            db.UserScreens.Add(new UserScreens { EmployeeID = 3, ScreenName = "frmCustomers", CanOpen = false });
+            db.UserScreens.Add(new UserScreens { EmployeeID = 3, ScreenName = "frmPOS", CanOpen = true });
+            (await db.Employees.FirstAsync(e => e.EmployeeID == 1)).IsDeveloper = false;
+            db.Employees.Add(new Employees { EmployeeID = 6, EmployeeName = "U6", Username = "u6", RoleID = 3, IsActive = false });
+            db.Employees.Add(new Employees { EmployeeID = 7, EmployeeName = "U7", Username = "u7", RoleID = 3, IsDeveloper = true });
+            await db.SaveChangesAsync();
+        }
+        List<string> forms;
+        await using (var db = t.CreateDbContext())
+        {
+            forms = AppData.ScreenPermissions.Keys.Concat(await db.Screens.Select(s => s.ScreenName).ToListAsync())
+                .Append("frmNoSuchScreen").Distinct().ToList();
+        }
+        foreach (int user in new[] { 1, 2, 3, 4, 5, 6, 7, 99 })
+        {
+            var open = await t.Permissions.OpenableFormsAsync(user, forms);
+            foreach (string form in forms)
+            {
+                Assert.True(await t.Permissions.CanOpenScreenAsync(user, form) == open.Contains(form), $"user {user}, {form}");
+            }
+        }
+        Assert.Contains("frmPOS", await t.Permissions.OpenableFormsAsync(3, forms));
+        Assert.DoesNotContain("frmCustomers", await t.Permissions.OpenableFormsAsync(3, forms));
+        Assert.Empty(await t.Permissions.OpenableFormsAsync(6, forms));
+    }
 }

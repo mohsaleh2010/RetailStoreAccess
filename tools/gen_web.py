@@ -14,6 +14,7 @@
   web/tests/RetailStore.Tests/Generated/Vectors.g.cs      expected values computed by the Python mirrors
 
 Nothing here is written by hand: change schema.py / forms.py and run tools/generate.py."""
+import os
 import re
 from typing import Dict, List, Optional, Tuple
 
@@ -50,6 +51,52 @@ WEB_SCREENS = [("products", "frmProducts"), ("customers", "frmCustomers"), ("sup
                ("employee-pay", "frmEmployeePay"),
                # batch 8I (docs/106): the users and the settings of the store
                ("users", "frmUsers"), ("settings", "frmSettings")]
+
+# The Access forms that are a part of a web page, not a page of their own (plan 8, batch 8M, docs/111): the main screen, the
+# login, a dialog of a page or a tab of it. A sub-form (the lines of a document) is on the page of its parent form.
+WEB_PARTS = {"frmMain": "/", "frmLogin": "/account/login", "frmChangePassword": "/account/change-password",
+             "frmTouchPay": "/touch", "frmCafeItem": "/cafe", "frmJournalEntry": "/journal",
+             "frmOpeningCustomers": "/opening-balances", "frmOpeningSuppliers": "/opening-balances",
+             "frmOpeningBoxes": "/opening-balances", "frmOpeningBanks": "/opening-balances",
+             "frmOpeningStock": "/opening-balances"}
+
+WORK_PAGES_CS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             "web", "src", "RetailStore.UI", "Services", "WorkPages.cs")
+
+
+def web_pages() -> Dict[str, List[str]]:
+    """Access form -> the routes of its own web pages: the data screens (WEB_SCREENS), then the work pages (WorkPages.cs)."""
+    pages: Dict[str, List[str]] = {}
+    with open(WORK_PAGES_CS, encoding="utf-8") as fh:
+        work = re.findall(r'new\("([\w/-]+)", "(frm\w+)"', fh.read())
+    for route, form in list(WEB_SCREENS) + work:
+        routes = pages.setdefault(form, [])
+        if "/" + route not in routes:
+            routes.append("/" + route)
+    return pages
+
+
+def web_place_of_forms(models) -> Dict[str, str]:
+    """Access form -> where it is on the web (docs/dev/Screens-Index.md, column «على الويب»): its own pages, else the page
+    it is a part of (WEB_PARTS), else the page of its parent form for a sub-form; "" while it is only in Access."""
+    pages = web_pages()
+    parent = {}
+    for m in models:
+        for c in m.controls:
+            if c.kind == "subform":
+                parent.setdefault(c.props.get("SourceObject"), m.name)
+    place = {}
+    for m in models:
+        if m.name in pages:
+            place[m.name] = "، ".join(f"`{r}`" for r in pages[m.name])
+        elif m.name in WEB_PARTS:
+            place[m.name] = f"ضمن `{WEB_PARTS[m.name]}`"
+        elif parent.get(m.name) in pages:
+            place[m.name] = f"ضمن `{pages[parent[m.name]][0]}`"
+        else:
+            place[m.name] = ""
+    return place
+
 
 # The name of the spec of a screen when its table has two screens (ScreenSpecs.<name>; default = the table name)
 SPEC_NAMES = {"frmUsers": "Users"}

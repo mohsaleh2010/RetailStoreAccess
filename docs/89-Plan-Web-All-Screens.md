@@ -47,13 +47,13 @@
 | **8ز** (8ز-1 و8ز-2 و8ز-3 و8ز-4 ✅ بانتظار الموافقة) | المحاسبة والإقفال والضريبة | `frmFiscalPeriods`، `frmPeriodClosing`، `frmVatReturn`، `frmOpeningBalances` بتبويباتها (`frmOpeningCustomers` / `Suppliers` / `Boxes` / `Banks` / `frmOpeningAccountLines` / `frmOpeningStock`)، `frmBudget` | `modFiscal`، `modClosing` (إقفال الفترة والسنة وفتحها)، `modVat` (الإقرار السعودي ونموذج 10 المصري، `EInvoiceOpenCount`)، `modOpening` (ومنها استيراد رصيد المخزون الافتتاحي من Excel برفع ملف)، `modBudget` (الموازنة ومقارنتها بالفعلي) | كبير |
 | **8ح** (8ح-1 و8ح-2 ✅ بانتظار الموافقة) | الأصول الثابتة والرواتب | `frmAssets`، `frmDepreciation`، `frmAssetChanges`، `frmPayroll`، `frmEmployeePay` | `modAssets` (القسط الثابت والمتناقص، الإهلاك الشهري، إعادة التقييم، النقل بين المراكز، البيع والاستبعاد بالضريبة)، `modPayroll` (رواتب الموظفين، المسير، الترحيل، الصرف، السلف) | كبير |
 | **8ط** (✅ بانتظار الموافقة، `docs/106`) | المستخدمون والصلاحيات والإعدادات | `frmUsers`، `frmRoles`، `frmUserScreens`، `frmAuditLog`، `frmSettings`، `frmSearch` (البحث المتقدم) | `modSecurity` / `modSecurityScreens` (مستخدم بكلمة مرور ودور ومخزن، صلاحيات الدور، شاشات المستخدم، منع حذف آخر مدير)، `modAudit` (السجل وتفاصيل التغييرات)، `frmSettings` بأقسامها وقواعد الدولة (`modCountry`)، البحث | متوسط |
-| **8ي** | الفاتورة الإلكترونية والأسماء الإنجليزية ومهام المكتب | `frmEInvoices`، `frmZatcaSetup`، `frmEtaSetup`، `frmEnglishNames`، `frmOfficeSync` | `EInvoiceService` موجودة (إرسال، متابعة، إلغاء ETA) ← صفحتها؛ **ربط ZATCA** من `modZatcaApi` إلى C# (CSR بـ .NET بدل OpenSSL، OTP، شهادة الامتثال، العينات الست، شهادة الإنتاج)؛ إعداد ETA (العميل، الجهاز، برنامج التوقيع)؛ `modEnglishNames` و`Transliterate`؛ صفحة مهام المكتب (السجل، الإعداد، «تشغيل الآن» عبر `OfficeSyncService`) | كبير |
+| **8ي** (8ي-1 و8ي-2 ✅ بانتظار الموافقة) | الفاتورة الإلكترونية والأسماء الإنجليزية ومهام المكتب | `frmEInvoices`، `frmZatcaSetup`، `frmEtaSetup`، `frmEnglishNames`، `frmOfficeSync` | `EInvoiceService` موجودة (إرسال، متابعة، إلغاء ETA) ← صفحتها؛ **ربط ZATCA** من `modZatcaApi` إلى C# (CSR بـ .NET بدل OpenSSL، OTP، شهادة الامتثال، العينات الست، شهادة الإنتاج)؛ إعداد ETA (العميل، الجهاز، برنامج التوقيع)؛ `modEnglishNames` و`Transliterate`؛ صفحة مهام المكتب (السجل، الإعداد، «تشغيل الآن» عبر `OfficeSyncService`) | كبير |
 
 > **قُسمت 8ي جزأين:** 8ي-1 (`docs/107`): `frmEInvoices` و`frmOfficeSync` و`frmEnglishNames`؛ و8ي-2 (`docs/108`): إعداد ربط فاتورة (`frmZatcaSetup`، من `modZatcaApi` إلى C#) وإعداد منظومة مصر (`frmEtaSetup`).
 
 | **8ك** (✅ بانتظار الموافقة، `docs/109`) | قاعدة البيانات والنسخ الاحتياطي والتفعيل | `frmBackup`، `frmSqlServer`، `frmActivation` | `modBackup` على الخادم (`BACKUP DATABASE ... COPY_ONLY` حيث يُسمح، وإلا نسخة بيانات للتنزيل على غرار `ServerDataCopy`، وقائمة النسخ من `msdb`، والاستعادة للمدير فقط إن سمح الخادم)؛ حالة القاعدة على الويب (الإصدار `QueriesVersion`، `ServerLiveSince`، تشغيل سكربت الترقية `RetailStore_Schema.sql` / `Queries.sql` على مراحل)؛ التفعيل (انظر القرار 1) | متوسط |
 | **8ل** ✅ | نقاط البيع باللمس | `frmTouchPOS` مع `frmTouchPay` (المطعم)، `frmCafePOS` مع `frmCafeItem` (الكافيه) | `modTouchPOS` (المجموعات والأصناف بالأزرار، خيارات المشروب، الدفع نقدًا) فوق `SalesService.PostSaleAsync`؛ صفحتان على الويب بأزرار كبيرة، وتُضاف إلى برنامج Windows عند الطلب (القرار 6) | متوسط |
-| **8م** | الإغلاق | لا شاشات جديدة | مراجعة التغطية (اختبار 8أ بلا قائمة باقية)، `ui-inventory` و`Screens-Index` (عمود «على الويب»)، دليل المستخدم للويب، `AGENTS.md`، مراجعة الأداء (`ServerData` والصفحات الكبيرة) | صغير |
+| **8م** ✅ (بانتظار الموافقة، `docs/111`) | الإغلاق | لا شاشات جديدة | مراجعة التغطية (اختبار 8أ بلا قائمة باقية)، `ui-inventory` و`Screens-Index` (عمود «على الويب»)، دليل المستخدم للويب، `AGENTS.md`، مراجعة الأداء (`ServerData` والصفحات الكبيرة) | صغير |
 
 **تقسيم الدفعة 8د (قُرّر قبل تنفيذها، 2026-12-05):** الدفعة كبيرة (ثلاث وحدات VBA بنحو 2200 سطر)، فقُسمت جزأين:
 - **8د-1: طلبيات العملاء وأوامر الشراء مع اقتراح الشراء** (`docs/94`): `frmSalesOrder` و`frmPurchaseOrder` بالقالب G (مسودة ← معتمد ← ... ← مفوتر)، بقواعد `modSalesOrders` و`modPurchaseOrders` (الاعتماد والحجز، التجهيز، الإعادة للمسودة، الإلغاء أو الإغلاق، الحذف، إذن التسليم أو الاستلام من الطلبية بما بقي من كل سطر، `CreateSuggestedOrders`). الأذون نفسها وفاتورتها ومزامنة الطلبية معها موجودة من 8ج-2. الجزآن يُسلَّمان بالأذون، فهما معًا.
@@ -142,32 +142,32 @@
 | `frmFiscalPeriods` | الفترات المالية | 8ز-1 ✅ | C |
 | `frmPeriodClosing` | إقفال الفترات والسنة المالية | 8ز-1 ✅ | D |
 | `frmVatReturn` | إقرار ضريبة القيمة المضافة | 8ز-2 ✅ | D |
-| `frmOpeningBalances` | أرصدة بداية التشغيل | 8ز | D بتبويبات |
-| `frmOpeningCustomers` / `frmOpeningSuppliers` / `frmOpeningBoxes` / `frmOpeningBanks` | الأرصدة الافتتاحية | 8ز | تبويبات |
-| `frmOpeningAccountLines` | الأرصدة الافتتاحية للحسابات | 8ز | تبويب |
-| `frmOpeningStock` | الرصيد الافتتاحي للمخزون | 8ز | تبويب + استيراد Excel |
-| `frmBudget` + `frmBudgetLines` | الموازنة التقديرية | 8ز | B |
-| `frmAssets` | الأصول الثابتة | 8ح | A + عمليات |
-| `frmDepreciation` | الإهلاك الشهري | 8ح | C + ترحيل |
-| `frmAssetChanges` | إعادة تقييم الأصول ونقلها | 8ح | B |
-| `frmEmployeePay` | رواتب الموظفين | 8ح | A |
-| `frmPayroll` + `frmPayrollLines` | مسير الرواتب | 8ح | B |
-| `frmUsers` | المستخدمون | 8ط | A |
-| `frmRoles` + `frmRolePermLines` | الأدوار والصلاحيات | 8ط | B |
-| `frmUserScreens` + `frmUserScreenLines` | صلاحيات الشاشات | 8ط | B |
-| `frmAuditLog` | سجل التدقيق | 8ط | C |
-| `frmSettings` | الإعدادات | 8ط | E |
-| `frmSearch` | البحث المتقدم | 8ط | C |
-| `frmEInvoices` | الفاتورة الإلكترونية | 8ي | C + عمليات |
-| `frmZatcaSetup` | إعداد ربط منصة فاتورة | 8ي | E (معالج بخطوات) |
-| `frmEtaSetup` | إعداد ربط منظومة الإيصال الإلكتروني | 8ي | E |
-| `frmEnglishNames` + `frmEnglishNameLines` | الأسماء الإنجليزية | 8ي | B |
-| `frmOfficeSync` | مهام المكتب | 8ي | D |
+| `frmOpeningBalances` | أرصدة بداية التشغيل | 8ز-3 ✅ | D بتبويبات |
+| `frmOpeningCustomers` / `frmOpeningSuppliers` / `frmOpeningBoxes` / `frmOpeningBanks` | الأرصدة الافتتاحية | 8ز-3 ✅ | تبويبات |
+| `frmOpeningAccountLines` | الأرصدة الافتتاحية للحسابات | 8ز-3 ✅ | تبويب |
+| `frmOpeningStock` | الرصيد الافتتاحي للمخزون | 8ز-3 ✅ | تبويب + استيراد Excel |
+| `frmBudget` + `frmBudgetLines` | الموازنة التقديرية | 8ز-4 ✅ | B |
+| `frmAssets` | الأصول الثابتة | 8ح-1 ✅ | A + عمليات |
+| `frmDepreciation` | الإهلاك الشهري | 8ح-1 ✅ | C + ترحيل |
+| `frmAssetChanges` | إعادة تقييم الأصول ونقلها | 8ح-1 ✅ | B |
+| `frmEmployeePay` | رواتب الموظفين | 8ح-2 ✅ | A |
+| `frmPayroll` + `frmPayrollLines` | مسير الرواتب | 8ح-2 ✅ | B |
+| `frmUsers` | المستخدمون | 8ط ✅ | A |
+| `frmRoles` + `frmRolePermLines` | الأدوار والصلاحيات | 8ط ✅ | B |
+| `frmUserScreens` + `frmUserScreenLines` | صلاحيات الشاشات | 8ط ✅ | B |
+| `frmAuditLog` | سجل التدقيق | 8ط ✅ | C |
+| `frmSettings` | الإعدادات | 8ط ✅ | E |
+| `frmSearch` | البحث المتقدم | 8ط ✅ | C |
+| `frmEInvoices` | الفاتورة الإلكترونية | 8ي-1 ✅ | C + عمليات |
+| `frmZatcaSetup` | إعداد ربط منصة فاتورة | 8ي-2 ✅ | E (معالج بخطوات) |
+| `frmEtaSetup` | إعداد ربط منظومة الإيصال الإلكتروني | 8ي-2 ✅ | E |
+| `frmEnglishNames` + `frmEnglishNameLines` | الأسماء الإنجليزية | 8ي-1 ✅ | B |
+| `frmOfficeSync` | مهام المكتب | 8ي-1 ✅ | D |
 | `frmBackup` | النسخ الاحتياطي | 8ك ✅ | D |
 | `frmSqlServer` | قاعدة البيانات على SQL Server | 8ك ✅ | D |
 | `frmActivation` | تفعيل البرنامج | 8ك ✅ | C |
-| `frmTouchPOS` + `frmTouchLines` + `frmTouchPay` | نقطة بيع المطعم | 8.0 بيع نقدي (`/touch`) + 8ل المطعم | T |
-| `frmCafePOS` + `frmCafeItem` | نقطة بيع الكافيه | 8ل | T |
+| `frmTouchPOS` + `frmTouchLines` + `frmTouchPay` | نقطة بيع المطعم | 8.0 بيع نقدي (`/touch`) + 8ل المطعم ✅ | T |
+| `frmCafePOS` + `frmCafeItem` | نقطة بيع الكافيه | 8ل ✅ | T |
 
 ## سجل التنفيذ
 | التاريخ | الدفعة | الحالة |
@@ -190,3 +190,5 @@
 | 2026-12-06 | 8ز-4 الموازنة التقديرية (`docs/103`): `/budget` بالقالب D بقواعد `modBudget`؛ API `/budgets`؛ وبها تكتمل 8ز | ✅ بانتظار الموافقة |
 | 2026-12-07 | 8ي-2 إعداد ربط الفاتورة الإلكترونية (`docs/108`): `/zatca-setup` بالقالب E (تسجيل الجهاز بخطواته الثلاث، المفتاح وطلب الشهادة بـ .NET بدل OpenSSL) و`/eta-setup` بالقالب E بقواعد `modZatcaApi` / `modEtaReceipt`؛ API `/zatca-setup` و`/eta-setup`؛ وبها تكتمل 8ي | ✅ بانتظار الموافقة |
 | 2026-12-10 | 8ك النسخ الاحتياطي وقاعدة البيانات والتفعيل (`docs/109`): `/backup` و`/database` بالقالب D و`/activation` بالقالب C بقواعد `modBackup` و`modSqlServer` و`modActivation`؛ API `/backups` و`/database` و`/activations` | ✅ بانتظار الموافقة |
+| 2026-12-10 | 8ل نقاط البيع باللمس (`docs/110`): `/touch` (المطعم) و`/cafe` (الكافيه) بالقالب T بقواعد `modTouchPOS` فوق `PostSaleAsync`؛ API 6 عمليات | ✅ تمت الموافقة (2026-12-10) |
+| 2026-12-10 | 8م الإغلاق (`docs/111`): كل شاشات `SCREEN_LIST` على الويب ولا صف باقٍ في الملحق أ (`test_web_coverage`)، عمود «على الويب» في `docs/dev/Screens-Index.md` لكل شاشات Access الـ 118، مراجعة الأداء (صلاحيات القائمة دفعة واحدة `OpenableFormsAsync`، وتصدير مركز التقارير عند الضغط)، ودليل استعمال الويب | ✅ بانتظار الموافقة |

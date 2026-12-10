@@ -11,14 +11,13 @@
    with the period (only for a dated report, with the quick periods) and the choices the report asks for (Needs) -> the
    message / warning of the run -> the report: a link page, its empty text, a card, or an EntityGrid of its columns
    (ReportService.CellText with the running sums, TotalText in the footer) and its summary figures. The run is
-   ReportService.RunAsync (modScreens.PrepareReport); the CSV is ReportService.Csv. No pager: Ctrl+P prints every row. *@
+   ReportService.RunAsync (modScreens.PrepareReport); the CSV is ReportService.Csv, made on the click of the export. No pager: Ctrl+P prints every row. *@
 <PageHeader Title="@L.T("مركز التقارير")" Description="@L.T("تقارير البرنامج كلها من استعلاماته: المبيعات والمخزون والخزينة والحسابات")"
             Icon="@NavGroups.IconOf("reports")" Group="@L.T("التقارير")">
     <Actions>
         @if (Printable)
         {
-            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.FileDownload" Href="@CsvLink()"
-                       download="@(result!.Report!.Key + ".csv")">@L.T("تصدير إلى Excel")</MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.FileDownload" OnClick="ExportCsv">@L.T("تصدير إلى Excel")</MudButton>
             <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" OnClick="Print">
                 @L.T("طباعة")<kbd class="erp-kbd">Ctrl+P</kbd>
             </MudButton>
@@ -400,7 +399,13 @@ else
 
     private async Task Print() => await JS.InvokeVoidAsync("print");
 
-    /// <summary>The report as a CSV file for Excel (UTF-8 with its BOM), in the language of the page.</summary>
-    private string CsvLink() =>
-        result?.Report is { } r ? "data:text/csv;charset=utf-8," + Uri.EscapeDataString("﻿" + ReportService.Csv(r, result.Rows, L.T)) : "";
+    /// <summary>The report as a CSV file for Excel (UTF-8 with its BOM), in the language of the page: made only when asked
+    /// and handed to the browser as a Blob (erp.download), never a data: link written into the page at every render (docs/111).</summary>
+    private async Task ExportCsv()
+    {
+        if (result?.Report is { } r)
+        {
+            await JS.InvokeVoidAsync("erp.download", r.Key + ".csv", "\ufeff" + ReportService.Csv(r, result.Rows, L.T), "text/csv;charset=utf-8");
+        }
+    }
 }

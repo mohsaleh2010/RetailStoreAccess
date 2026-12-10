@@ -13,6 +13,7 @@ from access_sqlite import AccessOnSqlite
 from helpers import ROOT, VbaModuleChecks, logical_lines
 import forms as F
 import gen_forms
+import gen_web
 import queries as Q
 from schema import table
 
@@ -535,7 +536,9 @@ class ScreensIndexTests(unittest.TestCase):
 
     def test_screens_index_is_up_to_date(self):
         with open(os.path.join(ROOT, "docs", "dev", "Screens-Index.md"), encoding="utf-8") as fh:
-            self.assertEqual(fh.read().rstrip("\n"), gen_forms.build_screens_md().rstrip("\n"),
+            # with the column «على الويب» of plan 8, batch 8M (docs/111)
+            web = gen_web.web_place_of_forms(F.all_forms())
+            self.assertEqual(fh.read().rstrip("\n"), gen_forms.build_screens_md(web).rstrip("\n"),
                              "run: python3 tools/generate.py")
 
 
