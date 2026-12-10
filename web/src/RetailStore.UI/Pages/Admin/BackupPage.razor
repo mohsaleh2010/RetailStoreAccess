@@ -107,7 +107,7 @@ else if (state is not null)
             <TemplateColumn T="BackupFileRow" Title="@L.T("التاريخ")" SortBy="r => r.At">
                 <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@(context.Item.At is { } at ? When(at) : "")</bdi></CellTemplate>
             </TemplateColumn>
-            <TemplateColumn T="BackupFileRow" Title="@L.T("الحجم")" SortBy="r => r.SizeMb" HeaderClass="erp-cell-num" CellClass="erp-cell-num">
+            <TemplateColumn T="BackupFileRow" Title="@L.T("الحجم")" SortBy="r => r.SizeMb" HeaderClass="erp-cell-num" CellClass="erp-cell-num erp-nowrap">
                 <CellTemplate><bdi class="erp-num" dir="ltr">@SizeText(context.Item.SizeMb)</bdi></CellTemplate>
             </TemplateColumn>
             <TemplateColumn T="BackupFileRow" Title="" Sortable="false" CellClass="erp-nowrap">

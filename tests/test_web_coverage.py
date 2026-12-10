@@ -55,7 +55,8 @@ class CoverageTests(unittest.TestCase):
 
     def test_every_web_form_is_an_access_screen(self):
         names = {name for name, *_ in SCREEN_LIST}
-        self.assertEqual(set(), web_forms() - names - {"frmPurchaseView"} - {d.name for d in F.DATA_SCREENS})
+        # frmActivation (docs/109) is no screen of the permissions list: Access opens it for everyone (permission "")
+        self.assertEqual(set(), web_forms() - names - {"frmPurchaseView", "frmActivation"} - {d.name for d in F.DATA_SCREENS})
 
     def test_batch_8a_is_on_the_web(self):
         on_web = web_forms()
