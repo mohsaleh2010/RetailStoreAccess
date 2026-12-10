@@ -2,6 +2,7 @@ using System.Globalization;
 using RetailStore.Data.Services;
 using RetailStore.Domain.Printing;
 using RetailStore.PosApp.Offline;
+using RetailStore.UI.Services;
 
 namespace RetailStore.PosApp.Printing;
 
@@ -34,6 +35,15 @@ public static class ReceiptSlip
         if (r.CustomerVAT is { Length: > 0 } cv)
         {
             lines.Add(new SlipLine(T("الرقم الضريبي للعميل") + ": " + cv));
+        }
+        if (r.Order is { } order)                        // the order of a touch screen (docs/112), as Access prints it
+        {
+            lines.Add(new SlipLine(TouchTexts.OrderText(T, order.OrderType, order.TableNo, order.OrderName), SlipAlign.Center, Bold: true));
+            if (order.OrderType == RetailStore.Domain.Sales.TouchOrder.Delivery)
+            {
+                lines.Add(new SlipLine(T("الجوال") + ": " + order.DeliveryPhone));
+                lines.Add(new SlipLine(T("العنوان") + ": " + order.DeliveryAddress));
+            }
         }
         lines.Add(new SlipLine(Rule));
         foreach (var l in r.Lines)

@@ -6,7 +6,7 @@
 - **نقطة بيع المطعم** (`frmTouchPOS` مع `frmTouchLines` ونافذة الدفع `frmTouchPay`)؛ كانت تجربة القالب T في الدفعة 8.0 بيعًا نقديًا فقط، واكتملت هنا.
 - **نقطة بيع الكافيه** (`frmCafePOS` مع نافذة المشروب `frmCafeItem`).
 
-أما برنامج Windows فلا يتغير؛ تُضاف إليه الشاشتان في دفعة مستقلة إن طُلبت (القرار 6).
+أما برنامج Windows فلا يتغير هنا؛ أُضيفت إليه الشاشتان بعد ذلك في دفعة مستقلة (القرار 6): [`docs/112`](112-Windows-POS-Touch.md).
 
 ## 1) ما الذي انتقل إلى الويب
 | شاشة Access | الصفحة على الويب | القالب | الصلاحية |
@@ -95,7 +95,7 @@
   - `TouchService`: القراءة.
   - `SaleRequest.Order` و`TouchOrderInfo`: يحفظهما `PostSaleAsync`.
   - `InvoiceView.Order`.
-  - المكوّنات: `TouchPayDialog` و`CafeItemDialog`.
+  - المكوّنات: `TouchPayDialog` و`CafeItemDialog` (نُقلتا مع `TouchTexts` إلى `RetailStore.UI.Kit` في `docs/112` ليستعملهما برنامج Windows).
   - `TouchTile.Tone`: لون الفئة، وألوانه في `erp.css`. أُصلح أثناء أخذ اللقطات: اللون العام كان يغلب لون الفئة، وأزرار نافذة المشروب كانت تقصّ النص.
   - `NumPad.Decimals` / `MaxLength`.
   - `TouchApi`.

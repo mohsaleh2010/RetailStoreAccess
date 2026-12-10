@@ -21,40 +21,51 @@ public sealed record PosSettings(string StoreName, string? VATNumber, string Cou
 public sealed record PosUser(int EmployeeID, string Username, string EmployeeName, bool IsAdmin, string SellProblem, bool PriceOverride,
                              bool DiscountOverride, bool AllowNegativeStock, decimal MaxDiscountPercent, int RepID, int WarehouseID,
                              string WarehouseName, int CashBoxID, string ReturnProblem = "", string PaymentProblem = "",
-                             string ClosingProblem = "");
+                             string ClosingProblem = "", string TouchProblem = "", string CafeProblem = "");
 
 /// <summary>A bigger unit of a product: its barcode, its own price (0 = piece price x factor) and the price of a new line
 /// without a customer.</summary>
 public sealed record PosUnit(int UnitID, string UnitName, decimal Factor, string? Barcode, decimal OwnPrice, decimal Price);
 
 /// <summary>An active product: Price = the price of a new line without a customer (the user's rep price or the selling
-/// price); Available = the stock of the user's warehouse less Reserved, what the open orders reserve.</summary>
+/// price); Available = the stock of the user's warehouse less Reserved, what the open orders reserve; CategoryID = the tile
+/// group of the touch screens (docs/112).</summary>
 public sealed record PosProduct(int ProductID, string ProductCode, string? Barcode, string ProductName, int UnitID, string UnitName,
                                 string VATCategory, bool TrackStock, decimal SellingPrice, decimal? SizePriceM, decimal? SizePriceL,
-                                decimal? RepPrice, decimal Price, decimal Available, decimal Reserved, PosUnit[] Units);
+                                decimal? RepPrice, decimal Price, decimal Available, decimal Reserved, PosUnit[] Units,
+                                int CategoryID = 0);
+
+/// <summary>An active category for the touch screens (docs/112): its tile colour (Categories.TileColor), its order and whether it
+/// holds add-ons (frmCafeItem); the list is by SortOrder then name, as LoadCategories.</summary>
+public sealed record PosCategory(int CategoryID, string Name, string TileColor, int SortOrder, bool IsAddOn);
 
 /// <summary>An active customer: DaysLate = his oldest late document (only when CreditBlockDays is set); PriceGroup = his
-/// price list ("" = none); RepID = the rep of his sales (his own active rep, else the rep of the user).</summary>
+/// price list ("" = none); RepID = the rep of his sales (his own active rep, else the rep of the user); DeliveryPhone /
+/// DeliveryAddress = what a delivery order of the restaurant takes from him (DeliveryCustomerChanged: the mobile else the
+/// phone, the address else district and city; docs/112).</summary>
 public sealed record PosCustomer(int CustomerID, string CustomerName, string? VATNumber, string? Mobile, decimal CurrentBalance,
-                                 bool AllowCredit, decimal CreditLimit, int PaymentTermsDays, int DaysLate, string PriceGroup, int? RepID);
+                                 bool AllowCredit, decimal CreditLimit, int PaymentTermsDays, int DaysLate, string PriceGroup, int? RepID,
+                                 string? DeliveryPhone = null, string? DeliveryAddress = null);
 
 public sealed record PosRep(int SalesRepID, string RepName, decimal CreditLimit, decimal CustomersBalance);
 
 public sealed record PosMethod(int PaymentMethodID, string MethodName);
 
 /// <summary>Everything the POS keeps to sell without the database. PriceGroups: for each price list, the prices that
-/// differ from the price without a customer, keyed "product:unit" (unit 0 = the smallest unit).</summary>
+/// differ from the price without a customer, keyed "product:unit" (unit 0 = the smallest unit). Categories = the active
+/// categories for the touch screens (docs/112; null in a snapshot kept before them).</summary>
 public sealed record PosSnapshot(DateTime ServerTime, PosSettings Settings, PosUser User, List<PosProduct> Products,
                                  List<PosCustomer> Customers, Dictionary<string, Dictionary<string, decimal>> PriceGroups,
-                                 List<PosRep> Reps, List<PosMethod> Methods);
+                                 List<PosRep> Reps, List<PosMethod> Methods, List<PosCategory>? Categories = null);
 
 /// <summary>A sale made on the POS: its number on the device (ClientRef), the invoice number it printed, the time, and
-/// ConfirmStock = the user answered yes to the question on the stock (or the settings allow it).</summary>
+/// ConfirmStock = the user answered yes to the question on the stock (or the settings allow it). Order = a sale of the
+/// restaurant or cafe touch screen (docs/112): the order fields and the screen whose permission it needs.</summary>
 public sealed record DeviceSaleRequest(string ClientRef, string InvoiceNumber, DateTime TakenAt, bool ConfirmStock, int CustomerID,
                                        string PaymentType, int? PaymentMethodID, decimal InvoiceDiscount, decimal? Tendered,
-                                       string? Notes, CartLine[] Lines)
+                                       string? Notes, CartLine[] Lines, TouchOrderInfo? Order = null)
 {
-    public SaleRequest ToSale() => new(CustomerID, PaymentType, PaymentMethodID, InvoiceDiscount, Tendered, Notes, Lines ?? []);
+    public SaleRequest ToSale() => new(CustomerID, PaymentType, PaymentMethodID, InvoiceDiscount, Tendered, Notes, Lines ?? [], Order);
 }
 
 /// <summary>The answer to a device sale: Duplicate = it was already on the server (sent before), nothing added.</summary>
@@ -168,7 +179,9 @@ public sealed class PosService(IDbContextFactory<RetailDbContext> factory, Permi
                            await permissions.HasPermissionAsync(employeeId, "ALLOW_NEGATIVE_STOCK"), maxDiscount, repId, warehouse,
                            w is null ? "" : Name(w.WarehouseName, w.WarehouseNameEn, english),
                            await sales.CurrentCashBoxAsync(db, employeeId), returnProblem,
-                           await permissions.OpenProblemAsync(employeeId, "frmCustomerPayment"), closingProblem);
+                           await permissions.OpenProblemAsync(employeeId, "frmCustomerPayment"), closingProblem,
+                           await permissions.OpenProblemAsync(employeeId, TouchService.RestaurantForm),
+                           await permissions.OpenProblemAsync(employeeId, TouchService.CafeForm));
     }
 
     /// <summary>The screen opens and its ADD action is allowed (modSecurity.CanOpenScreen + CanScreenAction).</summary>
@@ -243,7 +256,7 @@ public sealed class PosService(IDbContextFactory<RetailDbContext> factory, Permi
             list.Add(new PosProduct(p.ProductID, p.ProductCode, p.Barcode, Name(p.ProductName, p.ProductNameEn, english), p.UnitID,
                                     UnitName(p.UnitID), p.VATCategory, p.TrackStock, p.SellingPrice, p.SizePriceM, p.SizePriceL,
                                     repPrices.TryGetValue(p.ProductID, out var rp) ? rp : null, piece, available, reserved,
-                                    unitRows.ToArray()));
+                                    unitRows.ToArray(), p.CategoryID));
         }
 
         var activeReps = await db.SalesReps.AsNoTracking().Where(r => r.IsActive).ToListAsync();
@@ -260,7 +273,8 @@ public sealed class PosService(IDbContextFactory<RetailDbContext> factory, Permi
             string group = c.PriceListID is { } pl && groups.ContainsKey("L" + pl) ? "L" + pl : "";
             int? rep = c.SalesRepID is { } r && activeRepIds.Contains(r) ? r : (user.RepID == 0 ? null : user.RepID);
             customers.Add(new PosCustomer(c.CustomerID, Name(c.CustomerName, c.CustomerNameEn, english), c.VATNumber, c.Mobile,
-                                          c.CurrentBalance, c.AllowCredit, c.CreditLimit, c.PaymentTermsDays ?? 0, late, group, rep));
+                                          c.CurrentBalance, c.AllowCredit, c.CreditLimit, c.PaymentTermsDays ?? 0, late, group, rep,
+                                          c.Mobile ?? c.Phone, c.Address ?? ((c.District ?? "") + " " + (c.City ?? "")).Trim()));
         }
         var reps = new List<PosRep>();
         foreach (var r in activeReps.Where(r => r.CreditLimit > 0))
@@ -269,7 +283,10 @@ public sealed class PosService(IDbContextFactory<RetailDbContext> factory, Permi
                                 await RepService.CustomersBalanceAsync(db, r.SalesRepID)));
         }
         var methods = (await sales.PaymentMethodsAsync(english)).Select(m => new PosMethod(m.Id, m.Name)).ToList();
-        return new PosSnapshot(DateTime.Now, settings, user, list, customers, groups, reps, methods);
+        var categories = (await db.Categories.AsNoTracking().Where(c => c.IsActive).ToListAsync())
+            .Select(c => new PosCategory(c.CategoryID, Name(c.CategoryName, c.CategoryNameEn, english), c.TileColor, c.SortOrder, c.IsAddOn))
+            .OrderBy(c => c.SortOrder).ThenBy(c => c.Name, StringComparer.Ordinal).ToList();
+        return new PosSnapshot(DateTime.Now, settings, user, list, customers, groups, reps, methods, categories);
     }
 
     // ------------------------------------------------------------------ the sale of a device

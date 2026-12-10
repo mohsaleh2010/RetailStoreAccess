@@ -91,11 +91,19 @@
 
     private sealed record Screen(string Route, string Caption, string Icon);
 
-    /// <summary>The screens of the user, as before: the return, the receipt and the closing only when the snapshot allows
-    /// them, the database settings only for the administrator.</summary>
+    /// <summary>The screens of the user, as before: the restaurant and cafe touch screens (docs/112), the return, the receipt
+    /// and the closing only when the snapshot allows them, the database settings only for the administrator.</summary>
     private IEnumerable<Screen> Screens()
     {
         yield return new("", L.T("البيع"), Icons.Material.Outlined.PointOfSale);
+        if (S.Snapshot?.User.TouchProblem.Length == 0)
+        {
+            yield return new("touch", L.T("نقطة بيع المطعم"), Icons.Material.Outlined.Restaurant);
+        }
+        if (S.Snapshot?.User.CafeProblem.Length == 0)
+        {
+            yield return new("cafe", L.T("نقطة بيع الكافيه"), Icons.Material.Outlined.LocalCafe);
+        }
         yield return new("sales", L.T("فواتير الجهاز"), Icons.Material.Outlined.ReceiptLong);
         if (S.Snapshot?.User.ReturnProblem.Length == 0)
         {

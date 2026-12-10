@@ -88,7 +88,6 @@ class MenuAndTemplatesTests(unittest.TestCase):
             ("Pages", "Stock", "TransfersPage.razor"): "<DocLifecycle ",
             ("Pages", "Sales", "InvoicePrintPage.razor"): "<PrintSheet ",
             ("Pages", "Sales", "TouchPage.razor"): "<TouchTile ",
-            ("Components", "TouchPayDialog.razor"): "<NumPad ",          # 8L: the number pad is frmTouchPay (docs/110)
             ("Components", "DataScreenRecord.razor"): "<SettingsLayout ",
         }
         for parts, tag in pilots.items():

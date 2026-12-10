@@ -26,8 +26,8 @@ DOMAIN = "web/src/RetailStore.Domain/Sales/TouchOrder.cs"
 SERVICE = "web/src/RetailStore.Data/Services/TouchService.cs"
 SALES = "web/src/RetailStore.Data/Services/SalesService.cs"
 PAGE = "web/src/RetailStore.UI/Pages/Sales/TouchPage.razor"
-PAY = "web/src/RetailStore.UI/Components/TouchPayDialog.razor"
-ITEM = "web/src/RetailStore.UI/Components/CafeItemDialog.razor"
+PAY = "web/src/RetailStore.UI.Kit/Components/Touch/TouchPayDialog.razor"
+ITEM = "web/src/RetailStore.UI.Kit/Components/Touch/CafeItemDialog.razor"
 API = "web/src/RetailStore.Web/Api/TouchApi.cs"
 WORK = "web/src/RetailStore.UI/Services/WorkPages.cs"
 MODULE = "src/vba/modTouchPOS.bas"
@@ -138,7 +138,9 @@ class PageTests(unittest.TestCase):
         self.assertIn("Math.Clamp(qty + by, 1, 99)", item)
         confirm = touch("ItemConfirm")
         in_order(self, confirm, ["CafeLineNote(sizeText", 'drink & " (" & note & ")"', '"   + "'])
-        in_order(self, method(page, "private void AddChoice"), ["TouchOrder.CafeLineNote(", '" (" + note + ")"', '"   + "'])
+        in_order(self, method(page, "private void AddChoice"), ["c.Note", '" (" + note + ")"', '"   + "'])
+        # the note of the choice is CafeLineNote of the size name (CafeChoice, shared with the Windows POS: docs/112)
+        self.assertIn("public string Note => TouchOrder.CafeLineNote(TouchOrder.SizeName(Size), Notes);", read(DOMAIN))
         self.assertIn('ProductName = " & SqlText(Left$(DisplayName, 150))', touch("AddCartLine"))
         self.assertIn("TagOf(l).Note == note && TagOf(l).Name == name", page)
         self.assertIn("ProductHasSizes", touch("ProductTileClick"))

@@ -132,3 +132,19 @@ public static class TouchOrder
         return n < 1 ? 1 : n;
     }
 }
+
+/// <summary>A product tile of a touch screen as the shared dialogs see it (the web's TouchProduct, the Windows POS's PosProduct):
+/// the selling price is the small size, SizePriceM / SizePriceL the medium and large ones (null = no such size).</summary>
+public sealed record TouchItem(int ProductID, string Name, decimal SellingPrice, decimal? SizePriceM = null, decimal? SizePriceL = null)
+{
+    public bool HasSizes => TouchOrder.HasSizes(SizePriceM, SizePriceL);
+
+    public decimal? SizePrice(string size) => TouchOrder.SizePrice(size, SellingPrice, SizePriceM, SizePriceL);
+}
+
+/// <summary>What the drink dialog (frmCafeItem) chose: the size, its price, the add-ons, the notes (1-based) and the quantity.</summary>
+public sealed record CafeChoice(string Size, decimal SizePrice, IReadOnlyList<TouchItem> AddOns, IReadOnlyList<int> Notes, int Quantity)
+{
+    /// <summary>ItemConfirm: the note of the drink line (its size, then its notes).</summary>
+    public string Note => TouchOrder.CafeLineNote(TouchOrder.SizeName(Size), Notes);
+}

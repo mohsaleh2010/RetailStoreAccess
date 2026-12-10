@@ -13,13 +13,17 @@ public sealed record ReceiptLine(string ProductName, string UnitName, decimal Qu
 public sealed record PosReceipt(DeviceSaleRequest Request, string StoreName, string? StoreVAT, string CustomerName, string? CustomerVAT,
                                 string? MethodName, ReceiptLine[] Lines, decimal SubTotal, decimal Discount, decimal Taxable, decimal Tax,
                                 decimal Total, decimal Paid, decimal Remaining, decimal Tendered, decimal Change, string? Qr,
-                                string Currency, string CashierName, string WarehouseName, string? Footer);
+                                string Currency, string CashierName, string WarehouseName, string? Footer, TouchOrderInfo? Order = null);
 
 /// <summary>A line of the cart (tmpPOSLines): UnitID null = the smallest unit; Factor = pieces in the unit; ListPrice = the
-/// price the POS gave the line.</summary>
-public sealed class CartItem(PosProduct product, int? unitId, string unitName, decimal factor, decimal quantity, decimal price)
+/// price the POS gave the line; Name = tmpPOSLines.ProductName (a cafe drink «لاتيه (كبير، بدون سكر)», an add-on «   + حليب»)
+/// and LineNote = its note (docs/112).</summary>
+public sealed class CartItem(PosProduct product, int? unitId, string unitName, decimal factor, decimal quantity, decimal price,
+                             string? name = null, string? lineNote = null)
 {
     public PosProduct Product { get; } = product;
+    public string Name { get; } = name ?? product.ProductName;
+    public string? LineNote { get; } = lineNote;
     public int? UnitID { get; set; } = unitId;
     public string UnitName { get; set; } = unitName;
     public decimal Factor { get; set; } = factor;
@@ -54,6 +58,9 @@ public sealed class PosCart(PosSnapshot snapshot)
     public decimal InvoiceDiscount { get; set; }
     public decimal? Tendered { get; set; }
     public string? Notes { get; set; }
+
+    /// <summary>The order of the restaurant or cafe touch screen (docs/112): null = a sale of the POS screen.</summary>
+    public TouchOrderInfo? Order { get; set; }
 
     public PosCustomer? Customer => Snapshot.Customers.FirstOrDefault(c => c.CustomerID == CustomerID);
 
@@ -186,9 +193,101 @@ public sealed class PosCart(PosSnapshot snapshot)
         }
     }
 
+    // ------------------------------------------------------------------ the touch screens (modTouchPOS, docs/112)
+
+    /// <summary>LoadCategories: the active categories that are not add-ons and have a product of the snapshot (the active ones),
+    /// by SortOrder then name.</summary>
+    public List<PosCategory> TouchCategories() =>
+        (Snapshot.Categories ?? []).Where(c => !c.IsAddOn && Snapshot.Products.Any(p => p.CategoryID == c.CategoryID)).ToList();
+
+    /// <summary>LoadProducts: the products of a category by name.</summary>
+    public List<PosProduct> TouchProducts(int categoryId) =>
+        Snapshot.Products.Where(p => p.CategoryID == categoryId).OrderBy(p => p.ProductName, StringComparer.Ordinal).ToList();
+
+    /// <summary>ItemLoad: the products of the active add-on categories by the order of their category then name, ADDON_TILES at
+    /// most, at their selling price.</summary>
+    public List<TouchItem> AddOns()
+    {
+        var order = (Snapshot.Categories ?? []).Where(c => c.IsAddOn).ToDictionary(c => c.CategoryID, c => c.SortOrder);
+        return Snapshot.Products.Where(p => order.ContainsKey(p.CategoryID))
+            .OrderBy(p => order[p.CategoryID]).ThenBy(p => p.ProductName, StringComparer.Ordinal)
+            .Take(TouchOrder.AddOnTiles).Select(Tile).ToList();
+    }
+
+    /// <summary>The tile of a product for the shared drink dialog.</summary>
+    public static TouchItem Tile(PosProduct p) => new(p.ProductID, p.ProductName, p.SellingPrice, p.SizePriceM, p.SizePriceL);
+
+    /// <summary>DeliveryCustomerChanged: the mobile and address of a registered customer; nothing for the cash customer.</summary>
+    public (string? Phone, string? Address)? DeliveryContact(int customerId)
+    {
+        if (customerId == Snapshot.Settings.DefaultCustomerID
+            || Snapshot.Customers.FirstOrDefault(c => c.CustomerID == customerId) is not { } c)
+        {
+            return null;
+        }
+        return (c.DeliveryPhone ?? c.Mobile, c.DeliveryAddress);
+    }
+
+    /// <summary>AddLine / AddCartLine: the same product at the same price with the same name and note (no discount) adds to
+    /// its line; else a new line in the smallest unit at that price.</summary>
+    public string AddTouch(int productId, decimal quantity, decimal price, string? name = null, string? note = null)
+    {
+        var p = Product(productId);
+        if (p is null)
+        {
+            return "أحد الأصناف في الفاتورة لم يعد موجودًا. احذفه من الفاتورة.";
+        }
+        string shown = name ?? p.ProductName;
+        var line = Items.FirstOrDefault(i => i.Product.ProductID == productId && i.UnitID is null && i.UnitPrice == price
+                                             && i.LineDiscount == 0 && i.LineNote == note && i.Name == shown);
+        if (line is not null)
+        {
+            line.Quantity += quantity;
+            return "";
+        }
+        Items.Add(new CartItem(p, null, p.UnitName, 1, quantity, price, shown, note));
+        return "";
+    }
+
+    /// <summary>A product tile touched (ProductTileClick without sizes): one more at the price of the customer.</summary>
+    public string AddTile(int productId) =>
+        Product(productId) is { } p ? AddTouch(productId, 1, PriceFor(p, null, CustomerID)) : AddTouch(productId, 1, 0);
+
+    /// <summary>ItemConfirm: the drink at its size price with the note of its size and notes, then each add-on as its own line
+    /// of the same quantity at its selling price.</summary>
+    public string AddCafe(int productId, CafeChoice choice)
+    {
+        var p = Product(productId);
+        if (p is null)
+        {
+            return AddTouch(productId, choice.Quantity, choice.SizePrice);
+        }
+        string note = choice.Note;
+        string problem = AddTouch(productId, choice.Quantity, choice.SizePrice, p.ProductName + " (" + note + ")", note);
+        foreach (var a in choice.AddOns)
+        {
+            if (problem.Length == 0)
+            {
+                problem = AddTouch(a.ProductID, choice.Quantity, a.SellingPrice, "   + " + a.Name, TouchOrder.AddOnNote);
+            }
+        }
+        return problem;
+    }
+
+    /// <summary>TouchQtyStep: one more or one less; the line goes at zero.</summary>
+    public void Step(CartItem item, int by)
+    {
+        item.Quantity += by;
+        if (item.Quantity <= 0)
+        {
+            Items.Remove(item);
+        }
+    }
+
     public void Clear()
     {
         Items.Clear();
+        Order = null;
         InvoiceDiscount = 0;
         Tendered = null;
         Notes = null;
@@ -239,7 +338,24 @@ public sealed class PosCart(PosSnapshot snapshot)
     public (SaveStatus Status, string Message, CalcResult? Calc, Settlement? Settle) Check(PendingEffects pending)
     {
         var user = Snapshot.User;
-        if (user.SellProblem.Length > 0)
+        if (Order is { } order)                          // modPOS.SavePOS: the screen of the order, then TouchOrderProblem
+        {
+            string screen = order.Cafe ? user.CafeProblem : user.TouchProblem;
+            if (screen.Length > 0)
+            {
+                return (SaveStatus.Refused, screen, null, null);
+            }
+            if (order.OrderType is not (TouchOrder.DineIn or TouchOrder.Takeaway or TouchOrder.Delivery))
+            {
+                return (SaveStatus.Refused, TouchOrder.BadOrderType, null, null);
+            }
+            string orderProblem = TouchOrder.Problem(order.OrderType, order.DeliveryPhone, order.DeliveryAddress);
+            if (orderProblem.Length > 0)
+            {
+                return (SaveStatus.Refused, orderProblem, null, null);
+            }
+        }
+        else if (user.SellProblem.Length > 0)
         {
             return (SaveStatus.Refused, user.SellProblem, null, null);
         }
@@ -389,18 +505,18 @@ public sealed class PosCart(PosSnapshot snapshot)
                                             CustomerID, PaymentType, PaymentMethodID, InvoiceDiscount, Tendered ?? (isCredit ? 0 : calc.Total),
                                             string.IsNullOrWhiteSpace(Notes) ? null : Notes.Trim(),
                                             Items.Select(i => new CartLine(i.Product.ProductID, i.Quantity, i.UnitPrice, i.LineDiscount,
-                                                                           i.UnitID)).ToArray());
+                                                                           i.UnitID, i.LineNote)).ToArray(), Order);
         var s = Snapshot.Settings;
         var c = Customer!;
         string? qr = !string.IsNullOrEmpty(s.VATNumber) && s.CountryCode == "SA"
             ? ZatcaQr.Build(s.StoreName, s.VATNumber, at, calc.Total, calc.Tax) : null;
-        var lines = Items.Select((i, n) => new ReceiptLine(i.Product.ProductName, i.UnitName, calc.Lines[n].Quantity, calc.Lines[n].UnitPrice,
+        var lines = Items.Select((i, n) => new ReceiptLine(i.Name, i.UnitName, calc.Lines[n].Quantity, calc.Lines[n].UnitPrice,
                                                            calc.Lines[n].Discount, calc.Lines[n].Net, calc.Lines[n].Rate, calc.Lines[n].Tax,
                                                            calc.Lines[n].Total)).ToArray();
         string? method = Snapshot.Methods.FirstOrDefault(m => m.PaymentMethodID == PaymentMethodID)?.MethodName;
         return (SaveStatus.Saved, "", new PosReceipt(request, s.StoreName, s.VATNumber, c.CustomerName, c.VATNumber, method, lines, calc.SubTotal,
                                                      calc.Discount, calc.Taxable, calc.Tax, calc.Total, settle.Paid, settle.Remaining,
                                                      request.Tendered ?? 0, settle.Change, qr, s.Currency, Snapshot.User.EmployeeName,
-                                                     Snapshot.User.WarehouseName, s.ReceiptFooter));
+                                                     Snapshot.User.WarehouseName, s.ReceiptFooter, Order));
     }
 }

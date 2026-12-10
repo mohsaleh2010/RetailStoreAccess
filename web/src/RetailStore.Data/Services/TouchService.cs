@@ -14,6 +14,9 @@ public sealed record TouchProduct(SaleProduct Product, decimal SellingPrice, dec
     public bool HasSizes => TouchOrder.HasSizes(SizePriceM, SizePriceL);
 
     public decimal? SizePrice(string size) => TouchOrder.SizePrice(size, SellingPrice, SizePriceM, SizePriceL);
+
+    /// <summary>The tile as the shared drink dialog of the kit sees it (CafeItemDialog, also on the Windows POS).</summary>
+    public TouchItem Item => new(Product.ProductID, Product.ProductName, SellingPrice, SizePriceM, SizePriceL);
 }
 
 /// <summary>The mobile and the address a registered customer brings to a delivery order (DeliveryCustomerChanged).</summary>

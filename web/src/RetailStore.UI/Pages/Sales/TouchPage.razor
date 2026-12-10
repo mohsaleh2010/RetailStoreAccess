@@ -318,11 +318,11 @@ else
         problem = "";
         if (Cafe && p.HasSizes)
         {
-            CafeItemDialog.Choice? choice = null;
+            CafeChoice? choice = null;
             var parameters = new DialogParameters<CafeItemDialog>
             {
-                { d => d.Product, p }, { d => d.AddOns, addOns },
-                { d => d.OnDone, EventCallback.Factory.Create<CafeItemDialog.Choice>(this, c => choice = c) },
+                { d => d.Product, p.Item }, { d => d.AddOns, addOns.Select(a => a.Item).ToList() },
+                { d => d.OnDone, EventCallback.Factory.Create<CafeChoice>(this, c => choice = c) },
             };
             var dialog = await Dialogs.ShowAsync<CafeItemDialog>(p.Product.ProductName, parameters, EntityDialog.WideOptions);
             if (await dialog.Result is { Canceled: false } && choice is not null)
@@ -336,13 +336,14 @@ else
     }
 
     /// <summary>ItemConfirm: the drink at its size price with the note of its size and notes, then each add-on as its own line.</summary>
-    private void AddChoice(TouchProduct drink, CafeItemDialog.Choice c)
+    private void AddChoice(TouchProduct drink, CafeChoice c)
     {
-        string note = TouchOrder.CafeLineNote(TouchOrder.SizeName(c.Size), c.Notes);
+        string note = c.Note;
         AddLine(drink.Product, c.Quantity, c.SizePrice, drink.Product.ProductName + " (" + note + ")", note);
         foreach (var a in c.AddOns)
         {
-            AddLine(a.Product, c.Quantity, a.SellingPrice, "   + " + a.Product.ProductName, TouchOrder.AddOnNote);
+            var addOn = addOns.First(x => x.Product.ProductID == a.ProductID);
+            AddLine(addOn.Product, c.Quantity, a.SellingPrice, "   + " + a.Name, TouchOrder.AddOnNote);
         }
     }
 

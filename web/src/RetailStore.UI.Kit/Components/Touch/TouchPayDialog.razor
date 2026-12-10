@@ -3,7 +3,7 @@
 @* frmTouchPay (template T, batch 8L, docs/110): the amount the customer hands over, typed on the number pad (two decimals,
    nine characters: modTouchPOS.PayAppend) or picked from the quick amounts (500, 200, 100, 50, exact); nothing typed =
    the exact total (PayAmountOf). The line under it is PayShow; a smaller amount is refused (PayConfirm). The amount goes back
-   to the page through OnDone, which saves the sale. *@
+   to the page through OnDone, which saves the sale. In the kit since the Windows POS uses it too (docs/112). *@
 <EntityDialog Title="@L.T("الدفع نقدًا")" Icon="@Icons.Material.Outlined.Payments" OnSave="SaveAsync" SaveText="@L.T("تأكيد الدفع")">
     <div class="erp-pay-amounts">
         <div>
