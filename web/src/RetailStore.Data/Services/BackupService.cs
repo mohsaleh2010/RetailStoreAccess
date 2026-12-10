@@ -521,5 +521,8 @@ public sealed class BackupService(IDbContextFactory<RetailDbContext> factory, Pe
         "كل ما سُجّل بعد تاريخ هذه النسخة سيُفقد (تُحفظ نسخة وقائية من البيانات الحالية أولًا).\n" +
         "يجب أن يكون البرنامج مغلقًا على كل الأجهزة الأخرى. هل تريد المتابعة؟";
 
+    /// <summary>The message of BackupRestoreSelected after the restore.</summary>
+    public const string RestoredMessage = "تمت الاستعادة. سيُغلق البرنامج الآن، افتحه من جديد.";
+
     public static string RestoreLastQuestion(string file) => "تأكيد أخير: استعادة النسخة " + file + "؟";
 }

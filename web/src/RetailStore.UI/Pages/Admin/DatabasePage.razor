@@ -103,7 +103,7 @@ else if (state is not null)
             </TemplateColumn>
             <TemplateColumn T="DatabaseTableRow" Title="@L.T("الحالة")" SortBy="r => r.Exists">
                 <CellTemplate>
-                    <StatusChip Text="@L.T(context.Item.Exists ? "موجود" : "ناقص")" Color="@(context.Item.Exists ? Color.Success : Color.Error)" />
+                    <StatusChip Text="@(context.Item.Exists ? L.T("موجود") : L.T("ناقص"))" Color="@(context.Item.Exists ? Color.Success : Color.Error)" />
                 </CellTemplate>
             </TemplateColumn>
             <TemplateColumn T="DatabaseTableRow" Title="@L.T("عدد الصفوف")" SortBy="r => r.Rows ?? -1" HeaderClass="erp-cell-num" CellClass="erp-cell-num">
@@ -137,7 +137,7 @@ else if (state is not null)
         {
             export =
             [
-                new(L.T("الجدول"), r => r.Table), new(L.T("الحالة"), r => L.T(r.Exists ? "موجود" : "ناقص")),
+                new(L.T("الجدول"), r => r.Table), new(L.T("الحالة"), r => (r.Exists ? L.T("موجود") : L.T("ناقص"))),
                 new(L.T("عدد الصفوف"), r => r.Rows?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? ""),
             ];
             await Load();

@@ -6,7 +6,7 @@ namespace RetailStore.Data.Services;
 public sealed record ActivationRow(int ActivationID, string MachineID, string ComputerName, DateTime? ActivatedAt, string ActivatedBy);
 
 /// <summary>The activation screen of Access on the web (plan 8, batch 8K, docs/109; docs/89 decision 1): the site is on the
-/// customer's host and needs no activation, and LICENSE_SECRET never goes to a server, so the web makes no code and checks none. An
+/// customer's host and needs no activation, and the license secret never goes to a server, so the web makes no code and checks none. An
 /// administrator sees the activated computers and removes one (modActivation.RemoveActivation, the same checks and messages); a
 /// computer is activated in Access, with the code the programmer sends for its machine id.</summary>
 public sealed class ActivationService(IDbContextFactory<RetailDbContext> factory, PermissionService permissions)

@@ -100,7 +100,7 @@ else if (state is not null)
             </TemplateColumn>
             <TemplateColumn T="BackupFileRow" Title="@L.T("النوع")" SortBy="r => r.DataCopy">
                 <CellTemplate>
-                    <StatusChip Text="@L.T(context.Item.DataCopy ? "نسخة بيانات" : "نسخة الخادم")"
+                    <StatusChip Text="@(context.Item.DataCopy ? L.T("نسخة بيانات") : L.T("نسخة الخادم"))"
                                 Color="@(context.Item.DataCopy ? Color.Info : Color.Primary)" />
                 </CellTemplate>
             </TemplateColumn>
@@ -155,7 +155,7 @@ else if (state is not null)
         {
             export =
             [
-                new(L.T("الملف"), r => r.File), new(L.T("النوع"), r => L.T(r.DataCopy ? "نسخة بيانات" : "نسخة الخادم")),
+                new(L.T("الملف"), r => r.File), new(L.T("النوع"), r => (r.DataCopy ? L.T("نسخة بيانات") : L.T("نسخة الخادم"))),
                 new(L.T("التاريخ"), r => r.At is { } at ? When(at) : ""), new(L.T("الحجم"), r => SizeText(r.SizeMb)),
             ];
             await Load();
@@ -229,7 +229,7 @@ else if (state is not null)
         {
             busy = false;
         }
-        note = ScreenNote.Info("تمت الاستعادة. سيُغلق البرنامج الآن، افتحه من جديد.");
+        note = ScreenNote.Info(BackupService.RestoredMessage);
         StateHasChanged();
         await Task.Delay(1500);
         Nav.NavigateTo("/", forceLoad: true);
