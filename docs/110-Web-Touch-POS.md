@@ -54,6 +54,13 @@
 
 الصنف بلا أحجام (كرواسون مثلًا) يُضاف بلمسة واحدة، ولمسة ثانية تزيد كميته (`AddLine`).
 
+### لقطات
+| | |
+|---|---|
+| ![المطعم: داخلي بطاولة](images/110-touch-restaurant-ar.png) | ![نافذة الدفع نقدًا](images/110-touch-pay-ar.png) |
+| ![توصيل بلا جوال](images/110-touch-delivery-ar.png) | ![نافذة المشروب](images/110-cafe-item-ar.png) |
+| ![الكافيه: اسم الكوب والأسطر](images/110-cafe-ar.png) | ![الكافيه بالإنجليزية على 768px](images/110-cafe-en-768.png) |
+
 ## 2) الحفظ والقواعد (من VBA بترتيبها ورسائلها)
 البيع يمر بـ `SalesService.PostSaleAsync`، نسخة `PostSaleFromCart`، ومعه بيانات الطلب الجديدة `TouchOrderInfo`. الترتيب كما في `modPOS.SavePOS`:
 1. صلاحية الشاشة نفسها: `frmTouchPOS` للمطعم و`frmCafePOS` للكافيه، بدل `frmPOS`.
@@ -89,7 +96,7 @@
   - `SaleRequest.Order` و`TouchOrderInfo`: يحفظهما `PostSaleAsync`.
   - `InvoiceView.Order`.
   - المكوّنات: `TouchPayDialog` و`CafeItemDialog`.
-  - `TouchTile.Tone`: لون الفئة، وألوانه في `erp.css`.
+  - `TouchTile.Tone`: لون الفئة، وألوانه في `erp.css`. أُصلح أثناء أخذ اللقطات: اللون العام كان يغلب لون الفئة، وأزرار نافذة المشروب كانت تقصّ النص.
   - `NumPad.Decimals` / `MaxLength`.
   - `TouchApi`.
 - **القائمة:** «البيع باللمس» صار «نقطة بيع المطعم»، وأضيفت «نقطة بيع الكافيه» بعده في مجموعة المبيعات.

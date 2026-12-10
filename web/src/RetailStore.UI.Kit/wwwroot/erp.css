@@ -512,7 +512,7 @@ dt.erp-summary-grand { color: var(--mud-palette-text-primary); font-weight: 700;
 
 /* batch 8L (docs/110): the colour of a category tile (Categories.TileColor, modTouchPOS.TileColorValue), the restaurant and cafe
    order bar, the pay dialog and the drink dialog */
-.erp-touch-tile[class*="erp-tone-"] { --erp-tone: #1e88e5; border-block-start: 4px solid var(--erp-tone); }
+.erp-touch-tile[class*="erp-tone-"] { border-block-start: 4px solid var(--erp-tone); }
 .erp-touch-tile[class*="erp-tone-"] .erp-touch-tile-icon { color: var(--erp-tone); background: color-mix(in srgb, var(--erp-tone) 14%, transparent); }
 .erp-touch-tile-selected[class*="erp-tone-"] { background: var(--erp-tone); border-color: var(--erp-tone); color: #fff; }
 .erp-touch-tile-selected[class*="erp-tone-"] .erp-touch-tile-icon { color: inherit; background: color-mix(in srgb, currentColor 20%, transparent); }
@@ -540,7 +540,10 @@ dt.erp-summary-grand { color: var(--mud-palette-text-primary); font-weight: 700;
 .erp-pay-quick .mud-button-root { min-height: 48px; }
 .erp-pay-change-ok { color: var(--mud-palette-success); font-weight: 600; }
 .erp-pay-change-short { color: var(--mud-palette-error); font-weight: 600; }
-.erp-cafe-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-block-end: 12px; }
+.erp-cafe-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-block-end: 12px; }
+.erp-cafe-choices .erp-touch-tile-compact { flex-direction: column; gap: 2px; min-width: 0; min-height: 64px; }
+.erp-cafe-choices .erp-touch-tile-icon { display: none; }
+.erp-touch-tile-selected .erp-touch-tile-note { color: inherit; opacity: .85; }
 .erp-cafe-qty { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 1.4rem; }
 
 /* batch 8C-2: the sheet of barcode labels (BarcodeLabelsPage): one SVG per row at the sizes of LabelSettings, black on white */
