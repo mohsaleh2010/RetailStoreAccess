@@ -43,6 +43,13 @@ builder.Services.AddSingleton(new RetailStore.Data.Services.EInvoiceSetupOptions
     builder.Configuration["EInvoice:KeyFolder"] is { Length: > 0 } keyFolder
         ? keyFolder
         : Path.Combine(builder.Environment.ContentRootPath, "App_Data", "ZATCA")));
+// The data copies of the backup page (docs/109) stay in App_Data/Backups (Backup:Folder), never uploaded over; the restore of a
+// server backup from the web is off unless Backup:AllowRestore = true (a server the customer owns; a shared host refuses it).
+builder.Services.AddSingleton(new RetailStore.Data.Services.BackupOptions(
+    builder.Configuration["Backup:Folder"] is { Length: > 0 } backupFolder
+        ? backupFolder
+        : Path.Combine(builder.Environment.ContentRootPath, "App_Data", "Backups"),
+    builder.Configuration.GetValue("Backup:AllowRestore", false)));
 bool forwardedHeaders = builder.Configuration.GetValue("Hosting:ForwardedHeaders", false);
 if (forwardedHeaders)
 {
@@ -124,6 +131,7 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapHealth();                    // GET /health: the site answers and reaches its database (docs/88)
 app.MapAccountEndpoints();
+app.MapBackupDownload();   // the data copies of the backup page (docs/109)
 app.MapRetailApiDocs();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()

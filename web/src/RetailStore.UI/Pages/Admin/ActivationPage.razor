@@ -1,0 +1,133 @@
+@page "/activation"
+@attribute [Authorize]
+@inject ActivationService Activations
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template C (docs/ui-inventory.md section 8) for frmActivation (plan 8, batch 8K, docs/109; docs/89 decision 1): PageHeader -> why the
+   site needs no activation -> StatCard (computers activated) -> EntityGrid of the activated computers (lstMachines) with the removal
+   (RemoveSelectedActivation: the question, then RemoveActivation). Administrators only. The web makes and checks no activation code:
+   LICENSE_SECRET never goes to a server; a computer is activated in Access with the code of its machine id. *@
+<PageHeader Title="@L.T("تفعيل البرنامج")" Description="@L.T("الأجهزة المفعّل عليها Access وإلغاء تفعيل أحدها؛ الموقع لا يحتاج تفعيلًا")"
+            Icon="@NavGroups.IconOf("activation")" Group="@L.T("الإعدادات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Refresh" Disabled="busy" OnClick="Load">@L.T("تحديث")</MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (note is not null)
+    {
+        <MudAlert Severity="@(note.Warning ? Severity.Warning : Severity.Success)" Variant="Variant.Outlined" Class="mb-4"
+                  role="@(note.Warning ? "alert" : "status")" ShowCloseIcon="true" CloseIconClicked="() => note = null">
+            @L.T(note.Message)
+        </MudAlert>
+    }
+    <MudAlert Severity="Severity.Info" Variant="Variant.Text" Class="mb-4" role="status">
+        @L.T("الموقع يعمل على استضافتك ولا يحتاج تفعيلًا. التفعيل لأجهزة Access: يُرسل رقم الجهاز للمبرمج ويُكتب الكود الذي يرسله في شاشة التفعيل في Access.")
+    </MudAlert>
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="12" sm="6" md="4">
+            <StatCard Title="@L.T("الأجهزة المفعّلة")" Icon="@Icons.Material.Outlined.Computer" Color="Color.Primary"
+                      Value="@rows.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <StatCard Title="@L.T("آخر تفعيل")" Icon="@Icons.Material.Outlined.Event" Color="Color.Info"
+                      Value="@(rows.Max(r => r.ActivatedAt) is { } d ? When(d) : "-")" />
+        </MudItem>
+    </MudGrid>
+
+    <EntityGrid T="ActivationRow" Items="rows" Title="@L.T("الأجهزة المفعّلة")" Loading="busy" Filterable="false" Export="export"
+                ExportName="@L.T("تفعيل البرنامج")" EmptyText="@L.T("لا توجد أجهزة مفعّلة.")"
+                SearchText="@(r => r.MachineID + " " + r.ComputerName + " " + r.ActivatedBy)">
+        <Columns>
+            <TemplateColumn T="ActivationRow" Title="@L.T("رقم الجهاز")" SortBy="r => r.MachineID">
+                <CellTemplate><bdi dir="ltr" class="erp-num erp-nowrap">@context.Item.MachineID</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="ActivationRow" Title="@L.T("اسم الجهاز")" SortBy="r => r.ComputerName">
+                <CellTemplate><bdi dir="ltr">@context.Item.ComputerName</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="ActivationRow" Title="@L.T("تاريخ التفعيل")" SortBy="r => r.ActivatedAt">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@(context.Item.ActivatedAt is { } at ? When(at) : "")</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="ActivationRow" Title="@L.T("فعّله")" SortBy="r => r.ActivatedBy">
+                <CellTemplate>@context.Item.ActivatedBy</CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="ActivationRow" Title="" Sortable="false" CellClass="erp-nowrap">
+                <CellTemplate>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Outlined.LinkOff"
+                               Disabled="busy" OnClick="() => Remove(context.Item)">@L.T("إلغاء التفعيل")</MudButton>
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "";
+    private List<ActivationRow> rows = [];
+    private ScreenNote? note;
+    private List<GridExport<ActivationRow>> export = [];
+
+    private static string When(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        int id = UserInfo.EmployeeId(user);
+        denied = await Permissions.OpenProblemAsync(id, ActivationService.Form);
+        if (denied.Length == 0 && !await Permissions.IsAdministratorAsync(id))
+        {
+            denied = ActivationService.AdminOnly;
+        }
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            export =
+            [
+                new(L.T("رقم الجهاز"), r => r.MachineID), new(L.T("اسم الجهاز"), r => r.ComputerName),
+                new(L.T("تاريخ التفعيل"), r => r.ActivatedAt is { } at ? When(at) : ""), new(L.T("فعّله"), r => r.ActivatedBy),
+            ];
+            await Load();
+        }
+    }
+
+    private async Task Load() => rows = await Activations.ListAsync();
+
+    /// <summary>RemoveSelectedActivation.</summary>
+    private async Task Remove(ActivationRow row)
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء التفعيل"), L.T(ActivationService.RemoveQuestion), L.T("إلغاء التفعيل")))
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            string problem = await Activations.RemoveAsync(UserInfo.Acting(user), row.ActivationID);
+            note = problem.Length > 0 ? ScreenNote.Warn(problem) : null;
+            await Load();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

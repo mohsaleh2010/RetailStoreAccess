@@ -125,6 +125,9 @@ public static class NavGroups
             ("english-names", Icons.Material.Outlined.Translate),
             ("zatca-setup", Icons.Material.Outlined.VerifiedUser),
             ("eta-setup", Icons.Material.Outlined.Key),
+            ("backup", Icons.Material.Outlined.Backup),
+            ("database", Icons.Material.Outlined.Storage),
+            ("activation", Icons.Material.Outlined.AppRegistration),
             ("label-settings", Icons.Material.Outlined.QrCode2),
         ]),
     ];

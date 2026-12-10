@@ -49,6 +49,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<OfficeSyncScreenService>();
         services.AddScoped<EnglishNamesService>();
         services.AddScoped<EInvoiceSetupService>();   // plan 8, batch 8J-2 (docs/108)
+        services.AddScoped<BackupService>();          // plan 8, batch 8K (docs/109)
+        services.AddScoped<DatabaseStatusService>();
+        services.AddScoped<ActivationService>();
         services.AddScoped<RepService>();
         services.AddScoped<RepDaySession>();   // the rep day the office acts for (docs/96)
         services.AddScoped<AccountingService>();

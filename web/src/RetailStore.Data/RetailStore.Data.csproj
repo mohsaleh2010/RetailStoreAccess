@@ -14,6 +14,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- the database scripts of this version (docs/67, docs/71), run by the database page of the web (docs/109) -->
+    <EmbeddedResource Include="..\..\..\dist\sql\RetailStore_Schema.sql" LogicalName="RetailStore_Schema.sql" Link="Sql\RetailStore_Schema.sql" />
+    <EmbeddedResource Include="..\..\..\dist\sql\RetailStore_Queries.sql" LogicalName="RetailStore_Queries.sql" Link="Sql\RetailStore_Queries.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\RetailStore.Domain\RetailStore.Domain.csproj" />
   </ItemGroup>
 

@@ -1,0 +1,182 @@
+@page "/database"
+@attribute [Authorize]
+@inject DatabaseStatusService Database
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template D (docs/ui-inventory.md section 8) for frmSqlServer (plan 8, batch 8K, docs/109; docs/89 decision 3): PageHeader (prepare the
+   database) -> the state (SqlServerShowState, ServerQueriesProblem) -> StatCard row (the version of the query views, the tables missing,
+   since when the real data is on the server) -> the progress of the scripts, part by part -> EntityGrid of the tables with their rows.
+   The work is DatabaseStatusService: the two scripts of this version (RetailStore_Schema.sql then RetailStore_Queries.sql) run as
+   SqlServerSchema / RunSchemaScript. Moving data from an Access file stays in Access and deploy_web.py. *@
+<PageHeader Title="@L.T("قاعدة البيانات")" Description="@L.T("حالة قاعدة SQL Server وإصدار استعلاماتها، وجداولها وصفوفها، وتشغيل سكربتي الترقية")"
+            Icon="@NavGroups.IconOf("database")" Group="@L.T("الإعدادات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Refresh" Disabled="busy" OnClick="Load">@L.T("تحديث")</MudButton>
+            @if (state is { SqlServer: true })
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Construction" Disabled="busy" OnClick="RunScripts">
+                    @L.T("تجهيز القاعدة")
+                </MudButton>
+            }
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else if (state is not null)
+{
+    @if (busy)
+    {
+        @if (total > 0)
+        {
+            <MudProgressLinear Color="Color.Primary" Value="@(100.0 * done / total)" Class="mb-1" />
+            <MudText Typo="Typo.caption" Class="mb-3 d-block" role="status">
+                @L.T("تجهيز القاعدة: ") <bdi dir="ltr" class="erp-num">@done / @total</bdi>
+            </MudText>
+        }
+        else
+        {
+            <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mb-3" />
+        }
+    }
+    @if (note is not null)
+    {
+        <MudAlert Severity="@(note.Warning ? Severity.Warning : Severity.Success)" Variant="Variant.Outlined" Class="mb-4 erp-prewrap"
+                  role="@(note.Warning ? "alert" : "status")" ShowCloseIcon="true" CloseIconClicked="() => note = null">
+            @L.T(note.Message)
+        </MudAlert>
+    }
+
+    <MudAlert Severity="@(Healthy ? Severity.Success : Severity.Warning)" Variant="Variant.Text" Class="mb-4" role="status">
+        @if (state.SqlServer)
+        {
+            @L.T("البرنامج يعمل الآن على الخادم: ") <bdi dir="ltr" class="erp-num">@(state.Server + " / " + state.Database)</bdi>
+        }
+        else
+        {
+            @L.T("الموقع يعمل على قاعدة تجربة SQLite: ") <bdi dir="ltr" class="erp-num">@state.Database</bdi>
+        }
+        @if (state.QueriesProblem.Length > 0)
+        {
+            <div>@L.T(state.QueriesProblem)</div>
+        }
+    </MudAlert>
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="12" sm="6" md="3">
+            <StatCard Title="@L.T("إصدار استعلامات الخادم")" Icon="@Icons.Material.Outlined.Fingerprint"
+                      Color="@(state.QueriesProblem.Length > 0 ? Color.Error : Color.Success)"
+                      Value="@(state.SqlServer ? state.ServerQueriesVersion ?? L.T("لا توجد") : "-")"
+                      Subtitle="@(L.T("إصدار البرنامج: ") + state.ProgramQueriesVersion)" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <StatCard Title="@L.T("جداول البرنامج الناقصة في القاعدة")" Icon="@Icons.Material.Outlined.TableChart"
+                      Color="@(state.TablesMissing > 0 ? Color.Error : Color.Success)"
+                      Value="@state.TablesMissing.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                      Subtitle="@(L.T("من ") + state.Tables.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <StatCard Title="@L.T("البيانات الفعلية على الخادم منذ")" Icon="@Icons.Material.Outlined.Event" Color="Color.Info"
+                      Value="@(state.ServerLiveSince is { } d ? When(d) : L.T("لم تبدأ بعد"))" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <StatCard Title="@L.T("صفوف كل الجداول")" Icon="@Icons.Material.Outlined.Numbers" Color="Color.Primary"
+                      Value="@tables.Sum(t => t.Rows ?? 0).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)" />
+        </MudItem>
+    </MudGrid>
+
+    <EntityGrid T="DatabaseTableRow" Items="tables" Title="@L.T("الجداول")" Loading="busy && total == 0" Filterable="false" Export="export"
+                ExportName="@L.T("قاعدة البيانات")" EmptyText="@L.T("لا توجد جداول.")" SearchText="@(r => r.Table)">
+        <Columns>
+            <TemplateColumn T="DatabaseTableRow" Title="@L.T("الجدول")" SortBy="r => r.Table">
+                <CellTemplate><bdi dir="ltr">@context.Item.Table</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="DatabaseTableRow" Title="@L.T("الحالة")" SortBy="r => r.Exists">
+                <CellTemplate>
+                    <StatusChip Text="@L.T(context.Item.Exists ? "موجود" : "ناقص")" Color="@(context.Item.Exists ? Color.Success : Color.Error)" />
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="DatabaseTableRow" Title="@L.T("عدد الصفوف")" SortBy="r => r.Rows ?? -1" HeaderClass="erp-cell-num" CellClass="erp-cell-num">
+                <CellTemplate><bdi class="erp-num" dir="ltr">@(context.Item.Rows is { } n ? n.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) : "-")</bdi></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "";
+    private int done, total;
+    private DatabaseState? state;
+    private List<DatabaseTableRow> tables = [];
+    private ScreenNote? note;
+    private List<GridExport<DatabaseTableRow>> export = [];
+
+    private bool Healthy => state is { QueriesProblem.Length: 0, TablesMissing: 0 };
+    private static string When(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), DatabaseStatusService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            export =
+            [
+                new(L.T("الجدول"), r => r.Table), new(L.T("الحالة"), r => L.T(r.Exists ? "موجود" : "ناقص")),
+                new(L.T("عدد الصفوف"), r => r.Rows?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? ""),
+            ];
+            await Load();
+        }
+    }
+
+    private async Task Load()
+    {
+        state = await Database.StateAsync();
+        tables = await Database.TablesAsync();
+    }
+
+    /// <summary>SqlServerSchema: the question, then the two scripts part by part.</summary>
+    private async Task RunScripts()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("تجهيز القاعدة"),
+                                          L.T(DatabaseStatusService.RunQuestion + DatabaseStatusService.RunQuestionNote),
+                                          L.T("تجهيز القاعدة"), Color.Primary))
+        {
+            return;
+        }
+        busy = true;
+        (done, total) = (0, 0);
+        try
+        {
+            var progress = new Progress<(int Done, int Total)>(p =>
+            {
+                (done, total) = p;
+                _ = InvokeAsync(StateHasChanged);
+            });
+            var run = await Task.Run(() => Database.RunScriptsAsync(UserInfo.Acting(user), progress));
+            note = run.Ok ? ScreenNote.Info(DatabaseStatusService.DoneMessage(run.Done)) : ScreenNote.Warn(run.Problem);
+            total = 0;
+            await Load();
+        }
+        finally
+        {
+            busy = false;
+            total = 0;
+        }
+    }
+}

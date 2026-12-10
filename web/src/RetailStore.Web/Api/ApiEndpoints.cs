@@ -194,6 +194,7 @@ public static class ApiEndpoints
         AdminApi.Map(secured);
         EInvoicingApi.Map(secured);
         EInvoiceSetupApi.Map(secured);   // plan 8, batch 8J-2 (docs/108)
+        DatabaseApi.Map(secured);   // plan 8, batch 8K (docs/109)
         ReportsApi.Map(secured);
 
         // ---------------------------------------------------------------- the sales rep

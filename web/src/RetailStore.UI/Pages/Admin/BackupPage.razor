@@ -1,0 +1,237 @@
+@page "/backup"
+@attribute [Authorize]
+@inject BackupService Backups
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* Template D (docs/ui-inventory.md section 8) for frmBackup (plan 8, batch 8K, docs/109): PageHeader (backup now) -> where the data is
+   (BackupLoad: DataLocation) -> StatCard row (last backup, copies kept, the server folder) -> the folder of the server (BackupChooseFolder,
+   SQL Server only) -> EntityGrid of the backups: those the server remembers (ServerBackupRows, msdb) and the data copies of the site,
+   to download. The work is BackupService = modBackup on SQL Server: BACKUP DATABASE ... COPY_ONLY verified, else a data copy
+   (ServerDataCopy); the restore (ServerRestore, two questions) only for an administrator on a server that allows it (docs/89 decision 2). *@
+<PageHeader Title="@L.T("النسخ الاحتياطي")" Description="@L.T("نسخة احتياطية من قاعدة البيانات على الخادم، أو نسخة بيانات للتنزيل، وقائمة النسخ والاستعادة")"
+            Icon="@NavGroups.IconOf("backup")" Group="@L.T("الإعدادات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Refresh" Disabled="busy" OnClick="Load">@L.T("تحديث")</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Backup" Disabled="busy" OnClick="BackupNow">
+                @L.T("نسخة احتياطية الآن")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else if (state is not null)
+{
+    @if (busy)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mb-3" />
+    }
+    @if (note is not null)
+    {
+        <MudAlert Severity="@(note.Warning ? Severity.Warning : Severity.Success)" Variant="Variant.Outlined" Class="mb-4 erp-prewrap"
+                  role="@(note.Warning ? "alert" : "status")" ShowCloseIcon="true" CloseIconClicked="() => note = null">
+            @L.T(note.Message)
+        </MudAlert>
+    }
+
+    <MudAlert Severity="Severity.Info" Variant="Variant.Text" Class="mb-4" role="status">
+        @L.T("قاعدة البيانات: ") <bdi dir="ltr" class="erp-num">@state.Location</bdi>
+        @if (!state.SqlServer)
+        {
+            <span>@(" - " + L.T("قاعدة تجربة: النسخة هنا نسخة بيانات للتنزيل."))</span>
+        }
+    </MudAlert>
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("آخر نسخة")" Icon="@Icons.Material.Outlined.History"
+                      Color="@(state.LastBackup is { } lb && lb.Date == DateTime.Today ? Color.Success : Color.Warning)"
+                      Value="@(state.LastBackup is { } t ? When(t) : L.T("لا توجد"))" />
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("يُحتفظ بآخر")" Icon="@Icons.Material.Outlined.Inventory2" Color="Color.Primary"
+                      Value="@state.KeepCount.ToString(System.Globalization.CultureInfo.InvariantCulture)" Subtitle="@L.T("نسخة")" />
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("مجلد النسخ على الخادم")" Icon="@Icons.Material.Outlined.Folder" Color="Color.Info"
+                      Value="@(state.SqlServer ? (state.ServerFolder.Length > 0 ? state.ServerFolder : L.T("المجلد الافتراضي للخادم")) : "-")" />
+        </MudItem>
+    </MudGrid>
+
+    @if (state.CanSetFolder)
+    {
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("مجلد النسخ على الخادم")</MudText>
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="8">
+                    <MudTextField @bind-Value="folder" Label="@L.T("المجلد كما يراه SQL Server (فارغ = مجلده الافتراضي)")" Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" MaxLength="255" data-erp-first="true" />
+                </MudItem>
+                <MudItem xs="12" md="4" Class="d-flex align-center">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" Disabled="busy" OnClick="SaveFolder">
+                        @L.T("حفظ المجلد") <kbd class="erp-kbd">F2</kbd>
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    }
+
+    @if (listProblem.Length > 0)
+    {
+        <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mb-4" role="alert">@L.T(listProblem)</MudAlert>
+    }
+
+    <EntityGrid T="BackupFileRow" Items="rows" Title="@L.T("النسخ")" Loading="busy" Filterable="false" Export="export"
+                ExportName="@L.T("النسخ الاحتياطي")" EmptyText="@L.T("لا توجد نسخ بعد.")" SearchText="@(r => r.File)">
+        <Columns>
+            <TemplateColumn T="BackupFileRow" Title="@L.T("الملف")" SortBy="r => r.File">
+                <CellTemplate><bdi dir="ltr" class="erp-num">@context.Item.File</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="BackupFileRow" Title="@L.T("النوع")" SortBy="r => r.DataCopy">
+                <CellTemplate>
+                    <StatusChip Text="@L.T(context.Item.DataCopy ? "نسخة بيانات" : "نسخة الخادم")"
+                                Color="@(context.Item.DataCopy ? Color.Info : Color.Primary)" />
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="BackupFileRow" Title="@L.T("التاريخ")" SortBy="r => r.At">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@(context.Item.At is { } at ? When(at) : "")</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="BackupFileRow" Title="@L.T("الحجم")" SortBy="r => r.SizeMb" HeaderClass="erp-cell-num" CellClass="erp-cell-num">
+                <CellTemplate><bdi class="erp-num" dir="ltr">@SizeText(context.Item.SizeMb)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="BackupFileRow" Title="" Sortable="false" CellClass="erp-nowrap">
+                <CellTemplate>
+                    @if (context.Item.DataCopy)
+                    {
+                        <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.Download"
+                                   Href="@(BackupDownloadRoute + "/" + Uri.EscapeDataString(context.Item.File))" Target="_blank">@L.T("تنزيل")</MudButton>
+                    }
+                    else if (state.CanRestore)
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Outlined.SettingsBackupRestore"
+                                   Disabled="busy" OnClick="() => Restore(context.Item)">@L.T("استعادة")</MudButton>
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+    <KeyboardShortcuts OnSave="SaveFolder" />
+}
+
+@code {
+    /// <summary>RetailStore.Web/BackupDownload.Route: the download of a data copy with the cookie of the site.</summary>
+    private const string BackupDownloadRoute = "/backup-files";
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "", folder = "", listProblem = "";
+    private BackupState? state;
+    private List<BackupFileRow> rows = [];
+    private ScreenNote? note;
+    private List<GridExport<BackupFileRow>> export = [];
+
+    private static string When(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+    private static string SizeText(decimal mb) => mb.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " MB";
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), BackupService.Form);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            export =
+            [
+                new(L.T("الملف"), r => r.File), new(L.T("النوع"), r => L.T(r.DataCopy ? "نسخة بيانات" : "نسخة الخادم")),
+                new(L.T("التاريخ"), r => r.At is { } at ? When(at) : ""), new(L.T("الحجم"), r => SizeText(r.SizeMb)),
+            ];
+            await Load();
+            folder = state!.ServerFolder;
+        }
+    }
+
+    /// <summary>BackupLoad / BackupRefreshList.</summary>
+    private async Task Load()
+    {
+        state = await Backups.StateAsync(UserInfo.Acting(user));
+        (rows, listProblem) = await Backups.ListAsync();
+    }
+
+    /// <summary>BackupRun.</summary>
+    private async Task BackupNow()
+    {
+        busy = true;
+        try
+        {
+            var r = await Backups.BackupAsync(UserInfo.Acting(user));
+            note = r.Ok ? new ScreenNote(BackupService.DoneMessage(r), r.ServerProblem.Length > 0) : ScreenNote.Warn(r.Problem);
+            await Load();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>BackupChooseFolder.</summary>
+    private async Task SaveFolder()
+    {
+        if (state is not { CanSetFolder: true })
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            string problem = await Backups.SaveFolderAsync(UserInfo.Acting(user), folder);
+            note = problem.Length > 0 ? ScreenNote.Warn(problem) : null;
+            await Load();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>BackupRestoreSelected: two questions, then ServerRestore; the site reads the restored data from the start page.</summary>
+    private async Task Restore(BackupFileRow row)
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("استعادة"), L.T(BackupService.RestoreQuestion(row.File)), L.T("استعادة")) ||
+            !await ConfirmDialog.AskAsync(Dialogs, L.T("استعادة"), L.T(BackupService.RestoreLastQuestion(row.File)), L.T("استعادة")))
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            string problem = await Backups.RestoreAsync(UserInfo.Acting(user), row.File);
+            if (problem.Length > 0)
+            {
+                note = ScreenNote.Warn(problem);
+                await Load();
+                return;
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+        note = ScreenNote.Info("تمت الاستعادة. سيُغلق البرنامج الآن، افتحه من جديد.");
+        StateHasChanged();
+        await Task.Delay(1500);
+        Nav.NavigateTo("/", forceLoad: true);
+    }
+}

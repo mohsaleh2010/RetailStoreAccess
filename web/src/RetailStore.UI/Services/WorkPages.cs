@@ -69,6 +69,10 @@ public static class WorkPages
         // plan 8, batch 8J-2 (docs/108): the setup of the e-invoicing platforms
         new("zatca-setup", "frmZatcaSetup", "إعداد ربط منصة فاتورة", "تسجيل الجهاز لدى هيئة الزكاة والضريبة والجمارك بخطواته الثلاث، ومفتاحه وشهادته (السعودية)"),
         new("eta-setup", "frmEtaSetup", "إعداد ربط منظومة الإيصال الإلكتروني", "بيانات دخول جهاز نقطة البيع والبرنامج وبرنامج التوقيع لدى مصلحة الضرائب (مصر)"),
+        // plan 8, batch 8K (docs/109): the backup, the database and the activations
+        new("backup", "frmBackup", "النسخ الاحتياطي", "نسخة احتياطية من قاعدة البيانات على الخادم، أو نسخة بيانات للتنزيل، وقائمة النسخ والاستعادة"),
+        new("database", "frmSqlServer", "قاعدة البيانات", "حالة قاعدة SQL Server وإصدار استعلاماتها، وجداولها وصفوفها، وتشغيل سكربتي الترقية"),
+        new("activation", "frmActivation", "تفعيل البرنامج", "الأجهزة المفعّل عليها Access وإلغاء تفعيل أحدها؛ الموقع لا يحتاج تفعيلًا"),
     ];
 
     // ------------------------------------------------------------------ the users screens (batch 8I, docs/106): modSecurityScreens
