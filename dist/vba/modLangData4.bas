@@ -17,6 +17,7 @@ Public Sub LangData4()
 End Sub
 
 Private Sub D4_1()
+    LangAdd "ÍĞİ ÂÎÑ ÅÚÇÏÉ ÊŞííã ááÃÕá", "Delete the last revaluation of the asset"
     LangAdd "ÍĞİ ÇáãæÇÒäÉ ßáåÇ ÈÃÓØÑåÇ", "Delete the whole budget with its lines"
     LangAdd "ÎÓÇÑÉ ÈíÚ / ÇÓÊÈÚÇÏ ÇáÃÕá", "Loss on sale / disposal of the asset"
     LangAdd "ÏİÊÑ ÇáÃÓÊÇĞ (ßá ÇáÍÓÇÈÇÊ", "General ledger (all accounts"
@@ -136,10 +137,10 @@ Private Sub D4_1()
     LangAdd "ÇáãÌáÏ ÇáÇİÊÑÇÖí ááÎÇÏã", "The default folder of the server"
     LangAdd "ÇáãÑİæÖÉ Ãæ ÛíÑ ÇáÕÇáÍÉ", "Rejected or invalid"
     LangAdd "ÇáãÓÇİÉ Èíä ÇáÃÚãÏÉ (ãã", "Space between columns (mm"
-    LangAdd "ÇáãÕÑæİÇÊ (ÈÏæä ÇáÖÑíÈÉ", "Expenses (without VAT"
 End Sub
 
 Private Sub D4_2()
+    LangAdd "ÇáãÕÑæİÇÊ (ÈÏæä ÇáÖÑíÈÉ", "Expenses (without VAT"
     LangAdd "ÇáãØÇÈŞÉ İí åĞå ÇáÊÓæíÉ", "Matched in this reconciliation"
     LangAdd "ÇáãäÊÌÇÊ ãäÎİÖÉ ÇáãÎÒæä", "Low-stock products"
     LangAdd "ÇáãíÒÇäíÉ ÇáÇİÊÊÇÍíÉ áÜ", "Opening balance sheet of"
@@ -259,10 +260,10 @@ Private Sub D4_2()
     LangAdd "ÑÕíÏ ÕäÏæŞ ÇáÚåÏÉ ÇáÂä", "Custody box balance now"
     LangAdd "ÑŞã ÇáÅŞÑÇÑ áÏì ÇáåíÆÉ", "Return number at the Authority"
     LangAdd "ÕÇİí ÑÈÍ ÇáÔåÑ (ÊŞÑíÈí", "Net profit of the month (approximate"
-    LangAdd "ÕÏÑ ÇáÚÑÖ. ØÈÇÚÊå ÇáÂä", "The quotation is issued. Print it now"
 End Sub
 
 Private Sub D4_3()
+    LangAdd "ÕÏÑ ÇáÚÑÖ. ØÈÇÚÊå ÇáÂä", "The quotation is issued. Print it now"
     LangAdd "ÕäÏæŞ ãä íõäÔÆ ÇáãÕÑæİ", "Box of the user who creates the expense"
     LangAdd "ÖÑíÈÉ ÇáÚãæáÉ / ÇáÑÓæã", "VAT on the fee / charges"
     LangAdd "ÖÑíÈÉ ãÏÎáÇÊ ÇáãÔÊÑíÇÊ", "Input VAT on purchases"
@@ -382,10 +383,10 @@ Private Sub D4_3()
     LangAdd "ÇáÑÕíÏ ÇáäåÇÆí (ŞíãÉ", "Closing balance (value"
     LangAdd "ÇáÑÕíÏ ÇáäåÇÆí (ßãíÉ", "Closing balance (quantity"
     LangAdd "ÇáÑŞã ÇáÖÑíÈí ááÚãíá", "Customer tax number"
-    LangAdd "ÇáÓÚÑ áÇ íßæä ÓÇáÈğÇ", "The price cannot be negative"
 End Sub
 
 Private Sub D4_4()
+    LangAdd "ÇáÓÚÑ áÇ íßæä ÓÇáÈğÇ", "The price cannot be negative"
     LangAdd "ÇáÔåÑ ÇáÊÇáí ááÊÓÌíá", "Next month to record"
     LangAdd "ÇáÕäÏæŞ (ÅíÏÇÚ / ÓÍÈ", "Box (deposit / withdrawal"
     LangAdd "ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ", "E-invoicing"
@@ -505,10 +506,10 @@ Private Sub D4_4()
     LangAdd "ÊäÈíå ÇáãÎÒæä: íæÌÏ", "Stock alert: there are"
     LangAdd "ÌãåæÑíÉ ãÕÑ ÇáÚÑÈíÉ", "Arab Republic of Egypt"
     LangAdd "ÍÊì ÔåÑ (Ãí íæã İíå", "Up to month (any day in it"
-    LangAdd "ÍĞİ ÑÕíÏ åĞÇ ÇáÍÓÇÈ", "Delete the balance of this account"
 End Sub
 
 Private Sub D4_5()
+    LangAdd "ÍĞİ ÑÕíÏ åĞÇ ÇáÍÓÇÈ", "Delete the balance of this account"
     LangAdd "ÓÍÈ äŞÏíÉ Åáì ÕäÏæŞ", "Cash withdrawal to a box"
     LangAdd "ÕÇİí ÅíÑÇÏÇÊ ÇáäÔÇØ", "Net operating revenue"
     LangAdd "ÕÇİí ÇáÑÈÍ (ÇáÎÓÇÑÉ", "Net profit (loss"
@@ -628,10 +629,10 @@ Private Sub D4_5()
     LangAdd "ÃÓØÑ ØáÈíÉ ÇáÚãíá", "Customer order lines"
     LangAdd "ÃÓØÑ ãÓíÑ ÇáÑæÇÊÈ", "Payroll lines"
     LangAdd "ÃäÔÆ ãæÇÒäÉ ááÓäÉ", "Create a budget for the year"
-    LangAdd "ÃæÇãÑ ãä ÇáÇŞÊÑÇÍ", "Orders from suggestion"
 End Sub
 
 Private Sub D4_6()
+    LangAdd "ÃæÇãÑ ãä ÇáÇŞÊÑÇÍ", "Orders from suggestion"
     LangAdd "ÅÖÇİÉ ßá ÇáÍÓÇÈÇÊ", "Add all accounts"
     LangAdd "ÇÎÊÑ ÊÇÑíÎğÇ ÈÚÏå", "Choose a date after it"
     LangAdd "ÇÑÊİÇÚ ÇáãáÕŞ (ãã", "Label height (mm"
@@ -685,6 +686,7 @@ Private Sub D4_6()
     LangAdd "ÊÚĞÑ ÊÍÏíË ÇáŞíæÏ", "Could not refresh the entries"
     LangAdd "ÊÚĞÑ ÊÑÍíá ÇáÑÕíÏ", "Could not post the stock"
     LangAdd "ÊÚĞÑ ÍİÙ ÇáİÇÊæÑÉ", "Could not save the invoice"
+    LangAdd "ÊÚĞÑ ÑÓã ÇáãÈíÚÇÊ", "the sales chart failed"
     LangAdd "ÊÛííÑ ßáãÉ ÇáãÑæÑ", "Change password"
     LangAdd "Êã ÇÚÊãÇÏ ÇáÅŞÑÇÑ", "The return was approved"
     LangAdd "ÊãÊ ÇáÅÖÇİÉ ááØáÈ", "Added to the order"
@@ -715,6 +717,4 @@ Private Sub D4_6()
     LangAdd "ááãäÏæÈ íæã ãİÊæÍ", "The rep has an open day"
     LangAdd "áã ÊõÍÏÏ ÇáİÇÊæÑÉ", "The invoice was not set"
     LangAdd "ãËÇá: 20,21. İÇÑÛ", "Example: 20,21. Empty"
-    LangAdd "ãËÇá: 38 Ãæ 40 Ãæ", "Example: 38 or 40 or"
-    LangAdd "ãÌáÏ ÕæÑ ÇáãäÊÌÇÊ", "Product pictures folder"
 End Sub

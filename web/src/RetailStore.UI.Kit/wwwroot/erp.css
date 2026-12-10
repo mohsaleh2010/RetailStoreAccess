@@ -292,6 +292,7 @@ dt.erp-summary-grand { color: var(--mud-palette-text-primary); font-weight: 700;
 .erp-chart { height: 100%; }
 .erp-chart .mud-chart { width: 100%; }
 .erp-chart-note { font-size: .8rem; font-weight: 400; }
+.erp-chart-tools { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .erp-quick { display: flex; align-items: center; gap: 10px; padding: 10px 12px; height: 100%; }
 .erp-quick-icon { color: var(--mud-palette-primary); flex: none; }
 .erp-quick-text { min-width: 0; }

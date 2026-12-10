@@ -952,6 +952,8 @@ class FormModel:
     form_props: Dict[str, object] = field(default_factory=dict)   # extra form properties
     # window fitting (FitControls): name -> (mx, mw, my, mh) in 1/1000 of the extra width/height
     fit: Dict[str, tuple] = field(default_factory=dict)
+    # VBA lines Form_Resize runs after FitControls (frmMain: the bars of the sales chart get their heights again)
+    after_fit: List[str] = field(default_factory=list)
 
     def add(self, c: Control) -> Control:
         self.controls.append(c)
@@ -1276,7 +1278,10 @@ def layout_main() -> FormModel:
            call="DashboardRefresh Me, True")
     button(m, "btnChangePassword", "كلمة المرور", cx + cm(2.6), cm(0.6), "secondary", w=cm(2.7), h=cm(0.8),
            call='OpenScreen "frmChangePassword", 10')
-    m.add(Control("label", "lblUpdated", cx + cm(5.5), cm(0.75), cm(6.0), cm(0.55),
+    # the dashboard shows the screen tiles or the sales chart in their place (docs/113, modDashboard.DashboardToggleView)
+    button(m, "btnSalesChart", "الشاشات", cx + cm(5.5), cm(0.6), "secondary", w=cm(2.9), h=cm(0.8),
+           call="DashboardToggleView Me")
+    m.add(Control("label", "lblUpdated", cx + cm(8.6), cm(0.75), cm(5.0), cm(0.55),
                   {"Caption": " ", "FontSize": 9, "ForeColor": Sym("CLR_MUTED"), "TextAlign": 1}))
     m.add(Control("label", "lblUser", cx, cm(1.55), cm(11.5), cm(0.6),
                   {"Caption": " ", "FontSize": 11, "ForeColor": Sym("CLR_MUTED"), "TextAlign": 1}))
@@ -1334,6 +1339,9 @@ def layout_main() -> FormModel:
             m.controls[-1].props["Tag"] = item.target    # MainLoad disables what the user may not open
         for name in (f"boxNav{key}", f"icoTile{key}", f"lblTile{key}", f"btnTile{key}"):
             extra[name] = col_fit(i, row * 333, 333)
+    # the sales chart (docs/113) in the place of the 12 tiles: the last 30 days and the last 12 months, each in a
+    # panel of two card columns; the code shows one or the other
+    sales_chart(m, top, 3 * row_h + 2 * row_gap, col_x(1), col_x(3), 2 * tile_w + gap, extra)
 
     # 4 smaller figure cards (tiles 5-8), then the 4 financial indicators (tiles 9-12)
     sy = top + 3 * row_h + 2 * row_gap + cm(0.3)
@@ -1370,8 +1378,64 @@ def layout_main() -> FormModel:
               "Private Sub Form_Load()", "    MainLoad Me", "End Sub",
               "Private Sub Form_Activate()", "    DashboardActivate Me", "End Sub",
               "Private Sub Form_Timer()", "    DashboardRefresh Me", "End Sub"] + m.code
+    m.after_fit = ["SalesChartLayout Me"]
     fit_window(m, extra=extra)
     return m
+
+
+# the sales chart of frmMain (docs/113, modDashboard.SalesChartRefresh / SalesChartLayout): (key, bars, title, colour,
+# DashboardTileClick key). The bars are rectangles: their heights are set by the code from the figures, oldest first on
+# the right (Arabic reading order; an English front-end mirrors the form, so they read from the left there).
+CHART_PANELS = [("Day", 30, "المبيعات اليومية: آخر 30 يومًا", (67, 160, 71), "DAYS"),
+                ("Month", 12, "المبيعات الشهرية: آخر 12 شهرًا", (30, 136, 229), "MONTHS")]
+CHART_TOP = cm(1.25)         # title and total above the bars
+CHART_FOOT = cm(0.65)        # the first / last date under the axis
+CHART_PAD = cm(0.4)          # left and right inside the panel
+
+
+def chart_bar_slots(n: int, panel_x: int, panel_w: int):
+    """The x and width of the n bars of a panel, oldest (bar 1) on the right: each slot keeps a quarter for the gap."""
+    slot = (panel_w - 2 * CHART_PAD) / n
+    bar_w = max(int(slot * 0.75), cm(0.1))
+    right = panel_x + panel_w - CHART_PAD
+    return [(int(right - (k + 1) * slot + (slot - bar_w) / 2), bar_w) for k in range(n)]
+
+
+def sales_chart(m: FormModel, top: int, height: int, day_x: int, month_x: int, panel_w: int, extra: dict):
+    """The two chart panels over the area of the screen tiles (they never show together, so every part may lie on
+    them: decorative). Each part follows the window like the tiles: across like the card columns it covers, the panel
+    grows with the extra height, the axis and the bars stay at its foot (modDashboard.SalesChartLayout gives the bars
+    their heights from the figures)."""
+    for (key, n, title, rgb, click), px in zip(CHART_PANELS, (day_x, month_x)):
+        mx = 500 if key == "Day" else 0          # the day panel covers card columns 1-2 (right), the month one 3-4
+        foot = top + height - CHART_FOOT
+
+        def fit(c, my, mh):
+            extra[c.name] = (mx + 500 * (c.x - px) // panel_w, 500 * c.w // panel_w, my, mh)
+
+        bars_h = height - CHART_TOP - CHART_FOOT
+        half = (panel_w - 2 * CHART_PAD) // 2
+        parts = [(Control("rect", f"boxChart{key}", px, top, panel_w, height, {"BackColor": Sym("CLR_SURFACE")}), 0, 1000),
+                 (Control("label", f"lblChart{key}Title", px + cm(0.3), top + cm(0.15), panel_w - cm(0.6), cm(0.55),
+                          {"Caption": title, "FontSize": 10, "FontBold": True, "ForeColor": Sym("CLR_TEXT")},
+                          events=["Click"]), 0, 0),
+                 (Control("label", f"lblChart{key}Total", px + cm(0.3), top + cm(0.7), panel_w - cm(0.6), cm(0.5),
+                          {"Caption": " ", "FontSize": 9, "ForeColor": Sym("CLR_MUTED")}, events=["Click"]), 0, 0),
+                 (Control("rect", f"boxChart{key}Axis", px + CHART_PAD, foot, panel_w - 2 * CHART_PAD, cm(0.03),
+                          {"BackColor": Sym("CLR_MUTED")}), 1000, 0)]
+        for k, (bx, bw) in enumerate(chart_bar_slots(n, px, panel_w)):
+            parts.append((Control("rect", f"box{key}Bar{k + 1}", bx, foot - bars_h, bw, bars_h,
+                                  {"BackColor": Sym(f"RGB({rgb[0]}, {rgb[1]}, {rgb[2]})")}), 1000, 0))
+        parts += [(Control("label", f"lblChart{key}First", px + panel_w - CHART_PAD - half, foot + cm(0.08), half, cm(0.5),
+                           {"Caption": " ", "FontSize": 8, "ForeColor": Sym("CLR_MUTED"), "TextAlign": 3}), 1000, 0),
+                  (Control("label", f"lblChart{key}Last", px + CHART_PAD, foot + cm(0.08), half, cm(0.5),
+                           {"Caption": " ", "FontSize": 8, "ForeColor": Sym("CLR_MUTED"), "TextAlign": 1}), 1000, 0)]
+        for c, my, mh in parts:
+            c.decorative = True
+            m.add(c)
+            fit(c, my, mh)
+        for part in ("Title", "Total"):
+            m.code += [f"Private Sub lblChart{key}{part}_Click()", f'    DashboardTileClick "{click}"', "End Sub"]
 
 
 def labelled(m: FormModel, name, caption, ctl: Control, label_h=cm(0.5)):

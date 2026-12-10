@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 3495
+Private Const ENTRY_COUNT As Long = 3502
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean
@@ -238,12 +238,12 @@ Public Function TestLang() As Boolean
     CheckLang MSG_RTL = 0 And UiAlign(1) = 3 And UiAlign(3) = 1 And UiAlign(2) = 2, "English: left to right", _
               passed, failed, report
     CheckLang Tr(12) = 12 And Tr("ABC") = "ABC", "Tr leaves numbers and Latin text", passed, failed, report
-    CheckLang Tr("ASSET;أصول;LIABILITY;خصوم;EQUITY;حقوق ملكية;REVENUE;إيرادات;EXPENSE;مصروفات") = "ASSET;Assets;LIABILITY;Liabilities;EQUITY;Equity;REVENUE;Revenue;EXPENSE;Expenses", "Tr sample 1", passed, failed, report
+    CheckLang Tr("AS [مبلغ الشيك], StatusName AS [الحالة], Format(StatusDate, 'yyyy/mm/dd') AS [في], Nz(BankName, DrawerBank) AS [البنك] ") = "AS [Cheque amount], StatusName AS [Status], Format(StatusDate, 'yyyy/mm/dd') AS [in], Nz(BankName, DrawerBank) AS [Bank] ", "Tr sample 1", passed, failed, report
     CheckLang Tr("إضافة كل الحسابات") = "Add all accounts", "Tr sample 2", passed, failed, report
-    CheckLang Tr("البرنامج يعمل على ملف Access الآن. أغلقه وافتحه من جديد.") = "The program works on the Access file now. Close it and open it again.", "Tr sample 3", passed, failed, report
-    CheckLang Tr("المتبقي من كل فاتورة آجلة حسب تأخيرها عن تاريخ الاستحقاق") = "The remainder of each credit invoice by its delay after the due date", "Tr sample 4", passed, failed, report
-    CheckLang Tr("تعذّر إنشاء طلب الشهادة: ") = "Could not create the certificate request: ", "Tr sample 5", passed, failed, report
-    CheckLang Tr("سعر البيع للمندوب") = "Selling price for the rep", "Tr sample 6", passed, failed, report
+    CheckLang Tr("البرنامج يعمل على ملف Access بالفعل.") = "The program already works on the Access file.", "Tr sample 3", passed, failed, report
+    CheckLang Tr("المتبقي في الصندوق (عهدة)") = "Left in the box (float)", "Tr sample 4", passed, failed, report
+    CheckLang Tr("تعذّر إنشاء المفتاح ببرنامج OpenSSL: ") = "Could not create the key with OpenSSL: ", "Tr sample 5", passed, failed, report
+    CheckLang Tr("سعر البيع الجديد لا يمكن أن يكون سالبًا («") = "The new sale price cannot be negative (", "Tr sample 6", passed, failed, report
     CheckLang Tr("لا يوجد إذن. اختر النوع والمخزن والعميل أو المورد ثم «إذن جديد».") = "No note. Choose the type, the warehouse and the customer or supplier, then New note.", "Tr sample 7", passed, failed, report
     CheckLang Tr("TEST و 12.50: وية") = "TEST and 12.50: وية", "Tr sample 8", passed, failed, report
     UseLanguage "AR"

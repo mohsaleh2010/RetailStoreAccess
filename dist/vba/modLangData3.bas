@@ -241,6 +241,8 @@ Private Sub D3_2()
     LangAdd "ÇáãÈáÛ ÃßÈÑ ãä ÑÕíÏ Óáİ ÇáãæÙİ", "The amount is more than the advance balance of the employee"
     LangAdd "ÇáãÈáÛ íÌÈ Ãä íßæä ÃßÈÑ ãä ÕİÑ", "The amount must be greater than zero"
     LangAdd "ÇáãÈíÚÇÊ ÇáÔåÑíÉ (ÂÎÑ 12 ÔåÑğÇ", "Monthly sales (last 12 months"
+    LangAdd "ÇáãÈíÚÇÊ ÇáÔåÑíÉ: ÂÎÑ 12 ÔåÑğÇ", "Monthly sales: last 12 months"
+    LangAdd "ÇáãÈíÚÇÊ ÇáíæãíÉ: ÂÎÑ 30 íæãğÇ", "Daily sales: last 30 days"
     LangAdd "ÇáãÓíÑ ãÕÑæİ: ÃáÛö ÇáÕÑİ ÃæáğÇ", "The run is paid: cancel the payment first"
     LangAdd "ÇáãÔÊÑíÇÊ ÇáãÚİÇÉ æÛíÑ ÇáÎÇÖÚÉ", "Exempt and non-taxable purchases"
     LangAdd "ÊŞÑíÑ ÇáãáÕŞÇÊ ÛíÑ ãæÌæÏ. ÔÛøá", "The labels report does not exist. Run"
@@ -257,11 +259,11 @@ Private Sub D3_2()
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÚÏíá ÓÚÑ ÇáÈíÚ", "You do not have the permission to change the sale price"
     LangAdd "áÇ ÊæÌÏ İÇÊæÑÉ ÔÑÇÁ ÈåĞÇ ÇáÑŞã", "There is no purchase invoice with this number"
     LangAdd "áÇ íæÌÏ ÓÏÇÏ ãÓÌá áåĞÇ ÇáÅŞÑÇÑ", "No payment is recorded for this return"
-    LangAdd "ááÈíÚ ÇáÂÌá ÇÎÊÑ ÚãíáğÇ ãÓÌáğÇ", "For a credit sale choose a registered customer"
-    LangAdd "ááÚãáÇÁ ÇáãäÔÂÊ (İÇÊæÑÉ ÖÑíÈíÉ", "For business customers (tax invoice"
 End Sub
 
 Private Sub D3_3()
+    LangAdd "ááÈíÚ ÇáÂÌá ÇÎÊÑ ÚãíáğÇ ãÓÌáğÇ", "For a credit sale choose a registered customer"
+    LangAdd "ááÚãáÇÁ ÇáãäÔÂÊ (İÇÊæÑÉ ÖÑíÈíÉ", "For business customers (tax invoice"
     LangAdd "áã ÊõÕÏÑ ÇáåíÆÉ ÔåÇÏÉ ÇáÇãÊËÇá", "ZATCA did not issue the compliance certificate"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÓäÏÇÊ ÇáÎÒíäÉ", "You do not have the permission for treasury vouchers"
     LangAdd "ãÌáÏ Images ÈÌÇäÈ ãáİ ÇáÈíÇäÇÊ", "Images folder next to the data file"
@@ -380,11 +382,11 @@ Private Sub D3_3()
     LangAdd "áÇ ÊæÌÏ ÊÕİíÇÊ İí åĞå ÇáİÊÑÉ", "There are no closings in this period"
     LangAdd "áÇ ÊæÌÏ ÒíÇÑÇÊ İí åĞå ÇáİÊÑÉ", "There are no visits in this period"
     LangAdd "áÇ ÊæÌÏ ÚÑæÖ ÃÓÚÇÑ İí ÇáİÊÑÉ", "No quotations in the period"
-    LangAdd "áÇ ÊæÌÏ ßãíÇÊ ãÍÌæÒÉ áØáÈíÇÊ", "Nothing is reserved for orders"
-    LangAdd "áÇ ÊæÌÏ ãÈíÚÇÊ İí åĞå ÇáİÊÑÉ", "There are no sales in this period"
 End Sub
 
 Private Sub D3_4()
+    LangAdd "áÇ ÊæÌÏ ßãíÇÊ ãÍÌæÒÉ áØáÈíÇÊ", "Nothing is reserved for orders"
+    LangAdd "áÇ ÊæÌÏ ãÈíÚÇÊ İí åĞå ÇáİÊÑÉ", "There are no sales in this period"
     LangAdd "áãä áÇ ãÑßÒ áå ãä ÇáãÓÊÎÏãíä", "for users without a center"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ íæã ÇáãäÏæÈ", "You do not have the rep day permission"
     LangAdd "ãÈÇáÛ ÇáãæÇÒäÉ áÇ Êßæä ÓÇáÈÉ", "Budget amounts are never negative"
@@ -503,11 +505,11 @@ Private Sub D3_4()
     LangAdd "ÅáÛÇÁ ÊİÚíá ÇáÌåÇÒ ÇáãÍÏÏ", "Deactivate the selected computer"
     LangAdd "ÇßÊÈ ÇáŞíãÉ ÇáÌÏíÏÉ ááÃÕá", "Enter the new value of the asset"
     LangAdd "ÇßÊÈ ÇáãÈáÛ ÈÚãáÉ ÇáãÕÑæİ", "Type the amount in the currency of the expense"
-    LangAdd "ÇßÊÈ ÚÏÏ ÇáÏŞÇÆŞ ãä 0 Åáì", "Type the minutes from 0 to"
-    LangAdd "ÇßÊÈ ãÚÇãá ÇáÊÍæíá ááÚãáÉ", "Type the exchange rate of the currency"
 End Sub
 
 Private Sub D3_5()
+    LangAdd "ÇßÊÈ ÚÏÏ ÇáÏŞÇÆŞ ãä 0 Åáì", "Type the minutes from 0 to"
+    LangAdd "ÇßÊÈ ãÚÇãá ÇáÊÍæíá ááÚãáÉ", "Type the exchange rate of the currency"
     LangAdd "ÇáÃÑŞÇã ãä ÇáãÓÊäÏÇÊ ÇáÂä", "The figures come from the documents now"
     LangAdd "ÇáÃÕá ÛíÑ ãæÌæÏ Ãæ ãÓÊÈÚÏ", "The asset does not exist or is disposed"
     LangAdd "ÇáÅŞÑÇÑÇÊ ÊõÚÊãÏ ÈÇáÊÑÊíÈ", "Returns are approved in order"
@@ -532,5 +534,4 @@ Private Sub D3_5()
     LangAdd "ÊäÈíå: ÇáßãíÉ ÇáãÊæİÑÉ ãä", "Warning: the available quantity of"
     LangAdd "ÊõŞÊÑÍ İí İæÇÊíÑå æÓäÏÇÊå", "Suggested in his invoices and vouchers"
     LangAdd "ÍÏÏ ãÇ íÓÊØíÚ ßá ÏæÑ İÚáå", "Set what each role can do"
-    LangAdd "ÍĞİ ÂÎÑ ÅÚÇÏÉ ÊŞííã ááÃÕá", "Delete the last revaluation of the asset"
 End Sub

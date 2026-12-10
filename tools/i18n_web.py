@@ -18,6 +18,8 @@ WEB_SRC = os.path.join(ROOT, "web", "src")
 LANGUAGE_NAMES = {"العربية"}           # the link to the Arabic interface is written in Arabic in both languages
 
 WEB_EN = {
+    # docs/113: the sales chart of the dashboard (the last 30 days / the last 12 months)
+    "آخر 12 شهرًا": "Last 12 months", "فترة الرسم": "Chart period",
     # phase 6, batch 5 of the redesign: reports (/trial-balance, /financials, /reports and the groups of forms.REPORT_GROUPS)
     "عدد الحسابات": "Accounts", "كل التقارير": "All reports", "المندوبون": "Sales reps",
     "الخزينة والمصروفات": "Treasury and expenses", "الضريبة والفاتورة الإلكترونية": "VAT and e-invoicing",
@@ -669,7 +671,6 @@ WEB_EN = {
     'الحقول قبل وبعد': 'The fields before and after',
     'الدخول والدور': 'Login and role',
     'الدولة والضريبة': 'Country and tax',
-    'الشاشات': 'Screens',
     'الصندوق والمخزن والخصم': 'Cash box, warehouse and discount',
     'العمليات': 'Actions',
     'العنوان الوطني': 'National address',

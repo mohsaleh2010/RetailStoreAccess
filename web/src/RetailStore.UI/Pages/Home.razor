@@ -11,7 +11,7 @@
 
 @* Template D of the redesign (docs/ui-inventory.md section 8): the figures of the dashboard (DashboardService =
    DashboardQuery + ProfitQuery) and the financial indicators as StatCards -> the charts of the report centre
-   (MONTHLY_SALES, BEST_SELLING) -> the last invoices and the products under their reorder level (LOW_STOCK) -> the
+   (DAILY_SALES / MONTHLY_SALES in one sales chart, BEST_SELLING) -> the last invoices and the products under their reorder level (LOW_STOCK) -> the
    screens of the user. Each part shows only with its permission, as before. *@
 <PageHeader Title="@(L.T("مرحبًا") + " " + UserInfo.Name(user))" Icon="@Icons.Material.Outlined.Dashboard"
             Description="@L.T("نسخة الويب: البيانات الأساسية والمبيعات على نفس قاعدة بيانات البرنامج")">
@@ -125,15 +125,43 @@
 @if (charts is { } c)
 {
     <MudGrid Spacing="3" Class="mt-2 mb-4">
-        @if (c.Monthly.Ok)
+        @if (c.Daily.Ok || c.Monthly.Ok)
         {
+            @* the sales chart (docs/113): the last 30 days (DAILY_SALES) or the last 12 months (MONTHLY_SALES), as the
+               chart panel of frmMain in Access *@
+            bool days = salesView == "days" && c.Daily.Ok || !c.Monthly.Ok;
             <MudItem xs="12" lg="7">
                 <MudPaper Outlined="true" Class="pa-4 erp-chart">
                     <div class="erp-stat-top mb-2">
-                        <MudText Typo="Typo.h6" HtmlTag="h2">@L.T("المبيعات الشهرية")</MudText>
-                        <MudLink Href="reports?report=MONTHLY_SALES" Typo="Typo.body2">@L.T("التقرير")</MudLink>
+                        <MudText Typo="Typo.h6" HtmlTag="h2">@L.T("المبيعات")
+                            <span class="mud-text-secondary erp-chart-note">@L.T("الإجمالي")
+                                <MoneyText Value="@((decimal)(days ? daily.Sum(d => d.Sales) : monthly.Sum(m => m.Sales)))" ShowCurrency="true" /></span>
+                        </MudText>
+                        <div class="erp-chart-tools">
+                            @if (c.Daily.Ok && c.Monthly.Ok)
+                            {
+                                <MudToggleGroup T="string" Value="salesView" ValueChanged="v => salesView = v" Color="Color.Primary"
+                                                Size="Size.Small" Outlined="true" Delimiters="true" aria-label="@L.T("فترة الرسم")">
+                                    <MudToggleItem Value="@("days")" Text="@L.T("آخر 30 يومًا")" />
+                                    <MudToggleItem Value="@("months")" Text="@L.T("آخر 12 شهرًا")" />
+                                </MudToggleGroup>
+                            }
+                            <MudLink Href="@(days ? "reports?report=DAILY_SALES" : "reports?report=MONTHLY_SALES")" Typo="Typo.body2">@L.T("التقرير")</MudLink>
+                        </div>
                     </div>
-                    @if (monthly.Any(m => m.Sales != 0 || m.Profit != 0))
+                    @if (days)
+                    {
+                        @if (daily.Any(d => d.Sales != 0))
+                        {
+                            <MudChart T="double" ChartType="ChartType.Line" ChartSeries="dailySeries" ChartLabels="dailyLabels"
+                                      ChartOptions="lineOptions" Height="300px" Width="100%" />
+                        }
+                        else
+                        {
+                            <EmptyState Icon="@Icons.Material.Outlined.ShowChart" Title="@L.T("لا توجد مبيعات في آخر 30 يومًا")" Class="erp-empty-compact" />
+                        }
+                    }
+                    else if (monthly.Any(m => m.Sales != 0 || m.Profit != 0))
                     {
                         <MudChart T="double" ChartType="ChartType.Bar" ChartSeries="monthlySeries" ChartLabels="monthlyLabels"
                                   ChartOptions="barOptions" Height="300px" Width="100%" />
@@ -274,6 +302,11 @@ else if (loaded)
     private HomeReports.Result? charts;
     private List<InvoiceRow>? lastInvoices;
     private List<NavGroup> groups = [];
+    private string salesView = "days";
+    private List<(DateTime Day, string Label, double Sales, int Invoices)> daily = [];
+    private List<ChartSeries<double>> dailySeries = [];
+    private string[] dailyLabels = [];
+    private LineChartOptions lineOptions = new();
     private List<(string Label, double Sales, double Profit)> monthly = [];
     private List<ChartSeries<double>> monthlySeries = [];
     private string[] monthlyLabels = [];
@@ -341,6 +374,14 @@ else if (loaded)
             return;
         }
         string[] palette = ErpTheme.ChartPalette(Mode.Dark);
+        daily = HomeReports.DailySeries(charts.Daily.Rows, DateTime.Today);
+        dailyLabels = daily.Select(d => d.Label).ToArray();
+        dailySeries = [new() { Name = L.T("شامل الضريبة"), Data = new ChartData<double>(daily.Select(d => d.Sales).ToList()) }];
+        lineOptions = new LineChartOptions
+        {
+            ChartPalette = palette, YAxisToStringFunc = v => ErpFormat.Money((decimal)v, 0), XAxisLabelRotation = 0,
+            XAxisLabelInterval = 5, LineDisplayType = LineDisplayType.Area, ShowDataMarkers = true, ShowLegend = false,
+        };
         monthly = HomeReports.MonthlySeries(charts.Monthly.Rows, DateTime.Today);
         monthlyLabels = monthly.Select(m => m.Label).ToArray();
         monthlySeries =

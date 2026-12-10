@@ -146,6 +146,7 @@ def fit_code_lines(m: F.FormModel) -> list:
     lines = [f"    s = s & {vba_str(line)} & vbCrLf" for line in code]
     lines.append(f'    s = s & "    FitControls Me, {m.width}, {m.height}, {fit_min_dh(m)}, " & '
                  'IIf(MirrorLayout(), "True", "False") & ", spec" & vbCrLf')
+    lines += [f"    s = s & {vba_str('    ' + line)} & vbCrLf" for line in m.after_fit]
     lines.append('    s = s & "End Sub" & vbCrLf')
     return lines
 

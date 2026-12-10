@@ -19,6 +19,8 @@ Public Sub LangData5()
 End Sub
 
 Private Sub D5_1()
+    LangAdd "مثال: 38 أو 40 أو", "Example: 38 or 40 or"
+    LangAdd "مجلد صور المنتجات", "Product pictures folder"
     LangAdd "مخزن الجرد الجديد", "Warehouse of the new count"
     LangAdd "مستند مفتوح. اختر", "An open document. Choose"
     LangAdd "ملف سكربت القاعدة", "Database script file"
@@ -137,11 +139,11 @@ Private Sub D5_1()
     LangAdd "محاكاة (السعودية", "Simulation (Saudi Arabia"
     LangAdd "مردودات المبيعات", "Sales returns"
     LangAdd "مستحقات الموردين", "Supplier payables"
-    LangAdd "مستخدمة لسجل آخر", "is used by another record"
-    LangAdd "مسودة (غير معتمد", "Draft (not approved"
 End Sub
 
 Private Sub D5_2()
+    LangAdd "مستخدمة لسجل آخر", "is used by another record"
+    LangAdd "مسودة (غير معتمد", "Draft (not approved"
     LangAdd "معتمد، تحت الطلب", "Approved, on order"
     LangAdd "من بداية الصندوق", "since the box started"
     LangAdd "من صلاحيات الدور", "From the role permissions"
@@ -260,11 +262,11 @@ Private Sub D5_2()
     LangAdd "ملصقات الباركود", "Barcode labels"
     LangAdd "ملف XML لفاتورة", "XML file of an invoice"
     LangAdd "مُسلَّمة جزئيًا", "Partly delivered"
-    LangAdd "نسبة مجمل الربح", "Gross profit ratio"
-    LangAdd "نقطة بيع المطعم", "Restaurant point of sale"
 End Sub
 
 Private Sub D5_3()
+    LangAdd "نسبة مجمل الربح", "Gross profit ratio"
+    LangAdd "نقطة بيع المطعم", "Restaurant point of sale"
     LangAdd "هل تريد الترحيل", "Do you want to post"
     LangAdd "يبقى في الصندوق", "Stays in the box"
     LangAdd "يحمّل من المخزن", "Loads from warehouse"
@@ -383,11 +385,11 @@ Private Sub D5_3()
     LangAdd "صافي تسوية مدى", "Net Mada settlement"
     LangAdd "صافي ربح السنة", "Net profit of the year"
     LangAdd "ضريبة المخرجات", "Output VAT"
-    LangAdd "ضريبة المدخلات", "Input VAT"
-    LangAdd "طابعة الملصقات", "Label printer"
 End Sub
 
 Private Sub D5_4()
+    LangAdd "ضريبة المدخلات", "Input VAT"
+    LangAdd "طابعة الملصقات", "Label printer"
     LangAdd "طباعة الباركود", "Print barcodes"
     LangAdd "طباعة المقارنة", "Print the comparison"
     LangAdd "طريقة الاستلام", "Receipt method"
@@ -506,11 +508,11 @@ Private Sub D5_4()
     LangAdd "حفظ الصلاحيات", "Save the permissions"
     LangAdd "خارج خط السير", "Off the route"
     LangAdd "دليل الحسابات", "Chart of accounts"
-    LangAdd "ربح بيع الأصل", "Gain on sale of the asset"
-    LangAdd "ربط بالفاتورة", "Link to the invoice"
 End Sub
 
 Private Sub D5_5()
+    LangAdd "ربح بيع الأصل", "Gain on sale of the asset"
+    LangAdd "ربط بالفاتورة", "Link to the invoice"
     LangAdd "رصيد السيارات", "Van stock"
     LangAdd "سند صرف عمولة", "Commission payment voucher"
     LangAdd "سند صرف لمورد", "Supplier payment voucher"
@@ -629,11 +631,11 @@ Private Sub D5_5()
     LangAdd "تجربة الدخول", "Test login"
     LangAdd "تحديث الحالة", "Refresh status"
     LangAdd "تحديث القيود", "Refresh entries"
-    LangAdd "ترحيل (إرسال", "Post (send"
-    LangAdd "ترحيل الرصيد", "Post the stock"
 End Sub
 
 Private Sub D5_6()
+    LangAdd "ترحيل (إرسال", "Post (send"
+    LangAdd "ترحيل الرصيد", "Post the stock"
     LangAdd "ترحيل المسير", "Post the run"
     LangAdd "تسجيل الخروج", "Log out"
     LangAdd "تسجيل الدخول", "Log in"
@@ -662,6 +664,7 @@ Private Sub D5_6()
     LangAdd "دولة التشغيل", "Operating country"
     LangAdd "ديون العملاء", "Customer receivables"
     LangAdd "رئيسي / فرعي", "Main / sub"
+    LangAdd "رسم المبيعات", "Sales chart"
     LangAdd "رصيد افتتاحي", "Opening balance"
     LangAdd "رصيد البداية", "Starting balance"
     LangAdd "رصيد الصندوق", "Box balance"
@@ -751,12 +754,12 @@ Private Sub D5_6()
     LangAdd "اختر المجلد", "Choose the folder"
     LangAdd "اختر المخزن", "Choose the warehouse"
     LangAdd "اختر المنتج", "Choose the product"
-    LangAdd "اختر المورد", "Choose the supplier"
-    LangAdd "اسم التصنيف", "Category name"
-    LangAdd "اسم الصندوق", "Box name"
 End Sub
 
 Private Sub D5_7()
+    LangAdd "اختر المورد", "Choose the supplier"
+    LangAdd "اسم التصنيف", "Category name"
+    LangAdd "اسم الصندوق", "Box name"
     LangAdd "اسم القائمة", "List name"
     LangAdd "اسم المصروف", "Expense name"
     LangAdd "اسم المندوب", "Sales rep name"
@@ -874,12 +877,12 @@ Private Sub D5_7()
     LangAdd "مصدر الشراء", "Purchase source"
     LangAdd "مكان المنتج", "Product location"
     LangAdd "من خط السير", "From the route"
-    LangAdd "منخفض: الحد", "Low: level"
-    LangAdd "مهام المكتب", "Office tasks"
-    LangAdd "نتيجة الطلب", "Request result"
 End Sub
 
 Private Sub D5_8()
+    LangAdd "منخفض: الحد", "Low: level"
+    LangAdd "مهام المكتب", "Office tasks"
+    LangAdd "نتيجة الطلب", "Request result"
     LangAdd "نوع العملية", "Transaction type"
     LangAdd "نوع المستند", "Document type"
     LangAdd "نوع المصروف", "Expense type"
@@ -968,7 +971,4 @@ Private Sub D5_8()
     LangAdd "ريال سعودي", "Saudi riyal"
     LangAdd "سعر الشراء", "Purchase price"
     LangAdd "شارع المحل", "Store street"
-    LangAdd "شاشة البيع", "Sales screen"
-    LangAdd "صافي الربح", "Net profit"
-    LangAdd "صالة إنتاج", "Production hall"
 End Sub

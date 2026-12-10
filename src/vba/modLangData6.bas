@@ -18,6 +18,9 @@ Public Sub LangData6()
 End Sub
 
 Private Sub D6_1()
+    LangAdd "شاشة البيع", "Sales screen"
+    LangAdd "صافي الربح", "Net profit"
+    LangAdd "صالة إنتاج", "Production hall"
     LangAdd "صرفه البنك", "Cashed by the bank"
     LangAdd "طريقة الرد", "Refund method"
     LangAdd "عدد القيود", "Number of entries"
@@ -135,12 +138,12 @@ Private Sub D6_1()
     LangAdd "رصيد مدين", "Debit balance"
     LangAdd "رقم الأمر", "Order no."
     LangAdd "رقم الإذن", "Note number"
-    LangAdd "رقم الجرد", "Count number"
-    LangAdd "رقم السند", "Voucher number"
-    LangAdd "رقم الشيك", "Cheque number"
 End Sub
 
 Private Sub D6_2()
+    LangAdd "رقم الجرد", "Count number"
+    LangAdd "رقم السند", "Voucher number"
+    LangAdd "رقم الشيك", "Cheque number"
     LangAdd "رقم العرض", "Quotation no."
     LangAdd "رقم القيد", "Entry number"
     LangAdd "رقم اليوم", "Day number"
@@ -196,6 +199,8 @@ Private Sub D6_2()
     LangAdd "آخر نسخة", "Last backup"
     LangAdd "أربعمائة", "four hundred"
     LangAdd "أصل جديد", "New asset"
+    LangAdd "أعلى شهر", "best month"
+    LangAdd "أعلى يوم", "best day"
     LangAdd "أمر جديد", "New order"
     LangAdd "إذن جديد", "New note"
     LangAdd "إلى مخزن", "To warehouse"
@@ -256,14 +261,14 @@ Private Sub D6_2()
     LangAdd "دفع نقدي", "Cash payment"
     LangAdd "ربع سنوي", "Quarterly"
     LangAdd "رمز الرد", "Reply code"
+End Sub
+
+Private Sub D6_3()
     LangAdd "ساري حتى", "Valid to"
     LangAdd "سبعة عشر", "seventeen"
     LangAdd "سكر قليل", "Little sugar"
     LangAdd "سند جديد", "New voucher"
     LangAdd "شراء آجل", "Credit purchase"
-End Sub
-
-Private Sub D6_3()
     LangAdd "شهر جديد", "New month"
     LangAdd "شيك صادر", "Issued cheque"
     LangAdd "شيك مرتد", "Bounced cheque"
@@ -342,6 +347,7 @@ Private Sub D6_3()
     LangAdd "السابقة", "Previous"
     LangAdd "السندات", "Vouchers"
     LangAdd "السيارة", "Van"
+    LangAdd "الشاشات", "Screens"
     LangAdd "الشيكات", "Cheques"
     LangAdd "الصندوق", "Box"
     LangAdd "الضريبة", "VAT"
@@ -378,15 +384,15 @@ Private Sub D6_3()
     LangAdd "المشكلة", "Problem"
     LangAdd "المصروف", "Expense"
     LangAdd "المطلوب", "required"
+End Sub
+
+Private Sub D6_4()
     LangAdd "المعامل", "Rate"
     LangAdd "المقترح", "Suggested"
     LangAdd "المندوب", "Sales rep"
     LangAdd "المنطقة", "Region"
     LangAdd "المنفذة", "Done"
     LangAdd "النتيجة", "Result of visit"
-End Sub
-
-Private Sub D6_4()
     LangAdd "النقدية", "Cash"
     LangAdd "الوحدات", "Units"
     LangAdd "بالخادم", "to the server"
@@ -501,15 +507,15 @@ Private Sub D6_4()
     LangAdd "تم حفظ", "Saved"
     LangAdd "تم عدّ", "Counted"
     LangAdd "ثلاثون", "thirty"
+End Sub
+
+Private Sub D6_5()
     LangAdd "ثمانون", "eighty"
     LangAdd "ثمانية", "eight"
     LangAdd "جزاءات", "Penalties"
     LangAdd "ديسمبر", "December"
     LangAdd "سبتمبر", "September"
     LangAdd "ستمائة", "six hundred"
-End Sub
-
-Private Sub D6_5()
     LangAdd "صرف من", "Issue from"
     LangAdd "عمولات", "Commissions"
     LangAdd "عميلًا", "customers"
@@ -624,15 +630,15 @@ Private Sub D6_5()
     LangAdd "دقيقة", "minutes"
     LangAdd "رئيسي", "Main"
     LangAdd "راجعه", "Reviewed by"
+End Sub
+
+Private Sub D6_6()
     LangAdd "رصيده", "its balance is"
     LangAdd "رمادي", "Grey"
     LangAdd "رُوجع", "Checked:"
     LangAdd "زيادة", "Overage"
     LangAdd "سبعون", "seventy"
     LangAdd "سجلات", "Rows"
-End Sub
-
-Private Sub D6_6()
     LangAdd "صنفًا", "items"
     LangAdd "طاولة", "Table"
     LangAdd "طباعة", "Print"
@@ -747,15 +753,15 @@ Private Sub D6_6()
     LangAdd "يدوي", "Manual"
     LangAdd "يوجد", "There are"
     LangAdd "آجل", "Credit"
+End Sub
+
+Private Sub D6_7()
     LangAdd "ألف", "thousand"
     LangAdd "إلى", "To"
     LangAdd "بحث", "Search"
     LangAdd "بعد", "After"
     LangAdd "بني", "Brown"
     LangAdd "بيع", "Sale"
-End Sub
-
-Private Sub D6_7()
     LangAdd "تمت", "Done"
     LangAdd "حتى", "Until"
     LangAdd "حذف", "Delete"

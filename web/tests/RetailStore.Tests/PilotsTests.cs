@@ -36,6 +36,30 @@ public class PilotsTests
         Assert.Equal(0d, series[1].Sales);
     }
 
+    private static ReportRow Day(object day, decimal sales, int invoices) => new(new Dictionary<string, object?>
+    {
+        ["SaleDate"] = day, ["NetSalesTotal"] = sales, ["InvoiceCount"] = invoices,
+    });
+
+    [Fact]
+    public void The_daily_chart_has_the_30_days_in_order_with_zero_for_no_sale()
+    {
+        var today = new DateTime(2026, 11, 26);
+        var series = HomeReports.DailySeries(
+            [Day(new DateTime(2026, 11, 26), 500m, 3), Day("2026-10-28 00:00:00", 120m, 1), Day(new DateTime(2026, 11, 2), -40m, 0),
+             Day(new DateTime(2026, 10, 1), 999m, 9)], today);
+        Assert.Equal(30, series.Count);
+        Assert.Equal(new DateTime(2026, 10, 28), series[0].Day);
+        Assert.Equal("10/28", series[0].Label);
+        Assert.Equal(120d, series[0].Sales);
+        Assert.Equal("11/26", series[29].Label);
+        Assert.Equal(500d, series[29].Sales);
+        Assert.Equal(3, series[29].Invoices);
+        Assert.Equal(-40d, series[5].Sales);       // a day of returns only stays negative
+        Assert.Equal(0d, series[1].Sales);
+        Assert.DoesNotContain(series, d => d.Sales == 999d);   // outside the 30 days
+    }
+
     [Fact]
     public void The_chart_palette_comes_from_the_theme()
     {

@@ -241,6 +241,8 @@ Private Sub D3_2()
     LangAdd "المبلغ أكبر من رصيد سلف الموظف", "The amount is more than the advance balance of the employee"
     LangAdd "المبلغ يجب أن يكون أكبر من صفر", "The amount must be greater than zero"
     LangAdd "المبيعات الشهرية (آخر 12 شهرًا", "Monthly sales (last 12 months"
+    LangAdd "المبيعات الشهرية: آخر 12 شهرًا", "Monthly sales: last 12 months"
+    LangAdd "المبيعات اليومية: آخر 30 يومًا", "Daily sales: last 30 days"
     LangAdd "المسير مصروف: ألغِ الصرف أولًا", "The run is paid: cancel the payment first"
     LangAdd "المشتريات المعفاة وغير الخاضعة", "Exempt and non-taxable purchases"
     LangAdd "تقرير الملصقات غير موجود. شغّل", "The labels report does not exist. Run"
@@ -257,11 +259,11 @@ Private Sub D3_2()
     LangAdd "لا تملك صلاحية تعديل سعر البيع", "You do not have the permission to change the sale price"
     LangAdd "لا توجد فاتورة شراء بهذا الرقم", "There is no purchase invoice with this number"
     LangAdd "لا يوجد سداد مسجل لهذا الإقرار", "No payment is recorded for this return"
-    LangAdd "للبيع الآجل اختر عميلًا مسجلًا", "For a credit sale choose a registered customer"
-    LangAdd "للعملاء المنشآت (فاتورة ضريبية", "For business customers (tax invoice"
 End Sub
 
 Private Sub D3_3()
+    LangAdd "للبيع الآجل اختر عميلًا مسجلًا", "For a credit sale choose a registered customer"
+    LangAdd "للعملاء المنشآت (فاتورة ضريبية", "For business customers (tax invoice"
     LangAdd "لم تُصدر الهيئة شهادة الامتثال", "ZATCA did not issue the compliance certificate"
     LangAdd "ليست لديك صلاحية سندات الخزينة", "You do not have the permission for treasury vouchers"
     LangAdd "مجلد Images بجانب ملف البيانات", "Images folder next to the data file"
@@ -380,11 +382,11 @@ Private Sub D3_3()
     LangAdd "لا توجد تصفيات في هذه الفترة", "There are no closings in this period"
     LangAdd "لا توجد زيارات في هذه الفترة", "There are no visits in this period"
     LangAdd "لا توجد عروض أسعار في الفترة", "No quotations in the period"
-    LangAdd "لا توجد كميات محجوزة لطلبيات", "Nothing is reserved for orders"
-    LangAdd "لا توجد مبيعات في هذه الفترة", "There are no sales in this period"
 End Sub
 
 Private Sub D3_4()
+    LangAdd "لا توجد كميات محجوزة لطلبيات", "Nothing is reserved for orders"
+    LangAdd "لا توجد مبيعات في هذه الفترة", "There are no sales in this period"
     LangAdd "لمن لا مركز له من المستخدمين", "for users without a center"
     LangAdd "ليست لديك صلاحية يوم المندوب", "You do not have the rep day permission"
     LangAdd "مبالغ الموازنة لا تكون سالبة", "Budget amounts are never negative"
@@ -503,11 +505,11 @@ Private Sub D3_4()
     LangAdd "إلغاء تفعيل الجهاز المحدد", "Deactivate the selected computer"
     LangAdd "اكتب القيمة الجديدة للأصل", "Enter the new value of the asset"
     LangAdd "اكتب المبلغ بعملة المصروف", "Type the amount in the currency of the expense"
-    LangAdd "اكتب عدد الدقائق من 0 إلى", "Type the minutes from 0 to"
-    LangAdd "اكتب معامل التحويل للعملة", "Type the exchange rate of the currency"
 End Sub
 
 Private Sub D3_5()
+    LangAdd "اكتب عدد الدقائق من 0 إلى", "Type the minutes from 0 to"
+    LangAdd "اكتب معامل التحويل للعملة", "Type the exchange rate of the currency"
     LangAdd "الأرقام من المستندات الآن", "The figures come from the documents now"
     LangAdd "الأصل غير موجود أو مستبعد", "The asset does not exist or is disposed"
     LangAdd "الإقرارات تُعتمد بالترتيب", "Returns are approved in order"
@@ -532,5 +534,4 @@ Private Sub D3_5()
     LangAdd "تنبيه: الكمية المتوفرة من", "Warning: the available quantity of"
     LangAdd "تُقترح في فواتيره وسنداته", "Suggested in his invoices and vouchers"
     LangAdd "حدد ما يستطيع كل دور فعله", "Set what each role can do"
-    LangAdd "حذف آخر إعادة تقييم للأصل", "Delete the last revaluation of the asset"
 End Sub

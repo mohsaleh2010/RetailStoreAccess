@@ -3516,4 +3516,12 @@ EN = {
     'تعذرت نسخة البيانات': 'the data copy failed',
     'نسخة البيانات ناقصة في الجدول': 'the data copy is incomplete in the table',
     'صف': 'rows',
+    # docs/113: the sales chart of frmMain
+    'الشاشات': 'Screens',
+    'رسم المبيعات': 'Sales chart',
+    'تعذر رسم المبيعات': 'the sales chart failed',
+    'المبيعات اليومية: آخر 30 يومًا': 'Daily sales: last 30 days',
+    'المبيعات الشهرية: آخر 12 شهرًا': 'Monthly sales: last 12 months',
+    'أعلى يوم': 'best day',
+    'أعلى شهر': 'best month',
 }

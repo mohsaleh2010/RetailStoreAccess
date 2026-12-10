@@ -17,6 +17,7 @@ Public Sub LangData4()
 End Sub
 
 Private Sub D4_1()
+    LangAdd "حذف آخر إعادة تقييم للأصل", "Delete the last revaluation of the asset"
     LangAdd "حذف الموازنة كلها بأسطرها", "Delete the whole budget with its lines"
     LangAdd "خسارة بيع / استبعاد الأصل", "Loss on sale / disposal of the asset"
     LangAdd "دفتر الأستاذ (كل الحسابات", "General ledger (all accounts"
@@ -136,10 +137,10 @@ Private Sub D4_1()
     LangAdd "المجلد الافتراضي للخادم", "The default folder of the server"
     LangAdd "المرفوضة أو غير الصالحة", "Rejected or invalid"
     LangAdd "المسافة بين الأعمدة (مم", "Space between columns (mm"
-    LangAdd "المصروفات (بدون الضريبة", "Expenses (without VAT"
 End Sub
 
 Private Sub D4_2()
+    LangAdd "المصروفات (بدون الضريبة", "Expenses (without VAT"
     LangAdd "المطابقة في هذه التسوية", "Matched in this reconciliation"
     LangAdd "المنتجات منخفضة المخزون", "Low-stock products"
     LangAdd "الميزانية الافتتاحية لـ", "Opening balance sheet of"
@@ -259,10 +260,10 @@ Private Sub D4_2()
     LangAdd "رصيد صندوق العهدة الآن", "Custody box balance now"
     LangAdd "رقم الإقرار لدى الهيئة", "Return number at the Authority"
     LangAdd "صافي ربح الشهر (تقريبي", "Net profit of the month (approximate"
-    LangAdd "صدر العرض. طباعته الآن", "The quotation is issued. Print it now"
 End Sub
 
 Private Sub D4_3()
+    LangAdd "صدر العرض. طباعته الآن", "The quotation is issued. Print it now"
     LangAdd "صندوق من يُنشئ المصروف", "Box of the user who creates the expense"
     LangAdd "ضريبة العمولة / الرسوم", "VAT on the fee / charges"
     LangAdd "ضريبة مدخلات المشتريات", "Input VAT on purchases"
@@ -382,10 +383,10 @@ Private Sub D4_3()
     LangAdd "الرصيد النهائي (قيمة", "Closing balance (value"
     LangAdd "الرصيد النهائي (كمية", "Closing balance (quantity"
     LangAdd "الرقم الضريبي للعميل", "Customer tax number"
-    LangAdd "السعر لا يكون سالبًا", "The price cannot be negative"
 End Sub
 
 Private Sub D4_4()
+    LangAdd "السعر لا يكون سالبًا", "The price cannot be negative"
     LangAdd "الشهر التالي للتسجيل", "Next month to record"
     LangAdd "الصندوق (إيداع / سحب", "Box (deposit / withdrawal"
     LangAdd "الفاتورة الإلكترونية", "E-invoicing"
@@ -505,10 +506,10 @@ Private Sub D4_4()
     LangAdd "تنبيه المخزون: يوجد", "Stock alert: there are"
     LangAdd "جمهورية مصر العربية", "Arab Republic of Egypt"
     LangAdd "حتى شهر (أي يوم فيه", "Up to month (any day in it"
-    LangAdd "حذف رصيد هذا الحساب", "Delete the balance of this account"
 End Sub
 
 Private Sub D4_5()
+    LangAdd "حذف رصيد هذا الحساب", "Delete the balance of this account"
     LangAdd "سحب نقدية إلى صندوق", "Cash withdrawal to a box"
     LangAdd "صافي إيرادات النشاط", "Net operating revenue"
     LangAdd "صافي الربح (الخسارة", "Net profit (loss"
@@ -628,10 +629,10 @@ Private Sub D4_5()
     LangAdd "أسطر طلبية العميل", "Customer order lines"
     LangAdd "أسطر مسير الرواتب", "Payroll lines"
     LangAdd "أنشئ موازنة للسنة", "Create a budget for the year"
-    LangAdd "أوامر من الاقتراح", "Orders from suggestion"
 End Sub
 
 Private Sub D4_6()
+    LangAdd "أوامر من الاقتراح", "Orders from suggestion"
     LangAdd "إضافة كل الحسابات", "Add all accounts"
     LangAdd "اختر تاريخًا بعده", "Choose a date after it"
     LangAdd "ارتفاع الملصق (مم", "Label height (mm"
@@ -685,6 +686,7 @@ Private Sub D4_6()
     LangAdd "تعذر تحديث القيود", "Could not refresh the entries"
     LangAdd "تعذر ترحيل الرصيد", "Could not post the stock"
     LangAdd "تعذر حفظ الفاتورة", "Could not save the invoice"
+    LangAdd "تعذر رسم المبيعات", "the sales chart failed"
     LangAdd "تغيير كلمة المرور", "Change password"
     LangAdd "تم اعتماد الإقرار", "The return was approved"
     LangAdd "تمت الإضافة للطلب", "Added to the order"
@@ -715,6 +717,4 @@ Private Sub D4_6()
     LangAdd "للمندوب يوم مفتوح", "The rep has an open day"
     LangAdd "لم تُحدد الفاتورة", "The invoice was not set"
     LangAdd "مثال: 20,21. فارغ", "Example: 20,21. Empty"
-    LangAdd "مثال: 38 أو 40 أو", "Example: 38 or 40 or"
-    LangAdd "مجلد صور المنتجات", "Product pictures folder"
 End Sub

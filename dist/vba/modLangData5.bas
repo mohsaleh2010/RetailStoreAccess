@@ -19,6 +19,8 @@ Public Sub LangData5()
 End Sub
 
 Private Sub D5_1()
+    LangAdd "ãËÇá: 38 Ãæ 40 Ãæ", "Example: 38 or 40 or"
+    LangAdd "ãÌáÏ ÕæÑ ÇáãäÊÌÇÊ", "Product pictures folder"
     LangAdd "ãÎÒä ÇáÌÑÏ ÇáÌÏíÏ", "Warehouse of the new count"
     LangAdd "ãÓÊäÏ ãİÊæÍ. ÇÎÊÑ", "An open document. Choose"
     LangAdd "ãáİ ÓßÑÈÊ ÇáŞÇÚÏÉ", "Database script file"
@@ -137,11 +139,11 @@ Private Sub D5_1()
     LangAdd "ãÍÇßÇÉ (ÇáÓÚæÏíÉ", "Simulation (Saudi Arabia"
     LangAdd "ãÑÏæÏÇÊ ÇáãÈíÚÇÊ", "Sales returns"
     LangAdd "ãÓÊÍŞÇÊ ÇáãæÑÏíä", "Supplier payables"
-    LangAdd "ãÓÊÎÏãÉ áÓÌá ÂÎÑ", "is used by another record"
-    LangAdd "ãÓæÏÉ (ÛíÑ ãÚÊãÏ", "Draft (not approved"
 End Sub
 
 Private Sub D5_2()
+    LangAdd "ãÓÊÎÏãÉ áÓÌá ÂÎÑ", "is used by another record"
+    LangAdd "ãÓæÏÉ (ÛíÑ ãÚÊãÏ", "Draft (not approved"
     LangAdd "ãÚÊãÏ¡ ÊÍÊ ÇáØáÈ", "Approved, on order"
     LangAdd "ãä ÈÏÇíÉ ÇáÕäÏæŞ", "since the box started"
     LangAdd "ãä ÕáÇÍíÇÊ ÇáÏæÑ", "From the role permissions"
@@ -260,11 +262,11 @@ Private Sub D5_2()
     LangAdd "ãáÕŞÇÊ ÇáÈÇÑßæÏ", "Barcode labels"
     LangAdd "ãáİ XML áİÇÊæÑÉ", "XML file of an invoice"
     LangAdd "ãõÓáóøãÉ ÌÒÆíğÇ", "Partly delivered"
-    LangAdd "äÓÈÉ ãÌãá ÇáÑÈÍ", "Gross profit ratio"
-    LangAdd "äŞØÉ ÈíÚ ÇáãØÚã", "Restaurant point of sale"
 End Sub
 
 Private Sub D5_3()
+    LangAdd "äÓÈÉ ãÌãá ÇáÑÈÍ", "Gross profit ratio"
+    LangAdd "äŞØÉ ÈíÚ ÇáãØÚã", "Restaurant point of sale"
     LangAdd "åá ÊÑíÏ ÇáÊÑÍíá", "Do you want to post"
     LangAdd "íÈŞì İí ÇáÕäÏæŞ", "Stays in the box"
     LangAdd "íÍãøá ãä ÇáãÎÒä", "Loads from warehouse"
@@ -383,11 +385,11 @@ Private Sub D5_3()
     LangAdd "ÕÇİí ÊÓæíÉ ãÏì", "Net Mada settlement"
     LangAdd "ÕÇİí ÑÈÍ ÇáÓäÉ", "Net profit of the year"
     LangAdd "ÖÑíÈÉ ÇáãÎÑÌÇÊ", "Output VAT"
-    LangAdd "ÖÑíÈÉ ÇáãÏÎáÇÊ", "Input VAT"
-    LangAdd "ØÇÈÚÉ ÇáãáÕŞÇÊ", "Label printer"
 End Sub
 
 Private Sub D5_4()
+    LangAdd "ÖÑíÈÉ ÇáãÏÎáÇÊ", "Input VAT"
+    LangAdd "ØÇÈÚÉ ÇáãáÕŞÇÊ", "Label printer"
     LangAdd "ØÈÇÚÉ ÇáÈÇÑßæÏ", "Print barcodes"
     LangAdd "ØÈÇÚÉ ÇáãŞÇÑäÉ", "Print the comparison"
     LangAdd "ØÑíŞÉ ÇáÇÓÊáÇã", "Receipt method"
@@ -506,11 +508,11 @@ Private Sub D5_4()
     LangAdd "ÍİÙ ÇáÕáÇÍíÇÊ", "Save the permissions"
     LangAdd "ÎÇÑÌ ÎØ ÇáÓíÑ", "Off the route"
     LangAdd "Ïáíá ÇáÍÓÇÈÇÊ", "Chart of accounts"
-    LangAdd "ÑÈÍ ÈíÚ ÇáÃÕá", "Gain on sale of the asset"
-    LangAdd "ÑÈØ ÈÇáİÇÊæÑÉ", "Link to the invoice"
 End Sub
 
 Private Sub D5_5()
+    LangAdd "ÑÈÍ ÈíÚ ÇáÃÕá", "Gain on sale of the asset"
+    LangAdd "ÑÈØ ÈÇáİÇÊæÑÉ", "Link to the invoice"
     LangAdd "ÑÕíÏ ÇáÓíÇÑÇÊ", "Van stock"
     LangAdd "ÓäÏ ÕÑİ ÚãæáÉ", "Commission payment voucher"
     LangAdd "ÓäÏ ÕÑİ áãæÑÏ", "Supplier payment voucher"
@@ -629,11 +631,11 @@ Private Sub D5_5()
     LangAdd "ÊÌÑÈÉ ÇáÏÎæá", "Test login"
     LangAdd "ÊÍÏíË ÇáÍÇáÉ", "Refresh status"
     LangAdd "ÊÍÏíË ÇáŞíæÏ", "Refresh entries"
-    LangAdd "ÊÑÍíá (ÅÑÓÇá", "Post (send"
-    LangAdd "ÊÑÍíá ÇáÑÕíÏ", "Post the stock"
 End Sub
 
 Private Sub D5_6()
+    LangAdd "ÊÑÍíá (ÅÑÓÇá", "Post (send"
+    LangAdd "ÊÑÍíá ÇáÑÕíÏ", "Post the stock"
     LangAdd "ÊÑÍíá ÇáãÓíÑ", "Post the run"
     LangAdd "ÊÓÌíá ÇáÎÑæÌ", "Log out"
     LangAdd "ÊÓÌíá ÇáÏÎæá", "Log in"
@@ -662,6 +664,7 @@ Private Sub D5_6()
     LangAdd "ÏæáÉ ÇáÊÔÛíá", "Operating country"
     LangAdd "Ïíæä ÇáÚãáÇÁ", "Customer receivables"
     LangAdd "ÑÆíÓí / İÑÚí", "Main / sub"
+    LangAdd "ÑÓã ÇáãÈíÚÇÊ", "Sales chart"
     LangAdd "ÑÕíÏ ÇİÊÊÇÍí", "Opening balance"
     LangAdd "ÑÕíÏ ÇáÈÏÇíÉ", "Starting balance"
     LangAdd "ÑÕíÏ ÇáÕäÏæŞ", "Box balance"
@@ -751,12 +754,12 @@ Private Sub D5_6()
     LangAdd "ÇÎÊÑ ÇáãÌáÏ", "Choose the folder"
     LangAdd "ÇÎÊÑ ÇáãÎÒä", "Choose the warehouse"
     LangAdd "ÇÎÊÑ ÇáãäÊÌ", "Choose the product"
-    LangAdd "ÇÎÊÑ ÇáãæÑÏ", "Choose the supplier"
-    LangAdd "ÇÓã ÇáÊÕäíİ", "Category name"
-    LangAdd "ÇÓã ÇáÕäÏæŞ", "Box name"
 End Sub
 
 Private Sub D5_7()
+    LangAdd "ÇÎÊÑ ÇáãæÑÏ", "Choose the supplier"
+    LangAdd "ÇÓã ÇáÊÕäíİ", "Category name"
+    LangAdd "ÇÓã ÇáÕäÏæŞ", "Box name"
     LangAdd "ÇÓã ÇáŞÇÆãÉ", "List name"
     LangAdd "ÇÓã ÇáãÕÑæİ", "Expense name"
     LangAdd "ÇÓã ÇáãäÏæÈ", "Sales rep name"
@@ -874,12 +877,12 @@ Private Sub D5_7()
     LangAdd "ãÕÏÑ ÇáÔÑÇÁ", "Purchase source"
     LangAdd "ãßÇä ÇáãäÊÌ", "Product location"
     LangAdd "ãä ÎØ ÇáÓíÑ", "From the route"
-    LangAdd "ãäÎİÖ: ÇáÍÏ", "Low: level"
-    LangAdd "ãåÇã ÇáãßÊÈ", "Office tasks"
-    LangAdd "äÊíÌÉ ÇáØáÈ", "Request result"
 End Sub
 
 Private Sub D5_8()
+    LangAdd "ãäÎİÖ: ÇáÍÏ", "Low: level"
+    LangAdd "ãåÇã ÇáãßÊÈ", "Office tasks"
+    LangAdd "äÊíÌÉ ÇáØáÈ", "Request result"
     LangAdd "äæÚ ÇáÚãáíÉ", "Transaction type"
     LangAdd "äæÚ ÇáãÓÊäÏ", "Document type"
     LangAdd "äæÚ ÇáãÕÑæİ", "Expense type"
@@ -968,7 +971,4 @@ Private Sub D5_8()
     LangAdd "ÑíÇá ÓÚæÏí", "Saudi riyal"
     LangAdd "ÓÚÑ ÇáÔÑÇÁ", "Purchase price"
     LangAdd "ÔÇÑÚ ÇáãÍá", "Store street"
-    LangAdd "ÔÇÔÉ ÇáÈíÚ", "Sales screen"
-    LangAdd "ÕÇİí ÇáÑÈÍ", "Net profit"
-    LangAdd "ÕÇáÉ ÅäÊÇÌ", "Production hall"
 End Sub

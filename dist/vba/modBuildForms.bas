@@ -807,7 +807,9 @@ Private Sub BuildForm_frmMain()
     c.OnClick = EP
     Set c = AddButton("btnChangePassword", "ﬂ·„… «·„—Ê—", 5443, 340, 1531, 454, "secondary")
     c.OnClick = EP
-    Set c = AddLabel("lblUpdated", " ", 7087, 425, 3402, 312, 9, False, CLR_MUTED, "", 1)
+    Set c = AddButton("btnSalesChart", "«·‘«‘« ", 7087, 340, 1644, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddLabel("lblUpdated", " ", 8845, 425, 2835, 312, 9, False, CLR_MUTED, "", 1)
     Set c = AddLabel("lblUser", " ", 3969, 879, 6520, 340, 11, False, CLR_MUTED, "", 1)
     Set c = AddRect("boxTile1", 15066, 1418, 3472, 1361, CLR_SURFACE)
     Set c = AddRect("boxKpiIcon1", 17461, 1645, 907, 907, RGB(67, 160, 71))
@@ -925,6 +927,64 @@ Private Sub BuildForm_frmMain()
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmAccounting"
     c.OnClick = EP
+    Set c = AddRect("boxChartDay", 11367, 2948, 7171, 3260, CLR_SURFACE)
+    Set c = AddLabel("lblChartDayTitle", "«·„»Ì⁄«  «·ÌÊ„Ì…: ¬Œ— 30 ÌÊ„«", 11537, 3033, 6831, 312, 10, True, CLR_TEXT, "", 0)
+    c.OnClick = EP
+    Set c = AddLabel("lblChartDayTotal", " ", 11537, 3345, 6831, 284, 9, False, CLR_MUTED, "", 0)
+    c.OnClick = EP
+    Set c = AddRect("boxChartDayAxis", 11594, 5839, 6717, 17, CLR_MUTED)
+    Set c = AddRect("boxDayBar1", 18115, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar2", 17891, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar3", 17667, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar4", 17443, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar5", 17219, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar6", 16996, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar7", 16772, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar8", 16548, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar9", 16324, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar10", 16100, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar11", 15876, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar12", 15652, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar13", 15428, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar14", 15204, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar15", 14980, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar16", 14757, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar17", 14533, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar18", 14309, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar19", 14085, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar20", 13861, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar21", 13637, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar22", 13413, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar23", 13189, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar24", 12965, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar25", 12741, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar26", 12518, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar27", 12294, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar28", 12070, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar29", 11846, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddRect("boxDayBar30", 11622, 3657, 167, 2182, RGB(67, 160, 71))
+    Set c = AddLabel("lblChartDayFirst", " ", 14953, 5884, 3358, 284, 8, False, CLR_MUTED, "", 3)
+    Set c = AddLabel("lblChartDayLast", " ", 11594, 5884, 3358, 284, 8, False, CLR_MUTED, "", 1)
+    Set c = AddRect("boxChartMonth", 3969, 2948, 7171, 3260, CLR_SURFACE)
+    Set c = AddLabel("lblChartMonthTitle", "«·„»Ì⁄«  «·‘Â—Ì…: ¬Œ— 12 ‘Â—«", 4139, 3033, 6831, 312, 10, True, CLR_TEXT, "", 0)
+    c.OnClick = EP
+    Set c = AddLabel("lblChartMonthTotal", " ", 4139, 3345, 6831, 284, 9, False, CLR_MUTED, "", 0)
+    c.OnClick = EP
+    Set c = AddRect("boxChartMonthAxis", 4196, 5839, 6717, 17, CLR_MUTED)
+    Set c = AddRect("boxMonthBar1", 10423, 3657, 419, 2182, RGB(30, 136, 229))
+    Set c = AddRect("boxMonthBar2", 9863, 3657, 419, 2182, RGB(30, 136, 229))
+    Set c = AddRect("boxMonthBar3", 9304, 3657, 419, 2182, RGB(30, 136, 229))
+    Set c = AddRect("boxMonthBar4", 8744, 3657, 419, 2182, RGB(30, 136, 229))
+    Set c = AddRect("boxMonthBar5", 8184, 3657, 419, 2182, RGB(30, 136, 229))
+    Set c = AddRect("boxMonthBar6", 7624, 3657, 419, 2182, RGB(30, 136, 229))
+    Set c = AddRect("boxMonthBar7", 7065, 3657, 419, 2182, RGB(30, 136, 229))
+    Set c = AddRect("boxMonthBar8", 6505, 3657, 419, 2182, RGB(30, 136, 229))
+    Set c = AddRect("boxMonthBar9", 5945, 3657, 419, 2182, RGB(30, 136, 229))
+    Set c = AddRect("boxMonthBar10", 5385, 3657, 419, 2182, RGB(30, 136, 229))
+    Set c = AddRect("boxMonthBar11", 4826, 3657, 419, 2182, RGB(30, 136, 229))
+    Set c = AddRect("boxMonthBar12", 4266, 3657, 419, 2182, RGB(30, 136, 229))
+    Set c = AddLabel("lblChartMonthFirst", " ", 7555, 5884, 3358, 284, 8, False, CLR_MUTED, "", 3)
+    Set c = AddLabel("lblChartMonthLast", " ", 4196, 5884, 3358, 284, 8, False, CLR_MUTED, "", 1)
     Set c = AddRect("boxTile5", 15066, 6378, 3472, 1049, CLR_SURFACE)
     Set c = AddLabel("lblTileTitle5", "œÌÊ‰ «·⁄„·«¡", 15236, 6435, 3132, 284, 9, False, CLR_MUTED, "", 0)
     c.OnClick = EP
@@ -1046,6 +1106,9 @@ Private Sub BuildForm_frmMain()
     s = s & "Private Sub btnChangePassword_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmChangePassword"", 10" & vbCrLf
     s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSalesChart_Click()" & vbCrLf
+    s = s & "    DashboardToggleView Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnTileSales_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmPOS"", 6" & vbCrLf
     s = s & "End Sub" & vbCrLf
@@ -1081,6 +1144,18 @@ Private Sub BuildForm_frmMain()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnTileAccounting_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmAccounting"", 0" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lblChartDayTitle_Click()" & vbCrLf
+    s = s & "    DashboardTileClick ""DAYS""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lblChartDayTotal_Click()" & vbCrLf
+    s = s & "    DashboardTileClick ""DAYS""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lblChartMonthTitle_Click()" & vbCrLf
+    s = s & "    DashboardTileClick ""MONTHS""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lblChartMonthTotal_Click()" & vbCrLf
+    s = s & "    DashboardTileClick ""MONTHS""" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub lblTileTitle1_Click()" & vbCrLf
     s = s & "    DashboardTileClick ""TODAY""" & vbCrLf
@@ -1168,13 +1243,23 @@ Private Sub BuildForm_frmMain()
     s = s & "    spec = spec & "";btnTileExpenses,7668,4082,3472,992,250,250,333,333;boxNavReports,3969,4082,3472,992,0,250,333,333;icoTileReports,3969,4150,3472,482,0,250,333,333;lblTileReports,3969,4649,3472,352,0,250,333,333;btnTileReports,3969,4082,3472,992,0,250,333,333;boxNavSettings,15066,5216,3472,992,750,250,666,333""" & vbCrLf
     s = s & "    spec = spec & "";icoTileSettings,15066,5284,3472,482,750,250,666,333;lblTileSettings,15066,5783,3472,352,750,250,666,333;btnTileSettings,15066,5216,3472,992,750,250,666,333;boxNavUsers,11367,5216,3472,992,500,250,666,333;icoTileUsers,11367,5284,3472,482,500,250,666,333;lblTileUsers,11367,5783,3472,352,500,250,666,333""" & vbCrLf
     s = s & "    spec = spec & "";btnTileUsers,11367,5216,3472,992,500,250,666,333;boxNavTreasury,7668,5216,3472,992,250,250,666,333;icoTileTreasury,7668,5284,3472,482,250,250,666,333;lblTileTreasury,7668,5783,3472,352,250,250,666,333;btnTileTreasury,7668,5216,3472,992,250,250,666,333;boxNavAccounting,3969,5216,3472,992,0,250,666,333""" & vbCrLf
-    s = s & "    spec = spec & "";icoTileAccounting,3969,5284,3472,482,0,250,666,333;lblTileAccounting,3969,5783,3472,352,0,250,666,333;btnTileAccounting,3969,5216,3472,992,0,250,666,333;boxTile5,15066,6378,3472,1049,750,250,1000,0;lblTileTitle5,15236,6435,3132,284,750,250,1000,0;lblTileValue5,15236,6730,3132,408,750,250,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";icoTileAccounting,3969,5284,3472,482,0,250,666,333;lblTileAccounting,3969,5783,3472,352,0,250,666,333;btnTileAccounting,3969,5216,3472,992,0,250,666,333;boxChartDay,11367,2948,7171,3260,500,500,0,1000;lblChartDayTitle,11537,3033,6831,312,511,476,0,0;lblChartDayTotal,11537,3345,6831,284,511,476,0,0""" & vbCrLf
+    s = s & "    spec = spec & "";boxChartDayAxis,11594,5839,6717,17,515,468,1000,0;boxDayBar1,18115,3657,167,2182,970,11,1000,0;boxDayBar2,17891,3657,167,2182,954,11,1000,0;boxDayBar3,17667,3657,167,2182,939,11,1000,0;boxDayBar4,17443,3657,167,2182,923,11,1000,0;boxDayBar5,17219,3657,167,2182,908,11,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";boxDayBar6,16996,3657,167,2182,892,11,1000,0;boxDayBar7,16772,3657,167,2182,876,11,1000,0;boxDayBar8,16548,3657,167,2182,861,11,1000,0;boxDayBar9,16324,3657,167,2182,845,11,1000,0;boxDayBar10,16100,3657,167,2182,830,11,1000,0;boxDayBar11,15876,3657,167,2182,814,11,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";boxDayBar12,15652,3657,167,2182,798,11,1000,0;boxDayBar13,15428,3657,167,2182,783,11,1000,0;boxDayBar14,15204,3657,167,2182,767,11,1000,0;boxDayBar15,14980,3657,167,2182,751,11,1000,0;boxDayBar16,14757,3657,167,2182,736,11,1000,0;boxDayBar17,14533,3657,167,2182,720,11,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";boxDayBar18,14309,3657,167,2182,705,11,1000,0;boxDayBar19,14085,3657,167,2182,689,11,1000,0;boxDayBar20,13861,3657,167,2182,673,11,1000,0;boxDayBar21,13637,3657,167,2182,658,11,1000,0;boxDayBar22,13413,3657,167,2182,642,11,1000,0;boxDayBar23,13189,3657,167,2182,627,11,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";boxDayBar24,12965,3657,167,2182,611,11,1000,0;boxDayBar25,12741,3657,167,2182,595,11,1000,0;boxDayBar26,12518,3657,167,2182,580,11,1000,0;boxDayBar27,12294,3657,167,2182,564,11,1000,0;boxDayBar28,12070,3657,167,2182,549,11,1000,0;boxDayBar29,11846,3657,167,2182,533,11,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";boxDayBar30,11622,3657,167,2182,517,11,1000,0;lblChartDayFirst,14953,5884,3358,284,750,234,1000,0;lblChartDayLast,11594,5884,3358,284,515,234,1000,0;boxChartMonth,3969,2948,7171,3260,0,500,0,1000;lblChartMonthTitle,4139,3033,6831,312,11,476,0,0;lblChartMonthTotal,4139,3345,6831,284,11,476,0,0""" & vbCrLf
+    s = s & "    spec = spec & "";boxChartMonthAxis,4196,5839,6717,17,15,468,1000,0;boxMonthBar1,10423,3657,419,2182,450,29,1000,0;boxMonthBar2,9863,3657,419,2182,410,29,1000,0;boxMonthBar3,9304,3657,419,2182,371,29,1000,0;boxMonthBar4,8744,3657,419,2182,332,29,1000,0;boxMonthBar5,8184,3657,419,2182,293,29,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";boxMonthBar6,7624,3657,419,2182,254,29,1000,0;boxMonthBar7,7065,3657,419,2182,215,29,1000,0;boxMonthBar8,6505,3657,419,2182,176,29,1000,0;boxMonthBar9,5945,3657,419,2182,137,29,1000,0;boxMonthBar10,5385,3657,419,2182,98,29,1000,0;boxMonthBar11,4826,3657,419,2182,59,29,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";boxMonthBar12,4266,3657,419,2182,20,29,1000,0;lblChartMonthFirst,7555,5884,3358,284,250,234,1000,0;lblChartMonthLast,4196,5884,3358,284,15,234,1000,0;boxTile5,15066,6378,3472,1049,750,250,1000,0;lblTileTitle5,15236,6435,3132,284,750,250,1000,0;lblTileValue5,15236,6730,3132,408,750,250,1000,0""" & vbCrLf
     s = s & "    spec = spec & "";lblTileSub5,15236,7143,3132,255,750,250,1000,0;boxTile6,11367,6378,3472,1049,500,250,1000,0;lblTileTitle6,11537,6435,3132,284,500,250,1000,0;lblTileValue6,11537,6730,3132,408,500,250,1000,0;lblTileSub6,11537,7143,3132,255,500,250,1000,0;boxTile7,7668,6378,3472,1049,250,250,1000,0""" & vbCrLf
     s = s & "    spec = spec & "";lblTileTitle7,7838,6435,3132,284,250,250,1000,0;lblTileValue7,7838,6730,3132,408,250,250,1000,0;lblTileSub7,7838,7143,3132,255,250,250,1000,0;boxTile8,3969,6378,3472,1049,0,250,1000,0;lblTileTitle8,4139,6435,3132,284,0,250,1000,0;lblTileValue8,4139,6730,3132,408,0,250,1000,0""" & vbCrLf
     s = s & "    spec = spec & "";lblTileSub8,4139,7143,3132,255,0,250,1000,0;boxTile9,15066,7569,3472,1049,750,250,1000,0;lblTileTitle9,15236,7626,3132,284,750,250,1000,0;lblTileValue9,15236,7921,3132,408,750,250,1000,0;lblTileSub9,15236,8334,3132,255,750,250,1000,0;boxTile10,11367,7569,3472,1049,500,250,1000,0""" & vbCrLf
     s = s & "    spec = spec & "";lblTileTitle10,11537,7626,3132,284,500,250,1000,0;lblTileValue10,11537,7921,3132,408,500,250,1000,0;lblTileSub10,11537,8334,3132,255,500,250,1000,0;boxTile11,7668,7569,3472,1049,250,250,1000,0;lblTileTitle11,7838,7626,3132,284,250,250,1000,0;lblTileValue11,7838,7921,3132,408,250,250,1000,0""" & vbCrLf
     s = s & "    spec = spec & "";lblTileSub11,7838,8334,3132,255,250,250,1000,0;boxTile12,3969,7569,3472,1049,0,250,1000,0;lblTileTitle12,4139,7626,3132,284,0,250,1000,0;lblTileValue12,4139,7921,3132,408,0,250,1000,0;lblTileSub12,4139,8334,3132,255,0,250,1000,0;lblIntegrity,3969,9180,14571,312,0,1000,1000,0""" & vbCrLf
     s = s & "    FitControls Me, 18994, 9634, 0, " & IIf(MirrorLayout(), "True", "False") & ", spec" & vbCrLf
+    s = s & "    SalesChartLayout Me" & vbCrLf
     s = s & "End Sub" & vbCrLf
     FinishForm "frmMain", s
     Exit Sub
