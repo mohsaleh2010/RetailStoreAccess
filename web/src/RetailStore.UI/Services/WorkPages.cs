@@ -15,6 +15,7 @@ public static class WorkPages
         new("cafe", "frmCafePOS", "نقطة بيع الكافيه", "شاشة لمس: المشروب بحجمه وإضافاته وملاحظاته، واسم العميل على الكوب، والدفع نقدًا أو بطاقة"),
         new("sales", "frmSalesInvoice", "فواتير المبيعات", "الفواتير بتاريخها وطباعتها مع رمز الفاتورة الإلكترونية"),
         new("quotations", "frmQuotation", "عروض الأسعار", "عرض سعر للعميل يُصدر بأسعاره وضريبته، ثم يتحوّل إلى طلبية أو فاتورة"),
+        new("loyalty", "frmLoyalty", "نقاط الولاء وبطاقات الهدايا", "نقاط على مشتريات العملاء تُستبدل بكوبون خصم، وبطاقات هدايا مسبقة الدفع تُصرف في نقطة البيع"),
         new("sales-orders", "frmSalesOrder", "طلبيات العملاء", "طلبية العميل تُعتمد فتُحجز كمياتها، ثم تُسلَّم بأذونات التسليم وتُفوتر منها"),
         new("rep-day", "frmRepDay", "يوم المندوب", "فتح يوم المندوب، وتحميل السيارة وتفريغها وجردها، والبيع باسمه، ثم التسوية"),
         new("rep-visits", "frmRepVisits", "زيارات المندوبين", "خطة اليوم من خط السير، والزيارات خارجه، وتسجيل نتيجة كل زيارة"),
@@ -160,6 +161,9 @@ public static class WorkPages
 
     /// <summary>cboKind of frmAging and frmAllocation.</summary>
     public static readonly (string Key, string Name)[] PartyKinds = [("C", "العملاء"), ("S", "الموردون")];
+
+    /// <summary>The names of the moves of frmLoyalty (docs/118): EARN, REDEEM, ADJUST.</summary>
+    public static readonly (string Key, string Name)[] LoyaltyMoveTypes = [("EARN", "كسب"), ("REDEEM", "استبدال النقاط"), ("ADJUST", "تعديل")];
 
     /// <summary>cboShow of frmInstallments (docs/115): OPEN, LATE, DONE, ALL.</summary>
     public static readonly (string Key, string Name)[] InstallmentShows =

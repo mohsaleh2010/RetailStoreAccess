@@ -141,7 +141,7 @@ public class MasterDataTests
     {
         Assert.Equal([new ScreenLink("أسعار العملات", "frmCurrencyRates")], ScreenSpecs.Currencies.Links);
         Assert.Contains(new ScreenLink("الحركات البنكية", "frmBankTx"), ScreenSpecs.Banks.Links);
-        Assert.Equal(25, AppData.AccountingHub.Count);   // + the instalments (docs/115)
+        Assert.Equal(26, AppData.AccountingHub.Count);   // + the instalments (docs/115), the loyalty points (docs/118)
         Assert.Equal("frmJournal", AppData.AccountingHub[0].FormName);
         Assert.Contains(AppData.AccountingHub, h => h.FormName == "frmCostCenters");
     }

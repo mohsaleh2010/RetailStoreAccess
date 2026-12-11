@@ -30,9 +30,9 @@ Private m_failed As Long
 Private m_report As String
 Private m_passed As Long
 Private Const REPORT_NAMES As String = "rptSalesReceipt,rptSalesInvoiceA4,rptPurchaseDocument,rptQuotation,rptVoucher,rptStockCount,rptBarcodeLabels,rptStatistics,rptCashVoucher,rptCashClosing,rptCashDayBook,rptJournalEntry,rptAccountStatement,rptGeneralLedger,rptIncomeStatement,rptBalanceSheet,rptVatReturn,rptVatReturnEG,rptAging,rptPayroll,rptCommissionRun,rptDailySales,rptMonthlySales,rptSalesByPeriod,rptSalesByProduct,rptBestSelling," & _
-    "rptLeastSelling,rptPurchases,rptStockBalance,rptStockByWarehouse,rptStockValueByWarehouse,rptTransfersInTransit,rptNotesNotInvoiced,rptPendingOrders,rptInstallments,rptInstallmentsLate,rptReservedStock,rptRepDays,rptRouteExecution,rptRepVisits,rptRepVanStock,rptPurchaseSuggest,rptPendingPurchaseOrders,rptQuotations,rptPriceLists,rptStockCountDiff,rptLowStock,rptItemCard,rptProductMovement," & _
-    "rptCustomerStatement,rptSupplierStatement,rptExpenses,rptInsurance,rptSalaryTax,rptExpensesByType,rptCashStatement,rptCashDaily,rptCostCenterProfit,rptCostCenterAccounts,rptBudgetVsActual,rptEInvoiceDocs,rptAuditTrail,rptFixedAssets,rptCashBalances,rptCashClosings,rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving,rptStockByCategory,rptCustomerBalances," & _
-    "rptSupplierBalances,rptSupplierFx,rptRepPerformance,rptRepCustomers,rptRepCommissionBalance,rptIntegrityCheck,rptProfit,rptVatSummary"
+    "rptLeastSelling,rptPurchases,rptStockBalance,rptStockByWarehouse,rptStockValueByWarehouse,rptTransfersInTransit,rptNotesNotInvoiced,rptPendingOrders,rptInstallments,rptInstallmentsLate,rptLoyaltyPoints,rptGiftCards,rptReservedStock,rptRepDays,rptRouteExecution,rptRepVisits,rptRepVanStock,rptPurchaseSuggest,rptPendingPurchaseOrders,rptQuotations,rptPriceLists,rptStockCountDiff,rptLowStock," & _
+    "rptItemCard,rptProductMovement,rptCustomerStatement,rptSupplierStatement,rptExpenses,rptInsurance,rptSalaryTax,rptExpensesByType,rptCashStatement,rptCashDaily,rptCostCenterProfit,rptCostCenterAccounts,rptBudgetVsActual,rptEInvoiceDocs,rptAuditTrail,rptFixedAssets,rptCashBalances,rptCashClosings,rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving," & _
+    "rptStockByCategory,rptCustomerBalances,rptSupplierBalances,rptSupplierFx,rptRepPerformance,rptRepCustomers,rptRepCommissionBalance,rptIntegrityCheck,rptProfit,rptVatSummary"
 
 Public Function BuildReports() As Boolean
     Dim i As Long
@@ -78,6 +78,8 @@ Public Function BuildReports() As Boolean
     BuildReport_rptPendingOrders
     BuildReport_rptInstallments
     BuildReport_rptInstallmentsLate
+    BuildReport_rptLoyaltyPoints
+    BuildReport_rptGiftCards
     BuildReport_rptReservedStock
     BuildReport_rptRepDays
     BuildReport_rptRouteExecution
@@ -2771,6 +2773,122 @@ Private Sub BuildReport_rptInstallmentsLate()
     Exit Sub
 EH:
     AbortReport "rptInstallmentsLate", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildReport_rptLoyaltyPoints()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartReport "rptLoyaltyPoints", "√—’œ… ‰ﬁ«ÿ «·Ê·«¡ ··⁄„·«¡", "LoyaltyBalanceQuery", 10773, "", "-Points,CustomerName", False, True
+    SetSection 3, 1673
+    SetSection 4, 340
+    SetSection 2, 454
+    SetSection 0, 318
+    HideSection 1
+    Set c = RText(3, "txtStoreName", "=Nz(SettingValue(""StoreName""),"""")", 0, 28, 5386, 340, 11, True, 0)
+    Set c = RText(3, "txtStoreVat", "=IIf(Len(Nz(SettingValue(""VATNumber""),""""))>0,""«·—ﬁ„ «·÷—Ì»Ì: "" & SettingValue(""VATNumber""),"""")", 5386, 28, 5387, 340, 9, False, 1)
+    Set c = RLabel(3, "lblTitle", "√—’œ… ‰ﬁ«ÿ «·Ê·«¡ ··⁄„·«¡", 0, 397, 10773, 482, 16, True, 2)
+    Set c = RText(3, "txtCriteria", "=ReportCriteria()", 0, 907, 10773, 284, 10, False, 2)
+    Set c = RBox(3, "boxColumns", 0, 1247, 10773, 369)
+    SetCtl c, "BackStyle", 1
+    SetCtl c, "BackColor", CLR_SECONDARY
+    Set c = RLabel(3, "lblCol1", "«·⁄„Ì·", 0, 1292, 2835, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol2", "«·ÃÊ«·", 2835, 1292, 1474, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol3", "«·„ﬂ ”»", 4309, 1292, 1134, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol4", "«·„” »œ·", 5443, 1292, 1134, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol5", "«· ⁄œÌ·« ", 6577, 1292, 1134, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol6", "«·—’Ìœ", 7711, 1292, 1134, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol7", "ﬁÌ„… «·—’Ìœ", 8845, 1292, 1928, 284, 8, True, 2)
+    Set c = RText(4, "txtPrinted", "=ReportPrintedAt()", 0, 57, 6463, 255, 8, False, 0)
+    Set c = RText(4, "txtPage", "=""’›Õ… "" & [Page] & "" „‰ "" & [Pages]", 6463, 57, 4310, 255, 8, False, 1)
+    Set c = RText(2, "txtTotal3", "=Sum([Earned])", 4309, 85, 1134, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(2, "txtTotal4", "=Sum([Redeemed])", 5443, 85, 1134, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(2, "txtTotal5", "=Sum([Adjusted])", 6577, 85, 1134, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(2, "txtTotal6", "=Sum([Points])", 7711, 85, 1134, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(2, "txtTotal7", "=Sum([PointsValue])", 8845, 85, 1928, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RLine(2, "lnTotals", 28, 10773)
+    Set c = RText(2, "txtCount", "=""«·≈Ã„«·Ì ("" & Count(*) & "" ”Ã·)""", 0, 85, 4309, 284, 8, True, 0)
+    Set c = RText(0, "txtCol1", "CustomerName", 0, 17, 2835, 284, 8, False, 0)
+    SetCtl c, "CanGrow", True
+    Set c = RText(0, "txtCol2", "Mobile", 2835, 17, 1474, 284, 8, False, 0)
+    Set c = RText(0, "txtCol3", "Earned", 4309, 17, 1134, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol4", "Redeemed", 5443, 17, 1134, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol5", "Adjusted", 6577, 17, 1134, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol6", "Points", 7711, 17, 1134, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol7", "PointsValue", 8845, 17, 1928, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    m_rpt.OnNoData = EP
+    SetSecProp 0, "AlternateBackColor", 15921906
+    s = ""
+    s = s & "Private Sub Report_NoData(Cancel As Integer)" & vbCrLf
+    s = s & "    ReportNoData Cancel, ""·«  ÊÃœ ‰ﬁ«ÿ Ê·«¡.""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishReport "rptLoyaltyPoints", s
+    Exit Sub
+EH:
+    AbortReport "rptLoyaltyPoints", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildReport_rptGiftCards()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartReport "rptGiftCards", "»ÿ«ﬁ«  «·Âœ«Ì« Ê√—’œ Â«", "GiftCardQuery", 10773, "", "CardCode", False, True
+    SetSection 3, 1673
+    SetSection 4, 340
+    SetSection 2, 454
+    SetSection 0, 318
+    HideSection 1
+    Set c = RText(3, "txtStoreName", "=Nz(SettingValue(""StoreName""),"""")", 0, 28, 5386, 340, 11, True, 0)
+    Set c = RText(3, "txtStoreVat", "=IIf(Len(Nz(SettingValue(""VATNumber""),""""))>0,""«·—ﬁ„ «·÷—Ì»Ì: "" & SettingValue(""VATNumber""),"""")", 5386, 28, 5387, 340, 9, False, 1)
+    Set c = RLabel(3, "lblTitle", "»ÿ«ﬁ«  «·Âœ«Ì« Ê√—’œ Â«", 0, 397, 10773, 482, 16, True, 2)
+    Set c = RText(3, "txtCriteria", "=ReportCriteria()", 0, 907, 10773, 284, 10, False, 2)
+    Set c = RBox(3, "boxColumns", 0, 1247, 10773, 369)
+    SetCtl c, "BackStyle", 1
+    SetCtl c, "BackColor", CLR_SECONDARY
+    Set c = RLabel(3, "lblCol1", "ﬂÊœ «·»ÿ«ﬁ…", 0, 1292, 1474, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol2", "’«Õ» «·»ÿ«ﬁ…", 1474, 1292, 2495, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol3", " «—ÌŒ «·»Ì⁄", 3969, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol4", "ﬁÌ„… «·»ÿ«ﬁ…", 5216, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol5", "«·„” ⁄„·", 6577, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol6", "«·—’Ìœ «·»«ﬁÌ", 7938, 1292, 2835, 284, 8, True, 2)
+    Set c = RText(4, "txtPrinted", "=ReportPrintedAt()", 0, 57, 6463, 255, 8, False, 0)
+    Set c = RText(4, "txtPage", "=""’›Õ… "" & [Page] & "" „‰ "" & [Pages]", 6463, 57, 4310, 255, 8, False, 1)
+    Set c = RText(2, "txtTotal4", "=Sum([Amount])", 5216, 85, 1361, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtTotal5", "=Sum([SpentAmount])", 6577, 85, 1361, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtTotal6", "=Sum([CardBalance])", 7938, 85, 2835, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RLine(2, "lnTotals", 28, 10773)
+    Set c = RText(2, "txtCount", "=""«·≈Ã„«·Ì ("" & Count(*) & "" ”Ã·)""", 0, 85, 5216, 284, 8, True, 0)
+    Set c = RText(0, "txtCol1", "CardCode", 0, 17, 1474, 284, 8, False, 0)
+    Set c = RText(0, "txtCol2", "HolderName", 1474, 17, 2495, 284, 8, False, 0)
+    SetCtl c, "CanGrow", True
+    Set c = RText(0, "txtCol3", "=GDate([CreatedAt])", 3969, 17, 1247, 284, 8, False, 0)
+    Set c = RText(0, "txtCol4", "Amount", 5216, 17, 1361, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol5", "SpentAmount", 6577, 17, 1361, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol6", "CardBalance", 7938, 17, 2835, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    m_rpt.OnNoData = EP
+    SetSecProp 0, "AlternateBackColor", 15921906
+    s = ""
+    s = s & "Private Sub Report_NoData(Cancel As Integer)" & vbCrLf
+    s = s & "    ReportNoData Cancel, ""·«  ÊÃœ »ÿ«ﬁ«  Âœ«Ì«.""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishReport "rptGiftCards", s
+    Exit Sub
+EH:
+    AbortReport "rptGiftCards", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildReport_rptReservedStock()

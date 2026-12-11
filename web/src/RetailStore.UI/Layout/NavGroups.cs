@@ -30,6 +30,7 @@ public static class NavGroups
             ("cafe", Icons.Material.Outlined.LocalCafe),
             ("sales", Icons.Material.Outlined.ReceiptLong),
             ("quotations", Icons.Material.Outlined.RequestQuote),
+            ("loyalty", Icons.Material.Outlined.Loyalty),
             ("sales-orders", Icons.Material.Outlined.Assignment),
             ("payments", Icons.Material.Outlined.Payments),
             ("sales-returns", Icons.Material.Outlined.AssignmentReturn),

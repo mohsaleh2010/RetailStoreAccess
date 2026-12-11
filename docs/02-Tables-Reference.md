@@ -2,7 +2,7 @@
 
 > ملف مُولَّد تلقائيًا من `tools/schema.py` بواسطة `tools/generate.py` – لا تعدّله يدويًا.
 
-عدد الجداول: **103** | عدد الحقول: **1320**
+عدد الجداول: **105** | عدد الحقول: **1347**
 
 ## الفهرس
 
@@ -64,51 +64,53 @@
 56. [`CustomerAllocations`](#customerallocations) – ربط سندات القبض بالفواتير
 57. [`InstallmentPlans`](#installmentplans) – جداول أقساط فواتير البيع
 58. [`InstallmentLines`](#installmentlines) – أقساط الجداول
-59. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
-60. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
-61. [`Expenses`](#expenses) – المصروفات
-62. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
-63. [`CashVouchers`](#cashvouchers) – سندات النقدية
-64. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
-65. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
-66. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
-67. [`JournalEntries`](#journalentries) – قيود اليومية
-68. [`JournalLines`](#journallines) – أسطر القيود
-69. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
-70. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
-71. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
-72. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
-73. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
-74. [`ManualEntries`](#manualentries) – القيود اليدوية
-75. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
-76. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
-77. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
-78. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
-79. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
-80. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
-81. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
-82. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
-83. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
-84. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
-85. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
-86. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
-87. [`SalesOrders`](#salesorders) – طلبيات العملاء
-88. [`Quotations`](#quotations) – عروض الأسعار للعملاء
-89. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
-90. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
-91. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
-92. [`RepDays`](#repdays) – أيام المندوبين
-93. [`RouteStops`](#routestops) – خط سير المندوبين
-94. [`RepVisits`](#repvisits) – زيارات المندوبين
-95. [`RepPrices`](#repprices) – أسعار المندوبين
-96. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
-97. [`StockCounts`](#stockcounts) – جلسات الجرد
-98. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
-99. [`AuditLog`](#auditlog) – سجل العمليات
-100. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
-101. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
-102. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
-103. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
+59. [`LoyaltyMoves`](#loyaltymoves) – حركات نقاط الولاء
+60. [`GiftCards`](#giftcards) – بطاقات الهدايا
+61. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
+62. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
+63. [`Expenses`](#expenses) – المصروفات
+64. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
+65. [`CashVouchers`](#cashvouchers) – سندات النقدية
+66. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
+67. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
+68. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
+69. [`JournalEntries`](#journalentries) – قيود اليومية
+70. [`JournalLines`](#journallines) – أسطر القيود
+71. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
+72. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
+73. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
+74. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
+75. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
+76. [`ManualEntries`](#manualentries) – القيود اليدوية
+77. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
+78. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
+79. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
+80. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
+81. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
+82. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
+83. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
+84. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
+85. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
+86. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
+87. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
+88. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
+89. [`SalesOrders`](#salesorders) – طلبيات العملاء
+90. [`Quotations`](#quotations) – عروض الأسعار للعملاء
+91. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
+92. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
+93. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
+94. [`RepDays`](#repdays) – أيام المندوبين
+95. [`RouteStops`](#routestops) – خط سير المندوبين
+96. [`RepVisits`](#repvisits) – زيارات المندوبين
+97. [`RepPrices`](#repprices) – أسعار المندوبين
+98. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
+99. [`StockCounts`](#stockcounts) – جلسات الجرد
+100. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
+101. [`AuditLog`](#auditlog) – سجل العمليات
+102. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
+103. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
+104. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
+105. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
 
 ## Settings
 
@@ -157,42 +159,48 @@
 | 39 | GosiMaxWage | Currency |  | ✔ | `45000` | `>=0` |  | التأمينات: الحد الأعلى للأجر الخاضع |
 | 40 | GosiMinWage | Currency |  | ✔ | `0` | `>=0` |  | التأمينات: الحد الأدنى لأجر الاشتراك – 0 = بلا حد أدنى؛ مصر: الحد الأدنى لأجر الاشتراك في السنة (docs/116) |
 | 41 | SalaryTaxExemption | Currency |  | ✔ | `20000` | `>=0` |  | ضريبة كسب العمل: الإعفاء الشخصي السنوي – مصر فقط (docs/117): يُطرح من الدخل السنوي قبل الشرائح |
-| 42 | CreditBlockDays | Number (Integer) |  |  | `0` | `>=0` |  | إيقاف البيع الآجل لعميل متأخر أكثر من (يوم) |
-| 43 | EInvoiceEnabled | Yes/No |  |  | `False` |  |  | تفعيل الفاتورة الإلكترونية |
-| 44 | OpenSslPath | Short Text | 255 |  |  |  |  | مسار برنامج OpenSSL – فارغ = openssl في مسار النظام (docs/46) |
-| 45 | ZatcaKeyFile | Short Text | 255 |  |  |  |  | ملف المفتاح الخاص للجهاز – secp256k1، على جهاز آمن؛ لا يُحفظ في البيانات |
-| 46 | ZatcaCertificate | Long Text |  |  |  |  |  | شهادة الجهاز (CSID) |
-| 47 | ZatcaDeviceSerial | Short Text | 36 |  |  |  |  | الرقم التسلسلي للجهاز لدى الهيئة – UUID يُنشأ عند أول تسجيل (docs/47) |
-| 48 | ZatcaBranchName | Short Text | 100 |  |  |  |  | اسم الفرع في شهادة الجهاز |
-| 49 | ZatcaIndustry | Short Text | 100 |  |  |  |  | نشاط المنشأة في شهادة الجهاز |
-| 50 | ZatcaCsr | Long Text |  |  |  |  |  | طلب شهادة الجهاز (CSR) |
-| 51 | ZatcaComplianceToken | Long Text |  |  |  |  |  | شهادة الامتثال (binarySecurityToken) |
-| 52 | ZatcaComplianceSecret | Short Text | 255 |  |  |  |  | الكلمة السرية لشهادة الامتثال – لا تُكتب في سجل الإرسال |
-| 53 | ZatcaRequestId | Short Text | 30 |  |  |  |  | رقم طلب شهادة الامتثال |
-| 54 | ZatcaProductionToken | Long Text |  |  |  |  |  | الشهادة الفعلية (binarySecurityToken) |
-| 55 | ZatcaProductionSecret | Short Text | 255 |  |  |  |  | الكلمة السرية للشهادة الفعلية – لا تُكتب في سجل الإرسال |
-| 56 | ZatcaOnboardEnv | Short Text | 12 |  |  |  |  | البيئة التي سُجّل فيها الجهاز |
-| 57 | ZatcaOnboardStage | Short Text | 20 |  |  |  |  | مرحلة تسجيل الجهاز – COMPLIANCE ثم CHECKED ثم PRODUCTION (docs/47) |
-| 58 | EtaClientId | Short Text | 100 |  |  |  |  | مصر: Client ID لجهاز نقطة البيع – من بوابة المصلحة عند تسجيل الجهاز (docs/48) |
-| 59 | EtaClientSecret | Short Text | 255 |  |  |  |  | مصر: Client Secret لجهاز نقطة البيع – لا يُكتب في سجل الإرسال |
-| 60 | EtaPosSerial | Short Text | 100 |  |  |  |  | مصر: الرقم التسلسلي لجهاز نقطة البيع |
-| 61 | EtaPosOsVersion | Short Text | 50 |  |  |  |  | مصر: نظام تشغيل الجهاز – فارغ = Windows |
-| 62 | EtaPreSharedKey | Short Text | 255 |  |  |  |  | مصر: المفتاح المشترك للجهاز (إن وُجد) |
-| 63 | EtaBranchCode | Short Text | 10 |  |  |  |  | مصر: كود الفرع – فارغ = 0 (الفرع الرئيسي) |
-| 64 | EtaActivityCode | Short Text | 8 |  |  |  |  | مصر: كود النشاط |
-| 65 | EtaGovernate | Short Text | 50 |  |  |  |  | مصر: المحافظة |
-| 66 | EtaLastUUID | Short Text | 64 |  |  |  |  | مصر: معرّف آخر إيصال للجهاز – سلسلة الإيصالات (previousUUID) |
-| 67 | EtaErpClientId | Short Text | 100 |  |  |  |  | مصر: Client ID للبرنامج (الفاتورة الإلكترونية) – docs/49 |
-| 68 | EtaErpClientSecret | Short Text | 255 |  |  |  |  | مصر: Client Secret للبرنامج – لا يُكتب في سجل الإرسال |
-| 69 | EtaSignerPath | Short Text | 255 |  |  |  |  | مصر: برنامج التوقيع (فلاشة التوقيع) – فارغ = النسخة 0.9 بلا توقيع، في بيئة ما قبل الإنتاج فقط |
-| 70 | EtaSignerArgs | Short Text | 255 |  |  |  |  | مصر: معاملات برنامج التوقيع – فارغ = "{IN}" "{OUT}" "{PIN}" |
-| 71 | EtaTokenPin | Short Text | 50 |  |  |  |  | مصر: الرقم السري لفلاشة التوقيع – فارغ إذا كان برنامج التوقيع يطلبه بنفسه |
-| 72 | EInvoiceEnvironment | Short Text | 12 | ✔ | `"TEST"` | `In ("TEST","SIMULATION","PRODUCTION")` |  | بيئة الفاتورة الإلكترونية – السعودية: بوابة المطورين / المحاكاة / الفعلية؛ مصر: ما قبل الإنتاج / الفعلية (docs/45) |
-| 73 | ServerLiveSince | Date/Time |  |  |  |  |  | البيانات الفعلية على SQL Server منذ – يُكتب على الخادم عند ربط البرنامج به (docs/70): لا يُنقل فوقه من ملف Access، والأجهزة الأخرى تُربط بلا مطابقة |
-| 74 | OfficeSyncComputer | Short Text | 64 |  |  |  |  | جهاز مهام المكتب – اسم جهاز Access الذي يحدّث القيود ويرسل الفواتير الإلكترونية تلقائيًا (docs/84)؛ فارغ = لا تشغيل تلقائي |
-| 75 | OfficeSyncMinutes | Number (Integer) |  |  | `15` | `>=0 And <=1440` |  | تشغيل مهام المكتب كل (دقيقة) |
-| 76 | OfficeSyncLastAt | Date/Time |  |  |  |  |  | آخر تشغيل لمهام المكتب |
-| 77 | OfficeSyncLastResult | Short Text | 255 |  |  |  |  | نتيجة آخر تشغيل لمهام المكتب – فارغ = بلا مشكلة |
+| 42 | LoyaltyEnabled | Yes/No |  |  | `False` |  |  | تفعيل نقاط الولاء |
+| 43 | LoyaltyEarnAmount | Currency |  | ✔ | `10` | `>0` |  | نقاط الولاء: كل مبلغ مشتريات يكسب نقطة |
+| 44 | LoyaltyPointValue | Currency |  | ✔ | `0.1` | `>=0` |  | نقاط الولاء: قيمة النقطة عند الاستبدال |
+| 45 | LoyaltyMinRedeem | Number (Long) |  |  | `100` | `>=1` |  | نقاط الولاء: أقل عدد يُستبدل |
+| 46 | LoyaltyCouponDays | Number (Integer) |  |  | `30` | `>=1` |  | نقاط الولاء: صلاحية كوبون الاستبدال (يوم) |
+| 47 | LoyaltyStartDate | Date/Time (تاريخ) |  |  |  |  |  | نقاط الولاء: تحتسب الفواتير من |
+| 48 | CreditBlockDays | Number (Integer) |  |  | `0` | `>=0` |  | إيقاف البيع الآجل لعميل متأخر أكثر من (يوم) |
+| 49 | EInvoiceEnabled | Yes/No |  |  | `False` |  |  | تفعيل الفاتورة الإلكترونية |
+| 50 | OpenSslPath | Short Text | 255 |  |  |  |  | مسار برنامج OpenSSL – فارغ = openssl في مسار النظام (docs/46) |
+| 51 | ZatcaKeyFile | Short Text | 255 |  |  |  |  | ملف المفتاح الخاص للجهاز – secp256k1، على جهاز آمن؛ لا يُحفظ في البيانات |
+| 52 | ZatcaCertificate | Long Text |  |  |  |  |  | شهادة الجهاز (CSID) |
+| 53 | ZatcaDeviceSerial | Short Text | 36 |  |  |  |  | الرقم التسلسلي للجهاز لدى الهيئة – UUID يُنشأ عند أول تسجيل (docs/47) |
+| 54 | ZatcaBranchName | Short Text | 100 |  |  |  |  | اسم الفرع في شهادة الجهاز |
+| 55 | ZatcaIndustry | Short Text | 100 |  |  |  |  | نشاط المنشأة في شهادة الجهاز |
+| 56 | ZatcaCsr | Long Text |  |  |  |  |  | طلب شهادة الجهاز (CSR) |
+| 57 | ZatcaComplianceToken | Long Text |  |  |  |  |  | شهادة الامتثال (binarySecurityToken) |
+| 58 | ZatcaComplianceSecret | Short Text | 255 |  |  |  |  | الكلمة السرية لشهادة الامتثال – لا تُكتب في سجل الإرسال |
+| 59 | ZatcaRequestId | Short Text | 30 |  |  |  |  | رقم طلب شهادة الامتثال |
+| 60 | ZatcaProductionToken | Long Text |  |  |  |  |  | الشهادة الفعلية (binarySecurityToken) |
+| 61 | ZatcaProductionSecret | Short Text | 255 |  |  |  |  | الكلمة السرية للشهادة الفعلية – لا تُكتب في سجل الإرسال |
+| 62 | ZatcaOnboardEnv | Short Text | 12 |  |  |  |  | البيئة التي سُجّل فيها الجهاز |
+| 63 | ZatcaOnboardStage | Short Text | 20 |  |  |  |  | مرحلة تسجيل الجهاز – COMPLIANCE ثم CHECKED ثم PRODUCTION (docs/47) |
+| 64 | EtaClientId | Short Text | 100 |  |  |  |  | مصر: Client ID لجهاز نقطة البيع – من بوابة المصلحة عند تسجيل الجهاز (docs/48) |
+| 65 | EtaClientSecret | Short Text | 255 |  |  |  |  | مصر: Client Secret لجهاز نقطة البيع – لا يُكتب في سجل الإرسال |
+| 66 | EtaPosSerial | Short Text | 100 |  |  |  |  | مصر: الرقم التسلسلي لجهاز نقطة البيع |
+| 67 | EtaPosOsVersion | Short Text | 50 |  |  |  |  | مصر: نظام تشغيل الجهاز – فارغ = Windows |
+| 68 | EtaPreSharedKey | Short Text | 255 |  |  |  |  | مصر: المفتاح المشترك للجهاز (إن وُجد) |
+| 69 | EtaBranchCode | Short Text | 10 |  |  |  |  | مصر: كود الفرع – فارغ = 0 (الفرع الرئيسي) |
+| 70 | EtaActivityCode | Short Text | 8 |  |  |  |  | مصر: كود النشاط |
+| 71 | EtaGovernate | Short Text | 50 |  |  |  |  | مصر: المحافظة |
+| 72 | EtaLastUUID | Short Text | 64 |  |  |  |  | مصر: معرّف آخر إيصال للجهاز – سلسلة الإيصالات (previousUUID) |
+| 73 | EtaErpClientId | Short Text | 100 |  |  |  |  | مصر: Client ID للبرنامج (الفاتورة الإلكترونية) – docs/49 |
+| 74 | EtaErpClientSecret | Short Text | 255 |  |  |  |  | مصر: Client Secret للبرنامج – لا يُكتب في سجل الإرسال |
+| 75 | EtaSignerPath | Short Text | 255 |  |  |  |  | مصر: برنامج التوقيع (فلاشة التوقيع) – فارغ = النسخة 0.9 بلا توقيع، في بيئة ما قبل الإنتاج فقط |
+| 76 | EtaSignerArgs | Short Text | 255 |  |  |  |  | مصر: معاملات برنامج التوقيع – فارغ = "{IN}" "{OUT}" "{PIN}" |
+| 77 | EtaTokenPin | Short Text | 50 |  |  |  |  | مصر: الرقم السري لفلاشة التوقيع – فارغ إذا كان برنامج التوقيع يطلبه بنفسه |
+| 78 | EInvoiceEnvironment | Short Text | 12 | ✔ | `"TEST"` | `In ("TEST","SIMULATION","PRODUCTION")` |  | بيئة الفاتورة الإلكترونية – السعودية: بوابة المطورين / المحاكاة / الفعلية؛ مصر: ما قبل الإنتاج / الفعلية (docs/45) |
+| 79 | ServerLiveSince | Date/Time |  |  |  |  |  | البيانات الفعلية على SQL Server منذ – يُكتب على الخادم عند ربط البرنامج به (docs/70): لا يُنقل فوقه من ملف Access، والأجهزة الأخرى تُربط بلا مطابقة |
+| 80 | OfficeSyncComputer | Short Text | 64 |  |  |  |  | جهاز مهام المكتب – اسم جهاز Access الذي يحدّث القيود ويرسل الفواتير الإلكترونية تلقائيًا (docs/84)؛ فارغ = لا تشغيل تلقائي |
+| 81 | OfficeSyncMinutes | Number (Integer) |  |  | `15` | `>=0 And <=1440` |  | تشغيل مهام المكتب كل (دقيقة) |
+| 82 | OfficeSyncLastAt | Date/Time |  |  |  |  |  | آخر تشغيل لمهام المكتب |
+| 83 | OfficeSyncLastResult | Short Text | 255 |  |  |  |  | نتيجة آخر تشغيل لمهام المكتب – فارغ = بلا مشكلة |
 
 - المفتاح الأساسي: `SettingID`
 - بيانات أساسية: 1 سجل
@@ -210,7 +218,7 @@
 | 5 | Description | Short Text | 100 |  |  |  |  | الوصف |
 
 - المفتاح الأساسي: `SequenceName`
-- بيانات أساسية: 36 سجل
+- بيانات أساسية: 38 سجل
 
 ## Roles
 
@@ -242,7 +250,7 @@
 | 6 | SortOrder | Number (Integer) |  | ✔ | `0` |  |  | الترتيب |
 
 - المفتاح الأساسي: `PermissionKey`
-- بيانات أساسية: 50 سجل
+- بيانات أساسية: 51 سجل
 
 ## RolePermissions
 
@@ -254,7 +262,7 @@
 | 2 | **PermissionKey** 🔑 | Short Text | 50 | ✔ |  |  | `Permissions.PermissionKey` | الصلاحية |
 
 - المفتاح الأساسي: `RoleID, PermissionKey`
-- بيانات أساسية: 97 سجل
+- بيانات أساسية: 99 سجل
 
 ## Employees
 
@@ -318,7 +326,7 @@
 | 10 | HasDelete | Yes/No |  |  | `False` |  |  | فيها حذف |
 
 - المفتاح الأساسي: `ScreenName`
-- بيانات أساسية: 88 سجل
+- بيانات أساسية: 89 سجل
 
 ## UserScreens
 
@@ -1562,6 +1570,50 @@
 - المفتاح الأساسي: `InstallmentLineID`
 - فهرس فريد: `PlanID, InstallmentNo`
 - فهرس عادي: `DueDate`
+
+## LoyaltyMoves
+
+**حركات نقاط الولاء** – نقاط الولاء (docs/118): EARN = نقاط فاتورة بيع لعميل مسجَّل (سطر لكل فاتورة، يُحدَّث بمرتجعاتها: Int(صافي الفاتورة / مبلغ النقطة))، REDEEM = استبدال نقاط بكوبون خصم لمرة واحدة، ADJUST = تعديل يدوي. رصيد العميل = مجموع النقاط.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **MoveID** 🔑 | AutoNumber |  |  |  |  |  | رقم الحركة |
+| 2 | CustomerID | Number (Long) |  | ✔ |  |  | `Customers.CustomerID` | العميل |
+| 3 | MoveDate | Date/Time |  | ✔ | `Now()` |  |  | التاريخ |
+| 4 | MoveType | Short Text | 10 | ✔ | `"EARN"` | `In ("EARN","REDEEM","ADJUST")` |  | نوع الحركة |
+| 5 | SalesInvoiceID | Number (Long) |  |  |  |  | `SalesInvoices.SalesInvoiceID` | الفاتورة – الكسب فقط |
+| 6 | Points | Number (Long) |  | ✔ | `0` |  |  | النقاط – موجبة للكسب، سالبة للاستبدال |
+| 7 | EarnAmount | Currency |  | ✔ | `0` | `>=0` |  | مبلغ النقطة – الكسب: مبلغ النقطة يوم حُسبت الفاتورة |
+| 8 | PointValue | Currency |  | ✔ | `0` | `>=0` |  | قيمة النقطة – عند الاستبدال |
+| 9 | CouponID | Number (Long) |  |  |  |  | `Coupons.CouponID` | الكوبون – كوبون الاستبدال |
+| 10 | Notes | Short Text | 255 |  |  |  |  | ملاحظات |
+| 11 | EmployeeID | Number (Long) |  |  |  |  |  | الموظف – بدون علاقة |
+| 12 | CreatedAt | Date/Time |  | ✔ | `Now()` |  |  | تاريخ الإنشاء |
+
+- المفتاح الأساسي: `MoveID`
+- فهرس فريد (يتجاهل الفارغ): `SalesInvoiceID`
+- فهرس عادي: `CustomerID`
+- فهرس فريد (يتجاهل الفارغ): `CouponID`
+
+## GiftCards
+
+**بطاقات الهدايا** – بطاقة هدية مسبقة الدفع (docs/118): تُباع بسند قبض نقدي على عميل خاص بالبطاقة (اسمه كود البطاقة)، فرصيدها = الرصيد الدائن لذلك العميل؛ تُستعمل في نقطة البيع ببيع آجل على عميل البطاقة، حتى ينفد رصيدها.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **GiftCardID** 🔑 | AutoNumber |  |  |  |  |  | رقم البطاقة |
+| 2 | CardCode | Short Text | 20 | ✔ |  |  |  | كود البطاقة |
+| 3 | CustomerID | Number (Long) |  | ✔ |  |  | `Customers.CustomerID` | عميل البطاقة |
+| 4 | Amount | Currency |  | ✔ | `0` | `>0` |  | قيمة البطاقة |
+| 5 | HolderName | Short Text | 100 |  |  |  |  | اسم صاحب البطاقة |
+| 6 | PaymentID | Number (Long) |  |  |  |  | `CustomerPayments.PaymentID` | سند القبض |
+| 7 | Notes | Short Text | 255 |  |  |  |  | ملاحظات |
+| 8 | EmployeeID | Number (Long) |  |  |  |  |  | الموظف – بدون علاقة |
+| 9 | CreatedAt | Date/Time |  | ✔ | `Now()` |  |  | تاريخ الإنشاء |
+
+- المفتاح الأساسي: `GiftCardID`
+- فهرس فريد: `CardCode`
+- فهرس فريد: `CustomerID`
 
 ## SupplierAllocations
 

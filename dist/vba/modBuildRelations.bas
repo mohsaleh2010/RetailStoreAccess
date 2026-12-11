@@ -25,7 +25,7 @@ Private Const REL_CASCADE_DELETE As Long = 4096    ' dbRelationDeleteCascade
 Private Const REL_DONT_ENFORCE As Long = 2         ' dbRelationDontEnforce
 Private Const ERR_HAS_RELATED_RECORDS As Long = 3200
 Private Const ERR_RELATED_RECORD_REQUIRED As Long = 3201
-Private Const EXPECTED_RELATION_COUNT As Long = 239
+Private Const EXPECTED_RELATION_COUNT As Long = 244
 
 Private m_db As DAO.Database
 Private m_created As Long
@@ -526,6 +526,11 @@ Private Function RelationSpecs() As Collection
     c.Add Array("FK_InstallmentPlans_SalesInvoiceID", "SalesInvoices", "SalesInvoiceID", "InstallmentPlans", "SalesInvoiceID", 0&)
     c.Add Array("FK_InstallmentPlans_CustomerID", "Customers", "CustomerID", "InstallmentPlans", "CustomerID", 0&)
     c.Add Array("FK_InstallmentLines_PlanID", "InstallmentPlans", "PlanID", "InstallmentLines", "PlanID", 4096&)
+    c.Add Array("FK_LoyaltyMoves_CustomerID", "Customers", "CustomerID", "LoyaltyMoves", "CustomerID", 0&)
+    c.Add Array("FK_LoyaltyMoves_SalesInvoiceID", "SalesInvoices", "SalesInvoiceID", "LoyaltyMoves", "SalesInvoiceID", 0&)
+    c.Add Array("FK_LoyaltyMoves_CouponID", "Coupons", "CouponID", "LoyaltyMoves", "CouponID", 0&)
+    c.Add Array("FK_GiftCards_CustomerID", "Customers", "CustomerID", "GiftCards", "CustomerID", 0&)
+    c.Add Array("FK_GiftCards_PaymentID", "CustomerPayments", "PaymentID", "GiftCards", "PaymentID", 0&)
     c.Add Array("FK_SupplierAllocations_PaymentID", "SupplierPayments", "PaymentID", "SupplierAllocations", "PaymentID", 4096&)
     c.Add Array("FK_SupplierAllocations_PurchaseInvoiceID", "PurchaseInvoices", "PurchaseInvoiceID", "SupplierAllocations", "PurchaseInvoiceID", 0&)
     c.Add Array("FK_Expenses_ExpenseTypeID", "ExpenseTypes", "ExpenseTypeID", "Expenses", "ExpenseTypeID", 0&)

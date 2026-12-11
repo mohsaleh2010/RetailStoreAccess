@@ -303,6 +303,16 @@ TABLES: List[Table] = [
                   note="0 = بلا حد أدنى؛ مصر: الحد الأدنى لأجر الاشتراك في السنة (docs/116)"),
             money("SalaryTaxExemption", "ضريبة كسب العمل: الإعفاء الشخصي السنوي", default="20000",
                   note="مصر فقط (docs/117): يُطرح من الدخل السنوي قبل الشرائح"),
+            # loyalty points (docs/118)
+            bool_("LoyaltyEnabled", "تفعيل نقاط الولاء", "False"),
+            money("LoyaltyEarnAmount", "نقاط الولاء: كل مبلغ مشتريات يكسب نقطة", default="10", rule=">0",
+                  rule_text="مبلغ النقطة يجب أن يكون أكبر من صفر"),
+            money("LoyaltyPointValue", "نقاط الولاء: قيمة النقطة عند الاستبدال", default="0.1"),
+            long_("LoyaltyMinRedeem", "نقاط الولاء: أقل عدد يُستبدل", default="100", rule=">=1",
+                  rule_text="أقل عدد للاستبدال نقطة واحدة"),
+            int_("LoyaltyCouponDays", "نقاط الولاء: صلاحية كوبون الاستبدال (يوم)", default="30", rule=">=1",
+                 rule_text="صلاحية الكوبون يوم واحد على الأقل"),
+            date_("LoyaltyStartDate", "نقاط الولاء: تحتسب الفواتير من", required=False, default=None),
             int_("CreditBlockDays", "إيقاف البيع الآجل لعميل متأخر أكثر من (يوم)", default="0", rule=">=0",
                  rule_text="عدد الأيام لا يكون سالبًا"),
             bool_("EInvoiceEnabled", "تفعيل الفاتورة الإلكترونية", "False"),
@@ -391,6 +401,8 @@ TABLES: List[Table] = [
             ("SALES_ORDER", "SO-", 1, 6, "طلبيات العملاء"),
             ("PURCHASE_ORDER", "PO-", 1, 6, "أوامر الشراء"),
             ("QUOTATION", "QT-", 1, 6, "عروض الأسعار للعملاء"),
+            ("LOYALTY_COUPON", "LP-", 1, 6, "كوبونات استبدال نقاط الولاء"),
+            ("GIFT_CARD", "GC-", 1, 6, "بطاقات الهدايا"),
             ("REP_DAY", "RD-", 1, 6, "أيام المندوبين (البيع من السيارة)"),
             ("PRODUCT_CODE", "P", 1, 5, "أكواد المنتجات"),
             ("ZATCA_ICV", None, 1, 0, "عدّاد ICV لمستندات فاتورة"),
@@ -459,6 +471,7 @@ TABLES: List[Table] = [
             ("CUSTOMERS", "إدارة العملاء", "العملاء", 20),
             ("CUSTOMER_PAYMENTS", "سندات القبض", "العملاء", 21),
             ("INSTALLMENTS", "البيع بالتقسيط: جداول الأقساط وتحصيلها", "العملاء", 22),
+            ("LOYALTY", "نقاط الولاء وبطاقات الهدايا", "العملاء", 23),
             ("PURCHASES", "فواتير المشتريات", "المشتريات", 30),
             ("PURCHASE_RETURN", "مرتجعات المشتريات", "المشتريات", 31),
             ("PURCHASE_ORDERS", "أوامر الشراء واقتراح الشراء", "المشتريات", 32),
@@ -1844,6 +1857,49 @@ TABLES: List[Table] = [
     ),
 
     Table(
+        "LoyaltyMoves", "حركات نقاط الولاء",
+        "نقاط الولاء (docs/118): EARN = نقاط فاتورة بيع لعميل مسجَّل (سطر لكل فاتورة، يُحدَّث بمرتجعاتها: "
+        "Int(صافي الفاتورة / مبلغ النقطة))، REDEEM = استبدال نقاط بكوبون خصم لمرة واحدة، ADJUST = تعديل يدوي. "
+        "رصيد العميل = مجموع النقاط.",
+        [
+            auto("MoveID", "رقم الحركة"),
+            long_("CustomerID", "العميل", required=True, fk="Customers.CustomerID"),
+            datetime_("MoveDate", "التاريخ", required=True, default="Now()"),
+            text("MoveType", 10, "نوع الحركة", required=True, default='"EARN"', rule='In ("EARN","REDEEM","ADJUST")',
+                 rule_text="نوع الحركة: كسب أو استبدال أو تعديل"),
+            long_("SalesInvoiceID", "الفاتورة", fk="SalesInvoices.SalesInvoiceID", note="الكسب فقط"),
+            long_("Points", "النقاط", required=True, default="0", note="موجبة للكسب، سالبة للاستبدال"),
+            money("EarnAmount", "مبلغ النقطة", note="الكسب: مبلغ النقطة يوم حُسبت الفاتورة"),
+            money("PointValue", "قيمة النقطة", note="عند الاستبدال"),
+            long_("CouponID", "الكوبون", fk="Coupons.CouponID", note="كوبون الاستبدال"),
+            text("Notes", 255, "ملاحظات"),
+            long_("EmployeeID", "الموظف", note="بدون علاقة"),
+            created_at(),
+        ],
+        pk=["MoveID"],
+        indexes=[ux("SalesInvoiceID", ignore_nulls=True), ix("CustomerID"), ux("CouponID", ignore_nulls=True)],
+    ),
+
+    Table(
+        "GiftCards", "بطاقات الهدايا",
+        "بطاقة هدية مسبقة الدفع (docs/118): تُباع بسند قبض نقدي على عميل خاص بالبطاقة (اسمه كود البطاقة)، فرصيدها "
+        "= الرصيد الدائن لذلك العميل؛ تُستعمل في نقطة البيع ببيع آجل على عميل البطاقة، حتى ينفد رصيدها.",
+        [
+            auto("GiftCardID", "رقم البطاقة"),
+            text("CardCode", 20, "كود البطاقة", required=True),
+            long_("CustomerID", "عميل البطاقة", required=True, fk="Customers.CustomerID"),
+            money("Amount", "قيمة البطاقة", rule=">0", rule_text="قيمة البطاقة يجب أن تكون أكبر من صفر"),
+            text("HolderName", 100, "اسم صاحب البطاقة"),
+            long_("PaymentID", "سند القبض", fk="CustomerPayments.PaymentID"),
+            text("Notes", 255, "ملاحظات"),
+            long_("EmployeeID", "الموظف", note="بدون علاقة"),
+            created_at(),
+        ],
+        pk=["GiftCardID"],
+        indexes=[ux("CardCode"), ux("CustomerID")],
+    ),
+
+    Table(
         "SupplierAllocations", "ربط سندات الصرف بفواتير الشراء",
         "كم من سند الصرف سدّد كل فاتورة شراء آجلة. ما لا يُربط بفاتورة يسدد أقدم الفواتير استحقاقًا.",
         [
@@ -3033,6 +3089,7 @@ SCREEN_LIST = [
     ("frmZatcaSetup", "إعداد ربط منصة فاتورة", "النظام", "SETTINGS", False, True, False),
     ("frmEtaSetup", "إعداد ربط منظومة الإيصال الإلكتروني", "النظام", "SETTINGS", False, True, False),
     ("frmInstallments", "البيع بالتقسيط", "العملاء", "INSTALLMENTS", True, False, True),
+    ("frmLoyalty", "نقاط الولاء وبطاقات الهدايا", "العملاء", "LOYALTY", True, True, True),
 ]
 
 

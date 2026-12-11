@@ -934,6 +934,33 @@ FROM (([dbo].[qryInstallmentStatus] AS s INNER JOIN [dbo].[InstallmentPlans] AS 
      INNER JOIN [dbo].[Customers] AS c ON p.CustomerID = c.CustomerID
 WHERE s.LeftPart > 0 AND s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0);
 GO
+CREATE OR ALTER VIEW [dbo].[qryLoyaltyReturns] AS
+-- مجموع مرتجعات كل فاتورة بيع (لنقاط الولاء، docs/118)
+SELECT SalesInvoiceID, Sum(TotalAmount) AS SumReturned
+FROM [dbo].[SalesReturns]
+GROUP BY SalesInvoiceID;
+GO
+CREATE OR ALTER VIEW [dbo].[qryLoyaltyBalance] AS
+-- رصيد نقاط كل عميل: المكتسب والمستبدل والتعديلات (docs/118)
+SELECT CustomerID, Sum(Points) AS Balance, Sum(IIF(MoveType = N'EARN', Points, 0)) AS Earned,
+       Sum(IIF(MoveType = N'REDEEM', -Points, 0)) AS Redeemed, Sum(IIF(MoveType = N'ADJUST', Points, 0)) AS Adjusted
+FROM [dbo].[LoyaltyMoves]
+GROUP BY CustomerID;
+GO
+CREATE OR ALTER VIEW [dbo].[LoyaltyBalanceQuery] AS
+-- أرصدة نقاط الولاء للعملاء وقيمتها (docs/118)
+SELECT b.CustomerID, c.CustomerName, c.Mobile, b.Earned, b.Redeemed, b.Adjusted, b.Balance AS Points,
+       b.Balance * CAST(COALESCE(st.LoyaltyPointValue, 0) AS MONEY) AS PointsValue
+FROM [dbo].[qryLoyaltyBalance] AS b INNER JOIN [dbo].[Customers] AS c ON b.CustomerID = c.CustomerID, [dbo].[Settings] AS st
+WHERE st.SettingID = 1;
+GO
+CREATE OR ALTER VIEW [dbo].[GiftCardQuery] AS
+-- بطاقات الهدايا: القيمة والمستعمل والرصيد الباقي (docs/118)
+SELECT g.GiftCardID, g.CardCode, g.HolderName, g.CreatedAt, g.Amount, g.CustomerID,
+       IIF(c.CurrentBalance < 0, -c.CurrentBalance, 0) AS CardBalance,
+       g.Amount + IIF(c.CurrentBalance < 0, c.CurrentBalance, 0) AS SpentAmount
+FROM [dbo].[GiftCards] AS g INNER JOIN [dbo].[Customers] AS c ON g.CustomerID = c.CustomerID;
+GO
 CREATE OR ALTER VIEW [dbo].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -4019,6 +4046,33 @@ FROM (([en].[qryInstallmentStatus] AS s INNER JOIN [dbo].[InstallmentPlans] AS p
      INNER JOIN [en].[qryLocCustomers] AS c ON p.CustomerID = c.CustomerID
 WHERE s.LeftPart > 0 AND s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0);
 GO
+CREATE OR ALTER VIEW [en].[qryLoyaltyReturns] AS
+-- مجموع مرتجعات كل فاتورة بيع (لنقاط الولاء، docs/118)
+SELECT SalesInvoiceID, Sum(TotalAmount) AS SumReturned
+FROM [dbo].[SalesReturns]
+GROUP BY SalesInvoiceID;
+GO
+CREATE OR ALTER VIEW [en].[qryLoyaltyBalance] AS
+-- رصيد نقاط كل عميل: المكتسب والمستبدل والتعديلات (docs/118)
+SELECT CustomerID, Sum(Points) AS Balance, Sum(IIF(MoveType = N'EARN', Points, 0)) AS Earned,
+       Sum(IIF(MoveType = N'REDEEM', -Points, 0)) AS Redeemed, Sum(IIF(MoveType = N'ADJUST', Points, 0)) AS Adjusted
+FROM [dbo].[LoyaltyMoves]
+GROUP BY CustomerID;
+GO
+CREATE OR ALTER VIEW [en].[LoyaltyBalanceQuery] AS
+-- أرصدة نقاط الولاء للعملاء وقيمتها (docs/118)
+SELECT b.CustomerID, c.CustomerName, c.Mobile, b.Earned, b.Redeemed, b.Adjusted, b.Balance AS Points,
+       b.Balance * CAST(COALESCE(st.LoyaltyPointValue, 0) AS MONEY) AS PointsValue
+FROM [en].[qryLoyaltyBalance] AS b INNER JOIN [en].[qryLocCustomers] AS c ON b.CustomerID = c.CustomerID, [dbo].[Settings] AS st
+WHERE st.SettingID = 1;
+GO
+CREATE OR ALTER VIEW [en].[GiftCardQuery] AS
+-- بطاقات الهدايا: القيمة والمستعمل والرصيد الباقي (docs/118)
+SELECT g.GiftCardID, g.CardCode, g.HolderName, g.CreatedAt, g.Amount, g.CustomerID,
+       IIF(c.CurrentBalance < 0, -c.CurrentBalance, 0) AS CardBalance,
+       g.Amount + IIF(c.CurrentBalance < 0, c.CurrentBalance, 0) AS SpentAmount
+FROM [dbo].[GiftCards] AS g INNER JOIN [dbo].[Customers] AS c ON g.CustomerID = c.CustomerID;
+GO
 CREATE OR ALTER VIEW [en].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -6232,5 +6286,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'59cee182af1b' AS Version;
+SELECT N'99a57bf412af' AS Version;
 GO

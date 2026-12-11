@@ -31,6 +31,7 @@ Private Sub D1_1()
     LangAdd "Êã ÇáäÓÎ áßä ÊÚĞÑ İÊÍ ÇáäÓÎÉ ááÊÍŞŞ ãäåÇ. ÃÚÏ ÇáãÍÇæáÉ ÈÚÏ ÅÛáÇŞ ÇáÈÑäÇãÌ Úáì ÇáÃÌåÒÉ ÇáÃÎÑì", "Copied, but the copy could not be opened to check it. Try again after closing the program on the other computers"
     LangAdd "ØÇÈŞ ÇáÚãáíÇÊ ÇáÙÇåÑÉ İí ÇáßÔİ¡ æÓÌøá ãÇ İí ÇáßÔİ æáã íõÓÌóøá (ÚãæáÇÊ¡ İæÇÆÏ...) ßÍÑßÉ ÈäßíÉ", "Match the transactions shown on the statement, and record what is on the statement but not in the books (fees, interest...) as a bank transaction"
     LangAdd "ÎÕã áÕäİ Ãæ ÊÕäíİ Ãæ áßá ÇáÃÕäÇİ¡ æÇÔÊÑö æÇÍÕáº íõØÈøŞ İí äŞØÉ ÇáÈíÚ ÇáÚÑÖ ÇáÓÇÑí íæã ÇáÈíÚ", "A discount on a product, a category or all products, and buy and get, the POS applies the promotion valid on the sale day"
+    LangAdd "äŞÇØ Úáì ãÔÊÑíÇÊ ÇáÚãáÇÁ ÊõÓÊÈÏá ÈßæÈæä ÎÕã¡ æÈØÇŞÇÊ åÏÇíÇ ãÓÈŞÉ ÇáÏİÚ ÊõÕÑİ İí äŞØÉ ÇáÈíÚ", "Points on the purchases of customers redeemed as a discount coupon, and prepaid gift cards spent at the POS"
     LangAdd "áÇ íæÌÏ ãæÙİæä İí ãÓíÑ ÇáÑæÇÊÈ: ÍÏøÏ «İí ãÓíÑ ÇáÑæÇÊÈ» æÇáÑÇÊÈ ÇáÃÓÇÓí İí ÔÇÔÉ ÇáãÓÊÎÏãíä", "No employees on payroll: set On payroll and the basic salary in the Users screen"
     LangAdd "ÊÍãíá ÇáÓíÇÑÉ¡ æÇáÈíÚ æÇáãÑÊÌÚ æÇáÊÍÕíá ÈÇÓã ÇáãäÏæÈ¡ Ëã ÌÑÏ ÇáÓíÇÑÉ æÊÕİíÉ ÕäÏæŞ ÇáÚåÏÉ", "Load the van, sell, take returns and collect in the rep name, then count the van and close the custody box"
     LangAdd "ãÓæÏÉ ÈÇáÃÕäÇİ¡ Ëã «ÊÑÍíá»: ÊõÎÕã ãä ÇáãÑÓöá æÊõÖÇİ ááãÓÊáã¡ Ãæ ÊÈŞì ÈÇáØÑíŞ ÍÊì íÓÊáãåÇ", "A draft with the products, then Post: they leave the sender and enter the receiver, or stay in transit until received"
@@ -71,6 +72,7 @@ Private Sub D1_1()
     LangAdd "ááÕäİ ÍÑßÇÊ İí åĞÇ ÇáãÎÒä: ÇáÑÕíÏ ÇáÇİÊÊÇÍí íßæä ŞÈá Ãí ÍÑßÉ. ÕÍøÍ ÇáßãíÉ ÈÇáÌÑÏ", "The product has moves in this warehouse: the opening balance comes before any move. Correct the quantity with a stock count"
     LangAdd "åĞÇ ÇáÑÕíÏ ãÑÍøá. áÊÚÏíáå ÃáÛö ÊÑÍíáå ÈÒÑ ÇáÍĞİ İí ÓØÑå¡ Ëã ÚÏøáå æÑÍøáå ãä ÌÏíÏ", "This balance is posted. To change it, unpost it with the delete button of its line, then edit and post it again"
     LangAdd "ÇáÊÍæíá íÏÎá ÇáÕäÏæŞ ÇáãÓÊáã ÚäÏ ÊÃßíÏ ÇÓÊáÇãå¡ æÍÊì Ğáß İí ÍÓÇÈ «äŞÏíÉ ÈÇáØÑíŞ", "A transfer enters the receiving box when its receipt is confirmed, until then it is in the account: Cash in transit"
+    LangAdd "ÊõÕÑİ ÇáÈØÇŞÉ ÈÈíÚ ÂÌá Úáì ÚãíáåÇ İí äŞØÉ ÇáÈíÚ¡ æÇáßæÈæä íõßÊÈ İí ÎÇäÉ ÇáßæÈæä", "A card is spent by a credit sale to its customer at the POS, and a coupon is typed in the coupon box"
     LangAdd "ÓÌá ÇáÃÕæá æŞíÏ ÔÑÇÆåÇ¡ æÇáÅåáÇß ÈÇáŞÓØ ÇáËÇÈÊ Ãæ ÇáãÊäÇŞÕ¡ æÇáÈíÚ Ãæ ÇáÇÓÊÈÚÇÏ", "The asset register and purchase entries, straight line or declining balance depreciation, sale or disposal"
     LangAdd "áÇ íãßä ÇáÍİÙ: ÊæÌÏ ŞíãÉ ãßÑÑÉ İí ÍŞá íÌÈ Ãä íßæä İÑíÏğÇ (ãËá ÇáßæÏ Ãæ ÇáÈÇÑßæÏ", "Cannot save: a value is repeated in a field that must be unique (such as the code or the barcode"
     LangAdd "áíÓ ááãäÏæÈ ÕäÏæŞ ÚåÏÉ äÔØ. ÃäÔÆå İí «ÇáÕäÇÏíŞ» ÈäæÚ «ÚåÏÉ ãäÏæÈ» æÇÎÊÑ ÇáãäÏæÈ", "The rep has no active custody box. Create it in Cash boxes with the type Rep custody and choose the rep"
@@ -132,16 +134,17 @@ Private Sub D1_1()
     LangAdd "ÇáÏÎæá ÇáÃæá: ÇÓã ÇáãÓÊÎÏã admin ÈÏæä ßáãÉ ãÑæÑ¡ æÓíõØáÈ ãäß ÊÚííäåÇ", "First login: user name admin with no password, and you will be asked to set one"
     LangAdd "Êã ÊÛííÑ ßáãÉ ãÑæÑ ÇáãÈÑãÌ. ÇÏÎá ÈÇÓã developer æßáãÉ ÇáãÑæÑ ÇáÌÏíÏÉ", "The developer password was changed. Log in as developer with the new password"
     LangAdd "İí ÔÇÔÉ İÇÊæÑÉ ÇáãÔÊÑíÇÊ İÇÊæÑÉ áã ÊõÍİÙ ÈÚÏ. ÇÍİÙåÇ Ãæ ÇãÓÍåÇ ÃæáğÇ", "The purchase invoice screen has an unsaved invoice. Save or clear it first"
-    LangAdd "áßá ÓØÑ ÚÑÖ æÇÍÏ: ÇáÃßÈÑ ÎÕãğÇº ÎÕã ÇáÚÑÖ áÇ íõÍÓÈ ãä ÍÏ ÎÕã ÇáßÇÔíÑ", "One promotion per line, the biggest discount, the promotion discount is not counted in the cashier discount limit"
-    LangAdd "ÇáÃÑÕÏÉ ÇáÏÇÆäÉ (ÑÃÓ ÇáãÇá æÇáÇáÊÒÇãÇÊ) ÃßÈÑ ãä ÇáãÏíäÉ ÈåĞÇ ÇáãÈáÛ", "The credit balances (capital and liabilities) exceed the debit balances by this amount"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "áßá ÓØÑ ÚÑÖ æÇÍÏ: ÇáÃßÈÑ ÎÕãğÇº ÎÕã ÇáÚÑÖ áÇ íõÍÓÈ ãä ÍÏ ÎÕã ÇáßÇÔíÑ", "One promotion per line, the biggest discount, the promotion discount is not counted in the cashier discount limit"
+    LangAdd "ÇáÃÑÕÏÉ ÇáÏÇÆäÉ (ÑÃÓ ÇáãÇá æÇáÇáÊÒÇãÇÊ) ÃßÈÑ ãä ÇáãÏíäÉ ÈåĞÇ ÇáãÈáÛ", "The credit balances (capital and liabilities) exceed the debit balances by this amount"
     LangAdd "ÇáÑÕíÏ ÇáÇİÊÊÇÍí íõÓÌóøá ãÑÉ æÇÍÏÉ ŞÈá Ãí ÍÑßÉ Úáì ÇáãäÊÌ İí ÇáãÎÒä", "The opening balance is recorded once, before any move of the product in the warehouse"
     LangAdd "ÊÓÌíá ÇáÔíß íÓÏÏ ÑÕíÏ ÇáÚãíá Ãæ ÇáãæÑÏ¡ Ëã íõÍÕóøá İí ÇáÈäß Ãæ íÑÊÏ", "Recording the cheque pays the balance of the customer or supplier, then it is collected in the bank or bounces"
     LangAdd "ÍÓÇÈ ÇáÃÕá ÍÓÇÈ İÑÚí ãä ÇáÃÕæá ÛíÑ ÇáãÊÏÇæáÉ (12)¡ ÛíÑ ãÌãÚ ÇáÅåáÇß", "The asset account is a sub-account of the non-current assets (12), not the accumulated depreciation"
     LangAdd "áã ÊõÚíóøä ßáãÉ ãÑæÑ áåĞÇ ÇáãÓÊÎÏã ÈÚÏ. ÇØáÈ ãä ãÏíÑ ÇáäÙÇã ÊÚííäåÇ", "No password is set for this user yet. Ask the system administrator to set one"
     LangAdd "ãÇ ÑõÈØ ÈÇáİÇÊæÑÉ ãä ÓäÏÇÊ ÇáŞÈÖ æãÑÊÌÚÇÊåÇ¡ æíÓÏÏ ÇáÃŞÓÇØ ÈÊÑÊíÈåÇ", "What receipt vouchers and returns linked to the invoice, paying the instalments in their order"
+    LangAdd "äŞÇØ ÇáæáÇÁ ÛíÑ ãİÚóøáÉ: İÚøáåÇ ãä ÔÇÔÉ äŞÇØ ÇáæáÇÁ æÈØÇŞÇÊ ÇáåÏÇíÇ", "Loyalty points are off: turn them on in the loyalty points and gift cards screen"
     LangAdd "íÌÈ Ãä íßæä ÇáÈÑäÇãÌ ãÛáŞğÇ Úáì ßá ÇáÃÌåÒÉ ÇáÃÎÑì. åá ÊÑíÏ ÇáãÊÇÈÚÉ", "The program must be closed on all other computers. Do you want to continue"
     LangAdd "ÇÈÏÃ ÌÑÏğÇ¡ ÃÏÎá ÇáßãíÉ ÇáİÚáíÉ Ãæ ÇãÓÍ ÇáÈÇÑßæÏ¡ Ëã ÑÍøá ÇáİÑæŞÇÊ", "Start a count, enter the actual quantity or scan the barcode, then post the differences"
     LangAdd "ÇáÔÇÔÇÊ ÇáÊí íİÊÍåÇ ßá ãÓÊÎÏã¡ æÇáÅÖÇİÉ æÇáÊÚÏíá æÇáÍĞİ İí ßá ÔÇÔÉ", "The screens each user opens, and add, edit and delete in each screen"
@@ -254,14 +257,10 @@ Private Sub D1_2()
     LangAdd "ÇßÊÈ ÓÈÈ ÇáÍÑßÉ İí ÇáãáÇÍÙÇÊ (ãËÇá: ÊÇáİ¡ åÏíÉ ãä ÇáãæÑÏ", "Type the reason for the move in the notes (example: damaged, gift from the supplier"
     LangAdd "ÇáÅÚÏÇÏ ãßÊãá. İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ", "The setup is complete. Enable sending in the e-invoicing screen"
     LangAdd "ÇáÅáÛÇÁ ááİÇÊæÑÉ ÇáÅáßÊÑæäíÉ İŞØ. ÇáÅíÕÇá íõÕÍóøÍ ÈãÑÊÌÚ", "Only an e-invoice can be cancelled. A receipt is corrected by a return"
-    LangAdd "ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ ÛíÑ ãİÚøáÉ: ÇáãåÇã ÊÍÏøË ÇáŞíæÏ İŞØ", "E-invoicing is off: the tasks update the journal only"
-    LangAdd "ÇáãÈáÛ ÇáãÏİæÚ (F8) - ÇÊÑßå İÇÑÛğÇ ÅĞÇ ÏİÚ ÇáãÈáÛ ÈÇáÖÈØ", "Amount paid (F8) - leave it empty if the exact amount is paid"
-    LangAdd "ÇáãÊÈŞí ãä ßá İÇÊæÑÉ ÂÌáÉ ÍÓÈ ÊÃÎíÑåÇ Úä ÊÇÑíÎ ÇáÇÓÊÍŞÇŞ", "The remainder of each credit invoice by its delay after the due date"
 End Sub
 
 Private Sub D1_3()
-    LangAdd "ÏæÑ ãÏíÑ ÇáäÙÇã íãáß ßá ÇáÕáÇÍíÇÊ ÏÇÆãğÇ æáÇ íãßä ÊŞííÏå", "The system administrator role always has all the permissions and cannot be restricted"
-    LangAdd "ÑÕíÏ ÇáãÎÒæä íõÏÎá İí ŞÓã «ÇáãÎÒæä»: ßãíÉ æÊßáİÉ áßá Õäİ", "The stock balance is entered in the Stock part: quantity and cost of each item"
-    LangAdd "ÑİÖÊ ÇáåíÆÉ ÈíÇäÇÊ ÇáÏÎæá (ÔåÇÏÉ ÇáÌåÇÒ Ãæ ÇáßáãÉ ÇáÓÑíÉ", "ZATCA refused the credentials (device certificate or secret"
-    LangAdd "Úáì ÇáÃÕá ŞíæÏ ÅåáÇß: áÇ ÊÊÛíÑ ÈíÇäÇÊå ÇáãÇáíÉ æáÇ íõÍĞİ", "The asset has depreciation entries: its financial data do not change and it is not deleted"
+    LangAdd "ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ ÛíÑ ãİÚøáÉ: ÇáãåÇã ÊÍÏøË ÇáŞíæÏ İŞØ", "E-invoicing is off: the tasks update the journal only"
+    LangAdd "ÇáãÈáÛ ÇáãÏİæÚ (F8) - ÇÊÑßå İÇÑÛğÇ ÅĞÇ ÏİÚ ÇáãÈáÛ ÈÇáÖÈØ", "Amount paid (F8) - leave it empty if the exact amount is paid"
+    LangAdd "ÇáãÊÈŞí ãä ßá İÇÊæÑÉ ÂÌáÉ ÍÓÈ ÊÃÎíÑåÇ Úä ÊÇÑíÎ ÇáÇÓÊÍŞÇŞ", "The remainder of each credit invoice by its delay after the due date"
 End Sub

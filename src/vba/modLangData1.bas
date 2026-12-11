@@ -31,6 +31,7 @@ Private Sub D1_1()
     LangAdd "تم النسخ لكن تعذر فتح النسخة للتحقق منها. أعد المحاولة بعد إغلاق البرنامج على الأجهزة الأخرى", "Copied, but the copy could not be opened to check it. Try again after closing the program on the other computers"
     LangAdd "طابق العمليات الظاهرة في الكشف، وسجّل ما في الكشف ولم يُسجَّل (عمولات، فوائد...) كحركة بنكية", "Match the transactions shown on the statement, and record what is on the statement but not in the books (fees, interest...) as a bank transaction"
     LangAdd "خصم لصنف أو تصنيف أو لكل الأصناف، واشترِ واحصل؛ يُطبّق في نقطة البيع العرض الساري يوم البيع", "A discount on a product, a category or all products, and buy and get, the POS applies the promotion valid on the sale day"
+    LangAdd "نقاط على مشتريات العملاء تُستبدل بكوبون خصم، وبطاقات هدايا مسبقة الدفع تُصرف في نقطة البيع", "Points on the purchases of customers redeemed as a discount coupon, and prepaid gift cards spent at the POS"
     LangAdd "لا يوجد موظفون في مسير الرواتب: حدّد «في مسير الرواتب» والراتب الأساسي في شاشة المستخدمين", "No employees on payroll: set On payroll and the basic salary in the Users screen"
     LangAdd "تحميل السيارة، والبيع والمرتجع والتحصيل باسم المندوب، ثم جرد السيارة وتصفية صندوق العهدة", "Load the van, sell, take returns and collect in the rep name, then count the van and close the custody box"
     LangAdd "مسودة بالأصناف، ثم «ترحيل»: تُخصم من المرسِل وتُضاف للمستلم، أو تبقى بالطريق حتى يستلمها", "A draft with the products, then Post: they leave the sender and enter the receiver, or stay in transit until received"
@@ -71,6 +72,7 @@ Private Sub D1_1()
     LangAdd "للصنف حركات في هذا المخزن: الرصيد الافتتاحي يكون قبل أي حركة. صحّح الكمية بالجرد", "The product has moves in this warehouse: the opening balance comes before any move. Correct the quantity with a stock count"
     LangAdd "هذا الرصيد مرحّل. لتعديله ألغِ ترحيله بزر الحذف في سطره، ثم عدّله ورحّله من جديد", "This balance is posted. To change it, unpost it with the delete button of its line, then edit and post it again"
     LangAdd "التحويل يدخل الصندوق المستلم عند تأكيد استلامه، وحتى ذلك في حساب «نقدية بالطريق", "A transfer enters the receiving box when its receipt is confirmed, until then it is in the account: Cash in transit"
+    LangAdd "تُصرف البطاقة ببيع آجل على عميلها في نقطة البيع، والكوبون يُكتب في خانة الكوبون", "A card is spent by a credit sale to its customer at the POS, and a coupon is typed in the coupon box"
     LangAdd "سجل الأصول وقيد شرائها، والإهلاك بالقسط الثابت أو المتناقص، والبيع أو الاستبعاد", "The asset register and purchase entries, straight line or declining balance depreciation, sale or disposal"
     LangAdd "لا يمكن الحفظ: توجد قيمة مكررة في حقل يجب أن يكون فريدًا (مثل الكود أو الباركود", "Cannot save: a value is repeated in a field that must be unique (such as the code or the barcode"
     LangAdd "ليس للمندوب صندوق عهدة نشط. أنشئه في «الصناديق» بنوع «عهدة مندوب» واختر المندوب", "The rep has no active custody box. Create it in Cash boxes with the type Rep custody and choose the rep"
@@ -132,16 +134,17 @@ Private Sub D1_1()
     LangAdd "الدخول الأول: اسم المستخدم admin بدون كلمة مرور، وسيُطلب منك تعيينها", "First login: user name admin with no password, and you will be asked to set one"
     LangAdd "تم تغيير كلمة مرور المبرمج. ادخل باسم developer وكلمة المرور الجديدة", "The developer password was changed. Log in as developer with the new password"
     LangAdd "في شاشة فاتورة المشتريات فاتورة لم تُحفظ بعد. احفظها أو امسحها أولًا", "The purchase invoice screen has an unsaved invoice. Save or clear it first"
-    LangAdd "لكل سطر عرض واحد: الأكبر خصمًا؛ خصم العرض لا يُحسب من حد خصم الكاشير", "One promotion per line, the biggest discount, the promotion discount is not counted in the cashier discount limit"
-    LangAdd "الأرصدة الدائنة (رأس المال والالتزامات) أكبر من المدينة بهذا المبلغ", "The credit balances (capital and liabilities) exceed the debit balances by this amount"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "لكل سطر عرض واحد: الأكبر خصمًا؛ خصم العرض لا يُحسب من حد خصم الكاشير", "One promotion per line, the biggest discount, the promotion discount is not counted in the cashier discount limit"
+    LangAdd "الأرصدة الدائنة (رأس المال والالتزامات) أكبر من المدينة بهذا المبلغ", "The credit balances (capital and liabilities) exceed the debit balances by this amount"
     LangAdd "الرصيد الافتتاحي يُسجَّل مرة واحدة قبل أي حركة على المنتج في المخزن", "The opening balance is recorded once, before any move of the product in the warehouse"
     LangAdd "تسجيل الشيك يسدد رصيد العميل أو المورد، ثم يُحصَّل في البنك أو يرتد", "Recording the cheque pays the balance of the customer or supplier, then it is collected in the bank or bounces"
     LangAdd "حساب الأصل حساب فرعي من الأصول غير المتداولة (12)، غير مجمع الإهلاك", "The asset account is a sub-account of the non-current assets (12), not the accumulated depreciation"
     LangAdd "لم تُعيَّن كلمة مرور لهذا المستخدم بعد. اطلب من مدير النظام تعيينها", "No password is set for this user yet. Ask the system administrator to set one"
     LangAdd "ما رُبط بالفاتورة من سندات القبض ومرتجعاتها، ويسدد الأقساط بترتيبها", "What receipt vouchers and returns linked to the invoice, paying the instalments in their order"
+    LangAdd "نقاط الولاء غير مفعَّلة: فعّلها من شاشة نقاط الولاء وبطاقات الهدايا", "Loyalty points are off: turn them on in the loyalty points and gift cards screen"
     LangAdd "يجب أن يكون البرنامج مغلقًا على كل الأجهزة الأخرى. هل تريد المتابعة", "The program must be closed on all other computers. Do you want to continue"
     LangAdd "ابدأ جردًا، أدخل الكمية الفعلية أو امسح الباركود، ثم رحّل الفروقات", "Start a count, enter the actual quantity or scan the barcode, then post the differences"
     LangAdd "الشاشات التي يفتحها كل مستخدم، والإضافة والتعديل والحذف في كل شاشة", "The screens each user opens, and add, edit and delete in each screen"
@@ -254,14 +257,10 @@ Private Sub D1_2()
     LangAdd "اكتب سبب الحركة في الملاحظات (مثال: تالف، هدية من المورد", "Type the reason for the move in the notes (example: damaged, gift from the supplier"
     LangAdd "الإعداد مكتمل. فعّل الإرسال من شاشة الفاتورة الإلكترونية", "The setup is complete. Enable sending in the e-invoicing screen"
     LangAdd "الإلغاء للفاتورة الإلكترونية فقط. الإيصال يُصحَّح بمرتجع", "Only an e-invoice can be cancelled. A receipt is corrected by a return"
-    LangAdd "الفاتورة الإلكترونية غير مفعّلة: المهام تحدّث القيود فقط", "E-invoicing is off: the tasks update the journal only"
-    LangAdd "المبلغ المدفوع (F8) - اتركه فارغًا إذا دفع المبلغ بالضبط", "Amount paid (F8) - leave it empty if the exact amount is paid"
-    LangAdd "المتبقي من كل فاتورة آجلة حسب تأخيرها عن تاريخ الاستحقاق", "The remainder of each credit invoice by its delay after the due date"
 End Sub
 
 Private Sub D1_3()
-    LangAdd "دور مدير النظام يملك كل الصلاحيات دائمًا ولا يمكن تقييده", "The system administrator role always has all the permissions and cannot be restricted"
-    LangAdd "رصيد المخزون يُدخل في قسم «المخزون»: كمية وتكلفة لكل صنف", "The stock balance is entered in the Stock part: quantity and cost of each item"
-    LangAdd "رفضت الهيئة بيانات الدخول (شهادة الجهاز أو الكلمة السرية", "ZATCA refused the credentials (device certificate or secret"
-    LangAdd "على الأصل قيود إهلاك: لا تتغير بياناته المالية ولا يُحذف", "The asset has depreciation entries: its financial data do not change and it is not deleted"
+    LangAdd "الفاتورة الإلكترونية غير مفعّلة: المهام تحدّث القيود فقط", "E-invoicing is off: the tasks update the journal only"
+    LangAdd "المبلغ المدفوع (F8) - اتركه فارغًا إذا دفع المبلغ بالضبط", "Amount paid (F8) - leave it empty if the exact amount is paid"
+    LangAdd "المتبقي من كل فاتورة آجلة حسب تأخيرها عن تاريخ الاستحقاق", "The remainder of each credit invoice by its delay after the due date"
 End Sub

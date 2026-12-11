@@ -169,6 +169,17 @@ LIST_SPECS: List[ListSpec] = [
     ListSpec("INSTALLMENTS_LATE", installment_cols(), [("DueDate", False), ("InvoiceNumber", False),
                                                         ("InstallmentNo", False)],
              landscape=True, no_data="لا توجد أقساط متأخرة."),
+    ListSpec("LOYALTY_POINTS", [
+        Col("العميل", "CustomerName", 5.0, grow=True), Col("الجوال", "Mobile", 2.6),
+        Col("المكتسب", "Earned", 2.0, INT, True), Col("المستبدل", "Redeemed", 2.0, INT, True),
+        Col("التعديلات", "Adjusted", 2.0, INT, True), Col("الرصيد", "Points", 2.0, INT, True),
+        Col("قيمة الرصيد", "PointsValue", 2.4, MONEY, True)],
+        [("Points", True), ("CustomerName", False)], no_data="لا توجد نقاط ولاء."),
+    ListSpec("GIFT_CARDS", [
+        Col("كود البطاقة", "CardCode", 2.6), Col("صاحب البطاقة", "HolderName", 4.4, grow=True),
+        Col("تاريخ البيع", "=GDate([CreatedAt])", 2.2), Col("قيمة البطاقة", "Amount", 2.4, MONEY, True),
+        Col("المستعمل", "SpentAmount", 2.4, MONEY, True), Col("الرصيد الباقي", "CardBalance", 2.4, MONEY, True)],
+        [("CardCode", False)], no_data="لا توجد بطاقات هدايا."),
     ListSpec("RESERVED_STOCK", [
         Col("المخزن", "WarehouseName", 3.0), Col("الكود", "ProductCode", 2.4),
         Col("الصنف", "ProductName", 5.6, grow=True), Col("الرصيد", "OnHandQty", 2.0, QTY, True),

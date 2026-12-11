@@ -18,6 +18,9 @@ WEB_SRC = os.path.join(ROOT, "web", "src")
 LANGUAGE_NAMES = {"العربية"}           # the link to the Arabic interface is written in Arabic in both languages
 
 WEB_EN = {
+    'إعدادات نقاط الولاء': 'Loyalty points settings',
+    'حركات نقاط الولاء': 'Loyalty points moves',
+    'لا توجد حركات': 'No moves',
     'أقساط الجدول': 'Instalments of the plan',
     'أقساط متأخرة': 'Late instalments count',
     'إنشاء الجدول': 'Create the plan',

@@ -189,6 +189,7 @@ public static class ApiEndpoints
         TreasuryApi.Map(secured);
         AgingApi.Map(secured);
         InstallmentsApi.Map(secured);   // module 12 of docs/69 (docs/115)
+        LoyaltyApi.Map(secured);        // module 9 of docs/69 (docs/118)
         FiscalApi.Map(secured);
         VatApi.Map(secured);
         OpeningApi.Map(secured);

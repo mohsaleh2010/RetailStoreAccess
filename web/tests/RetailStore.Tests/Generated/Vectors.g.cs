@@ -124,6 +124,18 @@ public static class Vectors
         (12345.67m, 12, new DateTime(2026, 3, 31), 1, 5000m, [(1, new DateTime(2026, 3, 31), 1028.8m, 1028.8m, 0m), (2, new DateTime(2026, 4, 30), 1028.8m, 1028.8m, 0m), (3, new DateTime(2026, 5, 31), 1028.8m, 1028.8m, 0m), (4, new DateTime(2026, 6, 30), 1028.8m, 1028.8m, 0m), (5, new DateTime(2026, 7, 31), 1028.8m, 884.8m, 144.0m), (6, new DateTime(2026, 8, 31), 1028.8m, 0m, 1028.8m), (7, new DateTime(2026, 9, 30), 1028.8m, 0m, 1028.8m), (8, new DateTime(2026, 10, 31), 1028.8m, 0m, 1028.8m), (9, new DateTime(2026, 11, 30), 1028.8m, 0m, 1028.8m), (10, new DateTime(2026, 12, 31), 1028.8m, 0m, 1028.8m), (11, new DateTime(2027, 1, 31), 1028.8m, 0m, 1028.8m), (12, new DateTime(2027, 2, 28), 1028.87m, 0m, 1028.87m)]),
     ];
 
+    /// <summary>tools/loyalty_reference.py (CASES): invoice total, returns, amount of a point -> points (docs/118).</summary>
+    public static readonly (decimal Total, decimal Returned, decimal Earn, int Points)[] LoyaltyPoints =
+    [
+        (100m, 0m, 10m, 10),
+        (99.99m, 0m, 10m, 9),
+        (250m, 50m, 10m, 20),
+        (100m, 100m, 10m, 0),
+        (100m, 0m, 0m, 0),
+        (57m, 0m, 2.5m, 22),
+        (1000m, 1m, 100m, 9),
+    ];
+
     public static readonly (string Label, bool IncludeVat, decimal InvoiceDiscount, (decimal Qty, decimal Price, decimal Discount, decimal Rate)[] Lines,
                             (decimal Unit, decimal Discount, decimal Net, decimal Tax, decimal Total)[] Out,
                             (decimal SubTotal, decimal Discount, decimal Taxable, decimal Tax, decimal Total) Totals)[] Pricing =

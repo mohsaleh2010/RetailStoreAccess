@@ -16,6 +16,20 @@ Public Sub LangData3()
 End Sub
 
 Private Sub D3_1()
+    LangAdd "ÇáÑÕíÏ ÕİÑ¡ ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ ãÊæÇÒäÉ", "the balance is zero, the opening balances are balanced"
+    LangAdd "ÇáÔåÇÏÉ ÇáÊÌÑíÈíÉ ááÈíÆÉ ÇáÊÌÑíÈíÉ İŞØ", "The test certificate is for the test environment only"
+    LangAdd "ÇáßãíÉ ÇáãÑÊÌÚÉ ÃßÈÑ ãä ÇáßãíÉ ÇáãÈÇÚÉ", "The returned quantity is more than the quantity sold"
+    LangAdd "ÇáßãíÉ ÇáãÑÊÌÚÉ ÃßÈÑ ãä ÇáãÊÇÍ ááÅÑÌÇÚ", "The returned quantity is more than what can be returned"
+    LangAdd "ÇáãÈáÛ ÃßÈÑ ãä ÚãæáÇÊ ÇáãäÏæÈ ÇáãÓÊÍŞÉ", "The amount is more than the commissions payable to the sales rep"
+    LangAdd "ÈíÇäÇÊ ÇáãÍá ÇáÖÑíÈíÉ æÅÚÏÇÏÇÊ ÇáÊÔÛíá", "Tax data of the store and operating settings"
+    LangAdd "ÊÍÊÇÌ ÕáÇÍíÊí ÚÑæÖ ÇáÃÓÚÇÑ æäŞØÉ ÇáÈíÚ", "You need the quotations and point of sale permissions"
+    LangAdd "ÊÑÊíÈ ÇáÒÑ İí ÔÇÔÉ ÇááãÓ (ÇáÃÕÛÑ ÃæáğÇ", "Order of the button on the touch screen (smallest first"
+    LangAdd "ÊÓæíÉ ÃíÇã ÇáãäÏæÈíä: ÇáÈÖÇÚÉ æÇáäŞÏíÉ", "Rep day settlements: goods and cash"
+    LangAdd "Êã äŞá ÇáÈíÇäÇÊ. ÇáÂä «ãØÇÈŞÉ ÇáÈíÇäÇÊ", "The data was transferred. Now Compare the data"
+    LangAdd "Ïíæä ÇáÚãáÇÁ ÷ ÇáãÈíÚÇÊ ÇáÂÌáÉ ÇáíæãíÉ", "Customer receivables / daily credit sales"
+    LangAdd "ÑİÖÊ ÇáãÕáÍÉ ÈíÇäÇÊ ÏÎæá ÇáÈÑäÇãÌ (ÑãÒ", "The Tax Authority refused the credentials of the program (code"
+    LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ ÓØÑğÇ İí ÇáØáÈíÉ", "A note line does not match a line of the order"
+    LangAdd "ÓØÑ áÇ íäÊãí Åáì İÇÊæÑÉ ÇáÔÑÇÁ ÇáÃÕáíÉ", "A line that does not belong to the original purchase invoice"
     LangAdd "ÓÚÑ ÇáÍÈÉ İí ÇáŞÇÆãÉ íÌÚá ÓÚÑ ÇáßÑÊæäÉ", "A piece price in the list makes the carton price"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÓÌíá ãÑÊÌÚÇÊ ÇáãÔÊÑíÇÊ", "You do not have the permission to record purchase returns"
     LangAdd "ãæÇØä (ÇáÊÃãíäÇÊ ÈÍÕÊí ÇáãæÙİ æÇáãäÔÃÉ", "Citizen (social insurance with the employee and employer shares"
@@ -122,10 +136,15 @@ Private Sub D3_1()
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÚÏíá ÇáãÎÒæä íÏæíğÇ", "You do not have the permission to adjust the stock by hand"
     LangAdd "áÇ ÊæÌÏ ØáÈíÇÊ ãİÊæÍÉ ÈÇŞò ãäåÇ ÔíÁ", "No open order has anything left to deliver"
     LangAdd "ááãÈÑãÌ: ÊæáíÏ ßæÏ ÊİÚíá áÌåÇÒ Úãíá", "For the developer: generate an activation code for a customer computer"
+End Sub
+
+Private Sub D3_2()
+    LangAdd "ãÈáÛ ÇáäŞØÉ íÌÈ Ãä íßæä ÃßÈÑ ãä ÕİÑ", "The amount of a point must be above zero"
     LangAdd "ãÓÊÍŞÉ ÎáÇá 7 ÃíÇã Ãæ İÇÊ ÇÓÊÍŞÇŞåÇ", "Due within 7 days or overdue"
     LangAdd "Ãæ ãÈáÛ ËÇÈÊ (áÇ íÒíÏ Úáì ÇáİÇÊæÑÉ", "or a fixed amount (never more than the invoice"
     LangAdd "ÇßÊÈ ÇáÊÇÑíÎ æÇáãÚÇãá (ÃßÈÑ ãä ÕİÑ", "Type the date and the rate (greater than zero"
     LangAdd "ÇßÊÈ ÊÇÑíÎ ÕáÇÍíÉ ÇáÚÑÖ («ÓÇÑí ÍÊì", "Type the validity date of the quotation (Valid until"
+    LangAdd "ÇßÊÈ ÓÈÈ ÊÚÏíá ÇáäŞÇØ İí ÇáãáÇÍÙÇÊ", "Type the reason of the points adjustment in the notes"
     LangAdd "ÇáÃÕá ãÓÊÈÚÏ: ÃáÛö ÇáÇÓÊÈÚÇÏ ÃæáğÇ", "The asset is disposed: cancel the disposal first"
     LangAdd "ÇáÕäİ ãæÌæÏ İí ÓØÑ ÂÎÑ áäİÓ ÇáãÎÒä", "The product is in another line of the same warehouse"
     LangAdd "ÇáÚãæáÉ æÖÑíÈÊåÇ áÇ ÊßæäÇä ÓÇáÈÊíä", "The fee and its VAT are never negative"
@@ -136,9 +155,6 @@ Private Sub D3_1()
     LangAdd "ÊÓÌíá ÇÑÊÏÇÏ ÇáÔíß¿ íÚæÏ ãÈáÛå Úáì", "Record the bounce of the cheque? Its amount goes back to"
     LangAdd "ÊÓæíÇÊ æÊÕÍíÍÇÊ ãä ÇáİÊÑÇÊ ÇáÓÇÈŞÉ", "Adjustments and corrections of earlier periods"
     LangAdd "ÊÚĞÑ ÅÑÓÇá İÊÑÉ ÇáÊŞÑíÑ Åáì ÇáÎÇÏã", "Could not send the report period to the server"
-End Sub
-
-Private Sub D3_2()
     LangAdd "ÑÕíÏ ßá Úãíá íæã ÈÏÁ ÇáÊÔÛíá: ãæÌÈ", "The balance of each customer on the start-up day: positive"
     LangAdd "ÑÕíÏ ßá ãæÑÏ íæã ÈÏÁ ÇáÊÔÛíá: ãæÌÈ", "The balance of each supplier on the start-up day: positive"
     LangAdd "ÑŞã ÇáÊÓÌíá ÇáÖÑíÈí İí ãÕÑ 9 ÃÑŞÇã", "The Egyptian tax registration number has 9 digits"
@@ -167,6 +183,7 @@ Private Sub D3_2()
     LangAdd "ÇÎÊÑ ÂÎÑ íæã İí ÇáİÊÑÉ ÇáÊí ÊõŞİá", "Choose the last day of the period to close"
     LangAdd "ÇÎÊÑ ÇáÃÕá ãä ÔÇÔÉ ÇáÃÕæá ÇáËÇÈÊÉ", "Choose the asset in the fixed assets screen"
     LangAdd "ÇÎÊÑ ÇáÕäİ Ãæ ÇáÊÕäíİ¡ áÇ ÇáÇËäíä", "Choose the product or the category, not both"
+    LangAdd "ÇÎÊÑ ÍÑßÉ ÇÓÊÈÏÇá ãä ÍÑßÇÊ ÇáÚãíá", "Pick a redemption from the moves of the customer"
     LangAdd "ÇØáÈ ÔåÇÏÉ ÇáÇãÊËÇá ÃæáğÇ (ÇáÎØæÉ", "Request the compliance certificate first (step"
     LangAdd "ÇßÊÈ ßáãÉ ÇáãÑæÑ ãÑÉ ÃÎÑì ááÊÃßíÏ", "Type the password again to confirm"
     LangAdd "ÇáÅĞä ÛíÑ ãõÑÍóøá Ãæ ÕÏÑÊ İÇÊæÑÊå", "The note is not posted or is already invoiced"
@@ -177,6 +194,7 @@ Private Sub D3_2()
     LangAdd "ÇáÊÍæíá Åáíå íÍÊÇÌ ÊÃßíÏ ÇáÇÓÊáÇã", "Transfers to it need a confirmed receipt"
     LangAdd "ÇáßãíÉ æÇáÊßáİÉ áÇ ÊßæäÇä ÓÇáÈÊíä", "The quantity and the cost cannot be negative"
     LangAdd "ÇáãİÊÇÍ ÇáãÔÊÑß (Åä ÃÚØÊå ÇáãÕáÍÉ", "Pre-shared key (if given by the Tax Authority"
+    LangAdd "ÇáäŞÇØ æÇáßæÈæäÇÊ æÈØÇŞÇÊ ÇáåÏÇíÇ", "Points, coupons and gift cards"
     LangAdd "ÇãÓÍ ÇáÈÇÑßæÏ (íÖíİ 1) Ãæ 3*ÇáßæÏ", "Scan the barcode (adds 1) or 3*code"
     LangAdd "ÈíÇäÇÊ äÇŞÕÉ ááİÇÊæÑÉ ÇáÅáßÊÑæäíÉ", "Missing data for e-invoicing"
     LangAdd "ÈíÚ ÂÌá áÚãíá ÛíÑ ãÓãæÍ áå ÈÇáÂÌá", "A credit sale to a customer not allowed to buy on credit"
@@ -188,8 +206,10 @@ Private Sub D3_2()
     LangAdd "ÎÕã ÇáÛíÇÈ ÃßÈÑ ãä ÇáÃÓÇÓí æÇáÓßä", "The absence deduction is more than the basic and housing"
     LangAdd "ÑÍøáå Ãæ ÃáÛå ŞÈá ÈÏÁ ÌÑÏ ÌÏíÏ áå", "Post or cancel it before starting a new count for it"
     LangAdd "ÑŞãäÇ (PUR-) Ãæ ÑŞã İÇÊæÑÉ ÇáãæÑÏ", "Our number (PUR-) or the supplier invoice number"
+    LangAdd "ÓÈÈ ÇáÊÚÏíá (ÇáäŞÇØ ÈÇáÓÇáÈ ááÎÕã", "Reason of the adjustment (negative points to take off"
     LangAdd "ÓØÑ áÇ íäÊãí Åáì ÇáİÇÊæÑÉ ÇáÃÕáíÉ", "A line that does not belong to the original invoice"
     LangAdd "ÓõÏöøÏÊ ßáåÇ¡ İáÇ íÈŞì ãÇ íõŞÓóøØ", "is fully paid, nothing is left to split"
+    LangAdd "ÕáÇÍíÉ ÇáßæÈæä íæã æÇÍÏ Úáì ÇáÃŞá", "A coupon is valid one day at least"
     LangAdd "ØáÈ ÓİÑí: íõÛáóøİ æíõÓáóøã ááÚãíá", "Takeaway order: packed and handed to the customer"
     LangAdd "ßá ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ ÊÕÈÍ ÈÊÇÑíÎ", "Every opening balance will be dated"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÚííä ßáãÇÊ ÇáãÑæÑ", "You do not have the permission to set passwords"
@@ -239,6 +259,9 @@ Private Sub D3_2()
     LangAdd "ÇáÅŞÑÇÑ ãÓÏÏ: ÃáÛö ÇáÓÏÇÏ ÃæáğÇ", "The return is paid: cancel the payment first"
     LangAdd "ÇáÈÑäÇãÌ íÚãá Úáì ÇáÎÇÏã ÈÇáİÚá", "The program already works on the server"
     LangAdd "ÇáÍÓÇÈÇÊ ÇáÈäßíÉ ááãÍá æÃÑÕÏÊåÇ", "The bank accounts of the store and their balances"
+End Sub
+
+Private Sub D3_3()
     LangAdd "ÇáÑŞã ÇáÊÓáÓáí áÌåÇÒ äŞØÉ ÇáÈíÚ", "Serial number of the POS device"
     LangAdd "ÇáÚãáÇÁ æÇáãæÑÏæä ÍÓÈ ÇáÇÓÊÍŞÇŞ", "Customers and suppliers by due date"
     LangAdd "ÇáãæÙİæä æÃÓãÇÁ ÇáÏÎæá æÇáÃÏæÇÑ", "Employees, login names and roles"
@@ -259,9 +282,6 @@ Private Sub D3_2()
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÅÏÇÑÉ ÇáãÓÊÎÏãíä", "You do not have the permission to manage users"
     LangAdd "áÇ ÊæÌÏ ŞíæÏ ááÇÎÊíÇÑÇÊ ÇáãÍÏÏÉ", "There are no entries for the choices made"
     LangAdd "áÇ ÚãáÇÁ İí ÎØ ÓíÑ ÇáãäÏæÈ áíæã", "No customers on the route of the rep for"
-End Sub
-
-Private Sub D3_3()
     LangAdd "áÇ íãßä ÇáÊÍæíá Åáì äİÓ ÇáÕäÏæŞ", "Cannot transfer to the same box"
     LangAdd "áÇ íãßä ÇáÊÑÍíá Åáì äİÓ ÇáÕäÏæŞ", "Cannot transfer to the same box"
     LangAdd "áÇ íãßä ÊÚÏíá ÇáÊÕİíÉ ÈÚÏ ÇáÍİÙ", "The closing cannot be edited after saving"
@@ -362,6 +382,9 @@ Private Sub D3_3()
     LangAdd "ÓÈÈ ÅáÛÇÁ ÇáãÓÊäÏ áÏì ÇáãÕáÍÉ", "Reason for cancelling the document at the Tax Authority"
     LangAdd "ÓäÏÇÊ ÇáÕÑİ æÇáÇÓÊáÇã ÇáãÎÒäí", "Stock issue and receipt vouchers"
     LangAdd "ØáÈ ÇáÊæÕíá íÍÊÇÌ ÌæÇá ÇáÚãíá", "A delivery order needs the customer mobile"
+End Sub
+
+Private Sub D3_4()
     LangAdd "ÚÌÒ ÇáÈÖÇÚÉ: ÓáİÉ Úáì ÇáãäÏæÈ", "Goods shortage: advance on the rep"
     LangAdd "ÚÌÒ ÇáäŞÏíÉ: ÓáİÉ Úáì ÇáãäÏæÈ", "Cash shortage: advance on the rep"
     LangAdd "ÚÑÖ İŞØ - ÇáÊÕÍíÍ íßæä ÈãÑÊÌÚ", "View only - a correction is made with a return"
@@ -382,9 +405,6 @@ Private Sub D3_3()
     LangAdd "ãÓÊÎÏã áæÍÏÉ ãä æÍÏÇÊ ÇáÃÕäÇİ", "is used by a product unit"
     LangAdd "ãæÌæÏ İí ÇáãæÇÒäÉ áäİÓ ÇáãÑßÒ", "already in the budget for the same center"
     LangAdd "ãõÓáóøãÉ ßáåÇ¡ áã ÊõİæÊÑ ßáåÇ", "Fully delivered, not fully invoiced"
-End Sub
-
-Private Sub D3_4()
     LangAdd "äÓÈÉ ÇáÎÕã İŞØ: ÃÕäÇİ ÇáÊÕäíİ", "Discount percent only: the products of the category"
     LangAdd "äÓÎÉ ÇáÈíÇäÇÊ äÇŞÕÉ İí ÇáÌÏæá", "the data copy is incomplete in the table"
     LangAdd "åĞÇ ÇáÅÌÑÇÁ ÛíÑ ãæÌæÏ İí ÔÇÔÉ", "This action does not exist in the screen"
@@ -392,8 +412,10 @@ Private Sub D3_4()
     LangAdd "æÊÍÏíË ÇáãÎÒæä æãÊæÓØ ÇáÊßáİÉ", "and the stock and average cost are updated"
     LangAdd "æÊÎÖÚ áÊæİÑ ÇáßãíÇÊ ÚäÏ ÇáØáÈ", "subject to the quantities available when ordered"
     LangAdd "íÈŞì İí ÇáÕäÏæŞ (ÚåÏÉ ÇáßÇÔíÑ", "Stays in the box (cashier float"
+    LangAdd "íßÊÈå ÇáßÇÔíÑ İí ÎÇäÉ ÇáßæÈæä", "the cashier types it in the coupon box"
     LangAdd "íæã ÇáãäÏæÈ æÇáÈíÚ ãä ÇáÓíÇÑÉ", "Rep day and van sales"
     LangAdd "ÃÓØÑ ÅĞä ÇáÊÓáíã Ãæ ÇáÇÓÊáÇã", "Lines of the delivery or receipt note"
+    LangAdd "ÃŞá ÚÏÏ ááÇÓÊÈÏÇá äŞØÉ æÇÍÏÉ", "The least redemption is one point"
     LangAdd "ÅŞİÇá ÇáİÊÑÇÊ æÇáÓäÉ ÇáãÇáíÉ", "Period and fiscal year closing"
     LangAdd "ÅáÛÇÁ ÊÑÍíá ÇáãÓíÑ æÍĞİ ŞíÏå", "Unpost the run and delete its entry"
     LangAdd "ÇÍİÙ ÊÇÑíÎ ÈÏÁ ÇáÊÔÛíá ÃæáğÇ", "Save the start-up date first"
@@ -483,38 +505,10 @@ Private Sub D3_4()
     LangAdd "Êã ÖÈØ æÖÚ ÇáãÓÊÎÏã ÇáäåÇÆí", "End-user mode is set"
     LangAdd "ÊõÚÇÏ İÊÍ ÂÎÑ ÓäÉ ãŞİáÉ İŞØ", "Only the last closed year can be reopened"
     LangAdd "ÎÕã ÇáİÇÊæÑÉ ÃßÈÑ ãä ŞíãÊåÇ", "The invoice discount is more than its value"
-    LangAdd "ÑÏ ÛíÑ ãÊæŞÚ ãä ÇáåíÆÉ (ÑãÒ", "Unexpected reply from ZATCA (code"
-    LangAdd "ÒíÇÑÇÊ ÇáãäÏæÈíä æÎØÉ Çáíæã", "Rep visits and the day plan"
-    LangAdd "ÕÇÏÑ ÂÎÑ (ÑÓæã ÈäßíÉ æÛíÑåÇ", "Other outgoing (bank fees and others"
-    LangAdd "ÕÇİí ÇáÖÑíÈÉ ÇáãÓÊÍŞÉ (ÓÇáÈ", "Net VAT due (negative"
-    LangAdd "ÕÇİí ÇáãÈíÚÇÊ (ÈÏæä ÇáÖÑíÈÉ", "Net sales (without VAT"
-    LangAdd "İí ÔÇÔÉ ÃÑÕÏÉ ÈÏÇíÉ ÇáÊÔÛíá", "in the start-up opening balances screen"
-    LangAdd "áÇ ÊßáİÉ ãÈíÚÇÊ Ãæ áÇ ãÎÒæä", "No cost of sales or no stock"
-    LangAdd "áÇ Êãáß ÕáÇÍíÉ ãÓíÑ ÇáÑæÇÊÈ", "You do not have the permission for payroll"
-    LangAdd "áÇ ÊæÌÏ ÃÔåÑ áã ÊõÓÌóøá ÍÊì", "There are no unrecorded months up to"
-    LangAdd "áÇ ÊæÌÏ ŞíæÏ ááİÊÑÉ ÇáãÍÏÏÉ", "There are no entries for the period set"
-    LangAdd "ááÃÕá ÅÚÇÏÉ ÊŞííã Ãæ äŞá İí", "The asset has a revaluation or a transfer on"
-    LangAdd "áíÓ ÚáíåÇ ãÊÈŞò ÂÌá íõŞÓóøØ", "has no credit amount left to split"
-    LangAdd "ãËÇá: PCE ááÍÈÉ¡ KGM ááßíáæ", "Example: PCE for a piece, KGM for a kilo"
-    LangAdd "ãÕÑæİ ãä ÇáãÕÑæİÇÊ ÇáãÊßÑÑÉ", "An expense from the recurring expenses"
-    LangAdd "ãáİ ÇáãİÊÇÍ ÇáÎÇÕ ÛíÑ ãæÌæÏ", "The private key file was not found"
-    LangAdd "ãáİ ÈíÇäÇÊ Access ÛíÑ ãæÌæÏ", "The Access data file does not exist"
-    LangAdd "íÈÏÃ ÊÌåíÒ ÇáØáÈíÉ ÇáãÚÊãÏÉ", "Preparing starts from an approved order"
-    LangAdd "íõÚÊãÏ ÃãÑ ÇáÔÑÇÁ æåæ ãÓæÏÉ", "A purchase order is approved while a draft"
-    LangAdd "íõŞíóøÏ ÕÇİí ÇáÑÈÍ (ÇáÎÓÇÑÉ", "The net profit (loss"
-    LangAdd "ÂÎÑ ÓÚÑ ÔÑÇÁ ááÍÈÉ × ÇáÚÏÏ", "the last piece cost x the count"
-    LangAdd "ÃÏÎá ÈÏÇíÉ ÇáİÊÑÉ æäåÇíÊåÇ", "Enter the start and the end of the period"
-    LangAdd "ÃÖİ ÇáÃÕäÇİ æßãíÇÊåÇ ÃæáğÇ", "Add the products and their quantities first"
 End Sub
 
 Private Sub D3_5()
-    LangAdd "ÃÖİ ÕäİğÇ æÇÍÏğÇ Úáì ÇáÃŞá", "Add at least one item"
-    LangAdd "ÃŞÕì ÎÕã ÈÏæä ãæÇİŞÉ (ãËÇá", "Maximum discount without approval (example"
-    LangAdd "ÃáÛö ÇÚÊãÇÏ ÇáÅŞÑÇÑ ÇááÇÍŞ", "Cancel the approval of the later return"
-    LangAdd "ÅÚÇÏÉ İÊÍ ÇáÊÓæíÉ ÇáãÚÊãÏÉ", "Reopen the approved reconciliation"
-    LangAdd "ÅŞÑÇÑ ÖÑíÈÉ ÇáŞíãÉ ÇáãÖÇİÉ", "VAT return"
-    LangAdd "ÇÎÊÑ ÇáÕÑİ ãä Èäß Ãæ ÕäÏæŞ", "Choose to pay from a bank or a box"
-    LangAdd "ÇÎÊÑ ÇáÕäÏæŞ ÇáĞí ÏõİÚ ãäå", "Choose the box it was paid from"
-    LangAdd "ÇÎÊÑ ÇáÕäÏæŞ ÇáãÍæóøá Åáíå", "Choose the box transferred to"
-    LangAdd "ÇÎÊÑ ŞíãÉ ÕÍíÍÉ ãä ÇáŞÇÆãÉ", "Choose a valid value from the list"
+    LangAdd "ÑÏ ÛíÑ ãÊæŞÚ ãä ÇáåíÆÉ (ÑãÒ", "Unexpected reply from ZATCA (code"
+    LangAdd "ÒíÇÑÇÊ ÇáãäÏæÈíä æÎØÉ Çáíæã", "Rep visits and the day plan"
+    LangAdd "ÕÇÏÑ ÂÎÑ (ÑÓæã ÈäßíÉ æÛíÑåÇ", "Other outgoing (bank fees and others"
 End Sub

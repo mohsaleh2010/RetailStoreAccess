@@ -1400,6 +1400,29 @@ ORDER BY p.PlanDate DESC, p.PlanID DESC"""),
     Query("InstallmentLateQuery", "الأقساط المتأخرة: ما فات استحقاقه ولم يُسدَّد كله (docs/115)",
           installment_lines_sql("s.LeftPart > 0 AND s.DueDate < Date()")),
 
+    # ============================================================= LOYALTY AND GIFT CARDS (docs/118)
+    Query("qryLoyaltyReturns", "مجموع مرتجعات كل فاتورة بيع (لنقاط الولاء، docs/118)", """
+SELECT SalesInvoiceID, Sum(TotalAmount) AS SumReturned
+FROM SalesReturns
+GROUP BY SalesInvoiceID"""),
+    Query("qryLoyaltyBalance", "رصيد نقاط كل عميل: المكتسب والمستبدل والتعديلات (docs/118)", """
+SELECT CustomerID, Sum(Points) AS Balance, Sum(IIf(MoveType = 'EARN', Points, 0)) AS Earned,
+       Sum(IIf(MoveType = 'REDEEM', -Points, 0)) AS Redeemed, Sum(IIf(MoveType = 'ADJUST', Points, 0)) AS Adjusted
+FROM LoyaltyMoves
+GROUP BY CustomerID"""),
+    Query("LoyaltyBalanceQuery", "أرصدة نقاط الولاء للعملاء وقيمتها (docs/118)", f"""
+SELECT b.CustomerID, c.CustomerName, c.Mobile, b.Earned, b.Redeemed, b.Adjusted, b.Balance AS Points,
+       b.Balance * {nz("st.LoyaltyPointValue")} AS PointsValue
+FROM qryLoyaltyBalance AS b INNER JOIN [@Customers] AS c ON b.CustomerID = c.CustomerID, Settings AS st
+WHERE st.SettingID = 1
+ORDER BY b.Balance DESC"""),
+    Query("GiftCardQuery", "بطاقات الهدايا: القيمة والمستعمل والرصيد الباقي (docs/118)", """
+SELECT g.GiftCardID, g.CardCode, g.HolderName, g.CreatedAt, g.Amount, g.CustomerID,
+       IIf(c.CurrentBalance < 0, -c.CurrentBalance, 0) AS CardBalance,
+       g.Amount + IIf(c.CurrentBalance < 0, c.CurrentBalance, 0) AS SpentAmount
+FROM GiftCards AS g INNER JOIN Customers AS c ON g.CustomerID = c.CustomerID
+ORDER BY g.GiftCardID DESC"""),
+
     # ============================================================= EXPENSES
     Query("ExpensesQuery", "المصروفات خلال فترة", f"""
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,

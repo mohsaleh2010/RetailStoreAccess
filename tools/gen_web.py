@@ -980,6 +980,8 @@ def build_vectors() -> str:
     translits = "\n".join(f"        ({cs_str(c)}, {cs_str(TL.transliterate(c))})," for c in TRANSLIT_SAMPLES)
     promotions, coupons = promotion_vectors()
     installments = installment_vectors()
+    import loyalty_reference as LR
+    loyalty = "\n".join(f"        ({t}m, {r}m, {e}m, {LR.invoice_points(t, r, e)})," for t, r, e, _ in LR.CASES)
     return f"""{HEADER}using RetailStore.Domain.Sales;
 
 namespace RetailStore.Tests;
@@ -1039,6 +1041,12 @@ public static class Vectors
                             (int No, DateTime Due, decimal Amount, decimal PaidPart, decimal LeftPart)[] Lines)[] Installments =
     [
 {installments}
+    ];
+
+    /// <summary>tools/loyalty_reference.py (CASES): invoice total, returns, amount of a point -> points (docs/118).</summary>
+    public static readonly (decimal Total, decimal Returned, decimal Earn, int Points)[] LoyaltyPoints =
+    [
+{loyalty}
     ];
 {pricing}}}
 """

@@ -88,6 +88,18 @@ public partial class Settings
     public decimal GosiMinWage { get; set; } = 0m;
     /// <summary>ضريبة كسب العمل: الإعفاء الشخصي السنوي</summary>
     public decimal SalaryTaxExemption { get; set; } = 20000m;
+    /// <summary>تفعيل نقاط الولاء</summary>
+    public bool LoyaltyEnabled { get; set; }
+    /// <summary>نقاط الولاء: كل مبلغ مشتريات يكسب نقطة</summary>
+    public decimal LoyaltyEarnAmount { get; set; } = 10m;
+    /// <summary>نقاط الولاء: قيمة النقطة عند الاستبدال</summary>
+    public decimal LoyaltyPointValue { get; set; } = 0.1m;
+    /// <summary>نقاط الولاء: أقل عدد يُستبدل</summary>
+    public int? LoyaltyMinRedeem { get; set; } = 100;
+    /// <summary>نقاط الولاء: صلاحية كوبون الاستبدال (يوم)</summary>
+    public short? LoyaltyCouponDays { get; set; } = (short)30;
+    /// <summary>نقاط الولاء: تحتسب الفواتير من</summary>
+    public DateTime? LoyaltyStartDate { get; set; }
     /// <summary>إيقاف البيع الآجل لعميل متأخر أكثر من (يوم)</summary>
     public short? CreditBlockDays { get; set; } = (short)0;
     /// <summary>تفعيل الفاتورة الإلكترونية</summary>
@@ -1935,6 +1947,58 @@ public partial class InstallmentLines
     public DateTime DueDate { get; set; }
     /// <summary>مبلغ القسط</summary>
     public decimal Amount { get; set; } = 0m;
+}
+
+/// <summary>حركات نقاط الولاء: نقاط الولاء (docs/118): EARN = نقاط فاتورة بيع لعميل مسجَّل (سطر لكل فاتورة، يُحدَّث بمرتجعاتها: Int(صافي الفاتورة / مبلغ النقطة))، REDEEM = استبدال نقاط بكوبون خصم لمرة واحدة، ADJUST = تعديل يدوي. رصيد العميل = مجموع النقاط.</summary>
+public partial class LoyaltyMoves
+{
+    /// <summary>رقم الحركة</summary>
+    public int MoveID { get; set; }
+    /// <summary>العميل</summary>
+    public int CustomerID { get; set; }
+    /// <summary>التاريخ</summary>
+    public DateTime MoveDate { get; set; } = DateTime.Now;
+    /// <summary>نوع الحركة</summary>
+    public string MoveType { get; set; } = "EARN";
+    /// <summary>الفاتورة</summary>
+    public int? SalesInvoiceID { get; set; }
+    /// <summary>النقاط</summary>
+    public int Points { get; set; } = 0;
+    /// <summary>مبلغ النقطة</summary>
+    public decimal EarnAmount { get; set; } = 0m;
+    /// <summary>قيمة النقطة</summary>
+    public decimal PointValue { get; set; } = 0m;
+    /// <summary>الكوبون</summary>
+    public int? CouponID { get; set; }
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>الموظف</summary>
+    public int? EmployeeID { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>بطاقات الهدايا: بطاقة هدية مسبقة الدفع (docs/118): تُباع بسند قبض نقدي على عميل خاص بالبطاقة (اسمه كود البطاقة)، فرصيدها = الرصيد الدائن لذلك العميل؛ تُستعمل في نقطة البيع ببيع آجل على عميل البطاقة، حتى ينفد رصيدها.</summary>
+public partial class GiftCards
+{
+    /// <summary>رقم البطاقة</summary>
+    public int GiftCardID { get; set; }
+    /// <summary>كود البطاقة</summary>
+    public string CardCode { get; set; } = "";
+    /// <summary>عميل البطاقة</summary>
+    public int CustomerID { get; set; }
+    /// <summary>قيمة البطاقة</summary>
+    public decimal Amount { get; set; } = 0m;
+    /// <summary>اسم صاحب البطاقة</summary>
+    public string? HolderName { get; set; }
+    /// <summary>سند القبض</summary>
+    public int? PaymentID { get; set; }
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>الموظف</summary>
+    public int? EmployeeID { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
 /// <summary>ربط سندات الصرف بفواتير الشراء: كم من سند الصرف سدّد كل فاتورة شراء آجلة. ما لا يُربط بفاتورة يسدد أقدم الفواتير استحقاقًا.</summary>

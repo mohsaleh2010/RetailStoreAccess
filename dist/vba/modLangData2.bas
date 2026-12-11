@@ -15,6 +15,10 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "ÏæÑ ãÏíÑ ÇáäÙÇã íãáß ßá ÇáÕáÇÍíÇÊ ÏÇÆãğÇ æáÇ íãßä ÊŞííÏå", "The system administrator role always has all the permissions and cannot be restricted"
+    LangAdd "ÑÕíÏ ÇáãÎÒæä íõÏÎá İí ŞÓã «ÇáãÎÒæä»: ßãíÉ æÊßáİÉ áßá Õäİ", "The stock balance is entered in the Stock part: quantity and cost of each item"
+    LangAdd "ÑİÖÊ ÇáåíÆÉ ÈíÇäÇÊ ÇáÏÎæá (ÔåÇÏÉ ÇáÌåÇÒ Ãæ ÇáßáãÉ ÇáÓÑíÉ", "ZATCA refused the credentials (device certificate or secret"
+    LangAdd "Úáì ÇáÃÕá ŞíæÏ ÅåáÇß: áÇ ÊÊÛíÑ ÈíÇäÇÊå ÇáãÇáíÉ æáÇ íõÍĞİ", "The asset has depreciation entries: its financial data do not change and it is not deleted"
     LangAdd "ßã ÍÈÉ (ÇáæÍÏÉ ÇáÕÛÑì ááÕäİ) İí åĞå ÇáæÍÏÉº ãËÇá: ßÑÊæäÉ", "How many pieces (the smallest unit) are in this unit, example: carton"
     LangAdd "áÇ ÊæÌÏ ÇÔÊÑÇßÇÊ ÊÃãíäÇÊ İí ãÓíÑÇÊ ãÑÍóøáÉ İí åĞå ÇáİÊÑÉ", "No social insurance contributions in posted payrolls in this period"
     LangAdd "áÇ íÊÛíÑ ÑŞã ÍÓÇÈ ãÍİæÙ. ÃäÔÆ ÍÓÇÈğÇ ÌÏíÏğÇ æÚØøá ÇáŞÏíã", "A saved account number does not change. Create a new account and deactivate the old one"
@@ -48,6 +52,7 @@ Private Sub D2_1()
     LangAdd "ááØáÈíÉ ÅĞä ÊÓáíã áã íõÑÍóøá. ÇİÊÍå ãä «ÃĞæäÇÊ ÇáØáÈíÉ", "The order has a delivery note not posted yet. Open it from Order notes"
     LangAdd "åĞÇ ÇáÕäİ áÇ íÊÇÈÚ ÇáãÎÒæä¡ İáÇ íõÍÌÒ æáÇ íõÓáóøã ÈÅĞä", "This product does not track stock, so it is not reserved or delivered with a note"
     LangAdd "íÚãá ÇáÈÑäÇãÌ Úáì ÇáÃÌåÒÉ ÇáãİÚøáÉ İŞØ ÈßæÏ ãä ÇáãÈÑãÌ", "The program runs only on computers activated with a code from the developer"
+    LangAdd "ÅáÛÇÁ ÇáÇÓÊÈÏÇá æÍĞİ ßæÈæäå¿ ÊÚæÏ ÇáäŞÇØ áÑÕíÏ ÇáÚãíá", "Cancel the redemption and delete its coupon? The points go back to the customer balance"
     LangAdd "ÇÎÊÑ ÓØÑ ŞíÏ ãä ÇáŞÇÆãÉ (ÓØÑ ÑÕíÏ Ãæá ÇáãÏÉ áíÓ ŞíÏğÇ", "Choose an entry line from the list (the opening balance line is not an entry"
     LangAdd "ÇáÍÓÇÈ ãŞİá ãÄŞÊğÇ ÈÓÈÈ ãÍÇæáÇÊ ÏÎæá ÎÇØÆÉ ÍÊì ÇáÓÇÚÉ", "The account is locked for a while after wrong login attempts, until"
     LangAdd "ÇáãÎÒä ÇáÑÆíÓí æÇáİÑæÚ æÓíÇÑÇÊ ÇáãäÏæÈíä æÊÍÊ ÇáÊÔÛíá", "The main warehouse, branches, sales rep vans and work in progress"
@@ -130,17 +135,19 @@ Private Sub D2_1()
     LangAdd "ãÈíÚÇÊ åĞÇ ÇáãÓÊÎÏã áÚãíá ÈáÇ ãäÏæÈ ÊõäÓÈ ááãäÏæÈ", "The sales of this user to a customer without a sales rep go to the sales rep"
     LangAdd "ãä íÕÑİ ãä ßá ÕäÏæŞ æíÕİøíå æíÓÊáã ÇáÊÍæíáÇÊ Åáíå", "Who pays from each box, closes it and receives the transfers to it"
     LangAdd "æäÓÈ ÇáÊÃãíäÇÊ¡ æÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ áåĞå ÇáÏæáÉ", "the social insurance rates and the e-invoicing of this country"
-    LangAdd "íõÚÊãÏ ÇáÅŞÑÇÑ ÈÚÏ ÇäÊåÇÁ İÊÑÊå: ÇÎÊÑ ÊÇÑíÎğÇ ÈÚÏ", "The return is approved after its period ends: choose a date after"
-    LangAdd "íõäÔÃ ÅĞä ÇáÊÓáíã ãä ØáÈíÉ ãÚÊãÏÉ áã ÊõÓáóøã ßáåÇ", "A delivery note is made from an approved order not fully delivered"
-    LangAdd "ÇŞÊÑÇÍ ÇáÔÑÇÁ: ÇáÃÕäÇİ ÇáÊí æÕáÊ áÍÏ ÅÚÇÏÉ ÇáØáÈ", "Purchase suggestion: products at their reorder level"
-    LangAdd "ÇáÕÛíÑº ÓÚÑ ÇáæÓØ Ãæ ÇáßÈíÑ íÌÚá ááãÔÑæÈ ÃÍÌÇãğÇ", "small, a medium or large price gives the drink sizes"
-    LangAdd "ÇáãÎÒä ÇáĞí ÊõÍãóøá ãäå ÇáÓíÇÑÉ ÛíÑ ãÎÒä ÇáÓíÇÑÉ", "The van cannot load from itself"
 End Sub
 
 Private Sub D2_2()
+    LangAdd "íõÚÊãÏ ÇáÅŞÑÇÑ ÈÚÏ ÇäÊåÇÁ İÊÑÊå: ÇÎÊÑ ÊÇÑíÎğÇ ÈÚÏ", "The return is approved after its period ends: choose a date after"
+    LangAdd "íõäÔÃ ÅĞä ÇáÊÓáíã ãä ØáÈíÉ ãÚÊãÏÉ áã ÊõÓáóøã ßáåÇ", "A delivery note is made from an approved order not fully delivered"
+    LangAdd "ÇÓÊõÚãá ßæÈæä åĞÇ ÇáÇÓÊÈÏÇá İí İÇÊæÑÉ¡ İáÇ íõáÛì", "The coupon of this redemption was used on an invoice, so it cannot be cancelled"
+    LangAdd "ÇŞÊÑÇÍ ÇáÔÑÇÁ: ÇáÃÕäÇİ ÇáÊí æÕáÊ áÍÏ ÅÚÇÏÉ ÇáØáÈ", "Purchase suggestion: products at their reorder level"
+    LangAdd "ÇáÕÛíÑº ÓÚÑ ÇáæÓØ Ãæ ÇáßÈíÑ íÌÚá ááãÔÑæÈ ÃÍÌÇãğÇ", "small, a medium or large price gives the drink sizes"
+    LangAdd "ÇáãÎÒä ÇáĞí ÊõÍãóøá ãäå ÇáÓíÇÑÉ ÛíÑ ãÎÒä ÇáÓíÇÑÉ", "The van cannot load from itself"
     LangAdd "ÇáåÏİ ÇáÔåÑí áÕÇİí ãÈíÚÇÊ ßá ãäÏæÈ (ÈÏæä ÇáÖÑíÈÉ", "The monthly target for the net sales of each sales rep (without VAT"
     LangAdd "ÊõÚÏóøá ÃÓØÑ ÇáãÓæÏÉ İŞØ. ÃÚÏ ÇáÚÑÖ áãÓæÏÉ ÃæáğÇ", "Only the lines of a draft are changed. Return the quotation to a draft first"
     LangAdd "ÛíÑ ãÊÇÍ İí ãáİ ACCDE. ÛíøÑ ßáãÉ ÇáãÑæÑ ãä äÓÎÊß", "Not available in an ACCDE file. Change the password from your copy"
+    LangAdd "áÇ ÊõÍÓÈ äŞÇØ ááÚãíá ÇáäŞÏí æáÇ áÚãíá ÈØÇŞÉ åÏíÉ", "The cash customer and a gift card customer earn no points"
     LangAdd "áÊÕÍíÍ ÇáßãíÉ ÇáÂä ÇÓÊÎÏã ÇáÌÑÏ Ãæ ÇáÅÖÇİÉ/ÇáÎÕã", "To correct the quantity now use the stock count or the addition/deduction"
     LangAdd "áåĞÇ ÇáÍÓÇÈ ÍÓÇÈÇÊ ÊÇÈÚÉ. ÇÍĞİåÇ Ãæ ÇäŞáåÇ ÃæáğÇ", "This account has sub-accounts. Delete them or move them first"
     LangAdd "ãÏíÑ ÇáäÙÇã íİÊÍ ßá ÇáÔÇÔÇÊ Èßá ÇáÕáÇÍíÇÊ ÏÇÆãğÇ", "The system administrator always opens every screen with every permission"
@@ -172,6 +179,7 @@ Private Sub D2_2()
     LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ. ÇáÚÑÖ ÇáÕÇÏÑ íõÑİÖ ÈÏá ÍĞİå", "Only a draft is deleted. An issued quotation is rejected instead"
     LangAdd "ÑİÖÊ ÇáãÕáÍÉ ÈíÇäÇÊ ÏÎæá ÇáÈÑäÇãÌ (Client ID æ", "The Tax Authority refused the credentials of the program (Client ID and"
     LangAdd "İí ÇáŞíÏ ÃÕá ãÓÊÈÚÏ ÈÚÏå: ÃáÛö ÇáÇÓÊÈÚÇÏ ÃæáğÇ", "The entry has an asset disposed after it: cancel the disposal first"
+    LangAdd "ŞíãÉ ÇáäŞØÉ ÕİÑ: ÇßÊÈåÇ İí ÅÚÏÇÏÇÊ äŞÇØ ÇáæáÇÁ", "The value of a point is zero: type it in the loyalty settings"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÅÖÇİÉ İí ÔÇÔÉ ÇáÊÓæíÉ ÇáÈäßíÉ", "You do not have the permission to add in the bank reconciliation screen"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÅÖÇİÉ İí ÔÇÔÉ ÇáÍÑßÇÊ ÇáÈäßíÉ", "You do not have the permission to add in the bank transactions screen"
     LangAdd "áåĞÇ ÇáÍÓÇÈ ÍÓÇÈÇÊ ÊÇÈÚÉ¡ İíÈŞì ÍÓÇÈğÇ ÑÆíÓíğÇ", "This account has sub-accounts, so it stays a main account"
@@ -250,6 +258,9 @@ Private Sub D2_2()
     LangAdd "ÈíÇäÇÊß ÇáÍÇáíÉ áã ÊÊÛíÑ¡ æäÓÎÊåÇ ÇáæŞÇÆíÉ", "Your current data did not change, and its safety copy"
     LangAdd "ÊÇÑíÎ ÇáİÇÊæÑÉ áÇ íãßä Ãä íßæä İí ÇáãÓÊŞÈá", "The invoice date cannot be in the future"
     LangAdd "ÊÍæíá ÇáÚÑÖ Åáì ØáÈíÉ Úãíá (ãÓæÏÉ İí ãÎÒäß", "Turn the quotation into a customer order (a draft in your warehouse"
+End Sub
+
+Private Sub D2_3()
     LangAdd "ÍĞİ ÂÎÑ äŞá ááÃÕá æÅÑÌÇÚå Åáì ãÑßÒå ÇáÓÇÈŞ", "Delete the last transfer of the asset and return it to its previous centre"
     LangAdd "ÓÚÑåÇ × ÇáÚÏÏ¡ ãÇ áã íßä ááßÑÊæäÉ ÓÚÑ İíåÇ", "its price x the count, unless the carton has its own price in the list"
     LangAdd "ÚãáÇÁ ÎØ ÇáÓíÑ ãæÌæÏæä İí ÒíÇÑÇÊ åĞÇ Çáíæã", "The route customers are already in the visits of this day"
@@ -258,9 +269,8 @@ Private Sub D2_2()
     LangAdd "İí ÇáÃÑÈÇÍ ÇáãÍÊÌÒÉ¡ æÊõŞİá ÇáÓäÉ ßáåÇ ÍÊì", "to retained earnings, and the whole year is closed through"
     LangAdd "ßá ÇáÃÕäÇİ. ÇÔÊÑö æÇÍÕá: ÇáÕäİ ÇáĞí íõÔÊÑì", "all products. Buy and get: the product bought"
     LangAdd "ßáãÉ ãÑæÑ ãÄŞÊÉ: ÓíõØáÈ ÊÛííÑåÇ ÚäÏ ÇáÏÎæá", "Temporary password: the user is asked to change it at login"
-End Sub
-
-Private Sub D2_3()
+    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÅÖÇİÉ İí ÔÇÔÉ äŞÇØ ÇáæáÇÁ", "You may not add in the loyalty points screen"
+    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÊÚÏíá İí ÔÇÔÉ äŞÇØ ÇáæáÇÁ", "You may not edit in the loyalty points screen"
     LangAdd "áÇ ÊæÌÏ ÔåÇÏÉ ÇáÌåÇÒ (CSID) İí ÅÚÏÇÏ ÇáÑÈØ", "There is no device certificate (CSID) in the connection setup"
     LangAdd "ãÔßáÉ İí ÇáÈíÇäÇÊ - ÑÇÌÚ ÊŞÑíÑ İÍÕ ÇáÓáÇãÉ", "A data problem - check the integrity report"
     LangAdd "ãÕÑ: íõØáÈ İí ÇáÅíÕÇá 150 Ãáİ Ìäíå Ãæ ÃßËÑ", "Egypt: needed for a receipt of 150,000 pounds or more"
@@ -323,6 +333,7 @@ Private Sub D2_3()
     LangAdd "Úáì åĞÇ ÇáÍÓÇÈ ŞíæÏ¡ İíÈŞì ÍÓÇÈğÇ İÑÚíğÇ", "This account has entries, so it stays a sub-account"
     LangAdd "ŞæÇÆã ÇáÃÓÚÇÑ: ÃÓÚÇÑ ÇáÃÕäÇİ İí ßá ŞÇÆãÉ", "Price lists: the product prices in each list"
     LangAdd "ßáãÊÇ ÇáãÑæÑ ÛíÑ ãÊØÇÈŞÊíä. áã íÊÛíÑ ÔíÁ", "The two passwords do not match. Nothing changed"
+    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÍĞİ İí ÔÇÔÉ äŞÇØ ÇáæáÇÁ", "You may not delete in the loyalty points screen"
     LangAdd "áÇ íãßäß ÊÚØíá ÍÓÇÈß æÃäÊ ãÓÌá ÇáÏÎæá Èå", "You cannot deactivate your own account while logged in with it"
     LangAdd "áã íõäÔÆ ÈÑäÇãÌ ÇáÊæŞíÚ ãáİ ÇáÊæŞíÚ (ÑãÒ", "The signing program did not create the signature file (code"
     LangAdd "ãÈáÛ ÇáŞÓØ ÃŞá ãä 0.01: Şáøá ÚÏÏ ÇáÃŞÓÇØ", "The instalment amount is below 0.01: lower the number of instalments"
@@ -370,23 +381,9 @@ Private Sub D2_3()
     LangAdd "ÇßÊÈ ÇáãÈáÛ İí ÇáãÏíä Ãæ İí ÇáÏÇÆä İŞØ", "Enter the amount as a debit or as a credit only"
     LangAdd "ÇßÊÈ äÓÈÉ ÇáÎÕã Ãæ ãÈáÛå¡ æÇÍÏğÇ ãäåãÇ", "Enter the discount percent or its amount, one of them"
     LangAdd "ÇáÅŞÑÇÑÇÊ ÇáãÍİæÙÉ (ÇÎÊÑ ÅŞÑÇÑğÇ áÚÑÖå", "Saved returns (choose a return to show it"
-    LangAdd "ÇáÌÑÏ ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå Ãæ ÅáÛÇÄå", "The count does not exist or was posted or cancelled"
-    LangAdd "ÇáÑÕíÏ ÇáÏÇÆä ÇáãÑÍóøá ãä ÇáÔåÑ ÇáÓÇÈŞ", "Credit balance carried from the previous month"
-    LangAdd "ÇáÑÕíÏ ÕİÑ¡ ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ ãÊæÇÒäÉ", "the balance is zero, the opening balances are balanced"
-    LangAdd "ÇáÔåÇÏÉ ÇáÊÌÑíÈíÉ ááÈíÆÉ ÇáÊÌÑíÈíÉ İŞØ", "The test certificate is for the test environment only"
-    LangAdd "ÇáßãíÉ ÇáãÑÊÌÚÉ ÃßÈÑ ãä ÇáßãíÉ ÇáãÈÇÚÉ", "The returned quantity is more than the quantity sold"
-    LangAdd "ÇáßãíÉ ÇáãÑÊÌÚÉ ÃßÈÑ ãä ÇáãÊÇÍ ááÅÑÌÇÚ", "The returned quantity is more than what can be returned"
-    LangAdd "ÇáãÈáÛ ÃßÈÑ ãä ÚãæáÇÊ ÇáãäÏæÈ ÇáãÓÊÍŞÉ", "The amount is more than the commissions payable to the sales rep"
-    LangAdd "ÈíÇäÇÊ ÇáãÍá ÇáÖÑíÈíÉ æÅÚÏÇÏÇÊ ÇáÊÔÛíá", "Tax data of the store and operating settings"
-    LangAdd "ÊÍÊÇÌ ÕáÇÍíÊí ÚÑæÖ ÇáÃÓÚÇÑ æäŞØÉ ÇáÈíÚ", "You need the quotations and point of sale permissions"
-    LangAdd "ÊÑÊíÈ ÇáÒÑ İí ÔÇÔÉ ÇááãÓ (ÇáÃÕÛÑ ÃæáğÇ", "Order of the button on the touch screen (smallest first"
-    LangAdd "ÊÓæíÉ ÃíÇã ÇáãäÏæÈíä: ÇáÈÖÇÚÉ æÇáäŞÏíÉ", "Rep day settlements: goods and cash"
 End Sub
 
 Private Sub D2_4()
-    LangAdd "Êã äŞá ÇáÈíÇäÇÊ. ÇáÂä «ãØÇÈŞÉ ÇáÈíÇäÇÊ", "The data was transferred. Now Compare the data"
-    LangAdd "Ïíæä ÇáÚãáÇÁ ÷ ÇáãÈíÚÇÊ ÇáÂÌáÉ ÇáíæãíÉ", "Customer receivables / daily credit sales"
-    LangAdd "ÑİÖÊ ÇáãÕáÍÉ ÈíÇäÇÊ ÏÎæá ÇáÈÑäÇãÌ (ÑãÒ", "The Tax Authority refused the credentials of the program (code"
-    LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ ÓØÑğÇ İí ÇáØáÈíÉ", "A note line does not match a line of the order"
-    LangAdd "ÓØÑ áÇ íäÊãí Åáì İÇÊæÑÉ ÇáÔÑÇÁ ÇáÃÕáíÉ", "A line that does not belong to the original purchase invoice"
+    LangAdd "ÇáÌÑÏ ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå Ãæ ÅáÛÇÄå", "The count does not exist or was posted or cancelled"
+    LangAdd "ÇáÑÕíÏ ÇáÏÇÆä ÇáãÑÍóøá ãä ÇáÔåÑ ÇáÓÇÈŞ", "Credit balance carried from the previous month"
 End Sub

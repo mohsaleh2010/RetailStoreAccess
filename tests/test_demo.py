@@ -124,7 +124,7 @@ class ReplayTests(unittest.TestCase):
                     continue                          # needs a price list, entered by the user (not demo data)
                 if rep.key in ("INSURANCE", "SALARY_TAX"):
                     continue                          # needs a posted payroll (not demo data): tests/test_insurance_eg.py
-                if rep.key in ("INSTALLMENTS", "INSTALLMENTS_LATE"):
+                if rep.key in ("INSTALLMENTS", "INSTALLMENTS_LATE", "LOYALTY_POINTS", "GIFT_CARDS"):
                     continue                          # needs an instalment plan (not demo data): tests/test_installments.py
                 if rep.key == "AUDIT_TRAIL":
                     continue                          # written by the screens in Access, not by the replay

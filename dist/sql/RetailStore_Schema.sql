@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  103 tables, 1320 fields, 161 indexes, 239 relationships, 469 seed rows
+  105 tables, 1347 fields, 166 indexes, 244 relationships, 475 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -66,6 +66,12 @@ IF OBJECT_ID(N'dbo.Settings', N'U') IS NULL
         [GosiMaxWage] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiMaxWage] DEFAULT (45000),
         [GosiMinWage] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiMinWage] DEFAULT (0),
         [SalaryTaxExemption] MONEY NOT NULL CONSTRAINT [DF_Settings_SalaryTaxExemption] DEFAULT (20000),
+        [LoyaltyEnabled] BIT NOT NULL CONSTRAINT [DF_Settings_LoyaltyEnabled] DEFAULT (0),
+        [LoyaltyEarnAmount] MONEY NOT NULL CONSTRAINT [DF_Settings_LoyaltyEarnAmount] DEFAULT (10),
+        [LoyaltyPointValue] MONEY NOT NULL CONSTRAINT [DF_Settings_LoyaltyPointValue] DEFAULT (0.1),
+        [LoyaltyMinRedeem] INT NULL CONSTRAINT [DF_Settings_LoyaltyMinRedeem] DEFAULT (100),
+        [LoyaltyCouponDays] SMALLINT NULL CONSTRAINT [DF_Settings_LoyaltyCouponDays] DEFAULT (30),
+        [LoyaltyStartDate] DATETIME NULL,
         [CreditBlockDays] SMALLINT NULL CONSTRAINT [DF_Settings_CreditBlockDays] DEFAULT (0),
         [EInvoiceEnabled] BIT NOT NULL CONSTRAINT [DF_Settings_EInvoiceEnabled] DEFAULT (0),
         [OpenSslPath] NVARCHAR(255) NULL,
@@ -1135,6 +1141,37 @@ IF OBJECT_ID(N'dbo.InstallmentLines', N'U') IS NULL
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_InstallmentLines] PRIMARY KEY ([InstallmentLineID])
     );
+IF OBJECT_ID(N'dbo.LoyaltyMoves', N'U') IS NULL
+    CREATE TABLE [dbo].[LoyaltyMoves] (
+        [MoveID] INT IDENTITY(1,1) NOT NULL,
+        [CustomerID] INT NOT NULL,
+        [MoveDate] DATETIME NOT NULL CONSTRAINT [DF_LoyaltyMoves_MoveDate] DEFAULT (GETDATE()),
+        [MoveType] NVARCHAR(10) NOT NULL CONSTRAINT [DF_LoyaltyMoves_MoveType] DEFAULT (N'EARN'),
+        [SalesInvoiceID] INT NULL,
+        [Points] INT NOT NULL CONSTRAINT [DF_LoyaltyMoves_Points] DEFAULT (0),
+        [EarnAmount] MONEY NOT NULL CONSTRAINT [DF_LoyaltyMoves_EarnAmount] DEFAULT (0),
+        [PointValue] MONEY NOT NULL CONSTRAINT [DF_LoyaltyMoves_PointValue] DEFAULT (0),
+        [CouponID] INT NULL,
+        [Notes] NVARCHAR(255) NULL,
+        [EmployeeID] INT NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_LoyaltyMoves_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_LoyaltyMoves] PRIMARY KEY ([MoveID])
+    );
+IF OBJECT_ID(N'dbo.GiftCards', N'U') IS NULL
+    CREATE TABLE [dbo].[GiftCards] (
+        [GiftCardID] INT IDENTITY(1,1) NOT NULL,
+        [CardCode] NVARCHAR(20) NOT NULL,
+        [CustomerID] INT NOT NULL,
+        [Amount] MONEY NOT NULL CONSTRAINT [DF_GiftCards_Amount] DEFAULT (0),
+        [HolderName] NVARCHAR(100) NULL,
+        [PaymentID] INT NULL,
+        [Notes] NVARCHAR(255) NULL,
+        [EmployeeID] INT NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_GiftCards_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_GiftCards] PRIMARY KEY ([GiftCardID])
+    );
 IF OBJECT_ID(N'dbo.SupplierAllocations', N'U') IS NULL
     CREATE TABLE [dbo].[SupplierAllocations] (
         [AllocationID] INT IDENTITY(1,1) NOT NULL,
@@ -1945,6 +1982,18 @@ IF COL_LENGTH(N'dbo.Settings', N'GosiMinWage') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [GosiMinWage] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiMinWage] DEFAULT (0);
 IF COL_LENGTH(N'dbo.Settings', N'SalaryTaxExemption') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [SalaryTaxExemption] MONEY NOT NULL CONSTRAINT [DF_Settings_SalaryTaxExemption] DEFAULT (20000);
+IF COL_LENGTH(N'dbo.Settings', N'LoyaltyEnabled') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [LoyaltyEnabled] BIT NOT NULL CONSTRAINT [DF_Settings_LoyaltyEnabled] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Settings', N'LoyaltyEarnAmount') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [LoyaltyEarnAmount] MONEY NOT NULL CONSTRAINT [DF_Settings_LoyaltyEarnAmount] DEFAULT (10);
+IF COL_LENGTH(N'dbo.Settings', N'LoyaltyPointValue') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [LoyaltyPointValue] MONEY NOT NULL CONSTRAINT [DF_Settings_LoyaltyPointValue] DEFAULT (0.1);
+IF COL_LENGTH(N'dbo.Settings', N'LoyaltyMinRedeem') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [LoyaltyMinRedeem] INT NULL CONSTRAINT [DF_Settings_LoyaltyMinRedeem] DEFAULT (100);
+IF COL_LENGTH(N'dbo.Settings', N'LoyaltyCouponDays') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [LoyaltyCouponDays] SMALLINT NULL CONSTRAINT [DF_Settings_LoyaltyCouponDays] DEFAULT (30);
+IF COL_LENGTH(N'dbo.Settings', N'LoyaltyStartDate') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [LoyaltyStartDate] DATETIME NULL;
 IF COL_LENGTH(N'dbo.Settings', N'CreditBlockDays') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [CreditBlockDays] SMALLINT NULL CONSTRAINT [DF_Settings_CreditBlockDays] DEFAULT (0);
 IF COL_LENGTH(N'dbo.Settings', N'EInvoiceEnabled') IS NULL
@@ -3623,6 +3672,52 @@ IF COL_LENGTH(N'dbo.InstallmentLines', N'Amount') IS NULL
     ALTER TABLE [dbo].[InstallmentLines] ADD [Amount] MONEY NOT NULL CONSTRAINT [DF_InstallmentLines_Amount] DEFAULT (0);
 IF COL_LENGTH(N'dbo.InstallmentLines', N'RowVer') IS NULL
     ALTER TABLE [dbo].[InstallmentLines] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.LoyaltyMoves', N'MoveID') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] ADD [MoveID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.LoyaltyMoves', N'CustomerID') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] ADD [CustomerID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.LoyaltyMoves', N'MoveDate') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] ADD [MoveDate] DATETIME NOT NULL CONSTRAINT [DF_LoyaltyMoves_MoveDate] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.LoyaltyMoves', N'MoveType') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] ADD [MoveType] NVARCHAR(10) NOT NULL CONSTRAINT [DF_LoyaltyMoves_MoveType] DEFAULT (N'EARN');
+IF COL_LENGTH(N'dbo.LoyaltyMoves', N'SalesInvoiceID') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] ADD [SalesInvoiceID] INT NULL;
+IF COL_LENGTH(N'dbo.LoyaltyMoves', N'Points') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] ADD [Points] INT NOT NULL CONSTRAINT [DF_LoyaltyMoves_Points] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LoyaltyMoves', N'EarnAmount') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] ADD [EarnAmount] MONEY NOT NULL CONSTRAINT [DF_LoyaltyMoves_EarnAmount] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LoyaltyMoves', N'PointValue') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] ADD [PointValue] MONEY NOT NULL CONSTRAINT [DF_LoyaltyMoves_PointValue] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LoyaltyMoves', N'CouponID') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] ADD [CouponID] INT NULL;
+IF COL_LENGTH(N'dbo.LoyaltyMoves', N'Notes') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] ADD [Notes] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.LoyaltyMoves', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] ADD [EmployeeID] INT NULL;
+IF COL_LENGTH(N'dbo.LoyaltyMoves', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_LoyaltyMoves_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.LoyaltyMoves', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.GiftCards', N'GiftCardID') IS NULL
+    ALTER TABLE [dbo].[GiftCards] ADD [GiftCardID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.GiftCards', N'CardCode') IS NULL
+    ALTER TABLE [dbo].[GiftCards] ADD [CardCode] NVARCHAR(20) NOT NULL;
+IF COL_LENGTH(N'dbo.GiftCards', N'CustomerID') IS NULL
+    ALTER TABLE [dbo].[GiftCards] ADD [CustomerID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.GiftCards', N'Amount') IS NULL
+    ALTER TABLE [dbo].[GiftCards] ADD [Amount] MONEY NOT NULL CONSTRAINT [DF_GiftCards_Amount] DEFAULT (0);
+IF COL_LENGTH(N'dbo.GiftCards', N'HolderName') IS NULL
+    ALTER TABLE [dbo].[GiftCards] ADD [HolderName] NVARCHAR(100) NULL;
+IF COL_LENGTH(N'dbo.GiftCards', N'PaymentID') IS NULL
+    ALTER TABLE [dbo].[GiftCards] ADD [PaymentID] INT NULL;
+IF COL_LENGTH(N'dbo.GiftCards', N'Notes') IS NULL
+    ALTER TABLE [dbo].[GiftCards] ADD [Notes] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.GiftCards', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[GiftCards] ADD [EmployeeID] INT NULL;
+IF COL_LENGTH(N'dbo.GiftCards', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[GiftCards] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_GiftCards_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.GiftCards', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[GiftCards] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.SupplierAllocations', N'AllocationID') IS NULL
     ALTER TABLE [dbo].[SupplierAllocations] ADD [AllocationID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.SupplierAllocations', N'PaymentID') IS NULL
@@ -4759,6 +4854,18 @@ ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_GosiMinWage]
 IF OBJECT_ID(N'dbo.CK_Settings_SalaryTaxExemption', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_SalaryTaxExemption];
 ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_SalaryTaxExemption] CHECK ([SalaryTaxExemption] >=0);
+IF OBJECT_ID(N'dbo.CK_Settings_LoyaltyEarnAmount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_LoyaltyEarnAmount];
+ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_LoyaltyEarnAmount] CHECK ([LoyaltyEarnAmount] >0);
+IF OBJECT_ID(N'dbo.CK_Settings_LoyaltyPointValue', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_LoyaltyPointValue];
+ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_LoyaltyPointValue] CHECK ([LoyaltyPointValue] >=0);
+IF OBJECT_ID(N'dbo.CK_Settings_LoyaltyMinRedeem', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_LoyaltyMinRedeem];
+ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_LoyaltyMinRedeem] CHECK ([LoyaltyMinRedeem] >=1);
+IF OBJECT_ID(N'dbo.CK_Settings_LoyaltyCouponDays', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_LoyaltyCouponDays];
+ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_LoyaltyCouponDays] CHECK ([LoyaltyCouponDays] >=1);
 IF OBJECT_ID(N'dbo.CK_Settings_CreditBlockDays', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_CreditBlockDays];
 ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_CreditBlockDays] CHECK ([CreditBlockDays] >=0);
@@ -5404,6 +5511,18 @@ ALTER TABLE [dbo].[InstallmentLines] WITH CHECK ADD CONSTRAINT [CK_InstallmentLi
 IF OBJECT_ID(N'dbo.CK_InstallmentLines_Amount', N'C') IS NOT NULL
     ALTER TABLE [dbo].[InstallmentLines] DROP CONSTRAINT [CK_InstallmentLines_Amount];
 ALTER TABLE [dbo].[InstallmentLines] WITH CHECK ADD CONSTRAINT [CK_InstallmentLines_Amount] CHECK ([Amount] >0);
+IF OBJECT_ID(N'dbo.CK_LoyaltyMoves_MoveType', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] DROP CONSTRAINT [CK_LoyaltyMoves_MoveType];
+ALTER TABLE [dbo].[LoyaltyMoves] WITH CHECK ADD CONSTRAINT [CK_LoyaltyMoves_MoveType] CHECK ([MoveType] IN (N'EARN',N'REDEEM',N'ADJUST'));
+IF OBJECT_ID(N'dbo.CK_LoyaltyMoves_EarnAmount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] DROP CONSTRAINT [CK_LoyaltyMoves_EarnAmount];
+ALTER TABLE [dbo].[LoyaltyMoves] WITH CHECK ADD CONSTRAINT [CK_LoyaltyMoves_EarnAmount] CHECK ([EarnAmount] >=0);
+IF OBJECT_ID(N'dbo.CK_LoyaltyMoves_PointValue', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] DROP CONSTRAINT [CK_LoyaltyMoves_PointValue];
+ALTER TABLE [dbo].[LoyaltyMoves] WITH CHECK ADD CONSTRAINT [CK_LoyaltyMoves_PointValue] CHECK ([PointValue] >=0);
+IF OBJECT_ID(N'dbo.CK_GiftCards_Amount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[GiftCards] DROP CONSTRAINT [CK_GiftCards_Amount];
+ALTER TABLE [dbo].[GiftCards] WITH CHECK ADD CONSTRAINT [CK_GiftCards_Amount] CHECK ([Amount] >0);
 IF OBJECT_ID(N'dbo.CK_SupplierAllocations_Amount', N'C') IS NOT NULL
     ALTER TABLE [dbo].[SupplierAllocations] DROP CONSTRAINT [CK_SupplierAllocations_Amount];
 ALTER TABLE [dbo].[SupplierAllocations] WITH CHECK ADD CONSTRAINT [CK_SupplierAllocations_Amount] CHECK ([Amount] >0);
@@ -5941,6 +6060,16 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_PlanID_InstallmentNo'
     CREATE UNIQUE INDEX [UX_PlanID_InstallmentNo] ON [dbo].[InstallmentLines] ([PlanID], [InstallmentNo]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_DueDate' AND object_id = OBJECT_ID(N'dbo.InstallmentLines'))
     CREATE INDEX [IX_DueDate] ON [dbo].[InstallmentLines] ([DueDate]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_SalesInvoiceID' AND object_id = OBJECT_ID(N'dbo.LoyaltyMoves'))
+    CREATE UNIQUE INDEX [UX_SalesInvoiceID] ON [dbo].[LoyaltyMoves] ([SalesInvoiceID]) WHERE [SalesInvoiceID] IS NOT NULL;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_CustomerID' AND object_id = OBJECT_ID(N'dbo.LoyaltyMoves'))
+    CREATE INDEX [IX_CustomerID] ON [dbo].[LoyaltyMoves] ([CustomerID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_CouponID' AND object_id = OBJECT_ID(N'dbo.LoyaltyMoves'))
+    CREATE UNIQUE INDEX [UX_CouponID] ON [dbo].[LoyaltyMoves] ([CouponID]) WHERE [CouponID] IS NOT NULL;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_CardCode' AND object_id = OBJECT_ID(N'dbo.GiftCards'))
+    CREATE UNIQUE INDEX [UX_CardCode] ON [dbo].[GiftCards] ([CardCode]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_CustomerID' AND object_id = OBJECT_ID(N'dbo.GiftCards'))
+    CREATE UNIQUE INDEX [UX_CustomerID] ON [dbo].[GiftCards] ([CustomerID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_PaymentID_PurchaseInvoiceID' AND object_id = OBJECT_ID(N'dbo.SupplierAllocations'))
     CREATE UNIQUE INDEX [UX_PaymentID_PurchaseInvoiceID] ON [dbo].[SupplierAllocations] ([PaymentID], [PurchaseInvoiceID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_PurchaseInvoiceID' AND object_id = OBJECT_ID(N'dbo.SupplierAllocations'))
@@ -6103,7 +6232,7 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[Settings])
 BEGIN
     INSERT INTO [dbo].[Settings] ([SettingID], [StoreName], [CountryCode], [VATRate], [PricesIncludeVAT], [AllowNegativeStock], [CurrencyCode], [DefaultCustomerID], [ZatcaPhase], [LastInvoiceHash], [BackupKeepCount], [SlowMovingDays], [ReceiptFooter]) VALUES (1, N'اسم المحل', N'SA', 0.15, 1, 0, N'SAR', 1, 1, N'NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==', 30, 90, N'شكرًا لزيارتكم');
 END;
--- Sequences: 36 rows (the missing ones)
+-- Sequences: 38 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'SALES_INVOICE')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'SALES_INVOICE', N'INV-', 1, 6, N'فواتير المبيعات');
@@ -6143,6 +6272,10 @@ BEGIN
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'PURCHASE_ORDER', N'PO-', 1, 6, N'أوامر الشراء');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'QUOTATION')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'QUOTATION', N'QT-', 1, 6, N'عروض الأسعار للعملاء');
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'LOYALTY_COUPON')
+        INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'LOYALTY_COUPON', N'LP-', 1, 6, N'كوبونات استبدال نقاط الولاء');
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'GIFT_CARD')
+        INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'GIFT_CARD', N'GC-', 1, 6, N'بطاقات الهدايا');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'REP_DAY')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'REP_DAY', N'RD-', 1, 6, N'أيام المندوبين (البيع من السيارة)');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'PRODUCT_CODE')
@@ -6185,7 +6318,7 @@ BEGIN
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (2, N'MANAGER', N'مدير', N'المبيعات والمشتريات والمخزون والتقارير');
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (3, N'CASHIER', N'كاشير', N'المبيعات والعملاء فقط');
 END;
--- Permissions: 50 rows (the missing ones)
+-- Permissions: 51 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SALES_POS')
     BEGIN
@@ -6305,6 +6438,15 @@ BEGIN
         BEGIN
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'INSTALLMENTS');
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'INSTALLMENTS');
+        END
+    END
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'LOYALTY')
+    BEGIN
+        INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'LOYALTY', N'نقاط الولاء وبطاقات الهدايا', N'العملاء', 23);
+        IF EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
+        BEGIN
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'LOYALTY');
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'LOYALTY');
         END
     END
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'PURCHASES')
@@ -6635,7 +6777,7 @@ BEGIN
         END
     END
 END;
--- RolePermissions: 97 rows (an empty table)
+-- RolePermissions: 99 rows (an empty table)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
 BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SALES_POS');
@@ -6651,6 +6793,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'CUSTOMERS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'CUSTOMER_PAYMENTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'INSTALLMENTS');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'LOYALTY');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PURCHASES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PURCHASE_RETURN');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PURCHASE_ORDERS');
@@ -6700,6 +6843,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'CUSTOMERS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'CUSTOMER_PAYMENTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'INSTALLMENTS');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'LOYALTY');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PURCHASES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PURCHASE_RETURN');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PURCHASE_ORDERS');
@@ -6743,7 +6887,7 @@ BEGIN
     INSERT INTO [dbo].[Employees] ([EmployeeID], [EmployeeName], [JobTitle], [Username], [RoleID], [MaxDiscountPercent], [MustChangePassword], [IsActive]) VALUES (1, N'مدير النظام', N'مدير النظام', N'admin', 1, 1, 1, 1);
 END;
 SET IDENTITY_INSERT [dbo].[Employees] OFF;
--- Screens: 88 rows (the missing ones)
+-- Screens: 89 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPOS')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPOS', N'نقطة البيع (المحلات)', N'المبيعات', 10, N'SALES_POS', 1, 0, 0);
@@ -6921,6 +7065,8 @@ BEGIN
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEtaSetup', N'إعداد ربط منظومة الإيصال الإلكتروني', N'النظام', 870, N'SETTINGS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmInstallments')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmInstallments', N'البيع بالتقسيط', N'العملاء', 880, N'INSTALLMENTS', 1, 0, 1);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmLoyalty')
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmLoyalty', N'نقاط الولاء وبطاقات الهدايا', N'العملاء', 890, N'LOYALTY', 1, 1, 1);
 END;
 -- Categories: 1 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[Categories] ON;
@@ -7509,6 +7655,7 @@ UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Sell more than the availab
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Manage customers' WHERE [PermissionKey] = N'CUSTOMERS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Receipt vouchers' WHERE [PermissionKey] = N'CUSTOMER_PAYMENTS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Instalment sales: plans and collection' WHERE [PermissionKey] = N'INSTALLMENTS' AND [PermissionNameEn] IS NULL;
+UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Loyalty points and gift cards' WHERE [PermissionKey] = N'LOYALTY' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase invoices' WHERE [PermissionKey] = N'PURCHASES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase returns' WHERE [PermissionKey] = N'PURCHASE_RETURN' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = N'PURCHASE_ORDERS' AND [PermissionNameEn] IS NULL;
@@ -7583,6 +7730,7 @@ UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Price list prices' WHERE [ScreenN
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Promotions and discounts' WHERE [ScreenName] = N'frmPromotions' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Discount coupons' WHERE [ScreenName] = N'frmCoupons' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Instalment sales' WHERE [ScreenName] = N'frmInstallments' AND [ScreenTitleEn] IS NULL;
+UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Loyalty points and gift cards' WHERE [ScreenName] = N'frmLoyalty' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock and manual moves' WHERE [ScreenName] = N'frmInventory' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock count' WHERE [ScreenName] = N'frmStockCount' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Barcode labels' WHERE [ScreenName] = N'frmBarcodeLabels' AND [ScreenTitleEn] IS NULL;
@@ -7977,6 +8125,16 @@ IF OBJECT_ID(N'dbo.FK_InstallmentPlans_CustomerID', N'F') IS NULL
     ALTER TABLE [dbo].[InstallmentPlans] WITH CHECK ADD CONSTRAINT [FK_InstallmentPlans_CustomerID] FOREIGN KEY ([CustomerID]) REFERENCES [dbo].[Customers] ([CustomerID]);
 IF OBJECT_ID(N'dbo.FK_InstallmentLines_PlanID', N'F') IS NULL
     ALTER TABLE [dbo].[InstallmentLines] WITH CHECK ADD CONSTRAINT [FK_InstallmentLines_PlanID] FOREIGN KEY ([PlanID]) REFERENCES [dbo].[InstallmentPlans] ([PlanID]) ON DELETE CASCADE;
+IF OBJECT_ID(N'dbo.FK_LoyaltyMoves_CustomerID', N'F') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] WITH CHECK ADD CONSTRAINT [FK_LoyaltyMoves_CustomerID] FOREIGN KEY ([CustomerID]) REFERENCES [dbo].[Customers] ([CustomerID]);
+IF OBJECT_ID(N'dbo.FK_LoyaltyMoves_SalesInvoiceID', N'F') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] WITH CHECK ADD CONSTRAINT [FK_LoyaltyMoves_SalesInvoiceID] FOREIGN KEY ([SalesInvoiceID]) REFERENCES [dbo].[SalesInvoices] ([SalesInvoiceID]);
+IF OBJECT_ID(N'dbo.FK_LoyaltyMoves_CouponID', N'F') IS NULL
+    ALTER TABLE [dbo].[LoyaltyMoves] WITH CHECK ADD CONSTRAINT [FK_LoyaltyMoves_CouponID] FOREIGN KEY ([CouponID]) REFERENCES [dbo].[Coupons] ([CouponID]);
+IF OBJECT_ID(N'dbo.FK_GiftCards_CustomerID', N'F') IS NULL
+    ALTER TABLE [dbo].[GiftCards] WITH CHECK ADD CONSTRAINT [FK_GiftCards_CustomerID] FOREIGN KEY ([CustomerID]) REFERENCES [dbo].[Customers] ([CustomerID]);
+IF OBJECT_ID(N'dbo.FK_GiftCards_PaymentID', N'F') IS NULL
+    ALTER TABLE [dbo].[GiftCards] WITH CHECK ADD CONSTRAINT [FK_GiftCards_PaymentID] FOREIGN KEY ([PaymentID]) REFERENCES [dbo].[CustomerPayments] ([PaymentID]);
 IF OBJECT_ID(N'dbo.FK_SupplierAllocations_PaymentID', N'F') IS NULL
     ALTER TABLE [dbo].[SupplierAllocations] WITH CHECK ADD CONSTRAINT [FK_SupplierAllocations_PaymentID] FOREIGN KEY ([PaymentID]) REFERENCES [dbo].[SupplierPayments] ([PaymentID]) ON DELETE CASCADE;
 IF OBJECT_ID(N'dbo.FK_SupplierAllocations_PurchaseInvoiceID', N'F') IS NULL
@@ -8248,5 +8406,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (103 tables, 1320 fields, 161 indexes, 239 relationships, 469 seed rows).';
+PRINT N'RetailStore schema: done (105 tables, 1347 fields, 166 indexes, 244 relationships, 475 seed rows).';
 GO

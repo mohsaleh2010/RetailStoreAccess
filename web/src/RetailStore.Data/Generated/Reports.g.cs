@@ -338,6 +338,27 @@ public static partial class ReportCatalog
                 new("الحالة", "", false, false, r => r.Value("StateName"))],
             [("DueDate", false), ("InvoiceNumber", false), ("InstallmentNo", false)], [],
             []),
+        new("LOYALTY_POINTS", "أرصدة نقاط الولاء للعملاء", "LoyaltyBalanceQuery", "", "", "", "لا توجد نقاط ولاء.", "",
+            [
+                new("العميل", "", false, false, r => r.Value("CustomerName")),
+                new("الجوال", "", false, false, r => r.Value("Mobile")),
+                new("المكتسب", "int", true, false, r => r.Value("Earned")),
+                new("المستبدل", "int", true, false, r => r.Value("Redeemed")),
+                new("التعديلات", "int", true, false, r => r.Value("Adjusted")),
+                new("الرصيد", "int", true, false, r => r.Value("Points")),
+                new("قيمة الرصيد", "money", true, false, r => r.Value("PointsValue"))],
+            [("Points", true), ("CustomerName", false)], [],
+            []),
+        new("GIFT_CARDS", "بطاقات الهدايا وأرصدتها", "GiftCardQuery", "", "", "", "لا توجد بطاقات هدايا.", "",
+            [
+                new("كود البطاقة", "", false, false, r => r.Value("CardCode")),
+                new("صاحب البطاقة", "", false, false, r => r.Value("HolderName")),
+                new("تاريخ البيع", "", false, false, r => (object)ReportRow.GDate(r.Value("CreatedAt"), false)),
+                new("قيمة البطاقة", "money", true, false, r => r.Value("Amount")),
+                new("المستعمل", "money", true, false, r => r.Value("SpentAmount")),
+                new("الرصيد الباقي", "money", true, false, r => r.Value("CardBalance"))],
+            [("CardCode", false)], [],
+            []),
         new("STOCK_COUNT_DIFF", "فروقات الجرد المرحّلة لكل مخزن", "StockCountDiffQuery", "Dw", "CountDate", "", "لا توجد فروقات جرد مرحّلة في هذه الفترة.", "",
             [
                 new("رقم الجرد", "", false, false, r => r.Value("CountNumber")),
@@ -781,7 +802,7 @@ public static partial class ReportCatalog
     /// <summary>The groups of the report centre on the web (forms.REPORT_GROUPS): each report in one group, in the order of All.</summary>
     public static readonly IReadOnlyList<(string Group, string[] Keys)> Groups =
     [
-        ("المبيعات", ["STATISTICS", "DAILY_SALES", "MONTHLY_SALES", "SALES_PERIOD", "SALES_PRODUCT", "BEST_SELLING", "LEAST_SELLING", "PENDING_ORDERS", "QUOTATIONS", "PRICE_LISTS", "INSTALLMENTS", "INSTALLMENTS_LATE", "CUSTOMER_STATEMENT", "CUSTOMER_BALANCES"]),
+        ("المبيعات", ["STATISTICS", "DAILY_SALES", "MONTHLY_SALES", "SALES_PERIOD", "SALES_PRODUCT", "BEST_SELLING", "LEAST_SELLING", "PENDING_ORDERS", "QUOTATIONS", "PRICE_LISTS", "INSTALLMENTS", "INSTALLMENTS_LATE", "LOYALTY_POINTS", "GIFT_CARDS", "CUSTOMER_STATEMENT", "CUSTOMER_BALANCES"]),
         ("المشتريات", ["PURCHASES", "PURCHASE_SUGGEST", "PENDING_PURCHASE_ORDERS", "SUPPLIER_STATEMENT", "SUPPLIER_BALANCES", "SUPPLIER_FX"]),
         ("المخزون", ["STOCK", "STOCK_WAREHOUSE", "STOCK_VALUE_WAREHOUSE", "TRANSFERS_IN_TRANSIT", "NOTES_NOT_INVOICED", "RESERVED_STOCK", "STOCK_COUNT_DIFF", "LOW_STOCK", "ITEM_CARD", "PRODUCT_MOVEMENT", "SLOW_MOVING", "STOCK_BY_CATEGORY"]),
         ("المندوبون", ["REP_DAYS", "ROUTE_EXECUTION", "REP_VISITS", "REP_VAN_STOCK", "REP_PERFORMANCE", "REP_CUSTOMERS", "REP_COMMISSION_BALANCE"]),

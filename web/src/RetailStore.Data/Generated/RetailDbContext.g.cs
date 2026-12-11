@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (103 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (105 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -70,6 +70,8 @@ public partial class RetailDbContext : DbContext
     public DbSet<CustomerAllocations> CustomerAllocations => Set<CustomerAllocations>();
     public DbSet<InstallmentPlans> InstallmentPlans => Set<InstallmentPlans>();
     public DbSet<InstallmentLines> InstallmentLines => Set<InstallmentLines>();
+    public DbSet<LoyaltyMoves> LoyaltyMoves => Set<LoyaltyMoves>();
+    public DbSet<GiftCards> GiftCards => Set<GiftCards>();
     public DbSet<SupplierAllocations> SupplierAllocations => Set<SupplierAllocations>();
     public DbSet<ExpenseTypes> ExpenseTypes => Set<ExpenseTypes>();
     public DbSet<Expenses> Expenses => Set<Expenses>();
@@ -152,6 +154,8 @@ public partial class RetailDbContext : DbContext
             if (sqlServer) e.Property(x => x.GosiMaxWage).HasColumnType("money"); else e.Property(x => x.GosiMaxWage).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.GosiMinWage).HasColumnType("money"); else e.Property(x => x.GosiMinWage).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.SalaryTaxExemption).HasColumnType("money"); else e.Property(x => x.SalaryTaxExemption).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.LoyaltyEarnAmount).HasColumnType("money"); else e.Property(x => x.LoyaltyEarnAmount).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.LoyaltyPointValue).HasColumnType("money"); else e.Property(x => x.LoyaltyPointValue).HasColumnType("NUMERIC");
             e.Property(x => x.OpenSslPath).HasMaxLength(255);
             e.Property(x => x.ZatcaKeyFile).HasMaxLength(255);
             e.Property(x => x.ZatcaDeviceSerial).HasMaxLength(36);
@@ -1193,6 +1197,38 @@ public partial class RetailDbContext : DbContext
             if (!sqlServer) e.HasIndex(x => new { x.PlanID, x.InstallmentNo }).HasDatabaseName("InstallmentLines_UX_PlanID_InstallmentNo").IsUnique();
             if (!sqlServer) e.HasIndex(x => x.DueDate).HasDatabaseName("InstallmentLines_IX_DueDate");
             e.HasOne<InstallmentPlans>().WithMany().HasForeignKey(x => x.PlanID).HasConstraintName("FK_InstallmentLines_PlanID").OnDelete(DeleteBehavior.Cascade);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<LoyaltyMoves>(e =>
+        {
+            e.ToTable("LoyaltyMoves");
+            e.HasKey(x => x.MoveID);
+            e.Property(x => x.MoveID).ValueGeneratedOnAdd();
+            e.Property(x => x.MoveType).HasMaxLength(10).IsRequired();
+            if (sqlServer) e.Property(x => x.EarnAmount).HasColumnType("money"); else e.Property(x => x.EarnAmount).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.PointValue).HasColumnType("money"); else e.Property(x => x.PointValue).HasColumnType("NUMERIC");
+            e.Property(x => x.Notes).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => x.SalesInvoiceID).HasDatabaseName("LoyaltyMoves_UX_SalesInvoiceID").IsUnique();
+            if (!sqlServer) e.HasIndex(x => x.CustomerID).HasDatabaseName("LoyaltyMoves_IX_CustomerID");
+            if (!sqlServer) e.HasIndex(x => x.CouponID).HasDatabaseName("LoyaltyMoves_UX_CouponID").IsUnique();
+            e.HasOne<Customers>().WithMany().HasForeignKey(x => x.CustomerID).HasConstraintName("FK_LoyaltyMoves_CustomerID").OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<SalesInvoices>().WithMany().HasForeignKey(x => x.SalesInvoiceID).HasConstraintName("FK_LoyaltyMoves_SalesInvoiceID").OnDelete(DeleteBehavior.ClientSetNull);
+            e.HasOne<Coupons>().WithMany().HasForeignKey(x => x.CouponID).HasConstraintName("FK_LoyaltyMoves_CouponID").OnDelete(DeleteBehavior.ClientSetNull);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<GiftCards>(e =>
+        {
+            e.ToTable("GiftCards");
+            e.HasKey(x => x.GiftCardID);
+            e.Property(x => x.GiftCardID).ValueGeneratedOnAdd();
+            e.Property(x => x.CardCode).HasMaxLength(20).IsRequired();
+            if (sqlServer) e.Property(x => x.Amount).HasColumnType("money"); else e.Property(x => x.Amount).HasColumnType("NUMERIC");
+            e.Property(x => x.HolderName).HasMaxLength(100);
+            e.Property(x => x.Notes).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => x.CardCode).HasDatabaseName("GiftCards_UX_CardCode").IsUnique();
+            if (!sqlServer) e.HasIndex(x => x.CustomerID).HasDatabaseName("GiftCards_UX_CustomerID").IsUnique();
+            e.HasOne<Customers>().WithMany().HasForeignKey(x => x.CustomerID).HasConstraintName("FK_GiftCards_CustomerID").OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<CustomerPayments>().WithMany().HasForeignKey(x => x.PaymentID).HasConstraintName("FK_GiftCards_PaymentID").OnDelete(DeleteBehavior.ClientSetNull);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<SupplierAllocations>(e =>

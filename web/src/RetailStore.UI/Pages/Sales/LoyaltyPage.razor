@@ -1,0 +1,426 @@
+@page "/loyalty"
+@attribute [Authorize]
+@inject LoyaltyService Loyalty
+@inject SalesService Sales
+@inject IDialogService Dialogs
+@inject RepDaySession RepDay
+@inject UiLanguage L
+
+@* Template B (docs/ui-inventory.md section 8) for frmLoyalty (docs/118, module 9 of docs/69): PageHeader (the reports) -> the settings
+   of the points (LoyaltySaveSettings) -> StatCards -> EntityGrid of the customer balances (a row picks the customer) -> redeeming as a
+   coupon, adjusting with a reason -> the moves of the customer (a redemption whose coupon was not used is cancelled, ConfirmDialog)
+   -> the gift cards: selling one (a receipt voucher on a customer of the card) and their balances. The work is LoyaltyService =
+   modLoyalty, with the permission of frmLoyalty; ?customer= opens a customer as the OpenArgs of Access. *@
+<PageHeader Title="@L.T("نقاط الولاء وبطاقات الهدايا")"
+            Description="@L.T("نقاط على مشتريات العملاء تُستبدل بكوبون خصم، وبطاقات هدايا مسبقة الدفع تُصرف في نقطة البيع")"
+            Icon="@NavGroups.IconOf("loyalty")" Group="@L.T("المبيعات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Assessment" Href="/reports?report=LOYALTY_POINTS">
+                @L.T("تقرير النقاط")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.CardGiftcard" Href="/reports?report=GIFT_CARDS">
+                @L.T("تقرير البطاقات")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("إعدادات نقاط الولاء")</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="4" md="2" Class="d-flex align-center">
+                <MudSwitch T="bool" @bind-Value="enabled" Label="@L.T("تفعيل النقاط")" Color="Color.Primary" />
+            </MudItem>
+            <MudItem xs="6" sm="4" md="2">
+                <MudNumericField T="decimal" @bind-Value="earnAmount" Label="@L.T("مبلغ النقطة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" Culture="@System.Globalization.CultureInfo.InvariantCulture" />
+            </MudItem>
+            <MudItem xs="6" sm="4" md="2">
+                <MudNumericField T="decimal" @bind-Value="pointValue" Label="@L.T("قيمة النقطة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" Culture="@System.Globalization.CultureInfo.InvariantCulture" />
+            </MudItem>
+            <MudItem xs="6" sm="4" md="2">
+                <MudNumericField T="int" @bind-Value="minRedeem" Label="@L.T("أقل استبدال")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="6" sm="4" md="2">
+                <MudNumericField T="int" @bind-Value="couponDays" Label="@L.T("صلاحية الكوبون (يوم)")" Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="12" sm="4" md="2">
+                <MudDatePicker @bind-Date="startDate" Label="@L.T("تُحسب الفواتير من")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" Clearable="true" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveSettings"
+                           Disabled="busy">
+                    @L.T("حفظ الإعدادات")
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("رصيد نقاط العملاء")" Icon="@Icons.Material.Outlined.Stars"
+                      Value="@rows.Sum(r => r.Points).ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)" />
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("قيمة الرصيد")" Icon="@Icons.Material.Outlined.Redeem">
+                <ValueContent><MoneyText Value="rows.Sum(r => r.PointsValue)" /></ValueContent>
+            </StatCard>
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("رصيد بطاقات الهدايا")" Icon="@Icons.Material.Outlined.CardGiftcard" Color="Color.Secondary">
+                <ValueContent><MoneyText Value="cards.Sum(c => c.CardBalance)" /></ValueContent>
+            </StatCard>
+        </MudItem>
+    </MudGrid>
+
+    @if (!enabled)
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mb-4">@L.T(LoyaltyService.Disabled)</MudAlert>
+    }
+
+    <EntityGrid T="LoyaltyCustomerRow" Items="rows" Title="@L.T("أرصدة نقاط الولاء للعملاء")" Loading="busy" Filterable="false" Class="mb-4"
+                RowClick="Pick" RowClass="@((r, _) => r.CustomerID == customerId ? "erp-row-selected" : "")"
+                SearchText="@(r => r.CustomerName + " " + r.Mobile)" EmptyText="@L.T("لا توجد نقاط ولاء")">
+        <Columns>
+            <PropertyColumn T="LoyaltyCustomerRow" TProperty="string" Property="r => r.CustomerName" Title="@L.T("العميل")" />
+            <PropertyColumn T="LoyaltyCustomerRow" TProperty="string" Property="r => r.Mobile ?? string.Empty" Title="@L.T("الجوال")" />
+            <TemplateColumn T="LoyaltyCustomerRow" Title="@L.T("المكتسب")" SortBy="r => r.Earned" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><QtyText Value="context.Item.Earned" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="LoyaltyCustomerRow" Title="@L.T("المستبدل")" SortBy="r => r.Redeemed" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><QtyText Value="context.Item.Redeemed" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="LoyaltyCustomerRow" Title="@L.T("الرصيد")" SortBy="r => r.Points" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><QtyText Value="context.Item.Points" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="LoyaltyCustomerRow" Title="@L.T("قيمة الرصيد")" SortBy="r => r.PointsValue" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.PointsValue" /></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="4">
+                <MudSelect T="int" Value="customerId" ValueChanged="CustomerChanged" Label="@L.T("العميل")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="CustomerText">
+                    @foreach (var c in customers)
+                    {
+                        <MudSelectItem T="int" Value="@c.Id">@c.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="6" md="2">
+                <MudNumericField T="int" @bind-Value="points" Label="@L.T("النقاط")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudTextField T="string" @bind-Value="adjustNote" Label="@L.T("سبب التعديل (النقاط بالسالب للخصم)")" Variant="Variant.Outlined"
+                              Margin="Margin.Dense" MaxLength="255" />
+            </MudItem>
+            <MudItem xs="12" Class="d-flex align-center gap-2 flex-wrap">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Redeem" OnClick="Redeem" Disabled="busy">
+                    @L.T("استبدال بكوبون")
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Tune" OnClick="Adjust" Disabled="busy">
+                    @L.T("تعديل النقاط")
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (customerId > 0)
+    {
+        <EntityGrid T="LoyaltyMoveRow" Items="moves" Title="@L.T("حركات نقاط الولاء")" Loading="busy" Filterable="false" Class="mb-4"
+                    EmptyText="@L.T("لا توجد حركات")">
+            <Columns>
+                <TemplateColumn T="LoyaltyMoveRow" Title="@L.T("تاريخ الحركة")" SortBy="m => m.MoveDate">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.MoveDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="LoyaltyMoveRow" Title="@L.T("نوع الحركة")" SortBy="m => m.MoveType">
+                    <CellTemplate><StatusChip Text="@L.T(MoveName(context.Item.MoveType))" Color="@MoveColor(context.Item.MoveType)" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="LoyaltyMoveRow" Title="@L.T("عدد النقاط")" SortBy="m => m.Points" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate><QtyText Value="context.Item.Points" /></CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="LoyaltyMoveRow" TProperty="string" Property="m => m.Document ?? string.Empty" Title="@L.T("المستند")" />
+                <PropertyColumn T="LoyaltyMoveRow" TProperty="string" Property="m => m.Notes ?? string.Empty" Title="@L.T("البيان")" />
+                <TemplateColumn T="LoyaltyMoveRow" Title="" Sortable="false">
+                    <CellTemplate>
+                        @if (context.Item.MoveType == "REDEEM" && !context.Item.CouponUsed)
+                        {
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Outlined.Undo"
+                                       OnClick="() => Cancel(context.Item)" Disabled="busy">
+                                @L.T("إلغاء الاستبدال")
+                            </MudButton>
+                        }
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("بيع بطاقة هدية")</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="6" md="2">
+                <MudNumericField T="decimal?" @bind-Value="cardAmount" Label="@L.T("قيمة البطاقة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" Culture="@System.Globalization.CultureInfo.InvariantCulture" />
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <MudTextField T="string" @bind-Value="holder" Label="@L.T("اسم صاحب البطاقة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              MaxLength="100" />
+            </MudItem>
+            <MudItem xs="6" md="3">
+                <MudSelect T="int" @bind-Value="methodId" Label="@L.T("طريقة الدفع")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                           Dense="true" ToStringFunc="MethodText">
+                    @foreach (var m in methods)
+                    {
+                        <MudSelectItem T="int" Value="@m.Id">@m.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" md="3" Class="d-flex align-center">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CardGiftcard" OnClick="NewCard"
+                           Disabled="busy">
+                    @L.T("بيع بطاقة هدية")
+                </MudButton>
+            </MudItem>
+            <MudItem xs="12">
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    @L.T("تُصرف البطاقة ببيع آجل على عميلها في نقطة البيع، والكوبون يُكتب في خانة الكوبون")
+                </MudText>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <EntityGrid T="GiftCardRow" Items="cards" Title="@L.T("بطاقات الهدايا")" Loading="busy" Filterable="false"
+                SearchText="@(c => c.CardCode + " " + c.HolderName)" EmptyText="@L.T("لا توجد بطاقات هدايا")">
+        <Columns>
+            <PropertyColumn T="GiftCardRow" TProperty="string" Property="c => c.CardCode" Title="@L.T("كود البطاقة")" />
+            <PropertyColumn T="GiftCardRow" TProperty="string" Property="c => c.HolderName ?? string.Empty" Title="@L.T("صاحب البطاقة")" />
+            <TemplateColumn T="GiftCardRow" Title="@L.T("تاريخ البيع")" SortBy="c => c.CreatedAt">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.CreatedAt)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="GiftCardRow" Title="@L.T("قيمة البطاقة")" SortBy="c => c.Amount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.Amount" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="GiftCardRow" Title="@L.T("المستعمل")" SortBy="c => c.SpentAmount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.SpentAmount" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="GiftCardRow" Title="@L.T("الرصيد الباقي")" SortBy="c => c.CardBalance" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.CardBalance" /></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "customer")] public int? CustomerArg { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, enabled;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Warning;
+    private decimal earnAmount, pointValue;
+    private int minRedeem, couponDays, customerId, points, methodId;
+    private DateTime? startDate;
+    private string? adjustNote, holder;
+    private decimal? cardAmount;
+    private List<(int Id, string Name)> customers = [], methods = [];
+    private List<LoyaltyCustomerRow> rows = [];
+    private List<LoyaltyMoveRow> moves = [];
+    private List<GiftCardRow> cards = [];
+
+    private string CustomerText(int id) => customers.Where(c => c.Id == id).Select(c => c.Name).FirstOrDefault() ?? "";
+
+    private string MethodText(int id) => methods.Where(m => m.Id == id).Select(m => m.Name).FirstOrDefault() ?? "";
+
+    /// <summary>The names of lstMoves (WorkPages.LoyaltyMoveTypes).</summary>
+    private static string MoveName(string type) => WorkPages.LoyaltyMoveTypes.Where(t => t.Key == type).Select(t => t.Name).FirstOrDefault() ?? type;
+
+    private static Color MoveColor(string type) => type switch { "EARN" => Color.Success, "REDEEM" => Color.Info, _ => Color.Warning };
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Loyalty.OpenProblemAsync(UserInfo.EmployeeId(user));
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        var s = await Loyalty.SettingsAsync();
+        (enabled, earnAmount, pointValue, minRedeem, couponDays, startDate) = (s.Enabled, s.EarnAmount, s.PointValue, s.MinRedeem, s.CouponDays,
+                                                                             s.StartDate);
+        methods = await Sales.PaymentMethodsAsync(L.English);
+        methodId = methods.Select(m => m.Id).FirstOrDefault();
+        customers = await Loyalty.PickableCustomersAsync(L.English);
+        await Loyalty.SyncAsync();
+        await Refresh();
+        if (CustomerArg is > 0)
+        {
+            await CustomerChanged(CustomerArg.Value);
+        }
+    }
+
+    /// <summary>LoyaltyRefresh: the balances, the gift cards and the moves of the customer picked.</summary>
+    private async Task Refresh()
+    {
+        busy = true;
+        try
+        {
+            rows = await Loyalty.CustomersAsync(L.English);
+            cards = await Loyalty.CardsAsync();
+            moves = customerId > 0 ? await Loyalty.MovesAsync(customerId) : [];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Pick(LoyaltyCustomerRow row) => await CustomerChanged(row.CustomerID);
+
+    /// <summary>LoyaltyCustomerPicked: the moves, and the balance proposed as the points.</summary>
+    private async Task CustomerChanged(int value)
+    {
+        customerId = value;
+        message = "";
+        moves = await Loyalty.MovesAsync(customerId);
+        points = await Loyalty.BalanceAsync(customerId);
+    }
+
+    private void Show(string text, Severity kind)
+    {
+        message = text;
+        severity = kind;
+    }
+
+    private async Task SaveSettings()
+    {
+        busy = true;
+        string msg;
+        try
+        {
+            msg = await Loyalty.SaveSettingsAsync(UserInfo.Acting(user),
+                                                  new LoyaltySettings(enabled, earnAmount, pointValue, minRedeem, couponDays, startDate));
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (msg.Length > 0)
+        {
+            Show(L.T(msg), Severity.Error);
+            return;
+        }
+        Show(L.T("حُفظت إعدادات نقاط الولاء."), Severity.Success);
+        await Refresh();
+    }
+
+    /// <summary>LoyaltyRedeem: a one-use coupon the cashier types at the POS.</summary>
+    private async Task Redeem()
+    {
+        busy = true;
+        StockResult r;
+        try
+        {
+            r = await Loyalty.RedeemAsync(UserInfo.Acting(user), customerId, points);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        Show(L.T("كوبون الاستبدال") + " " + r.Number + ": " + L.T("يكتبه الكاشير في خانة الكوبون") + ".", Severity.Success);
+        await Refresh();
+        points = await Loyalty.BalanceAsync(customerId);
+    }
+
+    /// <summary>LoyaltyAdjust: a manual adjustment with its reason.</summary>
+    private async Task Adjust()
+    {
+        var r = await Loyalty.AdjustAsync(UserInfo.Acting(user), customerId, points, adjustNote);
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        adjustNote = null;
+        message = "";
+        await Refresh();
+        points = await Loyalty.BalanceAsync(customerId);
+    }
+
+    /// <summary>LoyaltyCancelRedeem: asked first; the coupon goes and the points come back.</summary>
+    private async Task Cancel(LoyaltyMoveRow move)
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الاستبدال"), L.T("إلغاء الاستبدال وحذف كوبونه؟ تعود النقاط لرصيد العميل."),
+                                          L.T("إلغاء الاستبدال")))
+        {
+            return;
+        }
+        var r = await Loyalty.CancelRedemptionAsync(UserInfo.Acting(user), move.MoveID);
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        message = "";
+        await Refresh();
+        points = await Loyalty.BalanceAsync(customerId);
+    }
+
+    /// <summary>LoyaltyNewCard: a receipt voucher on a customer of the card (in the rep day of the office when one is open).</summary>
+    private async Task NewCard()
+    {
+        busy = true;
+        StockResult r;
+        try
+        {
+            r = await Loyalty.CreateGiftCardAsync(RepDay.Apply(UserInfo.Acting(user)), new GiftCardRequest(cardAmount ?? 0, holder, methodId, null));
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        Show(L.T("بطاقة الهدية") + " " + r.Number + " " + ErpFormat.Money(cardAmount ?? 0) + ": " + L.T("تُصرف ببيع آجل على عميلها") + ".",
+             Severity.Success);
+        cardAmount = null;
+        holder = null;
+        await Refresh();
+    }
+}

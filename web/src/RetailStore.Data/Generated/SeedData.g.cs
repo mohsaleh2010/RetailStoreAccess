@@ -14,7 +14,7 @@ public static partial class SeedData
         db.Settings.AddRange(
             new Settings { SettingID = 1, StoreName = "اسم المحل", CountryCode = "SA", VATRate = 0.15m, PricesIncludeVAT = true, AllowNegativeStock = false, CurrencyCode = "SAR", DefaultCustomerID = 1, ZatcaPhase = (byte)1, LastInvoiceHash = "NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==", BackupKeepCount = (short)30, SlowMovingDays = (short)90, ReceiptFooter = "شكرًا لزيارتكم" }
         );
-        // Sequences: 36 rows
+        // Sequences: 38 rows
         db.Sequences.AddRange(
             new Sequences { SequenceName = "SALES_INVOICE", Prefix = "INV-", NextValue = 1, PadLength = (byte)6, Description = "فواتير المبيعات" },
             new Sequences { SequenceName = "SALES_RETURN", Prefix = "CRN-", NextValue = 1, PadLength = (byte)6, Description = "مرتجعات المبيعات (إشعار دائن)" },
@@ -35,6 +35,8 @@ public static partial class SeedData
             new Sequences { SequenceName = "SALES_ORDER", Prefix = "SO-", NextValue = 1, PadLength = (byte)6, Description = "طلبيات العملاء" },
             new Sequences { SequenceName = "PURCHASE_ORDER", Prefix = "PO-", NextValue = 1, PadLength = (byte)6, Description = "أوامر الشراء" },
             new Sequences { SequenceName = "QUOTATION", Prefix = "QT-", NextValue = 1, PadLength = (byte)6, Description = "عروض الأسعار للعملاء" },
+            new Sequences { SequenceName = "LOYALTY_COUPON", Prefix = "LP-", NextValue = 1, PadLength = (byte)6, Description = "كوبونات استبدال نقاط الولاء" },
+            new Sequences { SequenceName = "GIFT_CARD", Prefix = "GC-", NextValue = 1, PadLength = (byte)6, Description = "بطاقات الهدايا" },
             new Sequences { SequenceName = "REP_DAY", Prefix = "RD-", NextValue = 1, PadLength = (byte)6, Description = "أيام المندوبين (البيع من السيارة)" },
             new Sequences { SequenceName = "PRODUCT_CODE", Prefix = "P", NextValue = 1, PadLength = (byte)5, Description = "أكواد المنتجات" },
             new Sequences { SequenceName = "ZATCA_ICV", NextValue = 1, PadLength = (byte)0, Description = "عدّاد ICV لمستندات فاتورة" },
@@ -59,7 +61,7 @@ public static partial class SeedData
             new Roles { RoleID = 2, RoleCode = "MANAGER", RoleName = "مدير", Description = "المبيعات والمشتريات والمخزون والتقارير", RoleNameEn = "Manager" },
             new Roles { RoleID = 3, RoleCode = "CASHIER", RoleName = "كاشير", Description = "المبيعات والعملاء فقط", RoleNameEn = "Cashier" }
         );
-        // Permissions: 50 rows
+        // Permissions: 51 rows
         db.Permissions.AddRange(
             new Permissions { PermissionKey = "SALES_POS", PermissionName = "نقطة البيع", ModuleName = "المبيعات", SortOrder = (short)10, PermissionNameEn = "Point of sale", ModuleNameEn = "Sales" },
             new Permissions { PermissionKey = "SALES_VIEW", PermissionName = "عرض وإعادة طباعة الفواتير", ModuleName = "المبيعات", SortOrder = (short)11, PermissionNameEn = "View and reprint invoices", ModuleNameEn = "Sales" },
@@ -74,6 +76,7 @@ public static partial class SeedData
             new Permissions { PermissionKey = "CUSTOMERS", PermissionName = "إدارة العملاء", ModuleName = "العملاء", SortOrder = (short)20, PermissionNameEn = "Manage customers", ModuleNameEn = "Customers" },
             new Permissions { PermissionKey = "CUSTOMER_PAYMENTS", PermissionName = "سندات القبض", ModuleName = "العملاء", SortOrder = (short)21, PermissionNameEn = "Receipt vouchers", ModuleNameEn = "Customers" },
             new Permissions { PermissionKey = "INSTALLMENTS", PermissionName = "البيع بالتقسيط: جداول الأقساط وتحصيلها", ModuleName = "العملاء", SortOrder = (short)22, PermissionNameEn = "Instalment sales: plans and collection", ModuleNameEn = "Customers" },
+            new Permissions { PermissionKey = "LOYALTY", PermissionName = "نقاط الولاء وبطاقات الهدايا", ModuleName = "العملاء", SortOrder = (short)23, PermissionNameEn = "Loyalty points and gift cards", ModuleNameEn = "Customers" },
             new Permissions { PermissionKey = "PURCHASES", PermissionName = "فواتير المشتريات", ModuleName = "المشتريات", SortOrder = (short)30, PermissionNameEn = "Purchase invoices", ModuleNameEn = "Purchases" },
             new Permissions { PermissionKey = "PURCHASE_RETURN", PermissionName = "مرتجعات المشتريات", ModuleName = "المشتريات", SortOrder = (short)31, PermissionNameEn = "Purchase returns", ModuleNameEn = "Purchases" },
             new Permissions { PermissionKey = "PURCHASE_ORDERS", PermissionName = "أوامر الشراء واقتراح الشراء", ModuleName = "المشتريات", SortOrder = (short)32, PermissionNameEn = "Purchase orders and the purchase suggestion", ModuleNameEn = "Purchases" },
@@ -112,7 +115,7 @@ public static partial class SeedData
             new Permissions { PermissionKey = "AUDIT_LOG", PermissionName = "سجل التدقيق: من أضاف أو عدّل أو حذف، والقيم قبل وبعد", ModuleName = "النظام", SortOrder = (short)83, PermissionNameEn = "Audit trail: who added, edited or deleted, with the values before and after", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "EINVOICE", PermissionName = "الفاتورة الإلكترونية: المتابعة وإعادة الإرسال", ModuleName = "المبيعات", SortOrder = (short)16, PermissionNameEn = "E-invoicing: follow-up and resending", ModuleNameEn = "Sales" }
         );
-        // RolePermissions: 97 rows
+        // RolePermissions: 99 rows
         db.RolePermissions.AddRange(
             new RolePermissions { RoleID = 1, PermissionKey = "SALES_POS" },
             new RolePermissions { RoleID = 1, PermissionKey = "SALES_VIEW" },
@@ -127,6 +130,7 @@ public static partial class SeedData
             new RolePermissions { RoleID = 1, PermissionKey = "CUSTOMERS" },
             new RolePermissions { RoleID = 1, PermissionKey = "CUSTOMER_PAYMENTS" },
             new RolePermissions { RoleID = 1, PermissionKey = "INSTALLMENTS" },
+            new RolePermissions { RoleID = 1, PermissionKey = "LOYALTY" },
             new RolePermissions { RoleID = 1, PermissionKey = "PURCHASES" },
             new RolePermissions { RoleID = 1, PermissionKey = "PURCHASE_RETURN" },
             new RolePermissions { RoleID = 1, PermissionKey = "PURCHASE_ORDERS" },
@@ -176,6 +180,7 @@ public static partial class SeedData
             new RolePermissions { RoleID = 2, PermissionKey = "CUSTOMERS" },
             new RolePermissions { RoleID = 2, PermissionKey = "CUSTOMER_PAYMENTS" },
             new RolePermissions { RoleID = 2, PermissionKey = "INSTALLMENTS" },
+            new RolePermissions { RoleID = 2, PermissionKey = "LOYALTY" },
             new RolePermissions { RoleID = 2, PermissionKey = "PURCHASES" },
             new RolePermissions { RoleID = 2, PermissionKey = "PURCHASE_RETURN" },
             new RolePermissions { RoleID = 2, PermissionKey = "PURCHASE_ORDERS" },
@@ -216,7 +221,7 @@ public static partial class SeedData
         db.Employees.AddRange(
             new Employees { EmployeeID = 1, EmployeeName = "مدير النظام", JobTitle = "مدير النظام", Username = "admin", RoleID = 1, MaxDiscountPercent = 1m, MustChangePassword = true, IsActive = true }
         );
-        // Screens: 88 rows
+        // Screens: 89 rows
         db.Screens.AddRange(
             new Screens { ScreenName = "frmPOS", ScreenTitle = "نقطة البيع (المحلات)", ModuleName = "المبيعات", SortOrder = (short)10, PermissionKey = "SALES_POS", HasAdd = true, HasEdit = false, HasDelete = false, ScreenTitleEn = "Point of sale (shops)", ModuleNameEn = "Sales" },
             new Screens { ScreenName = "frmTouchPOS", ScreenTitle = "نقطة البيع (المطاعم)", ModuleName = "المبيعات", SortOrder = (short)20, PermissionKey = "SALES_POS", HasAdd = true, HasEdit = false, HasDelete = false, ScreenTitleEn = "Point of sale (restaurants)", ModuleNameEn = "Sales" },
@@ -305,7 +310,8 @@ public static partial class SeedData
             new Screens { ScreenName = "frmEInvoices", ScreenTitle = "الفاتورة الإلكترونية", ModuleName = "المبيعات", SortOrder = (short)850, PermissionKey = "EINVOICE", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "E-invoicing", ModuleNameEn = "Sales" },
             new Screens { ScreenName = "frmZatcaSetup", ScreenTitle = "إعداد ربط منصة فاتورة", ModuleName = "النظام", SortOrder = (short)860, PermissionKey = "SETTINGS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "Fatoora connection setup", ModuleNameEn = "System" },
             new Screens { ScreenName = "frmEtaSetup", ScreenTitle = "إعداد ربط منظومة الإيصال الإلكتروني", ModuleName = "النظام", SortOrder = (short)870, PermissionKey = "SETTINGS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "E-receipt connection setup", ModuleNameEn = "System" },
-            new Screens { ScreenName = "frmInstallments", ScreenTitle = "البيع بالتقسيط", ModuleName = "العملاء", SortOrder = (short)880, PermissionKey = "INSTALLMENTS", HasAdd = true, HasEdit = false, HasDelete = true, ScreenTitleEn = "Instalment sales", ModuleNameEn = "Customers" }
+            new Screens { ScreenName = "frmInstallments", ScreenTitle = "البيع بالتقسيط", ModuleName = "العملاء", SortOrder = (short)880, PermissionKey = "INSTALLMENTS", HasAdd = true, HasEdit = false, HasDelete = true, ScreenTitleEn = "Instalment sales", ModuleNameEn = "Customers" },
+            new Screens { ScreenName = "frmLoyalty", ScreenTitle = "نقاط الولاء وبطاقات الهدايا", ModuleName = "العملاء", SortOrder = (short)890, PermissionKey = "LOYALTY", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Loyalty points and gift cards", ModuleNameEn = "Customers" }
         );
         // Categories: 1 rows
         db.Categories.AddRange(

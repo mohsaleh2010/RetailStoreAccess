@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 3660
+Private Const ENTRY_COUNT As Long = 3738
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean
@@ -238,13 +238,13 @@ Public Function TestLang() As Boolean
     CheckLang MSG_RTL = 0 And UiAlign(1) = 3 And UiAlign(3) = 1 And UiAlign(2) = 2, "English: left to right", _
               passed, failed, report
     CheckLang Tr(12) = 12 And Tr("ABC") = "ABC", "Tr leaves numbers and Latin text", passed, failed, report
-    CheckLang Tr("BANK;من البنك;CASHBOX;من صندوق;ACCOUNT;على حساب آخر (مستحقات أو قرض...);OPENING;موجود قبل البرنامج (رصيد افتتاحي)") = "BANK;From the bank;CASHBOX;From a box;ACCOUNT;On another account (accruals or a loan...);OPENING;Owned before the program (opening balance)", "Tr sample 1", passed, failed, report
-    CheckLang Tr("إشعار دائن ضريبي") = "Standard credit note", "Tr sample 2", passed, failed, report
-    CheckLang Tr("الباقي من الفاتورة بعد ما رُبط بها ومرتجعاتها ") = "What remains of the invoice after what was linked to it and its returns ", "Tr sample 3", passed, failed, report
-    CheckLang Tr("المبيعات حسب فترة") = "Sales by period", "Tr sample 4", passed, failed, report
+    CheckLang Tr("C;العملاء;S;الموردون") = "C;Customers;S;Suppliers", "Tr sample 1", passed, failed, report
+    CheckLang Tr("إرجاع الكل") = "Return all", "Tr sample 2", passed, failed, report
+    CheckLang Tr("الباقي غير المربوط من السند ") = "The unlinked remainder of the voucher ", "Tr sample 3", passed, failed, report
+    CheckLang Tr("المتاح للبيع") = "Free to sell", "Tr sample 4", passed, failed, report
     CheckLang Tr("تعذّر بناء الإيصال: ") = "Could not build the receipt: ", "Tr sample 5", passed, failed, report
-    CheckLang Tr("سعر الصنف في القائمة لكل وحدة، بتاريخ سريان؛ بين الأسعار السارية يُؤخذ الذي بدأ آخرًا") = "The price of a product in the list for each unit, with validity dates, among the valid prices the one that starts last is used", "Tr sample 6", passed, failed, report
-    CheckLang Tr("لا يوجد برنامج تشغيل SQL Server (ODBC) على هذا الجهاز: ثبّت ODBC Driver 18 for SQL Server.") = "There is no SQL Server ODBC driver on this PC: install ODBC Driver 18 for SQL Server.", "Tr sample 7", passed, failed, report
+    CheckLang Tr("سعر الشراء") = "Purchase price", "Tr sample 6", passed, failed, report
+    CheckLang Tr("لا يمكنك تعطيل حسابك وأنت مسجل الدخول به.") = "You cannot deactivate your own account while logged in with it.", "Tr sample 7", passed, failed, report
     CheckLang Tr("TEST و 12.50: وية") = "TEST and 12.50: وية", "Tr sample 8", passed, failed, report
     UseLanguage "AR"
     CheckLang MSG_RTL = &H180000 And UiAlign(1) = 1 And Tr("رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA بجانب البرنامج. بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية. للتجربة بلا هيئة: «شهادة تجريبية» ثم «ملف XML لفاتورة") = "رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA بجانب البرنامج. بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية. للتجربة بلا هيئة: «شهادة تجريبية» ثم «ملف XML لفاتورة", "العربية: من اليمين ولا ترجمة", _
