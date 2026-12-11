@@ -10,11 +10,11 @@ Option Explicit
 Public Sub LangData1()
     D1_1
     D1_2
-    D1_3
 End Sub
 
 Private Sub D1_1()
     LangAdd "رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA بجانب البرنامج. بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية. للتجربة بلا هيئة: «شهادة تجريبية» ثم «ملف XML لفاتورة", "The verification code comes from the Fatoora portal (in the test environment any number such as 123345). Step 1 creates a new key in the ZATCA folder next to the program. After step 3 enable sending in the e-invoicing screen. To try without ZATCA: Test certificate, then XML file of an invoice"
+    LangAdd "الاستلام يضيف الأرقام للصنف في المخزون، والربط يجعلها مباعة لعميل الفاتورة ويبدأ ضمانها من تاريخها بمدة ضمان الصنف. عدد الأرقام لا يزيد على قطع الصنف في الفاتورة", "Receiving adds the serials to the product in stock, linking sells them to the customer of the invoice and starts their warranty on its date for the warranty of the product. The serials never pass the pieces of the product on the invoice"
     LangAdd "سجّل الجهاز في بوابة المصلحة ثم انسخ بياناته هنا. الرقم الضريبي والعنوان من الإعدادات، وكود المصلحة لكل صنف من شاشة المنتجات، ورمز الوحدة من وحدات القياس", "Register the device on the Tax Authority portal, then copy its data here. The tax number and the address come from the settings, the code of each product from the products screen, the unit code from the units"
     LangAdd "زر الاقتراح يكتب الاسم العربي بحروف لاتينية في الخانات الفارغة فقط. راجعه وعدّله ثم احفظ. الاسم الفارغ يظهر بالعربية في الواجهة الإنجليزية", "Suggest writes the Arabic name in Latin letters in the empty boxes only. Review and correct it, then save. An empty name shows in Arabic in the English interface"
     LangAdd "الصرف لجهة يحمّل حسابها بتكلفة الأصناف، والاستلام منها يعيدها للمخزون. العملاء والموردون لهم أذونات التسليم والاستلام مع الفواتير", "An issue to a party charges its account with the cost of the items, a receipt from it brings them back to stock. Customers and suppliers get delivery and receipt notes with the invoices"
@@ -33,6 +33,7 @@ Private Sub D1_1()
     LangAdd "خصم لصنف أو تصنيف أو لكل الأصناف، واشترِ واحصل؛ يُطبّق في نقطة البيع العرض الساري يوم البيع", "A discount on a product, a category or all products, and buy and get, the POS applies the promotion valid on the sale day"
     LangAdd "نقاط على مشتريات العملاء تُستبدل بكوبون خصم، وبطاقات هدايا مسبقة الدفع تُصرف في نقطة البيع", "Points on the purchases of customers redeemed as a discount coupon, and prepaid gift cards spent at the POS"
     LangAdd "لا يوجد موظفون في مسير الرواتب: حدّد «في مسير الرواتب» والراتب الأساسي في شاشة المستخدمين", "No employees on payroll: set On payroll and the basic salary in the Users screen"
+    LangAdd "الصنف لا يُتتبع بالرقم التسلسلي: علّم «يُتتبع بالرقم التسلسلي» في شاشة الأرقام التسلسلية", "The product is not tracked by serial: tick Tracked by serial in the serial numbers screen"
     LangAdd "تحميل السيارة، والبيع والمرتجع والتحصيل باسم المندوب، ثم جرد السيارة وتصفية صندوق العهدة", "Load the van, sell, take returns and collect in the rep name, then count the van and close the custody box"
     LangAdd "مسودة بالأصناف، ثم «ترحيل»: تُخصم من المرسِل وتُضاف للمستلم، أو تبقى بالطريق حتى يستلمها", "A draft with the products, then Post: they leave the sender and enter the receiver, or stay in transit until received"
     LangAdd "استعلامات قاعدة الخادم من نسخة أخرى من البرنامج: شغّل «تجهيز القاعدة» بسكربت هذه النسخة", "The queries of the server database are from another version of the program: run Set up the database with the script of this version"
@@ -132,11 +133,11 @@ Private Sub D1_1()
     LangAdd "لا تنتهي فترتان في سنة ميلادية واحدة: إقفال الفترة يُعرف بسنة نهايتها", "No two periods end in the same calendar year: a closing is known by the year of its end"
     LangAdd "للصنف حركات بعد رصيده الافتتاحي، فلا يُلغى ترحيله. صحّح الكمية بالجرد", "The item has moves after its opening stock, so it cannot be unposted. Correct the quantity with a stock count"
     LangAdd "الدخول الأول: اسم المستخدم admin بدون كلمة مرور، وسيُطلب منك تعيينها", "First login: user name admin with no password, and you will be asked to set one"
-    LangAdd "تم تغيير كلمة مرور المبرمج. ادخل باسم developer وكلمة المرور الجديدة", "The developer password was changed. Log in as developer with the new password"
-    LangAdd "في شاشة فاتورة المشتريات فاتورة لم تُحفظ بعد. احفظها أو امسحها أولًا", "The purchase invoice screen has an unsaved invoice. Save or clear it first"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "تم تغيير كلمة مرور المبرمج. ادخل باسم developer وكلمة المرور الجديدة", "The developer password was changed. Log in as developer with the new password"
+    LangAdd "في شاشة فاتورة المشتريات فاتورة لم تُحفظ بعد. احفظها أو امسحها أولًا", "The purchase invoice screen has an unsaved invoice. Save or clear it first"
     LangAdd "لكل سطر عرض واحد: الأكبر خصمًا؛ خصم العرض لا يُحسب من حد خصم الكاشير", "One promotion per line, the biggest discount, the promotion discount is not counted in the cashier discount limit"
     LangAdd "الأرصدة الدائنة (رأس المال والالتزامات) أكبر من المدينة بهذا المبلغ", "The credit balances (capital and liabilities) exceed the debit balances by this amount"
     LangAdd "الرصيد الافتتاحي يُسجَّل مرة واحدة قبل أي حركة على المنتج في المخزن", "The opening balance is recorded once, before any move of the product in the warehouse"
@@ -149,6 +150,7 @@ Private Sub D1_2()
     LangAdd "ابدأ جردًا، أدخل الكمية الفعلية أو امسح الباركود، ثم رحّل الفروقات", "Start a count, enter the actual quantity or scan the barcode, then post the differences"
     LangAdd "الشاشات التي يفتحها كل مستخدم، والإضافة والتعديل والحذف في كل شاشة", "The screens each user opens, and add, edit and delete in each screen"
     LangAdd "بعدها لا يُضاف ولا يُعدَّل ولا يُحذف أي مستند بتاريخ حتى هذا اليوم", "After that, no document dated up to this day is added, edited or deleted"
+    LangAdd "رقم لكل قطعة من الأصناف المتتبعة: استلامها وبيعها وضمانها وصيانتها", "A number for each piece of the tracked products: receipt, sale, warranty and repair"
     LangAdd "سيُنشأ مفتاح جديد ويُعاد تسجيل الجهاز من البداية. هل تريد المتابعة", "A new key will be created and the device registered again from the start. Continue"
     LangAdd "شهادة الجهاز (CSID): تُملأ من الخطوة 3، أو تُلصق كما تصدرها الهيئة", "Device certificate (CSID): filled by step 3, or pasted as issued by ZATCA"
     LangAdd "قائمة أسعار المندوب: سعر خاص للصنف حين يبيع المندوب أو يُباع باسمه", "Rep price list: a special price of a product when the rep sells or a sale is made in his name"
@@ -224,6 +226,7 @@ Private Sub D1_2()
     LangAdd "حالة إرسال فواتير البيع والمرتجعات للمنظومة، وإعادة الإرسال", "Sending status of sales invoices and returns, and resending"
     LangAdd "حساب رئيسي أو معطّل: القيود على الحسابات الفرعية النشطة فقط", "A main or inactive account: entries go to active sub-accounts only"
     LangAdd "صورة الزر في شاشة اللمس: مسار كامل أو اسم ملف في مجلد الصور", "Button picture on the touch screen: a full path or a file name in the pictures folder"
+    LangAdd "عدد الأرقام أكبر من قطع الصنف الباقية بلا أرقام في الفاتورة", "More serials than the pieces of the product left without serials on the invoice"
     LangAdd "قائمة الدخل والميزانية العمومية من القيود، مع فترة المقارنة", "Income statement and balance sheet from the entries, with a comparison period"
     LangAdd "لا يوجد برنامج تشغيل SQL Server (ODBC) على هذا الجهاز: ثبّت", "There is no SQL Server ODBC driver on this PC: install"
     LangAdd "لا يوجد جرد. اختر التصنيف (أو اتركه للكل) ثم اضغط «جرد جديد", "No count. Choose the category (or leave it for all), then click New count"
@@ -253,14 +256,4 @@ Private Sub D1_2()
     LangAdd "لا يوجد عرض سعر. اختر العميل وتاريخ الصلاحية ثم «عرض جديد", "No quotation. Choose the customer and the validity date then New quotation"
     LangAdd "يُحذف الشيك تحت التحصيل فقط: ألغِ تحصيله أو ارتداده أولًا", "Only a cheque under collection is deleted: cancel its collection or bounce first"
     LangAdd "إرجاع الشيك إلى «تحت التحصيل» وحذف قيد تحصيله أو ارتداده", "Return the cheque to Under collection and delete the entry of its collection or bounce"
-    LangAdd "إنشاء مسودات أوامر شراء من اقتراح الشراء (مسودة لكل مورد", "Create draft purchase orders from the purchase suggestion (one draft per supplier"
-    LangAdd "اكتب سبب الحركة في الملاحظات (مثال: تالف، هدية من المورد", "Type the reason for the move in the notes (example: damaged, gift from the supplier"
-    LangAdd "الإعداد مكتمل. فعّل الإرسال من شاشة الفاتورة الإلكترونية", "The setup is complete. Enable sending in the e-invoicing screen"
-    LangAdd "الإلغاء للفاتورة الإلكترونية فقط. الإيصال يُصحَّح بمرتجع", "Only an e-invoice can be cancelled. A receipt is corrected by a return"
-End Sub
-
-Private Sub D1_3()
-    LangAdd "الفاتورة الإلكترونية غير مفعّلة: المهام تحدّث القيود فقط", "E-invoicing is off: the tasks update the journal only"
-    LangAdd "المبلغ المدفوع (F8) - اتركه فارغًا إذا دفع المبلغ بالضبط", "Amount paid (F8) - leave it empty if the exact amount is paid"
-    LangAdd "المتبقي من كل فاتورة آجلة حسب تأخيرها عن تاريخ الاستحقاق", "The remainder of each credit invoice by its delay after the due date"
 End Sub

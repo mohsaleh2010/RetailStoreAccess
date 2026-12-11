@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  105 tables, 1347 fields, 166 indexes, 244 relationships, 475 seed rows
+  107 tables, 1375 fields, 171 indexes, 249 relationships, 480 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -414,6 +414,8 @@ IF OBJECT_ID(N'dbo.Products', N'U') IS NULL
         [UpdatedAt] DATETIME NULL,
         [ImagePath] NVARCHAR(255) NULL,
         [TrackStock] BIT NOT NULL CONSTRAINT [DF_Products_TrackStock] DEFAULT (1),
+        [HasSerial] BIT NOT NULL CONSTRAINT [DF_Products_HasSerial] DEFAULT (0),
+        [WarrantyMonths] SMALLINT NULL CONSTRAINT [DF_Products_WarrantyMonths] DEFAULT (0),
         [SizePriceM] MONEY NULL,
         [SizePriceL] MONEY NULL,
         [EtaItemType] NVARCHAR(3) NULL,
@@ -1157,6 +1159,42 @@ IF OBJECT_ID(N'dbo.LoyaltyMoves', N'U') IS NULL
         [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_LoyaltyMoves_CreatedAt] DEFAULT (GETDATE()),
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_LoyaltyMoves] PRIMARY KEY ([MoveID])
+    );
+IF OBJECT_ID(N'dbo.ProductSerials', N'U') IS NULL
+    CREATE TABLE [dbo].[ProductSerials] (
+        [SerialID] INT IDENTITY(1,1) NOT NULL,
+        [ProductID] INT NOT NULL,
+        [SerialNo] NVARCHAR(50) NOT NULL,
+        [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_ProductSerials_Status] DEFAULT (N'IN_STOCK'),
+        [PurchaseInvoiceID] INT NULL,
+        [ReceivedDate] DATETIME NOT NULL CONSTRAINT [DF_ProductSerials_ReceivedDate] DEFAULT (GETDATE()),
+        [SalesInvoiceID] INT NULL,
+        [SoldDate] DATETIME NULL,
+        [CustomerID] INT NULL,
+        [WarrantyUntil] DATETIME NULL,
+        [Notes] NVARCHAR(255) NULL,
+        [EmployeeID] INT NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_ProductSerials_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_ProductSerials] PRIMARY KEY ([SerialID])
+    );
+IF OBJECT_ID(N'dbo.SerialRepairs', N'U') IS NULL
+    CREATE TABLE [dbo].[SerialRepairs] (
+        [RepairID] INT IDENTITY(1,1) NOT NULL,
+        [RepairNumber] NVARCHAR(20) NOT NULL,
+        [SerialID] INT NOT NULL,
+        [ReceivedDate] DATETIME NOT NULL CONSTRAINT [DF_SerialRepairs_ReceivedDate] DEFAULT (GETDATE()),
+        [Problem] NVARCHAR(255) NOT NULL,
+        [InWarranty] BIT NOT NULL CONSTRAINT [DF_SerialRepairs_InWarranty] DEFAULT (0),
+        [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_SerialRepairs_Status] DEFAULT (N'OPEN'),
+        [Result] NVARCHAR(255) NULL,
+        [Cost] MONEY NOT NULL CONSTRAINT [DF_SerialRepairs_Cost] DEFAULT (0),
+        [DoneDate] DATETIME NULL,
+        [DeliveredDate] DATETIME NULL,
+        [EmployeeID] INT NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_SerialRepairs_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_SerialRepairs] PRIMARY KEY ([RepairID])
     );
 IF OBJECT_ID(N'dbo.GiftCards', N'U') IS NULL
     CREATE TABLE [dbo].[GiftCards] (
@@ -2518,6 +2556,10 @@ IF COL_LENGTH(N'dbo.Products', N'ImagePath') IS NULL
     ALTER TABLE [dbo].[Products] ADD [ImagePath] NVARCHAR(255) NULL;
 IF COL_LENGTH(N'dbo.Products', N'TrackStock') IS NULL
     ALTER TABLE [dbo].[Products] ADD [TrackStock] BIT NOT NULL CONSTRAINT [DF_Products_TrackStock] DEFAULT (1);
+IF COL_LENGTH(N'dbo.Products', N'HasSerial') IS NULL
+    ALTER TABLE [dbo].[Products] ADD [HasSerial] BIT NOT NULL CONSTRAINT [DF_Products_HasSerial] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Products', N'WarrantyMonths') IS NULL
+    ALTER TABLE [dbo].[Products] ADD [WarrantyMonths] SMALLINT NULL CONSTRAINT [DF_Products_WarrantyMonths] DEFAULT (0);
 IF COL_LENGTH(N'dbo.Products', N'SizePriceM') IS NULL
     ALTER TABLE [dbo].[Products] ADD [SizePriceM] MONEY NULL;
 IF COL_LENGTH(N'dbo.Products', N'SizePriceL') IS NULL
@@ -3698,6 +3740,62 @@ IF COL_LENGTH(N'dbo.LoyaltyMoves', N'CreatedAt') IS NULL
     ALTER TABLE [dbo].[LoyaltyMoves] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_LoyaltyMoves_CreatedAt] DEFAULT (GETDATE());
 IF COL_LENGTH(N'dbo.LoyaltyMoves', N'RowVer') IS NULL
     ALTER TABLE [dbo].[LoyaltyMoves] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.ProductSerials', N'SerialID') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [SerialID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.ProductSerials', N'ProductID') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [ProductID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.ProductSerials', N'SerialNo') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [SerialNo] NVARCHAR(50) NOT NULL;
+IF COL_LENGTH(N'dbo.ProductSerials', N'Status') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_ProductSerials_Status] DEFAULT (N'IN_STOCK');
+IF COL_LENGTH(N'dbo.ProductSerials', N'PurchaseInvoiceID') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [PurchaseInvoiceID] INT NULL;
+IF COL_LENGTH(N'dbo.ProductSerials', N'ReceivedDate') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [ReceivedDate] DATETIME NOT NULL CONSTRAINT [DF_ProductSerials_ReceivedDate] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.ProductSerials', N'SalesInvoiceID') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [SalesInvoiceID] INT NULL;
+IF COL_LENGTH(N'dbo.ProductSerials', N'SoldDate') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [SoldDate] DATETIME NULL;
+IF COL_LENGTH(N'dbo.ProductSerials', N'CustomerID') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [CustomerID] INT NULL;
+IF COL_LENGTH(N'dbo.ProductSerials', N'WarrantyUntil') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [WarrantyUntil] DATETIME NULL;
+IF COL_LENGTH(N'dbo.ProductSerials', N'Notes') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [Notes] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.ProductSerials', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [EmployeeID] INT NULL;
+IF COL_LENGTH(N'dbo.ProductSerials', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_ProductSerials_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.ProductSerials', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairID') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [RepairID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairNumber') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [RepairNumber] NVARCHAR(20) NOT NULL;
+IF COL_LENGTH(N'dbo.SerialRepairs', N'SerialID') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [SerialID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.SerialRepairs', N'ReceivedDate') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [ReceivedDate] DATETIME NOT NULL CONSTRAINT [DF_SerialRepairs_ReceivedDate] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.SerialRepairs', N'Problem') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [Problem] NVARCHAR(255) NOT NULL;
+IF COL_LENGTH(N'dbo.SerialRepairs', N'InWarranty') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [InWarranty] BIT NOT NULL CONSTRAINT [DF_SerialRepairs_InWarranty] DEFAULT (0);
+IF COL_LENGTH(N'dbo.SerialRepairs', N'Status') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_SerialRepairs_Status] DEFAULT (N'OPEN');
+IF COL_LENGTH(N'dbo.SerialRepairs', N'Result') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [Result] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.SerialRepairs', N'Cost') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [Cost] MONEY NOT NULL CONSTRAINT [DF_SerialRepairs_Cost] DEFAULT (0);
+IF COL_LENGTH(N'dbo.SerialRepairs', N'DoneDate') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [DoneDate] DATETIME NULL;
+IF COL_LENGTH(N'dbo.SerialRepairs', N'DeliveredDate') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [DeliveredDate] DATETIME NULL;
+IF COL_LENGTH(N'dbo.SerialRepairs', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [EmployeeID] INT NULL;
+IF COL_LENGTH(N'dbo.SerialRepairs', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_SerialRepairs_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.SerialRepairs', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.GiftCards', N'GiftCardID') IS NULL
     ALTER TABLE [dbo].[GiftCards] ADD [GiftCardID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.GiftCards', N'CardCode') IS NULL
@@ -4956,6 +5054,9 @@ ALTER TABLE [dbo].[Products] WITH CHECK ADD CONSTRAINT [CK_Products_VATCategory]
 IF OBJECT_ID(N'dbo.CK_Products_MinimumQuantity', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Products] DROP CONSTRAINT [CK_Products_MinimumQuantity];
 ALTER TABLE [dbo].[Products] WITH CHECK ADD CONSTRAINT [CK_Products_MinimumQuantity] CHECK ([MinimumQuantity] >=0);
+IF OBJECT_ID(N'dbo.CK_Products_WarrantyMonths', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Products] DROP CONSTRAINT [CK_Products_WarrantyMonths];
+ALTER TABLE [dbo].[Products] WITH CHECK ADD CONSTRAINT [CK_Products_WarrantyMonths] CHECK ([WarrantyMonths] >=0);
 IF OBJECT_ID(N'dbo.CK_Products_SizePriceM', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Products] DROP CONSTRAINT [CK_Products_SizePriceM];
 ALTER TABLE [dbo].[Products] WITH CHECK ADD CONSTRAINT [CK_Products_SizePriceM] CHECK ([SizePriceM] >=0);
@@ -5520,6 +5621,15 @@ ALTER TABLE [dbo].[LoyaltyMoves] WITH CHECK ADD CONSTRAINT [CK_LoyaltyMoves_Earn
 IF OBJECT_ID(N'dbo.CK_LoyaltyMoves_PointValue', N'C') IS NOT NULL
     ALTER TABLE [dbo].[LoyaltyMoves] DROP CONSTRAINT [CK_LoyaltyMoves_PointValue];
 ALTER TABLE [dbo].[LoyaltyMoves] WITH CHECK ADD CONSTRAINT [CK_LoyaltyMoves_PointValue] CHECK ([PointValue] >=0);
+IF OBJECT_ID(N'dbo.CK_ProductSerials_Status', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[ProductSerials] DROP CONSTRAINT [CK_ProductSerials_Status];
+ALTER TABLE [dbo].[ProductSerials] WITH CHECK ADD CONSTRAINT [CK_ProductSerials_Status] CHECK ([Status] IN (N'IN_STOCK',N'SOLD'));
+IF OBJECT_ID(N'dbo.CK_SerialRepairs_Status', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[SerialRepairs] DROP CONSTRAINT [CK_SerialRepairs_Status];
+ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [CK_SerialRepairs_Status] CHECK ([Status] IN (N'OPEN',N'DONE',N'DELIVERED'));
+IF OBJECT_ID(N'dbo.CK_SerialRepairs_Cost', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[SerialRepairs] DROP CONSTRAINT [CK_SerialRepairs_Cost];
+ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [CK_SerialRepairs_Cost] CHECK ([Cost] >=0);
 IF OBJECT_ID(N'dbo.CK_GiftCards_Amount', N'C') IS NOT NULL
     ALTER TABLE [dbo].[GiftCards] DROP CONSTRAINT [CK_GiftCards_Amount];
 ALTER TABLE [dbo].[GiftCards] WITH CHECK ADD CONSTRAINT [CK_GiftCards_Amount] CHECK ([Amount] >0);
@@ -6066,6 +6176,16 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_CustomerID' AND objec
     CREATE INDEX [IX_CustomerID] ON [dbo].[LoyaltyMoves] ([CustomerID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_CouponID' AND object_id = OBJECT_ID(N'dbo.LoyaltyMoves'))
     CREATE UNIQUE INDEX [UX_CouponID] ON [dbo].[LoyaltyMoves] ([CouponID]) WHERE [CouponID] IS NOT NULL;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_ProductID_SerialNo' AND object_id = OBJECT_ID(N'dbo.ProductSerials'))
+    CREATE UNIQUE INDEX [UX_ProductID_SerialNo] ON [dbo].[ProductSerials] ([ProductID], [SerialNo]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SerialNo' AND object_id = OBJECT_ID(N'dbo.ProductSerials'))
+    CREATE INDEX [IX_SerialNo] ON [dbo].[ProductSerials] ([SerialNo]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SalesInvoiceID' AND object_id = OBJECT_ID(N'dbo.ProductSerials'))
+    CREATE INDEX [IX_SalesInvoiceID] ON [dbo].[ProductSerials] ([SalesInvoiceID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_RepairNumber' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
+    CREATE UNIQUE INDEX [UX_RepairNumber] ON [dbo].[SerialRepairs] ([RepairNumber]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SerialID' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
+    CREATE INDEX [IX_SerialID] ON [dbo].[SerialRepairs] ([SerialID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_CardCode' AND object_id = OBJECT_ID(N'dbo.GiftCards'))
     CREATE UNIQUE INDEX [UX_CardCode] ON [dbo].[GiftCards] ([CardCode]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_CustomerID' AND object_id = OBJECT_ID(N'dbo.GiftCards'))
@@ -6232,7 +6352,7 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[Settings])
 BEGIN
     INSERT INTO [dbo].[Settings] ([SettingID], [StoreName], [CountryCode], [VATRate], [PricesIncludeVAT], [AllowNegativeStock], [CurrencyCode], [DefaultCustomerID], [ZatcaPhase], [LastInvoiceHash], [BackupKeepCount], [SlowMovingDays], [ReceiptFooter]) VALUES (1, N'اسم المحل', N'SA', 0.15, 1, 0, N'SAR', 1, 1, N'NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==', 30, 90, N'شكرًا لزيارتكم');
 END;
--- Sequences: 38 rows (the missing ones)
+-- Sequences: 39 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'SALES_INVOICE')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'SALES_INVOICE', N'INV-', 1, 6, N'فواتير المبيعات');
@@ -6272,6 +6392,8 @@ BEGIN
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'PURCHASE_ORDER', N'PO-', 1, 6, N'أوامر الشراء');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'QUOTATION')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'QUOTATION', N'QT-', 1, 6, N'عروض الأسعار للعملاء');
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'SERIAL_REPAIR')
+        INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'SERIAL_REPAIR', N'RPR-', 1, 6, N'طلبات الصيانة والضمان');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'LOYALTY_COUPON')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'LOYALTY_COUPON', N'LP-', 1, 6, N'كوبونات استبدال نقاط الولاء');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'GIFT_CARD')
@@ -6318,7 +6440,7 @@ BEGIN
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (2, N'MANAGER', N'مدير', N'المبيعات والمشتريات والمخزون والتقارير');
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (3, N'CASHIER', N'كاشير', N'المبيعات والعملاء فقط');
 END;
--- Permissions: 51 rows (the missing ones)
+-- Permissions: 52 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SALES_POS')
     BEGIN
@@ -6510,6 +6632,15 @@ BEGIN
         BEGIN
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'INVENTORY_ADJUST');
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'INVENTORY_ADJUST');
+        END
+    END
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SERIALS')
+    BEGIN
+        INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'SERIALS', N'الأرقام التسلسلية والضمان والصيانة', N'المخزون', 53);
+        IF EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
+        BEGIN
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SERIALS');
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'SERIALS');
         END
     END
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'STOCK_COUNT')
@@ -6777,7 +6908,7 @@ BEGIN
         END
     END
 END;
--- RolePermissions: 99 rows (an empty table)
+-- RolePermissions: 101 rows (an empty table)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
 BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SALES_POS');
@@ -6801,6 +6932,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SUPPLIER_PAYMENTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PRODUCTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'INVENTORY_ADJUST');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SERIALS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'STOCK_COUNT');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'STOCK_TRANSFER');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'STOCK_DOCS');
@@ -6851,6 +6983,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'SUPPLIER_PAYMENTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PRODUCTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'INVENTORY_ADJUST');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'SERIALS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'STOCK_COUNT');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'STOCK_TRANSFER');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'STOCK_DOCS');
@@ -6887,7 +7020,7 @@ BEGIN
     INSERT INTO [dbo].[Employees] ([EmployeeID], [EmployeeName], [JobTitle], [Username], [RoleID], [MaxDiscountPercent], [MustChangePassword], [IsActive]) VALUES (1, N'مدير النظام', N'مدير النظام', N'admin', 1, 1, 1, 1);
 END;
 SET IDENTITY_INSERT [dbo].[Employees] OFF;
--- Screens: 89 rows (the missing ones)
+-- Screens: 90 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPOS')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPOS', N'نقطة البيع (المحلات)', N'المبيعات', 10, N'SALES_POS', 1, 0, 0);
@@ -7067,6 +7200,8 @@ BEGIN
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmInstallments', N'البيع بالتقسيط', N'العملاء', 880, N'INSTALLMENTS', 1, 0, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmLoyalty')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmLoyalty', N'نقاط الولاء وبطاقات الهدايا', N'العملاء', 890, N'LOYALTY', 1, 1, 1);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmSerials')
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSerials', N'الأرقام التسلسلية والضمان', N'المخزون', 900, N'SERIALS', 1, 1, 1);
 END;
 -- Categories: 1 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[Categories] ON;
@@ -7656,6 +7791,7 @@ UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Manage customers' WHERE [P
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Receipt vouchers' WHERE [PermissionKey] = N'CUSTOMER_PAYMENTS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Instalment sales: plans and collection' WHERE [PermissionKey] = N'INSTALLMENTS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Loyalty points and gift cards' WHERE [PermissionKey] = N'LOYALTY' AND [PermissionNameEn] IS NULL;
+UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Serial numbers, warranty and repairs' WHERE [PermissionKey] = N'SERIALS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase invoices' WHERE [PermissionKey] = N'PURCHASES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase returns' WHERE [PermissionKey] = N'PURCHASE_RETURN' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = N'PURCHASE_ORDERS' AND [PermissionNameEn] IS NULL;
@@ -7731,6 +7867,7 @@ UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Promotions and discounts' WHERE [
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Discount coupons' WHERE [ScreenName] = N'frmCoupons' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Instalment sales' WHERE [ScreenName] = N'frmInstallments' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Loyalty points and gift cards' WHERE [ScreenName] = N'frmLoyalty' AND [ScreenTitleEn] IS NULL;
+UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Serial numbers and warranty' WHERE [ScreenName] = N'frmSerials' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock and manual moves' WHERE [ScreenName] = N'frmInventory' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock count' WHERE [ScreenName] = N'frmStockCount' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Barcode labels' WHERE [ScreenName] = N'frmBarcodeLabels' AND [ScreenTitleEn] IS NULL;
@@ -8131,6 +8268,16 @@ IF OBJECT_ID(N'dbo.FK_LoyaltyMoves_SalesInvoiceID', N'F') IS NULL
     ALTER TABLE [dbo].[LoyaltyMoves] WITH CHECK ADD CONSTRAINT [FK_LoyaltyMoves_SalesInvoiceID] FOREIGN KEY ([SalesInvoiceID]) REFERENCES [dbo].[SalesInvoices] ([SalesInvoiceID]);
 IF OBJECT_ID(N'dbo.FK_LoyaltyMoves_CouponID', N'F') IS NULL
     ALTER TABLE [dbo].[LoyaltyMoves] WITH CHECK ADD CONSTRAINT [FK_LoyaltyMoves_CouponID] FOREIGN KEY ([CouponID]) REFERENCES [dbo].[Coupons] ([CouponID]);
+IF OBJECT_ID(N'dbo.FK_ProductSerials_ProductID', N'F') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] WITH CHECK ADD CONSTRAINT [FK_ProductSerials_ProductID] FOREIGN KEY ([ProductID]) REFERENCES [dbo].[Products] ([ProductID]);
+IF OBJECT_ID(N'dbo.FK_ProductSerials_PurchaseInvoiceID', N'F') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] WITH CHECK ADD CONSTRAINT [FK_ProductSerials_PurchaseInvoiceID] FOREIGN KEY ([PurchaseInvoiceID]) REFERENCES [dbo].[PurchaseInvoices] ([PurchaseInvoiceID]);
+IF OBJECT_ID(N'dbo.FK_ProductSerials_SalesInvoiceID', N'F') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] WITH CHECK ADD CONSTRAINT [FK_ProductSerials_SalesInvoiceID] FOREIGN KEY ([SalesInvoiceID]) REFERENCES [dbo].[SalesInvoices] ([SalesInvoiceID]);
+IF OBJECT_ID(N'dbo.FK_ProductSerials_CustomerID', N'F') IS NULL
+    ALTER TABLE [dbo].[ProductSerials] WITH CHECK ADD CONSTRAINT [FK_ProductSerials_CustomerID] FOREIGN KEY ([CustomerID]) REFERENCES [dbo].[Customers] ([CustomerID]);
+IF OBJECT_ID(N'dbo.FK_SerialRepairs_SerialID', N'F') IS NULL
+    ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [FK_SerialRepairs_SerialID] FOREIGN KEY ([SerialID]) REFERENCES [dbo].[ProductSerials] ([SerialID]);
 IF OBJECT_ID(N'dbo.FK_GiftCards_CustomerID', N'F') IS NULL
     ALTER TABLE [dbo].[GiftCards] WITH CHECK ADD CONSTRAINT [FK_GiftCards_CustomerID] FOREIGN KEY ([CustomerID]) REFERENCES [dbo].[Customers] ([CustomerID]);
 IF OBJECT_ID(N'dbo.FK_GiftCards_PaymentID', N'F') IS NULL
@@ -8406,5 +8553,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (105 tables, 1347 fields, 166 indexes, 244 relationships, 475 seed rows).';
+PRINT N'RetailStore schema: done (107 tables, 1375 fields, 171 indexes, 249 relationships, 480 seed rows).';
 GO

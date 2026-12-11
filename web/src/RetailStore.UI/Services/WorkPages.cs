@@ -21,6 +21,7 @@ public static class WorkPages
         new("rep-visits", "frmRepVisits", "زيارات المندوبين", "خطة اليوم من خط السير، والزيارات خارجه، وتسجيل نتيجة كل زيارة"),
         new("commissions", "frmCommissions", "عمولات المندوبين", "مسير عمولات المندوبين لكل شهر: مسودة تُعدَّل، ثم ترحيل قيدها، والصرف بسند صرف نقدية"),
         new("payments", "frmCustomerPayment", "سندات القبض", "تحصيل من العملاء نقدًا أو بالبطاقة أو التحويل"),
+        new("serials", "frmSerials", "الأرقام التسلسلية والضمان", "رقم لكل قطعة من الأصناف المتتبعة: استلامها وربطها بفاتورة البيع وضمانها وطلبات صيانتها"),
         new("purchase", "frmPurchaseInvoice", "فاتورة شراء", "الأصناف بسعر الشراء ووحدتها، والمورد، والدفع، والمخزن"),
         new("purchase-orders", "frmPurchaseOrder", "أوامر الشراء", "أمر شراء للمورد يدويًا أو من اقتراح الشراء، ثم الاستلام بأذونات الاستلام"),
         new("purchases", "frmPurchaseView", "فواتير المشتريات", "فواتير الموردين بتاريخها وأسطرها"),
@@ -161,6 +162,14 @@ public static class WorkPages
 
     /// <summary>cboKind of frmAging and frmAllocation.</summary>
     public static readonly (string Key, string Name)[] PartyKinds = [("C", "العملاء"), ("S", "الموردون")];
+
+    /// <summary>The states of a serial and of its warranty (frmSerials, docs/119).</summary>
+    public static readonly (string Key, string Name)[] SerialStates = [("IN_STOCK", "في المخزون"), ("SOLD", "مباع"),
+        ("NONE", "بدون ضمان"), ("IN", "داخل الضمان"), ("ENDED", "انتهى الضمان")];
+
+    /// <summary>The states of a repair request (frmSerials, docs/119).</summary>
+    public static readonly (string Key, string Name)[] RepairStates = [("OPEN", "مفتوح"), ("DONE", "تم الإصلاح"),
+        ("DELIVERED", "سُلِّم للعميل")];
 
     /// <summary>The names of the moves of frmLoyalty (docs/118): EARN, REDEEM, ADJUST.</summary>
     public static readonly (string Key, string Name)[] LoyaltyMoveTypes = [("EARN", "كسب"), ("REDEEM", "استبدال النقاط"), ("ADJUST", "تعديل")];

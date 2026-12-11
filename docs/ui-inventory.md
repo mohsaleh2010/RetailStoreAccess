@@ -127,6 +127,7 @@
 | 100 | `/installments` | `Pages/Accounting/InstallmentsPage.razor` | حسابات | B (الفلتر، ثلاث بطاقات، جداول الأقساط، جدول جديد لفاتورة آجلة، التحصيل والحذف، أقساط الجدول بحالتها) | 468 | ✅ البيع بالتقسيط `docs/115` (بانتظار الموافقة) |
 | 101 | `/salary-tax-brackets` | `Pages/SalaryTaxBracketsPage.razor` (صف `WEB_SCREENS`) | حسابات | A (شرائح ضريبة كسب العمل، نافذة بقسم واحد) | 5 | ✅ ضريبة كسب العمل `docs/117` (بانتظار الموافقة) |
 | 102 | `/loyalty` | `Pages/Sales/LoyaltyPage.razor` | مبيعات | B (الإعدادات، ثلاث بطاقات، أرصدة العملاء، الاستبدال والتعديل، حركات العميل بإلغاء الاستبدال، بيع بطاقة هدية وقائمة البطاقات) | 4 | ✅ نقاط الولاء `docs/118` (بانتظار الموافقة) |
+| 103 | `/serials` | `Pages/Stock/SerialsPage.razor` | مخازن | B (الصنف وإعداده، ثلاث بطاقات، الأرقام سطرًا سطرًا مع الاستلام والربط بفاتورة البيع، جدول الأرقام بحالة الضمان، البحث والإرجاع والحذف، طلبات الصيانة بدورتها) | 3 | ✅ الأرقام التسلسلية `docs/119` (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 

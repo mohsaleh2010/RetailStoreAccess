@@ -180,6 +180,25 @@ LIST_SPECS: List[ListSpec] = [
         Col("تاريخ البيع", "=GDate([CreatedAt])", 2.2), Col("قيمة البطاقة", "Amount", 2.4, MONEY, True),
         Col("المستعمل", "SpentAmount", 2.4, MONEY, True), Col("الرصيد الباقي", "CardBalance", 2.4, MONEY, True)],
         [("CardCode", False)], no_data="لا توجد بطاقات هدايا."),
+    ListSpec("SERIALS", [
+        Col("الصنف", "ProductName", 4.6, grow=True), Col("الرقم التسلسلي", "SerialNo", 3.6),
+        Col("الحالة", "StatusName", 2.0), Col("فاتورة البيع", "SaleNumber", 2.4), Col("العميل", "CustomerName", 3.6),
+        Col("تاريخ البيع", "=GDate([SoldDate])", 2.2), Col("الضمان حتى", "=GDate([WarrantyUntil])", 2.2),
+        Col("الضمان", "WarrantyState", 2.4)],
+        [("ProductName", False), ("SerialNo", False)], landscape=True, no_data="لا توجد أرقام تسلسلية."),
+    ListSpec("SERIALS_MISSING", [
+        Col("رقم الفاتورة", "InvoiceNumber", 2.6), Col("التاريخ", "=GDate([InvoiceDate])", 2.2),
+        Col("العميل", "CustomerName", 4.0), Col("الصنف", "ProductName", 4.6, grow=True),
+        Col("القطع", "Pieces", 1.8, QTY), Col("المربوط", "LinkedCount", 1.8, INT),
+        Col("الناقص", "MissingCount", 1.8, QTY, True)],
+        [("InvoiceDate", True), ("InvoiceNumber", False)], landscape=True,
+        no_data="كل قطع الأصناف المتتبعة مربوطة بأرقامها."),
+    ListSpec("SERIAL_REPAIRS", [
+        Col("رقم الطلب", "RepairNumber", 2.4), Col("الاستلام", "=GDate([ReceivedDate])", 2.2),
+        Col("الرقم التسلسلي", "SerialNo", 3.2), Col("الصنف", "ProductName", 3.8, grow=True),
+        Col("العميل", "CustomerName", 3.2), Col("العطل", "Problem", 3.6), Col("الضمان", "WarrantyText", 2.2),
+        Col("الحالة", "StatusName", 2.2), Col("التكلفة", "Cost", 2.0, MONEY, True)],
+        [("ReceivedDate", True), ("RepairNumber", False)], landscape=True, no_data="لا توجد طلبات صيانة."),
     ListSpec("RESERVED_STOCK", [
         Col("المخزن", "WarehouseName", 3.0), Col("الكود", "ProductCode", 2.4),
         Col("الصنف", "ProductName", 5.6, grow=True), Col("الرصيد", "OnHandQty", 2.0, QTY, True),

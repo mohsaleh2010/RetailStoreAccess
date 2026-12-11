@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (105 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (107 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -71,6 +71,8 @@ public partial class RetailDbContext : DbContext
     public DbSet<InstallmentPlans> InstallmentPlans => Set<InstallmentPlans>();
     public DbSet<InstallmentLines> InstallmentLines => Set<InstallmentLines>();
     public DbSet<LoyaltyMoves> LoyaltyMoves => Set<LoyaltyMoves>();
+    public DbSet<ProductSerials> ProductSerials => Set<ProductSerials>();
+    public DbSet<SerialRepairs> SerialRepairs => Set<SerialRepairs>();
     public DbSet<GiftCards> GiftCards => Set<GiftCards>();
     public DbSet<SupplierAllocations> SupplierAllocations => Set<SupplierAllocations>();
     public DbSet<ExpenseTypes> ExpenseTypes => Set<ExpenseTypes>();
@@ -1214,6 +1216,38 @@ public partial class RetailDbContext : DbContext
             e.HasOne<Customers>().WithMany().HasForeignKey(x => x.CustomerID).HasConstraintName("FK_LoyaltyMoves_CustomerID").OnDelete(DeleteBehavior.Restrict);
             e.HasOne<SalesInvoices>().WithMany().HasForeignKey(x => x.SalesInvoiceID).HasConstraintName("FK_LoyaltyMoves_SalesInvoiceID").OnDelete(DeleteBehavior.ClientSetNull);
             e.HasOne<Coupons>().WithMany().HasForeignKey(x => x.CouponID).HasConstraintName("FK_LoyaltyMoves_CouponID").OnDelete(DeleteBehavior.ClientSetNull);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<ProductSerials>(e =>
+        {
+            e.ToTable("ProductSerials");
+            e.HasKey(x => x.SerialID);
+            e.Property(x => x.SerialID).ValueGeneratedOnAdd();
+            e.Property(x => x.SerialNo).HasMaxLength(50).IsRequired();
+            e.Property(x => x.Status).HasMaxLength(10).IsRequired();
+            e.Property(x => x.Notes).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => new { x.ProductID, x.SerialNo }).HasDatabaseName("ProductSerials_UX_ProductID_SerialNo").IsUnique();
+            if (!sqlServer) e.HasIndex(x => x.SerialNo).HasDatabaseName("ProductSerials_IX_SerialNo");
+            if (!sqlServer) e.HasIndex(x => x.SalesInvoiceID).HasDatabaseName("ProductSerials_IX_SalesInvoiceID");
+            e.HasOne<Products>().WithMany().HasForeignKey(x => x.ProductID).HasConstraintName("FK_ProductSerials_ProductID").OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PurchaseInvoices>().WithMany().HasForeignKey(x => x.PurchaseInvoiceID).HasConstraintName("FK_ProductSerials_PurchaseInvoiceID").OnDelete(DeleteBehavior.ClientSetNull);
+            e.HasOne<SalesInvoices>().WithMany().HasForeignKey(x => x.SalesInvoiceID).HasConstraintName("FK_ProductSerials_SalesInvoiceID").OnDelete(DeleteBehavior.ClientSetNull);
+            e.HasOne<Customers>().WithMany().HasForeignKey(x => x.CustomerID).HasConstraintName("FK_ProductSerials_CustomerID").OnDelete(DeleteBehavior.ClientSetNull);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<SerialRepairs>(e =>
+        {
+            e.ToTable("SerialRepairs");
+            e.HasKey(x => x.RepairID);
+            e.Property(x => x.RepairID).ValueGeneratedOnAdd();
+            e.Property(x => x.RepairNumber).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Problem).HasMaxLength(255).IsRequired();
+            e.Property(x => x.Status).HasMaxLength(10).IsRequired();
+            e.Property(x => x.Result).HasMaxLength(255);
+            if (sqlServer) e.Property(x => x.Cost).HasColumnType("money"); else e.Property(x => x.Cost).HasColumnType("NUMERIC");
+            if (!sqlServer) e.HasIndex(x => x.RepairNumber).HasDatabaseName("SerialRepairs_UX_RepairNumber").IsUnique();
+            if (!sqlServer) e.HasIndex(x => x.SerialID).HasDatabaseName("SerialRepairs_IX_SerialID");
+            e.HasOne<ProductSerials>().WithMany().HasForeignKey(x => x.SerialID).HasConstraintName("FK_SerialRepairs_SerialID").OnDelete(DeleteBehavior.Restrict);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<GiftCards>(e =>

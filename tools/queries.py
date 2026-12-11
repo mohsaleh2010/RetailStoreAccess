@@ -1423,6 +1423,47 @@ SELECT g.GiftCardID, g.CardCode, g.HolderName, g.CreatedAt, g.Amount, g.Customer
 FROM GiftCards AS g INNER JOIN Customers AS c ON g.CustomerID = c.CustomerID
 ORDER BY g.GiftCardID DESC"""),
 
+    # ============================================================= SERIAL NUMBERS AND WARRANTY (docs/119)
+    Query("qrySerialSaleLines", "قطع كل صنف يُتتبع بالرقم التسلسلي في كل فاتورة بيع (docs/119)", """
+SELECT d.SalesInvoiceID, d.ProductID, Sum(d.Quantity * d.UnitFactor) AS Pieces
+FROM SalesInvoiceDetails AS d INNER JOIN Products AS p ON d.ProductID = p.ProductID
+WHERE p.HasSerial <> 0
+GROUP BY d.SalesInvoiceID, d.ProductID"""),
+    Query("qrySerialSoldCount", "عدد الأرقام التسلسلية المربوطة بكل صنف في كل فاتورة بيع (docs/119)", """
+SELECT SalesInvoiceID, ProductID, Count(*) AS SerialCount
+FROM ProductSerials
+WHERE SalesInvoiceID Is Not Null
+GROUP BY SalesInvoiceID, ProductID"""),
+    Query("SerialsMissingQuery", "فواتير بيع لأصناف تُتتبع بالرقم التسلسلي لم تُربط كل قطعها بأرقام (docs/119)", f"""
+SELECT h.SalesInvoiceID, h.InvoiceNumber, h.InvoiceDate, c.CustomerName, p.ProductCode, p.ProductName,
+       l.Pieces, Nz(n.SerialCount, 0) AS LinkedCount, l.Pieces - Nz(n.SerialCount, 0) AS MissingCount
+FROM (((qrySerialSaleLines AS l INNER JOIN SalesInvoices AS h ON l.SalesInvoiceID = h.SalesInvoiceID)
+      INNER JOIN [@Customers] AS c ON h.CustomerID = c.CustomerID)
+     INNER JOIN Products AS p ON l.ProductID = p.ProductID)
+     LEFT JOIN qrySerialSoldCount AS n ON (l.SalesInvoiceID = n.SalesInvoiceID AND l.ProductID = n.ProductID)
+WHERE l.Pieces > Nz(n.SerialCount, 0)
+ORDER BY h.InvoiceDate DESC, h.InvoiceNumber"""),
+    Query("SerialListQuery", "الأرقام التسلسلية: الحالة والفاتورة والعميل ونهاية الضمان (docs/119)", """
+SELECT s.SerialID, s.SerialNo, s.ProductID, p.ProductCode, p.ProductName, s.Status,
+       IIf(s.Status = 'SOLD', 'مباع', 'في المخزون') AS StatusName, s.ReceivedDate, pi.InvoiceNumber AS PurchaseNumber,
+       h.InvoiceNumber AS SaleNumber, s.SoldDate, c.CustomerName, s.WarrantyUntil,
+       IIf(s.Status <> 'SOLD', '', IIf(s.WarrantyUntil Is Null, 'بدون ضمان',
+           IIf(s.WarrantyUntil >= Date(), 'داخل الضمان', 'انتهى الضمان'))) AS WarrantyState, s.Notes
+FROM (((ProductSerials AS s INNER JOIN Products AS p ON s.ProductID = p.ProductID)
+       LEFT JOIN PurchaseInvoices AS pi ON s.PurchaseInvoiceID = pi.PurchaseInvoiceID)
+      LEFT JOIN SalesInvoices AS h ON s.SalesInvoiceID = h.SalesInvoiceID)
+     LEFT JOIN [@Customers] AS c ON s.CustomerID = c.CustomerID
+ORDER BY p.ProductName, s.SerialNo"""),
+    Query("SerialRepairQuery", "طلبات الصيانة: القطعة والعميل والضمان والحالة والتكلفة (docs/119)", """
+SELECT r.RepairID, r.RepairNumber, r.ReceivedDate, s.SerialNo, p.ProductName, c.CustomerName, r.Problem,
+       IIf(r.InWarranty <> 0, 'داخل الضمان', 'خارج الضمان') AS WarrantyText, r.Status,
+       IIf(r.Status = 'OPEN', 'مفتوح', IIf(r.Status = 'DONE', 'تم الإصلاح', 'سُلِّم للعميل')) AS StatusName,
+       r.Result, r.Cost, r.DoneDate, r.DeliveredDate, r.SerialID
+FROM ((SerialRepairs AS r INNER JOIN ProductSerials AS s ON r.SerialID = s.SerialID)
+      INNER JOIN Products AS p ON s.ProductID = p.ProductID)
+     LEFT JOIN [@Customers] AS c ON s.CustomerID = c.CustomerID
+ORDER BY r.ReceivedDate DESC, r.RepairID DESC"""),
+
     # ============================================================= EXPENSES
     Query("ExpensesQuery", "المصروفات خلال فترة", f"""
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,

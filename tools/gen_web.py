@@ -982,6 +982,11 @@ def build_vectors() -> str:
     installments = installment_vectors()
     import loyalty_reference as LR
     loyalty = "\n".join(f"        ({t}m, {r}m, {e}m, {LR.invoice_points(t, r, e)})," for t, r, e, _ in LR.CASES)
+    import serial_reference as SR
+
+    def cs_day(d):
+        return "null" if d is None else f"new DateTime({d.year}, {d.month}, {d.day})"
+    warranty = "\n".join(f"        ({cs_day(d)}, {m}, {cs_day(SR.warranty_end(d, m))})," for d, m, _ in SR.CASES)
     return f"""{HEADER}using RetailStore.Domain.Sales;
 
 namespace RetailStore.Tests;
@@ -1047,6 +1052,12 @@ public static class Vectors
     public static readonly (decimal Total, decimal Returned, decimal Earn, int Points)[] LoyaltyPoints =
     [
 {loyalty}
+    ];
+
+    /// <summary>tools/serial_reference.py (CASES): sale date, warranty months -> the end of the warranty (docs/119).</summary>
+    public static readonly (DateTime Sold, int Months, DateTime? Until)[] SerialWarranty =
+    [
+{warranty}
     ];
 {pricing}}}
 """

@@ -961,6 +961,51 @@ SELECT g.GiftCardID, g.CardCode, g.HolderName, g.CreatedAt, g.Amount, g.Customer
        g.Amount + IIF(c.CurrentBalance < 0, c.CurrentBalance, 0) AS SpentAmount
 FROM [dbo].[GiftCards] AS g INNER JOIN [dbo].[Customers] AS c ON g.CustomerID = c.CustomerID;
 GO
+CREATE OR ALTER VIEW [dbo].[qrySerialSaleLines] AS
+-- قطع كل صنف يُتتبع بالرقم التسلسلي في كل فاتورة بيع (docs/119)
+SELECT d.SalesInvoiceID, d.ProductID, Sum(d.Quantity * d.UnitFactor) AS Pieces
+FROM [dbo].[SalesInvoiceDetails] AS d INNER JOIN [dbo].[Products] AS p ON d.ProductID = p.ProductID
+WHERE p.HasSerial <> 0
+GROUP BY d.SalesInvoiceID, d.ProductID;
+GO
+CREATE OR ALTER VIEW [dbo].[qrySerialSoldCount] AS
+-- عدد الأرقام التسلسلية المربوطة بكل صنف في كل فاتورة بيع (docs/119)
+SELECT SalesInvoiceID, ProductID, Count(*) AS SerialCount
+FROM [dbo].[ProductSerials]
+WHERE SalesInvoiceID Is Not Null
+GROUP BY SalesInvoiceID, ProductID;
+GO
+CREATE OR ALTER VIEW [dbo].[SerialsMissingQuery] AS
+-- فواتير بيع لأصناف تُتتبع بالرقم التسلسلي لم تُربط كل قطعها بأرقام (docs/119)
+SELECT h.SalesInvoiceID, h.InvoiceNumber, h.InvoiceDate, c.CustomerName, p.ProductCode, p.ProductName,
+       l.Pieces, COALESCE(n.SerialCount, 0) AS LinkedCount, l.Pieces - COALESCE(n.SerialCount, 0) AS MissingCount
+FROM ((([dbo].[qrySerialSaleLines] AS l INNER JOIN [dbo].[SalesInvoices] AS h ON l.SalesInvoiceID = h.SalesInvoiceID)
+      INNER JOIN [dbo].[Customers] AS c ON h.CustomerID = c.CustomerID)
+     INNER JOIN [dbo].[Products] AS p ON l.ProductID = p.ProductID)
+     LEFT JOIN [dbo].[qrySerialSoldCount] AS n ON (l.SalesInvoiceID = n.SalesInvoiceID AND l.ProductID = n.ProductID)
+WHERE l.Pieces > COALESCE(n.SerialCount, 0);
+GO
+CREATE OR ALTER VIEW [dbo].[SerialListQuery] AS
+-- الأرقام التسلسلية: الحالة والفاتورة والعميل ونهاية الضمان (docs/119)
+SELECT s.SerialID, s.SerialNo, s.ProductID, p.ProductCode, p.ProductName, s.Status,
+       IIF(s.Status = N'SOLD', N'مباع', N'في المخزون') AS StatusName, s.ReceivedDate, pi.InvoiceNumber AS PurchaseNumber,
+       h.InvoiceNumber AS SaleNumber, s.SoldDate, c.CustomerName, s.WarrantyUntil,
+       IIF(s.Status <> N'SOLD', N'', IIF(s.WarrantyUntil Is Null, N'بدون ضمان', IIF(s.WarrantyUntil >= DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), N'داخل الضمان', N'انتهى الضمان'))) AS WarrantyState, s.Notes
+FROM ((([dbo].[ProductSerials] AS s INNER JOIN [dbo].[Products] AS p ON s.ProductID = p.ProductID)
+       LEFT JOIN [dbo].[PurchaseInvoices] AS pi ON s.PurchaseInvoiceID = pi.PurchaseInvoiceID)
+      LEFT JOIN [dbo].[SalesInvoices] AS h ON s.SalesInvoiceID = h.SalesInvoiceID)
+     LEFT JOIN [dbo].[Customers] AS c ON s.CustomerID = c.CustomerID;
+GO
+CREATE OR ALTER VIEW [dbo].[SerialRepairQuery] AS
+-- طلبات الصيانة: القطعة والعميل والضمان والحالة والتكلفة (docs/119)
+SELECT r.RepairID, r.RepairNumber, r.ReceivedDate, s.SerialNo, p.ProductName, c.CustomerName, r.Problem,
+       IIF(r.InWarranty <> 0, N'داخل الضمان', N'خارج الضمان') AS WarrantyText, r.Status,
+       IIF(r.Status = N'OPEN', N'مفتوح', IIF(r.Status = N'DONE', N'تم الإصلاح', N'سُلِّم للعميل')) AS StatusName,
+       r.Result, r.Cost, r.DoneDate, r.DeliveredDate, r.SerialID
+FROM (([dbo].[SerialRepairs] AS r INNER JOIN [dbo].[ProductSerials] AS s ON r.SerialID = s.SerialID)
+      INNER JOIN [dbo].[Products] AS p ON s.ProductID = p.ProductID)
+     LEFT JOIN [dbo].[Customers] AS c ON s.CustomerID = c.CustomerID;
+GO
 CREATE OR ALTER VIEW [dbo].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -4073,6 +4118,51 @@ SELECT g.GiftCardID, g.CardCode, g.HolderName, g.CreatedAt, g.Amount, g.Customer
        g.Amount + IIF(c.CurrentBalance < 0, c.CurrentBalance, 0) AS SpentAmount
 FROM [dbo].[GiftCards] AS g INNER JOIN [dbo].[Customers] AS c ON g.CustomerID = c.CustomerID;
 GO
+CREATE OR ALTER VIEW [en].[qrySerialSaleLines] AS
+-- قطع كل صنف يُتتبع بالرقم التسلسلي في كل فاتورة بيع (docs/119)
+SELECT d.SalesInvoiceID, d.ProductID, Sum(d.Quantity * d.UnitFactor) AS Pieces
+FROM [dbo].[SalesInvoiceDetails] AS d INNER JOIN [dbo].[Products] AS p ON d.ProductID = p.ProductID
+WHERE p.HasSerial <> 0
+GROUP BY d.SalesInvoiceID, d.ProductID;
+GO
+CREATE OR ALTER VIEW [en].[qrySerialSoldCount] AS
+-- عدد الأرقام التسلسلية المربوطة بكل صنف في كل فاتورة بيع (docs/119)
+SELECT SalesInvoiceID, ProductID, Count(*) AS SerialCount
+FROM [dbo].[ProductSerials]
+WHERE SalesInvoiceID Is Not Null
+GROUP BY SalesInvoiceID, ProductID;
+GO
+CREATE OR ALTER VIEW [en].[SerialsMissingQuery] AS
+-- فواتير بيع لأصناف تُتتبع بالرقم التسلسلي لم تُربط كل قطعها بأرقام (docs/119)
+SELECT h.SalesInvoiceID, h.InvoiceNumber, h.InvoiceDate, c.CustomerName, p.ProductCode, p.ProductName,
+       l.Pieces, COALESCE(n.SerialCount, 0) AS LinkedCount, l.Pieces - COALESCE(n.SerialCount, 0) AS MissingCount
+FROM ((([en].[qrySerialSaleLines] AS l INNER JOIN [dbo].[SalesInvoices] AS h ON l.SalesInvoiceID = h.SalesInvoiceID)
+      INNER JOIN [en].[qryLocCustomers] AS c ON h.CustomerID = c.CustomerID)
+     INNER JOIN [dbo].[Products] AS p ON l.ProductID = p.ProductID)
+     LEFT JOIN [en].[qrySerialSoldCount] AS n ON (l.SalesInvoiceID = n.SalesInvoiceID AND l.ProductID = n.ProductID)
+WHERE l.Pieces > COALESCE(n.SerialCount, 0);
+GO
+CREATE OR ALTER VIEW [en].[SerialListQuery] AS
+-- الأرقام التسلسلية: الحالة والفاتورة والعميل ونهاية الضمان (docs/119)
+SELECT s.SerialID, s.SerialNo, s.ProductID, p.ProductCode, p.ProductName, s.Status,
+       IIF(s.Status = N'SOLD', N'Sold', N'In stock') AS StatusName, s.ReceivedDate, pi.InvoiceNumber AS PurchaseNumber,
+       h.InvoiceNumber AS SaleNumber, s.SoldDate, c.CustomerName, s.WarrantyUntil,
+       IIF(s.Status <> N'SOLD', N'', IIF(s.WarrantyUntil Is Null, N'No warranty', IIF(s.WarrantyUntil >= DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), N'In warranty', N'Warranty ended'))) AS WarrantyState, s.Notes
+FROM ((([dbo].[ProductSerials] AS s INNER JOIN [dbo].[Products] AS p ON s.ProductID = p.ProductID)
+       LEFT JOIN [dbo].[PurchaseInvoices] AS pi ON s.PurchaseInvoiceID = pi.PurchaseInvoiceID)
+      LEFT JOIN [dbo].[SalesInvoices] AS h ON s.SalesInvoiceID = h.SalesInvoiceID)
+     LEFT JOIN [en].[qryLocCustomers] AS c ON s.CustomerID = c.CustomerID;
+GO
+CREATE OR ALTER VIEW [en].[SerialRepairQuery] AS
+-- طلبات الصيانة: القطعة والعميل والضمان والحالة والتكلفة (docs/119)
+SELECT r.RepairID, r.RepairNumber, r.ReceivedDate, s.SerialNo, p.ProductName, c.CustomerName, r.Problem,
+       IIF(r.InWarranty <> 0, N'In warranty', N'Out of warranty') AS WarrantyText, r.Status,
+       IIF(r.Status = N'OPEN', N'Open', IIF(r.Status = N'DONE', N'Repaired', N'Delivered to customer')) AS StatusName,
+       r.Result, r.Cost, r.DoneDate, r.DeliveredDate, r.SerialID
+FROM (([dbo].[SerialRepairs] AS r INNER JOIN [dbo].[ProductSerials] AS s ON r.SerialID = s.SerialID)
+      INNER JOIN [dbo].[Products] AS p ON s.ProductID = p.ProductID)
+     LEFT JOIN [en].[qryLocCustomers] AS c ON s.CustomerID = c.CustomerID;
+GO
 CREATE OR ALTER VIEW [en].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -6286,5 +6376,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'99a57bf412af' AS Version;
+SELECT N'a764bebe5092' AS Version;
 GO

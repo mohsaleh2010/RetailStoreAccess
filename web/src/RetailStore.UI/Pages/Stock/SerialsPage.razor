@@ -1,0 +1,518 @@
+@page "/serials"
+@attribute [Authorize]
+@inject SerialService Serials
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template B (docs/ui-inventory.md section 8) for frmSerials (docs/119, module 10 of docs/69): PageHeader (the reports) -> the product
+   with its two settings (tracked by serial, warranty months; SerialsSaveProduct) -> StatCards -> the serials typed one per line,
+   received in stock (with the purchase invoice) or linked to a sales invoice -> EntityGrid of the serials of the product (a row picks
+   the serial; back in stock and delete asked first, ConfirmDialog) -> the warranty lookup -> the repair requests of the serial picked
+   (open, finish with result and cost, deliver, delete). The work is SerialService = modSerials, with the permission of frmSerials;
+   ?product= opens a product as the OpenArgs of Access. *@
+<PageHeader Title="@L.T("الأرقام التسلسلية والضمان")"
+            Description="@L.T("رقم لكل قطعة من الأصناف المتتبعة: استلامها وربطها بفاتورة البيع وضمانها وطلبات صيانتها")"
+            Icon="@NavGroups.IconOf("serials")" Group="@L.T("المخازن")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Assessment" Href="/reports?report=SERIALS">
+                @L.T("تقرير الأرقام")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.ReportProblem" Href="/reports?report=SERIALS_MISSING">
+                @L.T("قطع بلا أرقام")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Build" Href="/reports?report=SERIAL_REPAIRS">
+                @L.T("تقرير الصيانة")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="5">
+                <MudSelect T="int" Value="productId" ValueChanged="ProductChanged" Label="@L.T("الصنف")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="ProductText">
+                    @foreach (var p in products)
+                    {
+                        <MudSelectItem T="int" Value="@p.ProductID">@(p.ProductName + (p.HasSerial ? " #" : ""))</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="4" md="3" Class="d-flex align-center">
+                <MudSwitch T="bool" @bind-Value="hasSerial" Label="@L.T("يُتتبع بالرقم التسلسلي")" Color="Color.Primary" Disabled="productId == 0" />
+            </MudItem>
+            <MudItem xs="6" sm="4" md="2">
+                <MudNumericField T="int" @bind-Value="warrantyMonths" Label="@L.T("الضمان (شهور)")" Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num" Disabled="productId == 0" />
+            </MudItem>
+            <MudItem xs="6" sm="4" md="2" Class="d-flex align-center">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveProduct" Disabled="busy || productId == 0">
+                    @L.T("حفظ للصنف")
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (Product is { } current)
+    {
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("في المخزون")" Icon="@Icons.Material.Outlined.Inventory2"
+                          Value="@current.InStock.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)" />
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("مباع")" Icon="@Icons.Material.Outlined.ShoppingBag" Color="Color.Secondary"
+                          Value="@current.Sold.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)" />
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("الضمان (شهور)")" Icon="@Icons.Material.Outlined.VerifiedUser"
+                          Value="@current.WarrantyMonths.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+            </MudItem>
+        </MudGrid>
+
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="5">
+                    <MudTextField T="string" @bind-Value="serialsText" Label="@L.T("الأرقام التسلسلية: رقم في كل سطر (أو بالماسح)")"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" Lines="5" Class="erp-ltr" />
+                </MudItem>
+                <MudItem xs="12" md="7">
+                    <MudGrid Spacing="3">
+                        <MudItem xs="12" sm="7">
+                            <MudSelect T="int" @bind-Value="purchaseId" Label="@L.T("فاتورة الشراء (اختياري)")" Variant="Variant.Outlined"
+                                       Margin="Margin.Dense" Dense="true" Clearable="true" ToStringFunc="PurchaseText">
+                                @foreach (var h in purchases)
+                                {
+                                    <MudSelectItem T="int" Value="@h.Id">@h.Number</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="5" Class="d-flex align-center">
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.MoveToInbox"
+                                       OnClick="Receive" Disabled="busy">
+                                @L.T("استلام الأرقام")
+                            </MudButton>
+                        </MudItem>
+                        <MudItem xs="12" sm="7">
+                            <MudSelect T="int" @bind-Value="invoiceId" Label="@L.T("فاتورة البيع")" Variant="Variant.Outlined"
+                                       Margin="Margin.Dense" Dense="true" ToStringFunc="InvoiceText">
+                                @foreach (var h in invoices)
+                                {
+                                    <MudSelectItem T="int" Value="@h.Id">@h.Number</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="5" Class="d-flex align-center">
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Link"
+                                       OnClick="Sell" Disabled="busy">
+                                @L.T("ربط بفاتورة البيع")
+                            </MudButton>
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                @L.T("الاستلام يضيف الأرقام للصنف في المخزون، والربط يجعلها مباعة لعميل الفاتورة ويبدأ ضمانها من تاريخها بمدة ضمان الصنف. عدد الأرقام لا يزيد على قطع الصنف في الفاتورة.")
+                            </MudText>
+                        </MudItem>
+                    </MudGrid>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+
+        <EntityGrid T="SerialRow" Items="serials" Title="@L.T("الأرقام التسلسلية")" Loading="busy" Filterable="false" Class="mb-4"
+                    RowClick="PickSerial" RowClass="@((r, _) => r.SerialID == serialId ? "erp-row-selected" : "")"
+                    SearchText="@(r => r.SerialNo + " " + r.SaleNumber + " " + r.CustomerName)" EmptyText="@L.T("لا توجد أرقام تسلسلية.")">
+            <Columns>
+                <TemplateColumn T="SerialRow" Title="@L.T("الرقم التسلسلي")" SortBy="r => r.SerialNo">
+                    <CellTemplate><bdi dir="ltr">@context.Item.SerialNo</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="SerialRow" Title="@L.T("حالة الرقم")" SortBy="r => r.Status">
+                    <CellTemplate>
+                        <StatusChip Text="@L.T(StateName(context.Item.Status))"
+                                    Color="@(context.Item.Status == "SOLD" ? Color.Secondary : Color.Success)" />
+                    </CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="SerialRow" TProperty="string" Property="r => r.SaleNumber ?? string.Empty" Title="@L.T("فاتورة البيع")" />
+                <PropertyColumn T="SerialRow" TProperty="string" Property="r => r.CustomerName ?? string.Empty" Title="@L.T("العميل")" />
+                <TemplateColumn T="SerialRow" Title="@L.T("الضمان حتى")" SortBy="r => r.WarrantyUntil">
+                    <CellTemplate>
+                        @if (context.Item.WarrantyUntil is { } until)
+                        {
+                            <bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(until)</bdi>
+                        }
+                    </CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="SerialRow" Title="@L.T("حالة الضمان")" SortBy="r => r.Warranty">
+                    <CellTemplate>
+                        @if (context.Item.Warranty.Length > 0)
+                        {
+                            <StatusChip Text="@L.T(StateName(context.Item.Warranty))" Color="@WarrantyColor(context.Item.Warranty)" />
+                        }
+                    </CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="SerialRow" TProperty="string" Property="r => r.Notes ?? string.Empty" Title="@L.T("ملاحظات")" />
+            </Columns>
+        </EntityGrid>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="3">
+                <MudTextField T="string" @bind-Value="findText" Label="@L.T("البحث برقم تسلسلي (الضمان)")" Variant="Variant.Outlined"
+                              Margin="Margin.Dense" Class="erp-ltr" OnKeyUp="FindKey" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="2" Class="d-flex align-center">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Search" OnClick="Find" Disabled="busy">@L.T("بحث")</MudButton>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudTextField T="string" @bind-Value="serialNote" Label="@L.T("ملاحظة (سبب الإرجاع)")" Variant="Variant.Outlined"
+                              Margin="Margin.Dense" MaxLength="200" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3" Class="d-flex align-center gap-2 flex-wrap">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Undo" OnClick="ReturnSerial" Disabled="busy || serialId == 0">
+                    @L.T("إرجاع للمخزون")
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="DeleteSerial"
+                           Disabled="busy || serialId == 0">
+                    @L.T("حذف الرقم")
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("طلبات الصيانة")</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="4">
+                <MudTextField T="string" @bind-Value="problem" Label="@L.T("العطل (للرقم المختار)")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              MaxLength="255" />
+            </MudItem>
+            <MudItem xs="12" md="2" Class="d-flex align-center">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Build" OnClick="OpenRepair"
+                           Disabled="busy || serialId == 0">
+                    @L.T("طلب صيانة")
+                </MudButton>
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <MudTextField T="string" @bind-Value="result" Label="@L.T("نتيجة الإصلاح")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              MaxLength="255" />
+            </MudItem>
+            <MudItem xs="12" md="2">
+                <MudNumericField T="decimal" @bind-Value="cost" Label="@L.T("التكلفة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" Culture="@System.Globalization.CultureInfo.InvariantCulture" />
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <EntityGrid T="SerialRepairRow" Items="repairs" Title="@L.T("طلبات الصيانة")" Loading="busy" Filterable="false"
+                SearchText="@(r => r.RepairNumber + " " + r.SerialNo + " " + r.CustomerName)" EmptyText="@L.T("لا توجد طلبات صيانة.")">
+        <Columns>
+            <PropertyColumn T="SerialRepairRow" TProperty="string" Property="r => r.RepairNumber" Title="@L.T("رقم الطلب")" />
+            <TemplateColumn T="SerialRepairRow" Title="@L.T("تاريخ الاستلام")" SortBy="r => r.ReceivedDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.ReceivedDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="SerialRepairRow" Title="@L.T("الرقم التسلسلي")" SortBy="r => r.SerialNo">
+                <CellTemplate><bdi dir="ltr">@context.Item.SerialNo</bdi></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="SerialRepairRow" TProperty="string" Property="r => r.CustomerName ?? string.Empty" Title="@L.T("العميل")" />
+            <PropertyColumn T="SerialRepairRow" TProperty="string" Property="r => r.Problem" Title="@L.T("العطل")" />
+            <TemplateColumn T="SerialRepairRow" Title="@L.T("الضمان")" SortBy="r => r.InWarranty">
+                <CellTemplate>
+                    <StatusChip Text="@(context.Item.InWarranty ? L.T("داخل الضمان") : L.T("خارج الضمان"))"
+                                Color="@(context.Item.InWarranty ? Color.Success : Color.Warning)" />
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="SerialRepairRow" Title="@L.T("حالة الطلب")" SortBy="r => r.Status">
+                <CellTemplate><StatusChip Text="@L.T(RepairName(context.Item.Status))" Color="@RepairColor(context.Item.Status)" /></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="SerialRepairRow" TProperty="string" Property="r => r.Result ?? string.Empty" Title="@L.T("نتيجة الإصلاح")" />
+            <TemplateColumn T="SerialRepairRow" Title="@L.T("تكلفة الإصلاح")" SortBy="r => r.Cost" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.Cost" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="SerialRepairRow" Title="" Sortable="false">
+                <CellTemplate>
+                    <div class="d-flex gap-1">
+                        @if (context.Item.Status == "OPEN")
+                        {
+                            <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.TaskAlt"
+                                       OnClick="() => FinishRepair(context.Item)" Disabled="busy">@L.T("تم الإصلاح")</MudButton>
+                            <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete"
+                                       OnClick="() => DeleteRepair(context.Item)" Disabled="busy">@L.T("حذف الطلب")</MudButton>
+                        }
+                        else if (context.Item.Status == "DONE")
+                        {
+                            <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.Handshake"
+                                       OnClick="() => DeliverRepair(context.Item)" Disabled="busy">@L.T("تسليم للعميل")</MudButton>
+                        }
+                    </div>
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "product")] public int? ProductArg { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, hasSerial;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Warning;
+    private int productId, warrantyMonths, purchaseId, invoiceId, serialId;
+    private decimal cost;
+    private string? serialsText, findText, serialNote, problem, result;
+    private List<SerialProductRow> products = [];
+    private List<(int Id, string Number)> purchases = [], invoices = [];
+    private List<SerialRow> serials = [];
+    private List<SerialRepairRow> repairs = [];
+
+    private SerialProductRow? Product => products.FirstOrDefault(p => p.ProductID == productId);
+
+    private string ProductText(int id) => products.Where(p => p.ProductID == id).Select(p => p.ProductName).FirstOrDefault() ?? "";
+
+    private string PurchaseText(int id) => purchases.Where(h => h.Id == id).Select(h => h.Number).FirstOrDefault() ?? "";
+
+    private string InvoiceText(int id) => invoices.Where(h => h.Id == id).Select(h => h.Number).FirstOrDefault() ?? "";
+
+    private static string StateName(string key) => WorkPages.SerialStates.Where(t => t.Key == key).Select(t => t.Name).FirstOrDefault() ?? key;
+
+    private static string RepairName(string key) => WorkPages.RepairStates.Where(t => t.Key == key).Select(t => t.Name).FirstOrDefault() ?? key;
+
+    private static Color WarrantyColor(string key) => key switch { "IN" => Color.Success, "ENDED" => Color.Error, _ => Color.Default };
+
+    private static Color RepairColor(string key) => key switch { "OPEN" => Color.Warning, "DONE" => Color.Info, _ => Color.Success };
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Serials.OpenProblemAsync(UserInfo.EmployeeId(user));
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        products = await Serials.ProductsAsync(L.English);
+        if (ProductArg is > 0)
+        {
+            await ProductChanged(ProductArg.Value);
+        }
+        else
+        {
+            repairs = await Serials.RepairsAsync(null, null, L.English);
+        }
+    }
+
+    /// <summary>SerialsProductPicked: its settings, its serials, the invoices that have it and its repairs.</summary>
+    private async Task ProductChanged(int value)
+    {
+        productId = value;
+        serialId = 0;
+        message = "";
+        hasSerial = Product?.HasSerial ?? false;
+        warrantyMonths = Product?.WarrantyMonths ?? 0;
+        purchaseId = 0;
+        invoiceId = 0;
+        await Refresh();
+    }
+
+    private async Task Refresh()
+    {
+        busy = true;
+        try
+        {
+            products = await Serials.ProductsAsync(L.English);
+            if (productId > 0)
+            {
+                serials = await Serials.SerialsAsync(productId, L.English);
+                purchases = await Serials.PurchasesAsync(productId);
+                invoices = await Serials.InvoicesAsync(productId);
+            }
+            repairs = await Serials.RepairsAsync(productId > 0 ? productId : null, serialId > 0 ? serialId : null, L.English);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>SerialsRefreshRepairs: a row picks the serial and shows its repairs.</summary>
+    private async Task PickSerial(SerialRow row)
+    {
+        serialId = row.SerialID == serialId ? 0 : row.SerialID;
+        repairs = await Serials.RepairsAsync(productId, serialId > 0 ? serialId : null, L.English);
+    }
+
+    private void Show(string text, Severity kind)
+    {
+        message = text;
+        severity = kind;
+    }
+
+    /// <summary>Runs a service call with busy set, then shows its refusal or refreshes.</summary>
+    private async Task<bool> Run(Func<Task<StockResult>> call)
+    {
+        busy = true;
+        StockResult r;
+        try
+        {
+            r = await call();
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return false;
+        }
+        message = "";
+        return true;
+    }
+
+    private async Task SaveProduct()
+    {
+        if (await Run(() => Serials.SaveSettingsAsync(UserInfo.Acting(user), productId, hasSerial, warrantyMonths)))
+        {
+            Show(L.T("حُفظت إعدادات الصنف."), Severity.Success);
+            await Refresh();
+        }
+    }
+
+    private async Task Receive()
+    {
+        StockResult? done = null;
+        if (await Run(async () => done = await Serials.ReceiveAsync(UserInfo.Acting(user), productId, serialsText, purchaseId > 0 ? purchaseId : null)))
+        {
+            Show(L.T("سُجِّل") + " " + done!.Id + " " + L.T("رقم تسلسلي في المخزون."), Severity.Success);
+            serialsText = null;
+            await Refresh();
+        }
+    }
+
+    private async Task Sell()
+    {
+        StockResult? done = null;
+        if (await Run(async () => done = await Serials.SellAsync(UserInfo.Acting(user), invoiceId, productId, serialsText)))
+        {
+            Show(L.T("رُبط") + " " + done!.Id + " " + L.T("رقم تسلسلي بالفاتورة وبدأ ضمانه."), Severity.Success);
+            serialsText = null;
+            await Refresh();
+        }
+    }
+
+    private async Task FindKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Find();
+        }
+    }
+
+    /// <summary>SerialsFind: the product of the serial, the serial picked, the state of its warranty.</summary>
+    private async Task Find()
+    {
+        if ((findText ?? "").Trim().Length == 0)
+        {
+            Show(L.T("اكتب الرقم التسلسلي."), Severity.Warning);
+            return;
+        }
+        var row = await Serials.FindAsync(findText, L.English);
+        if (row is null)
+        {
+            Show(L.T("لا يوجد رقم تسلسلي بهذا الرقم."), Severity.Warning);
+            return;
+        }
+        await ProductChanged(row.ProductID);
+        serialId = row.SerialID;
+        repairs = await Serials.RepairsAsync(productId, serialId, L.English);
+        string state = row.Warranty.Length > 0 ? L.T(StateName(row.Warranty)) : L.T("في المخزون");
+        Show(row.SerialNo + ": " + state + (row.WarrantyUntil is { } u ? "  " + ErpFormat.Date(u) : ""), Severity.Info);
+    }
+
+    private async Task ReturnSerial()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إرجاع للمخزون"), L.T("إرجاع الرقم للمخزون وفك ربطه بفاتورة البيع؟"), L.T("إرجاع للمخزون")))
+        {
+            return;
+        }
+        if (await Run(() => Serials.ReturnAsync(UserInfo.Acting(user), serialId, serialNote)))
+        {
+            serialNote = null;
+            await Refresh();
+        }
+    }
+
+    private async Task DeleteSerial()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف الرقم"), L.T("حذف الرقم التسلسلي المختار؟"), L.T("حذف الرقم")))
+        {
+            return;
+        }
+        if (await Run(() => Serials.DeleteAsync(UserInfo.Acting(user), serialId)))
+        {
+            serialId = 0;
+            await Refresh();
+        }
+    }
+
+    private async Task OpenRepair()
+    {
+        StockResult? done = null;
+        if (await Run(async () => done = await Serials.OpenRepairAsync(UserInfo.Acting(user), serialId, problem)))
+        {
+            bool inside = (await Serials.RepairsAsync(null, serialId, L.English)).FirstOrDefault(r => r.RepairID == done!.Id)?.InWarranty ?? false;
+            Show(L.T("طلب الصيانة") + " " + done!.Number + ": " + (inside ? L.T("داخل الضمان.") : L.T("خارج الضمان.")), Severity.Success);
+            problem = null;
+            await Refresh();
+        }
+    }
+
+    private async Task FinishRepair(SerialRepairRow row)
+    {
+        if (await Run(() => Serials.FinishRepairAsync(UserInfo.Acting(user), row.RepairID, result, cost)))
+        {
+            result = null;
+            cost = 0;
+            await Refresh();
+        }
+    }
+
+    private async Task DeliverRepair(SerialRepairRow row)
+    {
+        if (await Run(() => Serials.DeliverRepairAsync(UserInfo.Acting(user), row.RepairID)))
+        {
+            await Refresh();
+        }
+    }
+
+    private async Task DeleteRepair(SerialRepairRow row)
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف الطلب"), L.T("حذف طلب الصيانة المختار؟"), L.T("حذف الطلب")))
+        {
+            return;
+        }
+        if (await Run(() => Serials.DeleteRepairAsync(UserInfo.Acting(user), row.RepairID)))
+        {
+            await Refresh();
+        }
+    }
+}

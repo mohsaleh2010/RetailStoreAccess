@@ -94,6 +94,7 @@ public static partial class AppData
         ["frmSalesReps"] = "SALES_REPS",
         ["frmSalesReturn"] = "SALES_RETURN",
         ["frmSearch"] = "",
+        ["frmSerials"] = "SERIALS",
         ["frmSettings"] = "SETTINGS",
         ["frmSqlServer"] = "SQL_SERVER",
         ["frmStockCount"] = "STOCK_COUNT",

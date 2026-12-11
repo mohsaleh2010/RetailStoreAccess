@@ -12,10 +12,26 @@ Public Sub LangData3()
     D3_2
     D3_3
     D3_4
-    D3_5
 End Sub
 
 Private Sub D3_1()
+    LangAdd "áÇ ÊæÌÏ İÑæŞÇÊ ÌÑÏ ãÑÍøáÉ İí åĞå ÇáİÊÑÉ", "No posted stock count differences in this period"
+    LangAdd "áÇ ÊæÌÏ İæÇÊíÑ Ãæ ãÑÊÌÚÇÊ İí åĞå ÇáİÊÑÉ", "No invoices or returns in this period"
+    LangAdd "áÇ ÊæÌÏ ãÕÑæİÇÊ ãÊßÑÑÉ ãÓÊÍŞÉ ÍÊì Çáíæã", "There are no recurring expenses due up to today"
+    LangAdd "áÇ íãßä ÊİÚíá ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ ÇáÂä", "E-invoicing cannot be enabled now"
+    LangAdd "ãÕÑ: ßæÏ ÇáÕäİ ÇáãÓÌøá İí ÈæÇÈÉ ÇáãÕáÍÉ", "Egypt: product code registered on the Tax Authority portal"
+    LangAdd "åĞÇ ÇáÕäİ áÇ íÊÇÈÚ ÇáãÎÒæä¡ İáÇ íõÍæóøá", "This product does not track stock, so it is not transferred"
+    LangAdd "íÌÈ Ãä íİÚøáå ãÏíÑ ÇáäÙÇã ŞÈá ÇáÇÓÊÎÏÇã", "The system administrator must activate it before use"
+    LangAdd "ÃÍÑİ Úáì ÇáÃŞá¡ æáÇ ÊÓÇæí ÇÓã ÇáãÓÊÎÏã", "characters at least, and not equal to the user name"
+    LangAdd "ÃÏÎá ÇáäŞÏíÉ ÇáãæÌæÏÉ İÚáğÇ İí ÇáÕäÏæŞ", "Enter the cash actually in the box"
+    LangAdd "Ãæ ÇÊÑß ÇáÊÇÑíÎ İÇÑÛğÇ áİÊÍ ßá ÇáİÊÑÇÊ", "or leave the date empty to open all periods"
+    LangAdd "ÅÚÏÇÏ ÇáÑÈØ íÍÊÇÌ ÕáÇÍíÉ ÅÚÏÇÏÇÊ ÇáãÍá", "The connection setup needs the store settings permission"
+    LangAdd "ÅÛáÇŞ íæã ÇáãäÏæÈ¿ áÇ íõİÊÍ ÈÚÏ ÅÛáÇŞå", "Close the rep day? It cannot be opened again"
+    LangAdd "ÇßÊÈ ÇáãÈáÛ İí ÇáãÏíä Ãæ İí ÇáÏÇÆä İŞØ", "Enter the amount as a debit or as a credit only"
+    LangAdd "ÇßÊÈ äÓÈÉ ÇáÎÕã Ãæ ãÈáÛå¡ æÇÍÏğÇ ãäåãÇ", "Enter the discount percent or its amount, one of them"
+    LangAdd "ÇáÅŞÑÇÑÇÊ ÇáãÍİæÙÉ (ÇÎÊÑ ÅŞÑÇÑğÇ áÚÑÖå", "Saved returns (choose a return to show it"
+    LangAdd "ÇáÌÑÏ ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå Ãæ ÅáÛÇÄå", "The count does not exist or was posted or cancelled"
+    LangAdd "ÇáÑÕíÏ ÇáÏÇÆä ÇáãÑÍóøá ãä ÇáÔåÑ ÇáÓÇÈŞ", "Credit balance carried from the previous month"
     LangAdd "ÇáÑÕíÏ ÕİÑ¡ ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ ãÊæÇÒäÉ", "the balance is zero, the opening balances are balanced"
     LangAdd "ÇáÔåÇÏÉ ÇáÊÌÑíÈíÉ ááÈíÆÉ ÇáÊÌÑíÈíÉ İŞØ", "The test certificate is for the test environment only"
     LangAdd "ÇáßãíÉ ÇáãÑÊÌÚÉ ÃßÈÑ ãä ÇáßãíÉ ÇáãÈÇÚÉ", "The returned quantity is more than the quantity sold"
@@ -32,6 +48,7 @@ Private Sub D3_1()
     LangAdd "ÓØÑ áÇ íäÊãí Åáì İÇÊæÑÉ ÇáÔÑÇÁ ÇáÃÕáíÉ", "A line that does not belong to the original purchase invoice"
     LangAdd "ÓÚÑ ÇáÍÈÉ İí ÇáŞÇÆãÉ íÌÚá ÓÚÑ ÇáßÑÊæäÉ", "A piece price in the list makes the carton price"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÓÌíá ãÑÊÌÚÇÊ ÇáãÔÊÑíÇÊ", "You do not have the permission to record purchase returns"
+    LangAdd "áÇ íõÍĞİ ÑŞã ãÈÇÚ: ÃÑÌÚå ááãÎÒæä ÃæáğÇ", "A sold serial cannot be deleted: put it back in stock first"
     LangAdd "ãæÇØä (ÇáÊÃãíäÇÊ ÈÍÕÊí ÇáãæÙİ æÇáãäÔÃÉ", "Citizen (social insurance with the employee and employer shares"
     LangAdd "æåĞÇ ÇáÌåÇÒ íÚãá Úáì ãáİ Access ÇáŞÏíã", "and this PC works on the old Access file"
     LangAdd "ÃÏÎá ÊÇÑíÎ ÇÚÊãÇÏ ÇáÅŞÑÇÑ (íæã ÊŞÏíãå", "Enter the approval date of the return (the day it is filed"
@@ -39,6 +56,7 @@ Private Sub D3_1()
     LangAdd "ÇÎÊÑ ÇáÍÌã æÇáÅÖÇİÇÊ¡ Ëã «ÅÖÇİÉ ááØáÈ", "Choose the size and extras, then Add to order"
     LangAdd "ÇÓã ÇáãÓÊÎÏã Ãæ ßáãÉ ÇáãÑæÑ ÛíÑ ÕÍíÍÉ", "The user name or the password is wrong"
     LangAdd "ÇÚÊãÇÏ ÇáØáÈíÉ æÍÌÒ ßãíÇÊåÇ İí ÇáãÎÒä", "Approve the order and reserve its quantities in the warehouse"
+    LangAdd "ÇßÊÈ ÇáÃÑŞÇã ÇáÊÓáÓáíÉ: ÑŞã İí ßá ÓØÑ", "Type the serial numbers: one per line"
     LangAdd "ÇßÊÈ ÇáßãíÇÊ æÇáÊßáİÉ¡ Ëã «ÇÓÊíÑÇÏ ãä", "Write the quantities and costs, then Import from"
     LangAdd "ÇßÊÈ ÑãÒ ÇáÊÍŞŞ (OTP) ãä ÈæÇÈÉ İÇÊæÑÉ", "Enter the verification code (OTP) from the Fatoora portal"
     LangAdd "ÇáÍÓÇÈÇÊ æÇáÚãáÇÁ æÇáãæÑÏæä æÇáÕäÇÏíŞ", "Accounts, customers, suppliers and cash boxes"
@@ -117,6 +135,10 @@ Private Sub D3_1()
     LangAdd "ÇáÃÕæá ÇáãÊÏÇæáÉ ÷ ÇáÎÕæã ÇáãÊÏÇæáÉ", "Current assets / current liabilities"
     LangAdd "ÇáÈÑäÇãÌ íÚãá Úáì ãáİ Access ÈÇáİÚá", "The program already works on the Access file"
     LangAdd "ÇáÓÈÈ / ãáÇÍÙÇÊ (ãØáæÈ áÅÚÇÏÉ ÇáİÊÍ", "Reason / notes (required to reopen"
+End Sub
+
+Private Sub D3_2()
+    LangAdd "ÇáÕäİ áíÓ İí İÇÊæÑÉ ÇáÔÑÇÁ ÇáãÎÊÇÑÉ", "The product is not on the chosen purchase invoice"
     LangAdd "ÇáÚãáíÉ ÛíÑ ãæÌæÏÉ Ãæ ãØÇÈŞÉ ãä ŞÈá", "The transaction does not exist or is already matched"
     LangAdd "ÇáİÊÑÉ ÇáãÇáíÉ áÇ ÊÒíÏ Úáì 24 ÔåÑğÇ", "A fiscal period is not longer than 24 months"
     LangAdd "ÇáŞíãÉ ÇáãÏÎáÉ ÛíÑ ÕÍíÍÉ áåĞÇ ÇáÍŞá", "The value entered is not valid for this field"
@@ -136,9 +158,6 @@ Private Sub D3_1()
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÚÏíá ÇáãÎÒæä íÏæíğÇ", "You do not have the permission to adjust the stock by hand"
     LangAdd "áÇ ÊæÌÏ ØáÈíÇÊ ãİÊæÍÉ ÈÇŞò ãäåÇ ÔíÁ", "No open order has anything left to deliver"
     LangAdd "ááãÈÑãÌ: ÊæáíÏ ßæÏ ÊİÚíá áÌåÇÒ Úãíá", "For the developer: generate an activation code for a customer computer"
-End Sub
-
-Private Sub D3_2()
     LangAdd "ãÈáÛ ÇáäŞØÉ íÌÈ Ãä íßæä ÃßÈÑ ãä ÕİÑ", "The amount of a point must be above zero"
     LangAdd "ãÓÊÍŞÉ ÎáÇá 7 ÃíÇã Ãæ İÇÊ ÇÓÊÍŞÇŞåÇ", "Due within 7 days or overdue"
     LangAdd "Ãæ ãÈáÛ ËÇÈÊ (áÇ íÒíÏ Úáì ÇáİÇÊæÑÉ", "or a fixed amount (never more than the invoice"
@@ -146,6 +165,7 @@ Private Sub D3_2()
     LangAdd "ÇßÊÈ ÊÇÑíÎ ÕáÇÍíÉ ÇáÚÑÖ («ÓÇÑí ÍÊì", "Type the validity date of the quotation (Valid until"
     LangAdd "ÇßÊÈ ÓÈÈ ÊÚÏíá ÇáäŞÇØ İí ÇáãáÇÍÙÇÊ", "Type the reason of the points adjustment in the notes"
     LangAdd "ÇáÃÕá ãÓÊÈÚÏ: ÃáÛö ÇáÇÓÊÈÚÇÏ ÃæáğÇ", "The asset is disposed: cancel the disposal first"
+    LangAdd "ÇáÕäİ áíÓ İí İÇÊæÑÉ ÇáÈíÚ ÇáãÎÊÇÑÉ", "The product is not on the chosen sales invoice"
     LangAdd "ÇáÕäİ ãæÌæÏ İí ÓØÑ ÂÎÑ áäİÓ ÇáãÎÒä", "The product is in another line of the same warehouse"
     LangAdd "ÇáÚãæáÉ æÖÑíÈÊåÇ áÇ ÊßæäÇä ÓÇáÈÊíä", "The fee and its VAT are never negative"
     LangAdd "ÇáİÇÊæÑÉ áíÓÊ áäİÓ äæÚ ÇáÅĞä æØÑİå", "The invoice is not of the same type and party as the note"
@@ -238,6 +258,9 @@ Private Sub D3_2()
     LangAdd "İÇÊæÑÉ ÇáÔÑÇÁ ÇáÃÕáíÉ ÛíÑ ãæÌæÏÉ", "The original purchase invoice does not exist"
     LangAdd "ŞÓØ ãÊÃÎÑ Úáì ÇáÚãáÇÁ áã íõÓÏóøÏ", "late instalments of the customers not paid"
     LangAdd "ßæÏ ÇáÊİÚíá ÛíÑ ÕÍíÍ áåĞÇ ÇáÌåÇÒ", "The activation code is not valid for this computer"
+End Sub
+
+Private Sub D3_3()
     LangAdd "ßæÏ ÇáãÕáÍÉ (EGS Ãæ GS1) ááÃÕäÇİ", "Tax Authority code (EGS or GS1) of the products"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÓÌíá ÓäÏÇÊ ÇáÕÑİ", "You do not have the permission to record payment vouchers"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÚÏíá ÃÓÚÇÑ ÇáÈíÚ", "You do not have the permission to change sale prices"
@@ -259,9 +282,7 @@ Private Sub D3_2()
     LangAdd "ÇáÅŞÑÇÑ ãÓÏÏ: ÃáÛö ÇáÓÏÇÏ ÃæáğÇ", "The return is paid: cancel the payment first"
     LangAdd "ÇáÈÑäÇãÌ íÚãá Úáì ÇáÎÇÏã ÈÇáİÚá", "The program already works on the server"
     LangAdd "ÇáÍÓÇÈÇÊ ÇáÈäßíÉ ááãÍá æÃÑÕÏÊåÇ", "The bank accounts of the store and their balances"
-End Sub
-
-Private Sub D3_3()
+    LangAdd "ÇáÑŞã ÇáÊÓáÓáí ÃØæá ãä 50 ÍÑİğÇ", "The serial number is longer than 50 characters"
     LangAdd "ÇáÑŞã ÇáÊÓáÓáí áÌåÇÒ äŞØÉ ÇáÈíÚ", "Serial number of the POS device"
     LangAdd "ÇáÚãáÇÁ æÇáãæÑÏæä ÍÓÈ ÇáÇÓÊÍŞÇŞ", "Customers and suppliers by due date"
     LangAdd "ÇáãæÙİæä æÃÓãÇÁ ÇáÏÎæá æÇáÃÏæÇÑ", "Employees, login names and roles"
@@ -276,6 +297,7 @@ Private Sub D3_3()
     LangAdd "ÎáÇá İÊÑÉ ÇáÊŞÑíÑ¡ ÔÇãá ÇáÖÑíÈÉ", "during the report period, including VAT"
     LangAdd "ÑÍøá ÇáãÓíÑ ÃæáğÇ¡ Ëã ÓÌøá ÕÑİå", "Post the run first, then record its payment"
     LangAdd "ÑÕíÏ ÇáÈäß íõÏÎá İí ŞÓã «ÇáÈäæß", "The balance of a bank is entered in the Banks part"
+    LangAdd "ÑŞã ÊÓáÓáí ÈÇáİÇÊæÑÉ æÈÏÃ ÖãÇäå", "serial numbers linked to the invoice, their warranty started"
     LangAdd "ÚäÏ ÍİÙ İÇÊæÑÉ ÇáÈíÚ Ãæ ÇáãÑÊÌÚ", "When the sales invoice or the return is saved"
     LangAdd "İÇÆÖ ÅÚÇÏÉ ÊŞííã ÇáÃÕá ÇáãÓÊÈÚÏ", "Revaluation surplus of the disposed asset"
     LangAdd "İÑæŞÇÊ ÇáãÎÒæä (ÌÑÏ¡ ÅÖÇİÉ¡ ÎÕã", "Stock differences (count, addition, deduction"
@@ -302,6 +324,7 @@ Private Sub D3_3()
     LangAdd "ÇÎÊÑ ÇáÍÓÇÈ İí ßá ÓØÑ İíå ãÈáÛ", "Choose the account in every line with an amount"
     LangAdd "ÇÎÊÑ ÇáÎÒíäÉ ÇáÊí ÊÓÊáã ÇáãÈáÛ", "Choose the treasury that receives the amount"
     LangAdd "ÇÎÊÑ ÏİÚ ÇáİÇÊæÑÉ: äŞÏí Ãæ ÂÌá", "Choose the invoice payment: cash or credit"
+    LangAdd "ÇÎÊÑ ÑŞãğÇ ÊÓáÓáíğÇ ãä ÇáŞÇÆãÉ", "Choose a serial number from the list"
     LangAdd "ÇßÊÈ ÇáÍÏ ÇáÃÏäì áÃÌÑ ÇáÇÔÊÑÇß", "Type the minimum insured wage"
     LangAdd "ÇáÈÑäÇãÌ (ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ", "Program (e-invoice"
     LangAdd "ÇáÊÍæíá ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå", "The transfer does not exist or is already posted"
@@ -335,6 +358,7 @@ Private Sub D3_3()
     LangAdd "áÇ ÊæÌÏ İÇÊæÑÉ ÔÑÇÁ ÈåĞÇ ÇáÑŞã", "There is no purchase invoice with this number"
     LangAdd "áÇ íæÌÏ ÓÏÇÏ ãÓÌá áåĞÇ ÇáÅŞÑÇÑ", "No payment is recorded for this return"
     LangAdd "ááÈíÚ ÇáÂÌá ÇÎÊÑ ÚãíáğÇ ãÓÌáğÇ", "For a credit sale choose a registered customer"
+    LangAdd "ááÑŞã ØáÈ ÕíÇäÉ áã íõÓáóøã ÈÚÏ", "The serial has a repair request not delivered yet"
     LangAdd "ááÚãáÇÁ ÇáãäÔÂÊ (İÇÊæÑÉ ÖÑíÈíÉ", "For business customers (tax invoice"
     LangAdd "áã ÊõÕÏÑ ÇáåíÆÉ ÔåÇÏÉ ÇáÇãÊËÇá", "ZATCA did not issue the compliance certificate"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÓäÏÇÊ ÇáÎÒíäÉ", "You do not have the permission for treasury vouchers"
@@ -357,6 +381,9 @@ Private Sub D3_3()
     LangAdd "ÇÓã ÇáÚãíá Úáì ÇáßæÈ (ÇÎÊíÇÑí", "Customer name on the cup (optional"
     LangAdd "ÇßÊÈ ÇáÍÏ ÇáÃÚáì ááÃÌÑ ÇáÎÇÖÚ", "Type the maximum insurable wage"
     LangAdd "ÇßÊÈ ÊÇÑíÎ ÇáÈíÚ Ãæ ÇáÇÓÊÈÚÇÏ", "Type the date of the sale or disposal"
+End Sub
+
+Private Sub D3_4()
     LangAdd "ÇßÊÈ ßãíÉ ÇáÔÑÇÁ æßãíÉ ÇáåÏíÉ", "Enter the quantity bought and the free quantity"
     LangAdd "ÇáÅíÌÇÑ æÇáßåÑÈÇÁ æÇáÇÔÊÑÇßÇÊ", "Rent, electricity and subscriptions"
     LangAdd "ÇáÈÑäÇãÌ ãİÚøá Úáì åĞÇ ÇáÌåÇÒ", "The program is activated on this computer"
@@ -380,11 +407,9 @@ Private Sub D3_3()
     LangAdd "ÑÛã Ğáß¿ (ÈÕáÇÍíÉ ãÏíÑ ÇáäÙÇã", "anyway? (with the permission of the system administrator"
     LangAdd "ÑŞã åĞÇ ÇáÌåÇÒ (ÃÑÓáå ááãÈÑãÌ", "Number of this computer (send it to the developer"
     LangAdd "ÓÈÈ ÅáÛÇÁ ÇáãÓÊäÏ áÏì ÇáãÕáÍÉ", "Reason for cancelling the document at the Tax Authority"
+    LangAdd "Óáöøã ÇáØáÈ ÈÚÏ ÅäåÇÁ ÇáÅÕáÇÍ", "Deliver the request after the repair is finished"
     LangAdd "ÓäÏÇÊ ÇáÕÑİ æÇáÇÓÊáÇã ÇáãÎÒäí", "Stock issue and receipt vouchers"
     LangAdd "ØáÈ ÇáÊæÕíá íÍÊÇÌ ÌæÇá ÇáÚãíá", "A delivery order needs the customer mobile"
-End Sub
-
-Private Sub D3_4()
     LangAdd "ÚÌÒ ÇáÈÖÇÚÉ: ÓáİÉ Úáì ÇáãäÏæÈ", "Goods shortage: advance on the rep"
     LangAdd "ÚÌÒ ÇáäŞÏíÉ: ÓáİÉ Úáì ÇáãäÏæÈ", "Cash shortage: advance on the rep"
     LangAdd "ÚÑÖ İŞØ - ÇáÊÕÍíÍ íßæä ÈãÑÊÌÚ", "View only - a correction is made with a return"
@@ -398,6 +423,7 @@ Private Sub D3_4()
     LangAdd "áÇ ÊæÌÏ ãäÊÌÇÊ ãäÎİÖÉ ÇáãÎÒæä", "There are no low-stock products"
     LangAdd "áÇ íãßäß ÇáÕÑİ Ãæ ÇáÊÍæíá ãäå", "you cannot pay or transfer from it"
     LangAdd "áÇ íãßäß ÊÛííÑ ÕáÇÍíÇÊß ÈäİÓß", "You cannot change your own permissions"
+    LangAdd "áÇ íæÌÏ ÑŞã ÊÓáÓáí ÈåĞÇ ÇáÑŞã", "No serial number like this"
     LangAdd "áÇ íæÌÏ ÚãáÇÁ ãÓäÏæä áãäÏæÈíä", "No customers are assigned to sales reps"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÃæÇãÑ ÇáÔÑÇÁ", "You do not have the purchase orders permission"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÚÑæÖ ÇáÃÓÚÇÑ", "You do not have the quotations permission"
@@ -433,6 +459,7 @@ Private Sub D3_4()
     LangAdd "ÇáÊÓæíÉ ÛíÑ ãæÌæÏÉ Ãæ ãÚÊãÏÉ", "The reconciliation does not exist or is approved"
     LangAdd "ÇáÌåÉ ÛíÑ ãæÌæÏÉ Ãæ ÛíÑ äÔØÉ", "The party does not exist or is not active"
     LangAdd "ÇáÑÕíÏ ÇáãÓÊÍŞ ááãæÑÏ ÍÇáíğÇ", "Balance currently due to the supplier"
+    LangAdd "ÇáÑŞã ãÓÌá ãä ŞÈá áåĞÇ ÇáÕäİ", "The serial is already recorded for this product"
     LangAdd "ÇáÑãÒ ÇáÈÑíÏí ááãÍá (5 ÃÑŞÇã", "Store postal code (5 digits"
     LangAdd "ÇáÓäÏ ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå", "The voucher does not exist or is already posted"
     LangAdd "ÇáÚãÑ ÇáÅäÊÇÌí ÔåÑ Úáì ÇáÃŞá", "The useful life is at least one month"
@@ -469,46 +496,8 @@ Private Sub D3_4()
     LangAdd "áÇ ÊæÌÏ ÚÑæÖ ÃÓÚÇÑ İí ÇáİÊÑÉ", "No quotations in the period"
     LangAdd "áÇ ÊæÌÏ ßãíÇÊ ãÍÌæÒÉ áØáÈíÇÊ", "Nothing is reserved for orders"
     LangAdd "áÇ ÊæÌÏ ãÈíÚÇÊ İí åĞå ÇáİÊÑÉ", "There are no sales in this period"
+    LangAdd "ááÑŞã ØáÈÇÊ ÕíÇäÉ¡ İáÇ íõÍĞİ", "The serial has repair requests, so it cannot be deleted"
     LangAdd "áãä áÇ ãÑßÒ áå ãä ÇáãÓÊÎÏãíä", "for users without a center"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ íæã ÇáãäÏæÈ", "You do not have the rep day permission"
     LangAdd "ãÈÇáÛ ÇáãæÇÒäÉ áÇ Êßæä ÓÇáÈÉ", "Budget amounts are never negative"
-    LangAdd "ãÓæÏÉ: ÃÖİ ÇáÃÕäÇİ Ëã «ÊÑÍíá", "Draft: add the products, then Post"
-    LangAdd "ãØÇÈŞ: áÇ íæÌÏ ÚÌÒ æáÇ ÒíÇÏÉ", "Matched: no shortage and no overage"
-    LangAdd "ãäÙæãÉ ãÕáÍÉ ÇáÖÑÇÆÈ ÇáãÕÑíÉ", "the Egyptian Tax Authority system"
-    LangAdd "äÓÈÉ ÇáŞÓØ ÇáãÊäÇŞÕ Èíä 0% æ", "The declining balance rate is between 0% and"
-    LangAdd "æÖÚ ÇáãØæøÑ áãÏíÑ ÇáäÙÇã İŞØ", "Developer mode is for the system administrator only"
-    LangAdd "íÊØáÈ ÕáÇÍíÉ ÇáÃÑŞÇã ÇáãÇáíÉ", "Needs the permission Financial figures"
-    LangAdd "ÃÑÓá ÇáİÇÊæÑÉ ÇáÃÕáíÉ ÃæáğÇ", "Send the original invoice first"
-    LangAdd "ÅÌãÇáí ÇáÎÕæã æÍŞæŞ ÇáãáßíÉ", "Total liabilities and equity"
-    LangAdd "ÅŞİÇá ÇáİÊÑÉ æÇáÓäÉ ÇáãÇáíÉ", "Period and fiscal year closing"
-    LangAdd "ÅáÛÇÁ ÕÑİ ÇáÑæÇÊÈ æÍĞİ ŞíÏå", "Cancel the salary payment and delete its entry"
-    LangAdd "ÅäÔÇÁ İÇÊæÑÉ ÇáÈíÚ ãä ÇáÚÑÖ", "Make the sales invoice from the quotation"
-    LangAdd "ÇÌÊÇÒÊ ÇáÚíäÇÊ İÍÕ ÇáÇãÊËÇá", "The samples passed the compliance checks"
-    LangAdd "ÇÎÊÑ ÂÎÑ ÔåÑ íõÓÌóøá ÅåáÇßå", "Choose the last month to record depreciation for"
-    LangAdd "ÇÎÊÑ ÇáİÇÊæÑÉ ÇáÃÕáíÉ ÃæáğÇ", "Choose the original invoice first"
-    LangAdd "ÇÚÊãÇÏ ÇáØáÈíÉ æÍÌÒ ßãíÇÊåÇ", "Approving the order and reserving its quantities"
-    LangAdd "ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ ááÍÓÇÈÇÊ", "Opening balances of the accounts"
-    LangAdd "ÇáÅÍÕÇÆíÇÊ æÇáÑÓæã ÇáÈíÇäíÉ", "Statistics and charts"
-    LangAdd "ÇáÈÇŞí ÛíÑ ÇáãÑÈæØ ãä ÇáÓäÏ", "The unlinked remainder of the voucher"
-    LangAdd "ÇáÊÕİíÉ: ÇáİÑŞ (ÚÌÒ ÈÇáÓÇáÈ", "Closing: difference (shortage negative"
-    LangAdd "ÇáÎÏãÇÊ ÇáãÓÊæÑÏÉ ãä ÇáÎÇÑÌ", "Services imported from abroad"
-    LangAdd "ÇáÚãíá ÛíÑ ãæÌæÏ Ãæ ÛíÑ äÔØ", "The customer does not exist or is inactive"
-    LangAdd "ÇáİÇÊæÑÉ ÇáÃÕáíÉ ÛíÑ ãæÌæÏÉ", "The original invoice does not exist"
-    LangAdd "ÇáãÕÑæİÇÊ (ÅÌãÇáí ÍÓÈ ÇáäæÚ", "Expenses (total by type"
-    LangAdd "ÇáãæÑÏ ÛíÑ ãæÌæÏ Ãæ ÛíÑ äÔØ", "The supplier does not exist or is inactive"
-    LangAdd "ÈÇáßÇãá (áÇ ÊÈŞì İÊÑÉ ãŞİáÉ", "fully (no period stays closed"
-    LangAdd "ÈäßäÇ (ÇáÕÇÏÑ: ÇáãÓÍæÈ Úáíå", "Our bank (issued: drawn on"
-    LangAdd "ÊÓÌíá ÇáÅåáÇß ÍÊì åĞÇ ÇáÔåÑ", "Record depreciation up to this month"
-    LangAdd "ÊÚĞøÑ ÅäÔÇÁ ÇáãİÊÇÍ ÈÈÑäÇãÌ", "Could not create the key with"
-    LangAdd "ÊÚĞøÑ ÖÈØ ÚãáÉ ãáİ ÇáÈíÇäÇÊ", "Could not set the currency of the data file"
-    LangAdd "Êã ÇáÍİÙ áßä ÊÚĞøÑÊ ÇáØÈÇÚÉ", "Saved, but printing failed"
-    LangAdd "Êã ÖÈØ æÖÚ ÇáãÓÊÎÏã ÇáäåÇÆí", "End-user mode is set"
-    LangAdd "ÊõÚÇÏ İÊÍ ÂÎÑ ÓäÉ ãŞİáÉ İŞØ", "Only the last closed year can be reopened"
-    LangAdd "ÎÕã ÇáİÇÊæÑÉ ÃßÈÑ ãä ŞíãÊåÇ", "The invoice discount is more than its value"
-End Sub
-
-Private Sub D3_5()
-    LangAdd "ÑÏ ÛíÑ ãÊæŞÚ ãä ÇáåíÆÉ (ÑãÒ", "Unexpected reply from ZATCA (code"
-    LangAdd "ÒíÇÑÇÊ ÇáãäÏæÈíä æÎØÉ Çáíæã", "Rep visits and the day plan"
-    LangAdd "ÕÇÏÑ ÂÎÑ (ÑÓæã ÈäßíÉ æÛíÑåÇ", "Other outgoing (bank fees and others"
 End Sub

@@ -25,14 +25,15 @@ Private Const QUERY_NAMES As String = "qryLocAccounts1,qryLocAccounts,qryLocPaym
     "esMonthlyCost,MonthlySalesQuery,SalesByPeriodQuery,SalesByProductQuery,BestSellingProductsQuery,SalesByCategoryQuery,LeastSellingProductsQuery,qryPurchaseDocuments,PurchasesQuery,qryProductLedger,qryWarehouseStock,StockByWarehouseQuery,qryProductLastSale,StockBalanceQuery,LowStockQuery,ProductMovementQuery,qryStockMoveParty,ItemCardQuery,StockValueByWarehouseQuery,StockCountDiffQuery,SlowMovingPro" & _
     "ductsQuery,StockByCategoryQuery,StockCountQuery,qryCustomerOpening,qrySupplierOpening,qryOpeningAccountLines,qryOpeningTotals,qryCustomerLedger,qryCustomerLedgerTotals,CustomerBalanceQuery,CustomersWithDebtQuery,CustomerStatementQuery,qrySupplierLedger,qrySupplierLedgerTotals,SupplierBalanceQuery,qrySupplierFxMoves,qryLatestRateDates,qryLatestRates,qrySupplierFxTotals,SupplierFxBalanceQuery,Suppli" & _
     "erStatementQuery,qryCustomerAllocSums,qryCustomerPaymentFree,qryCustomerInvoiceAlloc,qryCustomerInvoiceReturns,qryCustomerInvoiceFree,qrySupplierAllocSums,qrySupplierPaymentFree,qrySupplierInvoiceAlloc,qrySupplierInvoiceReturns,qrySupplierInvoiceFree,qryAgingDebits,qryAgingCredits,qryAgingAllocations,qryInstallmentUpTo,qryInstallmentPlanPaid,qryInstallmentStatus,qryInstallmentPlanDue,InstallmentPl" & _
-    "anQuery,InstallmentScheduleQuery,InstallmentLateQuery,qryLoyaltyReturns,qryLoyaltyBalance,LoyaltyBalanceQuery,GiftCardQuery,ExpensesQuery,ExpensesByTypeQuery,qryProfitSales,qryProfitAdjustments,qryProfitExpenses,ProfitQuery,qryVatOutput,qryVatInputPurchases,qryVatInputExpenses,VatSummaryQuery,qryVatReturnLines,qryVatReturnTotals,qryVatReturnHead,VatReturnQuery,VatReturnQueryEG,DashboardQuery,qryRe" & _
-    "pDocs,qryRepPeriodTotals,qryRepTargetTotals,qryRepCommissionPaid,qryRepCommissionPosted,RepPerformanceQuery,RepCustomersQuery,RepCommissionBalanceQuery,CommissionSheetQuery,qryIndicatorLines,FinancialIndicatorsQuery,qryDashboardTopProducts,qryEInvoiceDocs,EInvoiceReportQuery,qrySalesDocPrint,qryPurchaseDocPrint,qryVoucherPrint,qryCashMovements,qryCashBoxTotals,CashBoxBalanceQuery,CashStatementQuer" & _
-    "y,qryCashDays,qryCashDayOpening,CashDailyQuery,qryCashBoxMoves,qryCashBoxDays,qryCashBoxDayOpening,qryCashBoxDayClosings,CashDayBookQuery,CashClosingsQuery,qryCashClosingPrint,qryCashVoucherPrint,qrySaleCost,qryReturnCost,qryStockCountValue,qryStockTransferValue,qryStockNoteValue,qryInvoicedNotes,NotesNotInvoicedQuery,qryOrderLineNotes,qrySalesOrderLineStatus,qryReservedStock,ReservedStockQuery,Pe" & _
-    "ndingOrdersQuery,qryPurchaseOrderLineNotes,qryPurchaseOrderLineStatus,qryOnOrderStock,PurchaseSuggestQuery,PendingPurchaseOrdersQuery,QuotationListQuery,qryQuotationPrint,qryRepDayStock,qryRepDaySales,qryRepDayReturns,qryRepDayCollections,RepDaySummaryQuery,RepVisitListQuery,RouteExecutionQuery,PriceListQuery,RepVanStockQuery,qryJournalStockTransfer,qryJournalStockNote,TransfersInTransitQuery,qryS" & _
-    "tockPartyAccounts,qryStockDocumentValue,qryJournalStockDocument,qryJournalSale,qryJournalSalesReturn,qryJournalPurchase,qryJournalPurchaseReturn,qryJournalPayments,qryJournalExpense,qryJournalCashVoucher,qryJournalStock,qryJournalOpening,qryManualEntryLines,qryJournalManual,qryYearCloseLines,qryJournalYearClose,qryJournalVatReturn,qryJournalCheque,qryAssetRevalTotals,qryAssetLastReval,qryAssetFirs" & _
-    "tCenter,qryJournalAsset,qryJournalAssetReval,qryJournalAssetTransfer,qryJournalRepShortage,qryDepreciationLines,qryJournalDepreciation,qryPayrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBankTx,qryBankItemSums,qryBankItems,qryBankTotals,BankBalanceQuery,qryAssetDepTotals,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals" & _
-    ",AdvanceBalanceQuery,PayrollSheetQuery,InsuranceContributionsQuery,SalaryTaxQuery,ChequesQuery,JournalLinesQuery,qryJournalEntryPrint,qryTrialBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollup,TrialBalanceTreeQuery,qryIncomeMoves,qryCompareMoves,qryIncomeAccounts,IncomeStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCent" & _
-    "erProfitQuery,CostCenterAccountsQuery,qryBudgetMonths,qryBudgetPlanned,qryBudgetActual,BudgetVsActualQuery,qryBalanceAt,qryBalanceCompare,qryBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,AccountTreeQuery,qrySalesInvoiceLineTotals,qryPurchaseInvoiceLineTotals,qrySalesReturnedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
+    "anQuery,InstallmentScheduleQuery,InstallmentLateQuery,qryLoyaltyReturns,qryLoyaltyBalance,LoyaltyBalanceQuery,GiftCardQuery,qrySerialSaleLines,qrySerialSoldCount,SerialsMissingQuery,SerialListQuery,SerialRepairQuery,ExpensesQuery,ExpensesByTypeQuery,qryProfitSales,qryProfitAdjustments,qryProfitExpenses,ProfitQuery,qryVatOutput,qryVatInputPurchases,qryVatInputExpenses,VatSummaryQuery,qryVatReturnLi" & _
+    "nes,qryVatReturnTotals,qryVatReturnHead,VatReturnQuery,VatReturnQueryEG,DashboardQuery,qryRepDocs,qryRepPeriodTotals,qryRepTargetTotals,qryRepCommissionPaid,qryRepCommissionPosted,RepPerformanceQuery,RepCustomersQuery,RepCommissionBalanceQuery,CommissionSheetQuery,qryIndicatorLines,FinancialIndicatorsQuery,qryDashboardTopProducts,qryEInvoiceDocs,EInvoiceReportQuery,qrySalesDocPrint,qryPurchaseDocP" & _
+    "rint,qryVoucherPrint,qryCashMovements,qryCashBoxTotals,CashBoxBalanceQuery,CashStatementQuery,qryCashDays,qryCashDayOpening,CashDailyQuery,qryCashBoxMoves,qryCashBoxDays,qryCashBoxDayOpening,qryCashBoxDayClosings,CashDayBookQuery,CashClosingsQuery,qryCashClosingPrint,qryCashVoucherPrint,qrySaleCost,qryReturnCost,qryStockCountValue,qryStockTransferValue,qryStockNoteValue,qryInvoicedNotes,NotesNotIn" & _
+    "voicedQuery,qryOrderLineNotes,qrySalesOrderLineStatus,qryReservedStock,ReservedStockQuery,PendingOrdersQuery,qryPurchaseOrderLineNotes,qryPurchaseOrderLineStatus,qryOnOrderStock,PurchaseSuggestQuery,PendingPurchaseOrdersQuery,QuotationListQuery,qryQuotationPrint,qryRepDayStock,qryRepDaySales,qryRepDayReturns,qryRepDayCollections,RepDaySummaryQuery,RepVisitListQuery,RouteExecutionQuery,PriceListQue" & _
+    "ry,RepVanStockQuery,qryJournalStockTransfer,qryJournalStockNote,TransfersInTransitQuery,qryStockPartyAccounts,qryStockDocumentValue,qryJournalStockDocument,qryJournalSale,qryJournalSalesReturn,qryJournalPurchase,qryJournalPurchaseReturn,qryJournalPayments,qryJournalExpense,qryJournalCashVoucher,qryJournalStock,qryJournalOpening,qryManualEntryLines,qryJournalManual,qryYearCloseLines,qryJournalYearC" & _
+    "lose,qryJournalVatReturn,qryJournalCheque,qryAssetRevalTotals,qryAssetLastReval,qryAssetFirstCenter,qryJournalAsset,qryJournalAssetReval,qryJournalAssetTransfer,qryJournalRepShortage,qryDepreciationLines,qryJournalDepreciation,qryPayrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBankTx,qryBankItemSums,qryBankItems,qryBankTotals,BankBala" & _
+    "nceQuery,qryAssetDepTotals,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals,AdvanceBalanceQuery,PayrollSheetQuery,InsuranceContributionsQuery,SalaryTaxQuery,ChequesQuery,JournalLinesQuery,qryJournalEntryPrint,qryTrialBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollup,TrialBalanceTreeQuery,qryIncomeMoves,qryCompareMoves" & _
+    ",qryIncomeAccounts,IncomeStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCenterProfitQuery,CostCenterAccountsQuery,qryBudgetMonths,qryBudgetPlanned,qryBudgetActual,BudgetVsActualQuery,qryBalanceAt,qryBalanceCompare,qryBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,AccountTreeQuery,qrySalesInvoiceLineTotals,qryPurchaseInvoice" & _
+    "LineTotals,qrySalesReturnedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
 
 Private m_db As DAO.Database
 Private m_created As Long
@@ -781,6 +782,11 @@ Private Sub CreateAllQueries()
     Q_qryLoyaltyBalance
     Q_LoyaltyBalanceQuery
     Q_GiftCardQuery
+    Q_qrySerialSaleLines
+    Q_qrySerialSoldCount
+    Q_SerialsMissingQuery
+    Q_SerialListQuery
+    Q_SerialRepairQuery
     Q_ExpensesQuery
     Q_ExpensesByTypeQuery
     Q_qryProfitSales
@@ -2096,6 +2102,65 @@ Private Sub Q_GiftCardQuery()
     s = s & "FROM GiftCards AS g INNER JOIN Customers AS c ON g.CustomerID = c.CustomerID" & vbCrLf
     s = s & "ORDER BY g.GiftCardID DESC" & vbCrLf
     SaveQuery "GiftCardQuery", "بطاقات الهدايا: القيمة والمستعمل والرصيد الباقي (docs/118)", s
+End Sub
+
+Private Sub Q_qrySerialSaleLines()
+    Dim s As String
+    s = "SELECT d.SalesInvoiceID, d.ProductID, Sum(d.Quantity * d.UnitFactor) AS Pieces" & vbCrLf
+    s = s & "FROM SalesInvoiceDetails AS d INNER JOIN Products AS p ON d.ProductID = p.ProductID" & vbCrLf
+    s = s & "WHERE p.HasSerial <> 0" & vbCrLf
+    s = s & "GROUP BY d.SalesInvoiceID, d.ProductID" & vbCrLf
+    SaveQuery "qrySerialSaleLines", "قطع كل صنف يُتتبع بالرقم التسلسلي في كل فاتورة بيع (docs/119)", s
+End Sub
+
+Private Sub Q_qrySerialSoldCount()
+    Dim s As String
+    s = "SELECT SalesInvoiceID, ProductID, Count(*) AS SerialCount" & vbCrLf
+    s = s & "FROM ProductSerials" & vbCrLf
+    s = s & "WHERE SalesInvoiceID Is Not Null" & vbCrLf
+    s = s & "GROUP BY SalesInvoiceID, ProductID" & vbCrLf
+    SaveQuery "qrySerialSoldCount", "عدد الأرقام التسلسلية المربوطة بكل صنف في كل فاتورة بيع (docs/119)", s
+End Sub
+
+Private Sub Q_SerialsMissingQuery()
+    Dim s As String
+    s = "SELECT h.SalesInvoiceID, h.InvoiceNumber, h.InvoiceDate, c.CustomerName, p.ProductCode, p.ProductName," & vbCrLf
+    s = s & "       l.Pieces, Nz(n.SerialCount, 0) AS LinkedCount, l.Pieces - Nz(n.SerialCount, 0) AS MissingCount" & vbCrLf
+    s = s & "FROM (((qrySerialSaleLines AS l INNER JOIN SalesInvoices AS h ON l.SalesInvoiceID = h.SalesInvoiceID)" & vbCrLf
+    s = s & "      INNER JOIN [@Customers] AS c ON h.CustomerID = c.CustomerID)" & vbCrLf
+    s = s & "     INNER JOIN Products AS p ON l.ProductID = p.ProductID)" & vbCrLf
+    s = s & "     LEFT JOIN qrySerialSoldCount AS n ON (l.SalesInvoiceID = n.SalesInvoiceID AND l.ProductID = n.ProductID)" & vbCrLf
+    s = s & "WHERE l.Pieces > Nz(n.SerialCount, 0)" & vbCrLf
+    s = s & "ORDER BY h.InvoiceDate DESC, h.InvoiceNumber" & vbCrLf
+    SaveQuery "SerialsMissingQuery", "فواتير بيع لأصناف تُتتبع بالرقم التسلسلي لم تُربط كل قطعها بأرقام (docs/119)", s
+End Sub
+
+Private Sub Q_SerialListQuery()
+    Dim s As String
+    s = "SELECT s.SerialID, s.SerialNo, s.ProductID, p.ProductCode, p.ProductName, s.Status," & vbCrLf
+    s = s & "       IIf(s.Status = 'SOLD', 'مباع', 'في المخزون') AS StatusName, s.ReceivedDate, pi.InvoiceNumber AS PurchaseNumber," & vbCrLf
+    s = s & "       h.InvoiceNumber AS SaleNumber, s.SoldDate, c.CustomerName, s.WarrantyUntil," & vbCrLf
+    s = s & "       IIf(s.Status <> 'SOLD', '', IIf(s.WarrantyUntil Is Null, 'بدون ضمان'," & vbCrLf
+    s = s & "           IIf(s.WarrantyUntil >= Date(), 'داخل الضمان', 'انتهى الضمان'))) AS WarrantyState, s.Notes" & vbCrLf
+    s = s & "FROM (((ProductSerials AS s INNER JOIN Products AS p ON s.ProductID = p.ProductID)" & vbCrLf
+    s = s & "       LEFT JOIN PurchaseInvoices AS pi ON s.PurchaseInvoiceID = pi.PurchaseInvoiceID)" & vbCrLf
+    s = s & "      LEFT JOIN SalesInvoices AS h ON s.SalesInvoiceID = h.SalesInvoiceID)" & vbCrLf
+    s = s & "     LEFT JOIN [@Customers] AS c ON s.CustomerID = c.CustomerID" & vbCrLf
+    s = s & "ORDER BY p.ProductName, s.SerialNo" & vbCrLf
+    SaveQuery "SerialListQuery", "الأرقام التسلسلية: الحالة والفاتورة والعميل ونهاية الضمان (docs/119)", s
+End Sub
+
+Private Sub Q_SerialRepairQuery()
+    Dim s As String
+    s = "SELECT r.RepairID, r.RepairNumber, r.ReceivedDate, s.SerialNo, p.ProductName, c.CustomerName, r.Problem," & vbCrLf
+    s = s & "       IIf(r.InWarranty <> 0, 'داخل الضمان', 'خارج الضمان') AS WarrantyText, r.Status," & vbCrLf
+    s = s & "       IIf(r.Status = 'OPEN', 'مفتوح', IIf(r.Status = 'DONE', 'تم الإصلاح', 'سُلِّم للعميل')) AS StatusName," & vbCrLf
+    s = s & "       r.Result, r.Cost, r.DoneDate, r.DeliveredDate, r.SerialID" & vbCrLf
+    s = s & "FROM ((SerialRepairs AS r INNER JOIN ProductSerials AS s ON r.SerialID = s.SerialID)" & vbCrLf
+    s = s & "      INNER JOIN Products AS p ON s.ProductID = p.ProductID)" & vbCrLf
+    s = s & "     LEFT JOIN [@Customers] AS c ON s.CustomerID = c.CustomerID" & vbCrLf
+    s = s & "ORDER BY r.ReceivedDate DESC, r.RepairID DESC" & vbCrLf
+    SaveQuery "SerialRepairQuery", "طلبات الصيانة: القطعة والعميل والضمان والحالة والتكلفة (docs/119)", s
 End Sub
 
 Private Sub Q_ExpensesQuery()

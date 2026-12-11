@@ -684,6 +684,10 @@ public partial class Products
     public string? ImagePath { get; set; }
     /// <summary>يتابع المخزون</summary>
     public bool TrackStock { get; set; } = true;
+    /// <summary>يُتتبع بالرقم التسلسلي</summary>
+    public bool HasSerial { get; set; }
+    /// <summary>مدة الضمان (شهور)</summary>
+    public short? WarrantyMonths { get; set; } = (short)0;
     /// <summary>سعر الحجم الوسط</summary>
     public decimal? SizePriceM { get; set; }
     /// <summary>سعر الحجم الكبير</summary>
@@ -1972,6 +1976,68 @@ public partial class LoyaltyMoves
     public int? CouponID { get; set; }
     /// <summary>ملاحظات</summary>
     public string? Notes { get; set; }
+    /// <summary>الموظف</summary>
+    public int? EmployeeID { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>الأرقام التسلسلية: رقم تسلسلي لكل قطعة من صنف يُتتبع بالرقم التسلسلي (docs/119): يُسجَّل عند الاستلام (مع فاتورة الشراء)، ويُربط بفاتورة البيع فيصير مباعًا للعميل ويبدأ ضمانه من تاريخ الفاتورة بمدة ضمان الصنف؛ المرتجع يعيده للمخزون.</summary>
+public partial class ProductSerials
+{
+    /// <summary>رقم داخلي</summary>
+    public int SerialID { get; set; }
+    /// <summary>الصنف</summary>
+    public int ProductID { get; set; }
+    /// <summary>الرقم التسلسلي</summary>
+    public string SerialNo { get; set; } = "";
+    /// <summary>الحالة</summary>
+    public string Status { get; set; } = "IN_STOCK";
+    /// <summary>فاتورة الشراء</summary>
+    public int? PurchaseInvoiceID { get; set; }
+    /// <summary>تاريخ الاستلام</summary>
+    public DateTime ReceivedDate { get; set; } = DateTime.Now;
+    /// <summary>فاتورة البيع</summary>
+    public int? SalesInvoiceID { get; set; }
+    /// <summary>تاريخ البيع</summary>
+    public DateTime? SoldDate { get; set; }
+    /// <summary>العميل</summary>
+    public int? CustomerID { get; set; }
+    /// <summary>الضمان حتى</summary>
+    public DateTime? WarrantyUntil { get; set; }
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>الموظف</summary>
+    public int? EmployeeID { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>طلبات الصيانة: قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.</summary>
+public partial class SerialRepairs
+{
+    /// <summary>رقم داخلي</summary>
+    public int RepairID { get; set; }
+    /// <summary>رقم الطلب</summary>
+    public string RepairNumber { get; set; } = "";
+    /// <summary>الرقم التسلسلي</summary>
+    public int SerialID { get; set; }
+    /// <summary>تاريخ الاستلام</summary>
+    public DateTime ReceivedDate { get; set; } = DateTime.Now;
+    /// <summary>العطل</summary>
+    public string Problem { get; set; } = "";
+    /// <summary>داخل الضمان</summary>
+    public bool InWarranty { get; set; }
+    /// <summary>الحالة</summary>
+    public string Status { get; set; } = "OPEN";
+    /// <summary>النتيجة</summary>
+    public string? Result { get; set; }
+    /// <summary>التكلفة</summary>
+    public decimal Cost { get; set; } = 0m;
+    /// <summary>تاريخ الإنهاء</summary>
+    public DateTime? DoneDate { get; set; }
+    /// <summary>تاريخ التسليم</summary>
+    public DateTime? DeliveredDate { get; set; }
     /// <summary>الموظف</summary>
     public int? EmployeeID { get; set; }
     /// <summary>تاريخ الإنشاء</summary>

@@ -401,6 +401,7 @@ TABLES: List[Table] = [
             ("SALES_ORDER", "SO-", 1, 6, "طلبيات العملاء"),
             ("PURCHASE_ORDER", "PO-", 1, 6, "أوامر الشراء"),
             ("QUOTATION", "QT-", 1, 6, "عروض الأسعار للعملاء"),
+            ("SERIAL_REPAIR", "RPR-", 1, 6, "طلبات الصيانة والضمان"),
             ("LOYALTY_COUPON", "LP-", 1, 6, "كوبونات استبدال نقاط الولاء"),
             ("GIFT_CARD", "GC-", 1, 6, "بطاقات الهدايا"),
             ("REP_DAY", "RD-", 1, 6, "أيام المندوبين (البيع من السيارة)"),
@@ -479,6 +480,7 @@ TABLES: List[Table] = [
             ("SUPPLIER_PAYMENTS", "سندات الصرف", "الموردون", 41),
             ("PRODUCTS", "إدارة المنتجات والأسعار", "المخزون", 50),
             ("INVENTORY_ADJUST", "إضافة وخصم مخزون يدوي", "المخزون", 51),
+            ("SERIALS", "الأرقام التسلسلية والضمان والصيانة", "المخزون", 53),
             ("STOCK_COUNT", "الجرد", "المخزون", 52),
             ("STOCK_TRANSFER", "التحويل بين المخازن: الإرسال والاستلام", "المخزون", 53),
             ("STOCK_DOCS", "سندات الصرف والاستلام المخزني وجهاتها", "المخزون", 54),
@@ -938,6 +940,10 @@ TABLES: List[Table] = [
             datetime_("UpdatedAt", "آخر تعديل"),
             text("ImagePath", 255, "صورة المنتج", note="لشاشات اللمس؛ مسار كامل أو اسم ملف في مجلد الصور"),
             bool_("TrackStock", "يتابع المخزون", default="True"),
+            # serial numbers and warranty (docs/119)
+            bool_("HasSerial", "يُتتبع بالرقم التسلسلي", "False"),
+            int_("WarrantyMonths", "مدة الضمان (شهور)", default="0", rule=">=0",
+                 rule_text="مدة الضمان لا تكون سالبة"),
             # café sizes: SellingPrice = small; a price for medium / large makes the product sized
             money("SizePriceM", "سعر الحجم الوسط", required=False, default=None),
             money("SizePriceL", "سعر الحجم الكبير", required=False, default=None),
@@ -1878,6 +1884,54 @@ TABLES: List[Table] = [
         ],
         pk=["MoveID"],
         indexes=[ux("SalesInvoiceID", ignore_nulls=True), ix("CustomerID"), ux("CouponID", ignore_nulls=True)],
+    ),
+
+    Table(
+        "ProductSerials", "الأرقام التسلسلية",
+        "رقم تسلسلي لكل قطعة من صنف يُتتبع بالرقم التسلسلي (docs/119): يُسجَّل عند الاستلام (مع فاتورة الشراء)، ويُربط "
+        "بفاتورة البيع فيصير مباعًا للعميل ويبدأ ضمانه من تاريخ الفاتورة بمدة ضمان الصنف؛ المرتجع يعيده للمخزون.",
+        [
+            auto("SerialID", "رقم داخلي"),
+            long_("ProductID", "الصنف", required=True, fk="Products.ProductID"),
+            text("SerialNo", 50, "الرقم التسلسلي", required=True),
+            text("Status", 10, "الحالة", required=True, default='"IN_STOCK"', rule='In ("IN_STOCK","SOLD")',
+                 rule_text="الحالة: في المخزون أو مباع"),
+            long_("PurchaseInvoiceID", "فاتورة الشراء", fk="PurchaseInvoices.PurchaseInvoiceID"),
+            datetime_("ReceivedDate", "تاريخ الاستلام", required=True, default="Now()"),
+            long_("SalesInvoiceID", "فاتورة البيع", fk="SalesInvoices.SalesInvoiceID"),
+            date_("SoldDate", "تاريخ البيع", required=False, default=None),
+            long_("CustomerID", "العميل", fk="Customers.CustomerID"),
+            date_("WarrantyUntil", "الضمان حتى", required=False, default=None),
+            text("Notes", 255, "ملاحظات"),
+            long_("EmployeeID", "الموظف", note="بدون علاقة"),
+            created_at(),
+        ],
+        pk=["SerialID"],
+        indexes=[ux("ProductID", "SerialNo"), ix("SerialNo"), ix("SalesInvoiceID")],
+    ),
+
+    Table(
+        "SerialRepairs", "طلبات الصيانة",
+        "قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة "
+        "عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.",
+        [
+            auto("RepairID", "رقم داخلي"),
+            text("RepairNumber", 20, "رقم الطلب", required=True),
+            long_("SerialID", "الرقم التسلسلي", required=True, fk="ProductSerials.SerialID"),
+            datetime_("ReceivedDate", "تاريخ الاستلام", required=True, default="Now()"),
+            text("Problem", 255, "العطل", required=True),
+            bool_("InWarranty", "داخل الضمان", "False"),
+            text("Status", 10, "الحالة", required=True, default='"OPEN"', rule='In ("OPEN","DONE","DELIVERED")',
+                 rule_text="الحالة: مفتوح أو تم أو سُلِّم"),
+            text("Result", 255, "النتيجة"),
+            money("Cost", "التكلفة"),
+            datetime_("DoneDate", "تاريخ الإنهاء", required=False, default=None),
+            datetime_("DeliveredDate", "تاريخ التسليم", required=False, default=None),
+            long_("EmployeeID", "الموظف", note="بدون علاقة"),
+            created_at(),
+        ],
+        pk=["RepairID"],
+        indexes=[ux("RepairNumber"), ix("SerialID")],
     ),
 
     Table(
@@ -3090,6 +3144,7 @@ SCREEN_LIST = [
     ("frmEtaSetup", "إعداد ربط منظومة الإيصال الإلكتروني", "النظام", "SETTINGS", False, True, False),
     ("frmInstallments", "البيع بالتقسيط", "العملاء", "INSTALLMENTS", True, False, True),
     ("frmLoyalty", "نقاط الولاء وبطاقات الهدايا", "العملاء", "LOYALTY", True, True, True),
+    ("frmSerials", "الأرقام التسلسلية والضمان", "المخزون", "SERIALS", True, True, True),
 ]
 
 

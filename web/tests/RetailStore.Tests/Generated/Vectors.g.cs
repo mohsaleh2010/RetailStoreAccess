@@ -136,6 +136,16 @@ public static class Vectors
         (1000m, 1m, 100m, 9),
     ];
 
+    /// <summary>tools/serial_reference.py (CASES): sale date, warranty months -> the end of the warranty (docs/119).</summary>
+    public static readonly (DateTime Sold, int Months, DateTime? Until)[] SerialWarranty =
+    [
+        (new DateTime(2026, 1, 31), 1, new DateTime(2026, 2, 28)),
+        (new DateTime(2024, 1, 31), 1, new DateTime(2024, 2, 29)),
+        (new DateTime(2026, 3, 15), 12, new DateTime(2027, 3, 15)),
+        (new DateTime(2026, 11, 30), 3, new DateTime(2027, 2, 28)),
+        (new DateTime(2026, 5, 1), 0, null),
+    ];
+
     public static readonly (string Label, bool IncludeVat, decimal InvoiceDiscount, (decimal Qty, decimal Price, decimal Discount, decimal Rate)[] Lines,
                             (decimal Unit, decimal Discount, decimal Net, decimal Tax, decimal Total)[] Out,
                             (decimal SubTotal, decimal Discount, decimal Taxable, decimal Tax, decimal Total) Totals)[] Pricing =

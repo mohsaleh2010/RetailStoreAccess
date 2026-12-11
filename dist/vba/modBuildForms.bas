@@ -29,7 +29,7 @@ Private Const FORM_NAMES As String = "frmMain,frmProducts,frmCustomers,frmSuppli
     "frmAccounts,frmSettings,frmLabelSettings,frmSearch,frmReportCenter,frmPOSLines,frmPOS,frmReturnLines,frmSalesReturn,frmCustomerPayment,frmSalesInvoice,frmPurchaseLines,frmPurchaseInvoice,frmPurchaseReturnLines,frmPurchaseReturn,frmSupplierPayment,frmPurchaseView,frmInventory,frmStockCountLines,frmStockCount,frmStockTransferLines,frmStockTransfer,frmStockDocumentLines,frmStockDocument," & _
     "frmStockNoteLines,frmStockNote,frmLogin,frmChangePassword,frmRolePermLines,frmRoles,frmUserScreenLines,frmUserScreens,frmActivation,frmBackup,frmLabelLines,frmBarcodeLabels,frmTouchLines,frmTouchPOS,frmTouchPay,frmCafePOS,frmCafeItem,frmTreasury,frmCashVoucher,frmCashClosing,frmCashTransfers,frmJournal,frmJournalEntry,frmManualLines,frmManualEntry,frmLedger,frmFinancials,frmPeriodClosing," & _
     "frmFiscalPeriods,frmVatReturn,frmAging,frmAllocation,frmBankTx,frmBankRecon,frmCheques,frmAssets,frmDepreciation,frmAssetChanges,frmPayrollLines,frmPayroll,frmBudgetLines,frmBudget,frmAccounting,frmAuditLog,frmCommissionLines,frmCommissions,frmEnglishNameLines,frmEnglishNames,frmEInvoices,frmZatcaSetup,frmEtaSetup,frmOpeningAccountLines,frmOpeningCustomers,frmOpeningSuppliers,frmOpeningBoxes," & _
-    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty"
+    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials"
 
 Private m_frm As Access.Form
 Private m_tmpName As String
@@ -699,6 +699,7 @@ Private Sub BuildAllForms()
     BuildForm_frmOfficeSync
     BuildForm_frmInstallments
     BuildForm_frmLoyalty
+    BuildForm_frmSerials
 End Sub
 
 Private Sub BuildForm_frmMain()
@@ -6455,7 +6456,9 @@ Private Sub BuildForm_frmInventory()
     Set c = AddLabel("lblWarehouse", "«·„Œ“‰", 15309, 3487, 1758, 284, 9, False, CLR_MUTED, "cboWarehouse", 0)
     Set c = AddButton("btnPostMove", "Õ›Ÿ «·Õ—ﬂ…", 17180, 3782, 1588, 482, "primary")
     c.OnClick = EP
-    Set c = AddLabel("lblMovesCap", "¬Œ— Õ—ﬂ«  «·„‰ Ã", 12134, 4451, 6634, 340, 11, True, CLR_MUTED, "", 0)
+    Set c = AddLabel("lblMovesCap", "¬Œ— Õ—ﬂ«  «·„‰ Ã", 12134, 4451, 4593, 340, 11, True, CLR_MUTED, "", 0)
+    Set c = AddButton("btnSerials", "«·√—ﬁ«„ «· ”·”·Ì…", 16840, 4394, 1928, 369, "secondary")
+    c.OnClick = EP
     Set c = AddList("lstMoves", 12134, 4820, 6634, 3232, 5, "1474;1474;1021;1134;1361", True)
     Set c = AddButton("btnClose", "≈€·«ﬁ", 17067, 8221, 1701, 624, "secondary")
     c.OnClick = EP
@@ -6519,6 +6522,9 @@ Private Sub BuildForm_frmInventory()
     s = s & "Private Sub btnPostMove_Click()" & vbCrLf
     s = s & "    PostInventoryMove Me" & vbCrLf
     s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSerials_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmSerials"", 0, Nz(Me!lstProducts.Value, 0)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnClose_Click()" & vbCrLf
     s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
     s = s & "End Sub" & vbCrLf
@@ -6528,7 +6534,7 @@ Private Sub BuildForm_frmInventory()
     s = s & "    spec = spec & "";btnStockReport,6009,8221,1928,624,0,0,1000,0;btnLabels,8050,8221,1928,624,0,0,1000,0;btnWarehouses,10091,8221,1474,624,0,0,1000,0;btnTransfer,11678,8221,1701,624,0,0,1000,0;btnStockDocs,13492,8221,1701,624,1000,0,1000,0;btnStockNotes,15306,8221,1361,624,1000,0,1000,0""" & vbCrLf
     s = s & "    spec = spec & "";lblProductName,12134,1304,6634,454,1000,0,0,0;lblProductStock,12134,1786,6634,340,1000,0,0,0;lblManualCap,12134,2268,6634,340,1000,0,0,0;cboMoveType,12134,2977,3175,454,1000,0,0,0;lblMoveType,12134,2665,3175,284,1000,0,0,0;txtMoveQty,15479,2977,1531,454,1000,0,0,0""" & vbCrLf
     s = s & "    spec = spec & "";lblMoveQty,15479,2665,1531,284,1000,0,0,0;txtMoveCost,17180,2977,1588,454,1000,0,0,0;lblMoveCost,17180,2665,1588,284,1000,0,0,0;txtMoveNotes,12134,3799,3062,454,1000,0,0,0;lblMoveNotes,12134,3487,3062,284,1000,0,0,0;cboWarehouse,15309,3799,1758,454,1000,0,0,0""" & vbCrLf
-    s = s & "    spec = spec & "";lblWarehouse,15309,3487,1758,284,1000,0,0,0;btnPostMove,17180,3782,1588,482,1000,0,0,0;lblMovesCap,12134,4451,6634,340,1000,0,0,0;lstMoves,12134,4820,6634,3232,1000,0,0,1000;btnClose,17067,8221,1701,624,1000,0,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";lblWarehouse,15309,3487,1758,284,1000,0,0,0;btnPostMove,17180,3782,1588,482,1000,0,0,0;lblMovesCap,12134,4451,4593,340,1000,0,0,0;btnSerials,16840,4394,1928,369,1000,0,0,0;lstMoves,12134,4820,6634,3232,1000,0,0,1000;btnClose,17067,8221,1701,624,1000,0,1000,0""" & vbCrLf
     s = s & "    FitControls Me, 18994, 9355, -1757, " & IIf(MirrorLayout(), "True", "False") & ", spec" & vbCrLf
     s = s & "End Sub" & vbCrLf
     FinishForm "frmInventory", s
@@ -13278,4 +13284,136 @@ Private Sub BuildForm_frmLoyalty()
     Exit Sub
 EH:
     AbortForm "frmLoyalty", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmSerials()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmSerials", "«·√—ﬁ«„ «· ”·”·Ì… Ê«·÷„«‰", "", 15309, 11000, True, False, True, _
+              ""
+    Set c = AddRect("boxTitle", 0, 0, 15309, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE7B8), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "«·√—ﬁ«„ «· ”·”·Ì… Ê«·÷„«‰", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "—ﬁ„ ·ﬂ· ﬁÿ⁄… „‰ «·√’‰«› «·„  »⁄…: «” ·«„Â« Ê»Ì⁄Â« Ê÷„«‰Â« Ê’Ì«‰ Â«", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddCombo("cboProduct", "", 227, 1304, 3515, 454, "SELECT p.ProductID, p.ProductName FROM Products AS p WHERE p.IsActive <> 0 AND p.TrackStock <> 0 ORDER BY p.HasSerial, p.ProductName", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblProduct", "«·’‰›", 227, 992, 3515, 284, 9, False, CLR_MUTED, "cboProduct", 0)
+    Set c = AddCombo("cboPurchase", "", 3856, 1304, 2268, 454, "SELECT PurchaseInvoiceID, InvoiceNumber FROM PurchaseInvoices ORDER BY PurchaseInvoiceID DESC", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    Set c = AddLabel("lblPurchase", "›« Ê—… «·‘—«¡ («Œ Ì«—Ì)", 3856, 992, 2268, 284, 9, False, CLR_MUTED, "cboPurchase", 0)
+    Set c = AddCombo("cboInvoice", "", 6237, 1304, 2268, 454, "SELECT SalesInvoiceID, InvoiceNumber FROM SalesInvoices ORDER BY SalesInvoiceID DESC", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    Set c = AddLabel("lblInvoice", "›« Ê—… «·»Ì⁄", 6237, 992, 2268, 284, 9, False, CLR_MUTED, "cboInvoice", 0)
+    Set c = AddCheck("chkHasSerial", "", 8618, 1389)
+    Set c = AddLabel("lblHasSerial", "Ìı  »⁄ »«·—ﬁ„ «· ”·”·Ì", 8987, 1304, 2126, 454, 10, False, CLR_TEXT, "chkHasSerial", 0)
+    Set c = AddText("txtWarrantyMonths", "", 11227, 1304, 1361, 454)
+    SetCtlProp c, "Format", "0"
+    Set c = AddLabel("lblWarrantyMonths", "«·÷„«‰ (‘ÂÊ—)", 11227, 992, 1361, 284, 9, False, CLR_MUTED, "txtWarrantyMonths", 0)
+    Set c = AddButton("btnSaveProduct", "Õ›Ÿ ··’‰›", 12701, 1304, 1474, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddText("txtSerials", "", 227, 2155, 5897, 1077)
+    SetCtlProp c, "EnterKeyBehavior", True
+    SetCtlProp c, "ScrollBars", 2
+    Set c = AddLabel("lblSerials", "«·√—ﬁ«„ «· ”·”·Ì…: —ﬁ„ ›Ì ﬂ· ”ÿ— (√Ê »«·„«”Õ)", 227, 1843, 5897, 284, 9, False, CLR_MUTED, "txtSerials", 0)
+    Set c = AddButton("btnReceive", "«” ·«„ «·√—ﬁ«„", 6237, 2155, 1928, 482, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnSell", "—»ÿ »›« Ê—… «·»Ì⁄", 6237, 2750, 1928, 482, "primary")
+    c.OnClick = EP
+    Set c = AddLabel("lblProductInfo", " ", 8278, 2155, 6804, 340, 10, True, CLR_PRIMARY, "", 0)
+    Set c = AddLabel("lblHint", "«·«” ·«„ Ì÷Ì› «·√—ﬁ«„ ··’‰› ›Ì «·„Œ“Ê‰° Ê«·—»ÿ ÌÃ⁄·Â« „»«⁄… ·⁄„Ì· «·›« Ê—… ÊÌ»œ√ ÷„«‰Â« „‰  «—ÌŒÂ« »„œ… ÷„«‰ «·’‰›. ⁄œœ «·√—ﬁ«„ ·« Ì“Ìœ ⁄·Ï ﬁÿ⁄ «·’‰› ›Ì «·›« Ê—….", 8278, 2552, 6804, 680, 9, False, CLR_MUTED, "", 0)
+    Set c = AddList("lstSerials", 227, 3402, 14855, 2835, 8, "0;2268;1247;1474;2495;1247;1247;1474", True)
+    c.AfterUpdate = EP
+    Set c = AddText("txtFind", "", 227, 6634, 2381, 454)
+    Set c = AddLabel("lblFind", "«·»ÕÀ »—ﬁ„  ”·”·Ì («·÷„«‰)", 227, 6322, 2381, 284, 9, False, CLR_MUTED, "txtFind", 0)
+    Set c = AddButton("btnFind", "»ÕÀ", 2722, 6634, 1134, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddText("txtSerialNote", "", 3969, 6634, 3062, 454)
+    Set c = AddLabel("lblSerialNote", "„·«ÕŸ… (”»» «·≈—Ã«⁄)", 3969, 6322, 3062, 284, 9, False, CLR_MUTED, "txtSerialNote", 0)
+    Set c = AddButton("btnReturnSerial", "≈—Ã«⁄ ··„Œ“Ê‰", 7144, 6634, 1814, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnDeleteSerial", "Õ–› «·—ﬁ„", 9072, 6634, 1474, 454, "danger")
+    c.OnClick = EP
+    Set c = AddLabel("lblRepairsCap", "ÿ·»«  «·’Ì«‰…", 227, 7258, 14855, 312, 10, True, CLR_TEXT, "", 0)
+    Set c = AddList("lstRepairs", 227, 7598, 14855, 1644, 9, "0;1247;1247;1928;2041;2495;1247;1247;1134", True)
+    Set c = AddText("txtProblem", "", 227, 9639, 3062, 454)
+    Set c = AddLabel("lblProblem", "«·⁄ÿ· (··—ﬁ„ «·„Œ «—)", 227, 9327, 3062, 284, 9, False, CLR_MUTED, "txtProblem", 0)
+    Set c = AddButton("btnOpenRepair", "ÿ·» ’Ì«‰…", 3402, 9639, 1588, 454, "primary")
+    c.OnClick = EP
+    Set c = AddText("txtResult", "", 5103, 9639, 2948, 454)
+    Set c = AddLabel("lblResult", "‰ ÌÃ… «·≈’·«Õ", 5103, 9327, 2948, 284, 9, False, CLR_MUTED, "txtResult", 0)
+    Set c = AddText("txtCost", "", 8165, 9639, 1247, 454)
+    SetCtlProp c, "Format", "#,##0.00"
+    Set c = AddLabel("lblCost", "«· ﬂ·›…", 8165, 9327, 1247, 284, 9, False, CLR_MUTED, "txtCost", 0)
+    Set c = AddButton("btnFinishRepair", " „ «·≈’·«Õ", 9526, 9639, 1474, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnDeliverRepair", " ”·Ì„ ··⁄„Ì·", 11113, 9639, 1588, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnDeleteRepair", "Õ–› «·ÿ·»", 12814, 9639, 1474, 454, "danger")
+    c.OnClick = EP
+    Set c = AddButton("btnSerialsReport", " ﬁ—Ì— «·√—ﬁ«„", 227, 10319, 1701, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnMissingReport", "ﬁÿ⁄ »·« √—ﬁ«„", 2041, 10319, 1701, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnRepairsReport", " ﬁ—Ì— «·’Ì«‰…", 3855, 10319, 1701, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnClose", "≈€·«ﬁ", 13608, 10319, 1474, 510, "secondary")
+    c.OnClick = EP
+    m_frm.OnLoad = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    SerialsLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboProduct_AfterUpdate()" & vbCrLf
+    s = s & "    SerialsProductPicked Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstSerials_AfterUpdate()" & vbCrLf
+    s = s & "    SerialsRefreshRepairs Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSaveProduct_Click()" & vbCrLf
+    s = s & "    SerialsSaveProduct Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnReceive_Click()" & vbCrLf
+    s = s & "    SerialsReceive Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSell_Click()" & vbCrLf
+    s = s & "    SerialsSell Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnFind_Click()" & vbCrLf
+    s = s & "    SerialsFind Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnReturnSerial_Click()" & vbCrLf
+    s = s & "    SerialsReturn Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDeleteSerial_Click()" & vbCrLf
+    s = s & "    SerialsDelete Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnOpenRepair_Click()" & vbCrLf
+    s = s & "    SerialsOpenRepair Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnFinishRepair_Click()" & vbCrLf
+    s = s & "    SerialsFinishRepair Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDeliverRepair_Click()" & vbCrLf
+    s = s & "    SerialsDeliverRepair Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDeleteRepair_Click()" & vbCrLf
+    s = s & "    SerialsDeleteRepair Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSerialsReport_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmReportCenter"", 0, ""SERIALS""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnMissingReport_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmReportCenter"", 0, ""SERIALS_MISSING""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnRepairsReport_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmReportCenter"", 0, ""SERIAL_REPAIRS""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmSerials", s
+    Exit Sub
+EH:
+    AbortForm "frmSerials", Err.Number, Err.Description
 End Sub

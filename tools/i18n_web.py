@@ -587,7 +587,6 @@ WEB_EN = {
     "لا توجد شيكات": "No cheques",
     "تاريخ الإصدار": "Issue date",
     "تاريخ التحصيل / الارتداد": "Collected / bounced on",
-    "تاريخ الاستلام": "Date received",
     # plan 8, batch 8F-2 (docs/99): the aging and the links between payments and invoices
     "فواتير الطرف": "Documents of the party",
     "لا توجد سندات": "No payments",
@@ -798,6 +797,7 @@ WEB_EN = {
     'شريحة جديدة': 'New bracket',
     'مصر: ضريبة كسب العمل على الشرائح بعد هذا الإعفاء': 'Egypt: the salary tax on the brackets after this exemption',
     'يُلغى فوق': 'Dropped above',
+    'رقم لكل قطعة من الأصناف المتتبعة: استلامها وربطها بفاتورة البيع وضمانها وطلبات صيانتها': 'A number for each piece of the tracked products: receipt, link to the sales invoice, warranty and repair requests',
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

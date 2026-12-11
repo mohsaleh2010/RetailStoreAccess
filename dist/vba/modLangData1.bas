@@ -10,11 +10,11 @@ Option Explicit
 Public Sub LangData1()
     D1_1
     D1_2
-    D1_3
 End Sub
 
 Private Sub D1_1()
     LangAdd "ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ", "The verification code comes from the Fatoora portal (in the test environment any number such as 123345). Step 1 creates a new key in the ZATCA folder next to the program. After step 3 enable sending in the e-invoicing screen. To try without ZATCA: Test certificate, then XML file of an invoice"
+    LangAdd "ÇáÇÓÊáÇã íÖíİ ÇáÃÑŞÇã ááÕäİ İí ÇáãÎÒæä¡ æÇáÑÈØ íÌÚáåÇ ãÈÇÚÉ áÚãíá ÇáİÇÊæÑÉ æíÈÏÃ ÖãÇäåÇ ãä ÊÇÑíÎåÇ ÈãÏÉ ÖãÇä ÇáÕäİ. ÚÏÏ ÇáÃÑŞÇã áÇ íÒíÏ Úáì ŞØÚ ÇáÕäİ İí ÇáİÇÊæÑÉ", "Receiving adds the serials to the product in stock, linking sells them to the customer of the invoice and starts their warranty on its date for the warranty of the product. The serials never pass the pieces of the product on the invoice"
     LangAdd "ÓÌøá ÇáÌåÇÒ İí ÈæÇÈÉ ÇáãÕáÍÉ Ëã ÇäÓÎ ÈíÇäÇÊå åäÇ. ÇáÑŞã ÇáÖÑíÈí æÇáÚäæÇä ãä ÇáÅÚÏÇÏÇÊ¡ æßæÏ ÇáãÕáÍÉ áßá Õäİ ãä ÔÇÔÉ ÇáãäÊÌÇÊ¡ æÑãÒ ÇáæÍÏÉ ãä æÍÏÇÊ ÇáŞíÇÓ", "Register the device on the Tax Authority portal, then copy its data here. The tax number and the address come from the settings, the code of each product from the products screen, the unit code from the units"
     LangAdd "ÒÑ ÇáÇŞÊÑÇÍ íßÊÈ ÇáÇÓã ÇáÚÑÈí ÈÍÑæİ áÇÊíäíÉ İí ÇáÎÇäÇÊ ÇáİÇÑÛÉ İŞØ. ÑÇÌÚå æÚÏøáå Ëã ÇÍİÙ. ÇáÇÓã ÇáİÇÑÛ íÙåÑ ÈÇáÚÑÈíÉ İí ÇáæÇÌåÉ ÇáÅäÌáíÒíÉ", "Suggest writes the Arabic name in Latin letters in the empty boxes only. Review and correct it, then save. An empty name shows in Arabic in the English interface"
     LangAdd "ÇáÕÑİ áÌåÉ íÍãøá ÍÓÇÈåÇ ÈÊßáİÉ ÇáÃÕäÇİ¡ æÇáÇÓÊáÇã ãäåÇ íÚíÏåÇ ááãÎÒæä. ÇáÚãáÇÁ æÇáãæÑÏæä áåã ÃĞæäÇÊ ÇáÊÓáíã æÇáÇÓÊáÇã ãÚ ÇáİæÇÊíÑ", "An issue to a party charges its account with the cost of the items, a receipt from it brings them back to stock. Customers and suppliers get delivery and receipt notes with the invoices"
@@ -33,6 +33,7 @@ Private Sub D1_1()
     LangAdd "ÎÕã áÕäİ Ãæ ÊÕäíİ Ãæ áßá ÇáÃÕäÇİ¡ æÇÔÊÑö æÇÍÕáº íõØÈøŞ İí äŞØÉ ÇáÈíÚ ÇáÚÑÖ ÇáÓÇÑí íæã ÇáÈíÚ", "A discount on a product, a category or all products, and buy and get, the POS applies the promotion valid on the sale day"
     LangAdd "äŞÇØ Úáì ãÔÊÑíÇÊ ÇáÚãáÇÁ ÊõÓÊÈÏá ÈßæÈæä ÎÕã¡ æÈØÇŞÇÊ åÏÇíÇ ãÓÈŞÉ ÇáÏİÚ ÊõÕÑİ İí äŞØÉ ÇáÈíÚ", "Points on the purchases of customers redeemed as a discount coupon, and prepaid gift cards spent at the POS"
     LangAdd "áÇ íæÌÏ ãæÙİæä İí ãÓíÑ ÇáÑæÇÊÈ: ÍÏøÏ «İí ãÓíÑ ÇáÑæÇÊÈ» æÇáÑÇÊÈ ÇáÃÓÇÓí İí ÔÇÔÉ ÇáãÓÊÎÏãíä", "No employees on payroll: set On payroll and the basic salary in the Users screen"
+    LangAdd "ÇáÕäİ áÇ íõÊÊÈÚ ÈÇáÑŞã ÇáÊÓáÓáí: Úáøã «íõÊÊÈÚ ÈÇáÑŞã ÇáÊÓáÓáí» İí ÔÇÔÉ ÇáÃÑŞÇã ÇáÊÓáÓáíÉ", "The product is not tracked by serial: tick Tracked by serial in the serial numbers screen"
     LangAdd "ÊÍãíá ÇáÓíÇÑÉ¡ æÇáÈíÚ æÇáãÑÊÌÚ æÇáÊÍÕíá ÈÇÓã ÇáãäÏæÈ¡ Ëã ÌÑÏ ÇáÓíÇÑÉ æÊÕİíÉ ÕäÏæŞ ÇáÚåÏÉ", "Load the van, sell, take returns and collect in the rep name, then count the van and close the custody box"
     LangAdd "ãÓæÏÉ ÈÇáÃÕäÇİ¡ Ëã «ÊÑÍíá»: ÊõÎÕã ãä ÇáãÑÓöá æÊõÖÇİ ááãÓÊáã¡ Ãæ ÊÈŞì ÈÇáØÑíŞ ÍÊì íÓÊáãåÇ", "A draft with the products, then Post: they leave the sender and enter the receiver, or stay in transit until received"
     LangAdd "ÇÓÊÚáÇãÇÊ ŞÇÚÏÉ ÇáÎÇÏã ãä äÓÎÉ ÃÎÑì ãä ÇáÈÑäÇãÌ: ÔÛøá «ÊÌåíÒ ÇáŞÇÚÏÉ» ÈÓßÑÈÊ åĞå ÇáäÓÎÉ", "The queries of the server database are from another version of the program: run Set up the database with the script of this version"
@@ -132,11 +133,11 @@ Private Sub D1_1()
     LangAdd "áÇ ÊäÊåí İÊÑÊÇä İí ÓäÉ ãíáÇÏíÉ æÇÍÏÉ: ÅŞİÇá ÇáİÊÑÉ íõÚÑİ ÈÓäÉ äåÇíÊåÇ", "No two periods end in the same calendar year: a closing is known by the year of its end"
     LangAdd "ááÕäİ ÍÑßÇÊ ÈÚÏ ÑÕíÏå ÇáÇİÊÊÇÍí¡ İáÇ íõáÛì ÊÑÍíáå. ÕÍøÍ ÇáßãíÉ ÈÇáÌÑÏ", "The item has moves after its opening stock, so it cannot be unposted. Correct the quantity with a stock count"
     LangAdd "ÇáÏÎæá ÇáÃæá: ÇÓã ÇáãÓÊÎÏã admin ÈÏæä ßáãÉ ãÑæÑ¡ æÓíõØáÈ ãäß ÊÚííäåÇ", "First login: user name admin with no password, and you will be asked to set one"
-    LangAdd "Êã ÊÛííÑ ßáãÉ ãÑæÑ ÇáãÈÑãÌ. ÇÏÎá ÈÇÓã developer æßáãÉ ÇáãÑæÑ ÇáÌÏíÏÉ", "The developer password was changed. Log in as developer with the new password"
-    LangAdd "İí ÔÇÔÉ İÇÊæÑÉ ÇáãÔÊÑíÇÊ İÇÊæÑÉ áã ÊõÍİÙ ÈÚÏ. ÇÍİÙåÇ Ãæ ÇãÓÍåÇ ÃæáğÇ", "The purchase invoice screen has an unsaved invoice. Save or clear it first"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "Êã ÊÛííÑ ßáãÉ ãÑæÑ ÇáãÈÑãÌ. ÇÏÎá ÈÇÓã developer æßáãÉ ÇáãÑæÑ ÇáÌÏíÏÉ", "The developer password was changed. Log in as developer with the new password"
+    LangAdd "İí ÔÇÔÉ İÇÊæÑÉ ÇáãÔÊÑíÇÊ İÇÊæÑÉ áã ÊõÍİÙ ÈÚÏ. ÇÍİÙåÇ Ãæ ÇãÓÍåÇ ÃæáğÇ", "The purchase invoice screen has an unsaved invoice. Save or clear it first"
     LangAdd "áßá ÓØÑ ÚÑÖ æÇÍÏ: ÇáÃßÈÑ ÎÕãğÇº ÎÕã ÇáÚÑÖ áÇ íõÍÓÈ ãä ÍÏ ÎÕã ÇáßÇÔíÑ", "One promotion per line, the biggest discount, the promotion discount is not counted in the cashier discount limit"
     LangAdd "ÇáÃÑÕÏÉ ÇáÏÇÆäÉ (ÑÃÓ ÇáãÇá æÇáÇáÊÒÇãÇÊ) ÃßÈÑ ãä ÇáãÏíäÉ ÈåĞÇ ÇáãÈáÛ", "The credit balances (capital and liabilities) exceed the debit balances by this amount"
     LangAdd "ÇáÑÕíÏ ÇáÇİÊÊÇÍí íõÓÌóøá ãÑÉ æÇÍÏÉ ŞÈá Ãí ÍÑßÉ Úáì ÇáãäÊÌ İí ÇáãÎÒä", "The opening balance is recorded once, before any move of the product in the warehouse"
@@ -149,6 +150,7 @@ Private Sub D1_2()
     LangAdd "ÇÈÏÃ ÌÑÏğÇ¡ ÃÏÎá ÇáßãíÉ ÇáİÚáíÉ Ãæ ÇãÓÍ ÇáÈÇÑßæÏ¡ Ëã ÑÍøá ÇáİÑæŞÇÊ", "Start a count, enter the actual quantity or scan the barcode, then post the differences"
     LangAdd "ÇáÔÇÔÇÊ ÇáÊí íİÊÍåÇ ßá ãÓÊÎÏã¡ æÇáÅÖÇİÉ æÇáÊÚÏíá æÇáÍĞİ İí ßá ÔÇÔÉ", "The screens each user opens, and add, edit and delete in each screen"
     LangAdd "ÈÚÏåÇ áÇ íõÖÇİ æáÇ íõÚÏóøá æáÇ íõÍĞİ Ãí ãÓÊäÏ ÈÊÇÑíÎ ÍÊì åĞÇ Çáíæã", "After that, no document dated up to this day is added, edited or deleted"
+    LangAdd "ÑŞã áßá ŞØÚÉ ãä ÇáÃÕäÇİ ÇáãÊÊÈÚÉ: ÇÓÊáÇãåÇ æÈíÚåÇ æÖãÇäåÇ æÕíÇäÊåÇ", "A number for each piece of the tracked products: receipt, sale, warranty and repair"
     LangAdd "ÓíõäÔÃ ãİÊÇÍ ÌÏíÏ æíõÚÇÏ ÊÓÌíá ÇáÌåÇÒ ãä ÇáÈÏÇíÉ. åá ÊÑíÏ ÇáãÊÇÈÚÉ", "A new key will be created and the device registered again from the start. Continue"
     LangAdd "ÔåÇÏÉ ÇáÌåÇÒ (CSID): ÊõãáÃ ãä ÇáÎØæÉ 3¡ Ãæ ÊõáÕŞ ßãÇ ÊÕÏÑåÇ ÇáåíÆÉ", "Device certificate (CSID): filled by step 3, or pasted as issued by ZATCA"
     LangAdd "ŞÇÆãÉ ÃÓÚÇÑ ÇáãäÏæÈ: ÓÚÑ ÎÇÕ ááÕäİ Ííä íÈíÚ ÇáãäÏæÈ Ãæ íõÈÇÚ ÈÇÓãå", "Rep price list: a special price of a product when the rep sells or a sale is made in his name"
@@ -224,6 +226,7 @@ Private Sub D1_2()
     LangAdd "ÍÇáÉ ÅÑÓÇá İæÇÊíÑ ÇáÈíÚ æÇáãÑÊÌÚÇÊ ááãäÙæãÉ¡ æÅÚÇÏÉ ÇáÅÑÓÇá", "Sending status of sales invoices and returns, and resending"
     LangAdd "ÍÓÇÈ ÑÆíÓí Ãæ ãÚØøá: ÇáŞíæÏ Úáì ÇáÍÓÇÈÇÊ ÇáİÑÚíÉ ÇáäÔØÉ İŞØ", "A main or inactive account: entries go to active sub-accounts only"
     LangAdd "ÕæÑÉ ÇáÒÑ İí ÔÇÔÉ ÇááãÓ: ãÓÇÑ ßÇãá Ãæ ÇÓã ãáİ İí ãÌáÏ ÇáÕæÑ", "Button picture on the touch screen: a full path or a file name in the pictures folder"
+    LangAdd "ÚÏÏ ÇáÃÑŞÇã ÃßÈÑ ãä ŞØÚ ÇáÕäİ ÇáÈÇŞíÉ ÈáÇ ÃÑŞÇã İí ÇáİÇÊæÑÉ", "More serials than the pieces of the product left without serials on the invoice"
     LangAdd "ŞÇÆãÉ ÇáÏÎá æÇáãíÒÇäíÉ ÇáÚãæãíÉ ãä ÇáŞíæÏ¡ ãÚ İÊÑÉ ÇáãŞÇÑäÉ", "Income statement and balance sheet from the entries, with a comparison period"
     LangAdd "áÇ íæÌÏ ÈÑäÇãÌ ÊÔÛíá SQL Server (ODBC) Úáì åĞÇ ÇáÌåÇÒ: ËÈøÊ", "There is no SQL Server ODBC driver on this PC: install"
     LangAdd "áÇ íæÌÏ ÌÑÏ. ÇÎÊÑ ÇáÊÕäíİ (Ãæ ÇÊÑßå ááßá) Ëã ÇÖÛØ «ÌÑÏ ÌÏíÏ", "No count. Choose the category (or leave it for all), then click New count"
@@ -253,14 +256,4 @@ Private Sub D1_2()
     LangAdd "áÇ íæÌÏ ÚÑÖ ÓÚÑ. ÇÎÊÑ ÇáÚãíá æÊÇÑíÎ ÇáÕáÇÍíÉ Ëã «ÚÑÖ ÌÏíÏ", "No quotation. Choose the customer and the validity date then New quotation"
     LangAdd "íõÍĞİ ÇáÔíß ÊÍÊ ÇáÊÍÕíá İŞØ: ÃáÛö ÊÍÕíáå Ãæ ÇÑÊÏÇÏå ÃæáğÇ", "Only a cheque under collection is deleted: cancel its collection or bounce first"
     LangAdd "ÅÑÌÇÚ ÇáÔíß Åáì «ÊÍÊ ÇáÊÍÕíá» æÍĞİ ŞíÏ ÊÍÕíáå Ãæ ÇÑÊÏÇÏå", "Return the cheque to Under collection and delete the entry of its collection or bounce"
-    LangAdd "ÅäÔÇÁ ãÓæÏÇÊ ÃæÇãÑ ÔÑÇÁ ãä ÇŞÊÑÇÍ ÇáÔÑÇÁ (ãÓæÏÉ áßá ãæÑÏ", "Create draft purchase orders from the purchase suggestion (one draft per supplier"
-    LangAdd "ÇßÊÈ ÓÈÈ ÇáÍÑßÉ İí ÇáãáÇÍÙÇÊ (ãËÇá: ÊÇáİ¡ åÏíÉ ãä ÇáãæÑÏ", "Type the reason for the move in the notes (example: damaged, gift from the supplier"
-    LangAdd "ÇáÅÚÏÇÏ ãßÊãá. İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ", "The setup is complete. Enable sending in the e-invoicing screen"
-    LangAdd "ÇáÅáÛÇÁ ááİÇÊæÑÉ ÇáÅáßÊÑæäíÉ İŞØ. ÇáÅíÕÇá íõÕÍóøÍ ÈãÑÊÌÚ", "Only an e-invoice can be cancelled. A receipt is corrected by a return"
-End Sub
-
-Private Sub D1_3()
-    LangAdd "ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ ÛíÑ ãİÚøáÉ: ÇáãåÇã ÊÍÏøË ÇáŞíæÏ İŞØ", "E-invoicing is off: the tasks update the journal only"
-    LangAdd "ÇáãÈáÛ ÇáãÏİæÚ (F8) - ÇÊÑßå İÇÑÛğÇ ÅĞÇ ÏİÚ ÇáãÈáÛ ÈÇáÖÈØ", "Amount paid (F8) - leave it empty if the exact amount is paid"
-    LangAdd "ÇáãÊÈŞí ãä ßá İÇÊæÑÉ ÂÌáÉ ÍÓÈ ÊÃÎíÑåÇ Úä ÊÇÑíÎ ÇáÇÓÊÍŞÇŞ", "The remainder of each credit invoice by its delay after the due date"
 End Sub
