@@ -55,6 +55,7 @@
 
 | القاعدة | الخطأ الذي سببته |
 |---|---|
+| حزم NuGet في الويب: تنبيه أمني جديد (NU1903) على حزمة، ولو جاءت بشكل غير مباشر، يوقف البناء لأن التحذيرات أخطاء. تُرفع الحزمة المباشرة لأول إصدار يقبله الفحص، أو تُثبَّت الحزمة غير المباشرة في المشروع الذي يجلبها؛ ولا يُطفأ الفحص أبدًا (`tests/test_web_packages.py`) | `dotnet build` و`deploy_web.py publish` توقفا بلا تغيير في الكود (`Microsoft.Extensions.Validation` 10.0.13 و`Microsoft.Bcl.Cryptography` 10.0.2، 2026-12-11) |
 | VBA ينفّذ **طرفي `And`/`Or`** و**فرعي `IIf`** دائمًا. لا تكتب `IsDate(x) And DateValue(x)` ولا `IIf(IsNull(x), …, SqlDate(x))` | Type mismatch و Invalid use of Null (إعادة فتح الفترة) |
 | إجراء `Private` لا يُستدعى من وحدة أخرى | Sub or Function not defined (فشل الترجمة) |
 | لا اسم متغير يطابق دالة أو كلمة محجوزة: `left` و`month` و`line` و`text` و`now` و`dir` و`sub`، ولا اسم `Public` مكرر في وحدتين | أخطاء ترجمة أو نتائج خاطئة |
