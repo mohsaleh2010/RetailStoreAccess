@@ -78,7 +78,8 @@ class MessagesTests(unittest.TestCase):
     def test_the_amounts_follow_the_module_and_the_mirror(self):
         code = method(read(SERVICE), "public static PayAmounts CalcPayLine")
         vba = payroll("CalcPayLine")
-        for a, b in (("rates.MaxWage > 0 && wage > rates.MaxWage", "maxWage > 0 And Wage > maxWage"),
+        for a, b in (("InsuranceWage(basic, housing, otherAllow, insuredWage, rates.FullWage, rates.MinWage, rates.MaxWage)",
+                      "InsuranceWage(Basic, Housing, OtherAllow, InsuredWage, IsEgypt()"),       # docs/116: test_insurance_eg
                      ("basic + housing + otherAllow + overtime + additions - absence - advance - otherDed - ee",
                       "Basic + Housing + OtherAllow + Overtime + Additions - Absence - Advance - OtherDed - GosiEE")):
             self.assertIn(a, code)

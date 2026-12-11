@@ -17,6 +17,13 @@ Public Sub LangData4()
 End Sub
 
 Private Sub D4_1()
+    LangAdd "ÊÇÑíÎ ÇáÕÑİ ŞÈá ÔåÑ ÇáãÓíÑ", "The payment date is before the month of the run"
+    LangAdd "ÊÍæøá ÇáÚÑÖ Ãæ ÑõİÖ ãä ŞÈá", "The quotation was already turned into a document or rejected"
+    LangAdd "ÊÑÍíá Åáì ÇáÎÒíäÉ ÇáÑÆíÓíÉ", "Transfer to the main treasury"
+    LangAdd "ÊÕÍíÍÇÊ ãä ÇáİÊÑÇÊ ÇáÓÇÈŞÉ", "Corrections from previous periods"
+    LangAdd "ÊÚĞÑ Úãá ÇáäÓÎÉ ÇáÇÍÊíÇØíÉ", "Could not make the backup"
+    LangAdd "ÊÚĞÑÊ ÇáÇÓÊÚÇÏÉ Úáì ÇáÎÇÏã", "The restore on the server failed"
+    LangAdd "ÊÚĞøÑ ÊÔÛíá ÈÑäÇãÌ ÇáÊæŞíÚ", "Could not run the signing program"
     LangAdd "ÊÚãá ÊáŞÇÆíğÇ Úáì ÌåÇÒ ÂÎÑ", "run automatically on another computer"
     LangAdd "ÊÛííÑ Ãæ ÊÚííä ßáãÉ ÇáãÑæÑ", "Change or set the password"
     LangAdd "ÊßáİÉ ÇáæÍÏÉ áÇ Êßæä ÓÇáÈÉ", "The unit cost cannot be negative"
@@ -42,6 +49,7 @@ Private Sub D4_1()
     LangAdd "åá ÊÑíÏ ãÓÍ ŞÇÆãÉ ÇáãáÕŞÇÊ", "Do you want to clear the label list"
     LangAdd "æÓíÕÈÍ ÇáãæÑÏ ãÏíäğÇ ááãÍá", "and the supplier will owe the store"
     LangAdd "íæÌÏ ÌÑÏ ãİÊæÍ áåĞÇ ÇáãÎÒä", "This warehouse has an open stock count"
+    LangAdd "ÃÌÑ ÇáÇÔÊÑÇß İí ÇáÊÃãíäÇÊ", "Social insurance wage"
     LangAdd "ÃÕá ÌÏíÏ: ŞÓØ ÇáÔåÑ ÇáÃæá", "New asset: depreciation of the first month"
     LangAdd "ÅÚÇÏÉ ÇáİÊÍ Åáì åĞÇ Çáíæã", "Reopen up to this day"
     LangAdd "ÅÚÇÏÉ ÊŞííã ÇáÃÕæá æäŞáåÇ", "Fixed asset revaluation and transfer"
@@ -129,6 +137,9 @@ Private Sub D4_1()
     LangAdd "ÇáãÊÈŞí İí ÇáÕäÏæŞ (ÚåÏÉ", "Left in the box (float"
     LangAdd "ÇáãáÛÇÉ Ãæ ÇáÊí áÇ ÊõÑÓá", "Cancelled or not sent"
     LangAdd "ÇáããáßÉ ÇáÚÑÈíÉ ÇáÓÚæÏíÉ", "Kingdom of Saudi Arabia"
+End Sub
+
+Private Sub D4_2()
     LangAdd "ÇáäÓÎ Úáì ÌåÇÒ ÇáÎÇÏã İí", "The backups are on the server computer in"
     LangAdd "ÇáæÇÑÏ ÎáÇá ÇáİÊÑÉ (ßãíÉ", "In during the period (quantity"
     LangAdd "ÈíÇäÇÊ ÇáãæÑÏíä æÃÑÕÏÊåã", "Supplier data and balances"
@@ -137,9 +148,6 @@ Private Sub D4_1()
     LangAdd "ÊÕäíİ ÇáÌÑÏ ÇáÌÏíÏ (İÇÑÛ", "Category of the new count (empty"
     LangAdd "ÊÚĞÑ ÅäÔÇÁ ÊÍæíá ÇáÊİÑíÛ", "Could not create the unloading transfer"
     LangAdd "ÊÚĞÑ ÍİÙ ãÑÊÌÚ ÇáãÔÊÑíÇÊ", "Could not save the purchase return"
-End Sub
-
-Private Sub D4_2()
     LangAdd "Êã ÍİÙ ÅÚÏÇÏ ãåÇã ÇáãßÊÈ", "The office tasks setting is saved"
     LangAdd "Êã ÍİÙ ÊÇÑíÎ ÈÏÁ ÇáÊÔÛíá", "The start-up date was saved"
     LangAdd "ÊãÊ ÅÚÇÏÉ ÇáÊŞííã æŞíÏåÇ", "The revaluation and its entry were saved"
@@ -252,6 +260,9 @@ Private Sub D4_2()
     LangAdd "áÇ íõÍÕóøá ŞÈá ÇÓÊÍŞÇŞå", "is not collected before its due date"
     LangAdd "áã ÊÚãá ãåÇã ÇáãßÊÈ ÈÚÏ", "The office tasks have not run yet"
     LangAdd "ãÓíÑ ÇáÑæÇÊÈ æÇáÊÃãíäÇÊ", "Payroll and social insurance"
+End Sub
+
+Private Sub D4_3()
     LangAdd "ãÛáŞ ÈÚÏ ÇÓÊáÇã ÌÒÁ ãäå", "Closed after part was received"
     LangAdd "ãä ÇáÚíäÇÊ İÍÕ ÇáÇãÊËÇá", "of the samples in the compliance checks"
     LangAdd "ãæÇÒäÉ ÇáÓäÉ: ÇáÅíÑÇÏÇÊ", "Budget of the year: revenue"
@@ -260,9 +271,6 @@ Private Sub D4_2()
     LangAdd "åĞÇ ÇáÊÍæíá áíÓ ÈÇáØÑíŞ", "This transfer is not in transit"
     LangAdd "æÓíÕÈÍ ááÚãíá ÑÕíÏ ÏÇÆä", "and the customer will have a credit balance"
     LangAdd "íãßäß ÊÕİíÉ ÕäÇÏíŞß İŞØ", "You can close your own boxes only"
-End Sub
-
-Private Sub D4_3()
     LangAdd "íæãíÉ ÇáÕäÏæŞ ÇáÊİÕíáíÉ", "Detailed cash box day book"
     LangAdd "íõÍĞİ Çáíæã ÇáãİÊæÍ İŞØ", "Only an open day is deleted"
     LangAdd "ÃÏÎá ÊÇÑíÎ ÈÏÁ ÇáÊÔÛíá", "Enter the start-up date"
@@ -375,6 +383,9 @@ Private Sub D4_3()
     LangAdd "ÇáÓãÇÍ ÈÇáÈíÚ ÈÇáÓÇáÈ", "Allow selling below zero stock"
     LangAdd "ÇáÔíß áíÓ ÊÍÊ ÇáÊÍÕíá", "The cheque is not under collection"
     LangAdd "ÇáØáÈíÉ (ÇáÃÍÏË ÃæáğÇ", "Order (newest first"
+End Sub
+
+Private Sub D4_4()
     LangAdd "ÇáŞíãÉ ÇáÏİÊÑíÉ ŞÈáåÇ", "Book value before"
     LangAdd "ÇáãÈÇáÛ áÇ Êßæä ÓÇáÈÉ", "Amounts are never negative"
     LangAdd "ÇáãÈáÛ áÇ íßæä ÓÇáÈğÇ", "The amount is never negative"
@@ -383,9 +394,6 @@ Private Sub D4_3()
     LangAdd "ÈÇÏÆÇÊ ÈÇÑßæÏ ÇáãíÒÇä", "Scale barcode prefixes"
     LangAdd "ÈÏÇíÉ ÇáİÊÑÉ ÇáÖÑíÈíÉ", "Start of the tax period"
     LangAdd "ÈÖÑíÈÉ ÇáŞíãÉ ÇáãÖÇİÉ", "With VAT"
-End Sub
-
-Private Sub D4_4()
     LangAdd "ÊÇÑíÎ ÇáÕÑİ ÈÚÏ Çáíæã", "The payment date is after today"
     LangAdd "ÊÇÑíÎ ÇáßÔİ ÈÚÏ Çáíæã", "The statement date is after today"
     LangAdd "ÊÍÏíË ÇáßãíÇÊ ÇáãÓÌáÉ", "Refresh the recorded quantities"
@@ -498,6 +506,9 @@ Private Sub D4_4()
     LangAdd "Ôíß æÇÑÏ ÊÍÊ ÇáÊÍÕíá", "Received cheque under collection"
     LangAdd "ÔíßÇÊ ÕÇÏÑÉ áã ÊõÕÑİ", "Issued cheques not yet cashed"
     LangAdd "ÕÇİí ÇáÑÈÍ: ÇáãæÇÒäÉ", "Net profit: budget"
+End Sub
+
+Private Sub D4_5()
     LangAdd "ÖÑíÈÉ ÇáŞíãÉ ÇáãÖÇİÉ", "VAT"
     LangAdd "ÚÏÏ ÇáÃŞÓÇØ ãä 1 Åáì", "The number of instalments is from 1 to"
     LangAdd "ÚÏÏ ÇáãáÕŞÇÊ İí ÇáÕİ", "Labels per row"
@@ -506,9 +517,6 @@ Private Sub D4_4()
     LangAdd "ŞíæÏ ÇáÅåáÇß ÇáãÓÌáÉ", "Recorded depreciation entries"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÌÑÏ", "You do not have the permission for stock counts"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ŞÇÚÏÉ", "You do not have the permission of the database"
-End Sub
-
-Private Sub D4_5()
     LangAdd "áÇ ÊæÌÏ ÃÑÕÏÉ ãİÊæÍÉ", "There are no open balances"
     LangAdd "áÇ ÊæÌÏ ÃŞÓÇØ ãÊÃÎÑÉ", "No late instalments"
     LangAdd "áÇ ÊæÌÏ İÇÊæÑÉ ÓÇÈŞÉ", "There is no previous invoice"
@@ -621,6 +629,9 @@ Private Sub D4_5()
     LangAdd "ÇÓã ÇáÈäß / ÇáÍÓÇÈ", "Bank / account name"
     LangAdd "ÇáÃÏæÇÑ æÇáÕáÇÍíÇÊ", "Roles and permissions"
     LangAdd "ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ", "Opening balances"
+End Sub
+
+Private Sub D4_6()
     LangAdd "ÇáÃÓãÇÁ ÇáÅäÌáíÒíÉ", "English names"
     LangAdd "ÇáÅÌãÇáí ŞÈá ÇáÎÕã", "Total before discount"
     LangAdd "ÇáÊÃãíäÇÊ ÇáãÓÊÍŞÉ", "Social insurance payable"
@@ -629,9 +640,6 @@ Private Sub D4_5()
     LangAdd "ÇáÊÔÛíá Úáì ÇáÎÇÏã", "Run on the server"
     LangAdd "ÇáÊÕİíÉ ÛíÑ ãæÌæÏÉ", "The closing does not exist"
     LangAdd "ÇáÊßáİÉ ÈÏæä ÖÑíÈÉ", "Cost without VAT"
-End Sub
-
-Private Sub D4_6()
     LangAdd "ÇáÕÇÏÑÇÊ (ÈÓÚÑ ÕİÑ", "Exports (zero rate"
     LangAdd "ÇáØáÈíÉ / ÇáİÇÊæÑÉ", "Order / invoice"
     LangAdd "ÇáÚãæáÇÊ ÇáãÑÍóøáÉ", "Posted commissions"
@@ -644,7 +652,7 @@ Private Sub D4_6()
     LangAdd "ÇáãÓÊÎÏã ÛíÑ ãæÌæÏ", "The user does not exist"
     LangAdd "ÇáãÓÏóøÏ ãä ÇáÌÏæá", "Paid of the plan"
     LangAdd "ÇáãÕÑæİÇÊ ÇáãÊßÑÑÉ", "Recurring expenses"
-    LangAdd "ÇáãäÔÃÉ (ÛíÑ ÓÚæÏí", "Employer (non-Saudi"
+    LangAdd "ÇáãäÔÃÉ (ÛíÑ ãæÇØä", "Employer (non-citizen"
     LangAdd "ÇáãäØŞÉ / ÎØ ÇáÓíÑ", "Region / route"
     LangAdd "ÇáãæÇÒäÉ ÇáÊŞÏíÑíÉ", "Budget"
     LangAdd "ÇáãæÙİ ÕÇÍÈ ÇáÓáİÉ", "Employee taking the advance"
@@ -671,24 +679,12 @@ Private Sub D4_6()
     LangAdd "Êã ÍİÙ ßáãÉ ÇáãÑæÑ", "The password was saved"
     LangAdd "Êã äŞá ÇáÃÕá æŞíÏå", "The asset and its entry were transferred"
     LangAdd "ÍĞİ ÂÎÑ İÊÑÉ ãÇáíÉ", "Delete the last fiscal period"
-    LangAdd "ÍÕÉ ÇáãäÔÃÉ (ÓÚæÏí", "Employer share (Saudi"
-    LangAdd "ÍÕÉ ÇáãæÙİ ÇáÓÚæÏí", "Saudi employee share"
+    LangAdd "ÍÕÉ ÇáãäÔÃÉ (ãæÇØä", "Employer share (citizen"
+    LangAdd "ÍÕÉ ÇáãæÙİ ÇáãæÇØä", "Citizen employee share"
     LangAdd "ÎÕã ãä ÑÕíÏ ÇáÚãíá", "Deduct from the customer balance"
     LangAdd "ÎÕã ãä ÑÕíÏ ÇáãæÑÏ", "Deduct from the supplier balance"
     LangAdd "ÑÈØ ÊáŞÇÆí ÈÇáÃŞÏã", "Auto-link to the oldest"
     LangAdd "ÑŞã İÇÊæÑÉ ÇáãÕÑæİ", "Expense invoice number"
     LangAdd "ÓÈÈ ÅáÛÇÁ ÇáÇÚÊãÇÏ", "Reason for cancelling the approval"
     LangAdd "ÓÌá ÇáÃÕæá ÇáËÇÈÊÉ", "Fixed asset register"
-    LangAdd "ÓÍÈ äŞÏíÉ ãä ÇáÈäß", "Cash withdrawal from the bank"
-    LangAdd "ÕÇİí ÇáÑÈÍ ÇáãÊæŞÚ", "Expected net profit"
-    LangAdd "ÕÇİí ãÇ íÏÎá ÇáÈäß", "Net amount into the bank"
-    LangAdd "ÚÏÏ ãÑÇÊ ÇáÇÓÊÚãÇá", "Number of uses"
-    LangAdd "ÚÑÖ ãÚÇíäÉ ÇáØÈÇÚÉ", "Show print preview"
-    LangAdd "Úãíá ÎÇÑÌ ÎØ ÇáÓíÑ", "Customer off the route"
-    LangAdd "İÍÕ ÓáÇãÉ ÇáÈíÇäÇÊ", "Data integrity check"
-    LangAdd "ŞÇÚÏÉ ÇáÈíÇäÇÊ Úáì", "Database on"
-    LangAdd "ŞÈá ÇáÎÕã æÇáÖÑíÈÉ", "before discount and VAT"
-    LangAdd "ŞíãÉ æÍÏÉ æÇÍÏÉ ÈÜ", "Value of one unit in"
-    LangAdd "ßáãÉ ÇáãÑæÑ ãÚíøäÉ", "Password set"
-    LangAdd "áÇ ÊæÌÏ ÃÕæá ËÇÈÊÉ", "There are no fixed assets"
 End Sub

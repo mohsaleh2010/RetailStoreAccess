@@ -4,6 +4,8 @@ import re
 
 VAT_RATE = {"SA": 0.15, "EG": 0.14}
 CURRENCY = {"SA": "SAR", "EG": "EGP"}
+# CountryInsuranceSql (docs/116): employee rate, employer rate (citizen), employer rate (another), minimum and maximum wage
+INSURANCE = {"SA": (0.0975, 0.1175, 0.02, 0, 45000), "EG": (0.11, 0.1875, 0, 2700, 16700)}
 
 
 def country(code) -> str:

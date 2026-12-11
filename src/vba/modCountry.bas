@@ -54,6 +54,18 @@ Public Function CountryName(ByVal Country As String) As String
     End If
 End Function
 
+Public Function CountryInsuranceSql(ByVal Country As String) As String
+    ' The social insurance of the country (docs/116), set when the country changes: the employee and employer shares
+    ' of a citizen, the employer share of another, the minimum and maximum insured wage (Egypt: law 148 of 2019, 2026).
+    If Country = "EG" Then
+        CountryInsuranceSql = "GosiEmployeeRate = 0.11, GosiEmployerRate = 0.1875, GosiNonSaudiRate = 0, " & _
+                              "GosiMinWage = 2700, GosiMaxWage = 16700"
+    Else
+        CountryInsuranceSql = "GosiEmployeeRate = 0.0975, GosiEmployerRate = 0.1175, GosiNonSaudiRate = 0.02, " & _
+                              "GosiMinWage = 0, GosiMaxWage = 45000"
+    End If
+End Function
+
 Public Function TaxNumberProblem(ByVal Value As Variant, Optional ByVal Country As String = "") As String
     ' "" when the tax number fits the country (an empty number is allowed: not VAT-registered).
     Dim s As String
@@ -179,7 +191,7 @@ Public Function SettingsCountryCheck(ByVal frm As Access.Form) As Boolean
     End If
     If Not AskYesNo("تغيير دولة التشغيل إلى " & CountryName(newCountry) & ":" & vbCrLf & _
                     "عملة البرنامج " & CountryCurrency(newCountry) & "، ونسبة الضريبة " & _
-                    Format$(CountryVatRate(newCountry) * 100, "0") & "%، والفاتورة الإلكترونية لهذه الدولة." & vbCrLf & _
+                    Format$(CountryVatRate(newCountry) * 100, "0") & "%، ونسب التأمينات، والفاتورة الإلكترونية لهذه الدولة." & vbCrLf & _
                     "هل تريد المتابعة؟") Then
         SafeFocus frm!CountryCode
         Exit Function
@@ -214,6 +226,7 @@ Public Function ApplyCountryData(ByVal Country As String) As String
     Set db = CurrentDb
     db.Execute "UPDATE Currencies SET IsActive = True WHERE CurrencyCode = '" & cur & "'", dbFailOnError + dbSeeChanges
     db.Execute "UPDATE Suppliers SET CurrencyCode = '" & cur & "' WHERE CurrencyCode = '" & prev & "'", dbFailOnError + dbSeeChanges
+    db.Execute "UPDATE Settings SET " & CountryInsuranceSql(Country) & " WHERE SettingID = 1", dbFailOnError + dbSeeChanges
     Set tdf = db.TableDefs("Settings")
     cnn = tdf.Connect
     If InStr(cnn, "DATABASE=") > 0 Then                    ' the data file of the linked tables

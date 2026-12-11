@@ -445,10 +445,11 @@ DATA_SCREENS: List[DataScreen] = [
         fields=[
             Fld("EmployeeName", span=2, locked=True), Fld("OnPayroll"), Fld("IsSaudi"),
             Fld("BasicSalary"), Fld("HousingAllowance"), Fld("TransportAllowance"), Fld("OtherAllowance"),
-            Fld("AdvanceInstallment", hint="0 = يُخصم كل رصيد السلف في أول مسير"), Fld("HireDate"),
+            Fld("AdvanceInstallment", hint="0 = يُخصم كل رصيد السلف في أول مسير"),
+            Fld("InsuredWage", hint="0 = من الراتب؛ مصر: الأجر المسجَّل في التأمينات"), Fld("HireDate"),
             Fld("NationalID"), Fld("IBAN"),
             Fld("CostCenterID", rows=CENTER_ROWS, widths="0;6", hint="مبيعاته ومسير راتبه على هذا المركز"),
-            Info("lblPayNote", "التأمينات على الأساسي + السكن: السعودي بحصتي الموظف والمنشأة، وغيره بحصة المنشأة"),
+            Info("lblPayNote", "التأمينات على أجر الاشتراك (0 = من الراتب): المواطن بحصتي الموظف والمنشأة، وغيره بحصة المنشأة"),
         ]),
     DataScreen(
         "frmCategories", "Categories", "التصنيفات", "تصنيفات المنتجات", "category",
@@ -928,6 +929,8 @@ REPORTS: List[ReportEntry] = [
                 "rptCostCenterAccounts", "PJ"),
     ReportEntry("BUDGET_VS_ACTUAL", "الموازنة مقابل الفعلي", "BudgetVsActualQuery", "rptBudgetVsActual", "PJ"),
     ReportEntry("FIXED_ASSETS", "سجل الأصول الثابتة", "FixedAssetsQuery", "rptFixedAssets", "J"),
+    ReportEntry("INSURANCE", "اشتراكات التأمينات الاجتماعية (حصة الموظف والمنشأة)", "InsuranceContributionsQuery",
+                "rptInsurance", "P"),
     ReportEntry("AUDIT_TRAIL", "سجل التدقيق", "AuditTrailQuery", "rptAuditTrail", "DA", "LogDate"),
     ReportEntry("SLOW_MOVING", "المنتجات غير المتحركة", "SlowMovingProductsQuery", "rptSlowMoving"),
     ReportEntry("STOCK_BY_CATEGORY", "المخزون حسب التصنيف", "StockByCategoryQuery", "rptStockByCategory"),
@@ -962,7 +965,7 @@ REPORT_GROUPS: List[Tuple[str, List[str]]] = [
                             "CASH_BALANCES", "CASH_CLOSINGS"]),
     ("الحسابات", ["PROFIT", "JOURNAL", "TRIAL_BALANCE", "TRIAL_BALANCE_TREE", "ACCOUNT_TREE", "GENERAL_LEDGER",
                   "INCOME_STATEMENT", "BALANCE_SHEET", "OPENING_BALANCES", "COST_CENTER_PROFIT", "COST_CENTER_ACCOUNTS",
-                  "BUDGET_VS_ACTUAL", "FIXED_ASSETS"]),
+                  "BUDGET_VS_ACTUAL", "FIXED_ASSETS", "INSURANCE"]),
     ("الضريبة والفاتورة الإلكترونية", ["VAT_SUMMARY", "EINVOICE_DOCS"]),
     ("الرقابة", ["AUDIT_TRAIL", "INTEGRITY"]),
 ]

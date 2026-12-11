@@ -281,6 +281,13 @@ LIST_SPECS: List[ListSpec] = [
         Col("الدفع", "MethodName", 1.8), Col("المبلغ", "Amount", 2.0, MONEY, True),
         Col("الضريبة", "Tax", 1.8, MONEY, True), Col("الإجمالي", "TotalAmount", 2.1, MONEY, True)],
         [("ExpenseDate", False), ("ExpenseNumber", False)]),
+    ListSpec("INSURANCE", [
+        Col("الشهر", "=GDate([PayMonth])", 2.4), Col("الموظف", "EmployeeName", 5.0, grow=True),
+        Col("رقم الهوية", "NationalID", 3.0), Col("أجر الاشتراك", "GosiWage", 2.8, MONEY, True),
+        Col("حصة الموظف", "GosiEmployee", 2.6, MONEY, True), Col("حصة المنشأة", "GosiEmployer", 2.6, MONEY, True),
+        Col("الإجمالي", "GosiTotal", 2.8, MONEY, True)],
+        [("PayMonth", False), ("EmployeeName", False)], landscape=True,
+        no_data="لا توجد اشتراكات تأمينات في مسيرات مرحَّلة في هذه الفترة."),
     ListSpec("EXPENSES_BY_TYPE", [
         Col("نوع المصروف", "ExpenseTypeName", 6.0), Col("العدد", "ExpenseCount", 2.4, INT, True),
         Col("بدون ضريبة", "AmountExVAT", 3.4, MONEY, True), Col("الضريبة", "InputVAT", 3.2, MONEY, True),

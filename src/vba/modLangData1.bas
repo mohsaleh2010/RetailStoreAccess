@@ -65,7 +65,6 @@ Private Sub D1_1()
     LangAdd "كود يكتبه الكاشير فيُخصم من الفاتورة نسبة أو مبلغ، بحد أدنى وعدد مرات وفترة سريان", "A code the cashier types to take a percent or an amount off the invoice, with a minimum, a number of uses and a validity period"
     LangAdd "مسير كل شهر من مبيعات المندوبين أو تحصيلاتهم، ثم ترحيل قيده؛ الصرف بسند صرف نقدية", "A run each month from the sales or collections of the sales reps, then posting its entry, payment with a cash payment voucher"
     LangAdd "اعتماد» يحجز الكمية في المخزن، ثم «إذن التسليم» من الطلبية، ثم الفاتورة من الإذن", "Approve reserves the quantities in the warehouse, then a delivery note from the order, then the invoice from the note"
-    LangAdd "التأمينات على الأساسي + السكن: السعودي بحصتي الموظف والمنشأة، وغيره بحصة المنشأة", "Social insurance on basic + housing: Saudis with the employee and employer shares, others with the employer share"
     LangAdd "رصيد كل حساب عام يوم بدء التشغيل: رأس المال، والقروض، والمستحقات، والأصول الأخرى", "The balance of each general account on the start-up day: capital, loans, accruals and other assets"
     LangAdd "لا توجد ضريبة مستحقة للسداد في هذا الإقرار (الرصيد الدائن يُرحَّل للإقرار التالي", "There is no VAT due for payment in this return (the credit balance is carried to the next return"
     LangAdd "للصنف حركات في هذا المخزن: الرصيد الافتتاحي يكون قبل أي حركة. صحّح الكمية بالجرد", "The product has moves in this warehouse: the opening balance comes before any move. Correct the quantity with a stock count"
@@ -134,10 +133,10 @@ Private Sub D1_1()
     LangAdd "الأرصدة الدائنة (رأس المال والالتزامات) أكبر من المدينة بهذا المبلغ", "The credit balances (capital and liabilities) exceed the debit balances by this amount"
     LangAdd "الرصيد الافتتاحي يُسجَّل مرة واحدة قبل أي حركة على المنتج في المخزن", "The opening balance is recorded once, before any move of the product in the warehouse"
     LangAdd "تسجيل الشيك يسدد رصيد العميل أو المورد، ثم يُحصَّل في البنك أو يرتد", "Recording the cheque pays the balance of the customer or supplier, then it is collected in the bank or bounces"
+    LangAdd "حساب الأصل حساب فرعي من الأصول غير المتداولة (12)، غير مجمع الإهلاك", "The asset account is a sub-account of the non-current assets (12), not the accumulated depreciation"
 End Sub
 
 Private Sub D1_2()
-    LangAdd "حساب الأصل حساب فرعي من الأصول غير المتداولة (12)، غير مجمع الإهلاك", "The asset account is a sub-account of the non-current assets (12), not the accumulated depreciation"
     LangAdd "لم تُعيَّن كلمة مرور لهذا المستخدم بعد. اطلب من مدير النظام تعيينها", "No password is set for this user yet. Ask the system administrator to set one"
     LangAdd "ما رُبط بالفاتورة من سندات القبض ومرتجعاتها، ويسدد الأقساط بترتيبها", "What receipt vouchers and returns linked to the invoice, paying the instalments in their order"
     LangAdd "يجب أن يكون البرنامج مغلقًا على كل الأجهزة الأخرى. هل تريد المتابعة", "The program must be closed on all other computers. Do you want to continue"
@@ -198,6 +197,7 @@ Private Sub D1_2()
     LangAdd "حذف جدول الأقساط؟ سندات القبض المحصَّلة تبقى مربوطة بالفاتورة", "Delete the instalment plan? The receipt vouchers collected stay linked to the invoice"
     LangAdd "غير موجودة على هذا الجهاز. اخترها من جديد في إعدادات الملصقات", "does not exist on this computer. Choose it again in the label settings"
     LangAdd "لا تملك صلاحية تعديل أسعار البيع. امسح عمود «سعر البيع الجديد", "You do not have the permission to change sale prices. Clear the column New sale price"
+    LangAdd "من الراتب): المواطن بحصتي الموظف والمنشأة، وغيره بحصة المنشأة", "from the salary): a citizen with the employee and employer shares, others with the employer share"
     LangAdd "أصناف معفاة أو بنسبة صفرية: تحتاج سبب الإعفاء، ولم يُدعم بعد", "Exempt or zero-rated items: they need an exemption reason, not supported yet"
     LangAdd "ضريبة القيمة المضافة المرحَّلة من الفترات السابقة (رصيد دائن", "VAT carried from previous periods (credit balance"
     LangAdd "قاعدة الخادم ليس فيها كل الجداول: شغّل «تجهيز القاعدة» أولًا", "The server database lacks some tables: run Set up the database first"
@@ -262,6 +262,7 @@ End Sub
 Private Sub D1_3()
     LangAdd "على الأصل قيود إهلاك: لا تتغير بياناته المالية ولا يُحذف", "The asset has depreciation entries: its financial data do not change and it is not deleted"
     LangAdd "كم حبة (الوحدة الصغرى للصنف) في هذه الوحدة؛ مثال: كرتونة", "How many pieces (the smallest unit) are in this unit, example: carton"
+    LangAdd "لا توجد اشتراكات تأمينات في مسيرات مرحَّلة في هذه الفترة", "No social insurance contributions in posted payrolls in this period"
     LangAdd "لا يتغير رقم حساب محفوظ. أنشئ حسابًا جديدًا وعطّل القديم", "A saved account number does not change. Create a new account and deactivate the old one"
     LangAdd "لكل عملة سعر واحد في اليوم؛ عملة البرنامج لا تحتاج سعرًا", "Each currency has one rate a day, the program currency needs no rate"
 End Sub

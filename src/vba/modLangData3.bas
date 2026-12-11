@@ -16,6 +16,10 @@ Public Sub LangData3()
 End Sub
 
 Private Sub D3_1()
+    LangAdd "اعتماد الطلبية وحجز كمياتها في المخزن", "Approve the order and reserve its quantities in the warehouse"
+    LangAdd "اكتب الكميات والتكلفة، ثم «استيراد من", "Write the quantities and costs, then Import from"
+    LangAdd "اكتب رمز التحقق (OTP) من بوابة فاتورة", "Enter the verification code (OTP) from the Fatoora portal"
+    LangAdd "الحسابات والعملاء والموردون والصناديق", "Accounts, customers, suppliers and cash boxes"
     LangAdd "الرصيد الدائن المرحَّل لا يكون سالبًا", "The carried credit balance is never negative"
     LangAdd "الطلبية مُسلَّمة كلها أو ملغاة من قبل", "The order is fully delivered or already cancelled"
     LangAdd "الكمية المسجلة لا تطابق حركات المخزون", "The recorded quantity does not match the stock moves"
@@ -132,13 +136,13 @@ Private Sub D3_1()
     LangAdd "فاتورة إذن الاستلام بعملة البرنامج", "The invoice of a receipt note is in the program currency"
     LangAdd "فحص سلامة البيانات: لا توجد مشكلات", "Data integrity check: no problems"
     LangAdd "كل الأذونات المرحّلة صدرت فواتيرها", "Every posted note is invoiced"
+End Sub
+
+Private Sub D3_2()
     LangAdd "لا تملك صلاحية أرصدة بداية التشغيل", "You do not have the permission for the start-up opening balances"
     LangAdd "لا تملك صلاحية المندوبين وعمولاتهم", "You do not have the permission for sales reps and their commissions"
     LangAdd "لا تملك صلاحية حذف الحركات البنكية", "You do not have the permission to delete bank transactions"
     LangAdd "لا توجد أرصدة موردين بعملات أجنبية", "There are no supplier balances in foreign currencies"
-End Sub
-
-Private Sub D3_2()
     LangAdd "لا توجد أصناف وصلت لحد إعادة الطلب", "No products are at their reorder level"
     LangAdd "لا توجد أيام مندوبين في هذه الفترة", "No rep days in this period"
     LangAdd "لا تُسجَّل دفعات على العميل النقدي", "No payments are recorded on the cash customer"
@@ -185,7 +189,6 @@ Private Sub D3_2()
     LangAdd "مجموع أرصدة عملائه في البيع الآجل", "The total balance of his customers in credit sales"
     LangAdd "مركز المستخدم أو المركز الافتراضي", "The center of the user or the default center"
     LangAdd "هذا الشيك مسجل من قبل لنفس العميل", "This cheque is already recorded for the same customer"
-    LangAdd "والفاتورة الإلكترونية لهذه الدولة", "and the e-invoicing of this country"
     LangAdd "أكمل فحوص الامتثال أولًا (الخطوة", "Complete the compliance checks first (step"
     LangAdd "اختر كلمة مرور مختلفة عن الحالية", "Choose a password different from the current one"
     LangAdd "اكتب بيانات الدخول واحفظها أولًا", "Enter the credentials and save them first"
@@ -256,12 +259,12 @@ Private Sub D3_2()
     LangAdd "يعود للمسودة أمر الشراء المعتمد", "An approved purchase order returns to a draft"
     LangAdd "يوجد إقرار معتمد بعد هذه الفترة", "There is an approved return after this period"
     LangAdd "يُحذف قيد إقفالها وتُفتح فترتها", "Its closing entry is deleted and its period opened"
-    LangAdd "يُخصم كل رصيد السلف في أول مسير", "The whole advance balance is deducted in the first run"
-    LangAdd "آخر تسوية معتمدة لهذا البنك في", "Last approved reconciliation of this bank on"
-    LangAdd "أضفه في تصحيحات الإقرار التالي", "Add it to the corrections of the next return"
 End Sub
 
 Private Sub D3_3()
+    LangAdd "يُخصم كل رصيد السلف في أول مسير", "The whole advance balance is deducted in the first run"
+    LangAdd "آخر تسوية معتمدة لهذا البنك في", "Last approved reconciliation of this bank on"
+    LangAdd "أضفه في تصحيحات الإقرار التالي", "Add it to the corrections of the next return"
     LangAdd "إعادة الفتح: تصبح الفترة مقفلة", "Reopening: the period becomes closed"
     LangAdd "إلغاء التفعيل لمدير النظام فقط", "Deactivation is for the system administrator only"
     LangAdd "إلغاء ربط هذا المبلغ بالفاتورة", "Unlink this amount from the invoice"
@@ -269,6 +272,7 @@ Private Sub D3_3()
     LangAdd "اختر الحساب في كل سطر فيه مبلغ", "Choose the account in every line with an amount"
     LangAdd "اختر الخزينة التي تستلم المبلغ", "Choose the treasury that receives the amount"
     LangAdd "اختر دفع الفاتورة: نقدي أو آجل", "Choose the invoice payment: cash or credit"
+    LangAdd "اكتب الحد الأدنى لأجر الاشتراك", "Type the minimum insured wage"
     LangAdd "البرنامج (الفاتورة الإلكترونية", "Program (e-invoice"
     LangAdd "التحويل غير موجود أو تم ترحيله", "The transfer does not exist or is already posted"
     LangAdd "الحساب المقابل (الحركات الأخرى", "Contra account (other moves"
@@ -378,13 +382,13 @@ Private Sub D3_3()
     LangAdd "يوم المندوب والبيع من السيارة", "Rep day and van sales"
     LangAdd "أسطر إذن التسليم أو الاستلام", "Lines of the delivery or receipt note"
     LangAdd "إقفال الفترات والسنة المالية", "Period and fiscal year closing"
+End Sub
+
+Private Sub D3_4()
     LangAdd "إلغاء ترحيل المسير وحذف قيده", "Unpost the run and delete its entry"
     LangAdd "احفظ تاريخ بدء التشغيل أولًا", "Save the start-up date first"
     LangAdd "اختر السنة أو الفترة المالية", "Choose the fiscal year or period"
     LangAdd "اختر المنتج من القائمة أولًا", "Choose the product from the list first"
-End Sub
-
-Private Sub D3_4()
     LangAdd "اختر النسخة من القائمة أولًا", "Choose the backup from the list first"
     LangAdd "اختر جدول الأقساط من القائمة", "Choose the instalment plan from the list"
     LangAdd "اختر فاتورة آجلة عليها متبقٍ", "Choose a credit invoice with an amount remaining"
@@ -500,14 +504,15 @@ Private Sub D3_4()
     LangAdd "اختر قيمة صحيحة من القائمة", "Choose a valid value from the list"
     LangAdd "البرنامج يعمل الآن على ملف", "The program now works on the file"
     LangAdd "البريد الإلكتروني غير صحيح", "The e-mail is not valid"
+    LangAdd "التأمينات على أجر الاشتراك", "Social insurance on the insured wage"
+End Sub
+
+Private Sub D3_5()
     LangAdd "الرقم السري لفلاشة التوقيع", "PIN of the signing token"
     LangAdd "السطر الثاني أسفل الباركود", "Second line below the barcode"
     LangAdd "السطر الثاني أعلى الباركود", "Second line above the barcode"
     LangAdd "العمر الباقي شهر على الأقل", "The remaining life is at least one month"
     LangAdd "العملاء والأهداف والعمولات", "Customers, targets and commissions"
-End Sub
-
-Private Sub D3_5()
     LangAdd "العميل في زيارات هذا اليوم", "The customer is already in the visits of this day"
     LangAdd "المجموع قبل الخصم والضريبة", "Total before discount and VAT"
     LangAdd "المخزن المستلم غير المرسِل", "The receiving warehouse must differ from the sending one"
@@ -515,11 +520,4 @@ Private Sub D3_5()
     LangAdd "المسير غير موجود أو مرحَّل", "The run does not exist or is posted"
     LangAdd "بعد اعتماد الإقرار الضريبي", "after the VAT return is approved"
     LangAdd "تأكيد أخير: استعادة النسخة", "Last confirmation: restore the backup"
-    LangAdd "تاريخ الصرف قبل شهر المسير", "The payment date is before the month of the run"
-    LangAdd "تحوّل العرض أو رُفض من قبل", "The quotation was already turned into a document or rejected"
-    LangAdd "ترحيل إلى الخزينة الرئيسية", "Transfer to the main treasury"
-    LangAdd "تصحيحات من الفترات السابقة", "Corrections from previous periods"
-    LangAdd "تعذر عمل النسخة الاحتياطية", "Could not make the backup"
-    LangAdd "تعذرت الاستعادة على الخادم", "The restore on the server failed"
-    LangAdd "تعذّر تشغيل برنامج التوقيع", "Could not run the signing program"
 End Sub

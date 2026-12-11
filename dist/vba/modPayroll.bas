@@ -6,9 +6,11 @@ Attribute VB_Name = "modPayroll"
 '   CreatePayroll   a draft for a month: a line for each active employee "on payroll"
 '                   with his salary, allowances and the advance installment to deduct.
 '   the draft is edited (overtime, additions, absence, advance, penalties); each line:
-'     GOSI wage  = basic + housing, at most Settings.GosiMaxWage
-'     employee   = Saudi: wage x GosiEmployeeRate; others: 0
-'     employer   = wage x GosiEmployerRate (Saudi) or GosiNonSaudiRate (others)
+'     GOSI wage  = the insured wage of the employee (Employees.InsuredWage) when > 0, else
+'                  Saudi Arabia: basic + housing; Egypt: basic + housing + the other allowances (docs/116);
+'                  at least Settings.GosiMinWage, at most Settings.GosiMaxWage (0 = no limit)
+'     employee   = citizen (IsSaudi): wage x GosiEmployeeRate; others: 0
+'     employer   = wage x GosiEmployerRate (citizen) or GosiNonSaudiRate (others)
 '     net        = gross - absence - advance - penalties - employee GOSI
 '   PostPayroll     the entry on the last day of the month (journal source PAYROLL):
 '                   5500 salaries + 5510 allowances + 5520 employer GOSI against
@@ -39,12 +41,11 @@ End Function
 Public Function CalcPayLine(ByVal Basic As Currency, ByVal Housing As Currency, ByVal OtherAllow As Currency, _
                             ByVal Overtime As Currency, ByVal Additions As Currency, ByVal Absence As Currency, _
                             ByVal Advance As Currency, ByVal OtherDed As Currency, ByVal IsSaudi As Boolean, _
+                            ByVal InsuredWage As Currency, _
                             ByRef Wage As Currency, ByRef GosiEE As Currency, ByRef GosiER As Currency) As Currency
     ' Returns the net salary; Wage / GosiEE / GosiER are filled.
-    Dim maxWage As Currency
-    maxWage = Nz(SettingValue("GosiMaxWage"), 45000)
-    Wage = Basic + Housing
-    If maxWage > 0 And Wage > maxWage Then Wage = maxWage
+    Wage = InsuranceWage(Basic, Housing, OtherAllow, InsuredWage, IsEgypt(), Nz(SettingValue("GosiMinWage"), 0), _
+                         Nz(SettingValue("GosiMaxWage"), 45000))
     If IsSaudi Then
         GosiEE = Round(Wage * Nz(SettingValue("GosiEmployeeRate"), 0.0975), 2)
         GosiER = Round(Wage * Nz(SettingValue("GosiEmployerRate"), 0.1175), 2)
@@ -53,6 +54,24 @@ Public Function CalcPayLine(ByVal Basic As Currency, ByVal Housing As Currency, 
         GosiER = Round(Wage * Nz(SettingValue("GosiNonSaudiRate"), 0.02), 2)
     End If
     CalcPayLine = Basic + Housing + OtherAllow + Overtime + Additions - Absence - Advance - OtherDed - GosiEE
+End Function
+
+Public Function InsuranceWage(ByVal Basic As Currency, ByVal Housing As Currency, ByVal OtherAllow As Currency, _
+                              ByVal InsuredWage As Currency, ByVal FullWage As Boolean, ByVal MinWage As Currency, _
+                              ByVal MaxWage As Currency) As Currency
+    ' The wage the shares are taken on (docs/116): the insured wage of the employee when typed, else the salary
+    ' (Egypt: basic + housing + the other fixed allowances; Saudi Arabia: basic + housing), between the limits.
+    Dim w As Currency
+    If InsuredWage > 0 Then
+        w = InsuredWage
+    ElseIf FullWage Then
+        w = Basic + Housing + OtherAllow
+    Else
+        w = Basic + Housing
+    End If
+    If MinWage > 0 And w > 0 And w < MinWage Then w = MinWage
+    If MaxWage > 0 And w > MaxWage Then w = MaxWage
+    InsuranceWage = w
 End Function
 
 Public Function AdvanceBalance(ByVal EmployeeID As Long) As Currency
@@ -64,7 +83,7 @@ Private Sub SaveLineAmounts(ByVal rs As DAO.Recordset)
     ' Recomputes GOSI and the net of the current record of rs (inside its Edit / AddNew).
     Dim wage As Currency, ee As Currency, er As Currency
     rs!NetPay = CalcPayLine(rs!Basic, rs!Housing, rs!OtherAllow, rs!Overtime, rs!Additions, rs!AbsenceDeduction, _
-                            rs!AdvanceDeduction, rs!OtherDeduction, rs!IsSaudi, wage, ee, er)
+                            rs!AdvanceDeduction, rs!OtherDeduction, rs!IsSaudi, Nz(rs!InsuredWage, 0), wage, ee, er)
     rs!GosiWage = wage
     rs!GosiEmployee = ee
     rs!GosiEmployer = er
@@ -85,6 +104,7 @@ Private Sub AddLines(ByVal RunID As Long)
         l!EmployeeName = Left$(e!EmployeeName, 100)
         l!CostCenterID = e!CostCenterID
         l!IsSaudi = Nz(e!IsSaudi, False)
+        l!InsuredWage = Nz(e!InsuredWage, 0)
         l!Basic = Nz(e!BasicSalary, 0)
         l!Housing = Nz(e!HousingAllowance, 0)
         l!OtherAllow = Nz(e!TransportAllowance, 0) + Nz(e!OtherAllowance, 0)
@@ -92,7 +112,7 @@ Private Sub AddLines(ByVal RunID As Long)
         ' the advance: the installment (or all of it), not more than the salary leaves
         advance = AdvanceBalance(e!EmployeeID)
         If Nz(e!AdvanceInstallment, 0) > 0 And advance > e!AdvanceInstallment Then advance = e!AdvanceInstallment
-        room = CalcPayLine(l!Basic, l!Housing, l!OtherAllow, 0, 0, 0, 0, 0, l!IsSaudi, wage, ee, er)
+        room = CalcPayLine(l!Basic, l!Housing, l!OtherAllow, 0, 0, 0, 0, 0, l!IsSaudi, l!InsuredWage, wage, ee, er)
         If advance > room Then advance = room
         If advance < 0 Then advance = 0
         l!AdvanceDeduction = advance
@@ -319,6 +339,7 @@ Public Sub PayrollLoad(ByVal frm As Access.Form)
     frm!txtGosiEE.Value = SettingValue("GosiEmployeeRate")
     frm!txtGosiER.Value = SettingValue("GosiEmployerRate")
     frm!txtGosiNonSaudi.Value = SettingValue("GosiNonSaudiRate")
+    frm!txtGosiMin.Value = SettingValue("GosiMinWage")
     frm!txtGosiMax.Value = SettingValue("GosiMaxWage")
     last = DbValue("SELECT TOP 1 PayrollRunID FROM PayrollRuns ORDER BY PayMonth DESC")
     If Not IsNull(last) Then
@@ -384,7 +405,7 @@ Public Sub PayrollLineChanged(ByVal lines As Access.Form)
     lines!NetPay.Value = CalcPayLine(Nz(lines!Basic.Value, 0), Nz(lines!Housing.Value, 0), Nz(lines!OtherAllow.Value, 0), _
                                    Nz(lines!Overtime.Value, 0), Nz(lines!Additions.Value, 0), Nz(lines!AbsenceDeduction.Value, 0), _
                                    Nz(lines!AdvanceDeduction.Value, 0), Nz(lines!OtherDeduction.Value, 0), _
-                                   Nz(lines!IsSaudi.Value, False), wage, ee, er)
+                                   Nz(lines!IsSaudi.Value, False), Nz(lines!InsuredWage.Value, 0), wage, ee, er)
     lines!GosiWage.Value = wage
     lines!GosiEmployee.Value = ee
     lines!GosiEmployer.Value = er
@@ -482,9 +503,18 @@ Public Sub SaveGosiRates(ByVal frm As Access.Form)
         ShowWarning "«ﬂ » «·Õœ «·√⁄·Ï ··√Ã— «·Œ«÷⁄ (0 = »·« Õœ)."
         Exit Sub
     End If
+    If Not IsNumeric(frm!txtGosiMin.Value) Or Nz(frm!txtGosiMin.Value, 0) < 0 Then
+        ShowWarning "«ﬂ » «·Õœ «·√œ‰Ï ·√Ã— «·«‘ —«ﬂ (0 = »·« Õœ)."
+        Exit Sub
+    End If
+    If Nz(frm!txtGosiMax.Value, 0) > 0 And Nz(frm!txtGosiMin.Value, 0) > Nz(frm!txtGosiMax.Value, 0) Then
+        ShowWarning "«·Õœ «·√œ‰Ï ·√Ã— «·«‘ —«ﬂ √ﬂ»— „‰ «·Õœ «·√⁄·Ï."
+        Exit Sub
+    End If
     CurrentDb.Execute "UPDATE Settings SET GosiEmployeeRate = " & Str$(frm!txtGosiEE.Value) & ", GosiEmployerRate = " & _
                       Str$(frm!txtGosiER.Value) & ", GosiNonSaudiRate = " & Str$(frm!txtGosiNonSaudi.Value) & _
-                      ", GosiMaxWage = " & Str$(frm!txtGosiMax.Value) & " WHERE SettingID = 1", dbFailOnError + dbSeeChanges
+                      ", GosiMaxWage = " & Str$(frm!txtGosiMax.Value) & ", GosiMinWage = " & Str$(frm!txtGosiMin.Value) & _
+                      " WHERE SettingID = 1", dbFailOnError + dbSeeChanges
     LogAction "GOSI_RATES", "Settings"
     ShowInfo " „ Õ›Ÿ ‰”» «· √„Ì‰« .  ıÿ»Û¯ﬁ ⁄·Ï «·„”Êœ«  ⁄‰œ  ⁄œÌ·Â« √Ê  —ÕÌ·Â«."
 End Sub
@@ -542,16 +572,23 @@ Public Function TestPayroll() As Boolean
         Debug.Print "[--] ··‘Â— «·„«÷Ì „”Ì— √Ê «·› —… „ﬁ›·…"
         GoTo Undo
     End If
-    net = CalcPayLine(5000, 1250, 500, 0, 0, 0, 0, 0, True, wage, ee, er)
-    CheckPay wage = 6250 And ee = 609.38 And er = 734.38 And net = 6140.62, "«· √„Ì‰«  ··”⁄ÊœÌ Ê’«›Ì «·—« »", _
-             passed, failed, report
-    net = CalcPayLine(50000, 0, 0, 0, 0, 0, 0, 0, False, wage, ee, er)
-    CheckPay wage = Nz(SettingValue("GosiMaxWage"), 45000) And ee = 0, "€Ì— «·”⁄ÊœÌ Ê«·Õœ «·√⁄·Ï ··√Ã—", passed, failed, report
+    CheckPay InsuranceWage(5000, 1250, 500, 0, False, 0, 45000) = 6250 And InsuranceWage(5000, 1250, 500, 0, True, 0, 0) = 6750 And _
+             InsuranceWage(5000, 1250, 500, 4000, True, 0, 0) = 4000 And InsuranceWage(1500, 0, 0, 0, True, 2700, 16700) = 2700 And _
+             InsuranceWage(20000, 0, 0, 0, True, 2700, 16700) = 16700 And InsuranceWage(0, 0, 0, 0, True, 2700, 0) = 0, _
+             "√Ã— «·«‘ —«ﬂ: «·”⁄ÊœÌ… Ê„’— Ê«·√Ã— «·„”ÃÛ¯· Ê«·Õœ«‰", passed, failed, report
+    If Not IsEgypt() And Nz(SettingValue("GosiMinWage"), 0) = 0 Then
+        net = CalcPayLine(5000, 1250, 500, 0, 0, 0, 0, 0, True, 0, wage, ee, er)
+        CheckPay wage = 6250 And ee = Round(6250 * Nz(SettingValue("GosiEmployeeRate"), 0), 2) And net = 6750 - ee, _
+                 "«· √„Ì‰«  ··„Ê«ÿ‰ Ê’«›Ì «·—« »", passed, failed, report
+    End If
+    net = CalcPayLine(50000, 0, 0, 0, 0, 0, 0, 0, False, 0, wage, ee, er)
+    CheckPay (wage = Nz(SettingValue("GosiMaxWage"), 45000) Or Nz(SettingValue("GosiMaxWage"), 45000) = 0) And ee = 0, _
+             "€Ì— «·„Ê«ÿ‰ Ê«·Õœ «·√⁄·Ï ··√Ã—", passed, failed, report
 
     CurrentDb.Execute "UPDATE Employees SET OnPayroll = False", dbFailOnError + dbSeeChanges
     emp = CurrentUserID()
     CurrentDb.Execute "UPDATE Employees SET OnPayroll = True, BasicSalary = 4000, HousingAllowance = 1000, " & _
-                      "TransportAllowance = 400, OtherAllowance = 0, IsSaudi = True, AdvanceInstallment = 500 " & _
+                      "TransportAllowance = 400, OtherAllowance = 0, IsSaudi = True, AdvanceInstallment = 500, InsuredWage = 5000 " & _
                       "WHERE EmployeeID = " & emp, dbFailOnError + dbSeeChanges
     box = Nz(DbValue("SELECT Min(CashBoxID) FROM CashBoxes WHERE IsActive <> 0"), 0)
     adv = AdvanceBalance(emp)
@@ -569,7 +606,8 @@ Public Function TestPayroll() As Boolean
     CurrentDb.Execute "UPDATE PayrollLines SET AdvanceDeduction = 500, Overtime = 100 WHERE PayrollRunID = " & runID, dbFailOnError + dbSeeChanges
     msg = PostPayroll(runID)
     net = Nz(DbValue("SELECT SumNet FROM qryPayrollTotals WHERE PayrollRunID = " & runID), 0)
-    CheckPay Len(msg) = 0 And net = 4000 + 1000 + 400 + 100 - 500 - 487.5 And AdvanceBalance(emp) = adv + 700 And _
+    CheckPay Len(msg) = 0 And net = 4000 + 1000 + 400 + 100 - 500 - Round(InsuranceWage(0, 0, 0, 5000, False, Nz(SettingValue("GosiMinWage"), 0), _
+             Nz(SettingValue("GosiMaxWage"), 45000)) * Nz(SettingValue("GosiEmployeeRate"), 0), 2) And AdvanceBalance(emp) = adv + 700 And _
              Not IsNull(DbValue("SELECT EntryID FROM JournalEntries WHERE SourceType = 'PAYROLL' AND SourceID = " & runID)), _
              " —ÕÌ· «·„”Ì—: «·’«›Ì ÊŒ’„ «·”·›… Ê«·ﬁÌœ " & msg, passed, failed, report
     CheckPay Len(DeletePayroll(runID)) > 0, "·« ÌıÕ–› „”Ì— „—ÕÛ¯·", passed, failed, report

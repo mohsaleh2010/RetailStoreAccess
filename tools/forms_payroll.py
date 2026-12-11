@@ -78,10 +78,11 @@ def layout_payroll(heads) -> FormModel:
            call='OpenScreen "frmEmployeePay"')
     # the GOSI rates (Settings)
     x = cm(4.0)
-    for name, caption, w, fmt in [("txtGosiEE", "حصة الموظف السعودي", 2.8, "0.00%"),
-                                  ("txtGosiER", "حصة المنشأة (سعودي)", 2.8, "0.00%"),
-                                  ("txtGosiNonSaudi", "المنشأة (غير سعودي)", 2.8, "0.00%"),
-                                  ("txtGosiMax", "الحد الأعلى للأجر", 2.8, "#,##0")]:
+    for name, caption, w, fmt in [("txtGosiEE", "حصة الموظف المواطن", 2.5, "0.00%"),
+                                  ("txtGosiER", "حصة المنشأة (مواطن)", 2.5, "0.00%"),
+                                  ("txtGosiNonSaudi", "المنشأة (غير مواطن)", 2.5, "0.00%"),
+                                  ("txtGosiMin", "الحد الأدنى للأجر", 2.3, "#,##0"),
+                                  ("txtGosiMax", "الحد الأعلى للأجر", 2.3, "#,##0")]:
         c = m.add(Control("text", name, x, cm(17.15), cm(w), cm(0.8), {"Format": fmt}))
         labelled(m, name, caption, c)
         x += cm(w) + cm(0.2)

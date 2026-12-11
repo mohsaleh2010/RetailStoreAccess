@@ -149,6 +149,7 @@ public partial class RetailDbContext : DbContext
             if (sqlServer) e.Property(x => x.GosiEmployerRate).HasColumnType("money"); else e.Property(x => x.GosiEmployerRate).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.GosiNonSaudiRate).HasColumnType("money"); else e.Property(x => x.GosiNonSaudiRate).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.GosiMaxWage).HasColumnType("money"); else e.Property(x => x.GosiMaxWage).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.GosiMinWage).HasColumnType("money"); else e.Property(x => x.GosiMinWage).HasColumnType("NUMERIC");
             e.Property(x => x.OpenSslPath).HasMaxLength(255);
             e.Property(x => x.ZatcaKeyFile).HasMaxLength(255);
             e.Property(x => x.ZatcaDeviceSerial).HasMaxLength(36);
@@ -237,6 +238,7 @@ public partial class RetailDbContext : DbContext
             if (sqlServer) e.Property(x => x.TransportAllowance).HasColumnType("money"); else e.Property(x => x.TransportAllowance).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.OtherAllowance).HasColumnType("money"); else e.Property(x => x.OtherAllowance).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.AdvanceInstallment).HasColumnType("money"); else e.Property(x => x.AdvanceInstallment).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.InsuredWage).HasColumnType("money"); else e.Property(x => x.InsuredWage).HasColumnType("NUMERIC");
             e.Property(x => x.NationalID).HasMaxLength(15);
             e.Property(x => x.IBAN).HasMaxLength(34);
             if (!sqlServer) e.HasIndex(x => x.Username).HasDatabaseName("Employees_UX_Username").IsUnique();
@@ -1101,6 +1103,7 @@ public partial class RetailDbContext : DbContext
             if (sqlServer) e.Property(x => x.AbsenceDeduction).HasColumnType("money"); else e.Property(x => x.AbsenceDeduction).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.AdvanceDeduction).HasColumnType("money"); else e.Property(x => x.AdvanceDeduction).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.OtherDeduction).HasColumnType("money"); else e.Property(x => x.OtherDeduction).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.InsuredWage).HasColumnType("money"); else e.Property(x => x.InsuredWage).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.GosiWage).HasColumnType("money"); else e.Property(x => x.GosiWage).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.GosiEmployee).HasColumnType("money"); else e.Property(x => x.GosiEmployee).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.GosiEmployer).HasColumnType("money"); else e.Property(x => x.GosiEmployer).HasColumnType("NUMERIC");

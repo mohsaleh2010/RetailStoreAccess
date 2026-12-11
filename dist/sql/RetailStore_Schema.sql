@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  102 tables, 1308 fields, 160 indexes, 239 relationships, 460 seed rows
+  102 tables, 1311 fields, 160 indexes, 239 relationships, 460 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -64,6 +64,7 @@ IF OBJECT_ID(N'dbo.Settings', N'U') IS NULL
         [GosiEmployerRate] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiEmployerRate] DEFAULT (0.1175),
         [GosiNonSaudiRate] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiNonSaudiRate] DEFAULT (0.02),
         [GosiMaxWage] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiMaxWage] DEFAULT (45000),
+        [GosiMinWage] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiMinWage] DEFAULT (0),
         [CreditBlockDays] SMALLINT NULL CONSTRAINT [DF_Settings_CreditBlockDays] DEFAULT (0),
         [EInvoiceEnabled] BIT NOT NULL CONSTRAINT [DF_Settings_EInvoiceEnabled] DEFAULT (0),
         [OpenSslPath] NVARCHAR(255) NULL,
@@ -169,6 +170,7 @@ IF OBJECT_ID(N'dbo.Employees', N'U') IS NULL
         [OtherAllowance] MONEY NOT NULL CONSTRAINT [DF_Employees_OtherAllowance] DEFAULT (0),
         [IsSaudi] BIT NOT NULL CONSTRAINT [DF_Employees_IsSaudi] DEFAULT (0),
         [AdvanceInstallment] MONEY NOT NULL CONSTRAINT [DF_Employees_AdvanceInstallment] DEFAULT (0),
+        [InsuredWage] MONEY NOT NULL CONSTRAINT [DF_Employees_InsuredWage] DEFAULT (0),
         [NationalID] NVARCHAR(15) NULL,
         [IBAN] NVARCHAR(34) NULL,
         [HireDate] DATETIME NULL,
@@ -1043,6 +1045,7 @@ IF OBJECT_ID(N'dbo.PayrollLines', N'U') IS NULL
         [AbsenceDeduction] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_AbsenceDeduction] DEFAULT (0),
         [AdvanceDeduction] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_AdvanceDeduction] DEFAULT (0),
         [OtherDeduction] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_OtherDeduction] DEFAULT (0),
+        [InsuredWage] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_InsuredWage] DEFAULT (0),
         [GosiWage] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_GosiWage] DEFAULT (0),
         [GosiEmployee] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_GosiEmployee] DEFAULT (0),
         [GosiEmployer] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_GosiEmployer] DEFAULT (0),
@@ -1924,6 +1927,8 @@ IF COL_LENGTH(N'dbo.Settings', N'GosiNonSaudiRate') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [GosiNonSaudiRate] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiNonSaudiRate] DEFAULT (0.02);
 IF COL_LENGTH(N'dbo.Settings', N'GosiMaxWage') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [GosiMaxWage] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiMaxWage] DEFAULT (45000);
+IF COL_LENGTH(N'dbo.Settings', N'GosiMinWage') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [GosiMinWage] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiMinWage] DEFAULT (0);
 IF COL_LENGTH(N'dbo.Settings', N'CreditBlockDays') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [CreditBlockDays] SMALLINT NULL CONSTRAINT [DF_Settings_CreditBlockDays] DEFAULT (0);
 IF COL_LENGTH(N'dbo.Settings', N'EInvoiceEnabled') IS NULL
@@ -2094,6 +2099,8 @@ IF COL_LENGTH(N'dbo.Employees', N'IsSaudi') IS NULL
     ALTER TABLE [dbo].[Employees] ADD [IsSaudi] BIT NOT NULL CONSTRAINT [DF_Employees_IsSaudi] DEFAULT (0);
 IF COL_LENGTH(N'dbo.Employees', N'AdvanceInstallment') IS NULL
     ALTER TABLE [dbo].[Employees] ADD [AdvanceInstallment] MONEY NOT NULL CONSTRAINT [DF_Employees_AdvanceInstallment] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Employees', N'InsuredWage') IS NULL
+    ALTER TABLE [dbo].[Employees] ADD [InsuredWage] MONEY NOT NULL CONSTRAINT [DF_Employees_InsuredWage] DEFAULT (0);
 IF COL_LENGTH(N'dbo.Employees', N'NationalID') IS NULL
     ALTER TABLE [dbo].[Employees] ADD [NationalID] NVARCHAR(15) NULL;
 IF COL_LENGTH(N'dbo.Employees', N'IBAN') IS NULL
@@ -3474,6 +3481,8 @@ IF COL_LENGTH(N'dbo.PayrollLines', N'AdvanceDeduction') IS NULL
     ALTER TABLE [dbo].[PayrollLines] ADD [AdvanceDeduction] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_AdvanceDeduction] DEFAULT (0);
 IF COL_LENGTH(N'dbo.PayrollLines', N'OtherDeduction') IS NULL
     ALTER TABLE [dbo].[PayrollLines] ADD [OtherDeduction] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_OtherDeduction] DEFAULT (0);
+IF COL_LENGTH(N'dbo.PayrollLines', N'InsuredWage') IS NULL
+    ALTER TABLE [dbo].[PayrollLines] ADD [InsuredWage] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_InsuredWage] DEFAULT (0);
 IF COL_LENGTH(N'dbo.PayrollLines', N'GosiWage') IS NULL
     ALTER TABLE [dbo].[PayrollLines] ADD [GosiWage] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_GosiWage] DEFAULT (0);
 IF COL_LENGTH(N'dbo.PayrollLines', N'GosiEmployee') IS NULL
@@ -4710,6 +4719,9 @@ ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_GosiNonSaudi
 IF OBJECT_ID(N'dbo.CK_Settings_GosiMaxWage', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_GosiMaxWage];
 ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_GosiMaxWage] CHECK ([GosiMaxWage] >=0);
+IF OBJECT_ID(N'dbo.CK_Settings_GosiMinWage', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_GosiMinWage];
+ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_GosiMinWage] CHECK ([GosiMinWage] >=0);
 IF OBJECT_ID(N'dbo.CK_Settings_CreditBlockDays', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_CreditBlockDays];
 ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_CreditBlockDays] CHECK ([CreditBlockDays] >=0);
@@ -4743,6 +4755,9 @@ ALTER TABLE [dbo].[Employees] WITH CHECK ADD CONSTRAINT [CK_Employees_OtherAllow
 IF OBJECT_ID(N'dbo.CK_Employees_AdvanceInstallment', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Employees] DROP CONSTRAINT [CK_Employees_AdvanceInstallment];
 ALTER TABLE [dbo].[Employees] WITH CHECK ADD CONSTRAINT [CK_Employees_AdvanceInstallment] CHECK ([AdvanceInstallment] >=0);
+IF OBJECT_ID(N'dbo.CK_Employees_InsuredWage', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Employees] DROP CONSTRAINT [CK_Employees_InsuredWage];
+ALTER TABLE [dbo].[Employees] WITH CHECK ADD CONSTRAINT [CK_Employees_InsuredWage] CHECK ([InsuredWage] >=0);
 IF OBJECT_ID(N'dbo.CK_Categories_TileColor', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Categories] DROP CONSTRAINT [CK_Categories_TileColor];
 ALTER TABLE [dbo].[Categories] WITH CHECK ADD CONSTRAINT [CK_Categories_TileColor] CHECK ([TileColor] IN (N'BLUE',N'GREEN',N'ORANGE',N'PURPLE',N'RED',N'INDIGO',N'TEAL',N'PINK',N'BROWN',N'GREY'));
@@ -5307,6 +5322,9 @@ ALTER TABLE [dbo].[PayrollLines] WITH CHECK ADD CONSTRAINT [CK_PayrollLines_Adva
 IF OBJECT_ID(N'dbo.CK_PayrollLines_OtherDeduction', N'C') IS NOT NULL
     ALTER TABLE [dbo].[PayrollLines] DROP CONSTRAINT [CK_PayrollLines_OtherDeduction];
 ALTER TABLE [dbo].[PayrollLines] WITH CHECK ADD CONSTRAINT [CK_PayrollLines_OtherDeduction] CHECK ([OtherDeduction] >=0);
+IF OBJECT_ID(N'dbo.CK_PayrollLines_InsuredWage', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[PayrollLines] DROP CONSTRAINT [CK_PayrollLines_InsuredWage];
+ALTER TABLE [dbo].[PayrollLines] WITH CHECK ADD CONSTRAINT [CK_PayrollLines_InsuredWage] CHECK ([InsuredWage] >=0);
 IF OBJECT_ID(N'dbo.CK_PayrollLines_GosiWage', N'C') IS NOT NULL
     ALTER TABLE [dbo].[PayrollLines] DROP CONSTRAINT [CK_PayrollLines_GosiWage];
 ALTER TABLE [dbo].[PayrollLines] WITH CHECK ADD CONSTRAINT [CK_PayrollLines_GosiWage] CHECK ([GosiWage] >=0);
@@ -8160,5 +8178,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (102 tables, 1308 fields, 160 indexes, 239 relationships, 460 seed rows).';
+PRINT N'RetailStore schema: done (102 tables, 1311 fields, 160 indexes, 239 relationships, 460 seed rows).';
 GO

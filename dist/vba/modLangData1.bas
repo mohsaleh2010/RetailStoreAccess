@@ -65,7 +65,6 @@ Private Sub D1_1()
     LangAdd "ßæÏ íßÊÈå ÇáßÇÔíÑ İíõÎÕã ãä ÇáİÇÊæÑÉ äÓÈÉ Ãæ ãÈáÛ¡ ÈÍÏ ÃÏäì æÚÏÏ ãÑÇÊ æİÊÑÉ ÓÑíÇä", "A code the cashier types to take a percent or an amount off the invoice, with a minimum, a number of uses and a validity period"
     LangAdd "ãÓíÑ ßá ÔåÑ ãä ãÈíÚÇÊ ÇáãäÏæÈíä Ãæ ÊÍÕíáÇÊåã¡ Ëã ÊÑÍíá ŞíÏåº ÇáÕÑİ ÈÓäÏ ÕÑİ äŞÏíÉ", "A run each month from the sales or collections of the sales reps, then posting its entry, payment with a cash payment voucher"
     LangAdd "ÇÚÊãÇÏ» íÍÌÒ ÇáßãíÉ İí ÇáãÎÒä¡ Ëã «ÅĞä ÇáÊÓáíã» ãä ÇáØáÈíÉ¡ Ëã ÇáİÇÊæÑÉ ãä ÇáÅĞä", "Approve reserves the quantities in the warehouse, then a delivery note from the order, then the invoice from the note"
-    LangAdd "ÇáÊÃãíäÇÊ Úáì ÇáÃÓÇÓí + ÇáÓßä: ÇáÓÚæÏí ÈÍÕÊí ÇáãæÙİ æÇáãäÔÃÉ¡ æÛíÑå ÈÍÕÉ ÇáãäÔÃÉ", "Social insurance on basic + housing: Saudis with the employee and employer shares, others with the employer share"
     LangAdd "ÑÕíÏ ßá ÍÓÇÈ ÚÇã íæã ÈÏÁ ÇáÊÔÛíá: ÑÃÓ ÇáãÇá¡ æÇáŞÑæÖ¡ æÇáãÓÊÍŞÇÊ¡ æÇáÃÕæá ÇáÃÎÑì", "The balance of each general account on the start-up day: capital, loans, accruals and other assets"
     LangAdd "áÇ ÊæÌÏ ÖÑíÈÉ ãÓÊÍŞÉ ááÓÏÇÏ İí åĞÇ ÇáÅŞÑÇÑ (ÇáÑÕíÏ ÇáÏÇÆä íõÑÍóøá ááÅŞÑÇÑ ÇáÊÇáí", "There is no VAT due for payment in this return (the credit balance is carried to the next return"
     LangAdd "ááÕäİ ÍÑßÇÊ İí åĞÇ ÇáãÎÒä: ÇáÑÕíÏ ÇáÇİÊÊÇÍí íßæä ŞÈá Ãí ÍÑßÉ. ÕÍøÍ ÇáßãíÉ ÈÇáÌÑÏ", "The product has moves in this warehouse: the opening balance comes before any move. Correct the quantity with a stock count"
@@ -134,10 +133,10 @@ Private Sub D1_1()
     LangAdd "ÇáÃÑÕÏÉ ÇáÏÇÆäÉ (ÑÃÓ ÇáãÇá æÇáÇáÊÒÇãÇÊ) ÃßÈÑ ãä ÇáãÏíäÉ ÈåĞÇ ÇáãÈáÛ", "The credit balances (capital and liabilities) exceed the debit balances by this amount"
     LangAdd "ÇáÑÕíÏ ÇáÇİÊÊÇÍí íõÓÌóøá ãÑÉ æÇÍÏÉ ŞÈá Ãí ÍÑßÉ Úáì ÇáãäÊÌ İí ÇáãÎÒä", "The opening balance is recorded once, before any move of the product in the warehouse"
     LangAdd "ÊÓÌíá ÇáÔíß íÓÏÏ ÑÕíÏ ÇáÚãíá Ãæ ÇáãæÑÏ¡ Ëã íõÍÕóøá İí ÇáÈäß Ãæ íÑÊÏ", "Recording the cheque pays the balance of the customer or supplier, then it is collected in the bank or bounces"
+    LangAdd "ÍÓÇÈ ÇáÃÕá ÍÓÇÈ İÑÚí ãä ÇáÃÕæá ÛíÑ ÇáãÊÏÇæáÉ (12)¡ ÛíÑ ãÌãÚ ÇáÅåáÇß", "The asset account is a sub-account of the non-current assets (12), not the accumulated depreciation"
 End Sub
 
 Private Sub D1_2()
-    LangAdd "ÍÓÇÈ ÇáÃÕá ÍÓÇÈ İÑÚí ãä ÇáÃÕæá ÛíÑ ÇáãÊÏÇæáÉ (12)¡ ÛíÑ ãÌãÚ ÇáÅåáÇß", "The asset account is a sub-account of the non-current assets (12), not the accumulated depreciation"
     LangAdd "áã ÊõÚíóøä ßáãÉ ãÑæÑ áåĞÇ ÇáãÓÊÎÏã ÈÚÏ. ÇØáÈ ãä ãÏíÑ ÇáäÙÇã ÊÚííäåÇ", "No password is set for this user yet. Ask the system administrator to set one"
     LangAdd "ãÇ ÑõÈØ ÈÇáİÇÊæÑÉ ãä ÓäÏÇÊ ÇáŞÈÖ æãÑÊÌÚÇÊåÇ¡ æíÓÏÏ ÇáÃŞÓÇØ ÈÊÑÊíÈåÇ", "What receipt vouchers and returns linked to the invoice, paying the instalments in their order"
     LangAdd "íÌÈ Ãä íßæä ÇáÈÑäÇãÌ ãÛáŞğÇ Úáì ßá ÇáÃÌåÒÉ ÇáÃÎÑì. åá ÊÑíÏ ÇáãÊÇÈÚÉ", "The program must be closed on all other computers. Do you want to continue"
@@ -198,6 +197,7 @@ Private Sub D1_2()
     LangAdd "ÍĞİ ÌÏæá ÇáÃŞÓÇØ¿ ÓäÏÇÊ ÇáŞÈÖ ÇáãÍÕóøáÉ ÊÈŞì ãÑÈæØÉ ÈÇáİÇÊæÑÉ", "Delete the instalment plan? The receipt vouchers collected stay linked to the invoice"
     LangAdd "ÛíÑ ãæÌæÏÉ Úáì åĞÇ ÇáÌåÇÒ. ÇÎÊÑåÇ ãä ÌÏíÏ İí ÅÚÏÇÏÇÊ ÇáãáÕŞÇÊ", "does not exist on this computer. Choose it again in the label settings"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÚÏíá ÃÓÚÇÑ ÇáÈíÚ. ÇãÓÍ ÚãæÏ «ÓÚÑ ÇáÈíÚ ÇáÌÏíÏ", "You do not have the permission to change sale prices. Clear the column New sale price"
+    LangAdd "ãä ÇáÑÇÊÈ): ÇáãæÇØä ÈÍÕÊí ÇáãæÙİ æÇáãäÔÃÉ¡ æÛíÑå ÈÍÕÉ ÇáãäÔÃÉ", "from the salary): a citizen with the employee and employer shares, others with the employer share"
     LangAdd "ÃÕäÇİ ãÚİÇÉ Ãæ ÈäÓÈÉ ÕİÑíÉ: ÊÍÊÇÌ ÓÈÈ ÇáÅÚİÇÁ¡ æáã íõÏÚã ÈÚÏ", "Exempt or zero-rated items: they need an exemption reason, not supported yet"
     LangAdd "ÖÑíÈÉ ÇáŞíãÉ ÇáãÖÇİÉ ÇáãÑÍóøáÉ ãä ÇáİÊÑÇÊ ÇáÓÇÈŞÉ (ÑÕíÏ ÏÇÆä", "VAT carried from previous periods (credit balance"
     LangAdd "ŞÇÚÏÉ ÇáÎÇÏã áíÓ İíåÇ ßá ÇáÌÏÇæá: ÔÛøá «ÊÌåíÒ ÇáŞÇÚÏÉ» ÃæáğÇ", "The server database lacks some tables: run Set up the database first"
@@ -262,6 +262,7 @@ End Sub
 Private Sub D1_3()
     LangAdd "Úáì ÇáÃÕá ŞíæÏ ÅåáÇß: áÇ ÊÊÛíÑ ÈíÇäÇÊå ÇáãÇáíÉ æáÇ íõÍĞİ", "The asset has depreciation entries: its financial data do not change and it is not deleted"
     LangAdd "ßã ÍÈÉ (ÇáæÍÏÉ ÇáÕÛÑì ááÕäİ) İí åĞå ÇáæÍÏÉº ãËÇá: ßÑÊæäÉ", "How many pieces (the smallest unit) are in this unit, example: carton"
+    LangAdd "áÇ ÊæÌÏ ÇÔÊÑÇßÇÊ ÊÃãíäÇÊ İí ãÓíÑÇÊ ãÑÍóøáÉ İí åĞå ÇáİÊÑÉ", "No social insurance contributions in posted payrolls in this period"
     LangAdd "áÇ íÊÛíÑ ÑŞã ÍÓÇÈ ãÍİæÙ. ÃäÔÆ ÍÓÇÈğÇ ÌÏíÏğÇ æÚØøá ÇáŞÏíã", "A saved account number does not change. Create a new account and deactivate the old one"
     LangAdd "áßá ÚãáÉ ÓÚÑ æÇÍÏ İí Çáíæãº ÚãáÉ ÇáÈÑäÇãÌ áÇ ÊÍÊÇÌ ÓÚÑğÇ", "Each currency has one rate a day, the program currency needs no rate"
 End Sub

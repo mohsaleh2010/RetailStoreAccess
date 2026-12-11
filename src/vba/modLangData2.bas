@@ -88,6 +88,7 @@ Private Sub D2_1()
     LangAdd "منصة فاتورة ترد عند الإرسال، فلا حاجة لتحديث الحالة", "Fatoora answers when a document is sent, there is no status to refresh"
     LangAdd "هل تريد إلغاء الفاتورة الحالية والبدء بفاتورة جديدة", "Do you want to cancel the current invoice and start a new one"
     LangAdd "اختر فاتورة الشراء ثم حدد الكميات التي تعود للمورد", "Choose the purchase invoice, then set the quantities going back to the supplier"
+    LangAdd "اشتراكات التأمينات الاجتماعية (حصة الموظف والمنشأة", "Social insurance contributions (employee and employer shares"
     LangAdd "البيع الآجل يحتاج عميلًا مسجلًا. اختر العميل أولًا", "A credit sale needs a registered customer. Choose the customer first"
     LangAdd "التحويلات البنكية في الفواتير والسندات تُقيَّد فيه", "Bank transfers in invoices and vouchers are recorded in it"
     LangAdd "المبالغ لا تكون سالبة: اكتب المبلغ في الجانب الآخر", "Amounts are never negative: type the amount on the other side"
@@ -123,6 +124,7 @@ Private Sub D2_1()
     LangAdd "للأمر إذن استلام لم يُرحَّل. رحّله أو احذفه أولًا", "The order has a receipt note not posted. Post or delete it first"
     LangAdd "مبيعات هذا المستخدم لعميل بلا مندوب تُنسب للمندوب", "The sales of this user to a customer without a sales rep go to the sales rep"
     LangAdd "من يصرف من كل صندوق ويصفّيه ويستلم التحويلات إليه", "Who pays from each box, closes it and receives the transfers to it"
+    LangAdd "ونسب التأمينات، والفاتورة الإلكترونية لهذه الدولة", "the social insurance rates and the e-invoicing of this country"
     LangAdd "يُعتمد الإقرار بعد انتهاء فترته: اختر تاريخًا بعد", "The return is approved after its period ends: choose a date after"
     LangAdd "يُنشأ إذن التسليم من طلبية معتمدة لم تُسلَّم كلها", "A delivery note is made from an approved order not fully delivered"
     LangAdd "اقتراح الشراء: الأصناف التي وصلت لحد إعادة الطلب", "Purchase suggestion: products at their reorder level"
@@ -133,11 +135,11 @@ Private Sub D2_1()
     LangAdd "غير متاح في ملف ACCDE. غيّر كلمة المرور من نسختك", "Not available in an ACCDE file. Change the password from your copy"
     LangAdd "لتصحيح الكمية الآن استخدم الجرد أو الإضافة/الخصم", "To correct the quantity now use the stock count or the addition/deduction"
     LangAdd "لهذا الحساب حسابات تابعة. احذفها أو انقلها أولًا", "This account has sub-accounts. Delete them or move them first"
-    LangAdd "مدير النظام يفتح كل الشاشات بكل الصلاحيات دائمًا", "The system administrator always opens every screen with every permission"
-    LangAdd "مستندات الفاتورة الإلكترونية (المقبولة والمرفوضة", "E-invoicing documents (accepted and rejected"
 End Sub
 
 Private Sub D2_2()
+    LangAdd "مدير النظام يفتح كل الشاشات بكل الصلاحيات دائمًا", "The system administrator always opens every screen with every permission"
+    LangAdd "مستندات الفاتورة الإلكترونية (المقبولة والمرفوضة", "E-invoicing documents (accepted and rejected"
     LangAdd "هذا الصنف لا يتابع المخزون، فلا يُصرف ولا يُستلم", "This item does not track stock, so it is not issued or received"
     LangAdd "إذا لم تكن عليه قيود ألغِ «حساب فرعي» فيه أولًا", "If it has no entries, clear Sub-account on it first"
     LangAdd "إلغاء الجرد الحالي؟ لن تتغير أي كمية في المخزون", "Cancel the current count? No stock quantity will change"
@@ -178,6 +180,7 @@ Private Sub D2_2()
     LangAdd "اختر نوع الإذن: تسليم لعميل أو استلام من مورد", "Choose the note type: delivery to a customer or receipt from a supplier"
     LangAdd "الباقي من الفاتورة بعد ما رُبط بها ومرتجعاتها", "What remains of the invoice after what was linked to it and its returns"
     LangAdd "التقارير المحاسبية تحتاج صلاحية «قيود اليومية", "The accounting reports need the permission Journal entries"
+    LangAdd "الحد الأدنى لأجر الاشتراك أكبر من الحد الأعلى", "The minimum insured wage is above the maximum"
     LangAdd "المبيعات المحلية الخاضعة للضريبة بالسعر العام", "Local sales taxed at the general rate"
     LangAdd "المرتجعات على هذه الفاتورة (نقر مزدوج للطباعة", "Returns on this invoice (double-click to print"
     LangAdd "الواردات من السلع (المسددة ضريبتها في الجمارك", "Imported goods (VAT paid at customs"
@@ -227,6 +230,7 @@ Private Sub D2_2()
     LangAdd "ليست لديك صلاحية خط السير وزيارات المندوبين", "You do not have the permission for rep routes and visits"
     LangAdd "مقفلة: صافي الربح المرحَّل للأرباح المحتجزة", "Closed: net profit carried to retained earnings"
     LangAdd "ملف المفتاح الخاص للجهاز (يبقى على جهاز آمن", "Private key file of the device (kept on a safe computer"
+    LangAdd "من الراتب؛ مصر: الأجر المسجَّل في التأمينات", "from the salary. Egypt: the wage registered with the social insurance"
     LangAdd "منتج سطر المرتجع يختلف عن منتج السطر الأصلي", "The product of the return line differs from the product of the original line"
     LangAdd "هذا الصنف لا يتابع المخزون، فلا يُستلم بإذن", "This product does not follow stock, so it is not received by a note"
     LangAdd "إجمالي فاتورة الشراء لا يساوي مجموع أسطرها", "The purchase invoice total does not equal the sum of its lines"
@@ -254,13 +258,13 @@ Private Sub D2_2()
     LangAdd "ملف المفتاح الخاص غير موجود على هذا الجهاز", "The private key file is not on this computer"
     LangAdd "منصة فاتورة (هيئة الزكاة والضريبة والجمارك", "the Fatoora platform (ZATCA"
     LangAdd "نسبة الخصم: صنف واحد؛ فارغ مع فراغ التصنيف", "Discount percent: one product, empty with no category"
+End Sub
+
+Private Sub D2_3()
     LangAdd "نسبة من الفاتورة بعد خصومات الأسطر والعروض", "A percent of the invoice after the line and promotion discounts"
     LangAdd "يوجد حقل مطلوب فارغ. أكمل البيانات ثم احفظ", "A required field is empty. Complete the data, then save"
     LangAdd "يُسجَّل إهلاك الشهر في آخر يوم منه أو بعده", "The depreciation of a month is recorded on its last day or later"
     LangAdd "إجمالي فاتورة البيع لا يساوي مجموع أسطرها", "The sales invoice total does not equal the sum of its lines"
-End Sub
-
-Private Sub D2_3()
     LangAdd "إلغاء التحويل يعيد المبلغ للصندوق المرسِل", "cancelling a transfer returns the amount to the sending box"
     LangAdd "اختر الحساب الرئيسي الذي يتبعه هذا الحساب", "Choose the main account this account belongs to"
     LangAdd "اعتماد أمر الشراء؟ تُحسب كمياته تحت الطلب", "Approve the purchase order? Its quantities count as on order"
@@ -377,18 +381,14 @@ Private Sub D2_3()
     LangAdd "سطر في الإذن لا يطابق سطرًا في الطلبية", "A note line does not match a line of the order"
     LangAdd "سطر لا ينتمي إلى فاتورة الشراء الأصلية", "A line that does not belong to the original purchase invoice"
     LangAdd "سعر الحبة في القائمة يجعل سعر الكرتونة", "A piece price in the list makes the carton price"
-    LangAdd "سعودي (التأمينات بحصتي الموظف والمنشأة", "Saudi (social insurance with the employee and employer shares"
-    LangAdd "لا تملك صلاحية تسجيل مرتجعات المشتريات", "You do not have the permission to record purchase returns"
-    LangAdd "وهذا الجهاز يعمل على ملف Access القديم", "and this PC works on the old Access file"
-    LangAdd "أدخل تاريخ اعتماد الإقرار (يوم تقديمه", "Enter the approval date of the return (the day it is filed"
 End Sub
 
 Private Sub D2_4()
+    LangAdd "لا تملك صلاحية تسجيل مرتجعات المشتريات", "You do not have the permission to record purchase returns"
+    LangAdd "مواطن (التأمينات بحصتي الموظف والمنشأة", "Citizen (social insurance with the employee and employer shares"
+    LangAdd "وهذا الجهاز يعمل على ملف Access القديم", "and this PC works on the old Access file"
+    LangAdd "أدخل تاريخ اعتماد الإقرار (يوم تقديمه", "Enter the approval date of the return (the day it is filed"
     LangAdd "أدخل تاريخ السداد والمبلغ وحساب البنك", "Enter the payment date, the amount and the bank account"
     LangAdd "اختر الحجم والإضافات، ثم «إضافة للطلب", "Choose the size and extras, then Add to order"
     LangAdd "اسم المستخدم أو كلمة المرور غير صحيحة", "The user name or the password is wrong"
-    LangAdd "اعتماد الطلبية وحجز كمياتها في المخزن", "Approve the order and reserve its quantities in the warehouse"
-    LangAdd "اكتب الكميات والتكلفة، ثم «استيراد من", "Write the quantities and costs, then Import from"
-    LangAdd "اكتب رمز التحقق (OTP) من بوابة فاتورة", "Enter the verification code (OTP) from the Fatoora portal"
-    LangAdd "الحسابات والعملاء والموردون والصناديق", "Accounts, customers, suppliers and cash boxes"
 End Sub

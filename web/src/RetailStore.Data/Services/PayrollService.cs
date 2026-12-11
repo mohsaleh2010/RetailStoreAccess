@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using RetailStore.Data.Entities;
 using RetailStore.Data.Journal;
+using RetailStore.Domain.Common;
 
 namespace RetailStore.Data.Services;
 
@@ -17,7 +18,7 @@ public sealed record PayrollRunRow(int PayrollRunID, string RunNumber, DateTime 
 public sealed record PayrollLineRow(int PayrollLineID, int EmployeeID, string EmployeeName, bool IsSaudi, decimal Basic, decimal Housing,
                                     decimal OtherAllow, decimal Overtime, decimal Additions, decimal AbsenceDeduction,
                                     decimal AdvanceDeduction, decimal OtherDeduction, decimal GosiWage, decimal GosiEmployee,
-                                    decimal GosiEmployer, decimal NetPay, string? Notes)
+                                    decimal GosiEmployer, decimal NetPay, string? Notes, decimal InsuredWage = 0)
 {
     /// <summary>PayrollSheetQuery.Gross.</summary>
     public decimal Gross => Basic + Housing + OtherAllow + Overtime + Additions;
@@ -40,8 +41,10 @@ public sealed record PayrollTotals(int LineCount, decimal SumSalaries, decimal S
 /// <summary>A run with its lines by employee name and their totals.</summary>
 public sealed record PayrollRunView(PayrollRunRow Run, List<PayrollLineRow> Lines, PayrollTotals Totals);
 
-/// <summary>The GOSI rates of the settings (Settings.GosiEmployeeRate / GosiEmployerRate / GosiNonSaudiRate / GosiMaxWage).</summary>
-public sealed record GosiRates(decimal EmployeeRate, decimal EmployerRate, decimal NonSaudiRate, decimal MaxWage);
+/// <summary>The GOSI rates of the settings (Settings.GosiEmployeeRate / GosiEmployerRate / GosiNonSaudiRate / GosiMaxWage /
+/// GosiMinWage); FullWage = Egypt (docs/116): the wage without an insured wage is basic + housing + the other allowances.</summary>
+public sealed record GosiRates(decimal EmployeeRate, decimal EmployerRate, decimal NonSaudiRate, decimal MaxWage, decimal MinWage = 0,
+                               bool FullWage = false);
 
 /// <summary>The amounts of a line (CalcPayLine): the net, the GOSI wage and the two shares.</summary>
 public readonly record struct PayAmounts(decimal Net, decimal Wage, decimal GosiEmployee, decimal GosiEmployer);
@@ -83,7 +86,8 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
     // ------------------------------------------------------------------ amounts
 
     /// <summary>The GOSI rates of the settings.</summary>
-    public static GosiRates RatesOf(Settings s) => new(s.GosiEmployeeRate, s.GosiEmployerRate, s.GosiNonSaudiRate, s.GosiMaxWage);
+    public static GosiRates RatesOf(Settings s) => new(s.GosiEmployeeRate, s.GosiEmployerRate, s.GosiNonSaudiRate, s.GosiMaxWage,
+                                                       s.GosiMinWage, CountryRules.Normalize(s.CountryCode) == "EG");
 
     public async Task<GosiRates> RatesAsync()
     {
@@ -91,17 +95,43 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
         return RatesOf(await SettingsReader.ReadAsync(db));
     }
 
-    /// <summary>modPayroll.CalcPayLine (= tools/sim.py Store.payroll_line): the GOSI wage = basic + housing, at most the maximum
-    /// (0 = none); a Saudi pays the employee rate and the employer the employer rate, another only the employer the non-Saudi
+    /// <summary>modPayroll.InsuranceWage (= tools/sim.py Store.insurance_wage, docs/116): the insured wage of the employee when
+    /// typed, else the salary (Egypt: basic + housing + the other allowances; Saudi Arabia: basic + housing), at least the minimum
+    /// (a wage of 0 stays 0), at most the maximum (0 = no limit).</summary>
+    public static decimal InsuranceWage(decimal basic, decimal housing, decimal otherAllow, decimal insuredWage, bool fullWage,
+                                        decimal minWage, decimal maxWage)
+    {
+        decimal w;
+        if (insuredWage > 0)
+        {
+            w = insuredWage;
+        }
+        else if (fullWage)
+        {
+            w = basic + housing + otherAllow;
+        }
+        else
+        {
+            w = basic + housing;
+        }
+        if (minWage > 0 && w > 0 && w < minWage)
+        {
+            w = minWage;
+        }
+        if (maxWage > 0 && w > maxWage)
+        {
+            w = maxWage;
+        }
+        return w;
+    }
+
+    /// <summary>modPayroll.CalcPayLine (= tools/sim.py Store.payroll_line): the GOSI wage = InsuranceWage; a citizen (IsSaudi) pays the employee rate and the employer the employer rate, another only the employer the non-Saudi
     /// rate (VBA Round: half to even); net = gross - absence - advance - penalties - the employee's share.</summary>
     public static PayAmounts CalcPayLine(GosiRates rates, decimal basic, decimal housing, decimal otherAllow, decimal overtime,
-                                         decimal additions, decimal absence, decimal advance, decimal otherDed, bool isSaudi)
+                                         decimal additions, decimal absence, decimal advance, decimal otherDed, bool isSaudi,
+                                         decimal insuredWage = 0)
     {
-        decimal wage = basic + housing;
-        if (rates.MaxWage > 0 && wage > rates.MaxWage)
-        {
-            wage = rates.MaxWage;
-        }
+        decimal wage = InsuranceWage(basic, housing, otherAllow, insuredWage, rates.FullWage, rates.MinWage, rates.MaxWage);
         decimal ee = isSaudi ? Math.Round(wage * rates.EmployeeRate, 2, MidpointRounding.ToEven) : 0;
         decimal er = Math.Round(wage * (isSaudi ? rates.EmployerRate : rates.NonSaudiRate), 2, MidpointRounding.ToEven);
         decimal net = basic + housing + otherAllow + overtime + additions - absence - advance - otherDed - ee;
@@ -112,7 +142,7 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
     private static void SaveLineAmounts(PayrollLines l, GosiRates rates)
     {
         var a = CalcPayLine(rates, l.Basic, l.Housing, l.OtherAllow, l.Overtime, l.Additions, l.AbsenceDeduction, l.AdvanceDeduction,
-                            l.OtherDeduction, l.IsSaudi);
+                            l.OtherDeduction, l.IsSaudi, l.InsuredWage);
         l.NetPay = a.Net;
         l.GosiWage = a.Wage;
         l.GosiEmployee = a.GosiEmployee;
@@ -149,7 +179,7 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
             .OrderBy(l => l.EmployeeName, StringComparer.Ordinal)
             .Select(l => new PayrollLineRow(l.PayrollLineID, l.EmployeeID, l.EmployeeName ?? "", l.IsSaudi, l.Basic, l.Housing, l.OtherAllow,
                                             l.Overtime, l.Additions, l.AbsenceDeduction, l.AdvanceDeduction, l.OtherDeduction, l.GosiWage,
-                                            l.GosiEmployee, l.GosiEmployer, l.NetPay, l.Notes)).ToList();
+                                            l.GosiEmployee, l.GosiEmployer, l.NetPay, l.Notes, l.InsuredWage)).ToList();
         return new PayrollRunView(Row(r, lines.Count, lines.Sum(l => l.NetPay)), lines, PayrollTotals.Of(lines));
     }
 
@@ -193,7 +223,7 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
             {
                 PayrollRunID = runId, EmployeeID = e.EmployeeID,
                 EmployeeName = e.EmployeeName.Length > 100 ? e.EmployeeName[..100] : e.EmployeeName, CostCenterID = e.CostCenterID,
-                IsSaudi = e.IsSaudi, Basic = e.BasicSalary, Housing = e.HousingAllowance, OtherAllow = e.TransportAllowance + e.OtherAllowance,
+                IsSaudi = e.IsSaudi, InsuredWage = e.InsuredWage, Basic = e.BasicSalary, Housing = e.HousingAllowance, OtherAllow = e.TransportAllowance + e.OtherAllowance,
                 Overtime = 0, Additions = 0, AbsenceDeduction = 0, OtherDeduction = 0,
             };
             decimal advance = await TreasuryService.AdvanceBalanceAsync(db, e.EmployeeID);
@@ -201,7 +231,7 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
             {
                 advance = e.AdvanceInstallment;
             }
-            decimal room = CalcPayLine(rates, l.Basic, l.Housing, l.OtherAllow, 0, 0, 0, 0, 0, l.IsSaudi).Net;
+            decimal room = CalcPayLine(rates, l.Basic, l.Housing, l.OtherAllow, 0, 0, 0, 0, 0, l.IsSaudi, l.InsuredWage).Net;
             if (advance > room)
             {
                 advance = room;
@@ -584,9 +614,9 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
     }
 
     /// <summary>modPayroll.SaveGosiRates: the rates of the coming payrolls (a posted payroll keeps its amounts). The three rates are
-    /// fractions (0.0975 = 9.75%), the maximum wage 0 = none.</summary>
+    /// fractions (0.0975 = 9.75%), the maximum wage 0 = none; the minimum insured wage (docs/116) 0 = none, null = kept.</summary>
     public async Task<StockResult> SaveGosiRatesAsync(ActingUser user, decimal? employeeRate, decimal? employerRate, decimal? nonSaudiRate,
-                                                      decimal? maxWage)
+                                                      decimal? maxWage, decimal? minWage = null)
     {
         string msg = await CanPayrollAsync(user.EmployeeID, ScreenAction.Edit);
         if (msg.Length > 0)
@@ -610,10 +640,20 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
         }
         await using var db = await factory.CreateDbContextAsync();
         var s = await db.Settings.FirstAsync(x => x.SettingID == 1);
+        decimal min = minWage ?? s.GosiMinWage;
+        if (min < 0)
+        {
+            return StockResult.Refused("اكتب الحد الأدنى لأجر الاشتراك (0 = بلا حد).");
+        }
+        if (maxWage > 0 && min > maxWage)
+        {
+            return StockResult.Refused("الحد الأدنى لأجر الاشتراك أكبر من الحد الأعلى.");
+        }
         s.GosiEmployeeRate = employeeRate!.Value;
         s.GosiEmployerRate = employerRate!.Value;
         s.GosiNonSaudiRate = nonSaudiRate!.Value;
         s.GosiMaxWage = maxWage.Value;
+        s.GosiMinWage = min;
         Audit.LogAction(db, user, "GOSI_RATES", "Settings");
         await db.SaveChangesAsync();
         return new StockResult(SaveStatus.Saved, "");

@@ -184,7 +184,7 @@ WEB_FORM_LAYOUT = {
     "frmEmployeePay": dict(noun="راتب الموظف", new="", mode="dialog", style="sections", sections=[
         ("الموظف", ["EmployeeName", "OnPayroll", "IsSaudi", "HireDate", "NationalID", "IBAN", "CostCenterID"]),
         ("الراتب والبدلات", ["BasicSalary", "HousingAllowance", "TransportAllowance", "OtherAllowance", "AdvanceInstallment",
-                             "lblPayNote"]),
+                             "InsuredWage", "lblPayNote"]),
     ]),
     "frmExpenses": dict(noun="المصروف", new="مصروف جديد", mode="dialog", style="sections", sections=[
         ("المصروف", ["ExpenseNumber", "ExpenseDate", "ExpenseTypeID", "SupplierInvoiceRef", "Description"]),

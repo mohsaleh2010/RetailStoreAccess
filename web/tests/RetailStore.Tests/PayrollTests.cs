@@ -64,6 +64,39 @@ public class PayrollTests
         Assert.Equal(1000.12m, PayrollService.CalcPayLine(Rates with { EmployeeRate = 0.1000125m }, 10000, 0, 0, 0, 0, 0, 0, 0, true).GosiEmployee);
     }
 
+    /// <summary>docs/116: the insured wage and the Egyptian shares (11 % / 18.75 %, 2,700 to 16,700), as tests/test_insurance_eg.py.</summary>
+    [Fact]
+    public async Task Egyptian_social_insurance_takes_the_insured_wage_between_the_limits()
+    {
+        var eg = new GosiRates(0.11m, 0.1875m, 0, 16700, 2700, FullWage: true);
+        var a = PayrollService.CalcPayLine(eg, 4000, 1000, 500, 0, 0, 0, 0, 0, true);
+        Assert.Equal((5500m, 605m, 1031.25m, 4895m), (a.Wage, a.GosiEmployee, a.GosiEmployer, a.Net));
+        Assert.Equal(2700m, PayrollService.CalcPayLine(eg, 2000, 0, 0, 0, 0, 0, 0, 0, true).Wage);
+        Assert.Equal(16700m, PayrollService.CalcPayLine(eg, 20000, 0, 0, 0, 0, 0, 0, 0, true).Wage);
+        var b = PayrollService.CalcPayLine(eg, 20000, 0, 0, 0, 0, 0, 0, 0, true, 8000);
+        Assert.Equal((8000m, 880m, 1500m), (b.Wage, b.GosiEmployee, b.GosiEmployer));
+        Assert.Equal(0m, PayrollService.InsuranceWage(0, 0, 0, 0, true, 2700, 0));
+        Assert.Equal(6250m, PayrollService.CalcPayLine(Rates, 5000, 1250, 500, 0, 0, 0, 0, 0, true).Wage);
+
+        using var s = new Store();
+        Assert.Equal("اكتب الحد الأدنى لأجر الاشتراك (0 = بلا حد).",
+                     (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 0.11m, 0.1875m, 0, 16700, -1)).Message);
+        Assert.Equal("الحد الأدنى لأجر الاشتراك أكبر من الحد الأعلى.",
+                     (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 0.11m, 0.1875m, 0, 16700, 20000)).Message);
+        Assert.Equal(SaveStatus.Saved, (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 0.11m, 0.1875m, 0, 16700, 2700)).Status);
+        await using (var db = s.Db.CreateDbContext())
+        {
+            var me = db.Employees.First(e => e.EmployeeID == TestDb.Admin.EmployeeID);
+            me.InsuredWage = 6000;
+            await db.SaveChangesAsync();
+        }
+        var pm = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddDays(-1);
+        var run = await s.Payroll.CreateAsync(TestDb.Admin, pm);
+        var line = (await s.Payroll.RunAsync(run.Id))!.Lines.Single();
+        Assert.Equal((6000m, 6000m, 660m), (line.InsuredWage, line.GosiWage, line.GosiEmployee));
+        Assert.Equal(2700m, (await s.Payroll.RatesAsync()).MinWage);
+    }
+
     [Fact]
     public async Task A_payroll_is_made_posted_paid_and_taken_back_as_in_access()
     {
@@ -135,7 +168,7 @@ public class PayrollTests
         Assert.Equal("النسبة بين 0% و 100%.", (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 1, 0.1m, 0.02m, 45000)).Message);
         Assert.Equal("اكتب الحد الأعلى للأجر الخاضع (0 = بلا حد).", (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 0.1m, 0.1m, 0.02m, -1)).Message);
         Assert.Equal(SaveStatus.Saved, (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 0.1m, 0.12m, 0.03m, 0)).Status);
-        Assert.Equal(new GosiRates(0.1m, 0.12m, 0.03m, 0), await s.Payroll.RatesAsync());
+        Assert.Equal(new GosiRates(0.1m, 0.12m, 0.03m, 0), (await s.Payroll.RatesAsync()) with { MinWage = 0, FullWage = false });
         Assert.Equal(1m, PayrollService.CalcPayLine(await s.Payroll.RatesAsync(), 100000, 0, 0, 0, 0, 0, 0, 0, true).Wage / 100000);
     }
 

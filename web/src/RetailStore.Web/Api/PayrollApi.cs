@@ -9,8 +9,10 @@ public sealed record PayrollRunRequest(DateTime Month);
 /// <summary>The payment of a posted payroll: the day, BANK or CASHBOX, and the bank or the box.</summary>
 public sealed record PayrollPayRequest(DateTime? PaidDate, string? PaidFrom, int? BankID, int? CashBoxID);
 
-/// <summary>The GOSI rates as fractions (0.0975 = 9.75 %) and the maximum GOSI wage (0 = none).</summary>
-public sealed record GosiRatesRequest(decimal? EmployeeRate, decimal? EmployerRate, decimal? NonSaudiRate, decimal? MaxWage);
+/// <summary>The GOSI rates as fractions (0.0975 = 9.75 %), the maximum GOSI wage (0 = none) and the minimum insured wage (docs/116:
+/// 0 = none, left out = kept).</summary>
+public sealed record GosiRatesRequest(decimal? EmployeeRate, decimal? EmployerRate, decimal? NonSaudiRate, decimal? MaxWage,
+                                      decimal? MinWage = null);
 
 /// <summary>The monthly payroll (plan 8, batch 8H-2, docs/105): the same service as the page /payroll (modPayroll in Access). The
 /// salary data of each employee is the data screen /employee-pay.</summary>
@@ -91,12 +93,12 @@ public static class PayrollApi
 
         g.MapGet("/gosi-rates", async (PayrollService service) => Results.Ok(await service.RatesAsync()))
         .Needs(Perm, PayrollService.Form).WithName("GetGosiRates")
-        .WithSummary("The GOSI rates of the coming payrolls (fractions) and the maximum GOSI wage")
+        .WithSummary("The social insurance rates of the coming payrolls (fractions), the minimum and maximum insured wage")
         .Produces<GosiRates>();
 
         g.MapPut("/gosi-rates", async (GosiRatesRequest body, HttpContext http, PayrollService service) =>
             Done(http, await service.SaveGosiRatesAsync(UserInfo.Acting(http.User), body.EmployeeRate, body.EmployerRate, body.NonSaudiRate,
-                                                        body.MaxWage), () => Results.NoContent()))
+                                                        body.MaxWage, body.MinWage), () => Results.NoContent()))
         .Needs(Perm, PayrollService.Form, ScreenAction.Edit).WithName("SaveGosiRates")
         .WithSummary("Save the GOSI rates (modPayroll.SaveGosiRates); a posted run keeps its amounts")
         .Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status422UnprocessableEntity);

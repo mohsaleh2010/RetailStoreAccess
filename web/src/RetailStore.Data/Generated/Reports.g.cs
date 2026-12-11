@@ -625,6 +625,17 @@ public static partial class ReportCatalog
                 new("الحالة", "", false, false, r => r.Value("StatusName"))],
             [("Status", false), ("AssetCode", false)], [],
             []),
+        new("INSURANCE", "اشتراكات التأمينات الاجتماعية (حصة الموظف والمنشأة)", "InsuranceContributionsQuery", "P", "", "", "لا توجد اشتراكات تأمينات في مسيرات مرحَّلة في هذه الفترة.", "",
+            [
+                new("الشهر", "", false, false, r => (object)ReportRow.GDate(r.Value("PayMonth"), false)),
+                new("الموظف", "", false, false, r => r.Value("EmployeeName")),
+                new("رقم الهوية", "", false, false, r => r.Value("NationalID")),
+                new("أجر الاشتراك", "money", true, false, r => r.Value("GosiWage")),
+                new("حصة الموظف", "money", true, false, r => r.Value("GosiEmployee")),
+                new("حصة المنشأة", "money", true, false, r => r.Value("GosiEmployer")),
+                new("الإجمالي", "money", true, false, r => r.Value("GosiTotal"))],
+            [("PayMonth", false), ("EmployeeName", false)], [],
+            []),
         new("AUDIT_TRAIL", "سجل التدقيق", "AuditTrailQuery", "DA", "LogDate", "", "لا توجد عمليات في الفترة.", "",
             [
                 new("الوقت", "", false, false, r => (object)ReportRow.GDate(r.Value("LogDate"), true)),
@@ -764,7 +775,7 @@ public static partial class ReportCatalog
         ("المخزون", ["STOCK", "STOCK_WAREHOUSE", "STOCK_VALUE_WAREHOUSE", "TRANSFERS_IN_TRANSIT", "NOTES_NOT_INVOICED", "RESERVED_STOCK", "STOCK_COUNT_DIFF", "LOW_STOCK", "ITEM_CARD", "PRODUCT_MOVEMENT", "SLOW_MOVING", "STOCK_BY_CATEGORY"]),
         ("المندوبون", ["REP_DAYS", "ROUTE_EXECUTION", "REP_VISITS", "REP_VAN_STOCK", "REP_PERFORMANCE", "REP_CUSTOMERS", "REP_COMMISSION_BALANCE"]),
         ("الخزينة والمصروفات", ["EXPENSES", "EXPENSES_BY_TYPE", "CASH_STATEMENT", "CASH_DAILY", "CASH_DAYBOOK", "CASH_BALANCES", "CASH_CLOSINGS"]),
-        ("الحسابات", ["PROFIT", "JOURNAL", "TRIAL_BALANCE", "TRIAL_BALANCE_TREE", "ACCOUNT_TREE", "GENERAL_LEDGER", "INCOME_STATEMENT", "BALANCE_SHEET", "OPENING_BALANCES", "COST_CENTER_PROFIT", "COST_CENTER_ACCOUNTS", "BUDGET_VS_ACTUAL", "FIXED_ASSETS"]),
+        ("الحسابات", ["PROFIT", "JOURNAL", "TRIAL_BALANCE", "TRIAL_BALANCE_TREE", "ACCOUNT_TREE", "GENERAL_LEDGER", "INCOME_STATEMENT", "BALANCE_SHEET", "OPENING_BALANCES", "COST_CENTER_PROFIT", "COST_CENTER_ACCOUNTS", "BUDGET_VS_ACTUAL", "FIXED_ASSETS", "INSURANCE"]),
         ("الضريبة والفاتورة الإلكترونية", ["VAT_SUMMARY", "EINVOICE_DOCS"]),
         ("الرقابة", ["AUDIT_TRAIL", "INTEGRITY"])
     ];

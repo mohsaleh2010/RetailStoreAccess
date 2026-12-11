@@ -2606,6 +2606,14 @@ SELECT r.PayrollRunID, r.RunNumber, r.PayMonth, r.Status, l.EmployeeName, l.Basi
 FROM [dbo].[PayrollRuns] AS r INNER JOIN [dbo].[PayrollLines] AS l ON r.PayrollRunID = l.PayrollRunID CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE r.PayrollRunID = qp.[qp_PayrollRunID];
 GO
+CREATE OR ALTER VIEW [dbo].[InsuranceContributionsQuery] AS
+-- اشتراكات التأمينات الاجتماعية من المسيرات المرحَّلة: لكل شهر وموظف (docs/116)
+SELECT r.PayMonth, l.EmployeeName, e.NationalID, l.GosiWage, l.GosiEmployee, l.GosiEmployer,
+       l.GosiEmployee + l.GosiEmployer AS GosiTotal
+FROM ([dbo].[PayrollRuns] AS r INNER JOIN [dbo].[PayrollLines] AS l ON r.PayrollRunID = l.PayrollRunID)
+     INNER JOIN [dbo].[Employees] AS e ON l.EmployeeID = e.EmployeeID CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE r.Status = N'POSTED' AND l.GosiEmployee + l.GosiEmployer <> 0 AND r.PayMonth >= qp.[qp_PeriodStart] AND r.PayMonth < qp.[qp_PeriodEnd];
+GO
 CREATE OR ALTER VIEW [dbo].[ChequesQuery] AS
 -- الشيكات الواردة والصادرة مع العميل أو المورد وحالتها
 SELECT q.ChequeID, q.ChequeRef, q.Direction, IIF(q.Direction = N'IN', N'وارد', N'صادر') AS DirectionName,
@@ -5669,6 +5677,14 @@ SELECT r.PayrollRunID, r.RunNumber, r.PayMonth, r.Status, l.EmployeeName, l.Basi
 FROM [dbo].[PayrollRuns] AS r INNER JOIN [dbo].[PayrollLines] AS l ON r.PayrollRunID = l.PayrollRunID CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE r.PayrollRunID = qp.[qp_PayrollRunID];
 GO
+CREATE OR ALTER VIEW [en].[InsuranceContributionsQuery] AS
+-- اشتراكات التأمينات الاجتماعية من المسيرات المرحَّلة: لكل شهر وموظف (docs/116)
+SELECT r.PayMonth, l.EmployeeName, e.NationalID, l.GosiWage, l.GosiEmployee, l.GosiEmployer,
+       l.GosiEmployee + l.GosiEmployer AS GosiTotal
+FROM ([dbo].[PayrollRuns] AS r INNER JOIN [dbo].[PayrollLines] AS l ON r.PayrollRunID = l.PayrollRunID)
+     INNER JOIN [dbo].[Employees] AS e ON l.EmployeeID = e.EmployeeID CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE r.Status = N'POSTED' AND l.GosiEmployee + l.GosiEmployer <> 0 AND r.PayMonth >= qp.[qp_PeriodStart] AND r.PayMonth < qp.[qp_PeriodEnd];
+GO
 CREATE OR ALTER VIEW [en].[ChequesQuery] AS
 -- الشيكات الواردة والصادرة مع العميل أو المورد وحالتها
 SELECT q.ChequeID, q.ChequeRef, q.Direction, IIF(q.Direction = N'IN', N'Received', N'Issued') AS DirectionName,
@@ -6188,5 +6204,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'e6ec5518b974' AS Version;
+SELECT N'2802e29c108b' AS Version;
 GO

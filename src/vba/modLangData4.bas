@@ -17,6 +17,13 @@ Public Sub LangData4()
 End Sub
 
 Private Sub D4_1()
+    LangAdd "تاريخ الصرف قبل شهر المسير", "The payment date is before the month of the run"
+    LangAdd "تحوّل العرض أو رُفض من قبل", "The quotation was already turned into a document or rejected"
+    LangAdd "ترحيل إلى الخزينة الرئيسية", "Transfer to the main treasury"
+    LangAdd "تصحيحات من الفترات السابقة", "Corrections from previous periods"
+    LangAdd "تعذر عمل النسخة الاحتياطية", "Could not make the backup"
+    LangAdd "تعذرت الاستعادة على الخادم", "The restore on the server failed"
+    LangAdd "تعذّر تشغيل برنامج التوقيع", "Could not run the signing program"
     LangAdd "تعمل تلقائيًا على جهاز آخر", "run automatically on another computer"
     LangAdd "تغيير أو تعيين كلمة المرور", "Change or set the password"
     LangAdd "تكلفة الوحدة لا تكون سالبة", "The unit cost cannot be negative"
@@ -42,6 +49,7 @@ Private Sub D4_1()
     LangAdd "هل تريد مسح قائمة الملصقات", "Do you want to clear the label list"
     LangAdd "وسيصبح المورد مدينًا للمحل", "and the supplier will owe the store"
     LangAdd "يوجد جرد مفتوح لهذا المخزن", "This warehouse has an open stock count"
+    LangAdd "أجر الاشتراك في التأمينات", "Social insurance wage"
     LangAdd "أصل جديد: قسط الشهر الأول", "New asset: depreciation of the first month"
     LangAdd "إعادة الفتح إلى هذا اليوم", "Reopen up to this day"
     LangAdd "إعادة تقييم الأصول ونقلها", "Fixed asset revaluation and transfer"
@@ -129,6 +137,9 @@ Private Sub D4_1()
     LangAdd "المتبقي في الصندوق (عهدة", "Left in the box (float"
     LangAdd "الملغاة أو التي لا تُرسل", "Cancelled or not sent"
     LangAdd "المملكة العربية السعودية", "Kingdom of Saudi Arabia"
+End Sub
+
+Private Sub D4_2()
     LangAdd "النسخ على جهاز الخادم في", "The backups are on the server computer in"
     LangAdd "الوارد خلال الفترة (كمية", "In during the period (quantity"
     LangAdd "بيانات الموردين وأرصدتهم", "Supplier data and balances"
@@ -137,9 +148,6 @@ Private Sub D4_1()
     LangAdd "تصنيف الجرد الجديد (فارغ", "Category of the new count (empty"
     LangAdd "تعذر إنشاء تحويل التفريغ", "Could not create the unloading transfer"
     LangAdd "تعذر حفظ مرتجع المشتريات", "Could not save the purchase return"
-End Sub
-
-Private Sub D4_2()
     LangAdd "تم حفظ إعداد مهام المكتب", "The office tasks setting is saved"
     LangAdd "تم حفظ تاريخ بدء التشغيل", "The start-up date was saved"
     LangAdd "تمت إعادة التقييم وقيدها", "The revaluation and its entry were saved"
@@ -252,6 +260,9 @@ Private Sub D4_2()
     LangAdd "لا يُحصَّل قبل استحقاقه", "is not collected before its due date"
     LangAdd "لم تعمل مهام المكتب بعد", "The office tasks have not run yet"
     LangAdd "مسير الرواتب والتأمينات", "Payroll and social insurance"
+End Sub
+
+Private Sub D4_3()
     LangAdd "مغلق بعد استلام جزء منه", "Closed after part was received"
     LangAdd "من العينات فحص الامتثال", "of the samples in the compliance checks"
     LangAdd "موازنة السنة: الإيرادات", "Budget of the year: revenue"
@@ -260,9 +271,6 @@ Private Sub D4_2()
     LangAdd "هذا التحويل ليس بالطريق", "This transfer is not in transit"
     LangAdd "وسيصبح للعميل رصيد دائن", "and the customer will have a credit balance"
     LangAdd "يمكنك تصفية صناديقك فقط", "You can close your own boxes only"
-End Sub
-
-Private Sub D4_3()
     LangAdd "يومية الصندوق التفصيلية", "Detailed cash box day book"
     LangAdd "يُحذف اليوم المفتوح فقط", "Only an open day is deleted"
     LangAdd "أدخل تاريخ بدء التشغيل", "Enter the start-up date"
@@ -375,6 +383,9 @@ Private Sub D4_3()
     LangAdd "السماح بالبيع بالسالب", "Allow selling below zero stock"
     LangAdd "الشيك ليس تحت التحصيل", "The cheque is not under collection"
     LangAdd "الطلبية (الأحدث أولًا", "Order (newest first"
+End Sub
+
+Private Sub D4_4()
     LangAdd "القيمة الدفترية قبلها", "Book value before"
     LangAdd "المبالغ لا تكون سالبة", "Amounts are never negative"
     LangAdd "المبلغ لا يكون سالبًا", "The amount is never negative"
@@ -383,9 +394,6 @@ Private Sub D4_3()
     LangAdd "بادئات باركود الميزان", "Scale barcode prefixes"
     LangAdd "بداية الفترة الضريبية", "Start of the tax period"
     LangAdd "بضريبة القيمة المضافة", "With VAT"
-End Sub
-
-Private Sub D4_4()
     LangAdd "تاريخ الصرف بعد اليوم", "The payment date is after today"
     LangAdd "تاريخ الكشف بعد اليوم", "The statement date is after today"
     LangAdd "تحديث الكميات المسجلة", "Refresh the recorded quantities"
@@ -498,6 +506,9 @@ Private Sub D4_4()
     LangAdd "شيك وارد تحت التحصيل", "Received cheque under collection"
     LangAdd "شيكات صادرة لم تُصرف", "Issued cheques not yet cashed"
     LangAdd "صافي الربح: الموازنة", "Net profit: budget"
+End Sub
+
+Private Sub D4_5()
     LangAdd "ضريبة القيمة المضافة", "VAT"
     LangAdd "عدد الأقساط من 1 إلى", "The number of instalments is from 1 to"
     LangAdd "عدد الملصقات في الصف", "Labels per row"
@@ -506,9 +517,6 @@ Private Sub D4_4()
     LangAdd "قيود الإهلاك المسجلة", "Recorded depreciation entries"
     LangAdd "لا تملك صلاحية الجرد", "You do not have the permission for stock counts"
     LangAdd "لا تملك صلاحية قاعدة", "You do not have the permission of the database"
-End Sub
-
-Private Sub D4_5()
     LangAdd "لا توجد أرصدة مفتوحة", "There are no open balances"
     LangAdd "لا توجد أقساط متأخرة", "No late instalments"
     LangAdd "لا توجد فاتورة سابقة", "There is no previous invoice"
@@ -621,6 +629,9 @@ Private Sub D4_5()
     LangAdd "اسم البنك / الحساب", "Bank / account name"
     LangAdd "الأدوار والصلاحيات", "Roles and permissions"
     LangAdd "الأرصدة الافتتاحية", "Opening balances"
+End Sub
+
+Private Sub D4_6()
     LangAdd "الأسماء الإنجليزية", "English names"
     LangAdd "الإجمالي قبل الخصم", "Total before discount"
     LangAdd "التأمينات المستحقة", "Social insurance payable"
@@ -629,9 +640,6 @@ Private Sub D4_5()
     LangAdd "التشغيل على الخادم", "Run on the server"
     LangAdd "التصفية غير موجودة", "The closing does not exist"
     LangAdd "التكلفة بدون ضريبة", "Cost without VAT"
-End Sub
-
-Private Sub D4_6()
     LangAdd "الصادرات (بسعر صفر", "Exports (zero rate"
     LangAdd "الطلبية / الفاتورة", "Order / invoice"
     LangAdd "العمولات المرحَّلة", "Posted commissions"
@@ -644,7 +652,7 @@ Private Sub D4_6()
     LangAdd "المستخدم غير موجود", "The user does not exist"
     LangAdd "المسدَّد من الجدول", "Paid of the plan"
     LangAdd "المصروفات المتكررة", "Recurring expenses"
-    LangAdd "المنشأة (غير سعودي", "Employer (non-Saudi"
+    LangAdd "المنشأة (غير مواطن", "Employer (non-citizen"
     LangAdd "المنطقة / خط السير", "Region / route"
     LangAdd "الموازنة التقديرية", "Budget"
     LangAdd "الموظف صاحب السلفة", "Employee taking the advance"
@@ -671,24 +679,12 @@ Private Sub D4_6()
     LangAdd "تم حفظ كلمة المرور", "The password was saved"
     LangAdd "تم نقل الأصل وقيده", "The asset and its entry were transferred"
     LangAdd "حذف آخر فترة مالية", "Delete the last fiscal period"
-    LangAdd "حصة المنشأة (سعودي", "Employer share (Saudi"
-    LangAdd "حصة الموظف السعودي", "Saudi employee share"
+    LangAdd "حصة المنشأة (مواطن", "Employer share (citizen"
+    LangAdd "حصة الموظف المواطن", "Citizen employee share"
     LangAdd "خصم من رصيد العميل", "Deduct from the customer balance"
     LangAdd "خصم من رصيد المورد", "Deduct from the supplier balance"
     LangAdd "ربط تلقائي بالأقدم", "Auto-link to the oldest"
     LangAdd "رقم فاتورة المصروف", "Expense invoice number"
     LangAdd "سبب إلغاء الاعتماد", "Reason for cancelling the approval"
     LangAdd "سجل الأصول الثابتة", "Fixed asset register"
-    LangAdd "سحب نقدية من البنك", "Cash withdrawal from the bank"
-    LangAdd "صافي الربح المتوقع", "Expected net profit"
-    LangAdd "صافي ما يدخل البنك", "Net amount into the bank"
-    LangAdd "عدد مرات الاستعمال", "Number of uses"
-    LangAdd "عرض معاينة الطباعة", "Show print preview"
-    LangAdd "عميل خارج خط السير", "Customer off the route"
-    LangAdd "فحص سلامة البيانات", "Data integrity check"
-    LangAdd "قاعدة البيانات على", "Database on"
-    LangAdd "قبل الخصم والضريبة", "before discount and VAT"
-    LangAdd "قيمة وحدة واحدة بـ", "Value of one unit in"
-    LangAdd "كلمة المرور معيّنة", "Password set"
-    LangAdd "لا توجد أصول ثابتة", "There are no fixed assets"
 End Sub

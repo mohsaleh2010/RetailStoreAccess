@@ -2322,6 +2322,13 @@ SELECT r.PayrollRunID, r.RunNumber, r.PayMonth, r.Status, l.EmployeeName, l.Basi
 FROM PayrollRuns AS r INNER JOIN PayrollLines AS l ON r.PayrollRunID = l.PayrollRunID
 WHERE r.PayrollRunID = QLong('PayrollRunID')""", ["PayrollRunID"]),
 
+    Query("InsuranceContributionsQuery", "اشتراكات التأمينات الاجتماعية من المسيرات المرحَّلة: لكل شهر وموظف (docs/116)", f"""
+SELECT r.PayMonth, l.EmployeeName, e.NationalID, l.GosiWage, l.GosiEmployee, l.GosiEmployer,
+       l.GosiEmployee + l.GosiEmployer AS GosiTotal
+FROM (PayrollRuns AS r INNER JOIN PayrollLines AS l ON r.PayrollRunID = l.PayrollRunID)
+     INNER JOIN Employees AS e ON l.EmployeeID = e.EmployeeID
+WHERE r.Status = 'POSTED' AND l.GosiEmployee + l.GosiEmployer <> 0 AND {period("r.PayMonth")}""", P),
+
     Query("ChequesQuery", "الشيكات الواردة والصادرة مع العميل أو المورد وحالتها", """
 SELECT q.ChequeID, q.ChequeRef, q.Direction, IIf(q.Direction = 'IN', 'وارد', 'صادر') AS DirectionName,
        IIf(q.Direction = 'IN', c.CustomerName, s.SupplierName) AS PartyName, q.ChequeNo, q.DrawerBank,

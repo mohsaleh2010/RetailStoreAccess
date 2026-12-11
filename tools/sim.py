@@ -384,14 +384,29 @@ class Store:
         return tid
 
     # ------------------------------------------------------------- payroll (modPayroll)
+    @staticmethod
+    def insurance_wage(basic, housing, other, insured, full_wage, min_wage, max_wage):
+        """modPayroll.InsuranceWage (docs/116): the insured wage when typed, else the salary (Egypt: basic + housing +
+        the other allowances; Saudi Arabia: basic + housing), at least the minimum, at most the maximum (0 = none)."""
+        if dec(insured) > 0:
+            w = dec(insured)
+        elif full_wage:
+            w = dec(basic) + dec(housing) + dec(other)
+        else:
+            w = dec(basic) + dec(housing)
+        if dec(min_wage) > 0 and w > 0 and w < dec(min_wage):
+            w = dec(min_wage)
+        if dec(max_wage) > 0 and w > dec(max_wage):
+            w = dec(max_wage)
+        return w
+
     def payroll_line(self, basic, housing, other, overtime=0, additions=0, absence=0, advance=0, penalties=0,
-                     saudi=False):
+                     saudi=False, insured=0):
         """CalcPayLine: (net, GOSI wage, employee share, employer share)."""
-        ee_rate, er_rate, non_rate, max_wage = (dec(v) for v in self.c.execute(
-            "SELECT GosiEmployeeRate, GosiEmployerRate, GosiNonSaudiRate, GosiMaxWage FROM Settings").fetchone())
-        wage = dec(basic) + dec(housing)
-        if max_wage > 0 and wage > max_wage:
-            wage = max_wage
+        ee_rate, er_rate, non_rate, max_wage, min_wage = (dec(v) for v in self.c.execute(
+            "SELECT GosiEmployeeRate, GosiEmployerRate, GosiNonSaudiRate, GosiMaxWage, GosiMinWage FROM Settings").fetchone())
+        egypt = (self.one("SELECT CountryCode FROM Settings") or "SA").upper() == "EG"
+        wage = self.insurance_wage(basic, housing, other, insured, egypt, min_wage, max_wage)
         ee = (wage * ee_rate).quantize(D("0.01")) if saudi else D(0)
         er = (wage * (er_rate if saudi else non_rate)).quantize(D("0.01"))
         net = (dec(basic) + dec(housing) + dec(other) + dec(overtime) + dec(additions) - dec(absence) - dec(advance)
@@ -405,18 +420,20 @@ class Store:
         """CreatePayroll: a draft with a line for each active employee on payroll (with the advance installment)."""
         run = self.insert("PayrollRuns", RunNumber=self.next_number("PAYROLL"), PayMonth=month_end[:10] + " 00:00:00",
                           Status="DRAFT", PaidAmount=0, EmployeeID=self.user)
-        for emp, name, saudi, basic, housing, transport, other, installment in self.c.execute(
+        for emp, name, saudi, basic, housing, transport, other, installment, insured in self.c.execute(
                 "SELECT EmployeeID, EmployeeName, IsSaudi, BasicSalary, HousingAllowance, TransportAllowance, "
-                "OtherAllowance, AdvanceInstallment FROM Employees WHERE OnPayroll = 1 AND IsActive = 1 AND "
+                "OtherAllowance, AdvanceInstallment, InsuredWage FROM Employees WHERE OnPayroll = 1 AND IsActive = 1 AND "
                 "BasicSalary > 0 ORDER BY EmployeeName").fetchall():
             allow = dec(transport) + dec(other)
             advance = self.advance_balance(emp)
             if dec(installment) > 0 and advance > dec(installment):
                 advance = dec(installment)
-            room = self.payroll_line(basic, housing, allow, saudi=bool(saudi))[0]
+            room = self.payroll_line(basic, housing, allow, saudi=bool(saudi), insured=insured or 0)[0]
             advance = max(D(0), min(advance, room))
-            net, wage, ee, er = self.payroll_line(basic, housing, allow, advance=advance, saudi=bool(saudi))
+            net, wage, ee, er = self.payroll_line(basic, housing, allow, advance=advance, saudi=bool(saudi),
+                                                  insured=insured or 0)
             self.insert("PayrollLines", PayrollRunID=run, EmployeeID=emp, EmployeeName=name, IsSaudi=saudi,
+                        InsuredWage=float(dec(insured or 0)),
                         Basic=basic, Housing=housing, OtherAllow=float(allow), Overtime=0, Additions=0,
                         AbsenceDeduction=0, AdvanceDeduction=float(advance), OtherDeduction=0, GosiWage=float(wage),
                         GosiEmployee=float(ee), GosiEmployer=float(er), NetPay=float(net))

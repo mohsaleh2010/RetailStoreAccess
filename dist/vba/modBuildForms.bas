@@ -3106,7 +3106,7 @@ Private Sub BuildForm_frmEmployeePay()
     Set c = AddCheck("OnPayroll", "OnPayroll", 7201, 2353)
     Set c = AddLabel("lblOnPayroll", "›Ì „”Ì— «·—Ê« »", 5443, 2268, 1701, 425, 10, False, CLR_MUTED, "OnPayroll", 0)
     Set c = AddCheck("IsSaudi", "IsSaudi", 12134, 2353)
-    Set c = AddLabel("lblIsSaudi", "”⁄ÊœÌ («· √„Ì‰«  »Õ’ Ì «·„ÊŸ› Ê«·„‰‘√…)", 10376, 2268, 1701, 425, 10, False, CLR_MUTED, "IsSaudi", 0)
+    Set c = AddLabel("lblIsSaudi", "„Ê«ÿ‰ («· √„Ì‰«  »Õ’ Ì «·„ÊŸ› Ê«·„‰‘√…)", 10376, 2268, 1701, 425, 10, False, CLR_MUTED, "IsSaudi", 0)
     Set c = AddText("BasicSalary", "BasicSalary", 7201, 2835, 2948, 425)
     SetCtlProp c, "Format", "#,##0.00"
     Set c = AddLabel("lblBasicSalary", "«·—« » «·√”«”Ì", 5443, 2835, 1701, 425, 10, False, CLR_MUTED, "BasicSalary", 0)
@@ -3124,19 +3124,24 @@ Private Sub BuildForm_frmEmployeePay()
     SetCtlProp c, "ControlTipText", "0 = ÌıŒ’„ ﬂ· —’Ìœ «·”·› ›Ì √Ê· „”Ì—"
     SetCtlProp c, "StatusBarText", "0 = ÌıŒ’„ ﬂ· —’Ìœ «·”·› ›Ì √Ê· „”Ì—"
     Set c = AddLabel("lblAdvanceInstallment", "ﬁ”ÿ «·”·›… «·‘Â—Ì", 5443, 3969, 1701, 425, 10, False, CLR_MUTED, "AdvanceInstallment", 0)
-    Set c = AddText("HireDate", "HireDate", 12134, 3969, 2948, 425)
+    Set c = AddText("InsuredWage", "InsuredWage", 12134, 3969, 2948, 425)
+    SetCtlProp c, "Format", "#,##0.00"
+    SetCtlProp c, "ControlTipText", "0 = „‰ «·—« »∫ „’—: «·√Ã— «·„”ÃÛ¯· ›Ì «· √„Ì‰« "
+    SetCtlProp c, "StatusBarText", "0 = „‰ «·—« »∫ „’—: «·√Ã— «·„”ÃÛ¯· ›Ì «· √„Ì‰« "
+    Set c = AddLabel("lblInsuredWage", "√Ã— «·«‘ —«ﬂ ›Ì «· √„Ì‰« ", 10376, 3969, 1701, 425, 10, False, CLR_MUTED, "InsuredWage", 0)
+    Set c = AddText("HireDate", "HireDate", 7201, 4536, 2948, 425)
     SetCtlProp c, "Format", "yyyy/mm/dd"
-    Set c = AddLabel("lblHireDate", " «—ÌŒ «· ⁄ÌÌ‰", 10376, 3969, 1701, 425, 10, False, CLR_MUTED, "HireDate", 0)
-    Set c = AddText("NationalID", "NationalID", 7201, 4536, 2948, 425)
-    Set c = AddLabel("lblNationalID", "—ﬁ„ «·ÂÊÌ… / «·≈ﬁ«„…", 5443, 4536, 1701, 425, 10, False, CLR_MUTED, "NationalID", 0)
-    Set c = AddText("IBAN", "IBAN", 12134, 4536, 2948, 425)
-    Set c = AddLabel("lblIBAN", "¬Ì»«‰ «·„ÊŸ›", 10376, 4536, 1701, 425, 10, False, CLR_MUTED, "IBAN", 0)
-    Set c = AddCombo("CostCenterID", "CostCenterID", 7201, 5103, 2948, 425, "SELECT c.CostCenterID, c.CenterName FROM [@CostCenters] AS c WHERE c.IsActive <> 0 ORDER BY c.CenterCode", 2, "0;3402")
+    Set c = AddLabel("lblHireDate", " «—ÌŒ «· ⁄ÌÌ‰", 5443, 4536, 1701, 425, 10, False, CLR_MUTED, "HireDate", 0)
+    Set c = AddText("NationalID", "NationalID", 12134, 4536, 2948, 425)
+    Set c = AddLabel("lblNationalID", "—ﬁ„ «·ÂÊÌ… / «·≈ﬁ«„…", 10376, 4536, 1701, 425, 10, False, CLR_MUTED, "NationalID", 0)
+    Set c = AddText("IBAN", "IBAN", 7201, 5103, 2948, 425)
+    Set c = AddLabel("lblIBAN", "¬Ì»«‰ «·„ÊŸ›", 5443, 5103, 1701, 425, 10, False, CLR_MUTED, "IBAN", 0)
+    Set c = AddCombo("CostCenterID", "CostCenterID", 12134, 5103, 2948, 425, "SELECT c.CostCenterID, c.CenterName FROM [@CostCenters] AS c WHERE c.IsActive <> 0 ORDER BY c.CenterCode", 2, "0;3402")
     SetCtlProp c, "ControlTipText", "„»Ì⁄« Â Ê„”Ì— —« »Â ⁄·Ï Â–« «·„—ﬂ“"
     SetCtlProp c, "StatusBarText", "„»Ì⁄« Â Ê„”Ì— —« »Â ⁄·Ï Â–« «·„—ﬂ“"
-    Set c = AddLabel("lblCostCenterID", "„—ﬂ“ «· ﬂ·›…", 5443, 5103, 1701, 425, 10, False, CLR_MUTED, "CostCenterID", 0)
-    Set c = AddLabel("lblPayNote", "«· √„Ì‰«  ⁄·Ï «·√”«”Ì + «·”ﬂ‰: «·”⁄ÊœÌ »Õ’ Ì «·„ÊŸ› Ê«·„‰‘√…° Ê€Ì—Â »Õ’… «·„‰‘√…", 10376, 5103, 4706, 425, 9, False, CLR_MUTED, "", 0)
-    Set c = AddLabel("lblStatus", " ", 5443, 5783, 9639, 340, 10, True, CLR_MUTED, "", 0)
+    Set c = AddLabel("lblCostCenterID", "„—ﬂ“ «· ﬂ·›…", 10376, 5103, 1701, 425, 10, False, CLR_MUTED, "CostCenterID", 0)
+    Set c = AddLabel("lblPayNote", "«· √„Ì‰«  ⁄·Ï √Ã— «·«‘ —«ﬂ (0 = „‰ «·—« »): «·„Ê«ÿ‰ »Õ’ Ì «·„ÊŸ› Ê«·„‰‘√…° Ê€Ì—Â »Õ’… «·„‰‘√…", 5443, 5670, 9639, 425, 10, True, CLR_ACCENT, "", 0)
+    Set c = AddLabel("lblStatus", " ", 5443, 6350, 9639, 340, 10, True, CLR_MUTED, "", 0)
     m_frm.OnLoad = EP
     m_frm.OnCurrent = EP
     m_frm.BeforeUpdate = EP
@@ -10667,19 +10672,22 @@ Private Sub BuildForm_frmPayroll()
     c.OnClick = EP
     Set c = AddButton("btnEmployees", "—Ê« » «·„ÊŸ›Ì‰", 227, 9724, 1928, 454, "secondary")
     c.OnClick = EP
-    Set c = AddText("txtGosiEE", "", 2268, 9724, 1588, 454)
+    Set c = AddText("txtGosiEE", "", 2268, 9724, 1418, 454)
     SetCtlProp c, "Format", "0.00%"
-    Set c = AddLabel("lblGosiEE", "Õ’… «·„ÊŸ› «·”⁄ÊœÌ", 2268, 9412, 1588, 284, 9, False, CLR_MUTED, "txtGosiEE", 0)
-    Set c = AddText("txtGosiER", "", 3969, 9724, 1588, 454)
+    Set c = AddLabel("lblGosiEE", "Õ’… «·„ÊŸ› «·„Ê«ÿ‰", 2268, 9412, 1418, 284, 9, False, CLR_MUTED, "txtGosiEE", 0)
+    Set c = AddText("txtGosiER", "", 3799, 9724, 1418, 454)
     SetCtlProp c, "Format", "0.00%"
-    Set c = AddLabel("lblGosiER", "Õ’… «·„‰‘√… (”⁄ÊœÌ)", 3969, 9412, 1588, 284, 9, False, CLR_MUTED, "txtGosiER", 0)
-    Set c = AddText("txtGosiNonSaudi", "", 5670, 9724, 1588, 454)
+    Set c = AddLabel("lblGosiER", "Õ’… «·„‰‘√… („Ê«ÿ‰)", 3799, 9412, 1418, 284, 9, False, CLR_MUTED, "txtGosiER", 0)
+    Set c = AddText("txtGosiNonSaudi", "", 5330, 9724, 1418, 454)
     SetCtlProp c, "Format", "0.00%"
-    Set c = AddLabel("lblGosiNonSaudi", "«·„‰‘√… (€Ì— ”⁄ÊœÌ)", 5670, 9412, 1588, 284, 9, False, CLR_MUTED, "txtGosiNonSaudi", 0)
-    Set c = AddText("txtGosiMax", "", 7371, 9724, 1588, 454)
+    Set c = AddLabel("lblGosiNonSaudi", "«·„‰‘√… (€Ì— „Ê«ÿ‰)", 5330, 9412, 1418, 284, 9, False, CLR_MUTED, "txtGosiNonSaudi", 0)
+    Set c = AddText("txtGosiMin", "", 6861, 9724, 1304, 454)
     SetCtlProp c, "Format", "#,##0"
-    Set c = AddLabel("lblGosiMax", "«·Õœ «·√⁄·Ï ··√Ã—", 7371, 9412, 1588, 284, 9, False, CLR_MUTED, "txtGosiMax", 0)
-    Set c = AddButton("btnSaveGosi", "Õ›Ÿ ‰”» «· √„Ì‰« ", 9072, 9724, 2041, 454, "secondary")
+    Set c = AddLabel("lblGosiMin", "«·Õœ «·√œ‰Ï ··√Ã—", 6861, 9412, 1304, 284, 9, False, CLR_MUTED, "txtGosiMin", 0)
+    Set c = AddText("txtGosiMax", "", 8278, 9724, 1304, 454)
+    SetCtlProp c, "Format", "#,##0"
+    Set c = AddLabel("lblGosiMax", "«·Õœ «·√⁄·Ï ··√Ã—", 8278, 9412, 1304, 284, 9, False, CLR_MUTED, "txtGosiMax", 0)
+    Set c = AddButton("btnSaveGosi", "Õ›Ÿ ‰”» «· √„Ì‰« ", 9695, 9724, 2041, 454, "secondary")
     c.OnClick = EP
     Set c = AddButton("btnClose", "—ÃÊ⁄", 13608, 9724, 1474, 454, "secondary")
     c.OnClick = EP

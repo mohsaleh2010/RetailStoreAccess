@@ -7,7 +7,7 @@ Option Compare Database
 Option Explicit
 
 ' the version of dist\sql\RetailStore_Queries.sql this front-end needs (view dbo.QueriesVersion)
-Public Const SERVER_QUERIES_VERSION As String = "e6ec5518b974"
+Public Const SERVER_QUERIES_VERSION As String = "2802e29c108b"
 
 Public Function ServerQueryList() As String
     ' Name|ORDER BY of the query over its view ("~" = it stays an Access query), separated by ";"
@@ -27,10 +27,10 @@ Public Function ServerQueryList() As String
     s = s & "qryPurchaseOrderLineStatus|;qryOnOrderStock|;PurchaseSuggestQuery| ORDER BY [SupplierName], [ProductName];PendingPurchaseOrdersQuery| ORDER BY [OrderDate], [OrderNumber];QuotationListQuery| ORDER BY [QuoteDate], [QuotationNumber];qryQuotationPrint|;qryRepDayStock|;qryRepDaySales|;qryRepDayReturns|;qryRepDayCollections|;RepDaySummaryQuery| ORDER BY [DayDate], [DayNumber];RepVisitListQuery|;"
     s = s & "RouteExecutionQuery|;PriceListQuery|;RepVanStockQuery|;qryJournalStockTransfer|;qryJournalStockNote|;TransfersInTransitQuery| ORDER BY [TransferDate];qryStockPartyAccounts|;qryStockDocumentValue|;qryJournalStockDocument|;qryJournalSale|;qryJournalSalesReturn|;qryJournalPurchase|;qryJournalPurchaseReturn|;qryJournalPayments|;qryJournalExpense|;qryJournalCashVoucher|;qryJournalStock|;"
     s = s & "qryJournalOpening|;qryManualEntryLines|;qryJournalManual|;qryYearCloseLines|;qryJournalYearClose|;qryJournalVatReturn|;qryJournalCheque|;qryAssetRevalTotals|;qryAssetLastReval|;qryAssetFirstCenter|;qryJournalAsset|;qryJournalAssetReval|;qryJournalAssetTransfer|;qryJournalRepShortage|;qryDepreciationLines|;qryJournalDepreciation|;qryPayrollTotals|;qryPayrollCenterTotals|;qryJournalPayroll|;"
-    s = s & "qryCommissionCenterTotals|;qryJournalCommission|;qryJournalBankTx|;qryBankItemSums|;qryBankItems|;qryBankTotals|;BankBalanceQuery| ORDER BY [BankName];qryAssetDepTotals|;FixedAssetsQuery|;AuditTrailQuery|;qryAdvanceMoves|;qryAdvanceTotals|;AdvanceBalanceQuery|;PayrollSheetQuery|;ChequesQuery|;JournalLinesQuery| ORDER BY [EntryDate], [EntryNumber], [LineNumber];qryJournalEntryPrint|;"
-    s = s & "qryTrialBefore|;qryTrialPeriod|;TrialBalanceQuery| ORDER BY [AccountCode];qryStatementBefore|;AccountStatementQuery| ORDER BY [SortKey], [LineDate], [EntryNo];GeneralLedgerQuery| ORDER BY [AccountKey], [SortKey], [LineDate], [EntryNo];qryTreeRollup|;TrialBalanceTreeQuery| ORDER BY [TreeKey];qryIncomeMoves|;qryCompareMoves|;qryIncomeAccounts|;IncomeStatementQuery| ORDER BY [Block], [AccountKey];"
-    s = s & "qryCenterMoves|;qryCenterNames|;qryCenterSums|;CostCenterProfitQuery|;CostCenterAccountsQuery|;qryBudgetMonths|;qryBudgetPlanned|;qryBudgetActual|;BudgetVsActualQuery|;qryBalanceAt|;qryBalanceCompare|;qryBalanceAccounts|;qryProfitAt|;qryProfitCompare|;qryBalanceItems|;BalanceSheetQuery| ORDER BY [ClassNo], [GroupKey], [Pos], [AccountKey];OpeningBalancesReportQuery|;"
-    s = s & "AccountTreeQuery| ORDER BY [TreeKey];qrySalesInvoiceLineTotals|;qryPurchaseInvoiceLineTotals|;qrySalesReturnedQty|;qryPurchaseReturnedQty|;IntegrityCheckQuery| ORDER BY [IssueCode], [RecordID];"
+    s = s & "qryCommissionCenterTotals|;qryJournalCommission|;qryJournalBankTx|;qryBankItemSums|;qryBankItems|;qryBankTotals|;BankBalanceQuery| ORDER BY [BankName];qryAssetDepTotals|;FixedAssetsQuery|;AuditTrailQuery|;qryAdvanceMoves|;qryAdvanceTotals|;AdvanceBalanceQuery|;PayrollSheetQuery|;InsuranceContributionsQuery|;ChequesQuery|;JournalLinesQuery| ORDER BY [EntryDate], [EntryNumber], [LineNumber];"
+    s = s & "qryJournalEntryPrint|;qryTrialBefore|;qryTrialPeriod|;TrialBalanceQuery| ORDER BY [AccountCode];qryStatementBefore|;AccountStatementQuery| ORDER BY [SortKey], [LineDate], [EntryNo];GeneralLedgerQuery| ORDER BY [AccountKey], [SortKey], [LineDate], [EntryNo];qryTreeRollup|;TrialBalanceTreeQuery| ORDER BY [TreeKey];qryIncomeMoves|;qryCompareMoves|;qryIncomeAccounts|;"
+    s = s & "IncomeStatementQuery| ORDER BY [Block], [AccountKey];qryCenterMoves|;qryCenterNames|;qryCenterSums|;CostCenterProfitQuery|;CostCenterAccountsQuery|;qryBudgetMonths|;qryBudgetPlanned|;qryBudgetActual|;BudgetVsActualQuery|;qryBalanceAt|;qryBalanceCompare|;qryBalanceAccounts|;qryProfitAt|;qryProfitCompare|;qryBalanceItems|;BalanceSheetQuery| ORDER BY [ClassNo], [GroupKey], [Pos], [AccountKey];"
+    s = s & "OpeningBalancesReportQuery|;AccountTreeQuery| ORDER BY [TreeKey];qrySalesInvoiceLineTotals|;qryPurchaseInvoiceLineTotals|;qrySalesReturnedQty|;qryPurchaseReturnedQty|;IntegrityCheckQuery| ORDER BY [IssueCode], [RecordID];"
     ServerQueryList = Left$(s, Len(s) - 1)
 End Function
 

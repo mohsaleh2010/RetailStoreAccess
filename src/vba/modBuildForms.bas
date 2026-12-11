@@ -3106,7 +3106,7 @@ Private Sub BuildForm_frmEmployeePay()
     Set c = AddCheck("OnPayroll", "OnPayroll", 7201, 2353)
     Set c = AddLabel("lblOnPayroll", "في مسير الرواتب", 5443, 2268, 1701, 425, 10, False, CLR_MUTED, "OnPayroll", 0)
     Set c = AddCheck("IsSaudi", "IsSaudi", 12134, 2353)
-    Set c = AddLabel("lblIsSaudi", "سعودي (التأمينات بحصتي الموظف والمنشأة)", 10376, 2268, 1701, 425, 10, False, CLR_MUTED, "IsSaudi", 0)
+    Set c = AddLabel("lblIsSaudi", "مواطن (التأمينات بحصتي الموظف والمنشأة)", 10376, 2268, 1701, 425, 10, False, CLR_MUTED, "IsSaudi", 0)
     Set c = AddText("BasicSalary", "BasicSalary", 7201, 2835, 2948, 425)
     SetCtlProp c, "Format", "#,##0.00"
     Set c = AddLabel("lblBasicSalary", "الراتب الأساسي", 5443, 2835, 1701, 425, 10, False, CLR_MUTED, "BasicSalary", 0)
@@ -3124,19 +3124,24 @@ Private Sub BuildForm_frmEmployeePay()
     SetCtlProp c, "ControlTipText", "0 = يُخصم كل رصيد السلف في أول مسير"
     SetCtlProp c, "StatusBarText", "0 = يُخصم كل رصيد السلف في أول مسير"
     Set c = AddLabel("lblAdvanceInstallment", "قسط السلفة الشهري", 5443, 3969, 1701, 425, 10, False, CLR_MUTED, "AdvanceInstallment", 0)
-    Set c = AddText("HireDate", "HireDate", 12134, 3969, 2948, 425)
+    Set c = AddText("InsuredWage", "InsuredWage", 12134, 3969, 2948, 425)
+    SetCtlProp c, "Format", "#,##0.00"
+    SetCtlProp c, "ControlTipText", "0 = من الراتب؛ مصر: الأجر المسجَّل في التأمينات"
+    SetCtlProp c, "StatusBarText", "0 = من الراتب؛ مصر: الأجر المسجَّل في التأمينات"
+    Set c = AddLabel("lblInsuredWage", "أجر الاشتراك في التأمينات", 10376, 3969, 1701, 425, 10, False, CLR_MUTED, "InsuredWage", 0)
+    Set c = AddText("HireDate", "HireDate", 7201, 4536, 2948, 425)
     SetCtlProp c, "Format", "yyyy/mm/dd"
-    Set c = AddLabel("lblHireDate", "تاريخ التعيين", 10376, 3969, 1701, 425, 10, False, CLR_MUTED, "HireDate", 0)
-    Set c = AddText("NationalID", "NationalID", 7201, 4536, 2948, 425)
-    Set c = AddLabel("lblNationalID", "رقم الهوية / الإقامة", 5443, 4536, 1701, 425, 10, False, CLR_MUTED, "NationalID", 0)
-    Set c = AddText("IBAN", "IBAN", 12134, 4536, 2948, 425)
-    Set c = AddLabel("lblIBAN", "آيبان الموظف", 10376, 4536, 1701, 425, 10, False, CLR_MUTED, "IBAN", 0)
-    Set c = AddCombo("CostCenterID", "CostCenterID", 7201, 5103, 2948, 425, "SELECT c.CostCenterID, c.CenterName FROM [@CostCenters] AS c WHERE c.IsActive <> 0 ORDER BY c.CenterCode", 2, "0;3402")
+    Set c = AddLabel("lblHireDate", "تاريخ التعيين", 5443, 4536, 1701, 425, 10, False, CLR_MUTED, "HireDate", 0)
+    Set c = AddText("NationalID", "NationalID", 12134, 4536, 2948, 425)
+    Set c = AddLabel("lblNationalID", "رقم الهوية / الإقامة", 10376, 4536, 1701, 425, 10, False, CLR_MUTED, "NationalID", 0)
+    Set c = AddText("IBAN", "IBAN", 7201, 5103, 2948, 425)
+    Set c = AddLabel("lblIBAN", "آيبان الموظف", 5443, 5103, 1701, 425, 10, False, CLR_MUTED, "IBAN", 0)
+    Set c = AddCombo("CostCenterID", "CostCenterID", 12134, 5103, 2948, 425, "SELECT c.CostCenterID, c.CenterName FROM [@CostCenters] AS c WHERE c.IsActive <> 0 ORDER BY c.CenterCode", 2, "0;3402")
     SetCtlProp c, "ControlTipText", "مبيعاته ومسير راتبه على هذا المركز"
     SetCtlProp c, "StatusBarText", "مبيعاته ومسير راتبه على هذا المركز"
-    Set c = AddLabel("lblCostCenterID", "مركز التكلفة", 5443, 5103, 1701, 425, 10, False, CLR_MUTED, "CostCenterID", 0)
-    Set c = AddLabel("lblPayNote", "التأمينات على الأساسي + السكن: السعودي بحصتي الموظف والمنشأة، وغيره بحصة المنشأة", 10376, 5103, 4706, 425, 9, False, CLR_MUTED, "", 0)
-    Set c = AddLabel("lblStatus", " ", 5443, 5783, 9639, 340, 10, True, CLR_MUTED, "", 0)
+    Set c = AddLabel("lblCostCenterID", "مركز التكلفة", 10376, 5103, 1701, 425, 10, False, CLR_MUTED, "CostCenterID", 0)
+    Set c = AddLabel("lblPayNote", "التأمينات على أجر الاشتراك (0 = من الراتب): المواطن بحصتي الموظف والمنشأة، وغيره بحصة المنشأة", 5443, 5670, 9639, 425, 10, True, CLR_ACCENT, "", 0)
+    Set c = AddLabel("lblStatus", " ", 5443, 6350, 9639, 340, 10, True, CLR_MUTED, "", 0)
     m_frm.OnLoad = EP
     m_frm.OnCurrent = EP
     m_frm.BeforeUpdate = EP
@@ -10667,19 +10672,22 @@ Private Sub BuildForm_frmPayroll()
     c.OnClick = EP
     Set c = AddButton("btnEmployees", "رواتب الموظفين", 227, 9724, 1928, 454, "secondary")
     c.OnClick = EP
-    Set c = AddText("txtGosiEE", "", 2268, 9724, 1588, 454)
+    Set c = AddText("txtGosiEE", "", 2268, 9724, 1418, 454)
     SetCtlProp c, "Format", "0.00%"
-    Set c = AddLabel("lblGosiEE", "حصة الموظف السعودي", 2268, 9412, 1588, 284, 9, False, CLR_MUTED, "txtGosiEE", 0)
-    Set c = AddText("txtGosiER", "", 3969, 9724, 1588, 454)
+    Set c = AddLabel("lblGosiEE", "حصة الموظف المواطن", 2268, 9412, 1418, 284, 9, False, CLR_MUTED, "txtGosiEE", 0)
+    Set c = AddText("txtGosiER", "", 3799, 9724, 1418, 454)
     SetCtlProp c, "Format", "0.00%"
-    Set c = AddLabel("lblGosiER", "حصة المنشأة (سعودي)", 3969, 9412, 1588, 284, 9, False, CLR_MUTED, "txtGosiER", 0)
-    Set c = AddText("txtGosiNonSaudi", "", 5670, 9724, 1588, 454)
+    Set c = AddLabel("lblGosiER", "حصة المنشأة (مواطن)", 3799, 9412, 1418, 284, 9, False, CLR_MUTED, "txtGosiER", 0)
+    Set c = AddText("txtGosiNonSaudi", "", 5330, 9724, 1418, 454)
     SetCtlProp c, "Format", "0.00%"
-    Set c = AddLabel("lblGosiNonSaudi", "المنشأة (غير سعودي)", 5670, 9412, 1588, 284, 9, False, CLR_MUTED, "txtGosiNonSaudi", 0)
-    Set c = AddText("txtGosiMax", "", 7371, 9724, 1588, 454)
+    Set c = AddLabel("lblGosiNonSaudi", "المنشأة (غير مواطن)", 5330, 9412, 1418, 284, 9, False, CLR_MUTED, "txtGosiNonSaudi", 0)
+    Set c = AddText("txtGosiMin", "", 6861, 9724, 1304, 454)
     SetCtlProp c, "Format", "#,##0"
-    Set c = AddLabel("lblGosiMax", "الحد الأعلى للأجر", 7371, 9412, 1588, 284, 9, False, CLR_MUTED, "txtGosiMax", 0)
-    Set c = AddButton("btnSaveGosi", "حفظ نسب التأمينات", 9072, 9724, 2041, 454, "secondary")
+    Set c = AddLabel("lblGosiMin", "الحد الأدنى للأجر", 6861, 9412, 1304, 284, 9, False, CLR_MUTED, "txtGosiMin", 0)
+    Set c = AddText("txtGosiMax", "", 8278, 9724, 1304, 454)
+    SetCtlProp c, "Format", "#,##0"
+    Set c = AddLabel("lblGosiMax", "الحد الأعلى للأجر", 8278, 9412, 1304, 284, 9, False, CLR_MUTED, "txtGosiMax", 0)
+    Set c = AddButton("btnSaveGosi", "حفظ نسب التأمينات", 9695, 9724, 2041, 454, "secondary")
     c.OnClick = EP
     Set c = AddButton("btnClose", "رجوع", 13608, 9724, 1474, 454, "secondary")
     c.OnClick = EP

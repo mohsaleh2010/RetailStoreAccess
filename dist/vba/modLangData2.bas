@@ -88,6 +88,7 @@ Private Sub D2_1()
     LangAdd "ãäÕÉ İÇÊæÑÉ ÊÑÏ ÚäÏ ÇáÅÑÓÇá¡ İáÇ ÍÇÌÉ áÊÍÏíË ÇáÍÇáÉ", "Fatoora answers when a document is sent, there is no status to refresh"
     LangAdd "åá ÊÑíÏ ÅáÛÇÁ ÇáİÇÊæÑÉ ÇáÍÇáíÉ æÇáÈÏÁ ÈİÇÊæÑÉ ÌÏíÏÉ", "Do you want to cancel the current invoice and start a new one"
     LangAdd "ÇÎÊÑ İÇÊæÑÉ ÇáÔÑÇÁ Ëã ÍÏÏ ÇáßãíÇÊ ÇáÊí ÊÚæÏ ááãæÑÏ", "Choose the purchase invoice, then set the quantities going back to the supplier"
+    LangAdd "ÇÔÊÑÇßÇÊ ÇáÊÃãíäÇÊ ÇáÇÌÊãÇÚíÉ (ÍÕÉ ÇáãæÙİ æÇáãäÔÃÉ", "Social insurance contributions (employee and employer shares"
     LangAdd "ÇáÈíÚ ÇáÂÌá íÍÊÇÌ ÚãíáğÇ ãÓÌáğÇ. ÇÎÊÑ ÇáÚãíá ÃæáğÇ", "A credit sale needs a registered customer. Choose the customer first"
     LangAdd "ÇáÊÍæíáÇÊ ÇáÈäßíÉ İí ÇáİæÇÊíÑ æÇáÓäÏÇÊ ÊõŞíóøÏ İíå", "Bank transfers in invoices and vouchers are recorded in it"
     LangAdd "ÇáãÈÇáÛ áÇ Êßæä ÓÇáÈÉ: ÇßÊÈ ÇáãÈáÛ İí ÇáÌÇäÈ ÇáÂÎÑ", "Amounts are never negative: type the amount on the other side"
@@ -123,6 +124,7 @@ Private Sub D2_1()
     LangAdd "ááÃãÑ ÅĞä ÇÓÊáÇã áã íõÑÍóøá. ÑÍøáå Ãæ ÇÍĞİå ÃæáğÇ", "The order has a receipt note not posted. Post or delete it first"
     LangAdd "ãÈíÚÇÊ åĞÇ ÇáãÓÊÎÏã áÚãíá ÈáÇ ãäÏæÈ ÊõäÓÈ ááãäÏæÈ", "The sales of this user to a customer without a sales rep go to the sales rep"
     LangAdd "ãä íÕÑİ ãä ßá ÕäÏæŞ æíÕİøíå æíÓÊáã ÇáÊÍæíáÇÊ Åáíå", "Who pays from each box, closes it and receives the transfers to it"
+    LangAdd "æäÓÈ ÇáÊÃãíäÇÊ¡ æÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ áåĞå ÇáÏæáÉ", "the social insurance rates and the e-invoicing of this country"
     LangAdd "íõÚÊãÏ ÇáÅŞÑÇÑ ÈÚÏ ÇäÊåÇÁ İÊÑÊå: ÇÎÊÑ ÊÇÑíÎğÇ ÈÚÏ", "The return is approved after its period ends: choose a date after"
     LangAdd "íõäÔÃ ÅĞä ÇáÊÓáíã ãä ØáÈíÉ ãÚÊãÏÉ áã ÊõÓáóøã ßáåÇ", "A delivery note is made from an approved order not fully delivered"
     LangAdd "ÇŞÊÑÇÍ ÇáÔÑÇÁ: ÇáÃÕäÇİ ÇáÊí æÕáÊ áÍÏ ÅÚÇÏÉ ÇáØáÈ", "Purchase suggestion: products at their reorder level"
@@ -133,11 +135,11 @@ Private Sub D2_1()
     LangAdd "ÛíÑ ãÊÇÍ İí ãáİ ACCDE. ÛíøÑ ßáãÉ ÇáãÑæÑ ãä äÓÎÊß", "Not available in an ACCDE file. Change the password from your copy"
     LangAdd "áÊÕÍíÍ ÇáßãíÉ ÇáÂä ÇÓÊÎÏã ÇáÌÑÏ Ãæ ÇáÅÖÇİÉ/ÇáÎÕã", "To correct the quantity now use the stock count or the addition/deduction"
     LangAdd "áåĞÇ ÇáÍÓÇÈ ÍÓÇÈÇÊ ÊÇÈÚÉ. ÇÍĞİåÇ Ãæ ÇäŞáåÇ ÃæáğÇ", "This account has sub-accounts. Delete them or move them first"
-    LangAdd "ãÏíÑ ÇáäÙÇã íİÊÍ ßá ÇáÔÇÔÇÊ Èßá ÇáÕáÇÍíÇÊ ÏÇÆãğÇ", "The system administrator always opens every screen with every permission"
-    LangAdd "ãÓÊäÏÇÊ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ (ÇáãŞÈæáÉ æÇáãÑİæÖÉ", "E-invoicing documents (accepted and rejected"
 End Sub
 
 Private Sub D2_2()
+    LangAdd "ãÏíÑ ÇáäÙÇã íİÊÍ ßá ÇáÔÇÔÇÊ Èßá ÇáÕáÇÍíÇÊ ÏÇÆãğÇ", "The system administrator always opens every screen with every permission"
+    LangAdd "ãÓÊäÏÇÊ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ (ÇáãŞÈæáÉ æÇáãÑİæÖÉ", "E-invoicing documents (accepted and rejected"
     LangAdd "åĞÇ ÇáÕäİ áÇ íÊÇÈÚ ÇáãÎÒæä¡ İáÇ íõÕÑİ æáÇ íõÓÊáã", "This item does not track stock, so it is not issued or received"
     LangAdd "ÅĞÇ áã Êßä Úáíå ŞíæÏ ÃáÛö «ÍÓÇÈ İÑÚí» İíå ÃæáğÇ", "If it has no entries, clear Sub-account on it first"
     LangAdd "ÅáÛÇÁ ÇáÌÑÏ ÇáÍÇáí¿ áä ÊÊÛíÑ Ãí ßãíÉ İí ÇáãÎÒæä", "Cancel the current count? No stock quantity will change"
@@ -178,6 +180,7 @@ Private Sub D2_2()
     LangAdd "ÇÎÊÑ äæÚ ÇáÅĞä: ÊÓáíã áÚãíá Ãæ ÇÓÊáÇã ãä ãæÑÏ", "Choose the note type: delivery to a customer or receipt from a supplier"
     LangAdd "ÇáÈÇŞí ãä ÇáİÇÊæÑÉ ÈÚÏ ãÇ ÑõÈØ ÈåÇ æãÑÊÌÚÇÊåÇ", "What remains of the invoice after what was linked to it and its returns"
     LangAdd "ÇáÊŞÇÑíÑ ÇáãÍÇÓÈíÉ ÊÍÊÇÌ ÕáÇÍíÉ «ŞíæÏ ÇáíæãíÉ", "The accounting reports need the permission Journal entries"
+    LangAdd "ÇáÍÏ ÇáÃÏäì áÃÌÑ ÇáÇÔÊÑÇß ÃßÈÑ ãä ÇáÍÏ ÇáÃÚáì", "The minimum insured wage is above the maximum"
     LangAdd "ÇáãÈíÚÇÊ ÇáãÍáíÉ ÇáÎÇÖÚÉ ááÖÑíÈÉ ÈÇáÓÚÑ ÇáÚÇã", "Local sales taxed at the general rate"
     LangAdd "ÇáãÑÊÌÚÇÊ Úáì åĞå ÇáİÇÊæÑÉ (äŞÑ ãÒÏæÌ ááØÈÇÚÉ", "Returns on this invoice (double-click to print"
     LangAdd "ÇáæÇÑÏÇÊ ãä ÇáÓáÚ (ÇáãÓÏÏÉ ÖÑíÈÊåÇ İí ÇáÌãÇÑß", "Imported goods (VAT paid at customs"
@@ -227,6 +230,7 @@ Private Sub D2_2()
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÎØ ÇáÓíÑ æÒíÇÑÇÊ ÇáãäÏæÈíä", "You do not have the permission for rep routes and visits"
     LangAdd "ãŞİáÉ: ÕÇİí ÇáÑÈÍ ÇáãÑÍóøá ááÃÑÈÇÍ ÇáãÍÊÌÒÉ", "Closed: net profit carried to retained earnings"
     LangAdd "ãáİ ÇáãİÊÇÍ ÇáÎÇÕ ááÌåÇÒ (íÈŞì Úáì ÌåÇÒ Âãä", "Private key file of the device (kept on a safe computer"
+    LangAdd "ãä ÇáÑÇÊÈº ãÕÑ: ÇáÃÌÑ ÇáãÓÌóøá İí ÇáÊÃãíäÇÊ", "from the salary. Egypt: the wage registered with the social insurance"
     LangAdd "ãäÊÌ ÓØÑ ÇáãÑÊÌÚ íÎÊáİ Úä ãäÊÌ ÇáÓØÑ ÇáÃÕáí", "The product of the return line differs from the product of the original line"
     LangAdd "åĞÇ ÇáÕäİ áÇ íÊÇÈÚ ÇáãÎÒæä¡ İáÇ íõÓÊáã ÈÅĞä", "This product does not follow stock, so it is not received by a note"
     LangAdd "ÅÌãÇáí İÇÊæÑÉ ÇáÔÑÇÁ áÇ íÓÇæí ãÌãæÚ ÃÓØÑåÇ", "The purchase invoice total does not equal the sum of its lines"
@@ -254,13 +258,13 @@ Private Sub D2_2()
     LangAdd "ãáİ ÇáãİÊÇÍ ÇáÎÇÕ ÛíÑ ãæÌæÏ Úáì åĞÇ ÇáÌåÇÒ", "The private key file is not on this computer"
     LangAdd "ãäÕÉ İÇÊæÑÉ (åíÆÉ ÇáÒßÇÉ æÇáÖÑíÈÉ æÇáÌãÇÑß", "the Fatoora platform (ZATCA"
     LangAdd "äÓÈÉ ÇáÎÕã: Õäİ æÇÍÏº İÇÑÛ ãÚ İÑÇÛ ÇáÊÕäíİ", "Discount percent: one product, empty with no category"
+End Sub
+
+Private Sub D2_3()
     LangAdd "äÓÈÉ ãä ÇáİÇÊæÑÉ ÈÚÏ ÎÕæãÇÊ ÇáÃÓØÑ æÇáÚÑæÖ", "A percent of the invoice after the line and promotion discounts"
     LangAdd "íæÌÏ ÍŞá ãØáæÈ İÇÑÛ. Ãßãá ÇáÈíÇäÇÊ Ëã ÇÍİÙ", "A required field is empty. Complete the data, then save"
     LangAdd "íõÓÌóøá ÅåáÇß ÇáÔåÑ İí ÂÎÑ íæã ãäå Ãæ ÈÚÏå", "The depreciation of a month is recorded on its last day or later"
     LangAdd "ÅÌãÇáí İÇÊæÑÉ ÇáÈíÚ áÇ íÓÇæí ãÌãæÚ ÃÓØÑåÇ", "The sales invoice total does not equal the sum of its lines"
-End Sub
-
-Private Sub D2_3()
     LangAdd "ÅáÛÇÁ ÇáÊÍæíá íÚíÏ ÇáãÈáÛ ááÕäÏæŞ ÇáãÑÓöá", "cancelling a transfer returns the amount to the sending box"
     LangAdd "ÇÎÊÑ ÇáÍÓÇÈ ÇáÑÆíÓí ÇáĞí íÊÈÚå åĞÇ ÇáÍÓÇÈ", "Choose the main account this account belongs to"
     LangAdd "ÇÚÊãÇÏ ÃãÑ ÇáÔÑÇÁ¿ ÊõÍÓÈ ßãíÇÊå ÊÍÊ ÇáØáÈ", "Approve the purchase order? Its quantities count as on order"
@@ -377,18 +381,14 @@ Private Sub D2_3()
     LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ ÓØÑğÇ İí ÇáØáÈíÉ", "A note line does not match a line of the order"
     LangAdd "ÓØÑ áÇ íäÊãí Åáì İÇÊæÑÉ ÇáÔÑÇÁ ÇáÃÕáíÉ", "A line that does not belong to the original purchase invoice"
     LangAdd "ÓÚÑ ÇáÍÈÉ İí ÇáŞÇÆãÉ íÌÚá ÓÚÑ ÇáßÑÊæäÉ", "A piece price in the list makes the carton price"
-    LangAdd "ÓÚæÏí (ÇáÊÃãíäÇÊ ÈÍÕÊí ÇáãæÙİ æÇáãäÔÃÉ", "Saudi (social insurance with the employee and employer shares"
-    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÓÌíá ãÑÊÌÚÇÊ ÇáãÔÊÑíÇÊ", "You do not have the permission to record purchase returns"
-    LangAdd "æåĞÇ ÇáÌåÇÒ íÚãá Úáì ãáİ Access ÇáŞÏíã", "and this PC works on the old Access file"
-    LangAdd "ÃÏÎá ÊÇÑíÎ ÇÚÊãÇÏ ÇáÅŞÑÇÑ (íæã ÊŞÏíãå", "Enter the approval date of the return (the day it is filed"
 End Sub
 
 Private Sub D2_4()
+    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÓÌíá ãÑÊÌÚÇÊ ÇáãÔÊÑíÇÊ", "You do not have the permission to record purchase returns"
+    LangAdd "ãæÇØä (ÇáÊÃãíäÇÊ ÈÍÕÊí ÇáãæÙİ æÇáãäÔÃÉ", "Citizen (social insurance with the employee and employer shares"
+    LangAdd "æåĞÇ ÇáÌåÇÒ íÚãá Úáì ãáİ Access ÇáŞÏíã", "and this PC works on the old Access file"
+    LangAdd "ÃÏÎá ÊÇÑíÎ ÇÚÊãÇÏ ÇáÅŞÑÇÑ (íæã ÊŞÏíãå", "Enter the approval date of the return (the day it is filed"
     LangAdd "ÃÏÎá ÊÇÑíÎ ÇáÓÏÇÏ æÇáãÈáÛ æÍÓÇÈ ÇáÈäß", "Enter the payment date, the amount and the bank account"
     LangAdd "ÇÎÊÑ ÇáÍÌã æÇáÅÖÇİÇÊ¡ Ëã «ÅÖÇİÉ ááØáÈ", "Choose the size and extras, then Add to order"
     LangAdd "ÇÓã ÇáãÓÊÎÏã Ãæ ßáãÉ ÇáãÑæÑ ÛíÑ ÕÍíÍÉ", "The user name or the password is wrong"
-    LangAdd "ÇÚÊãÇÏ ÇáØáÈíÉ æÍÌÒ ßãíÇÊåÇ İí ÇáãÎÒä", "Approve the order and reserve its quantities in the warehouse"
-    LangAdd "ÇßÊÈ ÇáßãíÇÊ æÇáÊßáİÉ¡ Ëã «ÇÓÊíÑÇÏ ãä", "Write the quantities and costs, then Import from"
-    LangAdd "ÇßÊÈ ÑãÒ ÇáÊÍŞŞ (OTP) ãä ÈæÇÈÉ İÇÊæÑÉ", "Enter the verification code (OTP) from the Fatoora portal"
-    LangAdd "ÇáÍÓÇÈÇÊ æÇáÚãáÇÁ æÇáãæÑÏæä æÇáÕäÇÏíŞ", "Accounts, customers, suppliers and cash boxes"
 End Sub

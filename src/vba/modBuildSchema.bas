@@ -30,9 +30,9 @@ Private Const SCHEMA_TABLES As String = "Settings,Sequences,Roles,Permissions,Ro
     "PurchaseReturnDetails,CustomerPayments,SupplierPayments,Banks,BankTransactions,Cheques,FixedAssets,DepreciationRuns,AssetDepreciations,AssetRevaluations,AssetTransfers,CostCenters,SalesReps,SalesRepTargets,CommissionRuns,CommissionLines,Budgets,BudgetLines,PayrollRuns,PayrollLines,BankReconciliations,BankClearings,CustomerAllocations,InstallmentPlans,InstallmentLines,SupplierAllocations," & _
     "ExpenseTypes,Expenses,RecurringExpenses,CashVouchers,CashClosings,Accounts,JournalSourceTypes,JournalEntries,JournalLines,PeriodClosings,FiscalPeriods,FiscalYearClosings,FiscalYearClosingLines,VatReturns,ManualEntries,ManualEntryLines,OpeningBalances,OpeningStock,TransactionTypes,InventoryTransactions,StockTransfers,StockTransferLines,StockParties,StockDocuments,StockDocumentLines,StockNotes," & _
     "StockNoteLines,SalesOrders,Quotations,QuotationLines,PurchaseOrders,PurchaseOrderLines,RepDays,RouteStops,RepVisits,RepPrices,SalesOrderLines,StockCounts,StockCountDetails,AuditLog,AuditChanges,LabelSettings,EInvoiceLog,OfficeSyncLog"
-Private Const EXPECTED_FIELD_COUNTS As String = "Settings=75;Sequences=5;Roles=5;Permissions=6;RolePermissions=2;Employees=31;Screens=10;UserScreens=6;Activations=6;Categories=9;Units=6;PaymentMethods=6;Currencies=7;CurrencyRates=6;CashBoxes=11;CashBoxUsers=4;Warehouses=12;Suppliers=18;PriceLists=7;Customers=26;Products=26;ProductUnits=9;PriceListItems=8;Promotions=16;Coupons=12;SalesInvoices=49;SalesInvoiceDetails=17;SalesReturns=41;" & _
+Private Const EXPECTED_FIELD_COUNTS As String = "Settings=76;Sequences=5;Roles=5;Permissions=6;RolePermissions=2;Employees=32;Screens=10;UserScreens=6;Activations=6;Categories=9;Units=6;PaymentMethods=6;Currencies=7;CurrencyRates=6;CashBoxes=11;CashBoxUsers=4;Warehouses=12;Suppliers=18;PriceLists=7;Customers=26;Products=26;ProductUnits=9;PriceListItems=8;Promotions=16;Coupons=12;SalesInvoices=49;SalesInvoiceDetails=17;SalesReturns=41;" & _
     "SalesReturnDetails=16;PurchaseInvoices=24;PurchaseInvoiceDetails=13;PurchaseReturns=23;PurchaseReturnDetails=13;CustomerPayments=17;SupplierPayments=15;Banks=10;BankTransactions=15;Cheques=16;FixedAssets=29;DepreciationRuns=6;AssetDepreciations=6;AssetRevaluations=14;AssetTransfers=11;CostCenters=8;SalesReps=15;SalesRepTargets=5;CommissionRuns=9;CommissionLines=13;Budgets=6;BudgetLines=17;" & _
-    "PayrollRuns=12;PayrollLines=19;BankReconciliations=12;BankClearings=7;CustomerAllocations=6;InstallmentPlans=12;InstallmentLines=5;SupplierAllocations=6;ExpenseTypes=4;Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;Accounts=15;JournalSourceTypes=4;JournalEntries=16;JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;VatReturns=28;" & _
+    "PayrollRuns=12;PayrollLines=20;BankReconciliations=12;BankClearings=7;CustomerAllocations=6;InstallmentPlans=12;InstallmentLines=5;SupplierAllocations=6;ExpenseTypes=4;Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;Accounts=15;JournalSourceTypes=4;JournalEntries=16;JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;VatReturns=28;" & _
     "ManualEntries=13;ManualEntryLines=10;OpeningBalances=6;OpeningStock=7;TransactionTypes=6;InventoryTransactions=14;StockTransfers=12;StockTransferLines=6;StockParties=10;StockDocuments=10;StockDocumentLines=6;StockNotes=15;StockNoteLines=9;SalesOrders=14;Quotations=16;QuotationLines=9;PurchaseOrders=11;PurchaseOrderLines=6;RepDays=17;RouteStops=8;RepVisits=11;RepPrices=5;SalesOrderLines=6;" & _
     "StockCounts=10;StockCountDetails=9;AuditLog=9;AuditChanges=7;LabelSettings=22;EInvoiceLog=15;OfficeSyncLog=12"
 Private Const EXPECTED_SEED_COUNTS As String = "Settings=1;Sequences=36;Roles=3;Permissions=50;RolePermissions=97;Employees=1;Screens=87;Categories=1;Units=8;PaymentMethods=4;Currencies=11;CurrencyRates=5;CashBoxes=2;Warehouses=1;Customers=1;ExpenseTypes=9;Accounts=89;JournalSourceTypes=38;TransactionTypes=14;StockParties=1;LabelSettings=1"
@@ -808,13 +808,15 @@ Private Sub CreateTable_Settings()
     AddField tdf, "DefaultBankID", "LONG", 0, False, "", _
              "", "", "البنك الافتراضي للتحويلات البنكية", "المبالغ المدفوعة أو المستلمة بطريقة «تحويل بنكي» تُقيَّد في حساب هذا البنك"
     AddField tdf, "GosiEmployeeRate", "RATE", 0, True, "0.0975", _
-             ">=0 And <1", "النسبة يجب أن تكون بين 0% و 100%", "التأمينات: حصة الموظف السعودي", ""
+             ">=0 And <1", "النسبة يجب أن تكون بين 0% و 100%", "التأمينات: حصة الموظف المواطن", ""
     AddField tdf, "GosiEmployerRate", "RATE", 0, True, "0.1175", _
-             ">=0 And <1", "النسبة يجب أن تكون بين 0% و 100%", "التأمينات: حصة المنشأة عن السعودي", ""
+             ">=0 And <1", "النسبة يجب أن تكون بين 0% و 100%", "التأمينات: حصة المنشأة عن المواطن", ""
     AddField tdf, "GosiNonSaudiRate", "RATE", 0, True, "0.02", _
-             ">=0 And <1", "النسبة يجب أن تكون بين 0% و 100%", "التأمينات: حصة المنشأة عن غير السعودي (الأخطار المهنية)", ""
+             ">=0 And <1", "النسبة يجب أن تكون بين 0% و 100%", "التأمينات: حصة المنشأة عن غير المواطن (الأخطار المهنية)", ""
     AddField tdf, "GosiMaxWage", "MONEY", 0, True, "45000", _
              ">=0", "المبلغ لا يمكن أن يكون سالبًا", "التأمينات: الحد الأعلى للأجر الخاضع", ""
+    AddField tdf, "GosiMinWage", "MONEY", 0, True, "0", _
+             ">=0", "المبلغ لا يمكن أن يكون سالبًا", "التأمينات: الحد الأدنى لأجر الاشتراك", "0 = بلا حد أدنى؛ مصر: الحد الأدنى لأجر الاشتراك في السنة (docs/116)"
     AddField tdf, "CreditBlockDays", "INT", 0, False, "0", _
              ">=0", "عدد الأيام لا يكون سالبًا", "إيقاف البيع الآجل لعميل متأخر أكثر من (يوم)", ""
     AddField tdf, "EInvoiceEnabled", "BOOL", 0, False, "False", _
@@ -1008,9 +1010,11 @@ Private Sub CreateTable_Employees()
     AddField tdf, "OtherAllowance", "MONEY", 0, True, "0", _
              ">=0", "المبلغ لا يمكن أن يكون سالبًا", "بدلات أخرى", ""
     AddField tdf, "IsSaudi", "BOOL", 0, False, "False", _
-             "", "", "سعودي (التأمينات بحصتي الموظف والمنشأة)", ""
+             "", "", "مواطن (التأمينات بحصتي الموظف والمنشأة)", ""
     AddField tdf, "AdvanceInstallment", "MONEY", 0, True, "0", _
              ">=0", "المبلغ لا يمكن أن يكون سالبًا", "قسط السلفة الشهري", "0 = يُخصم كل الرصيد في أول مسير"
+    AddField tdf, "InsuredWage", "MONEY", 0, True, "0", _
+             ">=0", "المبلغ لا يمكن أن يكون سالبًا", "أجر الاشتراك في التأمينات", "0 = يُحسب من الراتب (السعودية: الأساسي + السكن، مصر: الأساسي + كل البدلات الثابتة)؛ docs/116"
     AddField tdf, "NationalID", "TEXT", 15, False, "", _
              "", "", "رقم الهوية / الإقامة", ""
     AddField tdf, "IBAN", "TEXT", 34, False, "", _
@@ -2678,7 +2682,7 @@ Private Sub CreateTable_PayrollLines()
     AddField tdf, "CostCenterID", "LONG", 0, False, "", _
              "", "", "مركز التكلفة", "مركز الموظف يوم إنشاء المسير"
     AddField tdf, "IsSaudi", "BOOL", 0, False, "False", _
-             "", "", "سعودي", ""
+             "", "", "مواطن", ""
     AddField tdf, "Basic", "MONEY", 0, True, "0", _
              ">=0", "المبلغ لا يمكن أن يكون سالبًا", "الأساسي", ""
     AddField tdf, "Housing", "MONEY", 0, True, "0", _
@@ -2695,6 +2699,8 @@ Private Sub CreateTable_PayrollLines()
              ">=0", "المبلغ لا يمكن أن يكون سالبًا", "خصم السلفة", ""
     AddField tdf, "OtherDeduction", "MONEY", 0, True, "0", _
              ">=0", "المبلغ لا يمكن أن يكون سالبًا", "خصومات أخرى (جزاءات)", ""
+    AddField tdf, "InsuredWage", "MONEY", 0, True, "0", _
+             ">=0", "المبلغ لا يمكن أن يكون سالبًا", "أجر الاشتراك المسجَّل للموظف", "0 = من الراتب؛ docs/116"
     AddField tdf, "GosiWage", "MONEY", 0, True, "0", _
              ">=0", "المبلغ لا يمكن أن يكون سالبًا", "الأجر الخاضع للتأمينات", ""
     AddField tdf, "GosiEmployee", "MONEY", 0, True, "0", _

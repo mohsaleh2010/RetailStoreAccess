@@ -2,7 +2,7 @@
 
 > ملف مُولَّد تلقائيًا من `tools/schema.py` بواسطة `tools/generate.py` – لا تعدّله يدويًا.
 
-عدد الجداول: **102** | عدد الحقول: **1308**
+عدد الجداول: **102** | عدد الحقول: **1311**
 
 ## الفهرس
 
@@ -150,46 +150,47 @@
 | 33 | ClosedThrough | Date/Time |  |  |  |  |  | الفترة مقفلة حتى (لا يُضاف ولا يُعدَّل مستند بتاريخ حتى هذا اليوم) |
 | 34 | OpeningDate | Date/Time (تاريخ) |  |  |  |  |  | تاريخ بدء التشغيل (تاريخ كل الأرصدة الافتتاحية، docs/52) |
 | 35 | DefaultBankID | Number (Long) |  |  |  |  | `Banks.BankID` | البنك الافتراضي للتحويلات البنكية – المبالغ المدفوعة أو المستلمة بطريقة «تحويل بنكي» تُقيَّد في حساب هذا البنك |
-| 36 | GosiEmployeeRate | Currency (نسبة) |  | ✔ | `0.0975` | `>=0 And <1` |  | التأمينات: حصة الموظف السعودي |
-| 37 | GosiEmployerRate | Currency (نسبة) |  | ✔ | `0.1175` | `>=0 And <1` |  | التأمينات: حصة المنشأة عن السعودي |
-| 38 | GosiNonSaudiRate | Currency (نسبة) |  | ✔ | `0.02` | `>=0 And <1` |  | التأمينات: حصة المنشأة عن غير السعودي (الأخطار المهنية) |
+| 36 | GosiEmployeeRate | Currency (نسبة) |  | ✔ | `0.0975` | `>=0 And <1` |  | التأمينات: حصة الموظف المواطن |
+| 37 | GosiEmployerRate | Currency (نسبة) |  | ✔ | `0.1175` | `>=0 And <1` |  | التأمينات: حصة المنشأة عن المواطن |
+| 38 | GosiNonSaudiRate | Currency (نسبة) |  | ✔ | `0.02` | `>=0 And <1` |  | التأمينات: حصة المنشأة عن غير المواطن (الأخطار المهنية) |
 | 39 | GosiMaxWage | Currency |  | ✔ | `45000` | `>=0` |  | التأمينات: الحد الأعلى للأجر الخاضع |
-| 40 | CreditBlockDays | Number (Integer) |  |  | `0` | `>=0` |  | إيقاف البيع الآجل لعميل متأخر أكثر من (يوم) |
-| 41 | EInvoiceEnabled | Yes/No |  |  | `False` |  |  | تفعيل الفاتورة الإلكترونية |
-| 42 | OpenSslPath | Short Text | 255 |  |  |  |  | مسار برنامج OpenSSL – فارغ = openssl في مسار النظام (docs/46) |
-| 43 | ZatcaKeyFile | Short Text | 255 |  |  |  |  | ملف المفتاح الخاص للجهاز – secp256k1، على جهاز آمن؛ لا يُحفظ في البيانات |
-| 44 | ZatcaCertificate | Long Text |  |  |  |  |  | شهادة الجهاز (CSID) |
-| 45 | ZatcaDeviceSerial | Short Text | 36 |  |  |  |  | الرقم التسلسلي للجهاز لدى الهيئة – UUID يُنشأ عند أول تسجيل (docs/47) |
-| 46 | ZatcaBranchName | Short Text | 100 |  |  |  |  | اسم الفرع في شهادة الجهاز |
-| 47 | ZatcaIndustry | Short Text | 100 |  |  |  |  | نشاط المنشأة في شهادة الجهاز |
-| 48 | ZatcaCsr | Long Text |  |  |  |  |  | طلب شهادة الجهاز (CSR) |
-| 49 | ZatcaComplianceToken | Long Text |  |  |  |  |  | شهادة الامتثال (binarySecurityToken) |
-| 50 | ZatcaComplianceSecret | Short Text | 255 |  |  |  |  | الكلمة السرية لشهادة الامتثال – لا تُكتب في سجل الإرسال |
-| 51 | ZatcaRequestId | Short Text | 30 |  |  |  |  | رقم طلب شهادة الامتثال |
-| 52 | ZatcaProductionToken | Long Text |  |  |  |  |  | الشهادة الفعلية (binarySecurityToken) |
-| 53 | ZatcaProductionSecret | Short Text | 255 |  |  |  |  | الكلمة السرية للشهادة الفعلية – لا تُكتب في سجل الإرسال |
-| 54 | ZatcaOnboardEnv | Short Text | 12 |  |  |  |  | البيئة التي سُجّل فيها الجهاز |
-| 55 | ZatcaOnboardStage | Short Text | 20 |  |  |  |  | مرحلة تسجيل الجهاز – COMPLIANCE ثم CHECKED ثم PRODUCTION (docs/47) |
-| 56 | EtaClientId | Short Text | 100 |  |  |  |  | مصر: Client ID لجهاز نقطة البيع – من بوابة المصلحة عند تسجيل الجهاز (docs/48) |
-| 57 | EtaClientSecret | Short Text | 255 |  |  |  |  | مصر: Client Secret لجهاز نقطة البيع – لا يُكتب في سجل الإرسال |
-| 58 | EtaPosSerial | Short Text | 100 |  |  |  |  | مصر: الرقم التسلسلي لجهاز نقطة البيع |
-| 59 | EtaPosOsVersion | Short Text | 50 |  |  |  |  | مصر: نظام تشغيل الجهاز – فارغ = Windows |
-| 60 | EtaPreSharedKey | Short Text | 255 |  |  |  |  | مصر: المفتاح المشترك للجهاز (إن وُجد) |
-| 61 | EtaBranchCode | Short Text | 10 |  |  |  |  | مصر: كود الفرع – فارغ = 0 (الفرع الرئيسي) |
-| 62 | EtaActivityCode | Short Text | 8 |  |  |  |  | مصر: كود النشاط |
-| 63 | EtaGovernate | Short Text | 50 |  |  |  |  | مصر: المحافظة |
-| 64 | EtaLastUUID | Short Text | 64 |  |  |  |  | مصر: معرّف آخر إيصال للجهاز – سلسلة الإيصالات (previousUUID) |
-| 65 | EtaErpClientId | Short Text | 100 |  |  |  |  | مصر: Client ID للبرنامج (الفاتورة الإلكترونية) – docs/49 |
-| 66 | EtaErpClientSecret | Short Text | 255 |  |  |  |  | مصر: Client Secret للبرنامج – لا يُكتب في سجل الإرسال |
-| 67 | EtaSignerPath | Short Text | 255 |  |  |  |  | مصر: برنامج التوقيع (فلاشة التوقيع) – فارغ = النسخة 0.9 بلا توقيع، في بيئة ما قبل الإنتاج فقط |
-| 68 | EtaSignerArgs | Short Text | 255 |  |  |  |  | مصر: معاملات برنامج التوقيع – فارغ = "{IN}" "{OUT}" "{PIN}" |
-| 69 | EtaTokenPin | Short Text | 50 |  |  |  |  | مصر: الرقم السري لفلاشة التوقيع – فارغ إذا كان برنامج التوقيع يطلبه بنفسه |
-| 70 | EInvoiceEnvironment | Short Text | 12 | ✔ | `"TEST"` | `In ("TEST","SIMULATION","PRODUCTION")` |  | بيئة الفاتورة الإلكترونية – السعودية: بوابة المطورين / المحاكاة / الفعلية؛ مصر: ما قبل الإنتاج / الفعلية (docs/45) |
-| 71 | ServerLiveSince | Date/Time |  |  |  |  |  | البيانات الفعلية على SQL Server منذ – يُكتب على الخادم عند ربط البرنامج به (docs/70): لا يُنقل فوقه من ملف Access، والأجهزة الأخرى تُربط بلا مطابقة |
-| 72 | OfficeSyncComputer | Short Text | 64 |  |  |  |  | جهاز مهام المكتب – اسم جهاز Access الذي يحدّث القيود ويرسل الفواتير الإلكترونية تلقائيًا (docs/84)؛ فارغ = لا تشغيل تلقائي |
-| 73 | OfficeSyncMinutes | Number (Integer) |  |  | `15` | `>=0 And <=1440` |  | تشغيل مهام المكتب كل (دقيقة) |
-| 74 | OfficeSyncLastAt | Date/Time |  |  |  |  |  | آخر تشغيل لمهام المكتب |
-| 75 | OfficeSyncLastResult | Short Text | 255 |  |  |  |  | نتيجة آخر تشغيل لمهام المكتب – فارغ = بلا مشكلة |
+| 40 | GosiMinWage | Currency |  | ✔ | `0` | `>=0` |  | التأمينات: الحد الأدنى لأجر الاشتراك – 0 = بلا حد أدنى؛ مصر: الحد الأدنى لأجر الاشتراك في السنة (docs/116) |
+| 41 | CreditBlockDays | Number (Integer) |  |  | `0` | `>=0` |  | إيقاف البيع الآجل لعميل متأخر أكثر من (يوم) |
+| 42 | EInvoiceEnabled | Yes/No |  |  | `False` |  |  | تفعيل الفاتورة الإلكترونية |
+| 43 | OpenSslPath | Short Text | 255 |  |  |  |  | مسار برنامج OpenSSL – فارغ = openssl في مسار النظام (docs/46) |
+| 44 | ZatcaKeyFile | Short Text | 255 |  |  |  |  | ملف المفتاح الخاص للجهاز – secp256k1، على جهاز آمن؛ لا يُحفظ في البيانات |
+| 45 | ZatcaCertificate | Long Text |  |  |  |  |  | شهادة الجهاز (CSID) |
+| 46 | ZatcaDeviceSerial | Short Text | 36 |  |  |  |  | الرقم التسلسلي للجهاز لدى الهيئة – UUID يُنشأ عند أول تسجيل (docs/47) |
+| 47 | ZatcaBranchName | Short Text | 100 |  |  |  |  | اسم الفرع في شهادة الجهاز |
+| 48 | ZatcaIndustry | Short Text | 100 |  |  |  |  | نشاط المنشأة في شهادة الجهاز |
+| 49 | ZatcaCsr | Long Text |  |  |  |  |  | طلب شهادة الجهاز (CSR) |
+| 50 | ZatcaComplianceToken | Long Text |  |  |  |  |  | شهادة الامتثال (binarySecurityToken) |
+| 51 | ZatcaComplianceSecret | Short Text | 255 |  |  |  |  | الكلمة السرية لشهادة الامتثال – لا تُكتب في سجل الإرسال |
+| 52 | ZatcaRequestId | Short Text | 30 |  |  |  |  | رقم طلب شهادة الامتثال |
+| 53 | ZatcaProductionToken | Long Text |  |  |  |  |  | الشهادة الفعلية (binarySecurityToken) |
+| 54 | ZatcaProductionSecret | Short Text | 255 |  |  |  |  | الكلمة السرية للشهادة الفعلية – لا تُكتب في سجل الإرسال |
+| 55 | ZatcaOnboardEnv | Short Text | 12 |  |  |  |  | البيئة التي سُجّل فيها الجهاز |
+| 56 | ZatcaOnboardStage | Short Text | 20 |  |  |  |  | مرحلة تسجيل الجهاز – COMPLIANCE ثم CHECKED ثم PRODUCTION (docs/47) |
+| 57 | EtaClientId | Short Text | 100 |  |  |  |  | مصر: Client ID لجهاز نقطة البيع – من بوابة المصلحة عند تسجيل الجهاز (docs/48) |
+| 58 | EtaClientSecret | Short Text | 255 |  |  |  |  | مصر: Client Secret لجهاز نقطة البيع – لا يُكتب في سجل الإرسال |
+| 59 | EtaPosSerial | Short Text | 100 |  |  |  |  | مصر: الرقم التسلسلي لجهاز نقطة البيع |
+| 60 | EtaPosOsVersion | Short Text | 50 |  |  |  |  | مصر: نظام تشغيل الجهاز – فارغ = Windows |
+| 61 | EtaPreSharedKey | Short Text | 255 |  |  |  |  | مصر: المفتاح المشترك للجهاز (إن وُجد) |
+| 62 | EtaBranchCode | Short Text | 10 |  |  |  |  | مصر: كود الفرع – فارغ = 0 (الفرع الرئيسي) |
+| 63 | EtaActivityCode | Short Text | 8 |  |  |  |  | مصر: كود النشاط |
+| 64 | EtaGovernate | Short Text | 50 |  |  |  |  | مصر: المحافظة |
+| 65 | EtaLastUUID | Short Text | 64 |  |  |  |  | مصر: معرّف آخر إيصال للجهاز – سلسلة الإيصالات (previousUUID) |
+| 66 | EtaErpClientId | Short Text | 100 |  |  |  |  | مصر: Client ID للبرنامج (الفاتورة الإلكترونية) – docs/49 |
+| 67 | EtaErpClientSecret | Short Text | 255 |  |  |  |  | مصر: Client Secret للبرنامج – لا يُكتب في سجل الإرسال |
+| 68 | EtaSignerPath | Short Text | 255 |  |  |  |  | مصر: برنامج التوقيع (فلاشة التوقيع) – فارغ = النسخة 0.9 بلا توقيع، في بيئة ما قبل الإنتاج فقط |
+| 69 | EtaSignerArgs | Short Text | 255 |  |  |  |  | مصر: معاملات برنامج التوقيع – فارغ = "{IN}" "{OUT}" "{PIN}" |
+| 70 | EtaTokenPin | Short Text | 50 |  |  |  |  | مصر: الرقم السري لفلاشة التوقيع – فارغ إذا كان برنامج التوقيع يطلبه بنفسه |
+| 71 | EInvoiceEnvironment | Short Text | 12 | ✔ | `"TEST"` | `In ("TEST","SIMULATION","PRODUCTION")` |  | بيئة الفاتورة الإلكترونية – السعودية: بوابة المطورين / المحاكاة / الفعلية؛ مصر: ما قبل الإنتاج / الفعلية (docs/45) |
+| 72 | ServerLiveSince | Date/Time |  |  |  |  |  | البيانات الفعلية على SQL Server منذ – يُكتب على الخادم عند ربط البرنامج به (docs/70): لا يُنقل فوقه من ملف Access، والأجهزة الأخرى تُربط بلا مطابقة |
+| 73 | OfficeSyncComputer | Short Text | 64 |  |  |  |  | جهاز مهام المكتب – اسم جهاز Access الذي يحدّث القيود ويرسل الفواتير الإلكترونية تلقائيًا (docs/84)؛ فارغ = لا تشغيل تلقائي |
+| 74 | OfficeSyncMinutes | Number (Integer) |  |  | `15` | `>=0 And <=1440` |  | تشغيل مهام المكتب كل (دقيقة) |
+| 75 | OfficeSyncLastAt | Date/Time |  |  |  |  |  | آخر تشغيل لمهام المكتب |
+| 76 | OfficeSyncLastResult | Short Text | 255 |  |  |  |  | نتيجة آخر تشغيل لمهام المكتب – فارغ = بلا مشكلة |
 
 - المفتاح الأساسي: `SettingID`
 - بيانات أساسية: 1 سجل
@@ -283,13 +284,14 @@
 | 22 | HousingAllowance | Currency |  | ✔ | `0` | `>=0` |  | بدل السكن |
 | 23 | TransportAllowance | Currency |  | ✔ | `0` | `>=0` |  | بدل النقل |
 | 24 | OtherAllowance | Currency |  | ✔ | `0` | `>=0` |  | بدلات أخرى |
-| 25 | IsSaudi | Yes/No |  |  | `False` |  |  | سعودي (التأمينات بحصتي الموظف والمنشأة) |
+| 25 | IsSaudi | Yes/No |  |  | `False` |  |  | مواطن (التأمينات بحصتي الموظف والمنشأة) |
 | 26 | AdvanceInstallment | Currency |  | ✔ | `0` | `>=0` |  | قسط السلفة الشهري – 0 = يُخصم كل الرصيد في أول مسير |
-| 27 | NationalID | Short Text | 15 |  |  |  |  | رقم الهوية / الإقامة |
-| 28 | IBAN | Short Text | 34 |  |  |  |  | آيبان الموظف |
-| 29 | HireDate | Date/Time (تاريخ) |  |  |  |  |  | تاريخ التعيين |
-| 30 | CostCenterID | Number (Long) |  |  |  |  | `CostCenters.CostCenterID` | مركز التكلفة – مبيعاته ومسير راتبه على هذا المركز |
-| 31 | WarehouseID | Number (Long) |  |  |  |  | `Warehouses.WarehouseID` | مخزن المستخدم – فارغ = المخزن الرئيسي |
+| 27 | InsuredWage | Currency |  | ✔ | `0` | `>=0` |  | أجر الاشتراك في التأمينات – 0 = يُحسب من الراتب (السعودية: الأساسي + السكن، مصر: الأساسي + كل البدلات الثابتة)؛ docs/116 |
+| 28 | NationalID | Short Text | 15 |  |  |  |  | رقم الهوية / الإقامة |
+| 29 | IBAN | Short Text | 34 |  |  |  |  | آيبان الموظف |
+| 30 | HireDate | Date/Time (تاريخ) |  |  |  |  |  | تاريخ التعيين |
+| 31 | CostCenterID | Number (Long) |  |  |  |  | `CostCenters.CostCenterID` | مركز التكلفة – مبيعاته ومسير راتبه على هذا المركز |
+| 32 | WarehouseID | Number (Long) |  |  |  |  | `Warehouses.WarehouseID` | مخزن المستخدم – فارغ = المخزن الرئيسي |
 
 - المفتاح الأساسي: `EmployeeID`
 - فهرس فريد: `Username`
@@ -1425,7 +1427,7 @@
 | 3 | EmployeeID | Number (Long) |  | ✔ |  |  | `Employees.EmployeeID` | الموظف |
 | 4 | EmployeeName | Short Text | 100 |  |  |  |  | اسم الموظف |
 | 5 | CostCenterID | Number (Long) |  |  |  |  | `CostCenters.CostCenterID` | مركز التكلفة – مركز الموظف يوم إنشاء المسير |
-| 6 | IsSaudi | Yes/No |  |  | `False` |  |  | سعودي |
+| 6 | IsSaudi | Yes/No |  |  | `False` |  |  | مواطن |
 | 7 | Basic | Currency |  | ✔ | `0` | `>=0` |  | الأساسي |
 | 8 | Housing | Currency |  | ✔ | `0` | `>=0` |  | بدل السكن |
 | 9 | OtherAllow | Currency |  | ✔ | `0` | `>=0` |  | بدلات أخرى (النقل وغيره) |
@@ -1434,11 +1436,12 @@
 | 12 | AbsenceDeduction | Currency |  | ✔ | `0` | `>=0` |  | خصم الغياب |
 | 13 | AdvanceDeduction | Currency |  | ✔ | `0` | `>=0` |  | خصم السلفة |
 | 14 | OtherDeduction | Currency |  | ✔ | `0` | `>=0` |  | خصومات أخرى (جزاءات) |
-| 15 | GosiWage | Currency |  | ✔ | `0` | `>=0` |  | الأجر الخاضع للتأمينات |
-| 16 | GosiEmployee | Currency |  | ✔ | `0` | `>=0` |  | التأمينات - حصة الموظف |
-| 17 | GosiEmployer | Currency |  | ✔ | `0` | `>=0` |  | التأمينات - حصة المنشأة |
-| 18 | NetPay | Currency |  | ✔ | `0` |  |  | صافي الراتب – قد يكون سالبًا في المسودة؛ الترحيل يرفضه (الخصومات أكبر من الراتب) |
-| 19 | Notes | Short Text | 150 |  |  |  |  | ملاحظات |
+| 15 | InsuredWage | Currency |  | ✔ | `0` | `>=0` |  | أجر الاشتراك المسجَّل للموظف – 0 = من الراتب؛ docs/116 |
+| 16 | GosiWage | Currency |  | ✔ | `0` | `>=0` |  | الأجر الخاضع للتأمينات |
+| 17 | GosiEmployee | Currency |  | ✔ | `0` | `>=0` |  | التأمينات - حصة الموظف |
+| 18 | GosiEmployer | Currency |  | ✔ | `0` | `>=0` |  | التأمينات - حصة المنشأة |
+| 19 | NetPay | Currency |  | ✔ | `0` |  |  | صافي الراتب – قد يكون سالبًا في المسودة؛ الترحيل يرفضه (الخصومات أكبر من الراتب) |
+| 20 | Notes | Short Text | 150 |  |  |  |  | ملاحظات |
 
 - المفتاح الأساسي: `PayrollLineID`
 - فهرس فريد: `PayrollRunID, EmployeeID`

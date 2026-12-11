@@ -76,14 +76,16 @@ public partial class Settings
     public DateTime? OpeningDate { get; set; }
     /// <summary>البنك الافتراضي للتحويلات البنكية</summary>
     public int? DefaultBankID { get; set; }
-    /// <summary>التأمينات: حصة الموظف السعودي</summary>
+    /// <summary>التأمينات: حصة الموظف المواطن</summary>
     public decimal GosiEmployeeRate { get; set; } = 0.0975m;
-    /// <summary>التأمينات: حصة المنشأة عن السعودي</summary>
+    /// <summary>التأمينات: حصة المنشأة عن المواطن</summary>
     public decimal GosiEmployerRate { get; set; } = 0.1175m;
-    /// <summary>التأمينات: حصة المنشأة عن غير السعودي (الأخطار المهنية)</summary>
+    /// <summary>التأمينات: حصة المنشأة عن غير المواطن (الأخطار المهنية)</summary>
     public decimal GosiNonSaudiRate { get; set; } = 0.02m;
     /// <summary>التأمينات: الحد الأعلى للأجر الخاضع</summary>
     public decimal GosiMaxWage { get; set; } = 45000m;
+    /// <summary>التأمينات: الحد الأدنى لأجر الاشتراك</summary>
+    public decimal GosiMinWage { get; set; } = 0m;
     /// <summary>إيقاف البيع الآجل لعميل متأخر أكثر من (يوم)</summary>
     public short? CreditBlockDays { get; set; } = (short)0;
     /// <summary>تفعيل الفاتورة الإلكترونية</summary>
@@ -265,10 +267,12 @@ public partial class Employees
     public decimal TransportAllowance { get; set; } = 0m;
     /// <summary>بدلات أخرى</summary>
     public decimal OtherAllowance { get; set; } = 0m;
-    /// <summary>سعودي (التأمينات بحصتي الموظف والمنشأة)</summary>
+    /// <summary>مواطن (التأمينات بحصتي الموظف والمنشأة)</summary>
     public bool IsSaudi { get; set; }
     /// <summary>قسط السلفة الشهري</summary>
     public decimal AdvanceInstallment { get; set; } = 0m;
+    /// <summary>أجر الاشتراك في التأمينات</summary>
+    public decimal InsuredWage { get; set; } = 0m;
     /// <summary>رقم الهوية / الإقامة</summary>
     public string? NationalID { get; set; }
     /// <summary>آيبان الموظف</summary>
@@ -1769,7 +1773,7 @@ public partial class PayrollLines
     public string? EmployeeName { get; set; }
     /// <summary>مركز التكلفة</summary>
     public int? CostCenterID { get; set; }
-    /// <summary>سعودي</summary>
+    /// <summary>مواطن</summary>
     public bool IsSaudi { get; set; }
     /// <summary>الأساسي</summary>
     public decimal Basic { get; set; } = 0m;
@@ -1787,6 +1791,8 @@ public partial class PayrollLines
     public decimal AdvanceDeduction { get; set; } = 0m;
     /// <summary>خصومات أخرى (جزاءات)</summary>
     public decimal OtherDeduction { get; set; } = 0m;
+    /// <summary>أجر الاشتراك المسجَّل للموظف</summary>
+    public decimal InsuredWage { get; set; } = 0m;
     /// <summary>الأجر الخاضع للتأمينات</summary>
     public decimal GosiWage { get; set; } = 0m;
     /// <summary>التأمينات - حصة الموظف</summary>

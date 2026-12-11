@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 3628
+Private Const ENTRY_COUNT As Long = 3640
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean
@@ -238,13 +238,13 @@ Public Function TestLang() As Boolean
     CheckLang MSG_RTL = 0 And UiAlign(1) = 3 And UiAlign(3) = 1 And UiAlign(2) = 2, "English: left to right", _
               passed, failed, report
     CheckLang Tr(12) = 12 And Tr("ABC") = "ABC", "Tr leaves numbers and Latin text", passed, failed, report
-    CheckLang Tr("BANK;ãä ÇáÈäß;CASHBOX;ãä ÕäÏæŞ") = "BANK;From the bank;CASHBOX;From a box", "Tr sample 1", passed, failed, report
-    CheckLang Tr("ÅÔÚÇÑ ÏÇÆä ãÈÓØ") = "Simplified credit note", "Tr sample 2", passed, failed, report
-    CheckLang Tr("ÇáÈÍË ÇáãÊŞÏã") = "Advanced search", "Tr sample 3", passed, failed, report
-    CheckLang Tr("ÇáãÈíÚÇÊ ÍÓÈ İÊÑÉ") = "Sales by period", "Tr sample 4", passed, failed, report
-    CheckLang Tr("ÊÚĞøÑ ÇáÇÊÕÇá ÈÇáãäÙæãÉ.") = "Could not connect to the platform.", "Tr sample 5", passed, failed, report
-    CheckLang Tr("ÓÚÑ ÇáÍÌã ÇáæÓØ") = "Medium size price", "Tr sample 6", passed, failed, report
-    CheckLang Tr("áÇ íæÌÏ ÃãÑ ÔÑÇÁ. ÇÎÊÑ ÇáãæÑÏ æÇáãÎÒä Ëã «ÃãÑ ÌÏíÏ»¡ Ãæ «ÃæÇãÑ ãä ÇáÇŞÊÑÇÍ».") = "No purchase order. Choose the supplier and warehouse then New order, or Orders from suggestion.", "Tr sample 7", passed, failed, report
+    CheckLang Tr("BANK;ãä ÇáÈäß;CASHBOX;ãä ÕäÏæŞ;ACCOUNT;Úáì ÍÓÇÈ ÂÎÑ (ãÓÊÍŞÇÊ Ãæ ŞÑÖ...);OPENING;ãæÌæÏ ŞÈá ÇáÈÑäÇãÌ (ÑÕíÏ ÇİÊÊÇÍí)") = "BANK;From the bank;CASHBOX;From a box;ACCOUNT;On another account (accruals or a loan...);OPENING;Owned before the program (opening balance)", "Tr sample 1", passed, failed, report
+    CheckLang Tr("ÅÔÚÇÑ ÏÇÆä ÖÑíÈí") = "Standard credit note", "Tr sample 2", passed, failed, report
+    CheckLang Tr("ÇáÈÇŞí ãä ÇáİÇÊæÑÉ ÈÚÏ ãÇ ÑõÈØ ÈåÇ æãÑÊÌÚÇÊåÇ ") = "What remains of the invoice after what was linked to it and its returns ", "Tr sample 3", passed, failed, report
+    CheckLang Tr("ÇáãÈíÚÇÊ ÍÓÈ ÇáÊÕäíİ") = "Sales by category", "Tr sample 4", passed, failed, report
+    CheckLang Tr("ÊÚĞøÑ ÇáÅÑÓÇá: ") = "Could not send: ", "Tr sample 5", passed, failed, report
+    CheckLang Tr("ÓÚÑ ÇáÈíÚ ááãäÏæÈ") = "Selling price for the rep", "Tr sample 6", passed, failed, report
+    CheckLang Tr("áÇ íãßäß ÊÛííÑ ÕáÇÍíÇÊß ÈäİÓß.") = "You cannot change your own permissions.", "Tr sample 7", passed, failed, report
     CheckLang Tr("TEST æ 12.50: æíÉ") = "TEST and 12.50: æíÉ", "Tr sample 8", passed, failed, report
     UseLanguage "AR"
     CheckLang MSG_RTL = &H180000 And UiAlign(1) = 1 And Tr("ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ") = "ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ", "ÇáÚÑÈíÉ: ãä Çáíãíä æáÇ ÊÑÌãÉ", _

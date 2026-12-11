@@ -251,22 +251,26 @@ else
         <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("نسب التأمينات")</MudText>
         <MudGrid Spacing="3">
             <MudItem xs="12" sm="6" md="2">
-                <MudNumericField T="decimal?" @bind-Value="gosiEE" Label="@L.T("حصة الموظف السعودي %")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                <MudNumericField T="decimal?" @bind-Value="gosiEE" Label="@L.T("حصة الموظف المواطن %")" Variant="Variant.Outlined" Margin="Margin.Dense"
                                  HideSpinButtons="true" Class="erp-cell-num" Culture="System.Globalization.CultureInfo.InvariantCulture" />
             </MudItem>
             <MudItem xs="12" sm="6" md="2">
-                <MudNumericField T="decimal?" @bind-Value="gosiER" Label="@L.T("حصة المنشأة (سعودي) %")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                <MudNumericField T="decimal?" @bind-Value="gosiER" Label="@L.T("حصة المنشأة (مواطن) %")" Variant="Variant.Outlined" Margin="Margin.Dense"
                                  HideSpinButtons="true" Class="erp-cell-num" Culture="System.Globalization.CultureInfo.InvariantCulture" />
             </MudItem>
             <MudItem xs="12" sm="6" md="2">
-                <MudNumericField T="decimal?" @bind-Value="gosiNon" Label="@L.T("المنشأة (غير سعودي) %")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                <MudNumericField T="decimal?" @bind-Value="gosiNon" Label="@L.T("المنشأة (غير مواطن) %")" Variant="Variant.Outlined" Margin="Margin.Dense"
                                  HideSpinButtons="true" Class="erp-cell-num" Culture="System.Globalization.CultureInfo.InvariantCulture" />
             </MudItem>
-            <MudItem xs="12" sm="6" md="3">
+            <MudItem xs="12" sm="6" md="2">
+                <MudNumericField T="decimal?" @bind-Value="gosiMin" Label="@L.T("الحد الأدنى للأجر")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" Culture="System.Globalization.CultureInfo.InvariantCulture" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="2">
                 <MudNumericField T="decimal?" @bind-Value="gosiMax" Label="@L.T("الحد الأعلى للأجر")" Variant="Variant.Outlined" Margin="Margin.Dense"
                                  HideSpinButtons="true" Class="erp-cell-num" Culture="System.Globalization.CultureInfo.InvariantCulture" />
             </MudItem>
-            <MudItem xs="12" md="3" Class="d-flex align-center">
+            <MudItem xs="12" md="2" Class="d-flex align-center">
                 <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveRates" Disabled="busy">
                     @L.T("حفظ نسب التأمينات")
                 </MudButton>
@@ -321,7 +325,7 @@ else
     private DateTime? paidDate = DateTime.Today;
     private string paidFrom = "BANK";
     private int? runId, bankId, boxId;
-    private decimal? gosiEE, gosiER, gosiNon, gosiMax;
+    private decimal? gosiEE, gosiER, gosiNon, gosiMax, gosiMin;
     private GosiRates rates = new(0, 0, 0, 0);
     private PayrollRunView? view;
     private List<PayrollRunRow> runs = [];
@@ -371,6 +375,7 @@ else
         gosiER = Plain(rates.EmployerRate * 100);
         gosiNon = Plain(rates.NonSaudiRate * 100);
         gosiMax = Plain(rates.MaxWage);
+        gosiMin = Plain(rates.MinWage);
     }
 
     /// <summary>A rate as typed (9.75, not 9.7500).</summary>
@@ -475,7 +480,7 @@ else
         }
         var e = Edit(l);
         return PayrollService.CalcPayLine(rates, l.Basic, l.Housing, l.OtherAllow, e.Overtime, e.Additions, e.AbsenceDeduction,
-                                          e.AdvanceDeduction, e.OtherDeduction, l.IsSaudi);
+                                          e.AdvanceDeduction, e.OtherDeduction, l.IsSaudi, l.InsuredWage);
     }
 
     /// <summary>qryPayrollTotals of the lines as shown (a draft with its typed amounts).</summary>
@@ -703,7 +708,7 @@ else
         busy = true;
         try
         {
-            var r = await Payroll.SaveGosiRatesAsync(Who, gosiEE / 100, gosiER / 100, gosiNon / 100, gosiMax);
+            var r = await Payroll.SaveGosiRatesAsync(Who, gosiEE / 100, gosiER / 100, gosiNon / 100, gosiMax, gosiMin ?? 0);
             if (r.Status != SaveStatus.Saved)
             {
                 Refused(r.Message);

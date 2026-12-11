@@ -20,6 +20,23 @@ Public Sub LangData6()
 End Sub
 
 Private Sub D6_1()
+    LangAdd "ÊÍÕíáÇÊ ãÏì", "Mada collections"
+    LangAdd "ÊÍæíá ãÎÒäí", "Stock transfer"
+    LangAdd "ÊÑÊíÈ ÇáÚÑÖ", "Display order"
+    LangAdd "ÊÑÍíá ÇáÌÑÏ", "Post the count"
+    LangAdd "ÊÑÍíá ÊÕİíÉ", "Closing transfer"
+    LangAdd "ÊÓÌíá ÇáÔíß", "Record the cheque"
+    LangAdd "ÊÓÌíá ÇáÕÑİ", "Record the payment"
+    LangAdd "ÊÓáíã áÚãíá", "Delivery to a customer"
+    LangAdd "ÊÓæíÉ ÇáÌÑÏ", "Stock count adjustment"
+    LangAdd "ÊÓæíÉ ÊÕİíÉ", "Closing settlement"
+    LangAdd "ÊÚĞÑ ÇáÍÓÇÈ", "Could not calculate"
+    LangAdd "ÊÚĞøÑ ÊÔÛíá", "Could not run"
+    LangAdd "ÊßáİÉ ÇáÃÕá", "Asset cost"
+    LangAdd "Êã ÇáÍİÙ İí", "Saved in"
+    LangAdd "ÊäÈíå: íæÌÏ", "Warning: there are"
+    LangAdd "ÊæáíÏ ÇáßæÏ", "Generate the code"
+    LangAdd "ÌÑÏ ÇáÓíÇÑÉ", "Van count"
     LangAdd "ÌæÇá ÇáãæÑÏ", "Supplier mobile"
     LangAdd "ÍÇáÉ ÇáÌÏæá", "Plan status"
     LangAdd "ÍÏ ÇáÇÆÊãÇä", "Credit limit"
@@ -30,6 +47,7 @@ Private Sub D6_1()
     LangAdd "ÍĞİ ÇáÒíÇÑÉ", "Delete visit"
     LangAdd "ÍĞİ ÇáÔíßÇÊ", "Delete cheques"
     LangAdd "ÍĞİ ÇáãÓæÏÉ", "Delete the draft"
+    LangAdd "ÍÕÉ ÇáãäÔÃÉ", "Employer share"
     LangAdd "ÍİÙ ÇáÅÚÏÇÏ", "Save setting"
     LangAdd "ÍİÙ ÇáÊÇÑíÎ", "Save date"
     LangAdd "ÍİÙ ÇáÊÕİíÉ", "Save the closing"
@@ -122,6 +140,9 @@ Private Sub D6_1()
     LangAdd "íõÍÊİÙ ÈÂÎÑ", "Keeps the last"
     LangAdd "ÂÎÑ İÇÊæÑÉ", "Last invoice"
     LangAdd "ÃÓØÑ ÇáÌÑÏ", "Count lines"
+End Sub
+
+Private Sub D6_2()
     LangAdd "ÃÓØÑ ÇáØáÈ", "Order lines"
     LangAdd "ÃŞÕì ÊÃÎíÑ", "Longest delay"
     LangAdd "ÃŞİá ÇáÓäÉ", "Close the year"
@@ -140,9 +161,6 @@ Private Sub D6_1()
     LangAdd "ÇÎÊÑ ÇáÔíß", "Choose the cheque"
     LangAdd "ÇÎÊÑ ÇáÕäİ", "Choose the item"
     LangAdd "ÇÎÊÑ ÇáÚÑÖ", "Choose the quotation"
-End Sub
-
-Private Sub D6_2()
     LangAdd "ÇÓÊáãäÇ ãä", "Received from"
     LangAdd "ÇÓÊíÑÇÏ ãä", "Import from"
     LangAdd "ÇÓã ÇáÍÓÇÈ", "Account name"
@@ -187,6 +205,7 @@ Private Sub D6_2()
     LangAdd "ÍĞİ ÇáÌÏæá", "Delete the plan"
     LangAdd "ÍĞİ ÇáÍÑßÉ", "Delete the move"
     LangAdd "ÍÓÇÈ ÇáäæÚ", "account of the type"
+    LangAdd "ÍÕÉ ÇáãæÙİ", "Employee share"
     LangAdd "ÍİÙ ÇáÍÑßÉ", "Save the move"
     LangAdd "ÍİÙ æØÈÇÚÉ", "Save and print"
     LangAdd "ÍŞæŞ ãáßíÉ", "Equity"
@@ -199,6 +218,7 @@ Private Sub D6_2()
     LangAdd "ÑŞã ÇáÌæÇá", "Mobile number"
     LangAdd "ÑŞã ÇáÍÓÇÈ", "Account number"
     LangAdd "ÑŞã ÇáãÈäì", "Building number"
+    LangAdd "ÑŞã ÇáåæíÉ", "ID number"
     LangAdd "ÑãÒ ÇáÊÍŞŞ", "Verification code"
     LangAdd "ÑãÒ ÇáÚãáÉ", "Currency code"
     LangAdd "ÑãÒ ÇáãÑßÒ", "Center code"
@@ -243,6 +263,9 @@ Private Sub D6_2()
     LangAdd "ãÌãá ÇáÑÈÍ", "Gross profit"
     LangAdd "ãÎÒä ÑÆíÓí", "Main warehouse"
     LangAdd "ãÑÊÌÚ ÔÑÇÁ", "Purchase return"
+End Sub
+
+Private Sub D6_3()
     LangAdd "ãÑÌÚ ÇáÈäß", "Bank reference"
     LangAdd "ãÑÍóøáÉ İí", "posted on"
     LangAdd "ãÓæÏÉ ãÓíÑ", "Run draft"
@@ -263,9 +286,6 @@ Private Sub D6_2()
     LangAdd "æÑŞÉ ÇáÌÑÏ", "Count sheet"
     LangAdd "íÏæíğÇ İŞØ", "by hand only"
     LangAdd "ÂÎÑ ÊÍÏíË", "Last update"
-End Sub
-
-Private Sub D6_3()
     LangAdd "ÂÎÑ ÊÔÛíá", "Last run"
     LangAdd "ÂÎÑ ÊÕİíÉ", "Last closing"
     LangAdd "ÂÎÑ ãÚÇãá", "Last rate"
@@ -366,6 +386,9 @@ Private Sub D6_3()
     LangAdd "ÛíÑ ãŞİáÉ", "Not closed"
     LangAdd "ÛíÑ ãáÇÆã", "Unsuitable"
     LangAdd "ÛíÑ ãæÌæÏ", "does not exist"
+End Sub
+
+Private Sub D6_4()
     LangAdd "İÊÍ ÇáŞíÏ", "Open the entry"
     LangAdd "İí ÇáãÓíÑ", "in the run"
     LangAdd "ŞÓØ ÇáÔåÑ", "Month depreciation"
@@ -386,9 +409,6 @@ Private Sub D6_3()
     LangAdd "äŞá ÇáÃÕá", "Transfer the asset"
     LangAdd "äæÚ ÇáÈíÚ", "Sale type"
     LangAdd "äæÚ ÇáÌåÉ", "Party type"
-End Sub
-
-Private Sub D6_4()
     LangAdd "äæÚ ÇáÓäÏ", "Voucher type"
     LangAdd "äæÚ ÇáÚÑÖ", "Promotion type"
     LangAdd "åĞÇ ÇáÔåÑ", "This month"
@@ -489,6 +509,9 @@ Private Sub D6_4()
     LangAdd "ŞíÏ ÌÏíÏ", "New entry"
     LangAdd "ŞíÏ ÚßÓí", "Reversing entry"
     LangAdd "ŞíÏ íÏæí", "Manual entry"
+End Sub
+
+Private Sub D6_5()
     LangAdd "ßÔİ ÍÓÇÈ", "Account statement"
     LangAdd "ßá (ÔåæÑ", "Every (months"
     LangAdd "áÇ ãíÒÇä", "no scale"
@@ -509,9 +532,6 @@ Private Sub D6_4()
     LangAdd "äæÚ ÌÏíÏ", "New type"
     LangAdd "æÇáãÊæİÑ", "and available"
     LangAdd "æÑŞÉ ÌÑÏ", "Count sheet"
-End Sub
-
-Private Sub D6_5()
     LangAdd "íäÊåí İí", "Ends on"
     LangAdd "íæÌÏ İÑŞ", "There is a difference"
     LangAdd "ÂÎÑ ÈíÚ", "Last sale"
@@ -612,6 +632,9 @@ Private Sub D6_5()
     LangAdd "ÈáÇ ÎÕã", "no discount"
     LangAdd "ÊÌÑíÈíÉ", "Test"
     LangAdd "ÊÓÚãÇÆÉ", "nine hundred"
+End Sub
+
+Private Sub D6_6()
     LangAdd "ÎãÓãÇÆÉ", "five hundred"
     LangAdd "ÏİÚ ÂÌá", "Credit payment"
     LangAdd "ÑÏ äŞÏí", "Cash refund"
@@ -632,9 +655,6 @@ Private Sub D6_5()
     LangAdd "ááÅÖÇİÉ", "to add"
     LangAdd "áã ÊÌÊÒ", "Failed:"
     LangAdd "ãÊæÇÒäÉ", "Balanced"
-End Sub
-
-Private Sub D6_6()
     LangAdd "ãÑÉ/ÓäÉ", "times/year"
     LangAdd "ãÓÊæíÇÊ", "levels"
     LangAdd "ãÕÑæİÇÊ", "Expenses"
@@ -735,6 +755,9 @@ Private Sub D6_6()
     LangAdd "İí ÍŞá", "in the field"
     LangAdd "İí íæã", "on day"
     LangAdd "İíÑæÒí", "Teal"
+End Sub
+
+Private Sub D6_7()
     LangAdd "áÇ ÛíÑ", "only"
     LangAdd "áÊÕäíİ", "for category"
     LangAdd "áã ÊÊã", "Not done"
@@ -755,9 +778,6 @@ Private Sub D6_6()
     LangAdd "ãİæÊÑÉ", "Invoiced"
     LangAdd "ãßÇİÂÊ", "Bonuses"
     LangAdd "ãáÇííä", "million"
-End Sub
-
-Private Sub D6_7()
     LangAdd "ããäæÍÉ", "Granted"
     LangAdd "ãä Èäß", "From a bank"
     LangAdd "ãæÇÒäÉ", "Budget"
@@ -858,6 +878,9 @@ Private Sub D6_7()
     LangAdd "ÕäİğÇ", "items"
     LangAdd "ØÇæáÉ", "Table"
     LangAdd "ØÈÇÚÉ", "Print"
+End Sub
+
+Private Sub D6_8()
     LangAdd "ØáÈíÉ", "Order"
     LangAdd "ÚÔÑæä", "twenty"
     LangAdd "ÚãáíÉ", "Transaction"
@@ -878,9 +901,6 @@ Private Sub D6_7()
     LangAdd "ãÓæÏÉ", "Draft"
     LangAdd "ãÕÑæİ", "Expense"
     LangAdd "ãØÇÈŞ", "Matched"
-End Sub
-
-Private Sub D6_8()
     LangAdd "ãØáæÈ", "is required"
     LangAdd "ãÚÊãÏ", "Approved"
     LangAdd "ãÚÏøá", "changed"
@@ -981,6 +1001,9 @@ Private Sub D6_8()
     LangAdd "ÈÍË", "Search"
     LangAdd "ÈÚÏ", "After"
     LangAdd "Èäí", "Brown"
+End Sub
+
+Private Sub D6_9()
     LangAdd "ÈíÚ", "Sale"
     LangAdd "ÊãÊ", "Done"
     LangAdd "ÍÊì", "Until"
@@ -1001,9 +1024,6 @@ Private Sub D6_8()
     LangAdd "İÑÚ", "Branch"
     LangAdd "İÑŞ", "Difference"
     LangAdd "İŞØ", "Only"
-End Sub
-
-Private Sub D6_9()
     LangAdd "ŞÈá", "Before"
     LangAdd "ŞÑÔ", "piasters"
     LangAdd "ŞÓã", "Department"
