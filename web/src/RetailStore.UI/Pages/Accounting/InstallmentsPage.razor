@@ -1,0 +1,465 @@
+@page "/installments"
+@attribute [Authorize]
+@inject InstallmentService Installments
+@inject SalesService Sales
+@inject PermissionService Permissions
+@inject IDialogService Dialogs
+@inject RepDaySession RepDay
+@inject UiLanguage L
+
+@* Template B (docs/ui-inventory.md section 8) for frmInstallments (docs/115, module 12 of docs/69): PageHeader (new plan, the
+   allocation, the reports) -> the filter (customer, OPEN / LATE / DONE / ALL = cboShow) -> StatCards of what is shown -> EntityGrid
+   of the plans (a row picks the plan, InstallmentsPlanPicked) -> the instalments of the plan with their state -> collecting
+   (the amount proposed = InstallmentDueNow, the payment method; the question over the balance through ConfirmDialog) and
+   deleting the plan (ConfirmDialog). A new plan = an open credit invoice, the count, the first due date and the months between
+   (InstallmentsCreate). The work is InstallmentService = modInstallments, with the permission of frmInstallments;
+   ?show=LATE opens the late plans as OpenArgs "LATE" of the alert. *@
+<PageHeader Title="@L.T("البيع بالتقسيط")"
+            Description="@L.T("جدول أقساط لكل فاتورة آجلة، وتحصيل القسط بسند قبض مربوط بالفاتورة، والأقساط المتأخرة")"
+            Icon="@NavGroups.IconOf("installments")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Link"
+                       Href="@("/allocation?kind=C" + (plan is null ? "" : "&party=" + plan.Plan.CustomerID))">
+                @L.T("ربط السداد بالفواتير")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Assessment" Href="/reports?report=INSTALLMENTS">
+                @L.T("الأقساط الباقية")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Alarm" Href="/reports?report=INSTALLMENTS_LATE">
+                @L.T("الأقساط المتأخرة")
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="NewPlan" Disabled="busy">
+                @L.T("جدول أقساط جديد")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+
+    @if (creating)
+    {
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("جدول أقساط جديد")</MudText>
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="6">
+                    <MudSelect T="int" @bind-Value="newInvoiceId" Label="@L.T("فاتورة البيع الآجلة")" Variant="Variant.Outlined"
+                               Margin="Margin.Dense" Dense="true" ToStringFunc="InvoiceText" data-erp-first="true">
+                        @foreach (var i in openInvoices)
+                        {
+                            <MudSelectItem T="int" Value="@i.SalesInvoiceID">@InvoiceText(i.SalesInvoiceID)</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="6" md="2">
+                    <MudNumericField T="int" @bind-Value="newCount" Label="@L.T("عدد الأقساط")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" Min="1" Max="120" />
+                </MudItem>
+                <MudItem xs="6" md="2">
+                    <MudDatePicker @bind-Date="newFirstDue" Label="@L.T("تاريخ أول قسط")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" />
+                </MudItem>
+                <MudItem xs="6" md="2">
+                    <MudNumericField T="int" @bind-Value="newInterval" Label="@L.T("كل كم شهر")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" Min="1" Max="12" />
+                </MudItem>
+                <MudItem xs="12" md="8">
+                    <MudTextField T="string" @bind-Value="newNotes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  MaxLength="255" />
+                </MudItem>
+                <MudItem xs="12" md="4" Class="d-flex align-center gap-2">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="Create" Disabled="busy">
+                        @L.T("إنشاء الجدول")
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined" OnClick="() => creating = false">@L.T("إلغاء")</MudButton>
+                </MudItem>
+                @if (NewInvoice is { } inv && newCount > 0)
+                {
+                    <MudItem xs="12">
+                        <MudText Typo="Typo.body2">
+                            @L.T("المبلغ المقسط") <MoneyText Value="inv.RemainingAmount" /> -
+                            @L.T("القسط") <MoneyText Value="InstallmentSchedule.Amount(inv.RemainingAmount, newCount, 1)" />
+                        </MudText>
+                    </MudItem>
+                }
+            </MudGrid>
+        </MudPaper>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6">
+                <MudSelect T="int" Value="customerId" ValueChanged="CustomerChanged" Label="@L.T("العميل")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="CustomerText">
+                    <MudSelectItem T="int" Value="0">@L.T("كل العملاء")</MudSelectItem>
+                    @foreach (var c in customers)
+                    {
+                        <MudSelectItem T="int" Value="@c.Id">@c.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudSelect T="string" Value="show" ValueChanged="ShowChanged" Label="@L.T("عرض")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="ShowText">
+                    @foreach (var s in Shows)
+                    {
+                        <MudSelectItem T="string" Value="@s.Key">@L.T(s.Name)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("الباقي من الأقساط")" Icon="@Icons.Material.Outlined.AccountBalanceWallet">
+                <ValueContent><MoneyText Value="plans.Sum(p => p.LeftAmount)" /></ValueContent>
+            </StatCard>
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("المتأخر")" Icon="@Icons.Material.Outlined.Alarm" Color="Color.Error">
+                <ValueContent><MoneyText Value="plans.Sum(p => p.LateAmount)" /></ValueContent>
+            </StatCard>
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <StatCard Title="@L.T("أقساط متأخرة")" Icon="@Icons.Material.Outlined.EventBusy" Color="Color.Warning"
+                      Value="@plans.Sum(p => p.LateCount).ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+        </MudItem>
+    </MudGrid>
+
+    <EntityGrid T="InstallmentPlanRow" Items="plans" Title="@L.T("جداول الأقساط")" Loading="busy" Filterable="false" Class="mb-4"
+                RowClick="Pick" RowClass="@((p, _) => p.PlanID == planId ? "erp-row-selected" : "")"
+                SearchText="@(p => p.InvoiceNumber + " " + p.CustomerName)" EmptyText="@L.T("لا توجد جداول أقساط")">
+        <Columns>
+            <PropertyColumn T="InstallmentPlanRow" TProperty="string" Property="p => p.InvoiceNumber" Title="@L.T("الفاتورة")" />
+            <PropertyColumn T="InstallmentPlanRow" TProperty="string" Property="p => p.CustomerName" Title="@L.T("العميل")" />
+            <TemplateColumn T="InstallmentPlanRow" Title="@L.T("المبلغ المقسط")" SortBy="p => p.FinancedAmount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.FinancedAmount" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="InstallmentPlanRow" Title="@L.T("الأقساط")" SortBy="p => p.InstallmentCount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.InstallmentCount</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="InstallmentPlanRow" Title="@L.T("المسدد")" SortBy="p => p.PaidAmount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.PaidAmount" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="InstallmentPlanRow" Title="@L.T("الباقي")" SortBy="p => p.LeftAmount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.LeftAmount" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="InstallmentPlanRow" Title="@L.T("المتأخر")" SortBy="p => p.LateAmount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.LateAmount" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="InstallmentPlanRow" Title="@L.T("القسط القادم")" SortBy="p => p.NextDue ?? DateTime.MaxValue">
+                <CellTemplate>
+                    @if (context.Item.NextDue is { } d)
+                    {
+                        <bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(d)</bdi>
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="InstallmentPlanRow" Title="@L.T("الحالة")" SortBy="p => p.StatusName">
+                <CellTemplate><StatusChip Text="@L.T(context.Item.StatusName)" Color="@PlanColor(context.Item)" /></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+
+    @if (plan is null)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.CalendarMonth" Title="@L.T("أقساط الجدول")" Text="@L.T("اختر جدول الأقساط من القائمة.")" />
+    }
+    else
+    {
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudGrid Spacing="3">
+                <MudItem xs="12" sm="6" md="3">
+                    <MudNumericField T="decimal?" @bind-Value="payAmount" Label="@L.T("مبلغ التحصيل")" Variant="Variant.Outlined"
+                                     Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num"
+                                     Culture="@System.Globalization.CultureInfo.InvariantCulture" />
+                </MudItem>
+                <MudItem xs="12" sm="6" md="3">
+                    <MudSelect T="int" @bind-Value="methodId" Label="@L.T("طريقة الدفع")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Dense="true" ToStringFunc="MethodText">
+                        @foreach (var m in methods)
+                        {
+                            <MudSelectItem T="int" Value="@m.Id">@m.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" md="6" Class="d-flex align-center gap-2 flex-wrap">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Payments"
+                               OnClick="() => Collect(false)" Disabled="busy">
+                        @L.T("تحصيل القسط")
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="Delete"
+                               Disabled="busy">
+                        @L.T("حذف الجدول")
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+
+        <EntityGrid T="InstallmentPart" Items="plan.Lines" Title="@(L.T("أقساط الجدول") + " " + plan.Plan.InvoiceNumber)" Loading="busy"
+                    Filterable="false" EmptyText="@L.T("لا توجد أقساط")">
+            <Columns>
+                <TemplateColumn T="InstallmentPart" Title="@L.T("القسط")" SortBy="l => l.No" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate><bdi class="erp-num" dir="ltr">@context.Item.No</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="InstallmentPart" Title="@L.T("الاستحقاق")" SortBy="l => l.DueDate">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.DueDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="InstallmentPart" Title="@L.T("المبلغ")" SortBy="l => l.Amount" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate><MoneyText Value="context.Item.Amount" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="InstallmentPart" Title="@L.T("المسدد")" SortBy="l => l.PaidPart" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate><MoneyText Value="context.Item.PaidPart" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="InstallmentPart" Title="@L.T("الباقي")" SortBy="l => l.LeftPart" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate><MoneyText Value="context.Item.LeftPart" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="InstallmentPart" Title="@L.T("أيام التأخير")" SortBy="l => l.DaysLate(today)" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate>
+                        @if (context.Item.IsLate(today))
+                        {
+                            <bdi class="erp-num" dir="ltr">@context.Item.DaysLate(today)</bdi>
+                        }
+                    </CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="InstallmentPart" Title="@L.T("الحالة")" SortBy="l => l.StateName(today)">
+                    <CellTemplate><StatusChip Text="@L.T(context.Item.StateName(today))" Color="@PartColor(context.Item)" /></CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "show")] public string? ShowArg { get; set; }
+    [SupplyParameterFromQuery(Name = "customer")] public int? CustomerArg { get; set; }
+
+    private static readonly (string Key, string Name)[] Shows = WorkPages.InstallmentShows;
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, creating;
+    private string denied = "", message = "", show = "OPEN";
+    private Severity severity = Severity.Warning;
+    private int customerId, planId, methodId, newInvoiceId, newCount = 12, newInterval = 1;
+    private DateTime? newFirstDue;
+    private string? newNotes;
+    private decimal? payAmount;
+    private readonly DateTime today = DateTime.Today;
+    private List<(int Id, string Name)> customers = [], methods = [];
+    private List<InstallmentPlanRow> plans = [];
+    private List<InstallmentInvoice> openInvoices = [];
+    private InstallmentPlanView? plan;
+
+    private InstallmentInvoice? NewInvoice => openInvoices.FirstOrDefault(i => i.SalesInvoiceID == newInvoiceId);
+
+    private string ShowText(string? key) => Shows.Where(s => s.Key == key).Select(s => L.T(s.Name)).FirstOrDefault() ?? "";
+
+    private string CustomerText(int id) => id == 0 ? L.T("كل العملاء") : customers.Where(c => c.Id == id).Select(c => c.Name).FirstOrDefault() ?? "";
+
+    private string MethodText(int id) => methods.Where(m => m.Id == id).Select(m => m.Name).FirstOrDefault() ?? "";
+
+    private string InvoiceText(int id) => openInvoices.Where(i => i.SalesInvoiceID == id)
+        .Select(i => i.InvoiceNumber + " - " + i.CustomerName + " - " + ErpFormat.Money(i.RemainingAmount)).FirstOrDefault() ?? "";
+
+    /// <summary>The colour of a plan: done, late, else running.</summary>
+    private static Color PlanColor(InstallmentPlanRow p) => p.LeftAmount <= 0 ? Color.Success : p.LateCount > 0 ? Color.Error : Color.Info;
+
+    /// <summary>The colour of an instalment: paid, late, due today, else coming.</summary>
+    private Color PartColor(InstallmentPart l) =>
+        l.LeftPart <= 0 ? Color.Success : l.IsLate(today) ? Color.Error : l.DueDate.Date == today ? Color.Warning : Color.Info;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Installments.OpenProblemAsync(UserInfo.EmployeeId(user));
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        if (Shows.Any(s => s.Key == ShowArg))
+        {
+            show = ShowArg!;
+        }
+        customerId = CustomerArg ?? 0;
+        methods = await Sales.PaymentMethodsAsync(L.English);
+        methodId = methods.Select(m => m.Id).FirstOrDefault();
+        customers = await Installments.CustomersAsync(L.English);
+        await Refresh();
+    }
+
+    private async Task CustomerChanged(int value)
+    {
+        customerId = value;
+        message = "";
+        await Refresh();
+    }
+
+    private async Task ShowChanged(string value)
+    {
+        show = value;
+        message = "";
+        await Refresh();
+    }
+
+    /// <summary>InstallmentsRefresh: the plans of the choice, the chosen one kept when it is still shown.</summary>
+    private async Task Refresh()
+    {
+        busy = true;
+        try
+        {
+            plans = await Installments.PlansAsync(show, customerId, L.English, today);
+            if (plans.All(p => p.PlanID != planId))
+            {
+                planId = 0;
+                plan = null;
+                payAmount = null;
+            }
+            else
+            {
+                await LoadPlan();
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Pick(InstallmentPlanRow row)
+    {
+        planId = row.PlanID;
+        await LoadPlan();
+    }
+
+    /// <summary>InstallmentsPlanPicked: the instalments of the plan and the amount due now.</summary>
+    private async Task LoadPlan()
+    {
+        plan = await Installments.PlanAsync(planId, L.English, today);
+        payAmount = plan is null ? null : InstallmentService.DueNow(plan.Lines, today);
+    }
+
+    private void Show(string text, Severity kind)
+    {
+        message = text;
+        severity = kind;
+    }
+
+    private async Task NewPlan()
+    {
+        message = "";
+        openInvoices = await Installments.OpenInvoicesAsync(L.English);
+        newInvoiceId = 0;
+        newCount = 12;
+        newInterval = 1;
+        newFirstDue = today.AddMonths(1);
+        newNotes = null;
+        creating = true;
+    }
+
+    /// <summary>InstallmentsCreate.</summary>
+    private async Task Create()
+    {
+        busy = true;
+        StockResult r;
+        try
+        {
+            r = await Installments.CreateAsync(UserInfo.Acting(user),
+                                               new InstallmentPlanRequest(newInvoiceId, newCount, newFirstDue, newInterval, newNotes));
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        creating = false;
+        message = "";
+        customers = await Installments.CustomersAsync(L.English);
+        show = "ALL";
+        planId = r.Id;
+        await Refresh();
+    }
+
+    /// <summary>InstallmentsCollect: a receipt voucher linked to the invoice of the plan.</summary>
+    private async Task Collect(bool confirmed)
+    {
+        if (plan is null)
+        {
+            Show(L.T("اختر جدول الأقساط من القائمة."), Severity.Warning);
+            return;
+        }
+        busy = true;
+        SaleResult r;
+        try
+        {
+            r = await Installments.CollectAsync(RepDay.Apply(UserInfo.Acting(user)), planId, payAmount ?? 0, methodId, confirmed);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status == SaveStatus.NeedsConfirmation)
+        {
+            if (await ConfirmDialog.AskAsync(Dialogs, L.T("تأكيد"), L.T(r.Message), L.T("نعم"), Color.Primary))
+            {
+                await Collect(true);
+            }
+            return;
+        }
+        if (r.Status == SaveStatus.Refused)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        Show(L.T("تم تحصيل") + " " + ErpFormat.Money(payAmount ?? 0) + " " + L.T("بسند القبض") + " " + r.InvoiceNumber + ".", Severity.Success);
+        await Refresh();
+    }
+
+    /// <summary>InstallmentsDelete: asked first; the vouchers stay linked to the invoice.</summary>
+    private async Task Delete()
+    {
+        if (plan is null)
+        {
+            return;
+        }
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف الجدول"),
+                                          L.T("حذف جدول الأقساط؟ سندات القبض المحصَّلة تبقى مربوطة بالفاتورة."),
+                                          L.T("حذف")))
+        {
+            return;
+        }
+        var r = await Installments.DeleteAsync(UserInfo.Acting(user), planId);
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        message = "";
+        customers = await Installments.CustomersAsync(L.English);
+        planId = 0;
+        plan = null;
+        await Refresh();
+    }
+}

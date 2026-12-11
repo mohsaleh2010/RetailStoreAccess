@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 3556
+Private Const ENTRY_COUNT As Long = 3628
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean
@@ -238,13 +238,13 @@ Public Function TestLang() As Boolean
     CheckLang MSG_RTL = 0 And UiAlign(1) = 3 And UiAlign(3) = 1 And UiAlign(2) = 2, "English: left to right", _
               passed, failed, report
     CheckLang Tr(12) = 12 And Tr("ABC") = "ABC", "Tr leaves numbers and Latin text", passed, failed, report
-    CheckLang Tr("BANK;بيع - الثمن في البنك;CASHBOX;بيع - الثمن في صندوق;NONE;استبعاد بدون ثمن (تلف أو فقد)") = "BANK;Sale - price in the bank;CASHBOX;Sale - price in a box;NONE;Disposal without a price (damage or loss)", "Tr sample 1", passed, failed, report
-    CheckLang Tr("إضافة للطلب") = "Add to order", "Tr sample 2", passed, failed, report
-    CheckLang Tr("البرنامج يعمل على الخادم بالفعل.") = "The program already works on the server.", "Tr sample 3", passed, failed, report
-    CheckLang Tr("المتوفر") = "Available", "Tr sample 4", passed, failed, report
-    CheckLang Tr("تعذّر تحديث الحالة: ") = "Could not refresh the status: ", "Tr sample 5", passed, failed, report
-    CheckLang Tr("سعر بيع الوحدة") = "Unit selling price", "Tr sample 6", passed, failed, report
-    CheckLang Tr("لا يوجد جرد. اختر التصنيف (أو اتركه للكل) ثم اضغط «جرد جديد».") = "No count. Choose the category (or leave it for all), then click New count.", "Tr sample 7", passed, failed, report
+    CheckLang Tr("BANK;من البنك;CASHBOX;من صندوق") = "BANK;From the bank;CASHBOX;From a box", "Tr sample 1", passed, failed, report
+    CheckLang Tr("إشعار دائن مبسط") = "Simplified credit note", "Tr sample 2", passed, failed, report
+    CheckLang Tr("البحث المتقدم") = "Advanced search", "Tr sample 3", passed, failed, report
+    CheckLang Tr("المبيعات حسب فترة") = "Sales by period", "Tr sample 4", passed, failed, report
+    CheckLang Tr("تعذّر الاتصال بالمنظومة.") = "Could not connect to the platform.", "Tr sample 5", passed, failed, report
+    CheckLang Tr("سعر الحجم الوسط") = "Medium size price", "Tr sample 6", passed, failed, report
+    CheckLang Tr("لا يوجد أمر شراء. اختر المورد والمخزن ثم «أمر جديد»، أو «أوامر من الاقتراح».") = "No purchase order. Choose the supplier and warehouse then New order, or Orders from suggestion.", "Tr sample 7", passed, failed, report
     CheckLang Tr("TEST و 12.50: وية") = "TEST and 12.50: وية", "Tr sample 8", passed, failed, report
     UseLanguage "AR"
     CheckLang MSG_RTL = &H180000 And UiAlign(1) = 1 And Tr("رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA بجانب البرنامج. بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية. للتجربة بلا هيئة: «شهادة تجريبية» ثم «ملف XML لفاتورة") = "رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA بجانب البرنامج. بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية. للتجربة بلا هيئة: «شهادة تجريبية» ثم «ملف XML لفاتورة", "العربية: من اليمين ولا ترجمة", _

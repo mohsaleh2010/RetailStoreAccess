@@ -46,6 +46,20 @@ def cash_account(a):
             f"IIf({a}.BankID Is Null, 1200, 120000 + {a}.BankID)), 110000 + {a}.CashBoxID)")
 
 
+def installment_lines_sql(where: str) -> str:
+    """The installments left of every plan with their invoice and customer (docs/115)."""
+    return f"""
+SELECT s.InstallmentLineID, s.PlanID, h.InvoiceNumber, h.InvoiceDate, p.CustomerID, c.CustomerName, c.Mobile,
+       s.InstallmentNo, p.InstallmentCount, s.DueDate, s.Amount, s.PaidPart, s.LeftPart,
+       IIf(s.DueDate < Date(), DateDiff('d', s.DueDate, Date()), 0) AS DaysLate,
+       IIf(s.DueDate < Date(), 'متأخر', IIf(s.DueDate = Date(), 'مستحق اليوم', 'قادم')) AS StateName
+FROM ((qryInstallmentStatus AS s INNER JOIN InstallmentPlans AS p ON s.PlanID = p.PlanID)
+      INNER JOIN SalesInvoices AS h ON p.SalesInvoiceID = h.SalesInvoiceID)
+     INNER JOIN [@Customers] AS c ON p.CustomerID = c.CustomerID
+WHERE {where}
+ORDER BY s.DueDate, h.InvoiceNumber, s.InstallmentNo"""
+
+
 def jline(stype, key, number, when, party, order, account, debit, credit, text, source, where, center="0"):
     """party: the customer / supplier / payee of the operation (the entry description).
     center: the cost centre of the line (0 = not allocated)."""
@@ -1343,6 +1357,47 @@ UNION ALL
 SELECT 'S', p.SupplierID, p.PaymentID, p.PurchaseInvoiceID, p.Amount
 FROM SupplierPayments AS p LEFT JOIN qrySupplierAllocSums AS s ON p.PaymentID = s.PaymentID
 WHERE p.PurchaseInvoiceID Is Not Null AND s.PaymentID Is Null"""),
+
+    # ============================================================= INSTALLMENTS (docs/115)
+    # the paid part of a plan = what was linked to its invoice and its returns (qryCustomerInvoiceFree), paying the
+    # installments in their order
+    Query("qryInstallmentUpTo", "كل قسط ومجموع الأقساط حتى هو في جدوله (docs/115)", """
+SELECT l.InstallmentLineID, l.PlanID, l.InstallmentNo, l.DueDate, l.Amount, Sum(e.Amount) AS UpTo
+FROM InstallmentLines AS l INNER JOIN InstallmentLines AS e ON l.PlanID = e.PlanID
+WHERE e.InstallmentNo <= l.InstallmentNo
+GROUP BY l.InstallmentLineID, l.PlanID, l.InstallmentNo, l.DueDate, l.Amount"""),
+    Query("qryInstallmentPlanPaid", "المسدَّد من كل جدول أقساط: ما رُبط بفاتورته من سندات القبض ومرتجعاتها (docs/115)", f"""
+SELECT p.PlanID, p.SalesInvoiceID, p.CustomerID, p.FinancedAmount,
+       IIf({nz("f.Allocated")} + {nz("f.Returned")} > p.FinancedAmount, p.FinancedAmount,
+           {nz("f.Allocated")} + {nz("f.Returned")}) AS PaidAmount
+FROM InstallmentPlans AS p LEFT JOIN qryCustomerInvoiceFree AS f ON p.SalesInvoiceID = f.InvoiceID"""),
+    Query("qryInstallmentStatus", "كل قسط: المسدَّد منه والباقي، والمسدَّد يسدد الأقساط بترتيبها (docs/115)", """
+SELECT u.InstallmentLineID, u.PlanID, u.InstallmentNo, u.DueDate, u.Amount,
+       IIf(pp.PaidAmount >= u.UpTo, u.Amount,
+           IIf(pp.PaidAmount <= u.UpTo - u.Amount, 0, pp.PaidAmount - u.UpTo + u.Amount)) AS PaidPart,
+       IIf(pp.PaidAmount >= u.UpTo, 0,
+           IIf(pp.PaidAmount <= u.UpTo - u.Amount, u.Amount, u.UpTo - pp.PaidAmount)) AS LeftPart
+FROM qryInstallmentUpTo AS u INNER JOIN qryInstallmentPlanPaid AS pp ON u.PlanID = pp.PlanID"""),
+    Query("qryInstallmentPlanDue", "لكل جدول أقساط: المتأخر وعدد أقساطه وأقرب استحقاق باقٍ (docs/115)", """
+SELECT s.PlanID, Sum(IIf(s.DueDate < Date(), s.LeftPart, 0)) AS LateLeft,
+       Sum(IIf(s.DueDate < Date(), 1, 0)) AS LateParts, Min(s.DueDate) AS NextDue
+FROM qryInstallmentStatus AS s
+WHERE s.LeftPart > 0
+GROUP BY s.PlanID"""),
+    Query("InstallmentPlanQuery", "جداول الأقساط: الفاتورة والعميل والمسدَّد والباقي والمتأخر وحالة كل جدول (docs/115)", f"""
+SELECT p.PlanID, h.InvoiceNumber, h.InvoiceDate, p.CustomerID, c.CustomerName, p.PlanDate, p.FinancedAmount,
+       p.InstallmentCount, pp.PaidAmount, p.FinancedAmount - pp.PaidAmount AS LeftAmount,
+       {nz("d.LateLeft")} AS LateAmount, {nz("d.LateParts")} AS LateCount, d.NextDue,
+       IIf(pp.PaidAmount >= p.FinancedAmount, 'مكتمل', IIf({nz("d.LateParts")} > 0, 'متأخر', 'جارٍ')) AS StatusName
+FROM (((InstallmentPlans AS p INNER JOIN qryInstallmentPlanPaid AS pp ON p.PlanID = pp.PlanID)
+       INNER JOIN SalesInvoices AS h ON p.SalesInvoiceID = h.SalesInvoiceID)
+      INNER JOIN [@Customers] AS c ON p.CustomerID = c.CustomerID)
+     LEFT JOIN qryInstallmentPlanDue AS d ON p.PlanID = d.PlanID
+ORDER BY p.PlanDate DESC, p.PlanID DESC"""),
+    Query("InstallmentScheduleQuery", "الأقساط الباقية: المتأخرة والمستحقة اليوم والقادمة، والمسدَّد من كل قسط (docs/115)",
+          installment_lines_sql("s.LeftPart > 0")),
+    Query("InstallmentLateQuery", "الأقساط المتأخرة: ما فات استحقاقه ولم يُسدَّد كله (docs/115)",
+          installment_lines_sql("s.LeftPart > 0 AND s.DueDate < Date()")),
 
     # ============================================================= EXPENSES
     Query("ExpensesQuery", "المصروفات خلال فترة", f"""

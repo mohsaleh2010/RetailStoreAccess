@@ -2,7 +2,7 @@
 
 > ملف مُولَّد تلقائيًا من `tools/forms*.py` بواسطة `tools/generate.py` – لا تعدّله يدويًا.
 
-عدد الشاشات: **120**. شرح طريقة بناء الشاشات في [03-Forms.md](03-Forms.md).
+عدد الشاشات: **121**. شرح طريقة بناء الشاشات في [03-Forms.md](03-Forms.md).
 
 عمود «على الويب»: صفحة الشاشة على موقع الويب (الخطة 8، `docs/89`)، أو «ضمن» الصفحة التي هي جزء منها: نافذة أو تبويب أو أسطر مستند. دليل استعمال الويب في [`docs/111`](../111-Web-Closing-User-Guide.md).
 
@@ -128,3 +128,4 @@
 | 118 | `frmRepVisits` | زيارات المندوبين | شاشة كاملة | - | REP_ROUTES | frmAccounting | `/rep-visits` |
 | 119 | `frmSqlServer` | قاعدة البيانات على SQL Server | نافذة منبثقة | - | SQL_SERVER | frmBackup | `/database` |
 | 120 | `frmOfficeSync` | مهام المكتب | نافذة منبثقة | - | OFFICE_SYNC | frmBackup | `/office-sync` |
+| 121 | `frmInstallments` | البيع بالتقسيط | نافذة منبثقة | - | INSTALLMENTS | frmAccounting | `/installments` |

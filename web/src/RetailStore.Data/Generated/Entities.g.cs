@@ -1864,6 +1864,50 @@ public partial class CustomerAllocations
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
+/// <summary>جداول أقساط فواتير البيع: البيع بالتقسيط (docs/115): جدول أقساط لفاتورة بيع آجلة يقسم المتبقي منها (RemainingAmount) على أقساط شهرية. يُحصَّل القسط بسند قبض مربوط بالفاتورة (CustomerAllocations)، فالمسدَّد من الجدول = ما رُبط بالفاتورة ومرتجعاتها، يسدد الأقساط بترتيبها. لا قيد جديد: القيد قيد الفاتورة وسند القبض.</summary>
+public partial class InstallmentPlans
+{
+    /// <summary>رقم الجدول</summary>
+    public int PlanID { get; set; }
+    /// <summary>الفاتورة</summary>
+    public int SalesInvoiceID { get; set; }
+    /// <summary>العميل</summary>
+    public int CustomerID { get; set; }
+    /// <summary>تاريخ الجدول</summary>
+    public DateTime PlanDate { get; set; } = DateTime.Today;
+    /// <summary>مبلغ التقسيط</summary>
+    public decimal FinancedAmount { get; set; } = 0m;
+    /// <summary>عدد الأقساط</summary>
+    public short InstallmentCount { get; set; } = (short)1;
+    /// <summary>تاريخ أول قسط</summary>
+    public DateTime FirstDueDate { get; set; }
+    /// <summary>الفترة بين الأقساط (شهور)</summary>
+    public byte IntervalMonths { get; set; } = (byte)1;
+    /// <summary>تاريخ الاستحقاق قبل الجدول</summary>
+    public DateTime? OldDueDate { get; set; }
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>الموظف</summary>
+    public int EmployeeID { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>أقساط الجداول: قسط من جدول أقساط: رقمه وتاريخ استحقاقه ومبلغه. المسدَّد منه والمتأخر يُحسبان (qryInstallmentStatus).</summary>
+public partial class InstallmentLines
+{
+    /// <summary>رقم داخلي</summary>
+    public int InstallmentLineID { get; set; }
+    /// <summary>الجدول</summary>
+    public int PlanID { get; set; }
+    /// <summary>رقم القسط</summary>
+    public short InstallmentNo { get; set; }
+    /// <summary>تاريخ الاستحقاق</summary>
+    public DateTime DueDate { get; set; }
+    /// <summary>مبلغ القسط</summary>
+    public decimal Amount { get; set; } = 0m;
+}
+
 /// <summary>ربط سندات الصرف بفواتير الشراء: كم من سند الصرف سدّد كل فاتورة شراء آجلة. ما لا يُربط بفاتورة يسدد أقدم الفواتير استحقاقًا.</summary>
 public partial class SupplierAllocations
 {

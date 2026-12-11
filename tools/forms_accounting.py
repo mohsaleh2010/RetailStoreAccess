@@ -18,6 +18,8 @@ HUB_TILES = [
     ("Closing", "إقفال الفترات", "إقفال الفترة والسنة المالية", "frmPeriodClosing", ", 0", "settings", (84, 110, 122)),
     ("Vat", "الإقرار الضريبي", "ضريبة القيمة المضافة", "frmVatReturn", ", 0", "reports", (216, 27, 96)),
     ("Aging", "أعمار الديون", "العملاء والموردون حسب الاستحقاق", "frmAging", ", 0", "customers", (229, 57, 53)),
+    ("Installments", "البيع بالتقسيط", "جداول الأقساط وتحصيلها والمتأخر", "frmInstallments", "", "customers",
+     (191, 54, 12)),
     ("Banks", "البنوك", "الحسابات البنكية والتسوية", "frmBanks", "", "treasury", (0, 137, 123)),
     ("Cheques", "الشيكات", "الواردة والصادرة", "frmCheques", ', 0, "IN"', "treasury", (67, 160, 71)),
     ("Assets", "الأصول الثابتة", "الشراء والبيع والاستبعاد", "frmAssets", ", 0", "inventory", (251, 140, 0)),
@@ -37,7 +39,7 @@ HUB_TILES = [
 
 
 def layout_accounting() -> FormModel:
-    cols, tile_w, tile_h, gap = 4, cm(6.0), cm(1.95), cm(0.3)
+    cols, tile_w, tile_h, gap = 5, cm(6.0), cm(1.95), cm(0.3)     # five a row since the instalments tile (docs/115)
     width = cm(0.6) * 2 + cols * tile_w + (cols - 1) * gap
     top = cm(2.0)
     rows = (len(HUB_TILES) + cols - 1) // cols

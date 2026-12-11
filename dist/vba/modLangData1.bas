@@ -47,6 +47,7 @@ Private Sub D1_1()
     LangAdd "ÇáÍÓÇÈ ÇáãŞÇÈá ÍÓÇÈ İÑÚí äÔØ¡ æáíÓ ÕäÏæŞğÇ æáÇ ÈäßğÇ æáÇ ãÏì æáÇ ÇáÚãáÇÁ Ãæ ÇáãæÑÏíä", "The contra account is an active sub-account, not a box, a bank, Mada, customers or suppliers"
     LangAdd "ÇáİÊÑÉ ÇáÌÏíÏÉ ÊÈÏÃ İí Çáíæã ÇáÊÇáí áäåÇíÉ ÂÎÑ İÊÑÉ¡ æáÇ ÊäÊåí İÊÑÊÇä İí ÓäÉ ãíáÇÏíÉ", "A new period starts the day after the end of the last one, and no two periods end in the same calendar"
     LangAdd "ÊÌÒÆÉ / ÌãáÉ / ãæÒÚ: ÊõÓäÏ ÇáŞÇÆãÉ ááÚãíá İíõÈÇÚ áå ÈÃÓÚÇÑåÇ İí äŞØÉ ÇáÈíÚ æÇáØáÈíÇÊ", "Retail / wholesale / distributor: a list given to a customer prices his sales in the POS and orders"
+    LangAdd "ÌÏæá ÃŞÓÇØ áßá İÇÊæÑÉ ÂÌáÉ¡ æÊÍÕíá ÇáŞÓØ ÈÓäÏ ŞÈÖ ãÑÈæØ ÈÇáİÇÊæÑÉ¡ æÇáÃŞÓÇØ ÇáãÊÃÎÑÉ", "An instalment plan for each credit invoice, collecting an instalment by a receipt voucher linked to the invoice, and the late instalments"
     LangAdd "ÍÑßÉ Ãí ÍÓÇÈ ÈÑÕíÏ Ãæá ÇáãÏÉ æÇáÑÕíÏ ÈÚÏ ßá ŞíÏº ÇáÍÓÇÈ ÇáÑÆíÓí íÔãá ÍÓÇÈÇÊå ÇáÊÇÈÚÉ", "Moves of any account with the opening balance and the balance after each entry, a main account includes its sub-accounts"
     LangAdd "ßá ãÇ ÓõÌøá ÈÚÏ ÊÇÑíÎ åĞå ÇáäÓÎÉ ÓíõİŞÏ (ÊõÍİÙ äÓÎÉ æŞÇÆíÉ ãä ÇáÈíÇäÇÊ ÇáÍÇáíÉ ÃæáğÇ", "Everything recorded after the date of this backup will be lost (a safety copy of the current data is saved first"
     LangAdd "ãÚÇãáÇÊ ÈÑäÇãÌ ÇáÊæŞíÚ: {IN} ãáİ ÇáãÓÊäÏ¡ {OUT} ãáİ ÇáÊæŞíÚ¡ {PIN} ÇáÑŞã ÇáÓÑí (İÇÑÛ", "Arguments of the signing program: {IN} document file, {OUT} signature file, {PIN} PIN (empty"
@@ -133,11 +134,12 @@ Private Sub D1_1()
     LangAdd "ÇáÃÑÕÏÉ ÇáÏÇÆäÉ (ÑÃÓ ÇáãÇá æÇáÇáÊÒÇãÇÊ) ÃßÈÑ ãä ÇáãÏíäÉ ÈåĞÇ ÇáãÈáÛ", "The credit balances (capital and liabilities) exceed the debit balances by this amount"
     LangAdd "ÇáÑÕíÏ ÇáÇİÊÊÇÍí íõÓÌóøá ãÑÉ æÇÍÏÉ ŞÈá Ãí ÍÑßÉ Úáì ÇáãäÊÌ İí ÇáãÎÒä", "The opening balance is recorded once, before any move of the product in the warehouse"
     LangAdd "ÊÓÌíá ÇáÔíß íÓÏÏ ÑÕíÏ ÇáÚãíá Ãæ ÇáãæÑÏ¡ Ëã íõÍÕóøá İí ÇáÈäß Ãæ íÑÊÏ", "Recording the cheque pays the balance of the customer or supplier, then it is collected in the bank or bounces"
-    LangAdd "ÍÓÇÈ ÇáÃÕá ÍÓÇÈ İÑÚí ãä ÇáÃÕæá ÛíÑ ÇáãÊÏÇæáÉ (12)¡ ÛíÑ ãÌãÚ ÇáÅåáÇß", "The asset account is a sub-account of the non-current assets (12), not the accumulated depreciation"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "ÍÓÇÈ ÇáÃÕá ÍÓÇÈ İÑÚí ãä ÇáÃÕæá ÛíÑ ÇáãÊÏÇæáÉ (12)¡ ÛíÑ ãÌãÚ ÇáÅåáÇß", "The asset account is a sub-account of the non-current assets (12), not the accumulated depreciation"
     LangAdd "áã ÊõÚíóøä ßáãÉ ãÑæÑ áåĞÇ ÇáãÓÊÎÏã ÈÚÏ. ÇØáÈ ãä ãÏíÑ ÇáäÙÇã ÊÚííäåÇ", "No password is set for this user yet. Ask the system administrator to set one"
+    LangAdd "ãÇ ÑõÈØ ÈÇáİÇÊæÑÉ ãä ÓäÏÇÊ ÇáŞÈÖ æãÑÊÌÚÇÊåÇ¡ æíÓÏÏ ÇáÃŞÓÇØ ÈÊÑÊíÈåÇ", "What receipt vouchers and returns linked to the invoice, paying the instalments in their order"
     LangAdd "íÌÈ Ãä íßæä ÇáÈÑäÇãÌ ãÛáŞğÇ Úáì ßá ÇáÃÌåÒÉ ÇáÃÎÑì. åá ÊÑíÏ ÇáãÊÇÈÚÉ", "The program must be closed on all other computers. Do you want to continue"
     LangAdd "ÇÈÏÃ ÌÑÏğÇ¡ ÃÏÎá ÇáßãíÉ ÇáİÚáíÉ Ãæ ÇãÓÍ ÇáÈÇÑßæÏ¡ Ëã ÑÍøá ÇáİÑæŞÇÊ", "Start a count, enter the actual quantity or scan the barcode, then post the differences"
     LangAdd "ÇáÔÇÔÇÊ ÇáÊí íİÊÍåÇ ßá ãÓÊÎÏã¡ æÇáÅÖÇİÉ æÇáÊÚÏíá æÇáÍĞİ İí ßá ÔÇÔÉ", "The screens each user opens, and add, edit and delete in each screen"
@@ -193,6 +195,7 @@ Private Sub D1_2()
     LangAdd "ÊÑÍíá ÇáÊÍæíá¿ ÊõÎÕã ÇáÃÕäÇİ ãä ÇáãÎÒä ÇáãÑÓöá ÈãÊæÓØ ÊßáİÊåÇ", "Post the transfer? The products leave the sending warehouse at their average cost"
     LangAdd "ÊÛííÑ ÅÚÏÇÏÇÊ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ íÍÊÇÌ ÕáÇÍíÉ ÅÚÏÇÏÇÊ ÇáãÍá", "Changing the e-invoicing settings needs the store settings permission"
     LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ. áÅŞÑÇÑ ãÚÊãÏ ÇÓÊÎÏã «ÅáÛÇÁ ÇáÇÚÊãÇÏ» ÃæáğÇ", "Only the draft is deleted. For an approved return use Cancel approval first"
+    LangAdd "ÍĞİ ÌÏæá ÇáÃŞÓÇØ¿ ÓäÏÇÊ ÇáŞÈÖ ÇáãÍÕóøáÉ ÊÈŞì ãÑÈæØÉ ÈÇáİÇÊæÑÉ", "Delete the instalment plan? The receipt vouchers collected stay linked to the invoice"
     LangAdd "ÛíÑ ãæÌæÏÉ Úáì åĞÇ ÇáÌåÇÒ. ÇÎÊÑåÇ ãä ÌÏíÏ İí ÅÚÏÇÏÇÊ ÇáãáÕŞÇÊ", "does not exist on this computer. Choose it again in the label settings"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÚÏíá ÃÓÚÇÑ ÇáÈíÚ. ÇãÓÍ ÚãæÏ «ÓÚÑ ÇáÈíÚ ÇáÌÏíÏ", "You do not have the permission to change sale prices. Clear the column New sale price"
     LangAdd "ÃÕäÇİ ãÚİÇÉ Ãæ ÈäÓÈÉ ÕİÑíÉ: ÊÍÊÇÌ ÓÈÈ ÇáÅÚİÇÁ¡ æáã íõÏÚã ÈÚÏ", "Exempt or zero-rated items: they need an exemption reason, not supported yet"
@@ -254,16 +257,11 @@ Private Sub D1_2()
     LangAdd "ÏæÑ ãÏíÑ ÇáäÙÇã íãáß ßá ÇáÕáÇÍíÇÊ ÏÇÆãğÇ æáÇ íãßä ÊŞííÏå", "The system administrator role always has all the permissions and cannot be restricted"
     LangAdd "ÑÕíÏ ÇáãÎÒæä íõÏÎá İí ŞÓã «ÇáãÎÒæä»: ßãíÉ æÊßáİÉ áßá Õäİ", "The stock balance is entered in the Stock part: quantity and cost of each item"
     LangAdd "ÑİÖÊ ÇáåíÆÉ ÈíÇäÇÊ ÇáÏÎæá (ÔåÇÏÉ ÇáÌåÇÒ Ãæ ÇáßáãÉ ÇáÓÑíÉ", "ZATCA refused the credentials (device certificate or secret"
-    LangAdd "Úáì ÇáÃÕá ŞíæÏ ÅåáÇß: áÇ ÊÊÛíÑ ÈíÇäÇÊå ÇáãÇáíÉ æáÇ íõÍĞİ", "The asset has depreciation entries: its financial data do not change and it is not deleted"
-    LangAdd "ßã ÍÈÉ (ÇáæÍÏÉ ÇáÕÛÑì ááÕäİ) İí åĞå ÇáæÍÏÉº ãËÇá: ßÑÊæäÉ", "How many pieces (the smallest unit) are in this unit, example: carton"
-    LangAdd "áÇ íÊÛíÑ ÑŞã ÍÓÇÈ ãÍİæÙ. ÃäÔÆ ÍÓÇÈğÇ ÌÏíÏğÇ æÚØøá ÇáŞÏíã", "A saved account number does not change. Create a new account and deactivate the old one"
 End Sub
 
 Private Sub D1_3()
+    LangAdd "Úáì ÇáÃÕá ŞíæÏ ÅåáÇß: áÇ ÊÊÛíÑ ÈíÇäÇÊå ÇáãÇáíÉ æáÇ íõÍĞİ", "The asset has depreciation entries: its financial data do not change and it is not deleted"
+    LangAdd "ßã ÍÈÉ (ÇáæÍÏÉ ÇáÕÛÑì ááÕäİ) İí åĞå ÇáæÍÏÉº ãËÇá: ßÑÊæäÉ", "How many pieces (the smallest unit) are in this unit, example: carton"
+    LangAdd "áÇ íÊÛíÑ ÑŞã ÍÓÇÈ ãÍİæÙ. ÃäÔÆ ÍÓÇÈğÇ ÌÏíÏğÇ æÚØøá ÇáŞÏíã", "A saved account number does not change. Create a new account and deactivate the old one"
     LangAdd "áßá ÚãáÉ ÓÚÑ æÇÍÏ İí Çáíæãº ÚãáÉ ÇáÈÑäÇãÌ áÇ ÊÍÊÇÌ ÓÚÑğÇ", "Each currency has one rate a day, the program currency needs no rate"
-    LangAdd "ááÃÕá äŞá İí íæã ÅÚÇÏÉ ÇáÊŞííã Ãæ ÈÚÏå: ÇÍĞİ ÇáäŞá ÃæáğÇ", "The asset has a transfer on or after the revaluation day: delete the transfer first"
-    LangAdd "áã ÊõÚíóøä ßáãÉ ãÑæÑ ÈÚÏ¡ æáÇ íÓÊØíÚ åĞÇ ÇáãÓÊÎÏã ÇáÏÎæá", "No password is set yet, and this user cannot log in"
-    LangAdd "ÇáÇÓÊÚÇÏÉ ÊÍÊÇÌ ÕáÇÍíÉ dbcreator Ãæ sysadmin Úáì ÇáÎÇÏã", "A restore needs the dbcreator or sysadmin role on the server"
-    LangAdd "ÇáÈÑäÇãÌ íÚãá Úáì ãáİ Access ÇáÂä. ÃÛáŞå æÇİÊÍå ãä ÌÏíÏ", "The program works on the Access file now. Close it and open it again"
-    LangAdd "ÇáÚãáÇÁ æÇáãæÑÏæä æÇáÕäÇÏíŞ æÇáÈäæß æÇáãÎÒæä İí ÃŞÓÇãåÇ", "Customers, suppliers, cash boxes, banks and stock have their own parts"
 End Sub

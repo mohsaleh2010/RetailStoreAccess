@@ -83,6 +83,10 @@ public static class Audit
         {
             return a!.ToString() == b!.ToString();
         }
+        if (a is DateTime || b is DateTime)
+        {
+            return Equals(a, b);       // VBA a = b on two dates; Convert.ToDecimal of a date throws (a changed due date, docs/115)
+        }
         return Equals(a, b) || (a is IConvertible && b is IConvertible &&
                Convert.ToDecimal(a, CultureInfo.InvariantCulture) == Convert.ToDecimal(b, CultureInfo.InvariantCulture));
     }

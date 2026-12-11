@@ -454,6 +454,7 @@ TABLES: List[Table] = [
             ("QUOTATIONS", "عروض الأسعار للعملاء: التسجيل والإصدار والتحويل", "المبيعات", 19),
             ("CUSTOMERS", "إدارة العملاء", "العملاء", 20),
             ("CUSTOMER_PAYMENTS", "سندات القبض", "العملاء", 21),
+            ("INSTALLMENTS", "البيع بالتقسيط: جداول الأقساط وتحصيلها", "العملاء", 22),
             ("PURCHASES", "فواتير المشتريات", "المشتريات", 30),
             ("PURCHASE_RETURN", "مرتجعات المشتريات", "المشتريات", 31),
             ("PURCHASE_ORDERS", "أوامر الشراء واقتراح الشراء", "المشتريات", 32),
@@ -1774,6 +1775,46 @@ TABLES: List[Table] = [
     ),
 
     Table(
+        "InstallmentPlans", "جداول أقساط فواتير البيع",
+        "البيع بالتقسيط (docs/115): جدول أقساط لفاتورة بيع آجلة يقسم المتبقي منها (RemainingAmount) على أقساط شهرية. "
+        "يُحصَّل القسط بسند قبض مربوط بالفاتورة (CustomerAllocations)، فالمسدَّد من الجدول = ما رُبط بالفاتورة "
+        "ومرتجعاتها، يسدد الأقساط بترتيبها. لا قيد جديد: القيد قيد الفاتورة وسند القبض.",
+        [
+            auto("PlanID", "رقم الجدول"),
+            long_("SalesInvoiceID", "الفاتورة", required=True, fk="SalesInvoices.SalesInvoiceID"),
+            long_("CustomerID", "العميل", required=True, fk="Customers.CustomerID"),
+            date_("PlanDate", "تاريخ الجدول"),
+            money("FinancedAmount", "مبلغ التقسيط", rule=">0", rule_text="مبلغ التقسيط يجب أن يكون أكبر من صفر",
+                  note="المتبقي الآجل من الفاتورة عند إنشاء الجدول"),
+            int_("InstallmentCount", "عدد الأقساط", required=True, default="1", rule="Between 1 And 120",
+                 rule_text="عدد الأقساط من 1 إلى 120"),
+            date_("FirstDueDate", "تاريخ أول قسط", default=None),
+            byte_("IntervalMonths", "الفترة بين الأقساط (شهور)", default="1", rule="Between 1 And 12",
+                  rule_text="الفترة بين الأقساط من 1 إلى 12 شهرًا"),
+            date_("OldDueDate", "تاريخ الاستحقاق قبل الجدول", required=False, default=None),
+            text("Notes", 255, "ملاحظات"),
+            long_("EmployeeID", "الموظف", required=True, fk="Employees.EmployeeID"),
+            created_at(),
+        ],
+        pk=["PlanID"],
+        indexes=[ux("SalesInvoiceID"), ix("CustomerID")],
+    ),
+
+    Table(
+        "InstallmentLines", "أقساط الجداول",
+        "قسط من جدول أقساط: رقمه وتاريخ استحقاقه ومبلغه. المسدَّد منه والمتأخر يُحسبان (qryInstallmentStatus).",
+        [
+            auto("InstallmentLineID", "رقم داخلي"),
+            long_("PlanID", "الجدول", required=True, fk="InstallmentPlans.PlanID", cascade=True),
+            int_("InstallmentNo", "رقم القسط", required=True, rule=">=1", rule_text="رقم القسط يبدأ من 1"),
+            date_("DueDate", "تاريخ الاستحقاق", default=None),
+            money("Amount", "مبلغ القسط", rule=">0", rule_text="مبلغ القسط يجب أن يكون أكبر من صفر"),
+        ],
+        pk=["InstallmentLineID"],
+        indexes=[ux("PlanID", "InstallmentNo"), ix("DueDate")],
+    ),
+
+    Table(
         "SupplierAllocations", "ربط سندات الصرف بفواتير الشراء",
         "كم من سند الصرف سدّد كل فاتورة شراء آجلة. ما لا يُربط بفاتورة يسدد أقدم الفواتير استحقاقًا.",
         [
@@ -2961,6 +3002,7 @@ SCREEN_LIST = [
     ("frmEInvoices", "الفاتورة الإلكترونية", "المبيعات", "EINVOICE", False, True, False),
     ("frmZatcaSetup", "إعداد ربط منصة فاتورة", "النظام", "SETTINGS", False, True, False),
     ("frmEtaSetup", "إعداد ربط منظومة الإيصال الإلكتروني", "النظام", "SETTINGS", False, True, False),
+    ("frmInstallments", "البيع بالتقسيط", "العملاء", "INSTALLMENTS", True, False, True),
 ]
 
 

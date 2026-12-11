@@ -122,6 +122,8 @@ class ReplayTests(unittest.TestCase):
                     continue                          # needs a customer quotation (not demo data)
                 if rep.key == "PRICE_LISTS":
                     continue                          # needs a price list, entered by the user (not demo data)
+                if rep.key in ("INSTALLMENTS", "INSTALLMENTS_LATE"):
+                    continue                          # needs an instalment plan (not demo data): tests/test_installments.py
                 if rep.key == "AUDIT_TRAIL":
                     continue                          # written by the screens in Access, not by the replay
                 self.assertGreater(rows, 0, rep.query)

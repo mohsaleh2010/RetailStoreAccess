@@ -783,7 +783,7 @@ SCREEN_PERMISSIONS = {
     "frmPeriodClosing": "PERIOD_CLOSE", "frmFiscalPeriods": "PERIOD_CLOSE", "frmVatReturn": "VAT_RETURN", "frmOpeningBalances": "OPENING_BALANCES",
     "frmOpeningCustomers": "OPENING_BALANCES", "frmOpeningSuppliers": "OPENING_BALANCES",
     "frmOpeningBoxes": "OPENING_BALANCES", "frmOpeningBanks": "OPENING_BALANCES", "frmOpeningStock": "OPENING_BALANCES",
-    "frmAging": "REPORTS", "frmAllocation": "CUSTOMER_PAYMENTS",
+    "frmAging": "REPORTS", "frmAllocation": "CUSTOMER_PAYMENTS", "frmInstallments": "INSTALLMENTS",
     "frmBanks": "BANKS", "frmBankTx": "BANKS", "frmBankRecon": "BANKS", "frmCheques": "CHEQUES",
     "frmAssets": "FIXED_ASSETS", "frmDepreciation": "FIXED_ASSETS", "frmAssetChanges": "FIXED_ASSETS",
     "frmPayroll": "PAYROLL", "frmEmployeePay": "PAYROLL", "frmCostCenters": "JOURNAL", "frmBudget": "BUDGET",
@@ -893,6 +893,9 @@ REPORTS: List[ReportEntry] = [
     ReportEntry("QUOTATIONS", "عروض الأسعار للعملاء: الصادرة والمنتهية والمحوّلة", "QuotationListQuery",
                 "rptQuotations", "Dc", "QuoteDate"),
     ReportEntry("PRICE_LISTS", "قوائم الأسعار: أسعار الأصناف في كل قائمة", "PriceListQuery", "rptPriceLists"),
+    ReportEntry("INSTALLMENTS", "الأقساط الباقية: المتأخرة والمستحقة والقادمة", "InstallmentScheduleQuery",
+                "rptInstallments", "c"),
+    ReportEntry("INSTALLMENTS_LATE", "الأقساط المتأخرة على العملاء", "InstallmentLateQuery", "rptInstallmentsLate", "c"),
     ReportEntry("STOCK_COUNT_DIFF", "فروقات الجرد المرحّلة لكل مخزن", "StockCountDiffQuery", "rptStockCountDiff",
                 "Dw", "CountDate"),
     ReportEntry("LOW_STOCK", "المنتجات منخفضة المخزون", "LowStockQuery", "rptLowStock"),
@@ -946,8 +949,8 @@ REPORTS: List[ReportEntry] = [
 # REPORTS in exactly one group; inside a group the reports keep the order of REPORTS (frmReportCenter). Access is unchanged.
 REPORT_GROUPS: List[Tuple[str, List[str]]] = [
     ("المبيعات", ["STATISTICS", "DAILY_SALES", "MONTHLY_SALES", "SALES_PERIOD", "SALES_PRODUCT", "BEST_SELLING",
-                  "LEAST_SELLING", "PENDING_ORDERS", "QUOTATIONS", "PRICE_LISTS", "CUSTOMER_STATEMENT",
-                  "CUSTOMER_BALANCES"]),
+                  "LEAST_SELLING", "PENDING_ORDERS", "QUOTATIONS", "PRICE_LISTS", "INSTALLMENTS", "INSTALLMENTS_LATE",
+                  "CUSTOMER_STATEMENT", "CUSTOMER_BALANCES"]),
     ("المشتريات", ["PURCHASES", "PURCHASE_SUGGEST", "PENDING_PURCHASE_ORDERS", "SUPPLIER_STATEMENT",
                    "SUPPLIER_BALANCES", "SUPPLIER_FX"]),
     ("المخزون", ["STOCK", "STOCK_WAREHOUSE", "STOCK_VALUE_WAREHOUSE", "TRANSFERS_IN_TRANSIT", "NOTES_NOT_INVOICED",
@@ -1614,9 +1617,10 @@ def all_forms() -> List[FormModel]:
     from forms_orders import order_forms
     from forms_sql import sql_forms
     from forms_office import office_forms
+    from forms_installments import installment_forms
     return ([layout_main()] + [layout_data_screen(s) for s in DATA_SCREENS]
             + [layout_search(), layout_report_center()] + sales_forms() + purchase_forms()
             + security_forms() + label_forms() + touch_forms() + cash_forms() + journal_forms() + aging_forms()
             + bank_forms() + asset_forms() + payroll_forms() + budget_forms() + accounting_forms()
             + audit_forms() + sales_rep_forms() + names_forms() + einvoice_forms() + [layout_zatca_setup(), layout_eta_setup()]
-            + opening_forms() + order_forms() + sql_forms() + office_forms())
+            + opening_forms() + order_forms() + sql_forms() + office_forms() + installment_forms())

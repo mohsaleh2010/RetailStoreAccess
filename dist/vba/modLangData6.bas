@@ -16,9 +16,105 @@ Public Sub LangData6()
     D6_6
     D6_7
     D6_8
+    D6_9
 End Sub
 
 Private Sub D6_1()
+    LangAdd "ÌæÇá ÇáãæÑÏ", "Supplier mobile"
+    LangAdd "ÍÇáÉ ÇáÌÏæá", "Plan status"
+    LangAdd "ÍÏ ÇáÇÆÊãÇä", "Credit limit"
+    LangAdd "ÍÏ ÇáãÓÊÎÏã", "the user limit"
+    LangAdd "ÍĞİ ÂÎÑ ÔåÑ", "Delete the last month"
+    LangAdd "ÍĞİ ÂÎÑ äŞá", "Delete last transfer"
+    LangAdd "ÍĞİ ÇáÌÇÑíÉ", "Delete the open one"
+    LangAdd "ÍĞİ ÇáÒíÇÑÉ", "Delete visit"
+    LangAdd "ÍĞİ ÇáÔíßÇÊ", "Delete cheques"
+    LangAdd "ÍĞİ ÇáãÓæÏÉ", "Delete the draft"
+    LangAdd "ÍİÙ ÇáÅÚÏÇÏ", "Save setting"
+    LangAdd "ÍİÙ ÇáÊÇÑíÎ", "Save date"
+    LangAdd "ÍİÙ ÇáÊÕİíÉ", "Save the closing"
+    LangAdd "ÍİÙ ÇáãÑÊÌÚ", "Save the return"
+    LangAdd "ÎÕã ÇáŞÇÆãÉ", "List discount"
+    LangAdd "ÎÕã ÇáãÎÒæä", "Stock deduction"
+    LangAdd "ÏÇÆä ÇáİÊÑÉ", "Period credit"
+    LangAdd "ÑÕíÏ ÇáŞíãÉ", "Value balance"
+    LangAdd "ÑİÖå ÇáÚãíá", "Rejected by the customer"
+    LangAdd "ÑŞã ÇáÊÍæíá", "Transfer number"
+    LangAdd "ÑŞã ÇáÊÕİíÉ", "Closing number"
+    LangAdd "ÑŞã ÇáØÇæáÉ", "Table number"
+    LangAdd "ÑŞã ÇáØáÈíÉ", "Order number"
+    LangAdd "ÑŞã ÇáãÓÊäÏ", "Document number"
+    LangAdd "ÑŞã ÇáãÕÑæİ", "Expense number"
+    LangAdd "ÑõÍöøá ÑÕíÏ", "Posted the stock of"
+    LangAdd "ÒíÇÏÉ ÊÕİíÉ", "Closing overage"
+    LangAdd "ÓÈÈ ÇáÅÑÌÇÚ", "Return reason"
+    LangAdd "ÓÌá ÇáÊÏŞíŞ", "Audit trail"
+    LangAdd "ÓÚÑ ÇáŞÇÆãÉ", "List price"
+    LangAdd "ÓÚÑ ÇáãäÏæÈ", "Rep price"
+    LangAdd "Óæöøå ÃæáğÇ", "Settle it first"
+    LangAdd "ÓíÇÑÉ ãäÏæÈ", "Sales rep van"
+    LangAdd "ÔÇÑÚ ÇáÚãíá", "Customer street"
+    LangAdd "ÔåÑğÇ ãÓÌáÉ", "months recorded"
+    LangAdd "ÕÇİí ÇáãÈÇÚ", "Net sold"
+    LangAdd "ÕÑİ ÇáÑæÇÊÈ", "Salary payment"
+    LangAdd "ÕÑİ æÇÓÊáÇã", "Issue and receipt"
+    LangAdd "ÕäÏæŞ ßÇÔíÑ", "Cashier box"
+    LangAdd "ÕæÑÉ ÇáãäÊÌ", "Product picture"
+    LangAdd "ØÈÇÚÉ ÇáÌÑÏ", "Print the count"
+    LangAdd "ØÈÇÚÉ ÇáÓÌá", "Print the log"
+    LangAdd "ØÈÇÚÉ ÇáÓäÏ", "Print the voucher"
+    LangAdd "ØÈÇÚÉ ÇáŞíÏ", "Print the entry"
+    LangAdd "ØÑíŞÉ ÇáÏİÚ", "Payment method"
+    LangAdd "ØáÈíÉ ÌÏíÏÉ", "New order"
+    LangAdd "ÚÏÏ ÇáÃŞÓÇØ", "Number of instalments"
+    LangAdd "ÚÑÖ ÇáÊŞÑíÑ", "Show the report"
+    LangAdd "ÚÑÖ ÇáÌÏÇæá", "Show plans"
+    LangAdd "İÇÊæÑÉ ÔÑÇÁ", "Purchase invoice"
+    LangAdd "İÑŞ ÇáäŞÏíÉ", "Cash difference"
+    LangAdd "ŞÇÆãÉ ÇáÏÎá", "Income statement"
+    LangAdd "ŞÈá ÇáÊİÚíá", "Before enabling"
+    LangAdd "ŞÈá ÇáÖÑíÈÉ", "before VAT"
+    LangAdd "ŞíÏ ÇáÊÌåíÒ", "Being prepared"
+    LangAdd "ŞíÏ ÇáÊÓæíÉ", "Settlement entry"
+    LangAdd "ŞíÏ ÇáíæãíÉ", "Journal entry"
+    LangAdd "ŞíÏ ÌÏíÏ¡ æ", "new entries, and"
+    LangAdd "ŞíãÉ ÇáÈÇŞí", "Remaining value"
+    LangAdd "ŞíãÉ ÇáæÇÑÏ", "Value in"
+    LangAdd "ŞíæÏ ãÍĞæİÉ", "Deleted entries"
+    LangAdd "ŞíæÏ ãÚÏøáÉ", "Changed entries"
+    LangAdd "ßá ÇáÕäÇÏíŞ", "All boxes"
+    LangAdd "ßá ÇáÚãáíÇÊ", "All transactions"
+    LangAdd "ßá ÇáãäÊÌÇÊ", "All products"
+    LangAdd "ßáãÉ ÇáãÑæÑ", "Password"
+    LangAdd "ßãíÉ ÇáÔÑÇÁ", "Quantity bought"
+    LangAdd "ßãíÉ ÇáåÏíÉ", "Free quantity"
+    LangAdd "ßæÈæä ÇáÎÕã", "Discount coupon"
+    LangAdd "ßæÏ ÇáÊİÚíá", "Activation code"
+    LangAdd "ßæÏ ÇáßæÈæä", "Coupon code"
+    LangAdd "ßæÏ ÇáãäÏæÈ", "Sales rep code"
+    LangAdd "áã íÈÏÃ ÈÚÏ", "Not started"
+    LangAdd "áæÍÉ ÇáÊÍßã", "Dashboard"
+    LangAdd "ãÈáÛ ÇáÃÓÇÓ", "Base amount"
+    LangAdd "ãÈáÛ ÇáÍÑßÉ", "Move amount"
+    LangAdd "ãËÇá: 25 Ãæ", "Example: 25 or"
+    LangAdd "ãÏÉ ÇáÊßÑÇÑ", "Repeats"
+    LangAdd "ãÏì / ÈØÇŞÉ", "Mada / card"
+    LangAdd "ãÏíä ÇáİÊÑÉ", "Period debit"
+    LangAdd "ãÏíäÉ ÇáãÍá", "Store city"
+    LangAdd "ãÓÇÑ ÇáÔÚÇÑ", "Logo path"
+    LangAdd "ãÓÊÍŞ Çáíæã", "Due today"
+    LangAdd "ãÓÍ ÇáŞÇÆãÉ", "Clear the list"
+    LangAdd "ãÕÏÑ ÇáÔÑÇÁ", "Purchase source"
+    LangAdd "ãßÇä ÇáãäÊÌ", "Product location"
+    LangAdd "ãä ÎØ ÇáÓíÑ", "From the route"
+    LangAdd "ãäÎİÖ: ÇáÍÏ", "Low: level"
+    LangAdd "ãåÇã ÇáãßÊÈ", "Office tasks"
+    LangAdd "äÊíÌÉ ÇáØáÈ", "Request result"
+    LangAdd "äæÚ ÇáÚãáíÉ", "Transaction type"
+    LangAdd "äæÚ ÇáãÓÊäÏ", "Document type"
+    LangAdd "äæÚ ÇáãÕÑæİ", "Expense type"
+    LangAdd "æÍÏÇÊ ÇáÕäİ", "Product units"
+    LangAdd "æÕİ ÇáßæÈæä", "Coupon description"
     LangAdd "æÖÚ ÇáãØæøÑ", "Developer mode"
     LangAdd "æŞÊ ÇáÊÓÌíá", "Recorded at"
     LangAdd "íæã ÇáÒíÇÑÉ", "Visit day"
@@ -44,6 +140,9 @@ Private Sub D6_1()
     LangAdd "ÇÎÊÑ ÇáÔíß", "Choose the cheque"
     LangAdd "ÇÎÊÑ ÇáÕäİ", "Choose the item"
     LangAdd "ÇÎÊÑ ÇáÚÑÖ", "Choose the quotation"
+End Sub
+
+Private Sub D6_2()
     LangAdd "ÇÓÊáãäÇ ãä", "Received from"
     LangAdd "ÇÓÊíÑÇÏ ãä", "Import from"
     LangAdd "ÇÓã ÇáÍÓÇÈ", "Account name"
@@ -69,6 +168,7 @@ Private Sub D6_1()
     LangAdd "ÈÏáÇÊ ÃÎÑì", "Other allowances"
     LangAdd "ÈÏæä ÖÑíÈÉ", "Without VAT"
     LangAdd "ÈÏæä ØÈÇÚÉ", "No printing"
+    LangAdd "ÈÓäÏ ÇáŞÈÖ", "by receipt voucher"
     LangAdd "ÈíÇä ÇáÓØÑ", "Line description"
     LangAdd "ÊÍÏíÏ Çáßá", "Select all"
     LangAdd "ÊÍæíá ÌÏíÏ", "New transfer"
@@ -82,7 +182,9 @@ Private Sub D6_1()
     LangAdd "ÊãÊ ÊÓæíÊå", "Settled"
     LangAdd "ÊãÊ ãÊÇÈÚÉ", "followed up"
     LangAdd "ËãÇäíÉ ÚÔÑ", "eighteen"
+    LangAdd "ÍÇáÉ ÇáŞÓØ", "Instalment status"
     LangAdd "ÍÏÏ ÇáİÊÑÉ", "Set the period"
+    LangAdd "ÍĞİ ÇáÌÏæá", "Delete the plan"
     LangAdd "ÍĞİ ÇáÍÑßÉ", "Delete the move"
     LangAdd "ÍÓÇÈ ÇáäæÚ", "account of the type"
     LangAdd "ÍİÙ ÇáÍÑßÉ", "Save the move"
@@ -137,11 +239,9 @@ Private Sub D6_1()
     LangAdd "ãÈáÛ ÇáÎÕã", "Discount amount"
     LangAdd "ãÈáÛ ÇáÓäÏ", "Voucher amount"
     LangAdd "ãÈáÛ ÇáÔíß", "Cheque amount"
+    LangAdd "ãÈáÛ ÇáŞÓØ", "Instalment amount"
     LangAdd "ãÌãá ÇáÑÈÍ", "Gross profit"
     LangAdd "ãÎÒä ÑÆíÓí", "Main warehouse"
-End Sub
-
-Private Sub D6_2()
     LangAdd "ãÑÊÌÚ ÔÑÇÁ", "Purchase return"
     LangAdd "ãÑÌÚ ÇáÈäß", "Bank reference"
     LangAdd "ãÑÍóøáÉ İí", "posted on"
@@ -163,6 +263,9 @@ Private Sub D6_2()
     LangAdd "æÑŞÉ ÇáÌÑÏ", "Count sheet"
     LangAdd "íÏæíğÇ İŞØ", "by hand only"
     LangAdd "ÂÎÑ ÊÍÏíË", "Last update"
+End Sub
+
+Private Sub D6_3()
     LangAdd "ÂÎÑ ÊÔÛíá", "Last run"
     LangAdd "ÂÎÑ ÊÕİíÉ", "Last closing"
     LangAdd "ÂÎÑ ãÚÇãá", "Last rate"
@@ -208,6 +311,7 @@ Private Sub D6_2()
     LangAdd "ÈáÇ äåÇíÉ", "No end"
     LangAdd "ÊÍÊ ÇáØáÈ", "On order"
     LangAdd "ÊÍÕíá Ôíß", "Cheque collection"
+    LangAdd "ÊÍÕíá ŞÓØ", "Collect instalment"
     LangAdd "ÊÍæøá Åáì", "Turned into"
     LangAdd "ÊÓæíÉ ãÏì", "Mada settlement"
     LangAdd "ÊÛíøÑ ÓÚÑ", "Price changed on"
@@ -262,9 +366,6 @@ Private Sub D6_2()
     LangAdd "ÛíÑ ãŞİáÉ", "Not closed"
     LangAdd "ÛíÑ ãáÇÆã", "Unsuitable"
     LangAdd "ÛíÑ ãæÌæÏ", "does not exist"
-End Sub
-
-Private Sub D6_3()
     LangAdd "İÊÍ ÇáŞíÏ", "Open the entry"
     LangAdd "İí ÇáãÓíÑ", "in the run"
     LangAdd "ŞÓØ ÇáÔåÑ", "Month depreciation"
@@ -285,6 +386,9 @@ Private Sub D6_3()
     LangAdd "äŞá ÇáÃÕá", "Transfer the asset"
     LangAdd "äæÚ ÇáÈíÚ", "Sale type"
     LangAdd "äæÚ ÇáÌåÉ", "Party type"
+End Sub
+
+Private Sub D6_4()
     LangAdd "äæÚ ÇáÓäÏ", "Voucher type"
     LangAdd "äæÚ ÇáÚÑÖ", "Promotion type"
     LangAdd "åĞÇ ÇáÔåÑ", "This month"
@@ -331,10 +435,12 @@ Private Sub D6_3()
     LangAdd "ÇáãÍãóøá", "Loaded"
     LangAdd "ÇáãÑÍóøá", "Posted"
     LangAdd "ÇáãÓÊÎÏã", "User"
+    LangAdd "ÇáãÓÏóøÏ", "Paid"
     LangAdd "ÇáãÓíÑÇÊ", "Runs"
     LangAdd "ÇáãØÇÈŞÉ", "Comparing"
     LangAdd "ÇáãİÊæÍÉ", "Open orders"
     LangAdd "ÇáãİÑóøÛ", "Unloaded"
+    LangAdd "ÇáãßÊãáÉ", "Completed"
     LangAdd "ÇáãäÊÌÇÊ", "Products"
     LangAdd "ÇáãæÇÒäÉ", "Budget"
     LangAdd "ÇáãæÑÏæä", "Suppliers"
@@ -346,6 +452,7 @@ Private Sub D6_3()
     LangAdd "Êã ÇáÍĞİ", "Deleted"
     LangAdd "Êã ÇáÍİÙ", "Saved"
     LangAdd "Êã ÇáÑÈØ", "Linked"
+    LangAdd "Êã ÊÍÕíá", "Collected"
     LangAdd "ËáÇËãÇÆÉ", "three hundred"
     LangAdd "ËáÌ Şáíá", "Little ice"
     LangAdd "ËãÇäãÇÆÉ", "eight hundred"
@@ -383,11 +490,10 @@ Private Sub D6_3()
     LangAdd "ŞíÏ ÚßÓí", "Reversing entry"
     LangAdd "ŞíÏ íÏæí", "Manual entry"
     LangAdd "ßÔİ ÍÓÇÈ", "Account statement"
+    LangAdd "ßá (ÔåæÑ", "Every (months"
     LangAdd "áÇ ãíÒÇä", "no scale"
     LangAdd "áÇ íõÑÓá", "Not sent"
-End Sub
-
-Private Sub D6_4()
+    LangAdd "ááİÇÊæÑÉ", "Invoice"
     LangAdd "áã ÊõÑÓá", "Not sent"
     LangAdd "áã íõÄÎĞ", "Not taken:"
     LangAdd "áã íõäÔÃ", "Not created"
@@ -403,6 +509,9 @@ Private Sub D6_4()
     LangAdd "äæÚ ÌÏíÏ", "New type"
     LangAdd "æÇáãÊæİÑ", "and available"
     LangAdd "æÑŞÉ ÌÑÏ", "Count sheet"
+End Sub
+
+Private Sub D6_5()
     LangAdd "íäÊåí İí", "Ends on"
     LangAdd "íæÌÏ İÑŞ", "There is a difference"
     LangAdd "ÂÎÑ ÈíÚ", "Last sale"
@@ -420,6 +529,7 @@ Private Sub D6_4()
     LangAdd "ÇáÃÑÈÇÍ", "Profit"
     LangAdd "ÇáÃÓÇÓí", "Basic"
     LangAdd "ÇáÃÕäÇİ", "Items"
+    LangAdd "ÇáÃŞÓÇØ", "Instalments"
     LangAdd "ÇáÃåÏÇİ", "Targets"
     LangAdd "ÇáÅÕÏÇÑ", "Version"
     LangAdd "ÇáÅÖÇİÉ", "adding"
@@ -463,6 +573,7 @@ Private Sub D6_4()
     LangAdd "ÇáŞÇÆãÉ", "List"
     LangAdd "ÇáßÇÔíÑ", "Cashier"
     LangAdd "ÇáßæÈæä", "Coupon"
+    LangAdd "ÇáãÊÃÎÑ", "Late amount"
     LangAdd "ÇáãÊÈŞí", "Remaining"
     LangAdd "ÇáãÊæİÑ", "Available"
     LangAdd "ÇáãÊæŞÚ", "Expected"
@@ -508,9 +619,6 @@ Private Sub D6_4()
     LangAdd "ÓÈÚãÇÆÉ", "seven hundred"
     LangAdd "ÓÊÉ ÚÔÑ", "sixteen"
     LangAdd "ÓØÑ ŞíÏ", "Entry line"
-End Sub
-
-Private Sub D6_5()
     LangAdd "ÓäÏ ÕÑİ", "Payment voucher"
     LangAdd "ÓäÏ ŞÈÖ", "Receipt voucher"
     LangAdd "ÕÑİ ÂÎÑ", "Other payment"
@@ -524,6 +632,9 @@ Private Sub D6_5()
     LangAdd "ááÅÖÇİÉ", "to add"
     LangAdd "áã ÊÌÊÒ", "Failed:"
     LangAdd "ãÊæÇÒäÉ", "Balanced"
+End Sub
+
+Private Sub D6_6()
     LangAdd "ãÑÉ/ÓäÉ", "times/year"
     LangAdd "ãÓÊæíÇÊ", "levels"
     LangAdd "ãÕÑæİÇÊ", "Expenses"
@@ -631,21 +742,22 @@ Private Sub D6_5()
     LangAdd "ãÊÇÈÚÉ", "Continue"
     LangAdd "ãÊäÇŞÕ", "Declining"
     LangAdd "ãÊæÇÒä", "Balanced"
-End Sub
-
-Private Sub D6_6()
     LangAdd "ãÌÇäğÇ", "free"
     LangAdd "ãÍÕóøá", "Collected"
     LangAdd "ãÑÍóøá", "Posted"
     LangAdd "ãÓÊÈÚÏ", "Disposed"
     LangAdd "ãÓÊÎÏã", "User"
     LangAdd "ãÓÊÑÏÉ", "Refunded"
+    LangAdd "ãÓÏóøÏ", "Paid"
     LangAdd "ãÚÇíäÉ", "Preview"
     LangAdd "ãÚÊãÏÉ", "Approved"
     LangAdd "ãİÊæÍÉ", "Open"
     LangAdd "ãİæÊÑÉ", "Invoiced"
     LangAdd "ãßÇİÂÊ", "Bonuses"
     LangAdd "ãáÇííä", "million"
+End Sub
+
+Private Sub D6_7()
     LangAdd "ããäæÍÉ", "Granted"
     LangAdd "ãä Èäß", "From a bank"
     LangAdd "ãæÇÒäÉ", "Budget"
@@ -700,6 +812,7 @@ Private Sub D6_6()
     LangAdd "ÇáÚÏÏ", "Count"
     LangAdd "ÇáÚÑÖ", "Promotion"
     LangAdd "ÇáİÑŞ", "Difference"
+    LangAdd "ÇáŞÓØ", "Instalment"
     LangAdd "ÇáŞÓã", "Department"
     LangAdd "ÇáŞíÏ", "Entry"
     LangAdd "ÇáßæÏ", "Code"
@@ -711,6 +824,7 @@ Private Sub D6_6()
     LangAdd "ÇáæŞÊ", "Time"
     LangAdd "Çáíæã", "Today"
     LangAdd "ÈŞíãÉ", "worth"
+    LangAdd "ÈãÈáÛ", "amounting to"
     LangAdd "ÊÇÑíÎ", "Date"
     LangAdd "ÊÍÏíË", "Refresh"
     LangAdd "ÊÍÕíá", "Collection"
@@ -749,14 +863,12 @@ Private Sub D6_6()
     LangAdd "ÚãáíÉ", "Transaction"
     LangAdd "İÚáíÉ", "Production"
     LangAdd "ßÇÔíÑ", "Cashier"
+    LangAdd "ãÊÃÎÑ", "Late"
     LangAdd "ãÊæŞİ", "Stopped"
     LangAdd "ãÌãæÚ", "Total"
     LangAdd "ãÍĞæİ", "deleted"
     LangAdd "ãÍæøá", "Converted"
     LangAdd "ãÎÊáİ", "Different"
-End Sub
-
-Private Sub D6_7()
     LangAdd "ãÏİæÚ", "Paid"
     LangAdd "ãÑÈæØ", "Linked"
     LangAdd "ãÑÊÌÚ", "Return"
@@ -766,6 +878,9 @@ Private Sub D6_7()
     LangAdd "ãÓæÏÉ", "Draft"
     LangAdd "ãÕÑæİ", "Expense"
     LangAdd "ãØÇÈŞ", "Matched"
+End Sub
+
+Private Sub D6_8()
     LangAdd "ãØáæÈ", "is required"
     LangAdd "ãÚÊãÏ", "Approved"
     LangAdd "ãÚÏøá", "changed"
@@ -774,6 +889,7 @@ Private Sub D6_7()
     LangAdd "ãİæÊÑ", "Invoiced"
     LangAdd "ãŞÈæÖ", "Received"
     LangAdd "ãŞİáÉ", "Closed"
+    LangAdd "ãßÊãá", "Completed"
     LangAdd "ãáÇÆã", "Suitable"
     LangAdd "ãáÛÇÉ", "Cancelled"
     LangAdd "ãáíæä", "million"
@@ -804,6 +920,7 @@ Private Sub D6_7()
     LangAdd "ÈÏæä", "None"
     LangAdd "ÊÓÚÉ", "nine"
     LangAdd "ËÇÈÊ", "Straight line"
+    LangAdd "ÌÇÑò", "Running"
     LangAdd "ÌÏíÏ", "New"
     LangAdd "Ìäíå", "EGP"
     LangAdd "ÍÓÇÈ", "Account"
@@ -833,6 +950,7 @@ Private Sub D6_7()
     LangAdd "İÇÑÛ", "Empty"
     LangAdd "İÑÚí", "Sub"
     LangAdd "ŞÇÆã", "Open"
+    LangAdd "ŞÇÏã", "Coming"
     LangAdd "ŞÇáÈ", "template"
     LangAdd "ßÈíÑ", "Large"
     LangAdd "ãÇÆÉ", "one hundred"
@@ -877,15 +995,15 @@ Private Sub D6_7()
     LangAdd "ÕÑİ", "Issue"
     LangAdd "ÕİÑ", "zero"
     LangAdd "Õäİ", "Item"
-End Sub
-
-Private Sub D6_8()
     LangAdd "ÚÌÒ", "Shortage"
     LangAdd "ÚÑÖ", "View"
     LangAdd "İÊÍ", "Open"
     LangAdd "İÑÚ", "Branch"
     LangAdd "İÑŞ", "Difference"
     LangAdd "İŞØ", "Only"
+End Sub
+
+Private Sub D6_9()
     LangAdd "ŞÈá", "Before"
     LangAdd "ŞÑÔ", "piasters"
     LangAdd "ŞÓã", "Department"

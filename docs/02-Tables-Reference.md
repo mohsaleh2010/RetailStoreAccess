@@ -2,7 +2,7 @@
 
 > ملف مُولَّد تلقائيًا من `tools/schema.py` بواسطة `tools/generate.py` – لا تعدّله يدويًا.
 
-عدد الجداول: **100** | عدد الحقول: **1291**
+عدد الجداول: **102** | عدد الحقول: **1308**
 
 ## الفهرس
 
@@ -61,51 +61,53 @@
 53. [`BankReconciliations`](#bankreconciliations) – التسويات البنكية
 54. [`BankClearings`](#bankclearings) – حركات الدفاتر المطابقة لكشف البنك
 55. [`CustomerAllocations`](#customerallocations) – ربط سندات القبض بالفواتير
-56. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
-57. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
-58. [`Expenses`](#expenses) – المصروفات
-59. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
-60. [`CashVouchers`](#cashvouchers) – سندات النقدية
-61. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
-62. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
-63. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
-64. [`JournalEntries`](#journalentries) – قيود اليومية
-65. [`JournalLines`](#journallines) – أسطر القيود
-66. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
-67. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
-68. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
-69. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
-70. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
-71. [`ManualEntries`](#manualentries) – القيود اليدوية
-72. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
-73. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
-74. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
-75. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
-76. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
-77. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
-78. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
-79. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
-80. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
-81. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
-82. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
-83. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
-84. [`SalesOrders`](#salesorders) – طلبيات العملاء
-85. [`Quotations`](#quotations) – عروض الأسعار للعملاء
-86. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
-87. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
-88. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
-89. [`RepDays`](#repdays) – أيام المندوبين
-90. [`RouteStops`](#routestops) – خط سير المندوبين
-91. [`RepVisits`](#repvisits) – زيارات المندوبين
-92. [`RepPrices`](#repprices) – أسعار المندوبين
-93. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
-94. [`StockCounts`](#stockcounts) – جلسات الجرد
-95. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
-96. [`AuditLog`](#auditlog) – سجل العمليات
-97. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
-98. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
-99. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
-100. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
+56. [`InstallmentPlans`](#installmentplans) – جداول أقساط فواتير البيع
+57. [`InstallmentLines`](#installmentlines) – أقساط الجداول
+58. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
+59. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
+60. [`Expenses`](#expenses) – المصروفات
+61. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
+62. [`CashVouchers`](#cashvouchers) – سندات النقدية
+63. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
+64. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
+65. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
+66. [`JournalEntries`](#journalentries) – قيود اليومية
+67. [`JournalLines`](#journallines) – أسطر القيود
+68. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
+69. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
+70. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
+71. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
+72. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
+73. [`ManualEntries`](#manualentries) – القيود اليدوية
+74. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
+75. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
+76. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
+77. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
+78. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
+79. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
+80. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
+81. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
+82. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
+83. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
+84. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
+85. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
+86. [`SalesOrders`](#salesorders) – طلبيات العملاء
+87. [`Quotations`](#quotations) – عروض الأسعار للعملاء
+88. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
+89. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
+90. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
+91. [`RepDays`](#repdays) – أيام المندوبين
+92. [`RouteStops`](#routestops) – خط سير المندوبين
+93. [`RepVisits`](#repvisits) – زيارات المندوبين
+94. [`RepPrices`](#repprices) – أسعار المندوبين
+95. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
+96. [`StockCounts`](#stockcounts) – جلسات الجرد
+97. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
+98. [`AuditLog`](#auditlog) – سجل العمليات
+99. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
+100. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
+101. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
+102. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
 
 ## Settings
 
@@ -237,7 +239,7 @@
 | 6 | SortOrder | Number (Integer) |  | ✔ | `0` |  |  | الترتيب |
 
 - المفتاح الأساسي: `PermissionKey`
-- بيانات أساسية: 49 سجل
+- بيانات أساسية: 50 سجل
 
 ## RolePermissions
 
@@ -249,7 +251,7 @@
 | 2 | **PermissionKey** 🔑 | Short Text | 50 | ✔ |  |  | `Permissions.PermissionKey` | الصلاحية |
 
 - المفتاح الأساسي: `RoleID, PermissionKey`
-- بيانات أساسية: 95 سجل
+- بيانات أساسية: 97 سجل
 
 ## Employees
 
@@ -311,7 +313,7 @@
 | 10 | HasDelete | Yes/No |  |  | `False` |  |  | فيها حذف |
 
 - المفتاح الأساسي: `ScreenName`
-- بيانات أساسية: 86 سجل
+- بيانات أساسية: 87 سجل
 
 ## UserScreens
 
@@ -1497,6 +1499,45 @@
 - المفتاح الأساسي: `AllocationID`
 - فهرس فريد: `PaymentID, SalesInvoiceID`
 - فهرس عادي: `SalesInvoiceID`
+
+## InstallmentPlans
+
+**جداول أقساط فواتير البيع** – البيع بالتقسيط (docs/115): جدول أقساط لفاتورة بيع آجلة يقسم المتبقي منها (RemainingAmount) على أقساط شهرية. يُحصَّل القسط بسند قبض مربوط بالفاتورة (CustomerAllocations)، فالمسدَّد من الجدول = ما رُبط بالفاتورة ومرتجعاتها، يسدد الأقساط بترتيبها. لا قيد جديد: القيد قيد الفاتورة وسند القبض.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **PlanID** 🔑 | AutoNumber |  |  |  |  |  | رقم الجدول |
+| 2 | SalesInvoiceID | Number (Long) |  | ✔ |  |  | `SalesInvoices.SalesInvoiceID` | الفاتورة |
+| 3 | CustomerID | Number (Long) |  | ✔ |  |  | `Customers.CustomerID` | العميل |
+| 4 | PlanDate | Date/Time (تاريخ) |  | ✔ | `Date()` |  |  | تاريخ الجدول |
+| 5 | FinancedAmount | Currency |  | ✔ | `0` | `>0` |  | مبلغ التقسيط – المتبقي الآجل من الفاتورة عند إنشاء الجدول |
+| 6 | InstallmentCount | Number (Integer) |  | ✔ | `1` | `Between 1 And 120` |  | عدد الأقساط |
+| 7 | FirstDueDate | Date/Time (تاريخ) |  | ✔ |  |  |  | تاريخ أول قسط |
+| 8 | IntervalMonths | Number (Byte) |  | ✔ | `1` | `Between 1 And 12` |  | الفترة بين الأقساط (شهور) |
+| 9 | OldDueDate | Date/Time (تاريخ) |  |  |  |  |  | تاريخ الاستحقاق قبل الجدول |
+| 10 | Notes | Short Text | 255 |  |  |  |  | ملاحظات |
+| 11 | EmployeeID | Number (Long) |  | ✔ |  |  | `Employees.EmployeeID` | الموظف |
+| 12 | CreatedAt | Date/Time |  | ✔ | `Now()` |  |  | تاريخ الإنشاء |
+
+- المفتاح الأساسي: `PlanID`
+- فهرس فريد: `SalesInvoiceID`
+- فهرس عادي: `CustomerID`
+
+## InstallmentLines
+
+**أقساط الجداول** – قسط من جدول أقساط: رقمه وتاريخ استحقاقه ومبلغه. المسدَّد منه والمتأخر يُحسبان (qryInstallmentStatus).
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **InstallmentLineID** 🔑 | AutoNumber |  |  |  |  |  | رقم داخلي |
+| 2 | PlanID | Number (Long) |  | ✔ |  |  | `InstallmentPlans.PlanID` | الجدول |
+| 3 | InstallmentNo | Number (Integer) |  | ✔ |  | `>=1` |  | رقم القسط |
+| 4 | DueDate | Date/Time (تاريخ) |  | ✔ |  |  |  | تاريخ الاستحقاق |
+| 5 | Amount | Currency |  | ✔ | `0` | `>0` |  | مبلغ القسط |
+
+- المفتاح الأساسي: `InstallmentLineID`
+- فهرس فريد: `PlanID, InstallmentNo`
+- فهرس عادي: `DueDate`
 
 ## SupplierAllocations
 

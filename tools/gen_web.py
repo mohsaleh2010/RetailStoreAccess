@@ -978,6 +978,7 @@ def build_vectors() -> str:
     import translit as TL
     translits = "\n".join(f"        ({cs_str(c)}, {cs_str(TL.transliterate(c))})," for c in TRANSLIT_SAMPLES)
     promotions, coupons = promotion_vectors()
+    installments = installment_vectors()
     return f"""{HEADER}using RetailStore.Domain.Sales;
 
 namespace RetailStore.Tests;
@@ -1030,6 +1031,14 @@ public static class Vectors
     [
 {coupons}
     ];
+
+    /// <summary>tools/installment_reference.py (CASES): amount, count, first due, interval, paid -> each instalment
+    /// (number, due date, amount, paid part, left part); docs/115.</summary>
+    public static readonly (decimal Financed, int Count, DateTime FirstDue, int Interval, decimal Paid,
+                            (int No, DateTime Due, decimal Amount, decimal PaidPart, decimal LeftPart)[] Lines)[] Installments =
+    [
+{installments}
+    ];
 {pricing}}}
 """
 
@@ -1063,6 +1072,21 @@ def promotion_vectors():
         disc = PR.coupon_discount(c, base) if c is not None else 0
         coupons.append(f"        ({cr}, {cs_str(code)}, {base}m, {dt(day)}, {cs_str(PR.coupon_problem(c, code, base, day))}, {disc}m),")
     return "\n".join(promos), "\n".join(coupons)
+
+
+def installment_vectors() -> str:
+    """Vectors.Installments: the cases of tools/installment_reference.py and their schedules."""
+    import installment_reference as IR
+
+    def dt(x):
+        return f"new DateTime({x.year}, {x.month}, {x.day})"
+    rows = []
+    for financed, count, first, interval, paid in IR.CASES:
+        sched = IR.schedule(financed, count, first, interval)
+        parts = IR.paid_parts([a for _, _, a in sched], paid)
+        lines = ", ".join(f"({k}, {dt(d)}, {a}m, {p}m, {left}m)" for (k, d, a), (p, left) in zip(sched, parts))
+        rows.append(f"        ({financed}m, {count}, {dt(first)}, {interval}, {paid}m, [{lines}]),")
+    return "\n".join(rows)
 
 
 BARCODE_SAMPLES = ["6281000000014", "6281000000015", "4006381333931", "P-1001", "12345", "1234", "A", "abc 123", "سكر", ""]

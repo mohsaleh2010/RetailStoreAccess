@@ -25,7 +25,7 @@ Private Const REL_CASCADE_DELETE As Long = 4096    ' dbRelationDeleteCascade
 Private Const REL_DONT_ENFORCE As Long = 2         ' dbRelationDontEnforce
 Private Const ERR_HAS_RELATED_RECORDS As Long = 3200
 Private Const ERR_RELATED_RECORD_REQUIRED As Long = 3201
-Private Const EXPECTED_RELATION_COUNT As Long = 236
+Private Const EXPECTED_RELATION_COUNT As Long = 239
 
 Private m_db As DAO.Database
 Private m_created As Long
@@ -523,6 +523,9 @@ Private Function RelationSpecs() As Collection
     c.Add Array("FK_BankClearings_BankID", "Banks", "BankID", "BankClearings", "BankID", 0&)
     c.Add Array("FK_CustomerAllocations_PaymentID", "CustomerPayments", "PaymentID", "CustomerAllocations", "PaymentID", 4096&)
     c.Add Array("FK_CustomerAllocations_SalesInvoiceID", "SalesInvoices", "SalesInvoiceID", "CustomerAllocations", "SalesInvoiceID", 0&)
+    c.Add Array("FK_InstallmentPlans_SalesInvoiceID", "SalesInvoices", "SalesInvoiceID", "InstallmentPlans", "SalesInvoiceID", 0&)
+    c.Add Array("FK_InstallmentPlans_CustomerID", "Customers", "CustomerID", "InstallmentPlans", "CustomerID", 0&)
+    c.Add Array("FK_InstallmentLines_PlanID", "InstallmentPlans", "PlanID", "InstallmentLines", "PlanID", 4096&)
     c.Add Array("FK_SupplierAllocations_PaymentID", "SupplierPayments", "PaymentID", "SupplierAllocations", "PaymentID", 4096&)
     c.Add Array("FK_SupplierAllocations_PurchaseInvoiceID", "PurchaseInvoices", "PurchaseInvoiceID", "SupplierAllocations", "PurchaseInvoiceID", 0&)
     c.Add Array("FK_Expenses_ExpenseTypeID", "ExpenseTypes", "ExpenseTypeID", "Expenses", "ExpenseTypeID", 0&)
@@ -629,10 +632,10 @@ Private Function RetiredRelations() As Variant
     RetiredRelations = Array("FK_AssetRevaluations_EmployeeID", "FK_AssetTransfers_EmployeeID", "FK_AuditLog_EmployeeID", _
                              "FK_BankReconciliations_EmployeeID", "FK_Budgets_EmployeeID", "FK_CashVouchers_ReceivedByID", _
                              "FK_CommissionRuns_EmployeeID", "FK_CustomerAllocations_EmployeeID", "FK_DepreciationRuns_EmployeeID", _
-                             "FK_FiscalYearClosings_EmployeeID", "FK_PeriodClosings_EmployeeID", "FK_PurchaseOrders_EmployeeID", _
-                             "FK_Quotations_EmployeeID", "FK_RepDays_AdvanceEmployeeID", "FK_RepDays_EmployeeID", _
-                             "FK_RepVisits_EmployeeID", "FK_SalesOrders_EmployeeID", "FK_StockCounts_PostedByID", _
-                             "FK_StockDocuments_EmployeeID", "FK_StockNotes_EmployeeID", "FK_StockTransfers_EmployeeID", _
-                             "FK_StockTransfers_ReceivedByID", "FK_SupplierAllocations_EmployeeID", "FK_VatReturns_EmployeeID", _
-                             "FK_Warehouses_KeeperID")
+                             "FK_FiscalYearClosings_EmployeeID", "FK_InstallmentPlans_EmployeeID", "FK_PeriodClosings_EmployeeID", _
+                             "FK_PurchaseOrders_EmployeeID", "FK_Quotations_EmployeeID", "FK_RepDays_AdvanceEmployeeID", _
+                             "FK_RepDays_EmployeeID", "FK_RepVisits_EmployeeID", "FK_SalesOrders_EmployeeID", _
+                             "FK_StockCounts_PostedByID", "FK_StockDocuments_EmployeeID", "FK_StockNotes_EmployeeID", _
+                             "FK_StockTransfers_EmployeeID", "FK_StockTransfers_ReceivedByID", "FK_SupplierAllocations_EmployeeID", _
+                             "FK_VatReturns_EmployeeID", "FK_Warehouses_KeeperID")
 End Function

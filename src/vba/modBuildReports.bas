@@ -30,9 +30,9 @@ Private m_failed As Long
 Private m_report As String
 Private m_passed As Long
 Private Const REPORT_NAMES As String = "rptSalesReceipt,rptSalesInvoiceA4,rptPurchaseDocument,rptQuotation,rptVoucher,rptStockCount,rptBarcodeLabels,rptStatistics,rptCashVoucher,rptCashClosing,rptCashDayBook,rptJournalEntry,rptAccountStatement,rptGeneralLedger,rptIncomeStatement,rptBalanceSheet,rptVatReturn,rptVatReturnEG,rptAging,rptPayroll,rptCommissionRun,rptDailySales,rptMonthlySales,rptSalesByPeriod,rptSalesByProduct,rptBestSelling," & _
-    "rptLeastSelling,rptPurchases,rptStockBalance,rptStockByWarehouse,rptStockValueByWarehouse,rptTransfersInTransit,rptNotesNotInvoiced,rptPendingOrders,rptReservedStock,rptRepDays,rptRouteExecution,rptRepVisits,rptRepVanStock,rptPurchaseSuggest,rptPendingPurchaseOrders,rptQuotations,rptPriceLists,rptStockCountDiff,rptLowStock,rptItemCard,rptProductMovement,rptCustomerStatement,rptSupplierStatement," & _
-    "rptExpenses,rptExpensesByType,rptCashStatement,rptCashDaily,rptCostCenterProfit,rptCostCenterAccounts,rptBudgetVsActual,rptEInvoiceDocs,rptAuditTrail,rptFixedAssets,rptCashBalances,rptCashClosings,rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving,rptStockByCategory,rptCustomerBalances,rptSupplierBalances,rptSupplierFx,rptRepPerformance,rptRepCustomers," & _
-    "rptRepCommissionBalance,rptIntegrityCheck,rptProfit,rptVatSummary"
+    "rptLeastSelling,rptPurchases,rptStockBalance,rptStockByWarehouse,rptStockValueByWarehouse,rptTransfersInTransit,rptNotesNotInvoiced,rptPendingOrders,rptInstallments,rptInstallmentsLate,rptReservedStock,rptRepDays,rptRouteExecution,rptRepVisits,rptRepVanStock,rptPurchaseSuggest,rptPendingPurchaseOrders,rptQuotations,rptPriceLists,rptStockCountDiff,rptLowStock,rptItemCard,rptProductMovement," & _
+    "rptCustomerStatement,rptSupplierStatement,rptExpenses,rptExpensesByType,rptCashStatement,rptCashDaily,rptCostCenterProfit,rptCostCenterAccounts,rptBudgetVsActual,rptEInvoiceDocs,rptAuditTrail,rptFixedAssets,rptCashBalances,rptCashClosings,rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving,rptStockByCategory,rptCustomerBalances,rptSupplierBalances," & _
+    "rptSupplierFx,rptRepPerformance,rptRepCustomers,rptRepCommissionBalance,rptIntegrityCheck,rptProfit,rptVatSummary"
 
 Public Function BuildReports() As Boolean
     Dim i As Long
@@ -76,6 +76,8 @@ Public Function BuildReports() As Boolean
     BuildReport_rptTransfersInTransit
     BuildReport_rptNotesNotInvoiced
     BuildReport_rptPendingOrders
+    BuildReport_rptInstallments
+    BuildReport_rptInstallmentsLate
     BuildReport_rptReservedStock
     BuildReport_rptRepDays
     BuildReport_rptRouteExecution
@@ -2628,6 +2630,140 @@ Private Sub BuildReport_rptPendingOrders()
     Exit Sub
 EH:
     AbortReport "rptPendingOrders", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildReport_rptInstallments()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartReport "rptInstallments", "الأقساط الباقية: المتأخرة والمستحقة والقادمة", "InstallmentScheduleQuery", 15536, "", "DueDate,InvoiceNumber,InstallmentNo", True, True
+    SetSection 3, 1673
+    SetSection 4, 340
+    SetSection 2, 454
+    SetSection 0, 318
+    HideSection 1
+    Set c = RText(3, "txtStoreName", "=Nz(SettingValue(""StoreName""),"""")", 0, 28, 7768, 340, 11, True, 0)
+    Set c = RText(3, "txtStoreVat", "=IIf(Len(Nz(SettingValue(""VATNumber""),""""))>0,""الرقم الضريبي: "" & SettingValue(""VATNumber""),"""")", 7768, 28, 7768, 340, 9, False, 1)
+    Set c = RLabel(3, "lblTitle", "الأقساط الباقية: المتأخرة والمستحقة والقادمة", 0, 397, 15536, 482, 16, True, 2)
+    Set c = RText(3, "txtCriteria", "=ReportCriteria()", 0, 907, 15536, 284, 10, False, 2)
+    Set c = RBox(3, "boxColumns", 0, 1247, 15536, 369)
+    SetCtl c, "BackStyle", 1
+    SetCtl c, "BackColor", CLR_SECONDARY
+    Set c = RLabel(3, "lblCol1", "الفاتورة", 0, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol2", "العميل", 1361, 1292, 2041, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol3", "الجوال", 3402, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol4", "القسط", 4763, 1292, 680, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol5", "من", 5443, 1292, 680, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol6", "الاستحقاق", 6123, 1292, 1191, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol7", "مبلغ القسط", 7314, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol8", "المسدَّد", 8561, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol9", "الباقي", 9808, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol10", "أيام التأخير", 11055, 1292, 907, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol11", "الحالة", 11962, 1292, 3574, 284, 8, True, 2)
+    Set c = RText(4, "txtPrinted", "=ReportPrintedAt()", 0, 57, 9321, 255, 8, False, 0)
+    Set c = RText(4, "txtPage", "=""صفحة "" & [Page] & "" من "" & [Pages]", 9321, 57, 6215, 255, 8, False, 1)
+    Set c = RText(2, "txtTotal7", "=Sum([Amount])", 7314, 85, 1247, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtTotal8", "=Sum([PaidPart])", 8561, 85, 1247, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtTotal9", "=Sum([LeftPart])", 9808, 85, 1247, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RLine(2, "lnTotals", 28, 15536)
+    Set c = RText(2, "txtCount", "=""الإجمالي ("" & Count(*) & "" سجل)""", 0, 85, 7314, 284, 8, True, 0)
+    Set c = RText(0, "txtCol1", "InvoiceNumber", 0, 17, 1361, 284, 8, False, 0)
+    Set c = RText(0, "txtCol2", "CustomerName", 1361, 17, 2041, 284, 8, False, 0)
+    SetCtl c, "CanGrow", True
+    Set c = RText(0, "txtCol3", "Mobile", 3402, 17, 1361, 284, 8, False, 0)
+    Set c = RText(0, "txtCol4", "InstallmentNo", 4763, 17, 680, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol5", "InstallmentCount", 5443, 17, 680, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol6", "=GDate([DueDate])", 6123, 17, 1191, 284, 8, False, 0)
+    Set c = RText(0, "txtCol7", "Amount", 7314, 17, 1247, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol8", "PaidPart", 8561, 17, 1247, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol9", "LeftPart", 9808, 17, 1247, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol10", "DaysLate", 11055, 17, 907, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol11", "StateName", 11962, 17, 3574, 284, 8, False, 0)
+    m_rpt.OnNoData = EP
+    SetSecProp 0, "AlternateBackColor", 15921906
+    s = ""
+    s = s & "Private Sub Report_NoData(Cancel As Integer)" & vbCrLf
+    s = s & "    ReportNoData Cancel, ""لا توجد أقساط باقية.""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishReport "rptInstallments", s
+    Exit Sub
+EH:
+    AbortReport "rptInstallments", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildReport_rptInstallmentsLate()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartReport "rptInstallmentsLate", "الأقساط المتأخرة على العملاء", "InstallmentLateQuery", 15536, "", "DueDate,InvoiceNumber,InstallmentNo", True, True
+    SetSection 3, 1673
+    SetSection 4, 340
+    SetSection 2, 454
+    SetSection 0, 318
+    HideSection 1
+    Set c = RText(3, "txtStoreName", "=Nz(SettingValue(""StoreName""),"""")", 0, 28, 7768, 340, 11, True, 0)
+    Set c = RText(3, "txtStoreVat", "=IIf(Len(Nz(SettingValue(""VATNumber""),""""))>0,""الرقم الضريبي: "" & SettingValue(""VATNumber""),"""")", 7768, 28, 7768, 340, 9, False, 1)
+    Set c = RLabel(3, "lblTitle", "الأقساط المتأخرة على العملاء", 0, 397, 15536, 482, 16, True, 2)
+    Set c = RText(3, "txtCriteria", "=ReportCriteria()", 0, 907, 15536, 284, 10, False, 2)
+    Set c = RBox(3, "boxColumns", 0, 1247, 15536, 369)
+    SetCtl c, "BackStyle", 1
+    SetCtl c, "BackColor", CLR_SECONDARY
+    Set c = RLabel(3, "lblCol1", "الفاتورة", 0, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol2", "العميل", 1361, 1292, 2041, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol3", "الجوال", 3402, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol4", "القسط", 4763, 1292, 680, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol5", "من", 5443, 1292, 680, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol6", "الاستحقاق", 6123, 1292, 1191, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol7", "مبلغ القسط", 7314, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol8", "المسدَّد", 8561, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol9", "الباقي", 9808, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol10", "أيام التأخير", 11055, 1292, 907, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol11", "الحالة", 11962, 1292, 3574, 284, 8, True, 2)
+    Set c = RText(4, "txtPrinted", "=ReportPrintedAt()", 0, 57, 9321, 255, 8, False, 0)
+    Set c = RText(4, "txtPage", "=""صفحة "" & [Page] & "" من "" & [Pages]", 9321, 57, 6215, 255, 8, False, 1)
+    Set c = RText(2, "txtTotal7", "=Sum([Amount])", 7314, 85, 1247, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtTotal8", "=Sum([PaidPart])", 8561, 85, 1247, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtTotal9", "=Sum([LeftPart])", 9808, 85, 1247, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RLine(2, "lnTotals", 28, 15536)
+    Set c = RText(2, "txtCount", "=""الإجمالي ("" & Count(*) & "" سجل)""", 0, 85, 7314, 284, 8, True, 0)
+    Set c = RText(0, "txtCol1", "InvoiceNumber", 0, 17, 1361, 284, 8, False, 0)
+    Set c = RText(0, "txtCol2", "CustomerName", 1361, 17, 2041, 284, 8, False, 0)
+    SetCtl c, "CanGrow", True
+    Set c = RText(0, "txtCol3", "Mobile", 3402, 17, 1361, 284, 8, False, 0)
+    Set c = RText(0, "txtCol4", "InstallmentNo", 4763, 17, 680, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol5", "InstallmentCount", 5443, 17, 680, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol6", "=GDate([DueDate])", 6123, 17, 1191, 284, 8, False, 0)
+    Set c = RText(0, "txtCol7", "Amount", 7314, 17, 1247, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol8", "PaidPart", 8561, 17, 1247, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol9", "LeftPart", 9808, 17, 1247, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol10", "DaysLate", 11055, 17, 907, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol11", "StateName", 11962, 17, 3574, 284, 8, False, 0)
+    m_rpt.OnNoData = EP
+    SetSecProp 0, "AlternateBackColor", 15921906
+    s = ""
+    s = s & "Private Sub Report_NoData(Cancel As Integer)" & vbCrLf
+    s = s & "    ReportNoData Cancel, ""لا توجد أقساط متأخرة.""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishReport "rptInstallmentsLate", s
+    Exit Sub
+EH:
+    AbortReport "rptInstallmentsLate", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildReport_rptReservedStock()

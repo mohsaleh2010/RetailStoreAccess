@@ -154,6 +154,7 @@ Public Sub LogoutUser(Optional ByVal Ask As Boolean = True)
     TempVars.Remove "UserID"
     TempVars.Remove "LowStockAlertShown"
     TempVars.Remove "RecurringAlertShown"
+    TempVars.Remove "InstallmentsAlertShown"
     On Error GoTo 0
     DoCmd.OpenForm "frmLogin"
 End Sub

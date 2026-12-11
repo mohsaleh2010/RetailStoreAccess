@@ -18,6 +18,21 @@ WEB_SRC = os.path.join(ROOT, "web", "src")
 LANGUAGE_NAMES = {"العربية"}           # the link to the Arabic interface is written in Arabic in both languages
 
 WEB_EN = {
+    'أقساط الجدول': 'Instalments of the plan',
+    'أقساط متأخرة': 'Late instalments count',
+    'إنشاء الجدول': 'Create the plan',
+    'الأقساط الباقية': 'Instalments left',
+    'الباقي من الأقساط': 'Left of the instalments',
+    'القسط القادم': 'Next instalment',
+    'المبلغ المقسط': 'Amount split',
+    'تحصيل القسط': 'Collect the instalment',
+    'جداول الأقساط': 'Instalment plans',
+    'جدول أقساط جديد': 'New instalment plan',
+    'فاتورة البيع الآجلة': 'Credit sales invoice',
+    'كل العملاء': 'All customers',
+    'كل كم شهر': 'Every how many months',
+    'لا توجد أقساط': 'No instalments',
+    'لا توجد جداول أقساط': 'No instalment plans',
     'كوبون جديد': 'New coupon',
     # docs/113: the sales chart of the dashboard (the last 30 days / the last 12 months)
     "آخر 12 شهرًا": "Last 12 months", "فترة الرسم": "Chart period",

@@ -29,7 +29,7 @@ Private Const FORM_NAMES As String = "frmMain,frmProducts,frmCustomers,frmSuppli
     "frmLabelSettings,frmSearch,frmReportCenter,frmPOSLines,frmPOS,frmReturnLines,frmSalesReturn,frmCustomerPayment,frmSalesInvoice,frmPurchaseLines,frmPurchaseInvoice,frmPurchaseReturnLines,frmPurchaseReturn,frmSupplierPayment,frmPurchaseView,frmInventory,frmStockCountLines,frmStockCount,frmStockTransferLines,frmStockTransfer,frmStockDocumentLines,frmStockDocument,frmStockNoteLines,frmStockNote," & _
     "frmLogin,frmChangePassword,frmRolePermLines,frmRoles,frmUserScreenLines,frmUserScreens,frmActivation,frmBackup,frmLabelLines,frmBarcodeLabels,frmTouchLines,frmTouchPOS,frmTouchPay,frmCafePOS,frmCafeItem,frmTreasury,frmCashVoucher,frmCashClosing,frmCashTransfers,frmJournal,frmJournalEntry,frmManualLines,frmManualEntry,frmLedger,frmFinancials,frmPeriodClosing,frmFiscalPeriods,frmVatReturn,frmAging," & _
     "frmAllocation,frmBankTx,frmBankRecon,frmCheques,frmAssets,frmDepreciation,frmAssetChanges,frmPayrollLines,frmPayroll,frmBudgetLines,frmBudget,frmAccounting,frmAuditLog,frmCommissionLines,frmCommissions,frmEnglishNameLines,frmEnglishNames,frmEInvoices,frmZatcaSetup,frmEtaSetup,frmOpeningAccountLines,frmOpeningCustomers,frmOpeningSuppliers,frmOpeningBoxes,frmOpeningBanks,frmOpeningStock," & _
-    "frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync"
+    "frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments"
 
 Private m_frm As Access.Form
 Private m_tmpName As String
@@ -696,6 +696,7 @@ Private Sub BuildAllForms()
     BuildForm_frmRepVisits
     BuildForm_frmSqlServer
     BuildForm_frmOfficeSync
+    BuildForm_frmInstallments
 End Sub
 
 Private Sub BuildForm_frmMain()
@@ -10903,205 +10904,213 @@ End Sub
 Private Sub BuildForm_frmAccounting()
     Dim c As Access.Control, s As String
     On Error GoTo EH
-    StartForm "frmAccounting", "«·„Õ«”»… Ê«·„«·Ì…", "", 14798, 9527, False, False, False, _
+    StartForm "frmAccounting", "«·„Õ«”»… Ê«·„«·Ì…", "", 18370, 8251, False, False, False, _
               ""
-    Set c = AddRect("boxTitle", 0, 0, 14798, 850, CLR_PRIMARY)
+    Set c = AddRect("boxTitle", 0, 0, 18370, 850, CLR_PRIMARY)
     Set c = AddIcon("icoTitle", ChrW(&HE8F1), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
     Set c = AddLabel("lblTitle", "«·„Õ«”»… Ê«·„«·Ì…", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
     Set c = AddLabel("lblSubtitle", "ﬂ· ‘«‘«  «·Õ”«»«  ›Ì „ﬂ«‰ Ê«Õœ", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
-    Set c = AddRect("boxNavJournal", 11056, 1134, 3402, 1106, RGB(31, 58, 95))
-    Set c = AddIcon("icoTileJournal", ChrW(&HE8F1), 11056, 1191, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileJournal", "ﬁÌÊœ «·ÌÊ„Ì…", 11056, 1633, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintJournal", "ﬂ· «·ﬁÌÊœ Ê„Ì“«‰ «·„—«Ã⁄…", 11056, 1939, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileJournal", "ﬁÌÊœ «·ÌÊ„Ì…", 11056, 1134, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavJournal", 14628, 1134, 3402, 1106, RGB(31, 58, 95))
+    Set c = AddIcon("icoTileJournal", ChrW(&HE8F1), 14628, 1191, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileJournal", "ﬁÌÊœ «·ÌÊ„Ì…", 14628, 1633, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintJournal", "ﬂ· «·ﬁÌÊœ Ê„Ì“«‰ «·„—«Ã⁄…", 14628, 1939, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileJournal", "ﬁÌÊœ «·ÌÊ„Ì…", 14628, 1134, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmJournal"
     c.OnClick = EP
-    Set c = AddRect("boxNavAccounts", 7484, 1134, 3402, 1106, RGB(57, 73, 171))
-    Set c = AddIcon("icoTileAccounts", ChrW(&HE8FD), 7484, 1191, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileAccounts", "œ·Ì· «·Õ”«»« ", 7484, 1633, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintAccounts", "‘Ã—… «·Õ”«»« ", 7484, 1939, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileAccounts", "œ·Ì· «·Õ”«»« ", 7484, 1134, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavAccounts", 11056, 1134, 3402, 1106, RGB(57, 73, 171))
+    Set c = AddIcon("icoTileAccounts", ChrW(&HE8FD), 11056, 1191, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileAccounts", "œ·Ì· «·Õ”«»« ", 11056, 1633, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintAccounts", "‘Ã—… «·Õ”«»« ", 11056, 1939, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileAccounts", "œ·Ì· «·Õ”«»« ", 11056, 1134, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmAccounts"
     c.OnClick = EP
-    Set c = AddRect("boxNavManual", 3912, 1134, 3402, 1106, RGB(94, 53, 177))
-    Set c = AddIcon("icoTileManual", ChrW(&HE8F1), 3912, 1191, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileManual", "ﬁÌœ ÌœÊÌ", 3912, 1633, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintManual", "ﬁÌÊœ «· ”ÊÌ… Ê«·«›  «Õ", 3912, 1939, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileManual", "ﬁÌœ ÌœÊÌ", 3912, 1134, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavManual", 7484, 1134, 3402, 1106, RGB(94, 53, 177))
+    Set c = AddIcon("icoTileManual", ChrW(&HE8F1), 7484, 1191, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileManual", "ﬁÌœ ÌœÊÌ", 7484, 1633, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintManual", "ﬁÌÊœ «· ”ÊÌ… Ê«·«›  «Õ", 7484, 1939, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileManual", "ﬁÌœ ÌœÊÌ", 7484, 1134, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmManualEntry"
     c.OnClick = EP
-    Set c = AddRect("boxNavOpening", 340, 1134, 3402, 1106, RGB(0, 96, 100))
-    Set c = AddIcon("icoTileOpening", ChrW(&HE8F1), 340, 1191, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileOpening", "√—’œ… »œ«Ì… «· ‘€Ì·", 340, 1633, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintOpening", "«·Õ”«»«  Ê«·⁄„·«¡ Ê«·„Ê—œÊ‰ Ê«·’‰«œÌﬁ", 340, 1939, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileOpening", "√—’œ… »œ«Ì… «· ‘€Ì·", 340, 1134, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavOpening", 3912, 1134, 3402, 1106, RGB(0, 96, 100))
+    Set c = AddIcon("icoTileOpening", ChrW(&HE8F1), 3912, 1191, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileOpening", "√—’œ… »œ«Ì… «· ‘€Ì·", 3912, 1633, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintOpening", "«·Õ”«»«  Ê«·⁄„·«¡ Ê«·„Ê—œÊ‰ Ê«·’‰«œÌﬁ", 3912, 1939, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileOpening", "√—’œ… »œ«Ì… «· ‘€Ì·", 3912, 1134, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmOpeningBalances"
     c.OnClick = EP
-    Set c = AddRect("boxNavLedger", 11056, 2410, 3402, 1106, RGB(30, 136, 229))
-    Set c = AddIcon("icoTileLedger", ChrW(&HE8A5), 11056, 2467, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileLedger", "ﬂ‘› Õ”«»", 11056, 2909, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintLedger", "Õ—ﬂ… Õ”«» Êœ› — «·√” «–", 11056, 3215, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileLedger", "ﬂ‘› Õ”«»", 11056, 2410, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavLedger", 340, 1134, 3402, 1106, RGB(30, 136, 229))
+    Set c = AddIcon("icoTileLedger", ChrW(&HE8A5), 340, 1191, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileLedger", "ﬂ‘› Õ”«»", 340, 1633, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintLedger", "Õ—ﬂ… Õ”«» Êœ› — «·√” «–", 340, 1939, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileLedger", "ﬂ‘› Õ”«»", 340, 1134, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmLedger"
     c.OnClick = EP
-    Set c = AddRect("boxNavFinancials", 7484, 2410, 3402, 1106, RGB(0, 121, 107))
-    Set c = AddIcon("icoTileFinancials", ChrW(&HE8A5), 7484, 2467, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileFinancials", "«·Õ”«»«  «·Œ «„Ì…", 7484, 2909, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintFinancials", "ﬁ«∆„… «·œŒ· Ê«·„Ì“«‰Ì…", 7484, 3215, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileFinancials", "«·Õ”«»«  «·Œ «„Ì…", 7484, 2410, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavFinancials", 14628, 2410, 3402, 1106, RGB(0, 121, 107))
+    Set c = AddIcon("icoTileFinancials", ChrW(&HE8A5), 14628, 2467, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileFinancials", "«·Õ”«»«  «·Œ «„Ì…", 14628, 2909, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintFinancials", "ﬁ«∆„… «·œŒ· Ê«·„Ì“«‰Ì…", 14628, 3215, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileFinancials", "«·Õ”«»«  «·Œ «„Ì…", 14628, 2410, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmFinancials"
     c.OnClick = EP
-    Set c = AddRect("boxNavClosing", 3912, 2410, 3402, 1106, RGB(84, 110, 122))
-    Set c = AddIcon("icoTileClosing", ChrW(&HE713), 3912, 2467, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileClosing", "≈ﬁ›«· «·› —« ", 3912, 2909, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintClosing", "≈ﬁ›«· «·› —… Ê«·”‰… «·„«·Ì…", 3912, 3215, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileClosing", "≈ﬁ›«· «·› —« ", 3912, 2410, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavClosing", 11056, 2410, 3402, 1106, RGB(84, 110, 122))
+    Set c = AddIcon("icoTileClosing", ChrW(&HE713), 11056, 2467, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileClosing", "≈ﬁ›«· «·› —« ", 11056, 2909, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintClosing", "≈ﬁ›«· «·› —… Ê«·”‰… «·„«·Ì…", 11056, 3215, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileClosing", "≈ﬁ›«· «·› —« ", 11056, 2410, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmPeriodClosing"
     c.OnClick = EP
-    Set c = AddRect("boxNavVat", 340, 2410, 3402, 1106, RGB(216, 27, 96))
-    Set c = AddIcon("icoTileVat", ChrW(&HE8A5), 340, 2467, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileVat", "«·≈ﬁ—«— «·÷—Ì»Ì", 340, 2909, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintVat", "÷—Ì»… «·ﬁÌ„… «·„÷«›…", 340, 3215, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileVat", "«·≈ﬁ—«— «·÷—Ì»Ì", 340, 2410, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavVat", 7484, 2410, 3402, 1106, RGB(216, 27, 96))
+    Set c = AddIcon("icoTileVat", ChrW(&HE8A5), 7484, 2467, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileVat", "«·≈ﬁ—«— «·÷—Ì»Ì", 7484, 2909, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintVat", "÷—Ì»… «·ﬁÌ„… «·„÷«›…", 7484, 3215, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileVat", "«·≈ﬁ—«— «·÷—Ì»Ì", 7484, 2410, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmVatReturn"
     c.OnClick = EP
-    Set c = AddRect("boxNavAging", 11056, 3686, 3402, 1106, RGB(229, 57, 53))
-    Set c = AddIcon("icoTileAging", ChrW(&HE716), 11056, 3743, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileAging", "√⁄„«— «·œÌÊ‰", 11056, 4185, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintAging", "«·⁄„·«¡ Ê«·„Ê—œÊ‰ Õ”» «·«” Õﬁ«ﬁ", 11056, 4491, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileAging", "√⁄„«— «·œÌÊ‰", 11056, 3686, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavAging", 3912, 2410, 3402, 1106, RGB(229, 57, 53))
+    Set c = AddIcon("icoTileAging", ChrW(&HE716), 3912, 2467, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileAging", "√⁄„«— «·œÌÊ‰", 3912, 2909, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintAging", "«·⁄„·«¡ Ê«·„Ê—œÊ‰ Õ”» «·«” Õﬁ«ﬁ", 3912, 3215, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileAging", "√⁄„«— «·œÌÊ‰", 3912, 2410, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmAging"
     c.OnClick = EP
-    Set c = AddRect("boxNavBanks", 7484, 3686, 3402, 1106, RGB(0, 137, 123))
-    Set c = AddIcon("icoTileBanks", ChrW(&HE825), 7484, 3743, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileBanks", "«·»‰Êﬂ", 7484, 4185, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintBanks", "«·Õ”«»«  «·»‰ﬂÌ… Ê«· ”ÊÌ…", 7484, 4491, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileBanks", "«·»‰Êﬂ", 7484, 3686, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavInstallments", 340, 2410, 3402, 1106, RGB(191, 54, 12))
+    Set c = AddIcon("icoTileInstallments", ChrW(&HE716), 340, 2467, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileInstallments", "«·»Ì⁄ »«· ﬁ”Ìÿ", 340, 2909, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintInstallments", "Ãœ«Ê· «·√ﬁ”«ÿ Ê Õ’Ì·Â« Ê«·„ √Œ—", 340, 3215, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileInstallments", "«·»Ì⁄ »«· ﬁ”Ìÿ", 340, 2410, 3402, 1106, "secondary")
+    SetCtlProp c, "Transparent", True
+    SetCtlProp c, "Tag", "frmInstallments"
+    c.OnClick = EP
+    Set c = AddRect("boxNavBanks", 14628, 3686, 3402, 1106, RGB(0, 137, 123))
+    Set c = AddIcon("icoTileBanks", ChrW(&HE825), 14628, 3743, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileBanks", "«·»‰Êﬂ", 14628, 4185, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintBanks", "«·Õ”«»«  «·»‰ﬂÌ… Ê«· ”ÊÌ…", 14628, 4491, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileBanks", "«·»‰Êﬂ", 14628, 3686, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmBanks"
     c.OnClick = EP
-    Set c = AddRect("boxNavCheques", 3912, 3686, 3402, 1106, RGB(67, 160, 71))
-    Set c = AddIcon("icoTileCheques", ChrW(&HE825), 3912, 3743, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileCheques", "«·‘Ìﬂ« ", 3912, 4185, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintCheques", "«·Ê«—œ… Ê«·’«œ—…", 3912, 4491, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileCheques", "«·‘Ìﬂ« ", 3912, 3686, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavCheques", 11056, 3686, 3402, 1106, RGB(67, 160, 71))
+    Set c = AddIcon("icoTileCheques", ChrW(&HE825), 11056, 3743, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileCheques", "«·‘Ìﬂ« ", 11056, 4185, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintCheques", "«·Ê«—œ… Ê«·’«œ—…", 11056, 4491, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileCheques", "«·‘Ìﬂ« ", 11056, 3686, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmCheques"
     c.OnClick = EP
-    Set c = AddRect("boxNavAssets", 340, 3686, 3402, 1106, RGB(251, 140, 0))
-    Set c = AddIcon("icoTileAssets", ChrW(&HE7B8), 340, 3743, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileAssets", "«·√’Ê· «·À«» …", 340, 4185, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintAssets", "«·‘—«¡ Ê«·»Ì⁄ Ê«·«” »⁄«œ", 340, 4491, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileAssets", "«·√’Ê· «·À«» …", 340, 3686, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavAssets", 7484, 3686, 3402, 1106, RGB(251, 140, 0))
+    Set c = AddIcon("icoTileAssets", ChrW(&HE7B8), 7484, 3743, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileAssets", "«·√’Ê· «·À«» …", 7484, 4185, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintAssets", "«·‘—«¡ Ê«·»Ì⁄ Ê«·«” »⁄«œ", 7484, 4491, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileAssets", "«·√’Ê· «·À«» …", 7484, 3686, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmAssets"
     c.OnClick = EP
-    Set c = AddRect("boxNavDepreciation", 11056, 4962, 3402, 1106, RGB(239, 108, 0))
-    Set c = AddIcon("icoTileDepreciation", ChrW(&HE7B8), 11056, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileDepreciation", "«·≈Â·«ﬂ «·‘Â—Ì", 11056, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintDepreciation", " ”ÃÌ· ≈Â·«ﬂ «·√’Ê·", 11056, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileDepreciation", "«·≈Â·«ﬂ «·‘Â—Ì", 11056, 4962, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavDepreciation", 3912, 3686, 3402, 1106, RGB(239, 108, 0))
+    Set c = AddIcon("icoTileDepreciation", ChrW(&HE7B8), 3912, 3743, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileDepreciation", "«·≈Â·«ﬂ «·‘Â—Ì", 3912, 4185, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintDepreciation", " ”ÃÌ· ≈Â·«ﬂ «·√’Ê·", 3912, 4491, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileDepreciation", "«·≈Â·«ﬂ «·‘Â—Ì", 3912, 3686, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmDepreciation"
     c.OnClick = EP
-    Set c = AddRect("boxNavPayroll", 7484, 4962, 3402, 1106, RGB(142, 36, 170))
-    Set c = AddIcon("icoTilePayroll", ChrW(&HE8D7), 7484, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTilePayroll", "«·—Ê« »", 7484, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintPayroll", "„”Ì— «·—Ê« » Ê«· √„Ì‰« ", 7484, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTilePayroll", "«·—Ê« »", 7484, 4962, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavPayroll", 340, 3686, 3402, 1106, RGB(142, 36, 170))
+    Set c = AddIcon("icoTilePayroll", ChrW(&HE8D7), 340, 3743, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTilePayroll", "«·—Ê« »", 340, 4185, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintPayroll", "„”Ì— «·—Ê« » Ê«· √„Ì‰« ", 340, 4491, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTilePayroll", "«·—Ê« »", 340, 3686, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmPayroll"
     c.OnClick = EP
-    Set c = AddRect("boxNavCenters", 3912, 4962, 3402, 1106, RGB(0, 131, 143))
-    Set c = AddIcon("icoTileCenters", ChrW(&HE8FD), 3912, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileCenters", "„—«ﬂ“ «· ﬂ·›…", 3912, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintCenters", "«·›—Ê⁄ Ê«·√ﬁ”«„", 3912, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileCenters", "„—«ﬂ“ «· ﬂ·›…", 3912, 4962, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavCenters", 14628, 4962, 3402, 1106, RGB(0, 131, 143))
+    Set c = AddIcon("icoTileCenters", ChrW(&HE8FD), 14628, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileCenters", "„—«ﬂ“ «· ﬂ·›…", 14628, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintCenters", "«·›—Ê⁄ Ê«·√ﬁ”«„", 14628, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileCenters", "„—«ﬂ“ «· ﬂ·›…", 14628, 4962, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmCostCenters"
     c.OnClick = EP
-    Set c = AddRect("boxNavBudget", 340, 4962, 3402, 1106, RGB(121, 85, 72))
-    Set c = AddIcon("icoTileBudget", ChrW(&HE8A5), 340, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileBudget", "«·„Ê«“‰…", 340, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintBudget", "«·„Ê«“‰… „ﬁ«»· «·›⁄·Ì", 340, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileBudget", "«·„Ê«“‰…", 340, 4962, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavBudget", 11056, 4962, 3402, 1106, RGB(121, 85, 72))
+    Set c = AddIcon("icoTileBudget", ChrW(&HE8A5), 11056, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileBudget", "«·„Ê«“‰…", 11056, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintBudget", "«·„Ê«“‰… „ﬁ«»· «·›⁄·Ì", 11056, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileBudget", "«·„Ê«“‰…", 11056, 4962, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmBudget"
     c.OnClick = EP
-    Set c = AddRect("boxNavRecurring", 11056, 6238, 3402, 1106, RGB(198, 40, 40))
-    Set c = AddIcon("icoTileRecurring", ChrW(&HE8C7), 11056, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileRecurring", "«·„’—Ê›«  «·„ ﬂ——…", 11056, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintRecurring", "«·≈ÌÃ«— Ê«·ﬂÂ—»«¡ Ê«·«‘ —«ﬂ« ", 11056, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileRecurring", "«·„’—Ê›«  «·„ ﬂ——…", 11056, 6238, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavRecurring", 7484, 4962, 3402, 1106, RGB(198, 40, 40))
+    Set c = AddIcon("icoTileRecurring", ChrW(&HE8C7), 7484, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileRecurring", "«·„’—Ê›«  «·„ ﬂ——…", 7484, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintRecurring", "«·≈ÌÃ«— Ê«·ﬂÂ—»«¡ Ê«·«‘ —«ﬂ« ", 7484, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileRecurring", "«·„’—Ê›«  «·„ ﬂ——…", 7484, 4962, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmRecurring"
     c.OnClick = EP
-    Set c = AddRect("boxNavCurrencies", 7484, 6238, 3402, 1106, RGB(46, 125, 50))
-    Set c = AddIcon("icoTileCurrencies", ChrW(&HE825), 7484, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileCurrencies", "«·⁄„·« ", 7484, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintCurrencies", "«·⁄„·«  Ê√”⁄«— «· ÕÊÌ·", 7484, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileCurrencies", "«·⁄„·« ", 7484, 6238, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavCurrencies", 3912, 4962, 3402, 1106, RGB(46, 125, 50))
+    Set c = AddIcon("icoTileCurrencies", ChrW(&HE825), 3912, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileCurrencies", "«·⁄„·« ", 3912, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintCurrencies", "«·⁄„·«  Ê√”⁄«— «· ÕÊÌ·", 3912, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileCurrencies", "«·⁄„·« ", 3912, 4962, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmCurrencies"
     c.OnClick = EP
-    Set c = AddRect("boxNavSalesReps", 3912, 6238, 3402, 1106, RGB(0, 105, 92))
-    Set c = AddIcon("icoTileSalesReps", ChrW(&HE716), 3912, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileSalesReps", "«·„‰œÊ»Ì‰", 3912, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintSalesReps", "«·⁄„·«¡ Ê«·√Âœ«› Ê«·⁄„Ê·« ", 3912, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileSalesReps", "«·„‰œÊ»Ì‰", 3912, 6238, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavSalesReps", 340, 4962, 3402, 1106, RGB(0, 105, 92))
+    Set c = AddIcon("icoTileSalesReps", ChrW(&HE716), 340, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileSalesReps", "«·„‰œÊ»Ì‰", 340, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintSalesReps", "«·⁄„·«¡ Ê«·√Âœ«› Ê«·⁄„Ê·« ", 340, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileSalesReps", "«·„‰œÊ»Ì‰", 340, 4962, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmSalesReps"
     c.OnClick = EP
-    Set c = AddRect("boxNavCommissions", 340, 6238, 3402, 1106, RGB(106, 27, 154))
-    Set c = AddIcon("icoTileCommissions", ChrW(&HE716), 340, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileCommissions", "⁄„Ê·«  «·„‰œÊ»Ì‰", 340, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintCommissions", "„”Ì— «·⁄„Ê·«  «·‘Â—Ì", 340, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileCommissions", "⁄„Ê·«  «·„‰œÊ»Ì‰", 340, 6238, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavCommissions", 14628, 6238, 3402, 1106, RGB(106, 27, 154))
+    Set c = AddIcon("icoTileCommissions", ChrW(&HE716), 14628, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileCommissions", "⁄„Ê·«  «·„‰œÊ»Ì‰", 14628, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintCommissions", "„”Ì— «·⁄„Ê·«  «·‘Â—Ì", 14628, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileCommissions", "⁄„Ê·«  «·„‰œÊ»Ì‰", 14628, 6238, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmCommissions"
     c.OnClick = EP
-    Set c = AddRect("boxNavOrders", 11056, 7514, 3402, 1106, RGB(56, 142, 60))
-    Set c = AddIcon("icoTileOrders", ChrW(&HE8FD), 11056, 7571, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileOrders", "ÿ·»Ì«  «·⁄„·«¡", 11056, 8013, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintOrders", "«·ÕÃ“ Ê«· ”·Ì„ Ê«·›Ê —…", 11056, 8319, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileOrders", "ÿ·»Ì«  «·⁄„·«¡", 11056, 7514, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavOrders", 11056, 6238, 3402, 1106, RGB(56, 142, 60))
+    Set c = AddIcon("icoTileOrders", ChrW(&HE8FD), 11056, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileOrders", "ÿ·»Ì«  «·⁄„·«¡", 11056, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintOrders", "«·ÕÃ“ Ê«· ”·Ì„ Ê«·›Ê —…", 11056, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileOrders", "ÿ·»Ì«  «·⁄„·«¡", 11056, 6238, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmSalesOrder"
     c.OnClick = EP
-    Set c = AddRect("boxNavRepDays", 7484, 7514, 3402, 1106, RGB(0, 96, 100))
-    Set c = AddIcon("icoTileRepDays", ChrW(&HE716), 7484, 7571, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileRepDays", "ÌÊ„ «·„‰œÊ»", 7484, 8013, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintRepDays", "«·»Ì⁄ „‰ «·”Ì«—… Ê ”ÊÌ Â", 7484, 8319, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileRepDays", "ÌÊ„ «·„‰œÊ»", 7484, 7514, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavRepDays", 7484, 6238, 3402, 1106, RGB(0, 96, 100))
+    Set c = AddIcon("icoTileRepDays", ChrW(&HE716), 7484, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileRepDays", "ÌÊ„ «·„‰œÊ»", 7484, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintRepDays", "«·»Ì⁄ „‰ «·”Ì«—… Ê ”ÊÌ Â", 7484, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileRepDays", "ÌÊ„ «·„‰œÊ»", 7484, 6238, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmRepDay"
     c.OnClick = EP
-    Set c = AddRect("boxNavRepVisits", 3912, 7514, 3402, 1106, RGB(2, 119, 189))
-    Set c = AddIcon("icoTileRepVisits", ChrW(&HE716), 3912, 7571, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileRepVisits", "“Ì«—«  «·„‰œÊ»Ì‰", 3912, 8013, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintRepVisits", "Œÿ «·”Ì— ÊŒÿ… «·ÌÊ„ Ê«·√”⁄«—", 3912, 8319, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileRepVisits", "“Ì«—«  «·„‰œÊ»Ì‰", 3912, 7514, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavRepVisits", 3912, 6238, 3402, 1106, RGB(2, 119, 189))
+    Set c = AddIcon("icoTileRepVisits", ChrW(&HE716), 3912, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileRepVisits", "“Ì«—«  «·„‰œÊ»Ì‰", 3912, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintRepVisits", "Œÿ «·”Ì— ÊŒÿ… «·ÌÊ„ Ê«·√”⁄«—", 3912, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileRepVisits", "“Ì«—«  «·„‰œÊ»Ì‰", 3912, 6238, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmRepVisits"
     c.OnClick = EP
-    Set c = AddRect("boxNavAudit", 340, 7514, 3402, 1106, RGB(69, 90, 100))
-    Set c = AddIcon("icoTileAudit", ChrW(&HE8D7), 340, 7571, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileAudit", "”Ã· «· œﬁÌﬁ", 340, 8013, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintAudit", "„‰ √÷«› √Ê ⁄œ¯· √Ê Õ–›", 340, 8319, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileAudit", "”Ã· «· œﬁÌﬁ", 340, 7514, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavAudit", 340, 6238, 3402, 1106, RGB(69, 90, 100))
+    Set c = AddIcon("icoTileAudit", ChrW(&HE8D7), 340, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileAudit", "”Ã· «· œﬁÌﬁ", 340, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintAudit", "„‰ √÷«› √Ê ⁄œ¯· √Ê Õ–›", 340, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileAudit", "”Ã· «· œﬁÌﬁ", 340, 6238, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmAuditLog"
     c.OnClick = EP
-    Set c = AddButton("btnClose", "—ÃÊ⁄", 13097, 8903, 1361, 454, "secondary")
+    Set c = AddButton("btnClose", "—ÃÊ⁄", 16669, 7627, 1361, 454, "secondary")
     c.OnClick = EP
     m_frm.OnLoad = EP
     m_frm.OnResize = EP
@@ -11135,6 +11144,9 @@ Private Sub BuildForm_frmAccounting()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnTileAging_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmAging"", 0" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnTileInstallments_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmInstallments""" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnTileBanks_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmBanks""" & vbCrLf
@@ -11186,8 +11198,8 @@ Private Sub BuildForm_frmAccounting()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub Form_Resize()" & vbCrLf
     s = s & "    Dim spec As String" & vbCrLf
-    s = s & "    spec = ""boxTitle,0,0,14798,850,0,1000,0,0;btnClose,13097,8903,1361,454,1000,0,1000,0""" & vbCrLf
-    s = s & "    FitControls Me, 14798, 9527, -226, " & IIf(MirrorLayout(), "True", "False") & ", spec" & vbCrLf
+    s = s & "    spec = ""boxTitle,0,0,18370,850,0,1000,0,0;btnClose,16669,7627,1361,454,1000,0,1000,0""" & vbCrLf
+    s = s & "    FitControls Me, 18370, 8251, -226, " & IIf(MirrorLayout(), "True", "False") & ", spec" & vbCrLf
     s = s & "End Sub" & vbCrLf
     FinishForm "frmAccounting", s
     Exit Sub
@@ -12917,4 +12929,109 @@ Private Sub BuildForm_frmOfficeSync()
     Exit Sub
 EH:
     AbortForm "frmOfficeSync", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmInstallments()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmInstallments", "«·»Ì⁄ »«· ﬁ”Ìÿ", "", 15309, 10546, True, False, True, _
+              ""
+    Set c = AddRect("boxTitle", 0, 0, 15309, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE716), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "«·»Ì⁄ »«· ﬁ”Ìÿ", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "ÃœÊ· √ﬁ”«ÿ ·ﬂ· ›« Ê—… ¬Ã·…° Ê Õ’Ì· «·ﬁ”ÿ »”‰œ ﬁ»÷ „—»Êÿ »«·›« Ê—…° Ê«·√ﬁ”«ÿ «·„ √Œ—…", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddCombo("cboCustomer", "", 227, 1304, 3402, 454, "SELECT c.CustomerID, c.CustomerName FROM [@Customers] AS c WHERE c.CustomerID In (SELECT CustomerID FROM InstallmentPlans) ORDER BY c.CustomerName", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblCustomer", "«·⁄„Ì· (›«—€ = «·ﬂ·)", 227, 992, 3402, 284, 9, False, CLR_MUTED, "cboCustomer", 0)
+    Set c = AddCombo("cboShow", "", 3742, 1304, 2381, 454, "OPEN;«·Ã«—Ì… Ê«·„ √Œ—…;LATE;«·„ √Œ—… ›ﬁÿ;DONE;«·„ﬂ „·…;ALL;«·ﬂ·", 2, "0;2268")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblShow", "⁄—÷ «·Ãœ«Ê·", 3742, 992, 2381, 284, 9, False, CLR_MUTED, "cboShow", 0)
+    Set c = AddButton("btnShow", "⁄—÷", 6237, 1304, 1361, 454, "primary")
+    c.OnClick = EP
+    Set c = AddLabel("lblTotals", " ", 227, 1871, 14855, 340, 10, True, CLR_PRIMARY, "", 0)
+    Set c = AddList("lstPlans", 227, 2268, 14855, 2948, 11, "0;1361;2835;1247;1361;794;1361;1361;1361;1247;1134", True)
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblLinesCap", "√ﬁ”«ÿ «·ÃœÊ· «·„Œ «—", 227, 5301, 14855, 312, 10, True, CLR_TEXT, "", 0)
+    Set c = AddList("lstLines", 227, 5642, 14855, 2211, 8, "0;907;1474;1474;1474;1474;1134;1701", True)
+    Set c = AddText("txtInvoiceNo", "", 227, 8278, 1928, 454)
+    Set c = AddLabel("lblInvoiceNo", "—ﬁ„ «·›« Ê—… «·¬Ã·…", 227, 7966, 1928, 284, 9, False, CLR_MUTED, "txtInvoiceNo", 0)
+    Set c = AddText("txtCount", "", 2268, 8278, 1134, 454)
+    SetCtlProp c, "Format", "0"
+    Set c = AddLabel("lblCount", "⁄œœ «·√ﬁ”«ÿ", 2268, 7966, 1134, 284, 9, False, CLR_MUTED, "txtCount", 0)
+    Set c = AddText("txtFirstDue", "", 3515, 8278, 1588, 454)
+    SetCtlProp c, "Format", "yyyy/mm/dd"
+    Set c = AddLabel("lblFirstDue", " «—ÌŒ √Ê· ﬁ”ÿ", 3515, 7966, 1588, 284, 9, False, CLR_MUTED, "txtFirstDue", 0)
+    Set c = AddText("txtInterval", "", 5216, 8278, 1247, 454)
+    SetCtlProp c, "Format", "0"
+    Set c = AddLabel("lblInterval", "ﬂ· (‘ÂÊ—)", 5216, 7966, 1247, 284, 9, False, CLR_MUTED, "txtInterval", 0)
+    Set c = AddButton("btnCreate", "≈‰‘«¡ ÃœÊ· «·√ﬁ”«ÿ", 6577, 8278, 2155, 454, "primary")
+    c.OnClick = EP
+    Set c = AddText("txtPayAmount", "", 8959, 8278, 1588, 454)
+    SetCtlProp c, "Format", "#,##0.00"
+    Set c = AddLabel("lblPayAmount", "„»·€ «· Õ’Ì·", 8959, 7966, 1588, 284, 9, False, CLR_MUTED, "txtPayAmount", 0)
+    Set c = AddCombo("cboMethod", "", 10660, 8278, 1928, 454, "SELECT p.PaymentMethodID, p.MethodName FROM [@PaymentMethods] AS p WHERE p.IsActive <> 0 ORDER BY p.SortOrder", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    Set c = AddLabel("lblMethod", "ÿ—Ìﬁ… «·œ›⁄", 10660, 7966, 1928, 284, 9, False, CLR_MUTED, "cboMethod", 0)
+    Set c = AddButton("btnCollect", " Õ’Ì· ﬁ”ÿ", 12701, 8278, 2381, 454, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnPrint", " ﬁ—Ì— «·√ﬁ”«ÿ", 227, 9072, 1701, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnLate", "«·√ﬁ”«ÿ «·„ √Œ—…", 2041, 9072, 1814, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnStatement", "ﬂ‘› Õ”«» «·⁄„Ì·", 3968, 9072, 1928, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnAllocation", "—»ÿ «·”œ«œ »«·›Ê« Ì—", 6009, 9072, 2155, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnDelete", "Õ–› «·ÃœÊ·", 8277, 9072, 1588, 510, "danger")
+    c.OnClick = EP
+    Set c = AddLabel("lblHint", "«·„”œÛ¯œ „‰ «·ÃœÊ· = „« —ı»ÿ »«·›« Ê—… „‰ ”‰œ«  «·ﬁ»÷ Ê„— Ã⁄« Â«° ÊÌ”œœ «·√ﬁ”«ÿ » — Ì»Â«", 227, 9724, 13268, 312, 9, False, CLR_MUTED, "", 0)
+    Set c = AddButton("btnClose", "≈€·«ﬁ", 13608, 9072, 1474, 510, "secondary")
+    c.OnClick = EP
+    m_frm.OnLoad = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    InstallmentsLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboCustomer_AfterUpdate()" & vbCrLf
+    s = s & "    InstallmentsRefresh Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboShow_AfterUpdate()" & vbCrLf
+    s = s & "    InstallmentsRefresh Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstPlans_AfterUpdate()" & vbCrLf
+    s = s & "    InstallmentsPlanPicked Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnShow_Click()" & vbCrLf
+    s = s & "    InstallmentsRefresh Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnCreate_Click()" & vbCrLf
+    s = s & "    InstallmentsCreate Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnCollect_Click()" & vbCrLf
+    s = s & "    InstallmentsCollect Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnPrint_Click()" & vbCrLf
+    s = s & "    InstallmentsReport Me, False" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnLate_Click()" & vbCrLf
+    s = s & "    InstallmentsReport Me, True" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnStatement_Click()" & vbCrLf
+    s = s & "    InstallmentsStatement Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnAllocation_Click()" & vbCrLf
+    s = s & "    InstallmentsAllocation Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDelete_Click()" & vbCrLf
+    s = s & "    InstallmentsDelete Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmInstallments", s
+    Exit Sub
+EH:
+    AbortForm "frmInstallments", Err.Number, Err.Description
 End Sub

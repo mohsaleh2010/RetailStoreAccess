@@ -68,6 +68,16 @@ def sales_product_cols():
             Col("التكلفة", "CostOfSales", 2.3, MONEY, True), Col("الربح", "GrossProfit", 2.4, MONEY, True)]
 
 
+def installment_cols():
+    """The installments of InstallmentScheduleQuery / InstallmentLateQuery (docs/115)."""
+    return [Col("الفاتورة", "InvoiceNumber", 2.4), Col("العميل", "CustomerName", 3.6, grow=True),
+            Col("الجوال", "Mobile", 2.4), Col("القسط", "InstallmentNo", 1.2, INT),
+            Col("من", "InstallmentCount", 1.2, INT), Col("الاستحقاق", "=GDate([DueDate])", 2.1),
+            Col("مبلغ القسط", "Amount", 2.2, MONEY, True), Col("المسدَّد", "PaidPart", 2.2, MONEY, True),
+            Col("الباقي", "LeftPart", 2.2, MONEY, True), Col("أيام التأخير", "DaysLate", 1.6, INT),
+            Col("الحالة", "StateName", 2.2)]
+
+
 def statement_cols(balance_expr):
     return [Col("التاريخ", "=GDate([EntryDate],True)", 3.0), Col("البيان", "EntryTypeName", 3.6),
             Col("رقم المستند", "DocNumber", 3.0), Col("مدين", "Debit", 3.0, MONEY, True),
@@ -154,6 +164,11 @@ LIST_SPECS: List[ListSpec] = [
         Col("الحالة", "StatusName", 2.0), Col("أيام التأخير", "DaysLate", 1.4, INT)],
         [("OrderDate", False), ("OrderNumber", False), ("ProductName", False)], landscape=True,
         no_data="لا توجد طلبيات مفتوحة باقٍ منها شيء."),
+    ListSpec("INSTALLMENTS", installment_cols(), [("DueDate", False), ("InvoiceNumber", False), ("InstallmentNo", False)],
+             landscape=True, no_data="لا توجد أقساط باقية."),
+    ListSpec("INSTALLMENTS_LATE", installment_cols(), [("DueDate", False), ("InvoiceNumber", False),
+                                                        ("InstallmentNo", False)],
+             landscape=True, no_data="لا توجد أقساط متأخرة."),
     ListSpec("RESERVED_STOCK", [
         Col("المخزن", "WarehouseName", 3.0), Col("الكود", "ProductCode", 2.4),
         Col("الصنف", "ProductName", 5.6, grow=True), Col("الرصيد", "OnHandQty", 2.0, QTY, True),

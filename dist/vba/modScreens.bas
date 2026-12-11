@@ -29,6 +29,7 @@ Public Sub MainLoad(ByVal frm As Access.Form)
     If Not g_SilentMode Then
         LowStockAlert                         ' once per session
         RecurringAlert                        ' the recurring expenses that are due (modRecurring)
+        InstallmentsLateAlert                 ' the late instalments (modInstallments)
     End If
 End Sub
 

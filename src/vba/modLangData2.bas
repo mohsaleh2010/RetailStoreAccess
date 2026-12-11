@@ -15,6 +15,11 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "للأصل نقل في يوم إعادة التقييم أو بعده: احذف النقل أولًا", "The asset has a transfer on or after the revaluation day: delete the transfer first"
+    LangAdd "لم تُعيَّن كلمة مرور بعد، ولا يستطيع هذا المستخدم الدخول", "No password is set yet, and this user cannot log in"
+    LangAdd "الاستعادة تحتاج صلاحية dbcreator أو sysadmin على الخادم", "A restore needs the dbcreator or sysadmin role on the server"
+    LangAdd "البرنامج يعمل على ملف Access الآن. أغلقه وافتحه من جديد", "The program works on the Access file now. Close it and open it again"
+    LangAdd "العملاء والموردون والصناديق والبنوك والمخزون في أقسامها", "Customers, suppliers, cash boxes, banks and stock have their own parts"
     LangAdd "الملف يحتاج عمودين على الأقل: الكود والكمية، ثم التكلفة", "The file needs at least two columns: the code and the quantity, then the cost"
     LangAdd "تأكد من الطابعة الافتراضية، ويمكنك إعادة الطباعة لاحقًا", "Check the default printer, you can reprint later"
     LangAdd "توجد فاتورة غير مكتملة من جلسة سابقة. هل تريد استكمالها", "There is an unfinished invoice from a previous session. Do you want to continue it"
@@ -130,14 +135,14 @@ Private Sub D2_1()
     LangAdd "لهذا الحساب حسابات تابعة. احذفها أو انقلها أولًا", "This account has sub-accounts. Delete them or move them first"
     LangAdd "مدير النظام يفتح كل الشاشات بكل الصلاحيات دائمًا", "The system administrator always opens every screen with every permission"
     LangAdd "مستندات الفاتورة الإلكترونية (المقبولة والمرفوضة", "E-invoicing documents (accepted and rejected"
+End Sub
+
+Private Sub D2_2()
     LangAdd "هذا الصنف لا يتابع المخزون، فلا يُصرف ولا يُستلم", "This item does not track stock, so it is not issued or received"
     LangAdd "إذا لم تكن عليه قيود ألغِ «حساب فرعي» فيه أولًا", "If it has no entries, clear Sub-account on it first"
     LangAdd "إلغاء الجرد الحالي؟ لن تتغير أي كمية في المخزون", "Cancel the current count? No stock quantity will change"
     LangAdd "اكتب المبلغ مدينًا أو دائنًا في كل سطر فيه حساب", "Type the amount as debit or credit in every line with an account"
     LangAdd "الإيصال الإلكتروني المصري لدولة التشغيل مصر فقط", "The Egyptian e-receipt is for the operating country Egypt only"
-End Sub
-
-Private Sub D2_2()
     LangAdd "الراتب والبدلات والتأمينات وقسط السلفة لكل موظف", "Salary, allowances, social insurance and advance installment of each employee"
     LangAdd "الملف المختار ليس نسخة صالحة من بيانات البرنامج", "The chosen file is not a valid backup of the program data"
     LangAdd "بعد الترحيل لا يُعدَّل الرصيد إلا بإلغاء ترحيله", "Once posted, a balance is changed only by unposting it"
@@ -180,6 +185,7 @@ Private Sub D2_2()
     LangAdd "برنامج التوقيع (فلاشة التوقيع) في إعداد الربط", "Signing program (USB token) in the connection setup"
     LangAdd "بعد الحفظ عيّن كلمة المرور من زر «كلمة المرور", "After saving, set the password with the button Password"
     LangAdd "رصيد الحساب في البنك عند بدء استخدام البرنامج", "The account balance in the bank when the program is first used"
+    LangAdd "لا تملك صلاحية الإضافة في شاشة البيع بالتقسيط", "You may not add in the instalment sales screen"
     LangAdd "لا تملك صلاحية الفترات المالية (إقفال الفترات", "You do not have the permission for the fiscal periods (period closing"
     LangAdd "لا تملك هذه الصلاحية في شاشة عمولات المندوبين", "You do not have this permission in the sales rep commissions screen"
     LangAdd "لا توجد حركة لهذا الصنف في الاختيارات المحددة", "No movement of this item for the selected choices"
@@ -187,6 +193,7 @@ Private Sub D2_2()
     LangAdd "للعمل في الدولة الأخرى ابدأ ملف بيانات جديدًا", "To work in the other country start a new data file"
     LangAdd "أضف صنفًا واحدًا على الأقل إلى قائمة الطباعة", "Add at least one item to the print list"
     LangAdd "احذف قيود الإهلاك من شهر إعادة التقييم أولًا", "delete the depreciation entries from the month of the revaluation first"
+    LangAdd "الأقساط الباقية: المتأخرة والمستحقة والقادمة", "Instalments left: late, due and coming"
     LangAdd "البيانات الفعلية للبرنامج على SQL Server منذ", "The real data of the program is on SQL Server since"
     LangAdd "الفاتورة الإلكترونية غير مفعّلة في الإعدادات", "E-invoicing is not enabled in the settings"
     LangAdd "الكمية في الإذن أكبر من الباقي في أمر الشراء", "The quantity in the note is more than what is left in the purchase order"
@@ -215,6 +222,7 @@ Private Sub D2_2()
     LangAdd "سبب الإرجاع مطلوب (إلزامي في الإشعار الدائن", "The return reason is required (mandatory on the credit note"
     LangAdd "عمليات غير متوازنة لم يُنشأ لها قيد (راجعها", "Unbalanced transactions with no entry created (review them"
     LangAdd "عميل المرتجع يختلف عن عميل الفاتورة الأصلية", "The customer of the return differs from the customer of the original invoice"
+    LangAdd "لا تملك صلاحية الحذف في شاشة البيع بالتقسيط", "You may not delete in the instalment sales screen"
     LangAdd "لا يوجد تحويل. اختر المخزنين ثم «تحويل جديد", "No transfer. Choose the two warehouses, then New transfer"
     LangAdd "ليست لديك صلاحية خط السير وزيارات المندوبين", "You do not have the permission for rep routes and visits"
     LangAdd "مقفلة: صافي الربح المرحَّل للأرباح المحتجزة", "Closed: net profit carried to retained earnings"
@@ -250,6 +258,9 @@ Private Sub D2_2()
     LangAdd "يوجد حقل مطلوب فارغ. أكمل البيانات ثم احفظ", "A required field is empty. Complete the data, then save"
     LangAdd "يُسجَّل إهلاك الشهر في آخر يوم منه أو بعده", "The depreciation of a month is recorded on its last day or later"
     LangAdd "إجمالي فاتورة البيع لا يساوي مجموع أسطرها", "The sales invoice total does not equal the sum of its lines"
+End Sub
+
+Private Sub D2_3()
     LangAdd "إلغاء التحويل يعيد المبلغ للصندوق المرسِل", "cancelling a transfer returns the amount to the sending box"
     LangAdd "اختر الحساب الرئيسي الذي يتبعه هذا الحساب", "Choose the main account this account belongs to"
     LangAdd "اعتماد أمر الشراء؟ تُحسب كمياته تحت الطلب", "Approve the purchase order? Its quantities count as on order"
@@ -258,9 +269,6 @@ Private Sub D2_2()
     LangAdd "اكتب ثمن البيع، أو اختر «استبعاد بدون ثمن", "Type the sale price, or choose Disposal without a price"
     LangAdd "السطر يكون مدينًا أو دائنًا، وليس الاثنين", "A line is debit or credit, not both"
     LangAdd "القيد سطران على الأقل: طرف مدين وطرف دائن", "An entry has at least two lines: a debit side and a credit side"
-End Sub
-
-Private Sub D2_3()
     LangAdd "الكمية في الإذن أكبر من الباقي في الطلبية", "The note quantity is more than what is left of the order"
     LangAdd "المبلغ أكبر من تحصيلات مدى التي لم تُسوَّ", "The amount is more than the Mada collections not yet settled"
     LangAdd "الموازنة لحسابات الإيرادات والمصروفات فقط", "The budget is for revenue and expense accounts only"
@@ -307,6 +315,7 @@ Private Sub D2_3()
     LangAdd "كلمتا المرور غير متطابقتين. لم يتغير شيء", "The two passwords do not match. Nothing changed"
     LangAdd "لا يمكنك تعطيل حسابك وأنت مسجل الدخول به", "You cannot deactivate your own account while logged in with it"
     LangAdd "لم يُنشئ برنامج التوقيع ملف التوقيع (رمز", "The signing program did not create the signature file (code"
+    LangAdd "مبلغ القسط أقل من 0.01: قلّل عدد الأقساط", "The instalment amount is below 0.01: lower the number of instalments"
     LangAdd "مبلغ مستحق للمورد (بعملة البرنامج دائمًا", "an amount due to the supplier (always in the program currency"
     LangAdd "نقل كل البيانات من ملف Access إلى الخادم", "Transfer all the data from the Access file to the server"
     LangAdd "هذا الصنف لا يتابع المخزون، فليس له رصيد", "This item does not track stock, so it has no balance"
@@ -372,6 +381,9 @@ Private Sub D2_3()
     LangAdd "لا تملك صلاحية تسجيل مرتجعات المشتريات", "You do not have the permission to record purchase returns"
     LangAdd "وهذا الجهاز يعمل على ملف Access القديم", "and this PC works on the old Access file"
     LangAdd "أدخل تاريخ اعتماد الإقرار (يوم تقديمه", "Enter the approval date of the return (the day it is filed"
+End Sub
+
+Private Sub D2_4()
     LangAdd "أدخل تاريخ السداد والمبلغ وحساب البنك", "Enter the payment date, the amount and the bank account"
     LangAdd "اختر الحجم والإضافات، ثم «إضافة للطلب", "Choose the size and extras, then Add to order"
     LangAdd "اسم المستخدم أو كلمة المرور غير صحيحة", "The user name or the password is wrong"
@@ -379,18 +391,4 @@ Private Sub D2_3()
     LangAdd "اكتب الكميات والتكلفة، ثم «استيراد من", "Write the quantities and costs, then Import from"
     LangAdd "اكتب رمز التحقق (OTP) من بوابة فاتورة", "Enter the verification code (OTP) from the Fatoora portal"
     LangAdd "الحسابات والعملاء والموردون والصناديق", "Accounts, customers, suppliers and cash boxes"
-    LangAdd "الرصيد الدائن المرحَّل لا يكون سالبًا", "The carried credit balance is never negative"
-    LangAdd "الطلبية مُسلَّمة كلها أو ملغاة من قبل", "The order is fully delivered or already cancelled"
-End Sub
-
-Private Sub D2_4()
-    LangAdd "الكمية المسجلة لا تطابق حركات المخزون", "The recorded quantity does not match the stock moves"
-    LangAdd "الكمية يجب أن تكون أكبر من صفر (السطر", "The quantity must be greater than zero (line"
-    LangAdd "المقارنة داخل سنة واحدة (موازنة السنة", "Comparison within one year (the budget of the year"
-    LangAdd "بيانات لا تحقق شروط الخادم أو علاقاته", "data that breaks the rules or relationships of the server"
-    LangAdd "تاريخ السداد قبل تاريخ اعتماد الإقرار", "The payment date is before the approval date of the return"
-    LangAdd "ترحيل الرصيد الافتتاحي للأصناف بتاريخ", "Post the opening stock of the items dated"
-    LangAdd "تعذر عمل النسخة الاحتياطية على الخادم", "The backup on the server failed"
-    LangAdd "تم استلام التحويل ودخل المبلغ الصندوق", "The transfer was received and the amount entered the box"
-    LangAdd "تُحذف المسودة فقط: ألغِ الترحيل أولًا", "Only the draft is deleted: unpost it first"
 End Sub

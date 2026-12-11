@@ -15,6 +15,11 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "ááÃÕá äŞá İí íæã ÅÚÇÏÉ ÇáÊŞííã Ãæ ÈÚÏå: ÇÍĞİ ÇáäŞá ÃæáğÇ", "The asset has a transfer on or after the revaluation day: delete the transfer first"
+    LangAdd "áã ÊõÚíóøä ßáãÉ ãÑæÑ ÈÚÏ¡ æáÇ íÓÊØíÚ åĞÇ ÇáãÓÊÎÏã ÇáÏÎæá", "No password is set yet, and this user cannot log in"
+    LangAdd "ÇáÇÓÊÚÇÏÉ ÊÍÊÇÌ ÕáÇÍíÉ dbcreator Ãæ sysadmin Úáì ÇáÎÇÏã", "A restore needs the dbcreator or sysadmin role on the server"
+    LangAdd "ÇáÈÑäÇãÌ íÚãá Úáì ãáİ Access ÇáÂä. ÃÛáŞå æÇİÊÍå ãä ÌÏíÏ", "The program works on the Access file now. Close it and open it again"
+    LangAdd "ÇáÚãáÇÁ æÇáãæÑÏæä æÇáÕäÇÏíŞ æÇáÈäæß æÇáãÎÒæä İí ÃŞÓÇãåÇ", "Customers, suppliers, cash boxes, banks and stock have their own parts"
     LangAdd "Çáãáİ íÍÊÇÌ ÚãæÏíä Úáì ÇáÃŞá: ÇáßæÏ æÇáßãíÉ¡ Ëã ÇáÊßáİÉ", "The file needs at least two columns: the code and the quantity, then the cost"
     LangAdd "ÊÃßÏ ãä ÇáØÇÈÚÉ ÇáÇİÊÑÇÖíÉ¡ æíãßäß ÅÚÇÏÉ ÇáØÈÇÚÉ áÇÍŞğÇ", "Check the default printer, you can reprint later"
     LangAdd "ÊæÌÏ İÇÊæÑÉ ÛíÑ ãßÊãáÉ ãä ÌáÓÉ ÓÇÈŞÉ. åá ÊÑíÏ ÇÓÊßãÇáåÇ", "There is an unfinished invoice from a previous session. Do you want to continue it"
@@ -130,14 +135,14 @@ Private Sub D2_1()
     LangAdd "áåĞÇ ÇáÍÓÇÈ ÍÓÇÈÇÊ ÊÇÈÚÉ. ÇÍĞİåÇ Ãæ ÇäŞáåÇ ÃæáğÇ", "This account has sub-accounts. Delete them or move them first"
     LangAdd "ãÏíÑ ÇáäÙÇã íİÊÍ ßá ÇáÔÇÔÇÊ Èßá ÇáÕáÇÍíÇÊ ÏÇÆãğÇ", "The system administrator always opens every screen with every permission"
     LangAdd "ãÓÊäÏÇÊ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ (ÇáãŞÈæáÉ æÇáãÑİæÖÉ", "E-invoicing documents (accepted and rejected"
+End Sub
+
+Private Sub D2_2()
     LangAdd "åĞÇ ÇáÕäİ áÇ íÊÇÈÚ ÇáãÎÒæä¡ İáÇ íõÕÑİ æáÇ íõÓÊáã", "This item does not track stock, so it is not issued or received"
     LangAdd "ÅĞÇ áã Êßä Úáíå ŞíæÏ ÃáÛö «ÍÓÇÈ İÑÚí» İíå ÃæáğÇ", "If it has no entries, clear Sub-account on it first"
     LangAdd "ÅáÛÇÁ ÇáÌÑÏ ÇáÍÇáí¿ áä ÊÊÛíÑ Ãí ßãíÉ İí ÇáãÎÒæä", "Cancel the current count? No stock quantity will change"
     LangAdd "ÇßÊÈ ÇáãÈáÛ ãÏíäğÇ Ãæ ÏÇÆäğÇ İí ßá ÓØÑ İíå ÍÓÇÈ", "Type the amount as debit or credit in every line with an account"
     LangAdd "ÇáÅíÕÇá ÇáÅáßÊÑæäí ÇáãÕÑí áÏæáÉ ÇáÊÔÛíá ãÕÑ İŞØ", "The Egyptian e-receipt is for the operating country Egypt only"
-End Sub
-
-Private Sub D2_2()
     LangAdd "ÇáÑÇÊÈ æÇáÈÏáÇÊ æÇáÊÃãíäÇÊ æŞÓØ ÇáÓáİÉ áßá ãæÙİ", "Salary, allowances, social insurance and advance installment of each employee"
     LangAdd "Çáãáİ ÇáãÎÊÇÑ áíÓ äÓÎÉ ÕÇáÍÉ ãä ÈíÇäÇÊ ÇáÈÑäÇãÌ", "The chosen file is not a valid backup of the program data"
     LangAdd "ÈÚÏ ÇáÊÑÍíá áÇ íõÚÏóøá ÇáÑÕíÏ ÅáÇ ÈÅáÛÇÁ ÊÑÍíáå", "Once posted, a balance is changed only by unposting it"
@@ -180,6 +185,7 @@ Private Sub D2_2()
     LangAdd "ÈÑäÇãÌ ÇáÊæŞíÚ (İáÇÔÉ ÇáÊæŞíÚ) İí ÅÚÏÇÏ ÇáÑÈØ", "Signing program (USB token) in the connection setup"
     LangAdd "ÈÚÏ ÇáÍİÙ Úíøä ßáãÉ ÇáãÑæÑ ãä ÒÑ «ßáãÉ ÇáãÑæÑ", "After saving, set the password with the button Password"
     LangAdd "ÑÕíÏ ÇáÍÓÇÈ İí ÇáÈäß ÚäÏ ÈÏÁ ÇÓÊÎÏÇã ÇáÈÑäÇãÌ", "The account balance in the bank when the program is first used"
+    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÅÖÇİÉ İí ÔÇÔÉ ÇáÈíÚ ÈÇáÊŞÓíØ", "You may not add in the instalment sales screen"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáİÊÑÇÊ ÇáãÇáíÉ (ÅŞİÇá ÇáİÊÑÇÊ", "You do not have the permission for the fiscal periods (period closing"
     LangAdd "áÇ Êãáß åĞå ÇáÕáÇÍíÉ İí ÔÇÔÉ ÚãæáÇÊ ÇáãäÏæÈíä", "You do not have this permission in the sales rep commissions screen"
     LangAdd "áÇ ÊæÌÏ ÍÑßÉ áåĞÇ ÇáÕäİ İí ÇáÇÎÊíÇÑÇÊ ÇáãÍÏÏÉ", "No movement of this item for the selected choices"
@@ -187,6 +193,7 @@ Private Sub D2_2()
     LangAdd "ááÚãá İí ÇáÏæáÉ ÇáÃÎÑì ÇÈÏÃ ãáİ ÈíÇäÇÊ ÌÏíÏğÇ", "To work in the other country start a new data file"
     LangAdd "ÃÖİ ÕäİğÇ æÇÍÏğÇ Úáì ÇáÃŞá Åáì ŞÇÆãÉ ÇáØÈÇÚÉ", "Add at least one item to the print list"
     LangAdd "ÇÍĞİ ŞíæÏ ÇáÅåáÇß ãä ÔåÑ ÅÚÇÏÉ ÇáÊŞííã ÃæáğÇ", "delete the depreciation entries from the month of the revaluation first"
+    LangAdd "ÇáÃŞÓÇØ ÇáÈÇŞíÉ: ÇáãÊÃÎÑÉ æÇáãÓÊÍŞÉ æÇáŞÇÏãÉ", "Instalments left: late, due and coming"
     LangAdd "ÇáÈíÇäÇÊ ÇáİÚáíÉ ááÈÑäÇãÌ Úáì SQL Server ãäĞ", "The real data of the program is on SQL Server since"
     LangAdd "ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ ÛíÑ ãİÚøáÉ İí ÇáÅÚÏÇÏÇÊ", "E-invoicing is not enabled in the settings"
     LangAdd "ÇáßãíÉ İí ÇáÅĞä ÃßÈÑ ãä ÇáÈÇŞí İí ÃãÑ ÇáÔÑÇÁ", "The quantity in the note is more than what is left in the purchase order"
@@ -215,6 +222,7 @@ Private Sub D2_2()
     LangAdd "ÓÈÈ ÇáÅÑÌÇÚ ãØáæÈ (ÅáÒÇãí İí ÇáÅÔÚÇÑ ÇáÏÇÆä", "The return reason is required (mandatory on the credit note"
     LangAdd "ÚãáíÇÊ ÛíÑ ãÊæÇÒäÉ áã íõäÔÃ áåÇ ŞíÏ (ÑÇÌÚåÇ", "Unbalanced transactions with no entry created (review them"
     LangAdd "Úãíá ÇáãÑÊÌÚ íÎÊáİ Úä Úãíá ÇáİÇÊæÑÉ ÇáÃÕáíÉ", "The customer of the return differs from the customer of the original invoice"
+    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÍĞİ İí ÔÇÔÉ ÇáÈíÚ ÈÇáÊŞÓíØ", "You may not delete in the instalment sales screen"
     LangAdd "áÇ íæÌÏ ÊÍæíá. ÇÎÊÑ ÇáãÎÒäíä Ëã «ÊÍæíá ÌÏíÏ", "No transfer. Choose the two warehouses, then New transfer"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÎØ ÇáÓíÑ æÒíÇÑÇÊ ÇáãäÏæÈíä", "You do not have the permission for rep routes and visits"
     LangAdd "ãŞİáÉ: ÕÇİí ÇáÑÈÍ ÇáãÑÍóøá ááÃÑÈÇÍ ÇáãÍÊÌÒÉ", "Closed: net profit carried to retained earnings"
@@ -250,6 +258,9 @@ Private Sub D2_2()
     LangAdd "íæÌÏ ÍŞá ãØáæÈ İÇÑÛ. Ãßãá ÇáÈíÇäÇÊ Ëã ÇÍİÙ", "A required field is empty. Complete the data, then save"
     LangAdd "íõÓÌóøá ÅåáÇß ÇáÔåÑ İí ÂÎÑ íæã ãäå Ãæ ÈÚÏå", "The depreciation of a month is recorded on its last day or later"
     LangAdd "ÅÌãÇáí İÇÊæÑÉ ÇáÈíÚ áÇ íÓÇæí ãÌãæÚ ÃÓØÑåÇ", "The sales invoice total does not equal the sum of its lines"
+End Sub
+
+Private Sub D2_3()
     LangAdd "ÅáÛÇÁ ÇáÊÍæíá íÚíÏ ÇáãÈáÛ ááÕäÏæŞ ÇáãÑÓöá", "cancelling a transfer returns the amount to the sending box"
     LangAdd "ÇÎÊÑ ÇáÍÓÇÈ ÇáÑÆíÓí ÇáĞí íÊÈÚå åĞÇ ÇáÍÓÇÈ", "Choose the main account this account belongs to"
     LangAdd "ÇÚÊãÇÏ ÃãÑ ÇáÔÑÇÁ¿ ÊõÍÓÈ ßãíÇÊå ÊÍÊ ÇáØáÈ", "Approve the purchase order? Its quantities count as on order"
@@ -258,9 +269,6 @@ Private Sub D2_2()
     LangAdd "ÇßÊÈ Ëãä ÇáÈíÚ¡ Ãæ ÇÎÊÑ «ÇÓÊÈÚÇÏ ÈÏæä Ëãä", "Type the sale price, or choose Disposal without a price"
     LangAdd "ÇáÓØÑ íßæä ãÏíäğÇ Ãæ ÏÇÆäğÇ¡ æáíÓ ÇáÇËäíä", "A line is debit or credit, not both"
     LangAdd "ÇáŞíÏ ÓØÑÇä Úáì ÇáÃŞá: ØÑİ ãÏíä æØÑİ ÏÇÆä", "An entry has at least two lines: a debit side and a credit side"
-End Sub
-
-Private Sub D2_3()
     LangAdd "ÇáßãíÉ İí ÇáÅĞä ÃßÈÑ ãä ÇáÈÇŞí İí ÇáØáÈíÉ", "The note quantity is more than what is left of the order"
     LangAdd "ÇáãÈáÛ ÃßÈÑ ãä ÊÍÕíáÇÊ ãÏì ÇáÊí áã ÊõÓæóø", "The amount is more than the Mada collections not yet settled"
     LangAdd "ÇáãæÇÒäÉ áÍÓÇÈÇÊ ÇáÅíÑÇÏÇÊ æÇáãÕÑæİÇÊ İŞØ", "The budget is for revenue and expense accounts only"
@@ -307,6 +315,7 @@ Private Sub D2_3()
     LangAdd "ßáãÊÇ ÇáãÑæÑ ÛíÑ ãÊØÇÈŞÊíä. áã íÊÛíÑ ÔíÁ", "The two passwords do not match. Nothing changed"
     LangAdd "áÇ íãßäß ÊÚØíá ÍÓÇÈß æÃäÊ ãÓÌá ÇáÏÎæá Èå", "You cannot deactivate your own account while logged in with it"
     LangAdd "áã íõäÔÆ ÈÑäÇãÌ ÇáÊæŞíÚ ãáİ ÇáÊæŞíÚ (ÑãÒ", "The signing program did not create the signature file (code"
+    LangAdd "ãÈáÛ ÇáŞÓØ ÃŞá ãä 0.01: Şáøá ÚÏÏ ÇáÃŞÓÇØ", "The instalment amount is below 0.01: lower the number of instalments"
     LangAdd "ãÈáÛ ãÓÊÍŞ ááãæÑÏ (ÈÚãáÉ ÇáÈÑäÇãÌ ÏÇÆãğÇ", "an amount due to the supplier (always in the program currency"
     LangAdd "äŞá ßá ÇáÈíÇäÇÊ ãä ãáİ Access Åáì ÇáÎÇÏã", "Transfer all the data from the Access file to the server"
     LangAdd "åĞÇ ÇáÕäİ áÇ íÊÇÈÚ ÇáãÎÒæä¡ İáíÓ áå ÑÕíÏ", "This item does not track stock, so it has no balance"
@@ -372,6 +381,9 @@ Private Sub D2_3()
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÓÌíá ãÑÊÌÚÇÊ ÇáãÔÊÑíÇÊ", "You do not have the permission to record purchase returns"
     LangAdd "æåĞÇ ÇáÌåÇÒ íÚãá Úáì ãáİ Access ÇáŞÏíã", "and this PC works on the old Access file"
     LangAdd "ÃÏÎá ÊÇÑíÎ ÇÚÊãÇÏ ÇáÅŞÑÇÑ (íæã ÊŞÏíãå", "Enter the approval date of the return (the day it is filed"
+End Sub
+
+Private Sub D2_4()
     LangAdd "ÃÏÎá ÊÇÑíÎ ÇáÓÏÇÏ æÇáãÈáÛ æÍÓÇÈ ÇáÈäß", "Enter the payment date, the amount and the bank account"
     LangAdd "ÇÎÊÑ ÇáÍÌã æÇáÅÖÇİÇÊ¡ Ëã «ÅÖÇİÉ ááØáÈ", "Choose the size and extras, then Add to order"
     LangAdd "ÇÓã ÇáãÓÊÎÏã Ãæ ßáãÉ ÇáãÑæÑ ÛíÑ ÕÍíÍÉ", "The user name or the password is wrong"
@@ -379,18 +391,4 @@ Private Sub D2_3()
     LangAdd "ÇßÊÈ ÇáßãíÇÊ æÇáÊßáİÉ¡ Ëã «ÇÓÊíÑÇÏ ãä", "Write the quantities and costs, then Import from"
     LangAdd "ÇßÊÈ ÑãÒ ÇáÊÍŞŞ (OTP) ãä ÈæÇÈÉ İÇÊæÑÉ", "Enter the verification code (OTP) from the Fatoora portal"
     LangAdd "ÇáÍÓÇÈÇÊ æÇáÚãáÇÁ æÇáãæÑÏæä æÇáÕäÇÏíŞ", "Accounts, customers, suppliers and cash boxes"
-    LangAdd "ÇáÑÕíÏ ÇáÏÇÆä ÇáãÑÍóøá áÇ íßæä ÓÇáÈğÇ", "The carried credit balance is never negative"
-    LangAdd "ÇáØáÈíÉ ãõÓáóøãÉ ßáåÇ Ãæ ãáÛÇÉ ãä ŞÈá", "The order is fully delivered or already cancelled"
-End Sub
-
-Private Sub D2_4()
-    LangAdd "ÇáßãíÉ ÇáãÓÌáÉ áÇ ÊØÇÈŞ ÍÑßÇÊ ÇáãÎÒæä", "The recorded quantity does not match the stock moves"
-    LangAdd "ÇáßãíÉ íÌÈ Ãä Êßæä ÃßÈÑ ãä ÕİÑ (ÇáÓØÑ", "The quantity must be greater than zero (line"
-    LangAdd "ÇáãŞÇÑäÉ ÏÇÎá ÓäÉ æÇÍÏÉ (ãæÇÒäÉ ÇáÓäÉ", "Comparison within one year (the budget of the year"
-    LangAdd "ÈíÇäÇÊ áÇ ÊÍŞŞ ÔÑæØ ÇáÎÇÏã Ãæ ÚáÇŞÇÊå", "data that breaks the rules or relationships of the server"
-    LangAdd "ÊÇÑíÎ ÇáÓÏÇÏ ŞÈá ÊÇÑíÎ ÇÚÊãÇÏ ÇáÅŞÑÇÑ", "The payment date is before the approval date of the return"
-    LangAdd "ÊÑÍíá ÇáÑÕíÏ ÇáÇİÊÊÇÍí ááÃÕäÇİ ÈÊÇÑíÎ", "Post the opening stock of the items dated"
-    LangAdd "ÊÚĞÑ Úãá ÇáäÓÎÉ ÇáÇÍÊíÇØíÉ Úáì ÇáÎÇÏã", "The backup on the server failed"
-    LangAdd "Êã ÇÓÊáÇã ÇáÊÍæíá æÏÎá ÇáãÈáÛ ÇáÕäÏæŞ", "The transfer was received and the amount entered the box"
-    LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ: ÃáÛö ÇáÊÑÍíá ÃæáğÇ", "Only the draft is deleted: unpost it first"
 End Sub

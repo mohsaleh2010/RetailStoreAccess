@@ -89,7 +89,8 @@ class EnforcementTests(unittest.TestCase):
                           "frmStockCount", "frmCashVoucher", "frmCashClosing", "frmManualEntry",
                           "frmVatReturn", "frmAllocation", "frmBankTx", "frmBankRecon", "frmCheques", "frmAssets", "frmDepreciation", "frmPayroll", "frmBudget",
                           "frmCommissions", "frmOpeningBalances", "frmFiscalPeriods", "frmStockTransfer",
-                          "frmStockDocument", "frmStockNote", "frmSalesOrder", "frmPurchaseOrder", "frmQuotation", "frmRepDay", "frmRepVisits", "frmAssetChanges"})
+                          "frmStockDocument", "frmStockNote", "frmSalesOrder", "frmPurchaseOrder", "frmQuotation", "frmRepDay", "frmRepVisits", "frmAssetChanges",
+                          "frmInstallments"})
 
     def test_data_screens_check_add_edit_delete(self):
         text = read("modForms")

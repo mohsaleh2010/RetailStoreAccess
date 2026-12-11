@@ -112,6 +112,18 @@ public static class Vectors
         (new CouponRule(5, "BIG", 0m, 500m, 0m, 0, 0, null, null, true), "BIG", 80m, new DateTime(2026, 12, 10), "", 80m),
     ];
 
+    /// <summary>tools/installment_reference.py (CASES): amount, count, first due, interval, paid -> each instalment
+    /// (number, due date, amount, paid part, left part); docs/115.</summary>
+    public static readonly (decimal Financed, int Count, DateTime FirstDue, int Interval, decimal Paid,
+                            (int No, DateTime Due, decimal Amount, decimal PaidPart, decimal LeftPart)[] Lines)[] Installments =
+    [
+        (900m, 3, new DateTime(2026, 1, 15), 1, 400m, [(1, new DateTime(2026, 1, 15), 300m, 300m, 0m), (2, new DateTime(2026, 2, 15), 300m, 100m, 200m), (3, new DateTime(2026, 3, 15), 300m, 0m, 300m)]),
+        (1000m, 3, new DateTime(2026, 1, 31), 1, 333.33m, [(1, new DateTime(2026, 1, 31), 333.33m, 333.33m, 0m), (2, new DateTime(2026, 2, 28), 333.33m, 0m, 333.33m), (3, new DateTime(2026, 3, 31), 333.34m, 0m, 333.34m)]),
+        (1000.01m, 4, new DateTime(2026, 8, 31), 2, 0m, [(1, new DateTime(2026, 8, 31), 250m, 0m, 250m), (2, new DateTime(2026, 10, 31), 250m, 0m, 250m), (3, new DateTime(2026, 12, 31), 250m, 0m, 250m), (4, new DateTime(2027, 2, 28), 250.01m, 0m, 250.01m)]),
+        (0.05m, 5, new DateTime(2024, 2, 29), 12, 0.05m, [(1, new DateTime(2024, 2, 29), 0.01m, 0.01m, 0m), (2, new DateTime(2025, 2, 28), 0.01m, 0.01m, 0m), (3, new DateTime(2026, 2, 28), 0.01m, 0.01m, 0m), (4, new DateTime(2027, 2, 28), 0.01m, 0.01m, 0m), (5, new DateTime(2028, 2, 29), 0.01m, 0.01m, 0m)]),
+        (12345.67m, 12, new DateTime(2026, 3, 31), 1, 5000m, [(1, new DateTime(2026, 3, 31), 1028.8m, 1028.8m, 0m), (2, new DateTime(2026, 4, 30), 1028.8m, 1028.8m, 0m), (3, new DateTime(2026, 5, 31), 1028.8m, 1028.8m, 0m), (4, new DateTime(2026, 6, 30), 1028.8m, 1028.8m, 0m), (5, new DateTime(2026, 7, 31), 1028.8m, 884.8m, 144.0m), (6, new DateTime(2026, 8, 31), 1028.8m, 0m, 1028.8m), (7, new DateTime(2026, 9, 30), 1028.8m, 0m, 1028.8m), (8, new DateTime(2026, 10, 31), 1028.8m, 0m, 1028.8m), (9, new DateTime(2026, 11, 30), 1028.8m, 0m, 1028.8m), (10, new DateTime(2026, 12, 31), 1028.8m, 0m, 1028.8m), (11, new DateTime(2027, 1, 31), 1028.8m, 0m, 1028.8m), (12, new DateTime(2027, 2, 28), 1028.87m, 0m, 1028.87m)]),
+    ];
+
     public static readonly (string Label, bool IncludeVat, decimal InvoiceDiscount, (decimal Qty, decimal Price, decimal Discount, decimal Rate)[] Lines,
                             (decimal Unit, decimal Discount, decimal Net, decimal Tax, decimal Total)[] Out,
                             (decimal SubTotal, decimal Discount, decimal Taxable, decimal Tax, decimal Total) Totals)[] Pricing =

@@ -72,6 +72,7 @@ UNENFORCED = {
     ("Quotations", "EmployeeID"),
     ("RepDays", "EmployeeID"),
     ("RepVisits", "EmployeeID"),
+    ("InstallmentPlans", "EmployeeID"),
 }
 
 ACCESS_MAX_INDEXES = 32

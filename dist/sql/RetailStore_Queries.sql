@@ -873,6 +873,67 @@ SELECT N'S', p.SupplierID, p.PaymentID, p.PurchaseInvoiceID, p.Amount
 FROM [dbo].[SupplierPayments] AS p LEFT JOIN [dbo].[qrySupplierAllocSums] AS s ON p.PaymentID = s.PaymentID
 WHERE p.PurchaseInvoiceID Is Not Null AND s.PaymentID Is Null;
 GO
+CREATE OR ALTER VIEW [dbo].[qryInstallmentUpTo] AS
+-- كل قسط ومجموع الأقساط حتى هو في جدوله (docs/115)
+SELECT l.InstallmentLineID, l.PlanID, l.InstallmentNo, l.DueDate, l.Amount, Sum(e.Amount) AS UpTo
+FROM [dbo].[InstallmentLines] AS l INNER JOIN [dbo].[InstallmentLines] AS e ON l.PlanID = e.PlanID
+WHERE e.InstallmentNo <= l.InstallmentNo
+GROUP BY l.InstallmentLineID, l.PlanID, l.InstallmentNo, l.DueDate, l.Amount;
+GO
+CREATE OR ALTER VIEW [dbo].[qryInstallmentPlanPaid] AS
+-- المسدَّد من كل جدول أقساط: ما رُبط بفاتورته من سندات القبض ومرتجعاتها (docs/115)
+SELECT p.PlanID, p.SalesInvoiceID, p.CustomerID, p.FinancedAmount,
+       IIF(CAST(COALESCE(f.Allocated, 0) AS MONEY) + CAST(COALESCE(f.Returned, 0) AS MONEY) > p.FinancedAmount, p.FinancedAmount, CAST(COALESCE(f.Allocated, 0) AS MONEY) + CAST(COALESCE(f.Returned, 0) AS MONEY)) AS PaidAmount
+FROM [dbo].[InstallmentPlans] AS p LEFT JOIN [dbo].[qryCustomerInvoiceFree] AS f ON p.SalesInvoiceID = f.InvoiceID;
+GO
+CREATE OR ALTER VIEW [dbo].[qryInstallmentStatus] AS
+-- كل قسط: المسدَّد منه والباقي، والمسدَّد يسدد الأقساط بترتيبها (docs/115)
+SELECT u.InstallmentLineID, u.PlanID, u.InstallmentNo, u.DueDate, u.Amount,
+       IIF(pp.PaidAmount >= u.UpTo, u.Amount, IIF(pp.PaidAmount <= u.UpTo - u.Amount, 0, pp.PaidAmount - u.UpTo + u.Amount)) AS PaidPart,
+       IIF(pp.PaidAmount >= u.UpTo, 0, IIF(pp.PaidAmount <= u.UpTo - u.Amount, u.Amount, u.UpTo - pp.PaidAmount)) AS LeftPart
+FROM [dbo].[qryInstallmentUpTo] AS u INNER JOIN [dbo].[qryInstallmentPlanPaid] AS pp ON u.PlanID = pp.PlanID;
+GO
+CREATE OR ALTER VIEW [dbo].[qryInstallmentPlanDue] AS
+-- لكل جدول أقساط: المتأخر وعدد أقساطه وأقرب استحقاق باقٍ (docs/115)
+SELECT s.PlanID, Sum(IIF(s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), s.LeftPart, 0)) AS LateLeft,
+       Sum(IIF(s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), 1, 0)) AS LateParts, Min(s.DueDate) AS NextDue
+FROM [dbo].[qryInstallmentStatus] AS s
+WHERE s.LeftPart > 0
+GROUP BY s.PlanID;
+GO
+CREATE OR ALTER VIEW [dbo].[InstallmentPlanQuery] AS
+-- جداول الأقساط: الفاتورة والعميل والمسدَّد والباقي والمتأخر وحالة كل جدول (docs/115)
+SELECT p.PlanID, h.InvoiceNumber, h.InvoiceDate, p.CustomerID, c.CustomerName, p.PlanDate, p.FinancedAmount,
+       p.InstallmentCount, pp.PaidAmount, p.FinancedAmount - pp.PaidAmount AS LeftAmount,
+       CAST(COALESCE(d.LateLeft, 0) AS MONEY) AS LateAmount, CAST(COALESCE(d.LateParts, 0) AS MONEY) AS LateCount, d.NextDue,
+       IIF(pp.PaidAmount >= p.FinancedAmount, N'مكتمل', IIF(CAST(COALESCE(d.LateParts, 0) AS MONEY) > 0, N'متأخر', N'جارٍ')) AS StatusName
+FROM ((([dbo].[InstallmentPlans] AS p INNER JOIN [dbo].[qryInstallmentPlanPaid] AS pp ON p.PlanID = pp.PlanID)
+       INNER JOIN [dbo].[SalesInvoices] AS h ON p.SalesInvoiceID = h.SalesInvoiceID)
+      INNER JOIN [dbo].[Customers] AS c ON p.CustomerID = c.CustomerID)
+     LEFT JOIN [dbo].[qryInstallmentPlanDue] AS d ON p.PlanID = d.PlanID;
+GO
+CREATE OR ALTER VIEW [dbo].[InstallmentScheduleQuery] AS
+-- الأقساط الباقية: المتأخرة والمستحقة اليوم والقادمة، والمسدَّد من كل قسط (docs/115)
+SELECT s.InstallmentLineID, s.PlanID, h.InvoiceNumber, h.InvoiceDate, p.CustomerID, c.CustomerName, c.Mobile,
+       s.InstallmentNo, p.InstallmentCount, s.DueDate, s.Amount, s.PaidPart, s.LeftPart,
+       IIF(s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), DATEDIFF(day, s.DueDate, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0)), 0) AS DaysLate,
+       IIF(s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), N'متأخر', IIF(s.DueDate = DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), N'مستحق اليوم', N'قادم')) AS StateName
+FROM (([dbo].[qryInstallmentStatus] AS s INNER JOIN [dbo].[InstallmentPlans] AS p ON s.PlanID = p.PlanID)
+      INNER JOIN [dbo].[SalesInvoices] AS h ON p.SalesInvoiceID = h.SalesInvoiceID)
+     INNER JOIN [dbo].[Customers] AS c ON p.CustomerID = c.CustomerID
+WHERE s.LeftPart > 0;
+GO
+CREATE OR ALTER VIEW [dbo].[InstallmentLateQuery] AS
+-- الأقساط المتأخرة: ما فات استحقاقه ولم يُسدَّد كله (docs/115)
+SELECT s.InstallmentLineID, s.PlanID, h.InvoiceNumber, h.InvoiceDate, p.CustomerID, c.CustomerName, c.Mobile,
+       s.InstallmentNo, p.InstallmentCount, s.DueDate, s.Amount, s.PaidPart, s.LeftPart,
+       IIF(s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), DATEDIFF(day, s.DueDate, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0)), 0) AS DaysLate,
+       IIF(s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), N'متأخر', IIF(s.DueDate = DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), N'مستحق اليوم', N'قادم')) AS StateName
+FROM (([dbo].[qryInstallmentStatus] AS s INNER JOIN [dbo].[InstallmentPlans] AS p ON s.PlanID = p.PlanID)
+      INNER JOIN [dbo].[SalesInvoices] AS h ON p.SalesInvoiceID = h.SalesInvoiceID)
+     INNER JOIN [dbo].[Customers] AS c ON p.CustomerID = c.CustomerID
+WHERE s.LeftPart > 0 AND s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0);
+GO
 CREATE OR ALTER VIEW [dbo].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -3875,6 +3936,67 @@ SELECT N'S', p.SupplierID, p.PaymentID, p.PurchaseInvoiceID, p.Amount
 FROM [dbo].[SupplierPayments] AS p LEFT JOIN [en].[qrySupplierAllocSums] AS s ON p.PaymentID = s.PaymentID
 WHERE p.PurchaseInvoiceID Is Not Null AND s.PaymentID Is Null;
 GO
+CREATE OR ALTER VIEW [en].[qryInstallmentUpTo] AS
+-- كل قسط ومجموع الأقساط حتى هو في جدوله (docs/115)
+SELECT l.InstallmentLineID, l.PlanID, l.InstallmentNo, l.DueDate, l.Amount, Sum(e.Amount) AS UpTo
+FROM [dbo].[InstallmentLines] AS l INNER JOIN [dbo].[InstallmentLines] AS e ON l.PlanID = e.PlanID
+WHERE e.InstallmentNo <= l.InstallmentNo
+GROUP BY l.InstallmentLineID, l.PlanID, l.InstallmentNo, l.DueDate, l.Amount;
+GO
+CREATE OR ALTER VIEW [en].[qryInstallmentPlanPaid] AS
+-- المسدَّد من كل جدول أقساط: ما رُبط بفاتورته من سندات القبض ومرتجعاتها (docs/115)
+SELECT p.PlanID, p.SalesInvoiceID, p.CustomerID, p.FinancedAmount,
+       IIF(CAST(COALESCE(f.Allocated, 0) AS MONEY) + CAST(COALESCE(f.Returned, 0) AS MONEY) > p.FinancedAmount, p.FinancedAmount, CAST(COALESCE(f.Allocated, 0) AS MONEY) + CAST(COALESCE(f.Returned, 0) AS MONEY)) AS PaidAmount
+FROM [dbo].[InstallmentPlans] AS p LEFT JOIN [en].[qryCustomerInvoiceFree] AS f ON p.SalesInvoiceID = f.InvoiceID;
+GO
+CREATE OR ALTER VIEW [en].[qryInstallmentStatus] AS
+-- كل قسط: المسدَّد منه والباقي، والمسدَّد يسدد الأقساط بترتيبها (docs/115)
+SELECT u.InstallmentLineID, u.PlanID, u.InstallmentNo, u.DueDate, u.Amount,
+       IIF(pp.PaidAmount >= u.UpTo, u.Amount, IIF(pp.PaidAmount <= u.UpTo - u.Amount, 0, pp.PaidAmount - u.UpTo + u.Amount)) AS PaidPart,
+       IIF(pp.PaidAmount >= u.UpTo, 0, IIF(pp.PaidAmount <= u.UpTo - u.Amount, u.Amount, u.UpTo - pp.PaidAmount)) AS LeftPart
+FROM [en].[qryInstallmentUpTo] AS u INNER JOIN [en].[qryInstallmentPlanPaid] AS pp ON u.PlanID = pp.PlanID;
+GO
+CREATE OR ALTER VIEW [en].[qryInstallmentPlanDue] AS
+-- لكل جدول أقساط: المتأخر وعدد أقساطه وأقرب استحقاق باقٍ (docs/115)
+SELECT s.PlanID, Sum(IIF(s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), s.LeftPart, 0)) AS LateLeft,
+       Sum(IIF(s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), 1, 0)) AS LateParts, Min(s.DueDate) AS NextDue
+FROM [en].[qryInstallmentStatus] AS s
+WHERE s.LeftPart > 0
+GROUP BY s.PlanID;
+GO
+CREATE OR ALTER VIEW [en].[InstallmentPlanQuery] AS
+-- جداول الأقساط: الفاتورة والعميل والمسدَّد والباقي والمتأخر وحالة كل جدول (docs/115)
+SELECT p.PlanID, h.InvoiceNumber, h.InvoiceDate, p.CustomerID, c.CustomerName, p.PlanDate, p.FinancedAmount,
+       p.InstallmentCount, pp.PaidAmount, p.FinancedAmount - pp.PaidAmount AS LeftAmount,
+       CAST(COALESCE(d.LateLeft, 0) AS MONEY) AS LateAmount, CAST(COALESCE(d.LateParts, 0) AS MONEY) AS LateCount, d.NextDue,
+       IIF(pp.PaidAmount >= p.FinancedAmount, N'Completed', IIF(CAST(COALESCE(d.LateParts, 0) AS MONEY) > 0, N'Late', N'Running')) AS StatusName
+FROM ((([dbo].[InstallmentPlans] AS p INNER JOIN [en].[qryInstallmentPlanPaid] AS pp ON p.PlanID = pp.PlanID)
+       INNER JOIN [dbo].[SalesInvoices] AS h ON p.SalesInvoiceID = h.SalesInvoiceID)
+      INNER JOIN [en].[qryLocCustomers] AS c ON p.CustomerID = c.CustomerID)
+     LEFT JOIN [en].[qryInstallmentPlanDue] AS d ON p.PlanID = d.PlanID;
+GO
+CREATE OR ALTER VIEW [en].[InstallmentScheduleQuery] AS
+-- الأقساط الباقية: المتأخرة والمستحقة اليوم والقادمة، والمسدَّد من كل قسط (docs/115)
+SELECT s.InstallmentLineID, s.PlanID, h.InvoiceNumber, h.InvoiceDate, p.CustomerID, c.CustomerName, c.Mobile,
+       s.InstallmentNo, p.InstallmentCount, s.DueDate, s.Amount, s.PaidPart, s.LeftPart,
+       IIF(s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), DATEDIFF(day, s.DueDate, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0)), 0) AS DaysLate,
+       IIF(s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), N'Late', IIF(s.DueDate = DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), N'Due today', N'Coming')) AS StateName
+FROM (([en].[qryInstallmentStatus] AS s INNER JOIN [dbo].[InstallmentPlans] AS p ON s.PlanID = p.PlanID)
+      INNER JOIN [dbo].[SalesInvoices] AS h ON p.SalesInvoiceID = h.SalesInvoiceID)
+     INNER JOIN [en].[qryLocCustomers] AS c ON p.CustomerID = c.CustomerID
+WHERE s.LeftPart > 0;
+GO
+CREATE OR ALTER VIEW [en].[InstallmentLateQuery] AS
+-- الأقساط المتأخرة: ما فات استحقاقه ولم يُسدَّد كله (docs/115)
+SELECT s.InstallmentLineID, s.PlanID, h.InvoiceNumber, h.InvoiceDate, p.CustomerID, c.CustomerName, c.Mobile,
+       s.InstallmentNo, p.InstallmentCount, s.DueDate, s.Amount, s.PaidPart, s.LeftPart,
+       IIF(s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), DATEDIFF(day, s.DueDate, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0)), 0) AS DaysLate,
+       IIF(s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), N'Late', IIF(s.DueDate = DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), N'Due today', N'Coming')) AS StateName
+FROM (([en].[qryInstallmentStatus] AS s INNER JOIN [dbo].[InstallmentPlans] AS p ON s.PlanID = p.PlanID)
+      INNER JOIN [dbo].[SalesInvoices] AS h ON p.SalesInvoiceID = h.SalesInvoiceID)
+     INNER JOIN [en].[qryLocCustomers] AS c ON p.CustomerID = c.CustomerID
+WHERE s.LeftPart > 0 AND s.DueDate < DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0);
+GO
 CREATE OR ALTER VIEW [en].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -6066,5 +6188,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'a590614d5c29' AS Version;
+SELECT N'e6ec5518b974' AS Version;
 GO

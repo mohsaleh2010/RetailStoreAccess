@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (100 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (102 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -67,6 +67,8 @@ public partial class RetailDbContext : DbContext
     public DbSet<BankReconciliations> BankReconciliations => Set<BankReconciliations>();
     public DbSet<BankClearings> BankClearings => Set<BankClearings>();
     public DbSet<CustomerAllocations> CustomerAllocations => Set<CustomerAllocations>();
+    public DbSet<InstallmentPlans> InstallmentPlans => Set<InstallmentPlans>();
+    public DbSet<InstallmentLines> InstallmentLines => Set<InstallmentLines>();
     public DbSet<SupplierAllocations> SupplierAllocations => Set<SupplierAllocations>();
     public DbSet<ExpenseTypes> ExpenseTypes => Set<ExpenseTypes>();
     public DbSet<Expenses> Expenses => Set<Expenses>();
@@ -1149,6 +1151,30 @@ public partial class RetailDbContext : DbContext
             if (!sqlServer) e.HasIndex(x => x.SalesInvoiceID).HasDatabaseName("CustomerAllocations_IX_SalesInvoiceID");
             e.HasOne<CustomerPayments>().WithMany().HasForeignKey(x => x.PaymentID).HasConstraintName("FK_CustomerAllocations_PaymentID").OnDelete(DeleteBehavior.Cascade);
             e.HasOne<SalesInvoices>().WithMany().HasForeignKey(x => x.SalesInvoiceID).HasConstraintName("FK_CustomerAllocations_SalesInvoiceID").OnDelete(DeleteBehavior.Restrict);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<InstallmentPlans>(e =>
+        {
+            e.ToTable("InstallmentPlans");
+            e.HasKey(x => x.PlanID);
+            e.Property(x => x.PlanID).ValueGeneratedOnAdd();
+            if (sqlServer) e.Property(x => x.FinancedAmount).HasColumnType("money"); else e.Property(x => x.FinancedAmount).HasColumnType("NUMERIC");
+            e.Property(x => x.Notes).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => x.SalesInvoiceID).HasDatabaseName("InstallmentPlans_UX_SalesInvoiceID").IsUnique();
+            if (!sqlServer) e.HasIndex(x => x.CustomerID).HasDatabaseName("InstallmentPlans_IX_CustomerID");
+            e.HasOne<SalesInvoices>().WithMany().HasForeignKey(x => x.SalesInvoiceID).HasConstraintName("FK_InstallmentPlans_SalesInvoiceID").OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Customers>().WithMany().HasForeignKey(x => x.CustomerID).HasConstraintName("FK_InstallmentPlans_CustomerID").OnDelete(DeleteBehavior.Restrict);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<InstallmentLines>(e =>
+        {
+            e.ToTable("InstallmentLines");
+            e.HasKey(x => x.InstallmentLineID);
+            e.Property(x => x.InstallmentLineID).ValueGeneratedOnAdd();
+            if (sqlServer) e.Property(x => x.Amount).HasColumnType("money"); else e.Property(x => x.Amount).HasColumnType("NUMERIC");
+            if (!sqlServer) e.HasIndex(x => new { x.PlanID, x.InstallmentNo }).HasDatabaseName("InstallmentLines_UX_PlanID_InstallmentNo").IsUnique();
+            if (!sqlServer) e.HasIndex(x => x.DueDate).HasDatabaseName("InstallmentLines_IX_DueDate");
+            e.HasOne<InstallmentPlans>().WithMany().HasForeignKey(x => x.PlanID).HasConstraintName("FK_InstallmentLines_PlanID").OnDelete(DeleteBehavior.Cascade);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<SupplierAllocations>(e =>

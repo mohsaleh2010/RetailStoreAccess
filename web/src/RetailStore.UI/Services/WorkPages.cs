@@ -42,6 +42,7 @@ public static class WorkPages
         new("trial-balance", "frmLedger", "ميزان المراجعة", "رصيد أول المدة وحركة الفترة والرصيد الختامي لكل حساب"),
         new("aging", "frmAging", "أعمار الديون", "المتبقي من كل فاتورة آجلة حسب تأخيرها عن تاريخ الاستحقاق"),
         new("allocation", "frmAllocation", "ربط السداد بالفواتير", "اختر السند ثم الفاتورة التي يسددها. ما لا يُربط يسدد أقدم الفواتير استحقاقًا"),
+        new("installments", "frmInstallments", "البيع بالتقسيط", "جدول أقساط لكل فاتورة آجلة، وتحصيل القسط بسند قبض مربوط بالفاتورة، والأقساط المتأخرة"),
         new("fiscal-periods", "frmFiscalPeriods", "الفترات المالية", "السنوات أو الفترات المالية بالترتيب، وأرصدة أول كل فترة وميزانيتها الافتتاحية"),
         new("period-closing", "frmPeriodClosing", "إقفال الفترات والسنة المالية", "بعد الإقفال لا يُضاف ولا يُعدَّل ولا يُحذف أي مستند بتاريخ مقفل"),
         new("vat-return", "frmVatReturn", "إقرار ضريبة القيمة المضافة", "خانات نموذج الإقرار الضريبي من المستندات، ثم الاعتماد وقيد التسوية والسداد"),
@@ -159,6 +160,10 @@ public static class WorkPages
 
     /// <summary>cboKind of frmAging and frmAllocation.</summary>
     public static readonly (string Key, string Name)[] PartyKinds = [("C", "العملاء"), ("S", "الموردون")];
+
+    /// <summary>cboShow of frmInstallments (docs/115): OPEN, LATE, DONE, ALL.</summary>
+    public static readonly (string Key, string Name)[] InstallmentShows =
+        [("OPEN", "الجارية والمتأخرة"), ("LATE", "المتأخرة فقط"), ("DONE", "المكتملة"), ("ALL", "الكل")];
 
     /// <summary>The messages of frmAging and frmAllocation (modAging: AgingRefresh, PickedParty, DoAllocate, DoRemoveAllocation,
     /// DoAutoAllocate).</summary>

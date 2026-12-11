@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  100 tables, 1291 fields, 156 indexes, 236 relationships, 456 seed rows
+  102 tables, 1308 fields, 160 indexes, 239 relationships, 460 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -1090,6 +1090,33 @@ IF OBJECT_ID(N'dbo.CustomerAllocations', N'U') IS NULL
         [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_CustomerAllocations_CreatedAt] DEFAULT (GETDATE()),
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_CustomerAllocations] PRIMARY KEY ([AllocationID])
+    );
+IF OBJECT_ID(N'dbo.InstallmentPlans', N'U') IS NULL
+    CREATE TABLE [dbo].[InstallmentPlans] (
+        [PlanID] INT IDENTITY(1,1) NOT NULL,
+        [SalesInvoiceID] INT NOT NULL,
+        [CustomerID] INT NOT NULL,
+        [PlanDate] DATETIME NOT NULL CONSTRAINT [DF_InstallmentPlans_PlanDate] DEFAULT (CONVERT(DATETIME, CONVERT(DATE, GETDATE()))),
+        [FinancedAmount] MONEY NOT NULL CONSTRAINT [DF_InstallmentPlans_FinancedAmount] DEFAULT (0),
+        [InstallmentCount] SMALLINT NOT NULL CONSTRAINT [DF_InstallmentPlans_InstallmentCount] DEFAULT (1),
+        [FirstDueDate] DATETIME NOT NULL,
+        [IntervalMonths] TINYINT NOT NULL CONSTRAINT [DF_InstallmentPlans_IntervalMonths] DEFAULT (1),
+        [OldDueDate] DATETIME NULL,
+        [Notes] NVARCHAR(255) NULL,
+        [EmployeeID] INT NOT NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_InstallmentPlans_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_InstallmentPlans] PRIMARY KEY ([PlanID])
+    );
+IF OBJECT_ID(N'dbo.InstallmentLines', N'U') IS NULL
+    CREATE TABLE [dbo].[InstallmentLines] (
+        [InstallmentLineID] INT IDENTITY(1,1) NOT NULL,
+        [PlanID] INT NOT NULL,
+        [InstallmentNo] SMALLINT NOT NULL,
+        [DueDate] DATETIME NOT NULL,
+        [Amount] MONEY NOT NULL CONSTRAINT [DF_InstallmentLines_Amount] DEFAULT (0),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_InstallmentLines] PRIMARY KEY ([InstallmentLineID])
     );
 IF OBJECT_ID(N'dbo.SupplierAllocations', N'U') IS NULL
     CREATE TABLE [dbo].[SupplierAllocations] (
@@ -3515,6 +3542,44 @@ IF COL_LENGTH(N'dbo.CustomerAllocations', N'CreatedAt') IS NULL
     ALTER TABLE [dbo].[CustomerAllocations] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_CustomerAllocations_CreatedAt] DEFAULT (GETDATE());
 IF COL_LENGTH(N'dbo.CustomerAllocations', N'RowVer') IS NULL
     ALTER TABLE [dbo].[CustomerAllocations] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.InstallmentPlans', N'PlanID') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] ADD [PlanID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.InstallmentPlans', N'SalesInvoiceID') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] ADD [SalesInvoiceID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.InstallmentPlans', N'CustomerID') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] ADD [CustomerID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.InstallmentPlans', N'PlanDate') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] ADD [PlanDate] DATETIME NOT NULL CONSTRAINT [DF_InstallmentPlans_PlanDate] DEFAULT (CONVERT(DATETIME, CONVERT(DATE, GETDATE())));
+IF COL_LENGTH(N'dbo.InstallmentPlans', N'FinancedAmount') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] ADD [FinancedAmount] MONEY NOT NULL CONSTRAINT [DF_InstallmentPlans_FinancedAmount] DEFAULT (0);
+IF COL_LENGTH(N'dbo.InstallmentPlans', N'InstallmentCount') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] ADD [InstallmentCount] SMALLINT NOT NULL CONSTRAINT [DF_InstallmentPlans_InstallmentCount] DEFAULT (1);
+IF COL_LENGTH(N'dbo.InstallmentPlans', N'FirstDueDate') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] ADD [FirstDueDate] DATETIME NOT NULL;
+IF COL_LENGTH(N'dbo.InstallmentPlans', N'IntervalMonths') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] ADD [IntervalMonths] TINYINT NOT NULL CONSTRAINT [DF_InstallmentPlans_IntervalMonths] DEFAULT (1);
+IF COL_LENGTH(N'dbo.InstallmentPlans', N'OldDueDate') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] ADD [OldDueDate] DATETIME NULL;
+IF COL_LENGTH(N'dbo.InstallmentPlans', N'Notes') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] ADD [Notes] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.InstallmentPlans', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] ADD [EmployeeID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.InstallmentPlans', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_InstallmentPlans_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.InstallmentPlans', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.InstallmentLines', N'InstallmentLineID') IS NULL
+    ALTER TABLE [dbo].[InstallmentLines] ADD [InstallmentLineID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.InstallmentLines', N'PlanID') IS NULL
+    ALTER TABLE [dbo].[InstallmentLines] ADD [PlanID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.InstallmentLines', N'InstallmentNo') IS NULL
+    ALTER TABLE [dbo].[InstallmentLines] ADD [InstallmentNo] SMALLINT NOT NULL;
+IF COL_LENGTH(N'dbo.InstallmentLines', N'DueDate') IS NULL
+    ALTER TABLE [dbo].[InstallmentLines] ADD [DueDate] DATETIME NOT NULL;
+IF COL_LENGTH(N'dbo.InstallmentLines', N'Amount') IS NULL
+    ALTER TABLE [dbo].[InstallmentLines] ADD [Amount] MONEY NOT NULL CONSTRAINT [DF_InstallmentLines_Amount] DEFAULT (0);
+IF COL_LENGTH(N'dbo.InstallmentLines', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[InstallmentLines] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.SupplierAllocations', N'AllocationID') IS NULL
     ALTER TABLE [dbo].[SupplierAllocations] ADD [AllocationID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.SupplierAllocations', N'PaymentID') IS NULL
@@ -5257,6 +5322,21 @@ ALTER TABLE [dbo].[BankReconciliations] WITH CHECK ADD CONSTRAINT [CK_BankReconc
 IF OBJECT_ID(N'dbo.CK_CustomerAllocations_Amount', N'C') IS NOT NULL
     ALTER TABLE [dbo].[CustomerAllocations] DROP CONSTRAINT [CK_CustomerAllocations_Amount];
 ALTER TABLE [dbo].[CustomerAllocations] WITH CHECK ADD CONSTRAINT [CK_CustomerAllocations_Amount] CHECK ([Amount] >0);
+IF OBJECT_ID(N'dbo.CK_InstallmentPlans_FinancedAmount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[InstallmentPlans] DROP CONSTRAINT [CK_InstallmentPlans_FinancedAmount];
+ALTER TABLE [dbo].[InstallmentPlans] WITH CHECK ADD CONSTRAINT [CK_InstallmentPlans_FinancedAmount] CHECK ([FinancedAmount] >0);
+IF OBJECT_ID(N'dbo.CK_InstallmentPlans_InstallmentCount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[InstallmentPlans] DROP CONSTRAINT [CK_InstallmentPlans_InstallmentCount];
+ALTER TABLE [dbo].[InstallmentPlans] WITH CHECK ADD CONSTRAINT [CK_InstallmentPlans_InstallmentCount] CHECK ([InstallmentCount] BETWEEN 1 AND 120);
+IF OBJECT_ID(N'dbo.CK_InstallmentPlans_IntervalMonths', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[InstallmentPlans] DROP CONSTRAINT [CK_InstallmentPlans_IntervalMonths];
+ALTER TABLE [dbo].[InstallmentPlans] WITH CHECK ADD CONSTRAINT [CK_InstallmentPlans_IntervalMonths] CHECK ([IntervalMonths] BETWEEN 1 AND 12);
+IF OBJECT_ID(N'dbo.CK_InstallmentLines_InstallmentNo', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[InstallmentLines] DROP CONSTRAINT [CK_InstallmentLines_InstallmentNo];
+ALTER TABLE [dbo].[InstallmentLines] WITH CHECK ADD CONSTRAINT [CK_InstallmentLines_InstallmentNo] CHECK ([InstallmentNo] >=1);
+IF OBJECT_ID(N'dbo.CK_InstallmentLines_Amount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[InstallmentLines] DROP CONSTRAINT [CK_InstallmentLines_Amount];
+ALTER TABLE [dbo].[InstallmentLines] WITH CHECK ADD CONSTRAINT [CK_InstallmentLines_Amount] CHECK ([Amount] >0);
 IF OBJECT_ID(N'dbo.CK_SupplierAllocations_Amount', N'C') IS NOT NULL
     ALTER TABLE [dbo].[SupplierAllocations] DROP CONSTRAINT [CK_SupplierAllocations_Amount];
 ALTER TABLE [dbo].[SupplierAllocations] WITH CHECK ADD CONSTRAINT [CK_SupplierAllocations_Amount] CHECK ([Amount] >0);
@@ -5784,6 +5864,14 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_PaymentID_SalesInvoic
     CREATE UNIQUE INDEX [UX_PaymentID_SalesInvoiceID] ON [dbo].[CustomerAllocations] ([PaymentID], [SalesInvoiceID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SalesInvoiceID' AND object_id = OBJECT_ID(N'dbo.CustomerAllocations'))
     CREATE INDEX [IX_SalesInvoiceID] ON [dbo].[CustomerAllocations] ([SalesInvoiceID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_SalesInvoiceID' AND object_id = OBJECT_ID(N'dbo.InstallmentPlans'))
+    CREATE UNIQUE INDEX [UX_SalesInvoiceID] ON [dbo].[InstallmentPlans] ([SalesInvoiceID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_CustomerID' AND object_id = OBJECT_ID(N'dbo.InstallmentPlans'))
+    CREATE INDEX [IX_CustomerID] ON [dbo].[InstallmentPlans] ([CustomerID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_PlanID_InstallmentNo' AND object_id = OBJECT_ID(N'dbo.InstallmentLines'))
+    CREATE UNIQUE INDEX [UX_PlanID_InstallmentNo] ON [dbo].[InstallmentLines] ([PlanID], [InstallmentNo]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_DueDate' AND object_id = OBJECT_ID(N'dbo.InstallmentLines'))
+    CREATE INDEX [IX_DueDate] ON [dbo].[InstallmentLines] ([DueDate]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_PaymentID_PurchaseInvoiceID' AND object_id = OBJECT_ID(N'dbo.SupplierAllocations'))
     CREATE UNIQUE INDEX [UX_PaymentID_PurchaseInvoiceID] ON [dbo].[SupplierAllocations] ([PaymentID], [PurchaseInvoiceID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_PurchaseInvoiceID' AND object_id = OBJECT_ID(N'dbo.SupplierAllocations'))
@@ -6028,7 +6116,7 @@ BEGIN
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (2, N'MANAGER', N'مدير', N'المبيعات والمشتريات والمخزون والتقارير');
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (3, N'CASHIER', N'كاشير', N'المبيعات والعملاء فقط');
 END;
--- Permissions: 49 rows (the missing ones)
+-- Permissions: 50 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SALES_POS')
     BEGIN
@@ -6139,6 +6227,15 @@ BEGIN
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'CUSTOMER_PAYMENTS');
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'CUSTOMER_PAYMENTS');
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, N'CUSTOMER_PAYMENTS');
+        END
+    END
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'INSTALLMENTS')
+    BEGIN
+        INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'INSTALLMENTS', N'البيع بالتقسيط: جداول الأقساط وتحصيلها', N'العملاء', 22);
+        IF EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
+        BEGIN
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'INSTALLMENTS');
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'INSTALLMENTS');
         END
     END
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'PURCHASES')
@@ -6469,7 +6566,7 @@ BEGIN
         END
     END
 END;
--- RolePermissions: 95 rows (an empty table)
+-- RolePermissions: 97 rows (an empty table)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
 BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SALES_POS');
@@ -6484,6 +6581,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'QUOTATIONS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'CUSTOMERS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'CUSTOMER_PAYMENTS');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'INSTALLMENTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PURCHASES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PURCHASE_RETURN');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PURCHASE_ORDERS');
@@ -6532,6 +6630,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'QUOTATIONS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'CUSTOMERS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'CUSTOMER_PAYMENTS');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'INSTALLMENTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PURCHASES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PURCHASE_RETURN');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PURCHASE_ORDERS');
@@ -6575,7 +6674,7 @@ BEGIN
     INSERT INTO [dbo].[Employees] ([EmployeeID], [EmployeeName], [JobTitle], [Username], [RoleID], [MaxDiscountPercent], [MustChangePassword], [IsActive]) VALUES (1, N'مدير النظام', N'مدير النظام', N'admin', 1, 1, 1, 1);
 END;
 SET IDENTITY_INSERT [dbo].[Employees] OFF;
--- Screens: 86 rows (the missing ones)
+-- Screens: 87 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPOS')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPOS', N'نقطة البيع (المحلات)', N'المبيعات', 10, N'SALES_POS', 1, 0, 0);
@@ -6749,6 +6848,8 @@ BEGIN
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmZatcaSetup', N'إعداد ربط منصة فاتورة', N'النظام', 850, N'SETTINGS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmEtaSetup')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEtaSetup', N'إعداد ربط منظومة الإيصال الإلكتروني', N'النظام', 860, N'SETTINGS', 0, 1, 0);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmInstallments')
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmInstallments', N'البيع بالتقسيط', N'العملاء', 870, N'INSTALLMENTS', 1, 0, 1);
 END;
 -- Categories: 1 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[Categories] ON;
@@ -7320,6 +7421,7 @@ UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Discount above the allowed
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Sell more than the available quantity' WHERE [PermissionKey] = N'ALLOW_NEGATIVE_STOCK' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Manage customers' WHERE [PermissionKey] = N'CUSTOMERS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Receipt vouchers' WHERE [PermissionKey] = N'CUSTOMER_PAYMENTS' AND [PermissionNameEn] IS NULL;
+UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Instalment sales: plans and collection' WHERE [PermissionKey] = N'INSTALLMENTS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase invoices' WHERE [PermissionKey] = N'PURCHASES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase returns' WHERE [PermissionKey] = N'PURCHASE_RETURN' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = N'PURCHASE_ORDERS' AND [PermissionNameEn] IS NULL;
@@ -7393,6 +7495,7 @@ UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Customer quotations' WHERE [Scree
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Price list prices' WHERE [ScreenName] = N'frmPriceListItems' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Promotions and discounts' WHERE [ScreenName] = N'frmPromotions' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Discount coupons' WHERE [ScreenName] = N'frmCoupons' AND [ScreenTitleEn] IS NULL;
+UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Instalment sales' WHERE [ScreenName] = N'frmInstallments' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock and manual moves' WHERE [ScreenName] = N'frmInventory' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock count' WHERE [ScreenName] = N'frmStockCount' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Barcode labels' WHERE [ScreenName] = N'frmBarcodeLabels' AND [ScreenTitleEn] IS NULL;
@@ -7780,6 +7883,12 @@ IF OBJECT_ID(N'dbo.FK_CustomerAllocations_PaymentID', N'F') IS NULL
     ALTER TABLE [dbo].[CustomerAllocations] WITH CHECK ADD CONSTRAINT [FK_CustomerAllocations_PaymentID] FOREIGN KEY ([PaymentID]) REFERENCES [dbo].[CustomerPayments] ([PaymentID]) ON DELETE CASCADE;
 IF OBJECT_ID(N'dbo.FK_CustomerAllocations_SalesInvoiceID', N'F') IS NULL
     ALTER TABLE [dbo].[CustomerAllocations] WITH CHECK ADD CONSTRAINT [FK_CustomerAllocations_SalesInvoiceID] FOREIGN KEY ([SalesInvoiceID]) REFERENCES [dbo].[SalesInvoices] ([SalesInvoiceID]);
+IF OBJECT_ID(N'dbo.FK_InstallmentPlans_SalesInvoiceID', N'F') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] WITH CHECK ADD CONSTRAINT [FK_InstallmentPlans_SalesInvoiceID] FOREIGN KEY ([SalesInvoiceID]) REFERENCES [dbo].[SalesInvoices] ([SalesInvoiceID]);
+IF OBJECT_ID(N'dbo.FK_InstallmentPlans_CustomerID', N'F') IS NULL
+    ALTER TABLE [dbo].[InstallmentPlans] WITH CHECK ADD CONSTRAINT [FK_InstallmentPlans_CustomerID] FOREIGN KEY ([CustomerID]) REFERENCES [dbo].[Customers] ([CustomerID]);
+IF OBJECT_ID(N'dbo.FK_InstallmentLines_PlanID', N'F') IS NULL
+    ALTER TABLE [dbo].[InstallmentLines] WITH CHECK ADD CONSTRAINT [FK_InstallmentLines_PlanID] FOREIGN KEY ([PlanID]) REFERENCES [dbo].[InstallmentPlans] ([PlanID]) ON DELETE CASCADE;
 IF OBJECT_ID(N'dbo.FK_SupplierAllocations_PaymentID', N'F') IS NULL
     ALTER TABLE [dbo].[SupplierAllocations] WITH CHECK ADD CONSTRAINT [FK_SupplierAllocations_PaymentID] FOREIGN KEY ([PaymentID]) REFERENCES [dbo].[SupplierPayments] ([PaymentID]) ON DELETE CASCADE;
 IF OBJECT_ID(N'dbo.FK_SupplierAllocations_PurchaseInvoiceID', N'F') IS NULL
@@ -7998,6 +8107,8 @@ IF OBJECT_ID(N'dbo.FK_DepreciationRuns_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[DepreciationRuns] DROP CONSTRAINT [FK_DepreciationRuns_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_FiscalYearClosings_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[FiscalYearClosings] DROP CONSTRAINT [FK_FiscalYearClosings_EmployeeID];
+IF OBJECT_ID(N'dbo.FK_InstallmentPlans_EmployeeID', N'F') IS NOT NULL
+    ALTER TABLE [dbo].[InstallmentPlans] DROP CONSTRAINT [FK_InstallmentPlans_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_PeriodClosings_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[PeriodClosings] DROP CONSTRAINT [FK_PeriodClosings_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_PurchaseOrders_EmployeeID', N'F') IS NOT NULL
@@ -8049,5 +8160,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (100 tables, 1291 fields, 156 indexes, 236 relationships, 456 seed rows).';
+PRINT N'RetailStore schema: done (102 tables, 1308 fields, 160 indexes, 239 relationships, 460 seed rows).';
 GO

@@ -100,6 +100,7 @@ public static class NavGroups
             ("financials", Icons.Material.Outlined.QueryStats),
             ("aging", Icons.Material.Outlined.HourglassBottom),
             ("allocation", Icons.Material.Outlined.Link),
+            ("installments", Icons.Material.Outlined.CalendarMonth),
             ("fiscal-periods", Icons.Material.Outlined.DateRange),
             ("period-closing", Icons.Material.Outlined.Lock),
             ("vat-return", Icons.Material.Outlined.Percent),
