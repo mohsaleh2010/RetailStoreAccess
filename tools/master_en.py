@@ -174,7 +174,7 @@ SCREEN_TITLES_EN = {
     "frmPurchaseReturn": "Purchase returns", "frmSuppliers": "Suppliers", "frmSupplierPayment": "Supplier payment vouchers",
     "frmProducts": "Products and prices", "frmCategories": "Categories", "frmUnits": "Units", "frmProductUnits": "Product units",
     "frmPriceLists": "Price lists", "frmPurchaseOrder": "Purchase orders", "frmQuotation": "Customer quotations", "frmPriceListItems": "Price list prices",
-    "frmPromotions": "Promotions and discounts", "frmCoupons": "Discount coupons", "frmInstallments": "Instalment sales", "frmLoyalty": "Loyalty points and gift cards", "frmSerials": "Serial numbers and warranty",
+    "frmPromotions": "Promotions and discounts", "frmCoupons": "Discount coupons", "frmInstallments": "Instalment sales", "frmLoyalty": "Loyalty points and gift cards", "frmSerials": "Serial numbers and warranty", "frmProductVariants": "Sizes and colours",
     "frmInventory": "Stock and manual moves", "frmStockCount": "Stock count", "frmBarcodeLabels": "Barcode labels",
     "frmLabelSettings": "Label settings", "frmExpenses": "Expenses", "frmExpenseTypes": "Expense types",
     "frmRecurring": "Recurring expenses", "frmTreasury": "Treasury", "frmCashVoucher": "Cash and transfer vouchers",

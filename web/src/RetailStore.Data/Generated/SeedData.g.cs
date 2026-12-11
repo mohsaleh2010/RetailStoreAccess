@@ -225,7 +225,7 @@ public static partial class SeedData
         db.Employees.AddRange(
             new Employees { EmployeeID = 1, EmployeeName = "مدير النظام", JobTitle = "مدير النظام", Username = "admin", RoleID = 1, MaxDiscountPercent = 1m, MustChangePassword = true, IsActive = true }
         );
-        // Screens: 90 rows
+        // Screens: 91 rows
         db.Screens.AddRange(
             new Screens { ScreenName = "frmPOS", ScreenTitle = "نقطة البيع (المحلات)", ModuleName = "المبيعات", SortOrder = (short)10, PermissionKey = "SALES_POS", HasAdd = true, HasEdit = false, HasDelete = false, ScreenTitleEn = "Point of sale (shops)", ModuleNameEn = "Sales" },
             new Screens { ScreenName = "frmTouchPOS", ScreenTitle = "نقطة البيع (المطاعم)", ModuleName = "المبيعات", SortOrder = (short)20, PermissionKey = "SALES_POS", HasAdd = true, HasEdit = false, HasDelete = false, ScreenTitleEn = "Point of sale (restaurants)", ModuleNameEn = "Sales" },
@@ -316,7 +316,8 @@ public static partial class SeedData
             new Screens { ScreenName = "frmEtaSetup", ScreenTitle = "إعداد ربط منظومة الإيصال الإلكتروني", ModuleName = "النظام", SortOrder = (short)870, PermissionKey = "SETTINGS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "E-receipt connection setup", ModuleNameEn = "System" },
             new Screens { ScreenName = "frmInstallments", ScreenTitle = "البيع بالتقسيط", ModuleName = "العملاء", SortOrder = (short)880, PermissionKey = "INSTALLMENTS", HasAdd = true, HasEdit = false, HasDelete = true, ScreenTitleEn = "Instalment sales", ModuleNameEn = "Customers" },
             new Screens { ScreenName = "frmLoyalty", ScreenTitle = "نقاط الولاء وبطاقات الهدايا", ModuleName = "العملاء", SortOrder = (short)890, PermissionKey = "LOYALTY", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Loyalty points and gift cards", ModuleNameEn = "Customers" },
-            new Screens { ScreenName = "frmSerials", ScreenTitle = "الأرقام التسلسلية والضمان", ModuleName = "المخزون", SortOrder = (short)900, PermissionKey = "SERIALS", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Serial numbers and warranty", ModuleNameEn = "Inventory" }
+            new Screens { ScreenName = "frmSerials", ScreenTitle = "الأرقام التسلسلية والضمان", ModuleName = "المخزون", SortOrder = (short)900, PermissionKey = "SERIALS", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Serial numbers and warranty", ModuleNameEn = "Inventory" },
+            new Screens { ScreenName = "frmProductVariants", ScreenTitle = "المقاسات والألوان", ModuleName = "المخزون", SortOrder = (short)910, PermissionKey = "PRODUCTS", HasAdd = true, HasEdit = true, HasDelete = false, ScreenTitleEn = "Sizes and colours", ModuleNameEn = "Inventory" }
         );
         // Categories: 1 rows
         db.Categories.AddRange(

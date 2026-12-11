@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  107 tables, 1375 fields, 171 indexes, 249 relationships, 480 seed rows
+  107 tables, 1379 fields, 172 indexes, 249 relationships, 481 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -421,6 +421,10 @@ IF OBJECT_ID(N'dbo.Products', N'U') IS NULL
         [EtaItemType] NVARCHAR(3) NULL,
         [EtaItemCode] NVARCHAR(100) NULL,
         [ReorderQuantity] MONEY NOT NULL CONSTRAINT [DF_Products_ReorderQuantity] DEFAULT (0),
+        [HasVariants] BIT NOT NULL CONSTRAINT [DF_Products_HasVariants] DEFAULT (0),
+        [ParentProductID] INT NULL,
+        [VariantSize] NVARCHAR(20) NULL,
+        [VariantColor] NVARCHAR(30) NULL,
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_Products] PRIMARY KEY ([ProductID])
     );
@@ -2570,6 +2574,14 @@ IF COL_LENGTH(N'dbo.Products', N'EtaItemCode') IS NULL
     ALTER TABLE [dbo].[Products] ADD [EtaItemCode] NVARCHAR(100) NULL;
 IF COL_LENGTH(N'dbo.Products', N'ReorderQuantity') IS NULL
     ALTER TABLE [dbo].[Products] ADD [ReorderQuantity] MONEY NOT NULL CONSTRAINT [DF_Products_ReorderQuantity] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Products', N'HasVariants') IS NULL
+    ALTER TABLE [dbo].[Products] ADD [HasVariants] BIT NOT NULL CONSTRAINT [DF_Products_HasVariants] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Products', N'ParentProductID') IS NULL
+    ALTER TABLE [dbo].[Products] ADD [ParentProductID] INT NULL;
+IF COL_LENGTH(N'dbo.Products', N'VariantSize') IS NULL
+    ALTER TABLE [dbo].[Products] ADD [VariantSize] NVARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.Products', N'VariantColor') IS NULL
+    ALTER TABLE [dbo].[Products] ADD [VariantColor] NVARCHAR(30) NULL;
 IF COL_LENGTH(N'dbo.Products', N'RowVer') IS NULL
     ALTER TABLE [dbo].[Products] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.ProductUnits', N'ProductUnitID') IS NULL
@@ -6036,6 +6048,8 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_Barcode' AND object_i
     CREATE UNIQUE INDEX [UX_Barcode] ON [dbo].[Products] ([Barcode]) WHERE [Barcode] IS NOT NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ProductName' AND object_id = OBJECT_ID(N'dbo.Products'))
     CREATE INDEX [IX_ProductName] ON [dbo].[Products] ([ProductName]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ParentProductID' AND object_id = OBJECT_ID(N'dbo.Products'))
+    CREATE INDEX [IX_ParentProductID] ON [dbo].[Products] ([ParentProductID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_ProductID_UnitID' AND object_id = OBJECT_ID(N'dbo.ProductUnits'))
     CREATE UNIQUE INDEX [UX_ProductID_UnitID] ON [dbo].[ProductUnits] ([ProductID], [UnitID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_Barcode' AND object_id = OBJECT_ID(N'dbo.ProductUnits'))
@@ -7020,7 +7034,7 @@ BEGIN
     INSERT INTO [dbo].[Employees] ([EmployeeID], [EmployeeName], [JobTitle], [Username], [RoleID], [MaxDiscountPercent], [MustChangePassword], [IsActive]) VALUES (1, N'مدير النظام', N'مدير النظام', N'admin', 1, 1, 1, 1);
 END;
 SET IDENTITY_INSERT [dbo].[Employees] OFF;
--- Screens: 90 rows (the missing ones)
+-- Screens: 91 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPOS')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPOS', N'نقطة البيع (المحلات)', N'المبيعات', 10, N'SALES_POS', 1, 0, 0);
@@ -7202,6 +7216,8 @@ BEGIN
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmLoyalty', N'نقاط الولاء وبطاقات الهدايا', N'العملاء', 890, N'LOYALTY', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmSerials')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSerials', N'الأرقام التسلسلية والضمان', N'المخزون', 900, N'SERIALS', 1, 1, 1);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmProductVariants')
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmProductVariants', N'المقاسات والألوان', N'المخزون', 910, N'PRODUCTS', 1, 1, 0);
 END;
 -- Categories: 1 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[Categories] ON;
@@ -7868,6 +7884,7 @@ UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Discount coupons' WHERE [ScreenNa
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Instalment sales' WHERE [ScreenName] = N'frmInstallments' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Loyalty points and gift cards' WHERE [ScreenName] = N'frmLoyalty' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Serial numbers and warranty' WHERE [ScreenName] = N'frmSerials' AND [ScreenTitleEn] IS NULL;
+UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Sizes and colours' WHERE [ScreenName] = N'frmProductVariants' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock and manual moves' WHERE [ScreenName] = N'frmInventory' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock count' WHERE [ScreenName] = N'frmStockCount' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Barcode labels' WHERE [ScreenName] = N'frmBarcodeLabels' AND [ScreenTitleEn] IS NULL;
@@ -8553,5 +8570,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (107 tables, 1375 fields, 171 indexes, 249 relationships, 480 seed rows).';
+PRINT N'RetailStore schema: done (107 tables, 1379 fields, 172 indexes, 249 relationships, 481 seed rows).';
 GO

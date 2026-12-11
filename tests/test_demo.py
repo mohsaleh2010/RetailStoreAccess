@@ -125,8 +125,8 @@ class ReplayTests(unittest.TestCase):
                 if rep.key in ("INSURANCE", "SALARY_TAX"):
                     continue                          # needs a posted payroll (not demo data): tests/test_insurance_eg.py
                 if rep.key in ("INSTALLMENTS", "INSTALLMENTS_LATE", "LOYALTY_POINTS", "GIFT_CARDS",
-                               "SERIALS", "SERIALS_MISSING", "SERIAL_REPAIRS"):
-                    continue                          # instalments, loyalty, serials: not demo data (tests/test_installments.py, test_loyalty.py, test_serials.py)
+                               "SERIALS", "SERIALS_MISSING", "SERIAL_REPAIRS", "VARIANT_STOCK"):
+                    continue                          # instalments, loyalty, serials: not demo data (tests/test_installments.py, test_loyalty.py, test_serials.py, test_variants.py)
                 if rep.key == "AUDIT_TRAIL":
                     continue                          # written by the screens in Access, not by the replay
                 self.assertGreater(rows, 0, rep.query)

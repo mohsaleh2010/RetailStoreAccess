@@ -73,6 +73,7 @@ public static partial class AppData
         ["frmPriceListItems"] = "PRODUCTS",
         ["frmPriceLists"] = "PRODUCTS",
         ["frmProductUnits"] = "PRODUCTS",
+        ["frmProductVariants"] = "PRODUCTS",
         ["frmProducts"] = "PRODUCTS",
         ["frmPromotions"] = "PRODUCTS",
         ["frmPurchaseInvoice"] = "PURCHASES",

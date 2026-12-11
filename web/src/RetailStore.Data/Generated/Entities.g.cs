@@ -698,6 +698,14 @@ public partial class Products
     public string? EtaItemCode { get; set; }
     /// <summary>كمية إعادة الطلب</summary>
     public decimal ReorderQuantity { get; set; } = 0m;
+    /// <summary>له مقاسات وألوان</summary>
+    public bool HasVariants { get; set; }
+    /// <summary>الموديل</summary>
+    public int? ParentProductID { get; set; }
+    /// <summary>المقاس</summary>
+    public string? VariantSize { get; set; }
+    /// <summary>اللون</summary>
+    public string? VariantColor { get; set; }
 }
 
 /// <summary>وحدات الأصناف: الوحدات الأكبر للصنف (docs/72): كرتونة أو علبة = عدد من وحدته الصغرى (Products.UnitID)، ولها باركودها وسعرها. المخزون والتكلفة بالوحدة الصغرى دائمًا؛ سطر البيع أو الشراء بأي وحدة يحفظ كميتها وسعرها ومعاملها.</summary>

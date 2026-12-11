@@ -199,6 +199,11 @@ LIST_SPECS: List[ListSpec] = [
         Col("العميل", "CustomerName", 3.2), Col("العطل", "Problem", 3.6), Col("الضمان", "WarrantyText", 2.2),
         Col("الحالة", "StatusName", 2.2), Col("التكلفة", "Cost", 2.0, MONEY, True)],
         [("ReceivedDate", True), ("RepairNumber", False)], landscape=True, no_data="لا توجد طلبات صيانة."),
+    ListSpec("VARIANT_STOCK", [
+        Col("الموديل", "ModelName", 5.0, grow=True), Col("المقاس", "VariantSize", 2.2), Col("اللون", "VariantColor", 2.6),
+        Col("الكود", "ProductCode", 2.8), Col("الرصيد", "CurrentQuantity", 2.2, QTY, True),
+        Col("سعر البيع", "SellingPrice", 2.4, MONEY)],
+        [("ModelName", False), ("VariantSize", False), ("VariantColor", False)], no_data="لا توجد أصناف بمقاسات وألوان."),
     ListSpec("RESERVED_STOCK", [
         Col("المخزن", "WarehouseName", 3.0), Col("الكود", "ProductCode", 2.4),
         Col("الصنف", "ProductName", 5.6, grow=True), Col("الرصيد", "OnHandQty", 2.0, QTY, True),

@@ -146,6 +146,16 @@ public static class Vectors
         (new DateTime(2026, 5, 1), 0, null),
     ];
 
+    /// <summary>tools/variant_reference.py (CASES): the sizes and the colours typed -> the pairs "size|colour" made (docs/120).</summary>
+    public static readonly (string Sizes, string Colors, string[] Pairs)[] Variants =
+    [
+        ("S, M, L", "أحمر\nأزرق", ["S|أحمر", "S|أزرق", "M|أحمر", "M|أزرق", "L|أحمر", "L|أزرق"]),
+        ("38،39, 40\r\n41", "", ["38|", "39|", "40|", "41|"]),
+        ("", "أسود, أبيض, أسود", ["|أسود", "|أبيض"]),
+        (" XL ,xl, XXL ", "Red", ["XL|Red", "XXL|Red"]),
+        ("", "", []),
+    ];
+
     public static readonly (string Label, bool IncludeVat, decimal InvoiceDiscount, (decimal Qty, decimal Price, decimal Discount, decimal Rate)[] Lines,
                             (decimal Unit, decimal Discount, decimal Net, decimal Tax, decimal Total)[] Out,
                             (decimal SubTotal, decimal Discount, decimal Taxable, decimal Tax, decimal Total) Totals)[] Pricing =

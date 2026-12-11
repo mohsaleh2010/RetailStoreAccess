@@ -16,6 +16,7 @@ Private Sub D1_1()
     LangAdd "رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA بجانب البرنامج. بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية. للتجربة بلا هيئة: «شهادة تجريبية» ثم «ملف XML لفاتورة", "The verification code comes from the Fatoora portal (in the test environment any number such as 123345). Step 1 creates a new key in the ZATCA folder next to the program. After step 3 enable sending in the e-invoicing screen. To try without ZATCA: Test certificate, then XML file of an invoice"
     LangAdd "الاستلام يضيف الأرقام للصنف في المخزون، والربط يجعلها مباعة لعميل الفاتورة ويبدأ ضمانها من تاريخها بمدة ضمان الصنف. عدد الأرقام لا يزيد على قطع الصنف في الفاتورة", "Receiving adds the serials to the product in stock, linking sells them to the customer of the invoice and starts their warranty on its date for the warranty of the product. The serials never pass the pieces of the product on the invoice"
     LangAdd "سجّل الجهاز في بوابة المصلحة ثم انسخ بياناته هنا. الرقم الضريبي والعنوان من الإعدادات، وكود المصلحة لكل صنف من شاشة المنتجات، ورمز الوحدة من وحدات القياس", "Register the device on the Tax Authority portal, then copy its data here. The tax number and the address come from the settings, the code of each product from the products screen, the unit code from the units"
+    LangAdd "يُنشأ صنف لكل مقاس ولون باسم «الموديل - المقاس - اللون» وكود الموديل -01، -02 ... بسعره وتصنيفه ووحدته؛ الموجود من قبل لا يتكرر، والموديل يصير غير نشط", "A product is made for each size and colour named model - size - colour with the model code -01, -02 ... and its price, category and unit; one that exists is not repeated, and the model becomes inactive"
     LangAdd "زر الاقتراح يكتب الاسم العربي بحروف لاتينية في الخانات الفارغة فقط. راجعه وعدّله ثم احفظ. الاسم الفارغ يظهر بالعربية في الواجهة الإنجليزية", "Suggest writes the Arabic name in Latin letters in the empty boxes only. Review and correct it, then save. An empty name shows in Arabic in the English interface"
     LangAdd "الصرف لجهة يحمّل حسابها بتكلفة الأصناف، والاستلام منها يعيدها للمخزون. العملاء والموردون لهم أذونات التسليم والاستلام مع الفواتير", "An issue to a party charges its account with the cost of the items, a receipt from it brings them back to stock. Customers and suppliers get delivery and receipt notes with the invoices"
     LangAdd "رصيد الصنف في المخزن يُحسب من حركاته فيه. المستخدم يبيع ويشتري من مخزنه في شاشة المستخدمين، وبدونه من المخزن الرئيسي", "The balance of a product in a warehouse comes from its moves there. A user sells and buys from the warehouse set in the users screen, else from the main warehouse"
@@ -75,7 +76,9 @@ Private Sub D1_1()
     LangAdd "التحويل يدخل الصندوق المستلم عند تأكيد استلامه، وحتى ذلك في حساب «نقدية بالطريق", "A transfer enters the receiving box when its receipt is confirmed, until then it is in the account: Cash in transit"
     LangAdd "تُصرف البطاقة ببيع آجل على عميلها في نقطة البيع، والكوبون يُكتب في خانة الكوبون", "A card is spent by a credit sale to its customer at the POS, and a coupon is typed in the coupon box"
     LangAdd "سجل الأصول وقيد شرائها، والإهلاك بالقسط الثابت أو المتناقص، والبيع أو الاستبعاد", "The asset register and purchase entries, straight line or declining balance depreciation, sale or disposal"
+    LangAdd "صنف بمقاسات وألوان: كل مقاس ولون صنف له كوده وباركوده ورصيده، والموديل لا يُباع", "A product with sizes and colours: each size and colour is a product with its own code, barcode and stock, and the model is not sold"
     LangAdd "لا يمكن الحفظ: توجد قيمة مكررة في حقل يجب أن يكون فريدًا (مثل الكود أو الباركود", "Cannot save: a value is repeated in a field that must be unique (such as the code or the barcode"
+    LangAdd "للصنف رصيد في المخزون: تُعمل المقاسات والألوان لصنف بلا رصيد، فالموديل لا يُباع", "The product has stock: sizes and colours are made for a product without stock, since the model is not sold"
     LangAdd "ليس للمندوب صندوق عهدة نشط. أنشئه في «الصناديق» بنوع «عهدة مندوب» واختر المندوب", "The rep has no active custody box. Create it in Cash boxes with the type Rep custody and choose the rep"
     LangAdd "ليس للمندوب مخزن سيارة نشط. أنشئه في «المخازن» بنوع «سيارة مندوب» واختر المندوب", "The rep has no active van warehouse. Create it in Warehouses with the type Rep van and choose the rep"
     LangAdd "هذه هي الوحدة الصغرى للصنف نفسه (من شاشة المنتجات): اختر وحدة أكبر مثل الكرتونة", "This is the smallest unit of the product itself (products screen): choose a bigger unit such as a carton"
@@ -130,12 +133,12 @@ Private Sub D1_1()
     LangAdd "الفترة الأولى تبدأ في 1 يناير (والسنوات قبلها ميلادية) أو قبل أول قيد", "The first period starts on 1 January (the years before it are calendar years) or before the first entry"
     LangAdd "حساب إجمالي الأرصدة الافتتاحية هو مقابل كل الأرصدة، ولا يُدخل له رصيد", "The total opening balances account is the other side of every balance and takes no balance of its own"
     LangAdd "صافي الراتب الخاضع بعد التأمينات × 12) - الإعفاء الشخصي، مقربًا لأدنى", "taxable pay after the insurance x 12) - the personal exemption, rounded down to"
-    LangAdd "لا تنتهي فترتان في سنة ميلادية واحدة: إقفال الفترة يُعرف بسنة نهايتها", "No two periods end in the same calendar year: a closing is known by the year of its end"
-    LangAdd "للصنف حركات بعد رصيده الافتتاحي، فلا يُلغى ترحيله. صحّح الكمية بالجرد", "The item has moves after its opening stock, so it cannot be unposted. Correct the quantity with a stock count"
-    LangAdd "الدخول الأول: اسم المستخدم admin بدون كلمة مرور، وسيُطلب منك تعيينها", "First login: user name admin with no password, and you will be asked to set one"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "لا تنتهي فترتان في سنة ميلادية واحدة: إقفال الفترة يُعرف بسنة نهايتها", "No two periods end in the same calendar year: a closing is known by the year of its end"
+    LangAdd "للصنف حركات بعد رصيده الافتتاحي، فلا يُلغى ترحيله. صحّح الكمية بالجرد", "The item has moves after its opening stock, so it cannot be unposted. Correct the quantity with a stock count"
+    LangAdd "الدخول الأول: اسم المستخدم admin بدون كلمة مرور، وسيُطلب منك تعيينها", "First login: user name admin with no password, and you will be asked to set one"
     LangAdd "تم تغيير كلمة مرور المبرمج. ادخل باسم developer وكلمة المرور الجديدة", "The developer password was changed. Log in as developer with the new password"
     LangAdd "في شاشة فاتورة المشتريات فاتورة لم تُحفظ بعد. احفظها أو امسحها أولًا", "The purchase invoice screen has an unsaved invoice. Save or clear it first"
     LangAdd "لكل سطر عرض واحد: الأكبر خصمًا؛ خصم العرض لا يُحسب من حد خصم الكاشير", "One promotion per line, the biggest discount, the promotion discount is not counted in the cashier discount limit"
@@ -251,9 +254,4 @@ Private Sub D1_2()
     LangAdd "عملية مطابقة تغيّر مبلغها في الدفاتر بعد المطابقة: راجعها", "A matched transaction whose amount changed in the books after matching: review it"
     LangAdd "في شاشة البيع فاتورة لم تُحفظ بعد. احفظها أو امسحها أولًا", "The sales screen has an unsaved invoice. Save or clear it first"
     LangAdd "في هذا اليوم حركة (تحميل أو بيع أو تحصيل). سوِّه بدل حذفه", "This day has activity (loading, sales or collections). Settle it instead of deleting it"
-    LangAdd "قيد محفوظ: عدّل ثم احفظ، فيتحدث قيده في اليومية بنفس رقمه", "Saved entry: edit and save, and its journal entry is updated with the same number"
-    LangAdd "لا توجد أصناف وصلت لحد إعادة الطلب (أو هي في مسودات أوامر", "No products are at their reorder level (or they are in draft orders"
-    LangAdd "لا يوجد عرض سعر. اختر العميل وتاريخ الصلاحية ثم «عرض جديد", "No quotation. Choose the customer and the validity date then New quotation"
-    LangAdd "يُحذف الشيك تحت التحصيل فقط: ألغِ تحصيله أو ارتداده أولًا", "Only a cheque under collection is deleted: cancel its collection or bounce first"
-    LangAdd "إرجاع الشيك إلى «تحت التحصيل» وحذف قيد تحصيله أو ارتداده", "Return the cheque to Under collection and delete the entry of its collection or bounce"
 End Sub

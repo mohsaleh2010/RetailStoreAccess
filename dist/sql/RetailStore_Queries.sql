@@ -1006,6 +1006,12 @@ FROM (([dbo].[SerialRepairs] AS r INNER JOIN [dbo].[ProductSerials] AS s ON r.Se
       INNER JOIN [dbo].[Products] AS p ON s.ProductID = p.ProductID)
      LEFT JOIN [dbo].[Customers] AS c ON s.CustomerID = c.CustomerID;
 GO
+CREATE OR ALTER VIEW [dbo].[VariantStockQuery] AS
+-- أرصدة المقاسات والألوان لكل موديل وسعرها (docs/120)
+SELECT m.ProductID AS ModelID, m.ProductCode AS ModelCode, m.ProductName AS ModelName, p.ProductID, p.ProductCode,
+       p.ProductName, p.VariantSize, p.VariantColor, p.CurrentQuantity, p.SellingPrice, p.IsActive
+FROM [dbo].[Products] AS p INNER JOIN [dbo].[Products] AS m ON p.ParentProductID = m.ProductID;
+GO
 CREATE OR ALTER VIEW [dbo].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -4163,6 +4169,12 @@ FROM (([dbo].[SerialRepairs] AS r INNER JOIN [dbo].[ProductSerials] AS s ON r.Se
       INNER JOIN [dbo].[Products] AS p ON s.ProductID = p.ProductID)
      LEFT JOIN [en].[qryLocCustomers] AS c ON s.CustomerID = c.CustomerID;
 GO
+CREATE OR ALTER VIEW [en].[VariantStockQuery] AS
+-- أرصدة المقاسات والألوان لكل موديل وسعرها (docs/120)
+SELECT m.ProductID AS ModelID, m.ProductCode AS ModelCode, m.ProductName AS ModelName, p.ProductID, p.ProductCode,
+       p.ProductName, p.VariantSize, p.VariantColor, p.CurrentQuantity, p.SellingPrice, p.IsActive
+FROM [dbo].[Products] AS p INNER JOIN [dbo].[Products] AS m ON p.ParentProductID = m.ProductID;
+GO
 CREATE OR ALTER VIEW [en].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -6376,5 +6388,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'a764bebe5092' AS Version;
+SELECT N'e152a3ee30f1' AS Version;
 GO

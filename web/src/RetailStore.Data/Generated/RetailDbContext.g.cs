@@ -471,9 +471,12 @@ public partial class RetailDbContext : DbContext
             e.Property(x => x.EtaItemType).HasMaxLength(3);
             e.Property(x => x.EtaItemCode).HasMaxLength(100);
             if (sqlServer) e.Property(x => x.ReorderQuantity).HasColumnType("money"); else e.Property(x => x.ReorderQuantity).HasColumnType("NUMERIC");
+            e.Property(x => x.VariantSize).HasMaxLength(20);
+            e.Property(x => x.VariantColor).HasMaxLength(30);
             if (!sqlServer) e.HasIndex(x => x.ProductCode).HasDatabaseName("Products_UX_ProductCode").IsUnique();
             if (!sqlServer) e.HasIndex(x => x.Barcode).HasDatabaseName("Products_UX_Barcode").IsUnique();
             if (!sqlServer) e.HasIndex(x => x.ProductName).HasDatabaseName("Products_IX_ProductName");
+            if (!sqlServer) e.HasIndex(x => x.ParentProductID).HasDatabaseName("Products_IX_ParentProductID");
             e.HasOne<Categories>().WithMany().HasForeignKey(x => x.CategoryID).HasConstraintName("FK_Products_CategoryID").OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Units>().WithMany().HasForeignKey(x => x.UnitID).HasConstraintName("FK_Products_UnitID").OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Suppliers>().WithMany().HasForeignKey(x => x.SupplierID).HasConstraintName("FK_Products_SupplierID").OnDelete(DeleteBehavior.ClientSetNull);

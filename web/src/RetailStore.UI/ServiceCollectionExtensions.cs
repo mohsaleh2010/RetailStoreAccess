@@ -26,6 +26,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<InstallmentService>();
         services.AddScoped<LoyaltyService>();
         services.AddScoped<SerialService>();
+        services.AddScoped<VariantService>();
         services.AddScoped<PurchaseOrderService>();
         services.AddScoped<LabelService>();
         services.AddScoped<SecurityService>();

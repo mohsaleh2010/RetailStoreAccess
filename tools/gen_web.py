@@ -987,6 +987,10 @@ def build_vectors() -> str:
     def cs_day(d):
         return "null" if d is None else f"new DateTime({d.year}, {d.month}, {d.day})"
     warranty = "\n".join(f"        ({cs_day(d)}, {m}, {cs_day(SR.warranty_end(d, m))})," for d, m, _ in SR.CASES)
+    import variant_reference as VR
+    variants = "\n".join(
+        f"        ({cs_str(a)}, {cs_str(b)}, [" + ", ".join(cs_str(x + "|" + y) for x, y in VR.case_pairs(a, b)) + "]),"
+        for a, b in VR.CASES)
     return f"""{HEADER}using RetailStore.Domain.Sales;
 
 namespace RetailStore.Tests;
@@ -1058,6 +1062,12 @@ public static class Vectors
     public static readonly (DateTime Sold, int Months, DateTime? Until)[] SerialWarranty =
     [
 {warranty}
+    ];
+
+    /// <summary>tools/variant_reference.py (CASES): the sizes and the colours typed -> the pairs "size|colour" made (docs/120).</summary>
+    public static readonly (string Sizes, string Colors, string[] Pairs)[] Variants =
+    [
+{variants}
     ];
 {pricing}}}
 """

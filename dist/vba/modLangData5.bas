@@ -18,6 +18,43 @@ Public Sub LangData5()
 End Sub
 
 Private Sub D5_1()
+    LangAdd "ÍÓÇÈ ÇáÈäß İí ÇáÏáíá", "Account of the bank in the chart"
+    LangAdd "ÑÈØ ÇáÓÏÇÏ ÈÇáİæÇÊíÑ", "Match payments to invoices"
+    LangAdd "ÑÕíÏ Ãæá ÇáãÏÉ (ŞíãÉ", "Opening balance (value"
+    LangAdd "ÑÕíÏ Ãæá ÇáãÏÉ (ßãíÉ", "Opening balance (quantity"
+    LangAdd "ÑÕíÏ ÏÇÆä ÛíÑ ãÓÊÎÏã", "Unused credit balance"
+    LangAdd "ÑŞã ÇáİÇÊæÑÉ ÇáÃÕáíÉ", "Original invoice number"
+    LangAdd "ÑŞã ÇáåæíÉ / ÇáÅŞÇãÉ", "ID / iqama number"
+    LangAdd "ÑŞãğÇ íÈÏÃ æíäÊåí ÈÜ", "a number starting and ending with"
+    LangAdd "ÑãÒ ÇáÕäİ İí ÇáãíÒÇä", "Item code on the scale"
+    LangAdd "ÓßÑÈÊ ŞÇÚÏÉ ÇáÈíÇäÇÊ", "Database script"
+    LangAdd "Ôíß æÇÑÏ ÊÍÊ ÇáÊÍÕíá", "Received cheque under collection"
+    LangAdd "ÔíßÇÊ ÕÇÏÑÉ áã ÊõÕÑİ", "Issued cheques not yet cashed"
+    LangAdd "ÕÇİí ÇáÑÈÍ: ÇáãæÇÒäÉ", "Net profit: budget"
+    LangAdd "ÖÑíÈÉ ÇáŞíãÉ ÇáãÖÇİÉ", "VAT"
+    LangAdd "ÚÏÏ ÇáÃŞÓÇØ ãä 1 Åáì", "The number of instalments is from 1 to"
+    LangAdd "ÚÏÏ ÇáãáÕŞÇÊ İí ÇáÕİ", "Labels per row"
+    LangAdd "ÚÑæÖ ÇáÃÓÚÇÑ ááÚãáÇÁ", "Customer quotations"
+    LangAdd "ŞÇÆãÉ ÇáãáÕŞÇÊ İÇÑÛÉ", "The label list is empty"
+    LangAdd "ŞíæÏ ÇáÅåáÇß ÇáãÓÌáÉ", "Recorded depreciation entries"
+    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÌÑÏ", "You do not have the permission for stock counts"
+    LangAdd "áÇ Êãáß ÕáÇÍíÉ ŞÇÚÏÉ", "You do not have the permission of the database"
+    LangAdd "áÇ ÊæÌÏ ÃÑÕÏÉ ãİÊæÍÉ", "There are no open balances"
+    LangAdd "áÇ ÊæÌÏ ÃŞÓÇØ ãÊÃÎÑÉ", "No late instalments"
+    LangAdd "áÇ ÊæÌÏ ÈØÇŞÇÊ åÏÇíÇ", "No gift cards"
+    LangAdd "áÇ ÊæÌÏ İÇÊæÑÉ ÓÇÈŞÉ", "There is no previous invoice"
+    LangAdd "áÇ ÊæÌÏ ãäÊÌÇÊ ÑÇßÏÉ", "There are no slow-moving products"
+    LangAdd "áÇ íÑÏ ÎÇÏã ÇáÈíÇäÇÊ", "The data server does not answer"
+    LangAdd "ááÃÕá ÅåáÇß ãÓÌá ÍÊì", "The asset has depreciation recorded up to"
+    LangAdd "ááÊÍæíá ÇáÈäßíº İÇÑÛ", "for a bank transfer, empty"
+    LangAdd "áã íõÑÓá ÇáÅíÕÇá ÈÚÏ", "The receipt was not sent yet"
+    LangAdd "áã íõÑÓá ÇáãÓÊäÏ ÈÚÏ", "The document was not sent yet"
+    LangAdd "ãÌáÏ ÇáäÓÎ ÇáÇÍÊíÇØí", "Backup folder"
+    LangAdd "ãÑßÒ ÇáÊßáİÉ ÛíÑ äÔØ", "The cost centre is inactive"
+    LangAdd "ãÓíÑ ÇáÚãæáÇÊ ÇáÔåÑí", "Monthly commission run"
+    LangAdd "åá ÊÑíÏ ÊÓÌíá ÇáÎÑæÌ", "Do you want to log out"
+    LangAdd "ÃÑÕÏÉ ÈÏÇíÉ ÇáÊÔÛíá", "Start-up opening balances"
+    LangAdd "ÃÓÚÇÑ ŞæÇÆã ÇáÃÓÚÇÑ", "Price list prices"
     LangAdd "ÃŞá ÇáãäÊÌÇÊ ãÈíÚğÇ", "Least-selling products"
     LangAdd "ÃŞá ãä ÕÇİí ÇáÑæÇÊÈ", "less than the net salaries"
     LangAdd "Ãæ ÇÈÍË ÈÇÓã ÇáãäÊÌ", "or search by product name"
@@ -56,6 +93,7 @@ Private Sub D5_1()
     LangAdd "ÇáãÏİæÚ ááãæÑÏ ÇáÂä", "Paid to the supplier now"
     LangAdd "ÇáãÓíÑ ãÕÑæİ ÈÇáİÚá", "The run is already paid"
     LangAdd "ÇáãäÏæÈ ÕÇÍÈ ÇáÚåÏÉ", "Sales rep holding the custody"
+    LangAdd "ÇáãæÏíá (ÇáÕäİ ÇáÃÈ", "Model (the parent product"
     LangAdd "Çáíæã (ÇáÃÍÏË ÃæáğÇ", "Day (newest first"
     LangAdd "ÈÇÑßæÏ ÇáãíÒÇä íÍãá", "Scale barcode holds"
     LangAdd "ÈÏÁ / ÊÍÏíË ÇáÊÓæíÉ", "Start / refresh the reconciliation"
@@ -100,6 +138,9 @@ Private Sub D5_1()
     LangAdd "áãÎÒä ÓíÇÑÉ ÇáãäÏæÈ", "For the van warehouse of a sales rep"
     LangAdd "ãÚÇãá ÚãáÉ ÇáÈÑäÇãÌ", "Rate of the program currency"
     LangAdd "ãáÇÍÙÉ (ÓÈÈ ÇáÅÑÌÇÚ", "Note (reason of the return"
+End Sub
+
+Private Sub D5_2()
     LangAdd "äŞÏí Ãæ ÈØÇŞÉ ááÏİÚ", "Cash or card for payment"
     LangAdd "äæÚ ÇáÓäÏ ÛíÑ ãÚÑæİ", "Unknown voucher type"
     LangAdd "íõŞİá ÈÚÏ Ãæá ÚãáíÉ", "Locked after the first transaction"
@@ -138,9 +179,6 @@ Private Sub D5_1()
     LangAdd "ÇáßÇİíå: ÓÚÑ ÇáÈíÚ", "Cafe: sale price"
     LangAdd "ÇáßãíÉ ÃßÈÑ ãä ÕİÑ", "The quantity must be above zero"
     LangAdd "ÇáãÈáÛ ŞÈá ÇáÖÑíÈÉ", "Amount before VAT"
-End Sub
-
-Private Sub D5_2()
     LangAdd "ÇáãÊÈŞí Úáì ÇáÍÓÇÈ", "Remaining on account"
     LangAdd "ÇáãÑÊÌÚ ãä ÇáÚãáÇÁ", "Returned by customers"
     LangAdd "ÇáãÓÊÎÏã ÛíÑ ãæÌæÏ", "The user does not exist"
@@ -223,6 +261,9 @@ Private Sub D5_2()
     LangAdd "ÅÖÇİÉ ßá ÇáÍÓÇÈÇÊ", "Add all accounts"
     LangAdd "ÇÎÊÑ ÊÇÑíÎğÇ ÈÚÏå", "Choose a date after it"
     LangAdd "ÇÎÊÑ ÌÏæá ÇáÃŞÓÇØ", "Choose the instalment plan"
+End Sub
+
+Private Sub D5_3()
     LangAdd "ÇÎÊÑ İÇÊæÑÉ ÇáÈíÚ", "Choose the sales invoice"
     LangAdd "ÇÑÊİÇÚ ÇáãáÕŞ (ãã", "Label height (mm"
     LangAdd "ÇÖÛØ áÚÑÖ ÇáÊŞÑíÑ", "Click to show the report"
@@ -261,9 +302,6 @@ Private Sub D5_2()
     LangAdd "ÇáİæÇÊíÑ ÇáãİÊæÍÉ", "Open invoices"
     LangAdd "ÇáŞíãÉ ÈÓÚÑ ÇáÈíÚ", "Value at sale price"
     LangAdd "ÇáßãíÉ ÇáÇİÊÊÇÍíÉ", "Opening quantity"
-End Sub
-
-Private Sub D5_3()
     LangAdd "ÇáãÈáÛ ãÚ ÇáÖÑíÈÉ", "Amount with VAT"
     LangAdd "ÇáãÈíÚÇÊ ÍÓÈ İÊÑÉ", "Sales by period"
     LangAdd "ÇáãÍÇÓÈÉ æÇáãÇáíÉ", "Accounting and finance"
@@ -273,6 +311,7 @@ Private Sub D5_3()
     LangAdd "ÇáãÕÑæİÇÊ (ÊİÕíáí", "Expenses (detailed"
     LangAdd "ÇáãØÇÚã (ÔÇÔÉ áãÓ", "Restaurants (touch screen"
     LangAdd "ÇáãŞÇÑäÉ: ÇáãÌãæÚ", "Comparison: total"
+    LangAdd "ÇáãŞÇÓÇÊ æÇáÃáæÇä", "Sizes and colours"
     LangAdd "ÇáåÇãÔ ÇáÃíÓÑ (ãã", "Left margin (mm"
     LangAdd "ÇáåÇãÔ ÇáÃíãä (ãã", "Right margin (mm"
     LangAdd "ÇáåÇãÔ ÇáÓİáí (ãã", "Bottom margin (mm"
@@ -286,6 +325,7 @@ Private Sub D5_3()
     LangAdd "ÊÚĞÑ ÍİÙ ÇáİÇÊæÑÉ", "Could not save the invoice"
     LangAdd "ÊÚĞÑ ÑÓã ÇáãÈíÚÇÊ", "the sales chart failed"
     LangAdd "ÊÚĞøÑ ÊÓáíã ÇáØáÈ", "Could not deliver the request"
+    LangAdd "ÊÚĞøÑ ÊØÈíŞ ÇáÓÚÑ", "Could not apply the price"
     LangAdd "ÊÛííÑ ßáãÉ ÇáãÑæÑ", "Change password"
     LangAdd "Êã ÇÚÊãÇÏ ÇáÅŞÑÇÑ", "The return was approved"
     LangAdd "ÊãÊ ÇáÅÖÇİÉ ááØáÈ", "Added to the order"
@@ -344,6 +384,9 @@ Private Sub D5_3()
     LangAdd "Åáì Èäß (ÇáÊÍæíá", "To bank (transfer"
     LangAdd "Åáì ãÑßÒ ÇáÊßáİÉ", "To cost centre"
     LangAdd "ÅäÔÇÁ ãÓíÑ ÇáÔåÑ", "Create the run of the month"
+End Sub
+
+Private Sub D5_4()
     LangAdd "ÇÍİÙ ÇáÓÌá ÃæáğÇ", "Save the record first"
     LangAdd "ÇÍİÙ ÇáÕäİ ÃæáğÇ", "Save the product first"
     LangAdd "ÇÎÊÑ ÇáÚÑÖ ÃæáğÇ", "Choose the quotation first"
@@ -384,9 +427,6 @@ Private Sub D5_3()
     LangAdd "ÇáãÍÌæÒ ááØáÈíÇÊ", "Reserved for orders"
     LangAdd "ÇáãÍãóøá ááÓíÇÑÉ", "Loaded into the van"
     LangAdd "ÇáãÎÒæä íßİí äÍæ", "The stock is enough for about"
-End Sub
-
-Private Sub D5_4()
     LangAdd "ÇáãÑßÒ ÇáÇİÊÑÇÖí", "Default center"
     LangAdd "ÇáãÓáóøã ááÎÒíäÉ", "Handed to the treasury"
     LangAdd "ÇáãÓíÑ ÛíÑ ãÕÑæİ", "The run is not paid"
@@ -467,6 +507,9 @@ Private Sub D5_4()
     LangAdd "ÃÓØÑ ÃãÑ ÇáÔÑÇÁ", "Purchase order lines"
     LangAdd "ÃÓÚÇÑ ÇáãäÏæÈíä", "Rep price lists"
     LangAdd "ÃŞá ÚÏÏ íõÓÊÈÏá", "The least number redeemed is"
+End Sub
+
+Private Sub D5_5()
     LangAdd "ÃßÈÑ ãä ÇáãÊÈŞí", "more than the remaining"
     LangAdd "ÃäæÇÚ ÇáãÕÑæİÇÊ", "Expense types"
     LangAdd "ÃåÏÇİ ÇáãäÏæÈíä", "Sales rep targets"
@@ -507,9 +550,6 @@ Private Sub D5_4()
     LangAdd "ÇáÚãíá (ÇÎÊíÇÑí", "Customer (optional"
     LangAdd "ÇáÚãíá / ÇáãæÑÏ", "Customer / supplier"
     LangAdd "ÇáİÊÑÇÊ ÇáãÇáíÉ", "Fiscal periods"
-End Sub
-
-Private Sub D5_5()
     LangAdd "ÇáİÊÑÉ: ÇáãÌãæÚ", "Period: total"
     LangAdd "ÇáİÑæÚ æÇáÃŞÓÇã", "Branches and departments"
     LangAdd "ÇáŞæÇÆã ÇáãÇáíÉ", "Financial statements"
@@ -590,6 +630,9 @@ Private Sub D5_5()
     LangAdd "ÃÏÇÁ ÇáãäÏæÈíä", "Sales rep performance"
     LangAdd "ÃĞæäÇÊ ÇáØáÈíÉ", "Order notes"
     LangAdd "ÃÑÕÏÉ ÇáãæÑÏíä", "Supplier balances"
+End Sub
+
+Private Sub D5_6()
     LangAdd "ÃÓØÑ ÚÑÖ ÇáÓÚÑ", "Quotation lines"
     LangAdd "ÃŞÓÇØ ÇáİÇÊæÑÉ", "Instalments of invoice"
     LangAdd "ÃŞá ãä ÇáÊßáİÉ", "below cost"
@@ -613,6 +656,7 @@ Private Sub D5_5()
     LangAdd "ÇŞÊÑÇÍÇÊ ÌÏíÏÉ", "New suggestions"
     LangAdd "ÇßÊÈ ÇÓã ÇáÃÕá", "Type the asset name"
     LangAdd "ÇßÊÈ ÑŞã ÇáÔíß", "Type the cheque number"
+    LangAdd "ÇßÊÈ ÓÚÑ ÇáÈíÚ", "Type the selling price"
     LangAdd "ÇáÃÕæá ÇáËÇÈÊÉ", "Fixed assets"
     LangAdd "ÇáÅÌãÇáí: ãÏíä", "Total: debit"
     LangAdd "ÇáÅÑÌÇÚ ááãæÑÏ", "Return to the supplier"
@@ -630,9 +674,6 @@ Private Sub D5_5()
     LangAdd "ÇáÑÌæÚ Åáì ãáİ", "Back to the file"
     LangAdd "ÇáÑÕíÏ ÇáÎÊÇãí", "Closing balance"
     LangAdd "ÇáÑÕíÏ ÇáãÓÊÍŞ", "Balance due"
-End Sub
-
-Private Sub D5_6()
     LangAdd "ÇáÑÕíÏ ÈÇáÚãáÉ", "Balance in currency"
     LangAdd "ÇáÑŞã ÇáÊÓáÓáí", "Serial number"
     LangAdd "ÇáÔíß ãÓÊÍŞ İí", "The cheque is due on"
@@ -712,6 +753,9 @@ Private Sub D5_6()
     LangAdd "ÔåÇÏÉ ÇáÇãÊËÇá", "Compliance certificate"
     LangAdd "ÕÇİí ÊÓæíÉ ãÏì", "Net Mada settlement"
     LangAdd "ÕÇİí ÑÈÍ ÇáÓäÉ", "Net profit of the year"
+End Sub
+
+Private Sub D5_7()
     LangAdd "ÖÑíÈÉ ÇáãÎÑÌÇÊ", "Output VAT"
     LangAdd "ÖÑíÈÉ ÇáãÏÎáÇÊ", "Input VAT"
     LangAdd "ØÇÈÚÉ ÇáãáÕŞÇÊ", "Label printer"
@@ -753,9 +797,6 @@ Private Sub D5_6()
     LangAdd "ÃÓØÑ ÇáãáÕŞÇÊ", "Label lines"
     LangAdd "ÃÓØÑ ÇáãæÇÒäÉ", "Budget lines"
     LangAdd "ÃÓÚÇÑ ÇáÚãáÇÊ", "Exchange rates"
-End Sub
-
-Private Sub D5_7()
     LangAdd "ÃÓÚÇÑ ÇáŞÇÆãÉ", "List prices"
     LangAdd "ÃÓÚÇÑ ÇáãäÏæÈ", "Rep prices"
     LangAdd "ÃŞÕì äÓÈÉ ÎÕã", "Maximum discount rate"
@@ -807,59 +848,4 @@ Private Sub D5_7()
     LangAdd "ÇáŞÇÆã ÈÇáÌÑÏ", "Counted by"
     LangAdd "ÇáãÈáÛ ÇáãÓÏÏ", "Amount paid"
     LangAdd "ÇáãÑÏæÏ äŞÏğÇ", "Refunded in cash"
-    LangAdd "ÇáãÓÊÑÏ äŞÏğÇ", "Refunded in cash"
-    LangAdd "ÇáãİÊÇÍ ÇáÎÇÕ", "Private key"
-    LangAdd "ÈÇÑßæÏ ÇáæÍÏÉ", "Unit barcode"
-    LangAdd "ÈÏÇíÉ ÇáÅåáÇß", "Depreciation start"
-    LangAdd "ÈÕãÉ ÇáİÇÊæÑÉ", "Invoice hash"
-    LangAdd "ÈÖÇÚÉ ÈÇáØÑíŞ", "Goods in transit"
-    LangAdd "ÈíÆÉ ÇáãÍÇßÇÉ", "Simulation environment"
-    LangAdd "ÈíÚ / ÇÓÊÈÚÇÏ", "Sale / disposal"
-    LangAdd "ÊÇÑíÎ Ãæá ŞÓØ", "First instalment date"
-    LangAdd "ÊÇÑíÎ ÇáÅÑÓÇá", "Sent on"
-    LangAdd "ÊÇÑíÎ ÇáÊÚííä", "Hire date"
-    LangAdd "ÊÇÑíÎ ÇáÊİÚíá", "Activation date"
-    LangAdd "ÊÇÑíÎ ÇáÚãáíÉ", "Transaction date"
-    LangAdd "ÊÇÑíÎ ÇáãÕÑæİ", "Expense date"
-    LangAdd "ÊÌåíÒ ÇáŞÇÚÏÉ", "Set up the database"
-    LangAdd "ÊÍÏíË ÇáŞÇÆãÉ", "Refresh list"
-    LangAdd "ÊÍãíá ÇáÓíÇÑÉ", "Load the van"
-    LangAdd "ÊÓÌíá ÇáÒíÇÑÉ", "Record visit"
-    LangAdd "ÊÓÌíá ÇáÔíßÇÊ", "Cheque register"
-    LangAdd "ÊÕÍíÍÇÊ ÓÇÈŞÉ", "Earlier corrections"
-    LangAdd "ÊÕİíÉ ÇáÕäÏæŞ", "Close the box"
-    LangAdd "ÊÚĞøÑ ÇáÅÑÓÇá", "Could not send"
-    LangAdd "ÊİÚíá ÇáÅÑÓÇá", "Enable sending"
-    LangAdd "ÊŞÑíÑ ÇáÃÑŞÇã", "Serials report"
-    LangAdd "ÊŞÑíÑ ÇáÃŞÓÇØ", "Instalments report"
-    LangAdd "ÊŞÑíÑ ÇáÕíÇäÉ", "Repairs report"
-    LangAdd "ÊŞÑíÑ ÇáãÎÒæä", "Stock report"
-    LangAdd "ÊßáİÉ ÇáÅÕáÇÍ", "Repair cost"
-    LangAdd "Êã ÍİÙ ÇáÍÑßÉ", "The move was saved"
-    LangAdd "ÊæÌÏ ŞíæÏ ŞÈá", "There are entries before"
-    LangAdd "ÊõÏİÚ ÈÇáßÇãá", "Paid in full"
-    LangAdd "Ëãä ÈíÚ ÇáÃÕá", "Sale price of the asset"
-    LangAdd "ÍĞİ ÂÎÑ ÊŞííã", "Delete last revaluation"
-    LangAdd "ÍĞİ åĞÇ ÇáÓØÑ", "Delete this line"
-    LangAdd "ÍİÙ ÇáÅÚÏÇÏÇÊ", "Save the settings"
-    LangAdd "ÍİÙ ÇáÕáÇÍíÇÊ", "Save the permissions"
-    LangAdd "ÎÇÑÌ ÎØ ÇáÓíÑ", "Off the route"
-    LangAdd "Ïáíá ÇáÍÓÇÈÇÊ", "Chart of accounts"
-    LangAdd "ÑÈÍ ÈíÚ ÇáÃÕá", "Gain on sale of the asset"
-    LangAdd "ÑÈØ ÈÇáİÇÊæÑÉ", "Link to the invoice"
-    LangAdd "ÑÕíÏ ÇáÓíÇÑÇÊ", "Van stock"
-    LangAdd "ÓäÏ ÕÑİ ÚãæáÉ", "Commission payment voucher"
-    LangAdd "ÓäÏ ÕÑİ áãæÑÏ", "Supplier payment voucher"
-    LangAdd "ÓäÏ ÕÑİ äŞÏíÉ", "Cash payment voucher"
-    LangAdd "ÓäÏ ŞÈÖ äŞÏíÉ", "Cash receipt voucher"
-    LangAdd "Óõáöøã ááÚãíá", "Delivered to customer"
-    LangAdd "ÔÌÑÉ ÇáÍÓÇÈÇÊ", "Account tree"
-    LangAdd "ÔÑÇÁ ÃÕá ËÇÈÊ", "Purchase of a fixed asset"
-    LangAdd "ÔÑÇÆÍ ÇáÖÑíÈÉ", "Tax brackets"
-    LangAdd "ÔåÇÏÉ ÊÌÑíÈíÉ", "Test certificate"
-    LangAdd "ÕÇİí ÇáãÈíÚÇÊ", "Net sales"
-    LangAdd "ÕáÇÍíÇÊ ÇáÏæÑ", "Role permissions"
-    LangAdd "ÕäÏæŞ ÇáäŞÏíÉ", "Cash box"
-    LangAdd "ÕäİğÇ¡ æÚõÏøá", "items, updated"
-    LangAdd "ÕõÑİ ãä ÕäÏæŞ", "Paid from box"
 End Sub

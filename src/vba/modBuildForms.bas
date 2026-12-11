@@ -29,7 +29,7 @@ Private Const FORM_NAMES As String = "frmMain,frmProducts,frmCustomers,frmSuppli
     "frmAccounts,frmSettings,frmLabelSettings,frmSearch,frmReportCenter,frmPOSLines,frmPOS,frmReturnLines,frmSalesReturn,frmCustomerPayment,frmSalesInvoice,frmPurchaseLines,frmPurchaseInvoice,frmPurchaseReturnLines,frmPurchaseReturn,frmSupplierPayment,frmPurchaseView,frmInventory,frmStockCountLines,frmStockCount,frmStockTransferLines,frmStockTransfer,frmStockDocumentLines,frmStockDocument," & _
     "frmStockNoteLines,frmStockNote,frmLogin,frmChangePassword,frmRolePermLines,frmRoles,frmUserScreenLines,frmUserScreens,frmActivation,frmBackup,frmLabelLines,frmBarcodeLabels,frmTouchLines,frmTouchPOS,frmTouchPay,frmCafePOS,frmCafeItem,frmTreasury,frmCashVoucher,frmCashClosing,frmCashTransfers,frmJournal,frmJournalEntry,frmManualLines,frmManualEntry,frmLedger,frmFinancials,frmPeriodClosing," & _
     "frmFiscalPeriods,frmVatReturn,frmAging,frmAllocation,frmBankTx,frmBankRecon,frmCheques,frmAssets,frmDepreciation,frmAssetChanges,frmPayrollLines,frmPayroll,frmBudgetLines,frmBudget,frmAccounting,frmAuditLog,frmCommissionLines,frmCommissions,frmEnglishNameLines,frmEnglishNames,frmEInvoices,frmZatcaSetup,frmEtaSetup,frmOpeningAccountLines,frmOpeningCustomers,frmOpeningSuppliers,frmOpeningBoxes," & _
-    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials"
+    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials,frmProductVariants"
 
 Private m_frm As Access.Form
 Private m_tmpName As String
@@ -700,6 +700,7 @@ Private Sub BuildAllForms()
     BuildForm_frmInstallments
     BuildForm_frmLoyalty
     BuildForm_frmSerials
+    BuildForm_frmProductVariants
 End Sub
 
 Private Sub BuildForm_frmMain()
@@ -6456,8 +6457,10 @@ Private Sub BuildForm_frmInventory()
     Set c = AddLabel("lblWarehouse", "المخزن", 15309, 3487, 1758, 284, 9, False, CLR_MUTED, "cboWarehouse", 0)
     Set c = AddButton("btnPostMove", "حفظ الحركة", 17180, 3782, 1588, 482, "primary")
     c.OnClick = EP
-    Set c = AddLabel("lblMovesCap", "آخر حركات المنتج", 12134, 4451, 4593, 340, 11, True, CLR_MUTED, "", 0)
+    Set c = AddLabel("lblMovesCap", "آخر حركات المنتج", 12134, 4451, 2552, 340, 11, True, CLR_MUTED, "", 0)
     Set c = AddButton("btnSerials", "الأرقام التسلسلية", 16840, 4394, 1928, 369, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnVariants", "المقاسات والألوان", 14799, 4394, 1928, 369, "secondary")
     c.OnClick = EP
     Set c = AddList("lstMoves", 12134, 4820, 6634, 3232, 5, "1474;1474;1021;1134;1361", True)
     Set c = AddButton("btnClose", "إغلاق", 17067, 8221, 1701, 624, "secondary")
@@ -6525,6 +6528,9 @@ Private Sub BuildForm_frmInventory()
     s = s & "Private Sub btnSerials_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmSerials"", 0, Nz(Me!lstProducts.Value, 0)" & vbCrLf
     s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnVariants_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmProductVariants"", 0, Nz(Me!lstProducts.Value, 0)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnClose_Click()" & vbCrLf
     s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
     s = s & "End Sub" & vbCrLf
@@ -6534,7 +6540,8 @@ Private Sub BuildForm_frmInventory()
     s = s & "    spec = spec & "";btnStockReport,6009,8221,1928,624,0,0,1000,0;btnLabels,8050,8221,1928,624,0,0,1000,0;btnWarehouses,10091,8221,1474,624,0,0,1000,0;btnTransfer,11678,8221,1701,624,0,0,1000,0;btnStockDocs,13492,8221,1701,624,1000,0,1000,0;btnStockNotes,15306,8221,1361,624,1000,0,1000,0""" & vbCrLf
     s = s & "    spec = spec & "";lblProductName,12134,1304,6634,454,1000,0,0,0;lblProductStock,12134,1786,6634,340,1000,0,0,0;lblManualCap,12134,2268,6634,340,1000,0,0,0;cboMoveType,12134,2977,3175,454,1000,0,0,0;lblMoveType,12134,2665,3175,284,1000,0,0,0;txtMoveQty,15479,2977,1531,454,1000,0,0,0""" & vbCrLf
     s = s & "    spec = spec & "";lblMoveQty,15479,2665,1531,284,1000,0,0,0;txtMoveCost,17180,2977,1588,454,1000,0,0,0;lblMoveCost,17180,2665,1588,284,1000,0,0,0;txtMoveNotes,12134,3799,3062,454,1000,0,0,0;lblMoveNotes,12134,3487,3062,284,1000,0,0,0;cboWarehouse,15309,3799,1758,454,1000,0,0,0""" & vbCrLf
-    s = s & "    spec = spec & "";lblWarehouse,15309,3487,1758,284,1000,0,0,0;btnPostMove,17180,3782,1588,482,1000,0,0,0;lblMovesCap,12134,4451,4593,340,1000,0,0,0;btnSerials,16840,4394,1928,369,1000,0,0,0;lstMoves,12134,4820,6634,3232,1000,0,0,1000;btnClose,17067,8221,1701,624,1000,0,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";lblWarehouse,15309,3487,1758,284,1000,0,0,0;btnPostMove,17180,3782,1588,482,1000,0,0,0;lblMovesCap,12134,4451,2552,340,1000,0,0,0;btnSerials,16840,4394,1928,369,1000,0,0,0;btnVariants,14799,4394,1928,369,1000,0,0,0;lstMoves,12134,4820,6634,3232,1000,0,0,1000""" & vbCrLf
+    s = s & "    spec = spec & "";btnClose,17067,8221,1701,624,1000,0,1000,0""" & vbCrLf
     s = s & "    FitControls Me, 18994, 9355, -1757, " & IIf(MirrorLayout(), "True", "False") & ", spec" & vbCrLf
     s = s & "End Sub" & vbCrLf
     FinishForm "frmInventory", s
@@ -13416,4 +13423,65 @@ Private Sub BuildForm_frmSerials()
     Exit Sub
 EH:
     AbortForm "frmSerials", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmProductVariants()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmProductVariants", "المقاسات والألوان", "", 13608, 9299, True, False, True, _
+              ""
+    Set c = AddRect("boxTitle", 0, 0, 13608, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE8EC), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "المقاسات والألوان", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "صنف بمقاسات وألوان: كل مقاس ولون صنف له كوده وباركوده ورصيده، والموديل لا يُباع", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddCombo("cboModel", "", 227, 1304, 4196, 454, "SELECT p.ProductID, p.ProductName FROM Products AS p WHERE p.ParentProductID Is Null AND (p.IsActive <> 0 OR p.HasVariants <> 0) ORDER BY p.HasVariants, p.ProductName", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblModel", "الموديل (الصنف الأب)", 227, 992, 4196, 284, 9, False, CLR_MUTED, "cboModel", 0)
+    Set c = AddLabel("lblModelInfo", " ", 4536, 1304, 8845, 454, 10, True, CLR_PRIMARY, "", 0)
+    Set c = AddText("txtSizes", "", 227, 2155, 3402, 1247)
+    SetCtlProp c, "EnterKeyBehavior", True
+    SetCtlProp c, "ScrollBars", 2
+    Set c = AddLabel("lblSizes", "المقاسات (فاصلة أو سطر لكل مقاس)", 227, 1843, 3402, 284, 9, False, CLR_MUTED, "txtSizes", 0)
+    Set c = AddText("txtColors", "", 3742, 2155, 3402, 1247)
+    SetCtlProp c, "EnterKeyBehavior", True
+    SetCtlProp c, "ScrollBars", 2
+    Set c = AddLabel("lblColors", "الألوان (فاصلة أو سطر لكل لون)", 3742, 1843, 3402, 284, 9, False, CLR_MUTED, "txtColors", 0)
+    Set c = AddButton("btnGenerate", "إنشاء المقاسات والألوان", 7258, 2155, 2608, 482, "primary")
+    c.OnClick = EP
+    Set c = AddLabel("lblHint", "يُنشأ صنف لكل مقاس ولون باسم «الموديل - المقاس - اللون» وكود الموديل -01، -02 ... بسعره وتصنيفه ووحدته؛ الموجود من قبل لا يتكرر، والموديل يصير غير نشط.", 7258, 2722, 6124, 680, 9, False, CLR_MUTED, "", 0)
+    Set c = AddList("lstVariants", 227, 3686, 13154, 4309, 8, "0;1474;4196;1247;1474;1134;1247;907", True)
+    Set c = AddText("txtPrice", "", 227, 8505, 1701, 454)
+    SetCtlProp c, "Format", "#,##0.00"
+    Set c = AddLabel("lblPrice", "سعر البيع لكل المقاسات", 227, 8193, 1701, 284, 9, False, CLR_MUTED, "txtPrice", 0)
+    Set c = AddButton("btnApplyPrice", "تطبيق السعر", 2041, 8505, 1701, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnVariantReport", "تقرير الأرصدة", 3856, 8505, 1701, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnClose", "إغلاق", 11907, 8505, 1474, 454, "secondary")
+    c.OnClick = EP
+    m_frm.OnLoad = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    VariantsLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboModel_AfterUpdate()" & vbCrLf
+    s = s & "    VariantsModelPicked Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnGenerate_Click()" & vbCrLf
+    s = s & "    VariantsGenerate Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnApplyPrice_Click()" & vbCrLf
+    s = s & "    VariantsApplyPrice Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnVariantReport_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmReportCenter"", 0, ""VARIANT_STOCK""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmProductVariants", s
+    Exit Sub
+EH:
+    AbortForm "frmProductVariants", Err.Number, Err.Description
 End Sub

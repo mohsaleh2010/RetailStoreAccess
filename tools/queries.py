@@ -1464,6 +1464,13 @@ FROM ((SerialRepairs AS r INNER JOIN ProductSerials AS s ON r.SerialID = s.Seria
      LEFT JOIN [@Customers] AS c ON s.CustomerID = c.CustomerID
 ORDER BY r.ReceivedDate DESC, r.RepairID DESC"""),
 
+    # ============================================================= SIZES AND COLOURS (docs/120)
+    Query("VariantStockQuery", "أرصدة المقاسات والألوان لكل موديل وسعرها (docs/120)", """
+SELECT m.ProductID AS ModelID, m.ProductCode AS ModelCode, m.ProductName AS ModelName, p.ProductID, p.ProductCode,
+       p.ProductName, p.VariantSize, p.VariantColor, p.CurrentQuantity, p.SellingPrice, p.IsActive
+FROM Products AS p INNER JOIN Products AS m ON p.ParentProductID = m.ProductID
+ORDER BY m.ProductName, p.VariantSize, p.VariantColor"""),
+
     # ============================================================= EXPENSES
     Query("ExpensesQuery", "المصروفات خلال فترة", f"""
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,

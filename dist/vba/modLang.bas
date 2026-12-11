@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 3836
+Private Const ENTRY_COUNT As Long = 3867
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean
@@ -239,13 +239,13 @@ Public Function TestLang() As Boolean
     CheckLang MSG_RTL = 0 And UiAlign(1) = 3 And UiAlign(3) = 1 And UiAlign(2) = 2, "English: left to right", _
               passed, failed, report
     CheckLang Tr(12) = 12 And Tr("ABC") = "ABC", "Tr leaves numbers and Latin text", passed, failed, report
-    CheckLang Tr("CREDIT;ÎÕã ãä ÑÕíÏ ÇáãæÑÏ;CASH;ÇÓÊÑÏÇÏ äŞÏí ãä ÇáãæÑÏ") = "CREDIT;Deduct from the supplier balance;CASH;Cash refund from the supplier", "Tr sample 1", passed, failed, report
+    CheckLang Tr("CashBoxes,CashBoxID,BoxName,BoxNameEn,50,ÇáÎÒíäÉ æÇáÕäÇÏíŞ;Banks,BankID,BankName,BankNameEn,100,ÇáÈäæß;CostCenters,CostCenterID,CenterName,CenterNameEn,100,ãÑÇßÒ ÇáÊßáİÉ æÇáİÑæÚ;SalesReps,SalesRepID,RepName,RepNameEn,100,ÇáãäÏæÈíä;") = "CashBoxes,CashBoxID,BoxName,BoxNameEn,50,Treasury and boxes;Banks,BankID,BankName,BankNameEn,100,Banks;CostCenters,CostCenterID,CenterName,CenterNameEn,100,Cost centers and branches;SalesReps,SalesRepID,RepName,RepNameEn,100,Sales reps;", "Tr sample 1", passed, failed, report
     CheckLang Tr("ÅÔÚÇÑ ÏÇÆä|İÇÊæÑÉ ÖÑíÈíÉ|İÇÊæÑÉ ÖÑíÈíÉ ãÈÓØÉ|ÅíÕÇá ÈíÚ") = "Credit note|Tax invoice|Simplified tax invoice|Sales receipt", "Tr sample 2", passed, failed, report
     CheckLang Tr("ÇáÈÍË") = "Search", "Tr sample 3", passed, failed, report
-    CheckLang Tr("ÇáãÊÇÍ ááÅÑÌÇÚ") = "Available to return", "Tr sample 4", passed, failed, report
-    CheckLang Tr("ÊÚĞøÑ ÍĞİ ÌÏæá ÇáÃŞÓÇØ: ") = "Could not delete the instalment plan: ", "Tr sample 5", passed, failed, report
+    CheckLang Tr("ÇáãÊÈŞí") = "Remaining", "Tr sample 4", passed, failed, report
+    CheckLang Tr("ÊÚĞøÑ ÊæŞíÚ ÇáãÓÊäÏ: ") = "Could not sign the document: ", "Tr sample 5", passed, failed, report
     CheckLang Tr("ÓÚÑ ÇáÍÌã ÇáæÓØ") = "Medium size price", "Tr sample 6", passed, failed, report
-    CheckLang Tr("áÇ íãßä ÊÚÏíá ÇáÊÕİíÉ ÈÚÏ ÇáÍİÙ.") = "The closing cannot be edited after saving.", "Tr sample 7", passed, failed, report
+    CheckLang Tr("áÇ íãßä ÇáÍİÙ: ÊæÌÏ ŞíãÉ ãßÑÑÉ İí ÍŞá íÌÈ Ãä íßæä İÑíÏğÇ (ãËá ÇáßæÏ Ãæ ÇáÈÇÑßæÏ).") = "Cannot save: a value is repeated in a field that must be unique (such as the code or the barcode).", "Tr sample 7", passed, failed, report
     CheckLang Tr("TEST æ 12.50: æíÉ") = "TEST and 12.50: æíÉ", "Tr sample 8", passed, failed, report
     UseLanguage "AR"
     CheckLang MSG_RTL = &H180000 And UiAlign(1) = 1 And Tr("ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ") = "ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ", "ÇáÚÑÈíÉ: ãä Çáíãíä æáÇ ÊÑÌãÉ", _

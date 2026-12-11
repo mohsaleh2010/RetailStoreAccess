@@ -16,6 +16,7 @@ Private Sub D1_1()
     LangAdd "ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ", "The verification code comes from the Fatoora portal (in the test environment any number such as 123345). Step 1 creates a new key in the ZATCA folder next to the program. After step 3 enable sending in the e-invoicing screen. To try without ZATCA: Test certificate, then XML file of an invoice"
     LangAdd "ÇáÇÓÊáÇã íÖíİ ÇáÃÑŞÇã ááÕäİ İí ÇáãÎÒæä¡ æÇáÑÈØ íÌÚáåÇ ãÈÇÚÉ áÚãíá ÇáİÇÊæÑÉ æíÈÏÃ ÖãÇäåÇ ãä ÊÇÑíÎåÇ ÈãÏÉ ÖãÇä ÇáÕäİ. ÚÏÏ ÇáÃÑŞÇã áÇ íÒíÏ Úáì ŞØÚ ÇáÕäİ İí ÇáİÇÊæÑÉ", "Receiving adds the serials to the product in stock, linking sells them to the customer of the invoice and starts their warranty on its date for the warranty of the product. The serials never pass the pieces of the product on the invoice"
     LangAdd "ÓÌøá ÇáÌåÇÒ İí ÈæÇÈÉ ÇáãÕáÍÉ Ëã ÇäÓÎ ÈíÇäÇÊå åäÇ. ÇáÑŞã ÇáÖÑíÈí æÇáÚäæÇä ãä ÇáÅÚÏÇÏÇÊ¡ æßæÏ ÇáãÕáÍÉ áßá Õäİ ãä ÔÇÔÉ ÇáãäÊÌÇÊ¡ æÑãÒ ÇáæÍÏÉ ãä æÍÏÇÊ ÇáŞíÇÓ", "Register the device on the Tax Authority portal, then copy its data here. The tax number and the address come from the settings, the code of each product from the products screen, the unit code from the units"
+    LangAdd "íõäÔÃ Õäİ áßá ãŞÇÓ æáæä ÈÇÓã «ÇáãæÏíá - ÇáãŞÇÓ - Çááæä» æßæÏ ÇáãæÏíá -01¡ -02 ... ÈÓÚÑå æÊÕäíİå ææÍÏÊåº ÇáãæÌæÏ ãä ŞÈá áÇ íÊßÑÑ¡ æÇáãæÏíá íÕíÑ ÛíÑ äÔØ", "A product is made for each size and colour named model - size - colour with the model code -01, -02 ... and its price, category and unit; one that exists is not repeated, and the model becomes inactive"
     LangAdd "ÒÑ ÇáÇŞÊÑÇÍ íßÊÈ ÇáÇÓã ÇáÚÑÈí ÈÍÑæİ áÇÊíäíÉ İí ÇáÎÇäÇÊ ÇáİÇÑÛÉ İŞØ. ÑÇÌÚå æÚÏøáå Ëã ÇÍİÙ. ÇáÇÓã ÇáİÇÑÛ íÙåÑ ÈÇáÚÑÈíÉ İí ÇáæÇÌåÉ ÇáÅäÌáíÒíÉ", "Suggest writes the Arabic name in Latin letters in the empty boxes only. Review and correct it, then save. An empty name shows in Arabic in the English interface"
     LangAdd "ÇáÕÑİ áÌåÉ íÍãøá ÍÓÇÈåÇ ÈÊßáİÉ ÇáÃÕäÇİ¡ æÇáÇÓÊáÇã ãäåÇ íÚíÏåÇ ááãÎÒæä. ÇáÚãáÇÁ æÇáãæÑÏæä áåã ÃĞæäÇÊ ÇáÊÓáíã æÇáÇÓÊáÇã ãÚ ÇáİæÇÊíÑ", "An issue to a party charges its account with the cost of the items, a receipt from it brings them back to stock. Customers and suppliers get delivery and receipt notes with the invoices"
     LangAdd "ÑÕíÏ ÇáÕäİ İí ÇáãÎÒä íõÍÓÈ ãä ÍÑßÇÊå İíå. ÇáãÓÊÎÏã íÈíÚ æíÔÊÑí ãä ãÎÒäå İí ÔÇÔÉ ÇáãÓÊÎÏãíä¡ æÈÏæäå ãä ÇáãÎÒä ÇáÑÆíÓí", "The balance of a product in a warehouse comes from its moves there. A user sells and buys from the warehouse set in the users screen, else from the main warehouse"
@@ -75,7 +76,9 @@ Private Sub D1_1()
     LangAdd "ÇáÊÍæíá íÏÎá ÇáÕäÏæŞ ÇáãÓÊáã ÚäÏ ÊÃßíÏ ÇÓÊáÇãå¡ æÍÊì Ğáß İí ÍÓÇÈ «äŞÏíÉ ÈÇáØÑíŞ", "A transfer enters the receiving box when its receipt is confirmed, until then it is in the account: Cash in transit"
     LangAdd "ÊõÕÑİ ÇáÈØÇŞÉ ÈÈíÚ ÂÌá Úáì ÚãíáåÇ İí äŞØÉ ÇáÈíÚ¡ æÇáßæÈæä íõßÊÈ İí ÎÇäÉ ÇáßæÈæä", "A card is spent by a credit sale to its customer at the POS, and a coupon is typed in the coupon box"
     LangAdd "ÓÌá ÇáÃÕæá æŞíÏ ÔÑÇÆåÇ¡ æÇáÅåáÇß ÈÇáŞÓØ ÇáËÇÈÊ Ãæ ÇáãÊäÇŞÕ¡ æÇáÈíÚ Ãæ ÇáÇÓÊÈÚÇÏ", "The asset register and purchase entries, straight line or declining balance depreciation, sale or disposal"
+    LangAdd "Õäİ ÈãŞÇÓÇÊ æÃáæÇä: ßá ãŞÇÓ æáæä Õäİ áå ßæÏå æÈÇÑßæÏå æÑÕíÏå¡ æÇáãæÏíá áÇ íõÈÇÚ", "A product with sizes and colours: each size and colour is a product with its own code, barcode and stock, and the model is not sold"
     LangAdd "áÇ íãßä ÇáÍİÙ: ÊæÌÏ ŞíãÉ ãßÑÑÉ İí ÍŞá íÌÈ Ãä íßæä İÑíÏğÇ (ãËá ÇáßæÏ Ãæ ÇáÈÇÑßæÏ", "Cannot save: a value is repeated in a field that must be unique (such as the code or the barcode"
+    LangAdd "ááÕäİ ÑÕíÏ İí ÇáãÎÒæä: ÊõÚãá ÇáãŞÇÓÇÊ æÇáÃáæÇä áÕäİ ÈáÇ ÑÕíÏ¡ İÇáãæÏíá áÇ íõÈÇÚ", "The product has stock: sizes and colours are made for a product without stock, since the model is not sold"
     LangAdd "áíÓ ááãäÏæÈ ÕäÏæŞ ÚåÏÉ äÔØ. ÃäÔÆå İí «ÇáÕäÇÏíŞ» ÈäæÚ «ÚåÏÉ ãäÏæÈ» æÇÎÊÑ ÇáãäÏæÈ", "The rep has no active custody box. Create it in Cash boxes with the type Rep custody and choose the rep"
     LangAdd "áíÓ ááãäÏæÈ ãÎÒä ÓíÇÑÉ äÔØ. ÃäÔÆå İí «ÇáãÎÇÒä» ÈäæÚ «ÓíÇÑÉ ãäÏæÈ» æÇÎÊÑ ÇáãäÏæÈ", "The rep has no active van warehouse. Create it in Warehouses with the type Rep van and choose the rep"
     LangAdd "åĞå åí ÇáæÍÏÉ ÇáÕÛÑì ááÕäİ äİÓå (ãä ÔÇÔÉ ÇáãäÊÌÇÊ): ÇÎÊÑ æÍÏÉ ÃßÈÑ ãËá ÇáßÑÊæäÉ", "This is the smallest unit of the product itself (products screen): choose a bigger unit such as a carton"
@@ -130,12 +133,12 @@ Private Sub D1_1()
     LangAdd "ÇáİÊÑÉ ÇáÃæáì ÊÈÏÃ İí 1 íäÇíÑ (æÇáÓäæÇÊ ŞÈáåÇ ãíáÇÏíÉ) Ãæ ŞÈá Ãæá ŞíÏ", "The first period starts on 1 January (the years before it are calendar years) or before the first entry"
     LangAdd "ÍÓÇÈ ÅÌãÇáí ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ åæ ãŞÇÈá ßá ÇáÃÑÕÏÉ¡ æáÇ íõÏÎá áå ÑÕíÏ", "The total opening balances account is the other side of every balance and takes no balance of its own"
     LangAdd "ÕÇİí ÇáÑÇÊÈ ÇáÎÇÖÚ ÈÚÏ ÇáÊÃãíäÇÊ × 12) - ÇáÅÚİÇÁ ÇáÔÎÕí¡ ãŞÑÈğÇ áÃÏäì", "taxable pay after the insurance x 12) - the personal exemption, rounded down to"
-    LangAdd "áÇ ÊäÊåí İÊÑÊÇä İí ÓäÉ ãíáÇÏíÉ æÇÍÏÉ: ÅŞİÇá ÇáİÊÑÉ íõÚÑİ ÈÓäÉ äåÇíÊåÇ", "No two periods end in the same calendar year: a closing is known by the year of its end"
-    LangAdd "ááÕäİ ÍÑßÇÊ ÈÚÏ ÑÕíÏå ÇáÇİÊÊÇÍí¡ İáÇ íõáÛì ÊÑÍíáå. ÕÍøÍ ÇáßãíÉ ÈÇáÌÑÏ", "The item has moves after its opening stock, so it cannot be unposted. Correct the quantity with a stock count"
-    LangAdd "ÇáÏÎæá ÇáÃæá: ÇÓã ÇáãÓÊÎÏã admin ÈÏæä ßáãÉ ãÑæÑ¡ æÓíõØáÈ ãäß ÊÚííäåÇ", "First login: user name admin with no password, and you will be asked to set one"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "áÇ ÊäÊåí İÊÑÊÇä İí ÓäÉ ãíáÇÏíÉ æÇÍÏÉ: ÅŞİÇá ÇáİÊÑÉ íõÚÑİ ÈÓäÉ äåÇíÊåÇ", "No two periods end in the same calendar year: a closing is known by the year of its end"
+    LangAdd "ááÕäİ ÍÑßÇÊ ÈÚÏ ÑÕíÏå ÇáÇİÊÊÇÍí¡ İáÇ íõáÛì ÊÑÍíáå. ÕÍøÍ ÇáßãíÉ ÈÇáÌÑÏ", "The item has moves after its opening stock, so it cannot be unposted. Correct the quantity with a stock count"
+    LangAdd "ÇáÏÎæá ÇáÃæá: ÇÓã ÇáãÓÊÎÏã admin ÈÏæä ßáãÉ ãÑæÑ¡ æÓíõØáÈ ãäß ÊÚííäåÇ", "First login: user name admin with no password, and you will be asked to set one"
     LangAdd "Êã ÊÛííÑ ßáãÉ ãÑæÑ ÇáãÈÑãÌ. ÇÏÎá ÈÇÓã developer æßáãÉ ÇáãÑæÑ ÇáÌÏíÏÉ", "The developer password was changed. Log in as developer with the new password"
     LangAdd "İí ÔÇÔÉ İÇÊæÑÉ ÇáãÔÊÑíÇÊ İÇÊæÑÉ áã ÊõÍİÙ ÈÚÏ. ÇÍİÙåÇ Ãæ ÇãÓÍåÇ ÃæáğÇ", "The purchase invoice screen has an unsaved invoice. Save or clear it first"
     LangAdd "áßá ÓØÑ ÚÑÖ æÇÍÏ: ÇáÃßÈÑ ÎÕãğÇº ÎÕã ÇáÚÑÖ áÇ íõÍÓÈ ãä ÍÏ ÎÕã ÇáßÇÔíÑ", "One promotion per line, the biggest discount, the promotion discount is not counted in the cashier discount limit"
@@ -251,9 +254,4 @@ Private Sub D1_2()
     LangAdd "ÚãáíÉ ãØÇÈŞÉ ÊÛíøÑ ãÈáÛåÇ İí ÇáÏİÇÊÑ ÈÚÏ ÇáãØÇÈŞÉ: ÑÇÌÚåÇ", "A matched transaction whose amount changed in the books after matching: review it"
     LangAdd "İí ÔÇÔÉ ÇáÈíÚ İÇÊæÑÉ áã ÊõÍİÙ ÈÚÏ. ÇÍİÙåÇ Ãæ ÇãÓÍåÇ ÃæáğÇ", "The sales screen has an unsaved invoice. Save or clear it first"
     LangAdd "İí åĞÇ Çáíæã ÍÑßÉ (ÊÍãíá Ãæ ÈíÚ Ãæ ÊÍÕíá). Óæöøå ÈÏá ÍĞİå", "This day has activity (loading, sales or collections). Settle it instead of deleting it"
-    LangAdd "ŞíÏ ãÍİæÙ: ÚÏøá Ëã ÇÍİÙ¡ İíÊÍÏË ŞíÏå İí ÇáíæãíÉ ÈäİÓ ÑŞãå", "Saved entry: edit and save, and its journal entry is updated with the same number"
-    LangAdd "áÇ ÊæÌÏ ÃÕäÇİ æÕáÊ áÍÏ ÅÚÇÏÉ ÇáØáÈ (Ãæ åí İí ãÓæÏÇÊ ÃæÇãÑ", "No products are at their reorder level (or they are in draft orders"
-    LangAdd "áÇ íæÌÏ ÚÑÖ ÓÚÑ. ÇÎÊÑ ÇáÚãíá æÊÇÑíÎ ÇáÕáÇÍíÉ Ëã «ÚÑÖ ÌÏíÏ", "No quotation. Choose the customer and the validity date then New quotation"
-    LangAdd "íõÍĞİ ÇáÔíß ÊÍÊ ÇáÊÍÕíá İŞØ: ÃáÛö ÊÍÕíáå Ãæ ÇÑÊÏÇÏå ÃæáğÇ", "Only a cheque under collection is deleted: cancel its collection or bounce first"
-    LangAdd "ÅÑÌÇÚ ÇáÔíß Åáì «ÊÍÊ ÇáÊÍÕíá» æÍĞİ ŞíÏ ÊÍÕíáå Ãæ ÇÑÊÏÇÏå", "Return the cheque to Under collection and delete the entry of its collection or bounce"
 End Sub

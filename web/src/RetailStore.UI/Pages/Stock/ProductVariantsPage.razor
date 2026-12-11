@@ -1,0 +1,248 @@
+@page "/product-variants"
+@attribute [Authorize]
+@inject VariantService Variants
+@inject UiLanguage L
+
+@* Template B (docs/ui-inventory.md section 8) for frmProductVariants (docs/120, module 11 of docs/69): PageHeader (the stock report)
+   -> the model (a product that is not a variant; the models first) -> StatCards -> the sizes and the colours typed (a comma or a line
+   each) -> make the variants -> EntityGrid of the variants of the model -> one selling price for every variant. A product without
+   sizes and colours is never touched. The work is VariantService = modVariants, with the permission of frmProductVariants (PRODUCTS);
+   ?product= opens a product (a variant opens its model) as the OpenArgs of Access. *@
+<PageHeader Title="@L.T("المقاسات والألوان")"
+            Description="@L.T("صنف بمقاسات وألوان: كل مقاس ولون صنف له كوده وباركوده ورصيده، والموديل لا يُباع")"
+            Icon="@NavGroups.IconOf("product-variants")" Group="@L.T("المخازن")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Assessment" Href="/reports?report=VARIANT_STOCK">
+                @L.T("تقرير الأرصدة")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="6">
+                <MudSelect T="int" Value="modelId" ValueChanged="ModelChanged" Label="@L.T("الموديل (الصنف الأب)")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="ModelText">
+                    @foreach (var m in models)
+                    {
+                        <MudSelectItem T="int" Value="@m.ProductID">@(m.ProductCode + " - " + m.ProductName + (m.HasVariants ? " *" : ""))</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (Model is { } current)
+    {
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("كود الموديل")" Icon="@Icons.Material.Outlined.QrCode" Value="@current.ProductCode" />
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("المقاسات والألوان")" Icon="@Icons.Material.Outlined.Palette" Color="Color.Secondary"
+                          Value="@current.Variants.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)" />
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("الرصيد")" Icon="@Icons.Material.Outlined.Inventory2"
+                          Value="@current.VariantStock.ToString("#,##0.###", System.Globalization.CultureInfo.InvariantCulture)" />
+            </MudItem>
+        </MudGrid>
+
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="4">
+                    <MudTextField T="string" @bind-Value="sizesText" Label="@L.T("المقاسات (فاصلة أو سطر لكل مقاس)")"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" Lines="4" />
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <MudTextField T="string" @bind-Value="colorsText" Label="@L.T("الألوان (فاصلة أو سطر لكل لون)")"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" Lines="4" />
+                </MudItem>
+                <MudItem xs="12" md="4" Class="d-flex flex-column gap-2">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.AutoAwesomeMotion"
+                               OnClick="Generate" Disabled="busy">
+                        @L.T("إنشاء المقاسات والألوان")
+                    </MudButton>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        @L.T("يُنشأ صنف لكل مقاس ولون باسم «الموديل - المقاس - اللون» وكود الموديل -01، -02 ... بسعره وتصنيفه ووحدته؛ الموجود من قبل لا يتكرر، والموديل يصير غير نشط.")
+                    </MudText>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+
+        <EntityGrid T="VariantRow" Items="variants" Title="@L.T("المقاسات والألوان")" Loading="busy" Filterable="false" Class="mb-4"
+                    SearchText="@(r => r.ProductCode + " " + r.ProductName + " " + r.VariantSize + " " + r.VariantColor)"
+                    EmptyText="@L.T("لا توجد أصناف بمقاسات وألوان.")">
+            <Columns>
+                <TemplateColumn T="VariantRow" Title="@L.T("الكود")" SortBy="r => r.ProductCode">
+                    <CellTemplate><bdi dir="ltr">@context.Item.ProductCode</bdi></CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="VariantRow" TProperty="string" Property="r => r.ProductName" Title="@L.T("اسم الصنف")" />
+                <PropertyColumn T="VariantRow" TProperty="string" Property="r => r.VariantSize ?? string.Empty" Title="@L.T("المقاس")" />
+                <PropertyColumn T="VariantRow" TProperty="string" Property="r => r.VariantColor ?? string.Empty" Title="@L.T("اللون")" />
+                <TemplateColumn T="VariantRow" Title="@L.T("الرصيد")" SortBy="r => r.CurrentQuantity">
+                    <CellTemplate><QtyText Value="context.Item.CurrentQuantity" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="VariantRow" Title="@L.T("سعر البيع")" SortBy="r => r.SellingPrice">
+                    <CellTemplate><MoneyText Value="context.Item.SellingPrice" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="VariantRow" Title="@L.T("الحالة")" SortBy="r => r.IsActive">
+                    <CellTemplate>
+                        @if (context.Item.IsActive)
+                        {
+                            <StatusChip Text="@L.T("نشط")" Color="Color.Success" />
+                        }
+                        else
+                        {
+                            <StatusChip Text="@L.T("غير نشط")" Color="Color.Default" />
+                        }
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudGrid Spacing="3">
+                <MudItem xs="8" sm="4" md="3">
+                    <MudNumericField T="decimal" @bind-Value="price" Label="@L.T("سعر البيع لكل المقاسات")" Variant="Variant.Outlined"
+                                     Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num" />
+                </MudItem>
+                <MudItem xs="4" sm="3" Class="d-flex align-center">
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PriceChange" OnClick="ApplyPrice"
+                               Disabled="busy || variants.Count == 0">
+                        @L.T("تطبيق السعر")
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "product")] public int? ProductArg { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Warning;
+    private int modelId;
+    private decimal price;
+    private string? sizesText, colorsText;
+    private List<VariantModelRow> models = [];
+    private List<VariantRow> variants = [];
+
+    private VariantModelRow? Model => models.FirstOrDefault(m => m.ProductID == modelId);
+
+    private string ModelText(int id) => models.Where(m => m.ProductID == id).Select(m => m.ProductCode + " - " + m.ProductName)
+        .FirstOrDefault() ?? "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Variants.OpenProblemAsync(UserInfo.EmployeeId(user));
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        models = await Variants.ModelsAsync(L.English);
+        if (ProductArg is > 0)
+        {
+            int target = await Variants.ModelOfAsync(ProductArg.Value);
+            await ModelChanged(target);
+        }
+    }
+
+    /// <summary>VariantsModelPicked: its variants and its price.</summary>
+    private async Task ModelChanged(int value)
+    {
+        modelId = value;
+        message = "";
+        price = Model?.SellingPrice ?? 0;
+        await Refresh();
+    }
+
+    private async Task Refresh()
+    {
+        busy = true;
+        try
+        {
+            models = await Variants.ModelsAsync(L.English);
+            variants = modelId > 0 ? await Variants.VariantsAsync(modelId, L.English) : [];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void Show(string text, Severity kind)
+    {
+        message = text;
+        severity = kind;
+    }
+
+    private async Task Generate()
+    {
+        busy = true;
+        StockResult r;
+        try
+        {
+            r = await Variants.GenerateAsync(UserInfo.Acting(user), modelId, sizesText, colorsText);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        Show(L.T("أُنشئ") + " " + r.Id + " " + L.T("صنف بمقاساته وألوانه، والموديل صار غير نشط."), Severity.Success);
+        sizesText = null;
+        colorsText = null;
+        await Refresh();
+    }
+
+    private async Task ApplyPrice()
+    {
+        busy = true;
+        StockResult r;
+        try
+        {
+            r = await Variants.ApplyPriceAsync(UserInfo.Acting(user), modelId, price);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        Show(L.T("طُبِّق السعر على الموديل وكل مقاساته وألوانه."), Severity.Success);
+        await Refresh();
+    }
+}

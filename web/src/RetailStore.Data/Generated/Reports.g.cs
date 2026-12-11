@@ -395,6 +395,16 @@ public static partial class ReportCatalog
                 new("التكلفة", "money", true, false, r => r.Value("Cost"))],
             [("ReceivedDate", true), ("RepairNumber", false)], [],
             []),
+        new("VARIANT_STOCK", "أرصدة المقاسات والألوان", "VariantStockQuery", "", "", "", "لا توجد أصناف بمقاسات وألوان.", "",
+            [
+                new("الموديل", "", false, false, r => r.Value("ModelName")),
+                new("المقاس", "", false, false, r => r.Value("VariantSize")),
+                new("اللون", "", false, false, r => r.Value("VariantColor")),
+                new("الكود", "", false, false, r => r.Value("ProductCode")),
+                new("الرصيد", "qty", true, false, r => r.Value("CurrentQuantity")),
+                new("سعر البيع", "money", false, false, r => r.Value("SellingPrice"))],
+            [("ModelName", false), ("VariantSize", false), ("VariantColor", false)], [],
+            []),
         new("STOCK_COUNT_DIFF", "فروقات الجرد المرحّلة لكل مخزن", "StockCountDiffQuery", "Dw", "CountDate", "", "لا توجد فروقات جرد مرحّلة في هذه الفترة.", "",
             [
                 new("رقم الجرد", "", false, false, r => r.Value("CountNumber")),
@@ -840,7 +850,7 @@ public static partial class ReportCatalog
     [
         ("المبيعات", ["STATISTICS", "DAILY_SALES", "MONTHLY_SALES", "SALES_PERIOD", "SALES_PRODUCT", "BEST_SELLING", "LEAST_SELLING", "PENDING_ORDERS", "QUOTATIONS", "PRICE_LISTS", "INSTALLMENTS", "INSTALLMENTS_LATE", "LOYALTY_POINTS", "GIFT_CARDS", "CUSTOMER_STATEMENT", "CUSTOMER_BALANCES"]),
         ("المشتريات", ["PURCHASES", "PURCHASE_SUGGEST", "PENDING_PURCHASE_ORDERS", "SUPPLIER_STATEMENT", "SUPPLIER_BALANCES", "SUPPLIER_FX"]),
-        ("المخزون", ["STOCK", "STOCK_WAREHOUSE", "STOCK_VALUE_WAREHOUSE", "TRANSFERS_IN_TRANSIT", "NOTES_NOT_INVOICED", "RESERVED_STOCK", "SERIALS", "SERIALS_MISSING", "SERIAL_REPAIRS", "STOCK_COUNT_DIFF", "LOW_STOCK", "ITEM_CARD", "PRODUCT_MOVEMENT", "SLOW_MOVING", "STOCK_BY_CATEGORY"]),
+        ("المخزون", ["STOCK", "STOCK_WAREHOUSE", "STOCK_VALUE_WAREHOUSE", "TRANSFERS_IN_TRANSIT", "NOTES_NOT_INVOICED", "RESERVED_STOCK", "SERIALS", "SERIALS_MISSING", "SERIAL_REPAIRS", "VARIANT_STOCK", "STOCK_COUNT_DIFF", "LOW_STOCK", "ITEM_CARD", "PRODUCT_MOVEMENT", "SLOW_MOVING", "STOCK_BY_CATEGORY"]),
         ("المندوبون", ["REP_DAYS", "ROUTE_EXECUTION", "REP_VISITS", "REP_VAN_STOCK", "REP_PERFORMANCE", "REP_CUSTOMERS", "REP_COMMISSION_BALANCE"]),
         ("الخزينة والمصروفات", ["EXPENSES", "EXPENSES_BY_TYPE", "CASH_STATEMENT", "CASH_DAILY", "CASH_DAYBOOK", "CASH_BALANCES", "CASH_CLOSINGS"]),
         ("الحسابات", ["PROFIT", "JOURNAL", "TRIAL_BALANCE", "TRIAL_BALANCE_TREE", "ACCOUNT_TREE", "GENERAL_LEDGER", "INCOME_STATEMENT", "BALANCE_SHEET", "OPENING_BALANCES", "COST_CENTER_PROFIT", "COST_CENTER_ACCOUNTS", "BUDGET_VS_ACTUAL", "FIXED_ASSETS", "INSURANCE", "SALARY_TAX"]),

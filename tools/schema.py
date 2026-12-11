@@ -951,9 +951,14 @@ TABLES: List[Table] = [
             text("EtaItemCode", 100, "مصر: كود الصنف لدى المصلحة", note="مثل EG-123456789-1001، مسجّل في بوابة المصلحة"),
             qty("ReorderQuantity", "كمية إعادة الطلب", rule=">=0", rule_text="الكمية لا تكون سالبة",
                 note="docs/74: ما يُقترح شراؤه حين يصل الرصيد لحد إعادة الطلب؛ 0 = ما يرفع الرصيد لضعف الحد"),
+            # sizes and colours (docs/120): a model has variants; each variant is a product of its own
+            bool_("HasVariants", "له مقاسات وألوان", "False"),
+            long_("ParentProductID", "الموديل", note="بدون علاقة: الصنف الأب لمقاس أو لون (docs/120)"),
+            text("VariantSize", 20, "المقاس"),
+            text("VariantColor", 30, "اللون"),
         ],
         pk=["ProductID"],
-        indexes=[ux("ProductCode"), ux("Barcode", ignore_nulls=True), ix("ProductName")],
+        indexes=[ux("ProductCode"), ux("Barcode", ignore_nulls=True), ix("ProductName"), ix("ParentProductID")],
     ),
 
     Table(
@@ -3145,6 +3150,7 @@ SCREEN_LIST = [
     ("frmInstallments", "البيع بالتقسيط", "العملاء", "INSTALLMENTS", True, False, True),
     ("frmLoyalty", "نقاط الولاء وبطاقات الهدايا", "العملاء", "LOYALTY", True, True, True),
     ("frmSerials", "الأرقام التسلسلية والضمان", "المخزون", "SERIALS", True, True, True),
+    ("frmProductVariants", "المقاسات والألوان", "المخزون", "PRODUCTS", True, True, False),
 ]
 
 

@@ -382,11 +382,13 @@ def layout_inventory() -> FormModel:
     labelled(m, "cboWarehouse", "المخزن", c)
     button(m, "btnPostMove", "حفظ الحركة", px + cm(8.9), cm(6.67), "primary", w=cm(2.8),
            call="PostInventoryMove Me")
-    m.add(Control("label", "lblMovesCap", px, cm(7.85), pw - cm(3.6), cm(0.6),
+    m.add(Control("label", "lblMovesCap", px, cm(7.85), pw - cm(7.2), cm(0.6),
                   {"Caption": "آخر حركات المنتج", "FontSize": 11, "FontBold": True,
                    "ForeColor": Sym("CLR_MUTED")}))
     button(m, "btnSerials", "الأرقام التسلسلية", px + pw - cm(3.4), cm(7.75), "secondary", w=cm(3.4), h=cm(0.65),
            call='OpenScreen "frmSerials", 0, Nz(Me!lstProducts.Value, 0)')
+    button(m, "btnVariants", "المقاسات والألوان", px + pw - cm(7.0), cm(7.75), "secondary", w=cm(3.4), h=cm(0.65),
+           call='OpenScreen "frmProductVariants", 0, Nz(Me!lstProducts.Value, 0)')
     m.add(Control("list", "lstMoves", px, cm(8.5), pw, cm(7.8),
                   {"ColumnCount": 5, "ColumnWidths": "2.6;2.6;1.8;2;2.4", "ColumnHeads": True}))
     button(m, "btnClose", "إغلاق", px + pw - cm(3.0), cm(16.6), "secondary", w=cm(3.0), h=cm(1.1),
