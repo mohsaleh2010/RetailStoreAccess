@@ -162,6 +162,7 @@ public static class ApiEndpoints
         MapScreen(secured, ScreenSpecs.RecurringExpenses, "EXPENSES");
         MapScreen(secured, ScreenSpecs.RouteStops, "REP_ROUTES");          // batch 8E-1 (docs/96)
         MapScreen(secured, ScreenSpecs.RepPrices, "REP_ROUTES");
+        MapScreen(secured, ScreenSpecs.SalaryTaxBrackets, "PAYROLL");                         // docs/117
         MapScreen(secured, ScreenSpecs.Employees, "PAYROLL", name: "EmployeePay");   // batch 8H-2 (docs/105): no add, no delete
         MapScreen(secured, ScreenSpecs.Users, "USERS", name: "Users");               // batch 8I (docs/106): no delete
         MapScreen(secured, ScreenSpecs.Settings, "SETTINGS", name: "Settings");      // one row: list, get, lookups, change

@@ -11,10 +11,13 @@ Attribute VB_Name = "modPayroll"
 '                  at least Settings.GosiMinWage, at most Settings.GosiMaxWage (0 = no limit)
 '     employee   = citizen (IsSaudi): wage x GosiEmployeeRate; others: 0
 '     employer   = wage x GosiEmployerRate (citizen) or GosiNonSaudiRate (others)
-'     net        = gross - absence - advance - penalties - employee GOSI
+'     salary tax = Egypt only, not for an exempt employee (SalaryTaxExempt, docs/117): the monthly taxable
+'                  (gross - absence - employee GOSI) x 12 - Settings.SalaryTaxExemption, rounded down to 10,
+'                  taxed on the brackets of SalaryTaxBrackets, / 12
+'     net        = gross - absence - advance - penalties - employee GOSI - salary tax
 '   PostPayroll     the entry on the last day of the month (journal source PAYROLL):
 '                   5500 salaries + 5510 allowances + 5520 employer GOSI against
-'                   2320 GOSI payable + 1600 advances + 4200 penalties + 2310 net payable.
+'                   2320 GOSI payable + 1600 advances + 4200 penalties + 2310 net payable + 2340 salary tax.
 '   PayPayroll      the payment from a bank or a cash box (PAYROLL_PAYMENT): 2310 against it.
 ' Advances: cash vouchers of category ADVANCE carry the employee (AdvanceEmployeeID);
 ' AdvanceBalance = given - paid back in cash - deducted in posted payrolls.
@@ -41,9 +44,10 @@ End Function
 Public Function CalcPayLine(ByVal Basic As Currency, ByVal Housing As Currency, ByVal OtherAllow As Currency, _
                             ByVal Overtime As Currency, ByVal Additions As Currency, ByVal Absence As Currency, _
                             ByVal Advance As Currency, ByVal OtherDed As Currency, ByVal IsSaudi As Boolean, _
-                            ByVal InsuredWage As Currency, _
-                            ByRef Wage As Currency, ByRef GosiEE As Currency, ByRef GosiER As Currency) As Currency
-    ' Returns the net salary; Wage / GosiEE / GosiER are filled.
+                            ByVal InsuredWage As Currency, ByVal TaxExempt As Boolean, _
+                            ByRef Wage As Currency, ByRef GosiEE As Currency, ByRef GosiER As Currency, _
+                            ByRef SalaryTax As Currency) As Currency
+    ' Returns the net salary; Wage / GosiEE / GosiER / SalaryTax are filled.
     Wage = InsuranceWage(Basic, Housing, OtherAllow, InsuredWage, IsEgypt(), Nz(SettingValue("GosiMinWage"), 0), _
                          Nz(SettingValue("GosiMaxWage"), 45000))
     If IsSaudi Then
@@ -53,7 +57,78 @@ Public Function CalcPayLine(ByVal Basic As Currency, ByVal Housing As Currency, 
         GosiEE = 0
         GosiER = Round(Wage * Nz(SettingValue("GosiNonSaudiRate"), 0.02), 2)
     End If
-    CalcPayLine = Basic + Housing + OtherAllow + Overtime + Additions - Absence - Advance - OtherDed - GosiEE
+    SalaryTax = 0
+    If IsEgypt() And Not TaxExempt Then
+        SalaryTax = MonthlySalaryTax(Basic + Housing + OtherAllow + Overtime + Additions - Absence - GosiEE)
+    End If
+    CalcPayLine = Basic + Housing + OtherAllow + Overtime + Additions - Absence - Advance - OtherDed - GosiEE - SalaryTax
+End Function
+
+Public Function MonthlySalaryTax(ByVal Taxable As Currency) As Currency
+    ' The Egyptian salary tax of a month (docs/117): the taxable of the month (after the employee's insurance) x 12,
+    ' less the personal exemption, rounded down to 10, taxed on the brackets, then / 12.
+    Dim annual As Currency
+    annual = Taxable * 12 - Nz(SettingValue("SalaryTaxExemption"), 20000)
+    If annual <= 0 Then Exit Function
+    annual = Int(annual / 10) * 10
+    MonthlySalaryTax = Round(AnnualSalaryTax(annual) / 12, 2)
+End Function
+
+Public Function AnnualSalaryTax(ByVal Income As Currency) As Currency
+    ' The tax of a yearly income on SalaryTaxBrackets in order (UpTo = 0 = the last, with no top). When the income is
+    ' above the FlatAbove of a bracket, the brackets before it are dropped: the income up to its top is taxed at its
+    ' rate (the last such bracket counts), then what is above at the following brackets.
+    Dim rs As DAO.Recordset, tops() As Currency, rates() As Double, flats() As Currency, n As Long, i As Long
+    Dim k As Long, lower As Currency, upper As Currency, tax As Double, lastRate As Double, hasLast As Boolean
+    If Income <= 0 Then Exit Function
+    Set rs = CurrentDb.OpenRecordset("SELECT UpTo, TaxRate, FlatAbove FROM SalaryTaxBrackets ORDER BY UpTo", _
+                                     dbOpenSnapshot, dbSeeChanges)
+    Do Until rs.EOF
+        If Nz(rs!UpTo, 0) > 0 Then
+            n = n + 1
+            ReDim Preserve tops(1 To n)
+            ReDim Preserve rates(1 To n)
+            ReDim Preserve flats(1 To n)
+            tops(n) = rs!UpTo
+            rates(n) = Nz(rs!TaxRate, 0)
+            flats(n) = Nz(rs!FlatAbove, 0)
+        Else
+            hasLast = True
+            lastRate = Nz(rs!TaxRate, 0)
+        End If
+        rs.MoveNext
+    Loop
+    rs.Close
+    If hasLast Then
+        n = n + 1
+        ReDim Preserve tops(1 To n)
+        ReDim Preserve rates(1 To n)
+        ReDim Preserve flats(1 To n)
+        tops(n) = 0
+        rates(n) = lastRate
+        flats(n) = 0
+    End If
+    If n = 0 Then Exit Function
+    For i = 1 To n
+        If flats(i) > 0 And Income > flats(i) Then k = i
+    Next
+    If k > 0 Then
+        upper = Income
+        If tops(k) > 0 And tops(k) < Income Then upper = tops(k)
+        tax = upper * rates(k)
+        lower = upper
+    End If
+    For i = k + 1 To n
+        If Income > lower Then
+            upper = Income
+            If tops(i) > 0 And tops(i) < Income Then upper = tops(i)
+            If upper > lower Then
+                tax = tax + (upper - lower) * rates(i)
+                lower = upper
+            End If
+        End If
+    Next
+    AnnualSalaryTax = Round(tax, 2)
 End Function
 
 Public Function InsuranceWage(ByVal Basic As Currency, ByVal Housing As Currency, ByVal OtherAllow As Currency, _
@@ -81,18 +156,20 @@ End Function
 
 Private Sub SaveLineAmounts(ByVal rs As DAO.Recordset)
     ' Recomputes GOSI and the net of the current record of rs (inside its Edit / AddNew).
-    Dim wage As Currency, ee As Currency, er As Currency
+    Dim wage As Currency, ee As Currency, er As Currency, tax As Currency
     rs!NetPay = CalcPayLine(rs!Basic, rs!Housing, rs!OtherAllow, rs!Overtime, rs!Additions, rs!AbsenceDeduction, _
-                            rs!AdvanceDeduction, rs!OtherDeduction, rs!IsSaudi, Nz(rs!InsuredWage, 0), wage, ee, er)
+                            rs!AdvanceDeduction, rs!OtherDeduction, rs!IsSaudi, Nz(rs!InsuredWage, 0), _
+                            Nz(rs!SalaryTaxExempt, False), wage, ee, er, tax)
     rs!GosiWage = wage
     rs!GosiEmployee = ee
     rs!GosiEmployer = er
+    rs!SalaryTax = tax
 End Sub
 
 Private Sub AddLines(ByVal RunID As Long)
     ' A line for every active employee on payroll, with the advance installment.
     Dim db As DAO.Database, e As DAO.Recordset, l As DAO.Recordset, advance As Currency, room As Currency
-    Dim wage As Currency, ee As Currency, er As Currency
+    Dim wage As Currency, ee As Currency, er As Currency, tax As Currency
     Set db = CurrentDb
     Set e = db.OpenRecordset("SELECT * FROM Employees WHERE OnPayroll <> 0 AND IsActive <> 0 AND BasicSalary > 0 " & _
                              "ORDER BY EmployeeName", dbOpenSnapshot)
@@ -105,6 +182,7 @@ Private Sub AddLines(ByVal RunID As Long)
         l!CostCenterID = e!CostCenterID
         l!IsSaudi = Nz(e!IsSaudi, False)
         l!InsuredWage = Nz(e!InsuredWage, 0)
+        l!SalaryTaxExempt = Nz(e!SalaryTaxExempt, False)
         l!Basic = Nz(e!BasicSalary, 0)
         l!Housing = Nz(e!HousingAllowance, 0)
         l!OtherAllow = Nz(e!TransportAllowance, 0) + Nz(e!OtherAllowance, 0)
@@ -112,7 +190,8 @@ Private Sub AddLines(ByVal RunID As Long)
         ' the advance: the installment (or all of it), not more than the salary leaves
         advance = AdvanceBalance(e!EmployeeID)
         If Nz(e!AdvanceInstallment, 0) > 0 And advance > e!AdvanceInstallment Then advance = e!AdvanceInstallment
-        room = CalcPayLine(l!Basic, l!Housing, l!OtherAllow, 0, 0, 0, 0, 0, l!IsSaudi, l!InsuredWage, wage, ee, er)
+        room = CalcPayLine(l!Basic, l!Housing, l!OtherAllow, 0, 0, 0, 0, 0, l!IsSaudi, l!InsuredWage, l!SalaryTaxExempt, _
+                           wage, ee, er, tax)
         If advance > room Then advance = room
         If advance < 0 Then advance = 0
         l!AdvanceDeduction = advance
@@ -341,6 +420,7 @@ Public Sub PayrollLoad(ByVal frm As Access.Form)
     frm!txtGosiNonSaudi.Value = SettingValue("GosiNonSaudiRate")
     frm!txtGosiMin.Value = SettingValue("GosiMinWage")
     frm!txtGosiMax.Value = SettingValue("GosiMaxWage")
+    frm!txtTaxExemption.Value = SettingValue("SalaryTaxExemption")
     last = DbValue("SELECT TOP 1 PayrollRunID FROM PayrollRuns ORDER BY PayMonth DESC")
     If Not IsNull(last) Then
         PayrollShow frm, CLng(last)
@@ -379,7 +459,7 @@ Public Sub PayrollTotals(ByVal frm As Access.Form)
     If Not rs.EOF Then
         frm!lblTotals.Caption = Tr(rs!LineCount & " ãæÙÝ   ÇáÑæÇÊÈ " & Format$(rs!SumSalaries, "#,##0.00") & "   ÇáÈÏáÇÊ " & _
             Format$(rs!SumAllowances, "#,##0.00") & "   ÎÕã ÇáÓáÝ " & Format$(rs!SumAdvance, "#,##0.00") & "   ÇáÊÃãíäÇÊ " & _
-            Format$(rs!SumGosi, "#,##0.00") & "   ÕÇÝí ÇáÑæÇÊÈ " & Format$(rs!SumNet, "#,##0.00"))
+            Format$(rs!SumGosi, "#,##0.00") & "   ÇáÖÑíÈÉ " & Format$(rs!SumTax, "#,##0.00") & "   ÕÇÝí ÇáÑæÇÊÈ " & Format$(rs!SumNet, "#,##0.00"))
     Else
         frm!lblTotals.Caption = Tr("ÇáãÓíÑ ÈáÇ ÃÓØÑ.")
     End If
@@ -400,15 +480,17 @@ End Sub
 
 Public Sub PayrollLineChanged(ByVal lines As Access.Form)
     ' The subform: GOSI and net of the line as its amounts are typed.
-    Dim wage As Currency, ee As Currency, er As Currency
+    Dim wage As Currency, ee As Currency, er As Currency, tax As Currency
     If lines.NewRecord Then Exit Sub
     lines!NetPay.Value = CalcPayLine(Nz(lines!Basic.Value, 0), Nz(lines!Housing.Value, 0), Nz(lines!OtherAllow.Value, 0), _
                                    Nz(lines!Overtime.Value, 0), Nz(lines!Additions.Value, 0), Nz(lines!AbsenceDeduction.Value, 0), _
                                    Nz(lines!AdvanceDeduction.Value, 0), Nz(lines!OtherDeduction.Value, 0), _
-                                   Nz(lines!IsSaudi.Value, False), Nz(lines!InsuredWage.Value, 0), wage, ee, er)
+                                   Nz(lines!IsSaudi.Value, False), Nz(lines!InsuredWage.Value, 0), _
+                                   Nz(lines!SalaryTaxExempt.Value, False), wage, ee, er, tax)
     lines!GosiWage.Value = wage
     lines!GosiEmployee.Value = ee
     lines!GosiEmployer.Value = er
+    lines!SalaryTax.Value = tax
     If lines.Dirty Then lines.Dirty = False
     PayrollTotals lines.Parent
 End Sub
@@ -511,9 +593,14 @@ Public Sub SaveGosiRates(ByVal frm As Access.Form)
         ShowWarning "ÇáÍÏ ÇáÃÏäì áÃÌÑ ÇáÇÔÊÑÇß ÃßÈÑ ãä ÇáÍÏ ÇáÃÚáì."
         Exit Sub
     End If
+    If Not IsNumeric(frm!txtTaxExemption.Value) Or Nz(frm!txtTaxExemption.Value, 0) < 0 Then
+        ShowWarning "ÇßÊÈ ÇáÅÚÝÇÁ ÇáÔÎÕí ÇáÓäæí áÖÑíÈÉ ßÓÈ ÇáÚãá."
+        Exit Sub
+    End If
     CurrentDb.Execute "UPDATE Settings SET GosiEmployeeRate = " & Str$(frm!txtGosiEE.Value) & ", GosiEmployerRate = " & _
                       Str$(frm!txtGosiER.Value) & ", GosiNonSaudiRate = " & Str$(frm!txtGosiNonSaudi.Value) & _
                       ", GosiMaxWage = " & Str$(frm!txtGosiMax.Value) & ", GosiMinWage = " & Str$(frm!txtGosiMin.Value) & _
+                      ", SalaryTaxExemption = " & Str$(frm!txtTaxExemption.Value) & _
                       " WHERE SettingID = 1", dbFailOnError + dbSeeChanges
     LogAction "GOSI_RATES", "Settings"
     ShowInfo "Êã ÍÝÙ äÓÈ ÇáÊÃãíäÇÊ. ÊõØÈóøÞ Úáì ÇáãÓæÏÇÊ ÚäÏ ÊÚÏíáåÇ Ãæ ÊÑÍíáåÇ."
@@ -557,7 +644,7 @@ End Sub
 Public Function TestPayroll() As Boolean
     Dim passed As Long, failed As Long, report As String, msg As String, ws As DAO.Workspace, inTrans As Boolean
     Dim emp As Long, runID As Long, box As Long, voucher As Long, wage As Currency, ee As Currency, er As Currency
-    Dim net As Currency, pm As Date, adv As Currency
+    Dim net As Currency, pm As Date, adv As Currency, tax As Currency, v As Variant
     Calendar = vbCalGreg
     EnsureTestUser
     g_SilentMode = True
@@ -577,18 +664,29 @@ Public Function TestPayroll() As Boolean
              InsuranceWage(20000, 0, 0, 0, True, 2700, 16700) = 16700 And InsuranceWage(0, 0, 0, 0, True, 2700, 0) = 0, _
              "ÃÌÑ ÇáÇÔÊÑÇß: ÇáÓÚæÏíÉ æãÕÑ æÇáÃÌÑ ÇáãÓÌóøá æÇáÍÏÇä", passed, failed, report
     If Not IsEgypt() And Nz(SettingValue("GosiMinWage"), 0) = 0 Then
-        net = CalcPayLine(5000, 1250, 500, 0, 0, 0, 0, 0, True, 0, wage, ee, er)
-        CheckPay wage = 6250 And ee = Round(6250 * Nz(SettingValue("GosiEmployeeRate"), 0), 2) And net = 6750 - ee, _
+        net = CalcPayLine(5000, 1250, 500, 0, 0, 0, 0, 0, True, 0, False, wage, ee, er, tax)
+        CheckPay wage = 6250 And ee = Round(6250 * Nz(SettingValue("GosiEmployeeRate"), 0), 2) And net = 6750 - ee And tax = 0, _
                  "ÇáÊÃãíäÇÊ ááãæÇØä æÕÇÝí ÇáÑÇÊÈ", passed, failed, report
     End If
-    net = CalcPayLine(50000, 0, 0, 0, 0, 0, 0, 0, False, 0, wage, ee, er)
+    net = CalcPayLine(50000, 0, 0, 0, 0, 0, 0, 0, False, 0, True, wage, ee, er, tax)
     CheckPay (wage = Nz(SettingValue("GosiMaxWage"), 45000) Or Nz(SettingValue("GosiMaxWage"), 45000) = 0) And ee = 0, _
              "ÛíÑ ÇáãæÇØä æÇáÍÏ ÇáÃÚáì ááÃÌÑ", passed, failed, report
+    ' the brackets of law 7 / 2024 (docs/117), put back inside the transaction
+    CurrentDb.Execute "DELETE FROM SalaryTaxBrackets", dbFailOnError + dbSeeChanges
+    For Each v In Array("40000, 0, 0", "55000, 0.1, 600000", "70000, 0.15, 700000", "200000, 0.2, 800000", _
+                        "400000, 0.225, 900000", "1200000, 0.25, 1200000", "0, 0.275, 0")
+        CurrentDb.Execute "INSERT INTO SalaryTaxBrackets (UpTo, TaxRate, FlatAbove) VALUES (" & v & ")", dbFailOnError + dbSeeChanges
+    Next
+    CheckPay AnnualSalaryTax(30000) = 0 And AnnualSalaryTax(100000) = 9750 And AnnualSalaryTax(650000) = 141250 And _
+             AnnualSalaryTax(1500000) = 382500, "ÖÑíÈÉ ßÓÈ ÇáÚãá Úáì ÇáÔÑÇÆÍ æÅáÛÇÁ ãÇ ÞÈáåÇ", passed, failed, report
+    CurrentDb.Execute "UPDATE Settings SET SalaryTaxExemption = 20000 WHERE SettingID = 1", dbFailOnError + dbSeeChanges
+    CheckPay MonthlySalaryTax(10000) = 812.5 And MonthlySalaryTax(2000) = 0, "ÖÑíÈÉ ÇáÔåÑ: ÇáÅÚÝÇÁ ÇáÔÎÕí Ëã ÇáÔÑÇÆÍ / 12", _
+             passed, failed, report
 
     CurrentDb.Execute "UPDATE Employees SET OnPayroll = False", dbFailOnError + dbSeeChanges
     emp = CurrentUserID()
     CurrentDb.Execute "UPDATE Employees SET OnPayroll = True, BasicSalary = 4000, HousingAllowance = 1000, " & _
-                      "TransportAllowance = 400, OtherAllowance = 0, IsSaudi = True, AdvanceInstallment = 500, InsuredWage = 5000 " & _
+                      "TransportAllowance = 400, OtherAllowance = 0, IsSaudi = True, SalaryTaxExempt = True, AdvanceInstallment = 500, InsuredWage = 5000 " & _
                       "WHERE EmployeeID = " & emp, dbFailOnError + dbSeeChanges
     box = Nz(DbValue("SELECT Min(CashBoxID) FROM CashBoxes WHERE IsActive <> 0"), 0)
     adv = AdvanceBalance(emp)

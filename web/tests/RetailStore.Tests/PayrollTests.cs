@@ -97,6 +97,52 @@ public class PayrollTests
         Assert.Equal(2700m, (await s.Payroll.RatesAsync()).MinWage);
     }
 
+    /// <summary>docs/117: the brackets of law 7 of 2024 (the seed rows of SalaryTaxBrackets), as tests/test_salary_tax_eg.py.</summary>
+    private static readonly SalaryTaxBracket[] Law7 =
+    [
+        new(0, 0.275m, 0), new(55000, 0.1m, 600000), new(40000, 0, 0), new(70000, 0.15m, 700000), new(200000, 0.2m, 800000),
+        new(400000, 0.225m, 900000), new(1200000, 0.25m, 1200000),
+    ];
+
+    [Fact]
+    public async Task Egyptian_salary_tax_is_taken_on_the_brackets_after_the_insurance()
+    {
+        Assert.Equal(0m, PayrollService.AnnualSalaryTax(30000, Law7));
+        Assert.Equal(9750m, PayrollService.AnnualSalaryTax(100000, Law7));
+        Assert.Equal(1500.75m, PayrollService.AnnualSalaryTax(55005, Law7));
+        Assert.Equal(141250m, PayrollService.AnnualSalaryTax(650000, Law7));
+        Assert.Equal(128752.5m, PayrollService.AnnualSalaryTax(600010, Law7));
+        Assert.Equal(169000m, PayrollService.AnnualSalaryTax(750000, Law7));
+        Assert.Equal(382500m, PayrollService.AnnualSalaryTax(1500000, Law7));
+        Assert.Equal(812.5m, PayrollService.MonthlySalaryTax(10000, 20000, Law7));
+        Assert.Equal(0m, PayrollService.MonthlySalaryTax(2000, 20000, Law7));
+
+        var eg = new GosiRates(0.11m, 0.1875m, 0, 16700, 2700, FullWage: true, TaxExemption: 20000, TaxBrackets: Law7);
+        var a = PayrollService.CalcPayLine(eg, 12000, 1000, 400, 0, 0, 0, 0, 0, true);
+        Assert.Equal((1474m, 1197.67m, 13400m - 1474m - 1197.67m), (a.GosiEmployee, a.SalaryTax, a.Net));
+        Assert.Equal(0m, PayrollService.CalcPayLine(eg, 12000, 1000, 400, 0, 0, 0, 0, 0, true, 0, taxExempt: true).SalaryTax);
+        Assert.Equal(0m, PayrollService.CalcPayLine(eg with { FullWage = false }, 12000, 1000, 400, 0, 0, 0, 0, 0, true).SalaryTax);
+
+        using var s = new Store();
+        await using (var db = s.Db.CreateDbContext())
+        {
+            var st = db.Settings.First(x => x.SettingID == 1);
+            (st.CountryCode, st.GosiEmployeeRate, st.GosiEmployerRate, st.GosiNonSaudiRate, st.GosiMinWage, st.GosiMaxWage) =
+                ("EG", 0.11m, 0.1875m, 0m, 2700m, 16700m);
+            db.Employees.First(e => e.EmployeeID == TestDb.Admin.EmployeeID).BasicSalary = 12000;
+            await db.SaveChangesAsync();
+        }
+        Assert.Equal(7, (await s.Payroll.RatesAsync()).TaxBrackets!.Count);
+        Assert.Equal("اكتب الإعفاء الشخصي السنوي لضريبة كسب العمل.",
+                     (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 0.11m, 0.1875m, 0, 16700, 2700, -1)).Message);
+        var pm = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddDays(-1);
+        var run = await s.Payroll.CreateAsync(TestDb.Admin, pm);
+        var view = (await s.Payroll.RunAsync(run.Id))!;
+        Assert.Equal(1197.67m, view.Lines.Single().SalaryTax);
+        Assert.Equal(1197.67m, view.Totals.SumTax);
+        Assert.Equal(13400m - 1474m - 1197.67m - view.Lines.Single().AdvanceDeduction, view.Lines.Single().NetPay);
+    }
+
     [Fact]
     public async Task A_payroll_is_made_posted_paid_and_taken_back_as_in_access()
     {
@@ -168,7 +214,7 @@ public class PayrollTests
         Assert.Equal("النسبة بين 0% و 100%.", (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 1, 0.1m, 0.02m, 45000)).Message);
         Assert.Equal("اكتب الحد الأعلى للأجر الخاضع (0 = بلا حد).", (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 0.1m, 0.1m, 0.02m, -1)).Message);
         Assert.Equal(SaveStatus.Saved, (await s.Payroll.SaveGosiRatesAsync(TestDb.Admin, 0.1m, 0.12m, 0.03m, 0)).Status);
-        Assert.Equal(new GosiRates(0.1m, 0.12m, 0.03m, 0), (await s.Payroll.RatesAsync()) with { MinWage = 0, FullWage = false });
+        Assert.Equal(new GosiRates(0.1m, 0.12m, 0.03m, 0), (await s.Payroll.RatesAsync()) with { MinWage = 0, FullWage = false, TaxExemption = 0, TaxBrackets = null });
         Assert.Equal(1m, PayrollService.CalcPayLine(await s.Payroll.RatesAsync(), 100000, 0, 0, 0, 0, 0, 0, 0, true).Wage / 100000);
     }
 

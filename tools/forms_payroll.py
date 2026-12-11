@@ -9,7 +9,7 @@ from forms_sales import LOCKED, grid_row, header_labels
 
 EDITABLE = ("Overtime", "Additions", "AbsenceDeduction", "AdvanceDeduction", "OtherDeduction", "Notes")
 LINE_TITLES = ["الموظف", "الأساسي", "السكن", "بدلات أخرى", "الإضافي", "مكافآت", "غياب", "سلفة", "جزاءات",
-               "التأمينات", "الصافي", "ملاحظات"]
+               "التأمينات", "الضريبة", "الصافي", "ملاحظات"]
 RUN_ROWS = ("SELECT PayrollRunID, Format(PayMonth, 'yyyy/mm') & '  ' & IIf(Status = 'DRAFT', 'مسودة', "
             "IIf(PaidAmount <> 0, 'مرحَّل ومصروف', 'مرحَّل')) FROM PayrollRuns ORDER BY PayMonth DESC")
 PAID_FROM = "BANK;من البنك;CASHBOX;من صندوق"
@@ -21,12 +21,12 @@ def layout_payroll_lines() -> Tuple[FormModel, list]:
                   record_source="SELECT * FROM PayrollLines WHERE PayrollRunID = 0 ORDER BY EmployeeName", allow_add=False)
     m.form_props = {"DefaultView": 1, "ScrollBars": 2, "Cycle": 0}
     money = {"Format": "#,##0.00"}
-    cols = [("EmployeeName", 4.4, dict(LOCKED)), ("Basic", 2.0, {**LOCKED, **money}),
+    cols = [("EmployeeName", 3.6, dict(LOCKED)), ("Basic", 2.0, {**LOCKED, **money}),
             ("Housing", 2.0, {**LOCKED, **money}), ("OtherAllow", 2.0, {**LOCKED, **money}),
             ("Overtime", 1.8, dict(money)), ("Additions", 1.8, dict(money)), ("AbsenceDeduction", 1.8, dict(money)),
             ("AdvanceDeduction", 1.8, dict(money)), ("OtherDeduction", 1.8, dict(money)),
-            ("GosiEmployee", 1.8, {**LOCKED, **money}), ("NetPay", 2.2, {**LOCKED, **money, "FontBold": True}),
-            ("Notes", 2.2, {})]
+            ("GosiEmployee", 1.8, {**LOCKED, **money}), ("SalaryTax", 1.6, {**LOCKED, **money}),
+            ("NetPay", 2.2, {**LOCKED, **money, "FontBold": True}), ("Notes", 1.3, {})]
     heads = grid_row(m, [(f, f, w, props, ["AfterUpdate"] if f in EDITABLE else []) for f, w, props in cols], row_h)
     m.form_events = ["BeforeUpdate", "AfterUpdate"]          # the audit trail of the edited lines (modAudit)
     m.code = ["Private Sub Form_BeforeUpdate(Cancel As Integer)", '    AuditFormBefore Me, "PayrollLines", "PayrollLineID"',
@@ -82,7 +82,8 @@ def layout_payroll(heads) -> FormModel:
                                   ("txtGosiER", "حصة المنشأة (مواطن)", 2.5, "0.00%"),
                                   ("txtGosiNonSaudi", "المنشأة (غير مواطن)", 2.5, "0.00%"),
                                   ("txtGosiMin", "الحد الأدنى للأجر", 2.3, "#,##0"),
-                                  ("txtGosiMax", "الحد الأعلى للأجر", 2.3, "#,##0")]:
+                                  ("txtGosiMax", "الحد الأعلى للأجر", 2.3, "#,##0"),
+                                  ("txtTaxExemption", "إعفاء الضريبة السنوي", 2.2, "#,##0")]:
         c = m.add(Control("text", name, x, cm(17.15), cm(w), cm(0.8), {"Format": fmt}))
         labelled(m, name, caption, c)
         x += cm(w) + cm(0.2)

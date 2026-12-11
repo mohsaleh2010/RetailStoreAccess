@@ -216,7 +216,7 @@ public static partial class SeedData
         db.Employees.AddRange(
             new Employees { EmployeeID = 1, EmployeeName = "مدير النظام", JobTitle = "مدير النظام", Username = "admin", RoleID = 1, MaxDiscountPercent = 1m, MustChangePassword = true, IsActive = true }
         );
-        // Screens: 87 rows
+        // Screens: 88 rows
         db.Screens.AddRange(
             new Screens { ScreenName = "frmPOS", ScreenTitle = "نقطة البيع (المحلات)", ModuleName = "المبيعات", SortOrder = (short)10, PermissionKey = "SALES_POS", HasAdd = true, HasEdit = false, HasDelete = false, ScreenTitleEn = "Point of sale (shops)", ModuleNameEn = "Sales" },
             new Screens { ScreenName = "frmTouchPOS", ScreenTitle = "نقطة البيع (المطاعم)", ModuleName = "المبيعات", SortOrder = (short)20, PermissionKey = "SALES_POS", HasAdd = true, HasEdit = false, HasDelete = false, ScreenTitleEn = "Point of sale (restaurants)", ModuleNameEn = "Sales" },
@@ -282,29 +282,30 @@ public static partial class SeedData
             new Screens { ScreenName = "frmDepreciation", ScreenTitle = "الإهلاك الشهري", ModuleName = "الحسابات", SortOrder = (short)620, PermissionKey = "FIXED_ASSETS", HasAdd = true, HasEdit = false, HasDelete = true, ScreenTitleEn = "Monthly depreciation", ModuleNameEn = "Accounting" },
             new Screens { ScreenName = "frmAssetChanges", ScreenTitle = "إعادة تقييم الأصول ونقلها", ModuleName = "الحسابات", SortOrder = (short)630, PermissionKey = "FIXED_ASSETS", HasAdd = true, HasEdit = false, HasDelete = true, ScreenTitleEn = "Fixed asset revaluation and transfer", ModuleNameEn = "Accounting" },
             new Screens { ScreenName = "frmPayroll", ScreenTitle = "مسير الرواتب", ModuleName = "الحسابات", SortOrder = (short)640, PermissionKey = "PAYROLL", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Payroll", ModuleNameEn = "Accounting" },
-            new Screens { ScreenName = "frmCostCenters", ScreenTitle = "مراكز التكلفة والفروع", ModuleName = "الحسابات", SortOrder = (short)650, PermissionKey = "JOURNAL", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Cost centers and branches", ModuleNameEn = "Accounting" },
-            new Screens { ScreenName = "frmBudget", ScreenTitle = "الموازنة التقديرية", ModuleName = "الحسابات", SortOrder = (short)660, PermissionKey = "BUDGET", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Budget", ModuleNameEn = "Accounting" },
-            new Screens { ScreenName = "frmCurrencies", ScreenTitle = "العملات", ModuleName = "الحسابات", SortOrder = (short)670, PermissionKey = "CURRENCIES", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Currencies", ModuleNameEn = "Accounting" },
-            new Screens { ScreenName = "frmSalesReps", ScreenTitle = "المندوبين", ModuleName = "المبيعات", SortOrder = (short)680, PermissionKey = "SALES_REPS", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Sales reps", ModuleNameEn = "Sales" },
-            new Screens { ScreenName = "frmRepTargets", ScreenTitle = "أهداف المندوبين", ModuleName = "المبيعات", SortOrder = (short)690, PermissionKey = "SALES_REPS", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Sales rep targets", ModuleNameEn = "Sales" },
-            new Screens { ScreenName = "frmCommissions", ScreenTitle = "عمولات المندوبين", ModuleName = "المبيعات", SortOrder = (short)700, PermissionKey = "SALES_REPS", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Sales rep commissions", ModuleNameEn = "Sales" },
-            new Screens { ScreenName = "frmCurrencyRates", ScreenTitle = "أسعار العملات", ModuleName = "الحسابات", SortOrder = (short)710, PermissionKey = "CURRENCIES", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Exchange rates", ModuleNameEn = "Accounting" },
-            new Screens { ScreenName = "frmAllocation", ScreenTitle = "ربط السداد بالفواتير", ModuleName = "العملاء", SortOrder = (short)720, PermissionKey = "CUSTOMER_PAYMENTS", HasAdd = true, HasEdit = false, HasDelete = true, ScreenTitleEn = "Match payments to invoices", ModuleNameEn = "Customers" },
-            new Screens { ScreenName = "frmReportCenter", ScreenTitle = "التقارير", ModuleName = "التقارير", SortOrder = (short)730, PermissionKey = "REPORTS", HasAdd = false, HasEdit = false, HasDelete = false, ScreenTitleEn = "Reports", ModuleNameEn = "Reports" },
-            new Screens { ScreenName = "frmSearch", ScreenTitle = "البحث", ModuleName = "النظام", SortOrder = (short)740, HasAdd = false, HasEdit = false, HasDelete = false, ScreenTitleEn = "Search", ModuleNameEn = "System" },
-            new Screens { ScreenName = "frmSettings", ScreenTitle = "إعدادات المحل", ModuleName = "النظام", SortOrder = (short)750, PermissionKey = "SETTINGS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "Store settings", ModuleNameEn = "System" },
-            new Screens { ScreenName = "frmUsers", ScreenTitle = "المستخدمون", ModuleName = "النظام", SortOrder = (short)760, PermissionKey = "USERS", HasAdd = true, HasEdit = true, HasDelete = false, ScreenTitleEn = "Users", ModuleNameEn = "System" },
-            new Screens { ScreenName = "frmRoles", ScreenTitle = "الأدوار والصلاحيات", ModuleName = "النظام", SortOrder = (short)770, PermissionKey = "USERS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "Roles and permissions", ModuleNameEn = "System" },
-            new Screens { ScreenName = "frmUserScreens", ScreenTitle = "صلاحيات الشاشات للمستخدمين", ModuleName = "النظام", SortOrder = (short)780, PermissionKey = "USERS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "Screen permissions of users", ModuleNameEn = "System" },
-            new Screens { ScreenName = "frmAuditLog", ScreenTitle = "سجل التدقيق", ModuleName = "النظام", SortOrder = (short)790, PermissionKey = "AUDIT_LOG", HasAdd = false, HasEdit = false, HasDelete = false, ScreenTitleEn = "Audit trail", ModuleNameEn = "System" },
-            new Screens { ScreenName = "frmBackup", ScreenTitle = "النسخ الاحتياطي", ModuleName = "النظام", SortOrder = (short)800, PermissionKey = "BACKUP", HasAdd = false, HasEdit = false, HasDelete = false, ScreenTitleEn = "Backup", ModuleNameEn = "System" },
-            new Screens { ScreenName = "frmSqlServer", ScreenTitle = "قاعدة البيانات على SQL Server", ModuleName = "النظام", SortOrder = (short)810, PermissionKey = "SQL_SERVER", HasAdd = false, HasEdit = false, HasDelete = false, ScreenTitleEn = "SQL Server database", ModuleNameEn = "System" },
-            new Screens { ScreenName = "frmOfficeSync", ScreenTitle = "مهام المكتب", ModuleName = "النظام", SortOrder = (short)820, PermissionKey = "OFFICE_SYNC", HasAdd = false, HasEdit = false, HasDelete = false, ScreenTitleEn = "Office tasks", ModuleNameEn = "System" },
-            new Screens { ScreenName = "frmEnglishNames", ScreenTitle = "الأسماء الإنجليزية", ModuleName = "النظام", SortOrder = (short)830, PermissionKey = "SETTINGS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "English names", ModuleNameEn = "System" },
-            new Screens { ScreenName = "frmEInvoices", ScreenTitle = "الفاتورة الإلكترونية", ModuleName = "المبيعات", SortOrder = (short)840, PermissionKey = "EINVOICE", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "E-invoicing", ModuleNameEn = "Sales" },
-            new Screens { ScreenName = "frmZatcaSetup", ScreenTitle = "إعداد ربط منصة فاتورة", ModuleName = "النظام", SortOrder = (short)850, PermissionKey = "SETTINGS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "Fatoora connection setup", ModuleNameEn = "System" },
-            new Screens { ScreenName = "frmEtaSetup", ScreenTitle = "إعداد ربط منظومة الإيصال الإلكتروني", ModuleName = "النظام", SortOrder = (short)860, PermissionKey = "SETTINGS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "E-receipt connection setup", ModuleNameEn = "System" },
-            new Screens { ScreenName = "frmInstallments", ScreenTitle = "البيع بالتقسيط", ModuleName = "العملاء", SortOrder = (short)870, PermissionKey = "INSTALLMENTS", HasAdd = true, HasEdit = false, HasDelete = true, ScreenTitleEn = "Instalment sales", ModuleNameEn = "Customers" }
+            new Screens { ScreenName = "frmSalaryTaxBrackets", ScreenTitle = "شرائح ضريبة كسب العمل", ModuleName = "الحسابات", SortOrder = (short)650, PermissionKey = "PAYROLL", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Salary tax brackets", ModuleNameEn = "Accounting" },
+            new Screens { ScreenName = "frmCostCenters", ScreenTitle = "مراكز التكلفة والفروع", ModuleName = "الحسابات", SortOrder = (short)660, PermissionKey = "JOURNAL", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Cost centers and branches", ModuleNameEn = "Accounting" },
+            new Screens { ScreenName = "frmBudget", ScreenTitle = "الموازنة التقديرية", ModuleName = "الحسابات", SortOrder = (short)670, PermissionKey = "BUDGET", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Budget", ModuleNameEn = "Accounting" },
+            new Screens { ScreenName = "frmCurrencies", ScreenTitle = "العملات", ModuleName = "الحسابات", SortOrder = (short)680, PermissionKey = "CURRENCIES", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Currencies", ModuleNameEn = "Accounting" },
+            new Screens { ScreenName = "frmSalesReps", ScreenTitle = "المندوبين", ModuleName = "المبيعات", SortOrder = (short)690, PermissionKey = "SALES_REPS", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Sales reps", ModuleNameEn = "Sales" },
+            new Screens { ScreenName = "frmRepTargets", ScreenTitle = "أهداف المندوبين", ModuleName = "المبيعات", SortOrder = (short)700, PermissionKey = "SALES_REPS", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Sales rep targets", ModuleNameEn = "Sales" },
+            new Screens { ScreenName = "frmCommissions", ScreenTitle = "عمولات المندوبين", ModuleName = "المبيعات", SortOrder = (short)710, PermissionKey = "SALES_REPS", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Sales rep commissions", ModuleNameEn = "Sales" },
+            new Screens { ScreenName = "frmCurrencyRates", ScreenTitle = "أسعار العملات", ModuleName = "الحسابات", SortOrder = (short)720, PermissionKey = "CURRENCIES", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Exchange rates", ModuleNameEn = "Accounting" },
+            new Screens { ScreenName = "frmAllocation", ScreenTitle = "ربط السداد بالفواتير", ModuleName = "العملاء", SortOrder = (short)730, PermissionKey = "CUSTOMER_PAYMENTS", HasAdd = true, HasEdit = false, HasDelete = true, ScreenTitleEn = "Match payments to invoices", ModuleNameEn = "Customers" },
+            new Screens { ScreenName = "frmReportCenter", ScreenTitle = "التقارير", ModuleName = "التقارير", SortOrder = (short)740, PermissionKey = "REPORTS", HasAdd = false, HasEdit = false, HasDelete = false, ScreenTitleEn = "Reports", ModuleNameEn = "Reports" },
+            new Screens { ScreenName = "frmSearch", ScreenTitle = "البحث", ModuleName = "النظام", SortOrder = (short)750, HasAdd = false, HasEdit = false, HasDelete = false, ScreenTitleEn = "Search", ModuleNameEn = "System" },
+            new Screens { ScreenName = "frmSettings", ScreenTitle = "إعدادات المحل", ModuleName = "النظام", SortOrder = (short)760, PermissionKey = "SETTINGS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "Store settings", ModuleNameEn = "System" },
+            new Screens { ScreenName = "frmUsers", ScreenTitle = "المستخدمون", ModuleName = "النظام", SortOrder = (short)770, PermissionKey = "USERS", HasAdd = true, HasEdit = true, HasDelete = false, ScreenTitleEn = "Users", ModuleNameEn = "System" },
+            new Screens { ScreenName = "frmRoles", ScreenTitle = "الأدوار والصلاحيات", ModuleName = "النظام", SortOrder = (short)780, PermissionKey = "USERS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "Roles and permissions", ModuleNameEn = "System" },
+            new Screens { ScreenName = "frmUserScreens", ScreenTitle = "صلاحيات الشاشات للمستخدمين", ModuleName = "النظام", SortOrder = (short)790, PermissionKey = "USERS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "Screen permissions of users", ModuleNameEn = "System" },
+            new Screens { ScreenName = "frmAuditLog", ScreenTitle = "سجل التدقيق", ModuleName = "النظام", SortOrder = (short)800, PermissionKey = "AUDIT_LOG", HasAdd = false, HasEdit = false, HasDelete = false, ScreenTitleEn = "Audit trail", ModuleNameEn = "System" },
+            new Screens { ScreenName = "frmBackup", ScreenTitle = "النسخ الاحتياطي", ModuleName = "النظام", SortOrder = (short)810, PermissionKey = "BACKUP", HasAdd = false, HasEdit = false, HasDelete = false, ScreenTitleEn = "Backup", ModuleNameEn = "System" },
+            new Screens { ScreenName = "frmSqlServer", ScreenTitle = "قاعدة البيانات على SQL Server", ModuleName = "النظام", SortOrder = (short)820, PermissionKey = "SQL_SERVER", HasAdd = false, HasEdit = false, HasDelete = false, ScreenTitleEn = "SQL Server database", ModuleNameEn = "System" },
+            new Screens { ScreenName = "frmOfficeSync", ScreenTitle = "مهام المكتب", ModuleName = "النظام", SortOrder = (short)830, PermissionKey = "OFFICE_SYNC", HasAdd = false, HasEdit = false, HasDelete = false, ScreenTitleEn = "Office tasks", ModuleNameEn = "System" },
+            new Screens { ScreenName = "frmEnglishNames", ScreenTitle = "الأسماء الإنجليزية", ModuleName = "النظام", SortOrder = (short)840, PermissionKey = "SETTINGS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "English names", ModuleNameEn = "System" },
+            new Screens { ScreenName = "frmEInvoices", ScreenTitle = "الفاتورة الإلكترونية", ModuleName = "المبيعات", SortOrder = (short)850, PermissionKey = "EINVOICE", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "E-invoicing", ModuleNameEn = "Sales" },
+            new Screens { ScreenName = "frmZatcaSetup", ScreenTitle = "إعداد ربط منصة فاتورة", ModuleName = "النظام", SortOrder = (short)860, PermissionKey = "SETTINGS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "Fatoora connection setup", ModuleNameEn = "System" },
+            new Screens { ScreenName = "frmEtaSetup", ScreenTitle = "إعداد ربط منظومة الإيصال الإلكتروني", ModuleName = "النظام", SortOrder = (short)870, PermissionKey = "SETTINGS", HasAdd = false, HasEdit = true, HasDelete = false, ScreenTitleEn = "E-receipt connection setup", ModuleNameEn = "System" },
+            new Screens { ScreenName = "frmInstallments", ScreenTitle = "البيع بالتقسيط", ModuleName = "العملاء", SortOrder = (short)880, PermissionKey = "INSTALLMENTS", HasAdd = true, HasEdit = false, HasDelete = true, ScreenTitleEn = "Instalment sales", ModuleNameEn = "Customers" }
         );
         // Categories: 1 rows
         db.Categories.AddRange(
@@ -363,6 +364,16 @@ public static partial class SeedData
         db.Customers.AddRange(
             new Customers { CustomerID = 1, CustomerName = "عميل نقدي", AllowCredit = false, IsSystem = true, CustomerNameEn = "Cash customer" }
         );
+        // SalaryTaxBrackets: 7 rows
+        db.SalaryTaxBrackets.AddRange(
+            new SalaryTaxBrackets { BracketID = 1, UpTo = 40000m, TaxRate = 0m, FlatAbove = 0m },
+            new SalaryTaxBrackets { BracketID = 2, UpTo = 55000m, TaxRate = 0.1m, FlatAbove = 600000m },
+            new SalaryTaxBrackets { BracketID = 3, UpTo = 70000m, TaxRate = 0.15m, FlatAbove = 700000m },
+            new SalaryTaxBrackets { BracketID = 4, UpTo = 200000m, TaxRate = 0.2m, FlatAbove = 800000m },
+            new SalaryTaxBrackets { BracketID = 5, UpTo = 400000m, TaxRate = 0.225m, FlatAbove = 900000m },
+            new SalaryTaxBrackets { BracketID = 6, UpTo = 1200000m, TaxRate = 0.25m, FlatAbove = 1200000m },
+            new SalaryTaxBrackets { BracketID = 7, UpTo = 0m, TaxRate = 0.275m, FlatAbove = 0m }
+        );
         // ExpenseTypes: 9 rows
         db.ExpenseTypes.AddRange(
             new ExpenseTypes { ExpenseTypeID = 1, ExpenseTypeName = "الإيجار", ExpenseTypeNameEn = "Rent" },
@@ -375,7 +386,7 @@ public static partial class SeedData
             new ExpenseTypes { ExpenseTypeID = 8, ExpenseTypeName = "المستلزمات", ExpenseTypeNameEn = "Supplies" },
             new ExpenseTypes { ExpenseTypeID = 9, ExpenseTypeName = "مصروفات أخرى", ExpenseTypeNameEn = "Other expenses" }
         );
-        // Accounts: 89 rows
+        // Accounts: 90 rows
         db.Accounts.AddRange(
             new Accounts { AccountCode = 1, AccountName = "الأصول", AccountType = "ASSET", IsPosting = false, IsSystem = true, AccountNameEn = "Assets" },
             new Accounts { AccountCode = 11, AccountName = "الأصول المتداولة", AccountType = "ASSET", ParentCode = 1, IsPosting = false, IsSystem = true, AccountNameEn = "Current assets" },
@@ -418,6 +429,7 @@ public static partial class SeedData
             new Accounts { AccountCode = 2310, AccountName = "رواتب وأجور مستحقة", AccountType = "LIABILITY", ParentCode = 21, IsPosting = true, IsSystem = true, AccountNameEn = "Salaries and wages payable" },
             new Accounts { AccountCode = 2320, AccountName = "التأمينات الاجتماعية المستحقة", AccountType = "LIABILITY", ParentCode = 21, IsPosting = true, IsSystem = true, AccountNameEn = "Social insurance payable" },
             new Accounts { AccountCode = 2330, AccountName = "عمولات مستحقة للمندوبين", AccountType = "LIABILITY", ParentCode = 21, IsPosting = true, IsSystem = true, AccountNameEn = "Sales rep commissions payable" },
+            new Accounts { AccountCode = 2340, AccountName = "ضريبة كسب العمل المستحقة", AccountType = "LIABILITY", ParentCode = 21, IsPosting = true, IsSystem = true, AccountNameEn = "Salary tax payable" },
             new Accounts { AccountCode = 2400, AccountName = "دفعات مقدمة من العملاء", AccountType = "LIABILITY", ParentCode = 21, IsPosting = true, IsSystem = false, AccountNameEn = "Customer advances" },
             new Accounts { AccountCode = 2500, AccountName = "قروض قصيرة الأجل", AccountType = "LIABILITY", ParentCode = 21, IsPosting = true, IsSystem = false, AccountNameEn = "Short-term loans" },
             new Accounts { AccountCode = 2600, AccountName = "الزكاة المستحقة", AccountType = "LIABILITY", ParentCode = 21, IsPosting = true, IsSystem = false, AccountNameEn = "Zakat payable" },

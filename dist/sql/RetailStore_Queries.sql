@@ -2392,7 +2392,7 @@ CREATE OR ALTER VIEW [dbo].[qryPayrollTotals] AS
 SELECT PayrollRunID, Sum(Basic + Housing - AbsenceDeduction) AS SumSalaries,
        Sum(OtherAllow + Overtime + Additions) AS SumAllowances, Sum(GosiEmployer) AS SumGosiER,
        Sum(GosiEmployee + GosiEmployer) AS SumGosi, Sum(AdvanceDeduction) AS SumAdvance,
-       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet, Count(*) AS LineCount
+       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet, Sum(SalaryTax) AS SumTax, Count(*) AS LineCount
 FROM [dbo].[PayrollLines]
 GROUP BY PayrollRunID;
 GO
@@ -2401,7 +2401,7 @@ CREATE OR ALTER VIEW [dbo].[qryPayrollCenterTotals] AS
 SELECT PayrollRunID, IIF(CostCenterID Is Null, 0, CostCenterID) AS CenterKey,
        Sum(Basic + Housing - AbsenceDeduction) AS SumSalaries, Sum(OtherAllow + Overtime + Additions) AS SumAllowances,
        Sum(GosiEmployer) AS SumGosiER, Sum(GosiEmployee + GosiEmployer) AS SumGosi, Sum(AdvanceDeduction) AS SumAdvance,
-       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet
+       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet, Sum(SalaryTax) AS SumTax
 FROM [dbo].[PayrollLines]
 GROUP BY PayrollRunID, IIF(CostCenterID Is Null, 0, CostCenterID);
 GO
@@ -2434,6 +2434,10 @@ UNION ALL
 SELECT N'PAYROLL' AS SourceType, r.PayrollRunID AS SourceID, r.RunNumber AS SourceNumber, r.PayMonth AS SourceDate, N'مسير الرواتب' AS Party, 7 + 10 * t.CenterKey AS LineOrder, 2310 AS AccountCode, CAST(0 AS MONEY) AS Debit, t.SumNet AS Credit, N'صافي الرواتب' AS LineText, t.CenterKey AS CostCenter
 FROM [dbo].[PayrollRuns] AS r INNER JOIN [dbo].[qryPayrollCenterTotals] AS t ON r.PayrollRunID = t.PayrollRunID
 WHERE r.Status = N'POSTED' AND t.SumNet <> 0
+UNION ALL
+SELECT N'PAYROLL' AS SourceType, r.PayrollRunID AS SourceID, r.RunNumber AS SourceNumber, r.PayMonth AS SourceDate, N'مسير الرواتب' AS Party, 8 + 10 * t.CenterKey AS LineOrder, 2340 AS AccountCode, CAST(0 AS MONEY) AS Debit, t.SumTax AS Credit, N'ضريبة كسب العمل' AS LineText, t.CenterKey AS CostCenter
+FROM [dbo].[PayrollRuns] AS r INNER JOIN [dbo].[qryPayrollCenterTotals] AS t ON r.PayrollRunID = t.PayrollRunID
+WHERE r.Status = N'POSTED' AND t.SumTax <> 0
 UNION ALL
 SELECT N'PAYROLL_PAYMENT' AS SourceType, r.PayrollRunID AS SourceID, r.RunNumber AS SourceNumber, r.PaidDate AS SourceDate, N'صرف الرواتب' AS Party, 1 AS LineOrder, 2310 AS AccountCode, r.PaidAmount AS Debit, CAST(0 AS MONEY) AS Credit, N'صافي الرواتب' AS LineText, 0 AS CostCenter
 FROM [dbo].[PayrollRuns] AS r
@@ -2602,7 +2606,7 @@ CREATE OR ALTER VIEW [dbo].[PayrollSheetQuery] AS
 -- مسير الرواتب المختار بأسطر الموظفين
 SELECT r.PayrollRunID, r.RunNumber, r.PayMonth, r.Status, l.EmployeeName, l.Basic, l.Housing, l.OtherAllow, l.Overtime,
        l.Additions, l.Basic + l.Housing + l.OtherAllow + l.Overtime + l.Additions AS Gross, l.AbsenceDeduction,
-       l.AdvanceDeduction, l.OtherDeduction, l.GosiEmployee, l.GosiEmployer, l.NetPay
+       l.AdvanceDeduction, l.OtherDeduction, l.GosiEmployee, l.GosiEmployer, l.SalaryTax, l.NetPay
 FROM [dbo].[PayrollRuns] AS r INNER JOIN [dbo].[PayrollLines] AS l ON r.PayrollRunID = l.PayrollRunID CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE r.PayrollRunID = qp.[qp_PayrollRunID];
 GO
@@ -2613,6 +2617,16 @@ SELECT r.PayMonth, l.EmployeeName, e.NationalID, l.GosiWage, l.GosiEmployee, l.G
 FROM ([dbo].[PayrollRuns] AS r INNER JOIN [dbo].[PayrollLines] AS l ON r.PayrollRunID = l.PayrollRunID)
      INNER JOIN [dbo].[Employees] AS e ON l.EmployeeID = e.EmployeeID CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE r.Status = N'POSTED' AND l.GosiEmployee + l.GosiEmployer <> 0 AND r.PayMonth >= qp.[qp_PeriodStart] AND r.PayMonth < qp.[qp_PeriodEnd];
+GO
+CREATE OR ALTER VIEW [dbo].[SalaryTaxQuery] AS
+-- ضريبة كسب العمل من المسيرات المرحَّلة: لكل شهر وموظف (docs/117)
+SELECT r.PayMonth, l.EmployeeName, e.NationalID,
+       l.Basic + l.Housing + l.OtherAllow + l.Overtime + l.Additions - l.AbsenceDeduction AS TaxGross,
+       l.GosiEmployee, l.Basic + l.Housing + l.OtherAllow + l.Overtime + l.Additions - l.AbsenceDeduction - l.GosiEmployee AS TaxBase,
+       l.SalaryTax
+FROM ([dbo].[PayrollRuns] AS r INNER JOIN [dbo].[PayrollLines] AS l ON r.PayrollRunID = l.PayrollRunID)
+     INNER JOIN [dbo].[Employees] AS e ON l.EmployeeID = e.EmployeeID CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE r.Status = N'POSTED' AND l.SalaryTax <> 0 AND r.PayMonth >= qp.[qp_PeriodStart] AND r.PayMonth < qp.[qp_PeriodEnd];
 GO
 CREATE OR ALTER VIEW [dbo].[ChequesQuery] AS
 -- الشيكات الواردة والصادرة مع العميل أو المورد وحالتها
@@ -5463,7 +5477,7 @@ CREATE OR ALTER VIEW [en].[qryPayrollTotals] AS
 SELECT PayrollRunID, Sum(Basic + Housing - AbsenceDeduction) AS SumSalaries,
        Sum(OtherAllow + Overtime + Additions) AS SumAllowances, Sum(GosiEmployer) AS SumGosiER,
        Sum(GosiEmployee + GosiEmployer) AS SumGosi, Sum(AdvanceDeduction) AS SumAdvance,
-       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet, Count(*) AS LineCount
+       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet, Sum(SalaryTax) AS SumTax, Count(*) AS LineCount
 FROM [dbo].[PayrollLines]
 GROUP BY PayrollRunID;
 GO
@@ -5472,7 +5486,7 @@ CREATE OR ALTER VIEW [en].[qryPayrollCenterTotals] AS
 SELECT PayrollRunID, IIF(CostCenterID Is Null, 0, CostCenterID) AS CenterKey,
        Sum(Basic + Housing - AbsenceDeduction) AS SumSalaries, Sum(OtherAllow + Overtime + Additions) AS SumAllowances,
        Sum(GosiEmployer) AS SumGosiER, Sum(GosiEmployee + GosiEmployer) AS SumGosi, Sum(AdvanceDeduction) AS SumAdvance,
-       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet
+       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet, Sum(SalaryTax) AS SumTax
 FROM [dbo].[PayrollLines]
 GROUP BY PayrollRunID, IIF(CostCenterID Is Null, 0, CostCenterID);
 GO
@@ -5505,6 +5519,10 @@ UNION ALL
 SELECT N'PAYROLL' AS SourceType, r.PayrollRunID AS SourceID, r.RunNumber AS SourceNumber, r.PayMonth AS SourceDate, N'Payroll' AS Party, 7 + 10 * t.CenterKey AS LineOrder, 2310 AS AccountCode, CAST(0 AS MONEY) AS Debit, t.SumNet AS Credit, N'Net salaries' AS LineText, t.CenterKey AS CostCenter
 FROM [dbo].[PayrollRuns] AS r INNER JOIN [en].[qryPayrollCenterTotals] AS t ON r.PayrollRunID = t.PayrollRunID
 WHERE r.Status = N'POSTED' AND t.SumNet <> 0
+UNION ALL
+SELECT N'PAYROLL' AS SourceType, r.PayrollRunID AS SourceID, r.RunNumber AS SourceNumber, r.PayMonth AS SourceDate, N'Payroll' AS Party, 8 + 10 * t.CenterKey AS LineOrder, 2340 AS AccountCode, CAST(0 AS MONEY) AS Debit, t.SumTax AS Credit, N'Salary tax' AS LineText, t.CenterKey AS CostCenter
+FROM [dbo].[PayrollRuns] AS r INNER JOIN [en].[qryPayrollCenterTotals] AS t ON r.PayrollRunID = t.PayrollRunID
+WHERE r.Status = N'POSTED' AND t.SumTax <> 0
 UNION ALL
 SELECT N'PAYROLL_PAYMENT' AS SourceType, r.PayrollRunID AS SourceID, r.RunNumber AS SourceNumber, r.PaidDate AS SourceDate, N'Salary payment' AS Party, 1 AS LineOrder, 2310 AS AccountCode, r.PaidAmount AS Debit, CAST(0 AS MONEY) AS Credit, N'Net salaries' AS LineText, 0 AS CostCenter
 FROM [dbo].[PayrollRuns] AS r
@@ -5673,7 +5691,7 @@ CREATE OR ALTER VIEW [en].[PayrollSheetQuery] AS
 -- مسير الرواتب المختار بأسطر الموظفين
 SELECT r.PayrollRunID, r.RunNumber, r.PayMonth, r.Status, l.EmployeeName, l.Basic, l.Housing, l.OtherAllow, l.Overtime,
        l.Additions, l.Basic + l.Housing + l.OtherAllow + l.Overtime + l.Additions AS Gross, l.AbsenceDeduction,
-       l.AdvanceDeduction, l.OtherDeduction, l.GosiEmployee, l.GosiEmployer, l.NetPay
+       l.AdvanceDeduction, l.OtherDeduction, l.GosiEmployee, l.GosiEmployer, l.SalaryTax, l.NetPay
 FROM [dbo].[PayrollRuns] AS r INNER JOIN [dbo].[PayrollLines] AS l ON r.PayrollRunID = l.PayrollRunID CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE r.PayrollRunID = qp.[qp_PayrollRunID];
 GO
@@ -5684,6 +5702,16 @@ SELECT r.PayMonth, l.EmployeeName, e.NationalID, l.GosiWage, l.GosiEmployee, l.G
 FROM ([dbo].[PayrollRuns] AS r INNER JOIN [dbo].[PayrollLines] AS l ON r.PayrollRunID = l.PayrollRunID)
      INNER JOIN [dbo].[Employees] AS e ON l.EmployeeID = e.EmployeeID CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE r.Status = N'POSTED' AND l.GosiEmployee + l.GosiEmployer <> 0 AND r.PayMonth >= qp.[qp_PeriodStart] AND r.PayMonth < qp.[qp_PeriodEnd];
+GO
+CREATE OR ALTER VIEW [en].[SalaryTaxQuery] AS
+-- ضريبة كسب العمل من المسيرات المرحَّلة: لكل شهر وموظف (docs/117)
+SELECT r.PayMonth, l.EmployeeName, e.NationalID,
+       l.Basic + l.Housing + l.OtherAllow + l.Overtime + l.Additions - l.AbsenceDeduction AS TaxGross,
+       l.GosiEmployee, l.Basic + l.Housing + l.OtherAllow + l.Overtime + l.Additions - l.AbsenceDeduction - l.GosiEmployee AS TaxBase,
+       l.SalaryTax
+FROM ([dbo].[PayrollRuns] AS r INNER JOIN [dbo].[PayrollLines] AS l ON r.PayrollRunID = l.PayrollRunID)
+     INNER JOIN [dbo].[Employees] AS e ON l.EmployeeID = e.EmployeeID CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE r.Status = N'POSTED' AND l.SalaryTax <> 0 AND r.PayMonth >= qp.[qp_PeriodStart] AND r.PayMonth < qp.[qp_PeriodEnd];
 GO
 CREATE OR ALTER VIEW [en].[ChequesQuery] AS
 -- الشيكات الواردة والصادرة مع العميل أو المورد وحالتها
@@ -6204,5 +6232,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'2802e29c108b' AS Version;
+SELECT N'59cee182af1b' AS Version;
 GO

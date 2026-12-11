@@ -25,11 +25,11 @@ Option Explicit
 
 Private Const MIRROR_LAYOUT As Boolean = False
 Private Const EP As String = "[Event Procedure]"
-Private Const FORM_NAMES As String = "frmMain,frmProducts,frmCustomers,frmSuppliers,frmExpenses,frmCurrencies,frmCurrencyRates,frmSalesReps,frmRepTargets,frmRouteStops,frmRepPrices,frmRecurring,frmUsers,frmCostCenters,frmEmployeePay,frmCategories,frmUnits,frmProductUnits,frmPriceLists,frmPromotions,frmCoupons,frmPriceListItems,frmExpenseTypes,frmCashBoxes,frmCashBoxUsers,frmWarehouses,frmStockParties,frmBanks,frmAccounts,frmSettings," & _
-    "frmLabelSettings,frmSearch,frmReportCenter,frmPOSLines,frmPOS,frmReturnLines,frmSalesReturn,frmCustomerPayment,frmSalesInvoice,frmPurchaseLines,frmPurchaseInvoice,frmPurchaseReturnLines,frmPurchaseReturn,frmSupplierPayment,frmPurchaseView,frmInventory,frmStockCountLines,frmStockCount,frmStockTransferLines,frmStockTransfer,frmStockDocumentLines,frmStockDocument,frmStockNoteLines,frmStockNote," & _
-    "frmLogin,frmChangePassword,frmRolePermLines,frmRoles,frmUserScreenLines,frmUserScreens,frmActivation,frmBackup,frmLabelLines,frmBarcodeLabels,frmTouchLines,frmTouchPOS,frmTouchPay,frmCafePOS,frmCafeItem,frmTreasury,frmCashVoucher,frmCashClosing,frmCashTransfers,frmJournal,frmJournalEntry,frmManualLines,frmManualEntry,frmLedger,frmFinancials,frmPeriodClosing,frmFiscalPeriods,frmVatReturn,frmAging," & _
-    "frmAllocation,frmBankTx,frmBankRecon,frmCheques,frmAssets,frmDepreciation,frmAssetChanges,frmPayrollLines,frmPayroll,frmBudgetLines,frmBudget,frmAccounting,frmAuditLog,frmCommissionLines,frmCommissions,frmEnglishNameLines,frmEnglishNames,frmEInvoices,frmZatcaSetup,frmEtaSetup,frmOpeningAccountLines,frmOpeningCustomers,frmOpeningSuppliers,frmOpeningBoxes,frmOpeningBanks,frmOpeningStock," & _
-    "frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments"
+Private Const FORM_NAMES As String = "frmMain,frmProducts,frmCustomers,frmSuppliers,frmExpenses,frmCurrencies,frmCurrencyRates,frmSalesReps,frmRepTargets,frmRouteStops,frmRepPrices,frmRecurring,frmUsers,frmCostCenters,frmEmployeePay,frmCategories,frmUnits,frmProductUnits,frmPriceLists,frmPromotions,frmCoupons,frmSalaryTaxBrackets,frmPriceListItems,frmExpenseTypes,frmCashBoxes,frmCashBoxUsers,frmWarehouses,frmStockParties,frmBanks," & _
+    "frmAccounts,frmSettings,frmLabelSettings,frmSearch,frmReportCenter,frmPOSLines,frmPOS,frmReturnLines,frmSalesReturn,frmCustomerPayment,frmSalesInvoice,frmPurchaseLines,frmPurchaseInvoice,frmPurchaseReturnLines,frmPurchaseReturn,frmSupplierPayment,frmPurchaseView,frmInventory,frmStockCountLines,frmStockCount,frmStockTransferLines,frmStockTransfer,frmStockDocumentLines,frmStockDocument," & _
+    "frmStockNoteLines,frmStockNote,frmLogin,frmChangePassword,frmRolePermLines,frmRoles,frmUserScreenLines,frmUserScreens,frmActivation,frmBackup,frmLabelLines,frmBarcodeLabels,frmTouchLines,frmTouchPOS,frmTouchPay,frmCafePOS,frmCafeItem,frmTreasury,frmCashVoucher,frmCashClosing,frmCashTransfers,frmJournal,frmJournalEntry,frmManualLines,frmManualEntry,frmLedger,frmFinancials,frmPeriodClosing," & _
+    "frmFiscalPeriods,frmVatReturn,frmAging,frmAllocation,frmBankTx,frmBankRecon,frmCheques,frmAssets,frmDepreciation,frmAssetChanges,frmPayrollLines,frmPayroll,frmBudgetLines,frmBudget,frmAccounting,frmAuditLog,frmCommissionLines,frmCommissions,frmEnglishNameLines,frmEnglishNames,frmEInvoices,frmZatcaSetup,frmEtaSetup,frmOpeningAccountLines,frmOpeningCustomers,frmOpeningSuppliers,frmOpeningBoxes," & _
+    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments"
 
 Private m_frm As Access.Form
 Private m_tmpName As String
@@ -597,6 +597,7 @@ Private Sub BuildAllForms()
     BuildForm_frmPriceLists
     BuildForm_frmPromotions
     BuildForm_frmCoupons
+    BuildForm_frmSalaryTaxBrackets
     BuildForm_frmPriceListItems
     BuildForm_frmExpenseTypes
     BuildForm_frmCashBoxes
@@ -3086,6 +3087,8 @@ Private Sub BuildForm_frmEmployeePay()
     c.OnClick = EP
     Set c = AddButton("btnPayroll", "„”Ì— «·—Ê« »", 3175, 1021, 1701, 482, "secondary")
     c.OnClick = EP
+    Set c = AddButton("btnTaxBrackets", "‘—«∆Õ «·÷—Ì»…", 4989, 1021, 1701, 482, "secondary")
+    c.OnClick = EP
     Set c = AddButton("btnClose", "≈€·«ﬁ", 13721, 1021, 1361, 482, "secondary")
     c.OnClick = EP
     Set c = AddLabel("lblSearch", "»ÕÀ (F3)", 227, 1701, 3118, 284, 9, False, CLR_MUTED, "", 0)
@@ -3129,18 +3132,22 @@ Private Sub BuildForm_frmEmployeePay()
     SetCtlProp c, "ControlTipText", "0 = „‰ «·—« »∫ „’—: «·√Ã— «·„”ÃÛ¯· ›Ì «· √„Ì‰« "
     SetCtlProp c, "StatusBarText", "0 = „‰ «·—« »∫ „’—: «·√Ã— «·„”ÃÛ¯· ›Ì «· √„Ì‰« "
     Set c = AddLabel("lblInsuredWage", "√Ã— «·«‘ —«ﬂ ›Ì «· √„Ì‰« ", 10376, 3969, 1701, 425, 10, False, CLR_MUTED, "InsuredWage", 0)
-    Set c = AddText("HireDate", "HireDate", 7201, 4536, 2948, 425)
+    Set c = AddCheck("SalaryTaxExempt", "SalaryTaxExempt", 7201, 4621)
+    SetCtlProp c, "ControlTipText", "„’—: ·«  ıÕ”» ⁄·ÌÂ ÷—Ì»… ﬂ”» «·⁄„·"
+    SetCtlProp c, "StatusBarText", "„’—: ·«  ıÕ”» ⁄·ÌÂ ÷—Ì»… ﬂ”» «·⁄„·"
+    Set c = AddLabel("lblSalaryTaxExempt", "„⁄›Ï „‰ ÷—Ì»… ﬂ”» «·⁄„·", 5443, 4536, 1701, 425, 10, False, CLR_MUTED, "SalaryTaxExempt", 0)
+    Set c = AddText("HireDate", "HireDate", 12134, 4536, 2948, 425)
     SetCtlProp c, "Format", "yyyy/mm/dd"
-    Set c = AddLabel("lblHireDate", " «—ÌŒ «· ⁄ÌÌ‰", 5443, 4536, 1701, 425, 10, False, CLR_MUTED, "HireDate", 0)
-    Set c = AddText("NationalID", "NationalID", 12134, 4536, 2948, 425)
-    Set c = AddLabel("lblNationalID", "—ﬁ„ «·ÂÊÌ… / «·≈ﬁ«„…", 10376, 4536, 1701, 425, 10, False, CLR_MUTED, "NationalID", 0)
-    Set c = AddText("IBAN", "IBAN", 7201, 5103, 2948, 425)
-    Set c = AddLabel("lblIBAN", "¬Ì»«‰ «·„ÊŸ›", 5443, 5103, 1701, 425, 10, False, CLR_MUTED, "IBAN", 0)
-    Set c = AddCombo("CostCenterID", "CostCenterID", 12134, 5103, 2948, 425, "SELECT c.CostCenterID, c.CenterName FROM [@CostCenters] AS c WHERE c.IsActive <> 0 ORDER BY c.CenterCode", 2, "0;3402")
+    Set c = AddLabel("lblHireDate", " «—ÌŒ «· ⁄ÌÌ‰", 10376, 4536, 1701, 425, 10, False, CLR_MUTED, "HireDate", 0)
+    Set c = AddText("NationalID", "NationalID", 7201, 5103, 2948, 425)
+    Set c = AddLabel("lblNationalID", "—ﬁ„ «·ÂÊÌ… / «·≈ﬁ«„…", 5443, 5103, 1701, 425, 10, False, CLR_MUTED, "NationalID", 0)
+    Set c = AddText("IBAN", "IBAN", 12134, 5103, 2948, 425)
+    Set c = AddLabel("lblIBAN", "¬Ì»«‰ «·„ÊŸ›", 10376, 5103, 1701, 425, 10, False, CLR_MUTED, "IBAN", 0)
+    Set c = AddCombo("CostCenterID", "CostCenterID", 7201, 5670, 2948, 425, "SELECT c.CostCenterID, c.CenterName FROM [@CostCenters] AS c WHERE c.IsActive <> 0 ORDER BY c.CenterCode", 2, "0;3402")
     SetCtlProp c, "ControlTipText", "„»Ì⁄« Â Ê„”Ì— —« »Â ⁄·Ï Â–« «·„—ﬂ“"
     SetCtlProp c, "StatusBarText", "„»Ì⁄« Â Ê„”Ì— —« »Â ⁄·Ï Â–« «·„—ﬂ“"
-    Set c = AddLabel("lblCostCenterID", "„—ﬂ“ «· ﬂ·›…", 10376, 5103, 1701, 425, 10, False, CLR_MUTED, "CostCenterID", 0)
-    Set c = AddLabel("lblPayNote", "«· √„Ì‰«  ⁄·Ï √Ã— «·«‘ —«ﬂ (0 = „‰ «·—« »): «·„Ê«ÿ‰ »Õ’ Ì «·„ÊŸ› Ê«·„‰‘√…° Ê€Ì—Â »Õ’… «·„‰‘√…", 5443, 5670, 9639, 425, 10, True, CLR_ACCENT, "", 0)
+    Set c = AddLabel("lblCostCenterID", "„—ﬂ“ «· ﬂ·›…", 5443, 5670, 1701, 425, 10, False, CLR_MUTED, "CostCenterID", 0)
+    Set c = AddLabel("lblPayNote", "«· √„Ì‰«  ⁄·Ï √Ã— «·«‘ —«ﬂ (0 = „‰ «·—« »): «·„Ê«ÿ‰ »Õ’ Ì «·„ÊŸ› Ê«·„‰‘√…° Ê€Ì—Â »Õ’… «·„‰‘√…", 10376, 5670, 4706, 425, 9, False, CLR_MUTED, "", 0)
     Set c = AddLabel("lblStatus", " ", 5443, 6350, 9639, 340, 10, True, CLR_MUTED, "", 0)
     m_frm.OnLoad = EP
     m_frm.OnCurrent = EP
@@ -3179,6 +3186,9 @@ Private Sub BuildForm_frmEmployeePay()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnPayroll_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmPayroll"", 0" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnTaxBrackets_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmSalaryTaxBrackets""" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnClose_Click()" & vbCrLf
     s = s & "    FormAction Me, ""CLOSE""" & vbCrLf
@@ -3917,6 +3927,104 @@ Private Sub BuildForm_frmCoupons()
     Exit Sub
 EH:
     AbortForm "frmCoupons", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmSalaryTaxBrackets()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmSalaryTaxBrackets", "‘—«∆Õ ÷—Ì»… ﬂ”» «·⁄„·", "SELECT * FROM SalaryTaxBrackets", 15309, 8222, True, True, True, _
+              "KIND=LIST|TABLE=SalaryTaxBrackets|PK=BracketID|LIST=SELECT t.BracketID, IIf(t.UpTo = 0, '»·« Õœ', Format(t.UpTo, '#,##0')) AS [Õ Ï œŒ· ”‰ÊÌ], Format(t.TaxRate, '0.0%') AS [‰”»… «·÷—Ì»…], t.FlatAbove AS [Ìı·€Ï „« ﬁ»·Â« ›Êﬁ] FROM SalaryTaxBrackets AS t WHERE ({ACTIVE}) AND ({SEARCH}) ORDER BY t.TaxRate, t.UpTo|SEARCH=t.Notes|UNIQUE=UpTo"
+    Set c = AddRect("boxTitle", 0, 0, 15309, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE8D7), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "‘—«∆Õ ÷—Ì»… ﬂ”» «·⁄„·", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "‘—«∆Õ «·÷—Ì»… ⁄·Ï «·„— »«  ›Ì „’—: «·œŒ· «·”‰ÊÌ »⁄œ «· √„Ì‰«  Ê«·≈⁄›«¡ «·‘Œ’Ì Ìıﬁ”Û¯„ ⁄·ÌÂ« »«· — Ì»", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddButton("btnNew", "ÃœÌœ", 227, 1021, 1361, 482, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnSave", "Õ›Ÿ", 1701, 1021, 1361, 482, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnUndo", " —«Ã⁄", 3175, 1021, 1361, 482, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnDelete", "Õ–›", 4649, 1021, 1361, 482, "danger")
+    c.OnClick = EP
+    Set c = AddButton("btnClose", "≈€·«ﬁ", 13721, 1021, 1361, 482, "secondary")
+    c.OnClick = EP
+    Set c = AddLabel("lblSearch", "»ÕÀ (F3)", 227, 1701, 3118, 284, 9, False, CLR_MUTED, "", 0)
+    Set c = AddLabel("lblCount", " ", 3402, 1701, 1815, 284, 9, False, CLR_MUTED, "", 3)
+    Set c = AddText("txtSearch", "", 227, 1985, 4990, 454)
+    c.OnChange = EP
+    Set c = AddList("lstItems", 227, 2551, 4990, 5387, 4, "0;1474;1134;1474", True)
+    c.AfterUpdate = EP
+    Set c = AddText("UpTo", "UpTo", 7201, 1701, 2948, 425)
+    SetCtlProp c, "Format", "#,##0.00"
+    SetCtlProp c, "ControlTipText", "0 = »·« Õœ √⁄·Ï («·‘—ÌÕ… «·√ŒÌ—…)"
+    SetCtlProp c, "StatusBarText", "0 = »·« Õœ √⁄·Ï («·‘—ÌÕ… «·√ŒÌ—…)"
+    Set c = AddLabel("lblUpTo", "Õ Ï œŒ· ”‰ÊÌ", 5443, 1701, 1701, 425, 10, False, CLR_MUTED, "UpTo", 0)
+    Set c = AddText("TaxRate", "TaxRate", 12134, 1701, 2948, 425)
+    SetCtlProp c, "Format", "0.00%"
+    Set c = AddLabel("lblTaxRate", "‰”»… «·÷—Ì»…", 10376, 1701, 1701, 425, 10, False, CLR_MUTED, "TaxRate", 0)
+    Set c = AddText("FlatAbove", "FlatAbove", 7201, 2268, 2948, 425)
+    SetCtlProp c, "Format", "#,##0.00"
+    SetCtlProp c, "ControlTipText", "≈–« “«œ «·œŒ· «·”‰ÊÌ ⁄·ÌÂ Õı”»  «·÷—Ì»… „‰ √Ê· Ã‰ÌÂ »‰”»… Â–Â «·‘—ÌÕ…∫ 0 = ·«"
+    SetCtlProp c, "StatusBarText", "≈–« “«œ «·œŒ· «·”‰ÊÌ ⁄·ÌÂ Õı”»  «·÷—Ì»… „‰ √Ê· Ã‰ÌÂ »‰”»… Â–Â «·‘—ÌÕ…∫ 0 = ·«"
+    Set c = AddLabel("lblFlatAbove", "Ìı·€Ï „« ﬁ»·Â« ≈–« “«œ «·œŒ· ⁄·Ï", 5443, 2268, 1701, 425, 10, False, CLR_MUTED, "FlatAbove", 0)
+    Set c = AddText("Notes", "Notes", 7201, 2835, 7881, 425)
+    Set c = AddLabel("lblNotes", "„·«ÕŸ« ", 5443, 2835, 1701, 425, 10, False, CLR_MUTED, "Notes", 0)
+    Set c = AddLabel("lblTaxNote", "„’— ›ﬁÿ: «·œŒ· «·”‰ÊÌ = (’«›Ì «·—« » «·Œ«÷⁄ »⁄œ «· √„Ì‰«  ◊ 12) - «·≈⁄›«¡ «·‘Œ’Ì° „ﬁ—»« ·√œ‰Ï 10", 5443, 3402, 9639, 425, 10, True, CLR_ACCENT, "", 0)
+    Set c = AddLabel("lblStatus", " ", 5443, 4082, 9639, 340, 10, True, CLR_MUTED, "", 0)
+    m_frm.OnLoad = EP
+    m_frm.OnCurrent = EP
+    m_frm.BeforeUpdate = EP
+    m_frm.AfterUpdate = EP
+    m_frm.OnError = EP
+    m_frm.OnKeyDown = EP
+    m_frm.OnUnload = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    FormLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_Current()" & vbCrLf
+    s = s & "    FormCurrent Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_BeforeUpdate(Cancel As Integer)" & vbCrLf
+    s = s & "    Cancel = Not FormBeforeUpdate(Me)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_AfterUpdate()" & vbCrLf
+    s = s & "    FormAfterUpdate Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_Error(DataErr As Integer, Response As Integer)" & vbCrLf
+    s = s & "    Response = FormError(Me, DataErr)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)" & vbCrLf
+    s = s & "    FormKeyDown Me, KeyCode, Shift" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_Unload(Cancel As Integer)" & vbCrLf
+    s = s & "    Cancel = Not FormUnload(Me)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnNew_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""NEW""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSave_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""SAVE""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnUndo_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""UNDO""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDelete_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""DELETE""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""CLOSE""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub txtSearch_Change()" & vbCrLf
+    s = s & "    RefreshList Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstItems_AfterUpdate()" & vbCrLf
+    s = s & "    ListPick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmSalaryTaxBrackets", s
+    Exit Sub
+EH:
+    AbortForm "frmSalaryTaxBrackets", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildForm_frmPriceListItems()
@@ -10529,52 +10637,57 @@ Private Sub BuildForm_frmPayrollLines()
     SetFormProp "DefaultView", 1
     SetFormProp "ScrollBars", 2
     SetFormProp "Cycle", 0
-    Set c = AddText("EmployeeName", "EmployeeName", 28, 0, 2495, 425)
+    Set c = AddText("EmployeeName", "EmployeeName", 28, 0, 2041, 425)
     SetCtlProp c, "Locked", True
     c.BackColor = CLR_LOCKED
     SetCtlProp c, "TabStop", False
-    Set c = AddText("Basic", "Basic", 2551, 0, 1134, 425)
-    SetCtlProp c, "Locked", True
-    c.BackColor = CLR_LOCKED
-    SetCtlProp c, "TabStop", False
-    SetCtlProp c, "Format", "#,##0.00"
-    Set c = AddText("Housing", "Housing", 3713, 0, 1134, 425)
+    Set c = AddText("Basic", "Basic", 2097, 0, 1134, 425)
     SetCtlProp c, "Locked", True
     c.BackColor = CLR_LOCKED
     SetCtlProp c, "TabStop", False
     SetCtlProp c, "Format", "#,##0.00"
-    Set c = AddText("OtherAllow", "OtherAllow", 4875, 0, 1134, 425)
+    Set c = AddText("Housing", "Housing", 3259, 0, 1134, 425)
     SetCtlProp c, "Locked", True
     c.BackColor = CLR_LOCKED
     SetCtlProp c, "TabStop", False
     SetCtlProp c, "Format", "#,##0.00"
-    Set c = AddText("Overtime", "Overtime", 6037, 0, 1021, 425)
-    SetCtlProp c, "Format", "#,##0.00"
-    c.AfterUpdate = EP
-    Set c = AddText("Additions", "Additions", 7086, 0, 1021, 425)
-    SetCtlProp c, "Format", "#,##0.00"
-    c.AfterUpdate = EP
-    Set c = AddText("AbsenceDeduction", "AbsenceDeduction", 8135, 0, 1021, 425)
-    SetCtlProp c, "Format", "#,##0.00"
-    c.AfterUpdate = EP
-    Set c = AddText("AdvanceDeduction", "AdvanceDeduction", 9184, 0, 1021, 425)
-    SetCtlProp c, "Format", "#,##0.00"
-    c.AfterUpdate = EP
-    Set c = AddText("OtherDeduction", "OtherDeduction", 10233, 0, 1021, 425)
-    SetCtlProp c, "Format", "#,##0.00"
-    c.AfterUpdate = EP
-    Set c = AddText("GosiEmployee", "GosiEmployee", 11282, 0, 1021, 425)
+    Set c = AddText("OtherAllow", "OtherAllow", 4421, 0, 1134, 425)
     SetCtlProp c, "Locked", True
     c.BackColor = CLR_LOCKED
     SetCtlProp c, "TabStop", False
     SetCtlProp c, "Format", "#,##0.00"
-    Set c = AddText("NetPay", "NetPay", 12331, 0, 1247, 425)
+    Set c = AddText("Overtime", "Overtime", 5583, 0, 1021, 425)
+    SetCtlProp c, "Format", "#,##0.00"
+    c.AfterUpdate = EP
+    Set c = AddText("Additions", "Additions", 6632, 0, 1021, 425)
+    SetCtlProp c, "Format", "#,##0.00"
+    c.AfterUpdate = EP
+    Set c = AddText("AbsenceDeduction", "AbsenceDeduction", 7681, 0, 1021, 425)
+    SetCtlProp c, "Format", "#,##0.00"
+    c.AfterUpdate = EP
+    Set c = AddText("AdvanceDeduction", "AdvanceDeduction", 8730, 0, 1021, 425)
+    SetCtlProp c, "Format", "#,##0.00"
+    c.AfterUpdate = EP
+    Set c = AddText("OtherDeduction", "OtherDeduction", 9779, 0, 1021, 425)
+    SetCtlProp c, "Format", "#,##0.00"
+    c.AfterUpdate = EP
+    Set c = AddText("GosiEmployee", "GosiEmployee", 10828, 0, 1021, 425)
+    SetCtlProp c, "Locked", True
+    c.BackColor = CLR_LOCKED
+    SetCtlProp c, "TabStop", False
+    SetCtlProp c, "Format", "#,##0.00"
+    Set c = AddText("SalaryTax", "SalaryTax", 11877, 0, 907, 425)
+    SetCtlProp c, "Locked", True
+    c.BackColor = CLR_LOCKED
+    SetCtlProp c, "TabStop", False
+    SetCtlProp c, "Format", "#,##0.00"
+    Set c = AddText("NetPay", "NetPay", 12812, 0, 1247, 425)
     c.FontBold = True
     SetCtlProp c, "Locked", True
     c.BackColor = CLR_LOCKED
     SetCtlProp c, "TabStop", False
     SetCtlProp c, "Format", "#,##0.00"
-    Set c = AddText("Notes", "Notes", 13606, 0, 1247, 425)
+    Set c = AddText("Notes", "Notes", 14087, 0, 737, 425)
     c.AfterUpdate = EP
     m_frm.BeforeUpdate = EP
     m_frm.AfterUpdate = EP
@@ -10638,18 +10751,19 @@ Private Sub BuildForm_frmPayroll()
     Set c = AddText("txtRunID", "", 15139, 907, 113, 227)
     SetCtlProp c, "Visible", False
     Set c = AddLabel("lblState", " ", 227, 1899, 14855, 340, 11, True, CLR_PRIMARY, "", 0)
-    Set c = AddLabel("lblCol1", "«·„ÊŸ›", 255, 2325, 2495, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol2", "«·√”«”Ì", 2778, 2325, 1134, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol3", "«·”ﬂ‰", 3940, 2325, 1134, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol4", "»œ·«  √Œ—Ï", 5102, 2325, 1134, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol5", "«·≈÷«›Ì", 6264, 2325, 1021, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol6", "„ﬂ«›¬ ", 7313, 2325, 1021, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol7", "€Ì«»", 8362, 2325, 1021, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol8", "”·›…", 9411, 2325, 1021, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol9", "Ã“«¡« ", 10460, 2325, 1021, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol10", "«· √„Ì‰« ", 11509, 2325, 1021, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol11", "«·’«›Ì", 12558, 2325, 1247, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol12", "„·«ÕŸ« ", 13833, 2325, 1247, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol1", "«·„ÊŸ›", 255, 2325, 2041, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol2", "«·√”«”Ì", 2324, 2325, 1134, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol3", "«·”ﬂ‰", 3486, 2325, 1134, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol4", "»œ·«  √Œ—Ï", 4648, 2325, 1134, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol5", "«·≈÷«›Ì", 5810, 2325, 1021, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol6", "„ﬂ«›¬ ", 6859, 2325, 1021, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol7", "€Ì«»", 7908, 2325, 1021, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol8", "”·›…", 8957, 2325, 1021, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol9", "Ã“«¡« ", 10006, 2325, 1021, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol10", "«· √„Ì‰« ", 11055, 2325, 1021, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol11", "«·÷—Ì»…", 12104, 2325, 907, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol12", "«·’«›Ì", 13039, 2325, 1247, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol13", "„·«ÕŸ« ", 14314, 2325, 737, 312, 9, True, CLR_MUTED, "", 2)
     Set c = AddSubform("subLines", "frmPayrollLines", 227, 2665, 14855, 5330)
     Set c = AddLabel("lblTotals", " ", 227, 8108, 14855, 369, 10, True, CLR_PRIMARY, "", 0)
     Set c = AddText("txtPaidDate", "", 227, 8845, 1588, 454)
@@ -10687,7 +10801,10 @@ Private Sub BuildForm_frmPayroll()
     Set c = AddText("txtGosiMax", "", 8278, 9724, 1304, 454)
     SetCtlProp c, "Format", "#,##0"
     Set c = AddLabel("lblGosiMax", "«·Õœ «·√⁄·Ï ··√Ã—", 8278, 9412, 1304, 284, 9, False, CLR_MUTED, "txtGosiMax", 0)
-    Set c = AddButton("btnSaveGosi", "Õ›Ÿ ‰”» «· √„Ì‰« ", 9695, 9724, 2041, 454, "secondary")
+    Set c = AddText("txtTaxExemption", "", 9695, 9724, 1247, 454)
+    SetCtlProp c, "Format", "#,##0"
+    Set c = AddLabel("lblTaxExemption", "≈⁄›«¡ «·÷—Ì»… «·”‰ÊÌ", 9695, 9412, 1247, 284, 9, False, CLR_MUTED, "txtTaxExemption", 0)
+    Set c = AddButton("btnSaveGosi", "Õ›Ÿ ‰”» «· √„Ì‰« ", 11055, 9724, 2041, 454, "secondary")
     c.OnClick = EP
     Set c = AddButton("btnClose", "—ÃÊ⁄", 13608, 9724, 1474, 454, "secondary")
     c.OnClick = EP

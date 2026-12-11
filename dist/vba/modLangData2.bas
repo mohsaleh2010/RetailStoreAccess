@@ -15,6 +15,10 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "ßã ÍÈÉ (ÇáæÍÏÉ ÇáÕÛÑì ááÕäİ) İí åĞå ÇáæÍÏÉº ãËÇá: ßÑÊæäÉ", "How many pieces (the smallest unit) are in this unit, example: carton"
+    LangAdd "áÇ ÊæÌÏ ÇÔÊÑÇßÇÊ ÊÃãíäÇÊ İí ãÓíÑÇÊ ãÑÍóøáÉ İí åĞå ÇáİÊÑÉ", "No social insurance contributions in posted payrolls in this period"
+    LangAdd "áÇ íÊÛíÑ ÑŞã ÍÓÇÈ ãÍİæÙ. ÃäÔÆ ÍÓÇÈğÇ ÌÏíÏğÇ æÚØøá ÇáŞÏíã", "A saved account number does not change. Create a new account and deactivate the old one"
+    LangAdd "áßá ÚãáÉ ÓÚÑ æÇÍÏ İí Çáíæãº ÚãáÉ ÇáÈÑäÇãÌ áÇ ÊÍÊÇÌ ÓÚÑğÇ", "Each currency has one rate a day, the program currency needs no rate"
     LangAdd "ááÃÕá äŞá İí íæã ÅÚÇÏÉ ÇáÊŞííã Ãæ ÈÚÏå: ÇÍĞİ ÇáäŞá ÃæáğÇ", "The asset has a transfer on or after the revaluation day: delete the transfer first"
     LangAdd "áã ÊõÚíóøä ßáãÉ ãÑæÑ ÈÚÏ¡ æáÇ íÓÊØíÚ åĞÇ ÇáãÓÊÎÏã ÇáÏÎæá", "No password is set yet, and this user cannot log in"
     LangAdd "ÇáÇÓÊÚÇÏÉ ÊÍÊÇÌ ÕáÇÍíÉ dbcreator Ãæ sysadmin Úáì ÇáÎÇÏã", "A restore needs the dbcreator or sysadmin role on the server"
@@ -52,6 +56,7 @@ Private Sub D2_1()
     LangAdd "ÍÑßÉ ÇáÔíß ãØÇÈŞÉ İí ÊÓæíÉ ÈäßíÉ: ÃáÛö ãØÇÈŞÊåÇ ÃæáğÇ", "The cheque move is matched in a bank reconciliation: unmatch it first"
     LangAdd "Õäİ ÈáÇ ãæÑÏ äÔØ áã íÏÎá: ÍÏøÏ ãæÑÏå İí ÔÇÔÉ ÇáãäÊÌÇÊ", "products without an active supplier were left out: set their supplier on the products screen"
     LangAdd "ŞíÏ áßá ÚãáíÉ ãÑÈæØ ÈÃÕáåÇ: ÇİÊÍ ÇáŞíÏ Ãæ ÃÕá ÇáÚãáíÉ", "One entry for each transaction, linked to its source: open the entry or the source transaction"
+    LangAdd "áÇ ÊæÌÏ ÖÑíÈÉ ßÓÈ Úãá İí ãÓíÑÇÊ ãÑÍóøáÉ İí åĞå ÇáİÊÑÉ", "There is no salary tax in posted payrolls in this period"
     LangAdd "ãÈíÚÇÊ ÇáãÓÊÎÏã æãÔÊÑíÇÊå æÍÑßÇÊå ãä åĞÇ ÇáãÎÒäº İÇÑÛ", "The sales, purchases and moves of the user use this warehouse, empty"
     LangAdd "ÅáÛÇÁ ÃãÑ ÇáÔÑÇÁ¿ áÇ íÈŞì ãÇ áã íõÓÊáã ãäå ÊÍÊ ÇáØáÈ", "Cancel the purchase order? What was not received is no longer on order"
     LangAdd "ÇáÍÓÇÈ ÇáÑÆíÓí ÇáĞí íÊÈÚå (äæÚ ÇáÍÓÇÈ íÊÈÚå ÊáŞÇÆíğÇ", "The main account it belongs to (the account type follows it automatically"
@@ -130,14 +135,14 @@ Private Sub D2_1()
     LangAdd "ÇŞÊÑÇÍ ÇáÔÑÇÁ: ÇáÃÕäÇİ ÇáÊí æÕáÊ áÍÏ ÅÚÇÏÉ ÇáØáÈ", "Purchase suggestion: products at their reorder level"
     LangAdd "ÇáÕÛíÑº ÓÚÑ ÇáæÓØ Ãæ ÇáßÈíÑ íÌÚá ááãÔÑæÈ ÃÍÌÇãğÇ", "small, a medium or large price gives the drink sizes"
     LangAdd "ÇáãÎÒä ÇáĞí ÊõÍãóøá ãäå ÇáÓíÇÑÉ ÛíÑ ãÎÒä ÇáÓíÇÑÉ", "The van cannot load from itself"
+End Sub
+
+Private Sub D2_2()
     LangAdd "ÇáåÏİ ÇáÔåÑí áÕÇİí ãÈíÚÇÊ ßá ãäÏæÈ (ÈÏæä ÇáÖÑíÈÉ", "The monthly target for the net sales of each sales rep (without VAT"
     LangAdd "ÊõÚÏóøá ÃÓØÑ ÇáãÓæÏÉ İŞØ. ÃÚÏ ÇáÚÑÖ áãÓæÏÉ ÃæáğÇ", "Only the lines of a draft are changed. Return the quotation to a draft first"
     LangAdd "ÛíÑ ãÊÇÍ İí ãáİ ACCDE. ÛíøÑ ßáãÉ ÇáãÑæÑ ãä äÓÎÊß", "Not available in an ACCDE file. Change the password from your copy"
     LangAdd "áÊÕÍíÍ ÇáßãíÉ ÇáÂä ÇÓÊÎÏã ÇáÌÑÏ Ãæ ÇáÅÖÇİÉ/ÇáÎÕã", "To correct the quantity now use the stock count or the addition/deduction"
     LangAdd "áåĞÇ ÇáÍÓÇÈ ÍÓÇÈÇÊ ÊÇÈÚÉ. ÇÍĞİåÇ Ãæ ÇäŞáåÇ ÃæáğÇ", "This account has sub-accounts. Delete them or move them first"
-End Sub
-
-Private Sub D2_2()
     LangAdd "ãÏíÑ ÇáäÙÇã íİÊÍ ßá ÇáÔÇÔÇÊ Èßá ÇáÕáÇÍíÇÊ ÏÇÆãğÇ", "The system administrator always opens every screen with every permission"
     LangAdd "ãÓÊäÏÇÊ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ (ÇáãŞÈæáÉ æÇáãÑİæÖÉ", "E-invoicing documents (accepted and rejected"
     LangAdd "åĞÇ ÇáÕäİ áÇ íÊÇÈÚ ÇáãÎÒæä¡ İáÇ íõÕÑİ æáÇ íõÓÊáã", "This item does not track stock, so it is not issued or received"
@@ -217,6 +222,7 @@ Private Sub D2_2()
     LangAdd "ÅáÛÇÁ ÇáØáÈíÉ¿ íõáÛì ÍÌÒ ãÇ áã íõÓáóøã ãäåÇ", "Cancel the order? What was not delivered is no longer reserved"
     LangAdd "ÇÊÑßå İÇÑÛğÇ ááØÈÇÚÉ Úáì ÇáØÇÈÚÉ ÇáÇİÊÑÇÖíÉ", "Leave it empty to print on the default printer"
     LangAdd "ÇÎÊÑ ÇáãÔÑæÈ: ÇáÍÌã æÇáÅÖÇİÇÊ ÊÙåÑ ÊáŞÇÆíğÇ", "Choose the drink: the size and extras appear automatically"
+    LangAdd "ÇßÊÈ ÇáÅÚİÇÁ ÇáÔÎÕí ÇáÓäæí áÖÑíÈÉ ßÓÈ ÇáÚãá", "Type the yearly personal exemption of the salary tax"
     LangAdd "ÇáÓÚÑ æÇáÎÕã áÇ íãßä Ãä íßæäÇ ÓÇáÈíä (ÇáÓØÑ", "The price and the discount cannot be negative (line"
     LangAdd "ÇáŞíãÉ ÇáÌÏíÏÉ ÃŞá ãä ÇáŞíãÉ ÇáãÊÈŞíÉ ááÃÕá", "The new value is below the salvage value of the asset"
     LangAdd "ÊÇÑíÎ ÇáäåÇíÉ íÌÈ Ãä íßæä ÈÚÏ ÊÇÑíÎ ÇáÈÏÇíÉ", "The end date must be after the start date"
@@ -252,15 +258,15 @@ Private Sub D2_2()
     LangAdd "İí ÇáÃÑÈÇÍ ÇáãÍÊÌÒÉ¡ æÊõŞİá ÇáÓäÉ ßáåÇ ÍÊì", "to retained earnings, and the whole year is closed through"
     LangAdd "ßá ÇáÃÕäÇİ. ÇÔÊÑö æÇÍÕá: ÇáÕäİ ÇáĞí íõÔÊÑì", "all products. Buy and get: the product bought"
     LangAdd "ßáãÉ ãÑæÑ ãÄŞÊÉ: ÓíõØáÈ ÊÛííÑåÇ ÚäÏ ÇáÏÎæá", "Temporary password: the user is asked to change it at login"
+End Sub
+
+Private Sub D2_3()
     LangAdd "áÇ ÊæÌÏ ÔåÇÏÉ ÇáÌåÇÒ (CSID) İí ÅÚÏÇÏ ÇáÑÈØ", "There is no device certificate (CSID) in the connection setup"
     LangAdd "ãÔßáÉ İí ÇáÈíÇäÇÊ - ÑÇÌÚ ÊŞÑíÑ İÍÕ ÇáÓáÇãÉ", "A data problem - check the integrity report"
     LangAdd "ãÕÑ: íõØáÈ İí ÇáÅíÕÇá 150 Ãáİ Ìäíå Ãæ ÃßËÑ", "Egypt: needed for a receipt of 150,000 pounds or more"
     LangAdd "ãáİ ÇáãİÊÇÍ ÇáÎÇÕ ÛíÑ ãæÌæÏ Úáì åĞÇ ÇáÌåÇÒ", "The private key file is not on this computer"
     LangAdd "ãäÕÉ İÇÊæÑÉ (åíÆÉ ÇáÒßÇÉ æÇáÖÑíÈÉ æÇáÌãÇÑß", "the Fatoora platform (ZATCA"
     LangAdd "äÓÈÉ ÇáÎÕã: Õäİ æÇÍÏº İÇÑÛ ãÚ İÑÇÛ ÇáÊÕäíİ", "Discount percent: one product, empty with no category"
-End Sub
-
-Private Sub D2_3()
     LangAdd "äÓÈÉ ãä ÇáİÇÊæÑÉ ÈÚÏ ÎÕæãÇÊ ÇáÃÓØÑ æÇáÚÑæÖ", "A percent of the invoice after the line and promotion discounts"
     LangAdd "íæÌÏ ÍŞá ãØáæÈ İÇÑÛ. Ãßãá ÇáÈíÇäÇÊ Ëã ÇÍİÙ", "A required field is empty. Complete the data, then save"
     LangAdd "íõÓÌóøá ÅåáÇß ÇáÔåÑ İí ÂÎÑ íæã ãäå Ãæ ÈÚÏå", "The depreciation of a month is recorded on its last day or later"
@@ -375,20 +381,12 @@ Private Sub D2_3()
     LangAdd "ÊÍÊÇÌ ÕáÇÍíÊí ÚÑæÖ ÇáÃÓÚÇÑ æäŞØÉ ÇáÈíÚ", "You need the quotations and point of sale permissions"
     LangAdd "ÊÑÊíÈ ÇáÒÑ İí ÔÇÔÉ ÇááãÓ (ÇáÃÕÛÑ ÃæáğÇ", "Order of the button on the touch screen (smallest first"
     LangAdd "ÊÓæíÉ ÃíÇã ÇáãäÏæÈíä: ÇáÈÖÇÚÉ æÇáäŞÏíÉ", "Rep day settlements: goods and cash"
+End Sub
+
+Private Sub D2_4()
     LangAdd "Êã äŞá ÇáÈíÇäÇÊ. ÇáÂä «ãØÇÈŞÉ ÇáÈíÇäÇÊ", "The data was transferred. Now Compare the data"
     LangAdd "Ïíæä ÇáÚãáÇÁ ÷ ÇáãÈíÚÇÊ ÇáÂÌáÉ ÇáíæãíÉ", "Customer receivables / daily credit sales"
     LangAdd "ÑİÖÊ ÇáãÕáÍÉ ÈíÇäÇÊ ÏÎæá ÇáÈÑäÇãÌ (ÑãÒ", "The Tax Authority refused the credentials of the program (code"
     LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ ÓØÑğÇ İí ÇáØáÈíÉ", "A note line does not match a line of the order"
     LangAdd "ÓØÑ áÇ íäÊãí Åáì İÇÊæÑÉ ÇáÔÑÇÁ ÇáÃÕáíÉ", "A line that does not belong to the original purchase invoice"
-    LangAdd "ÓÚÑ ÇáÍÈÉ İí ÇáŞÇÆãÉ íÌÚá ÓÚÑ ÇáßÑÊæäÉ", "A piece price in the list makes the carton price"
-End Sub
-
-Private Sub D2_4()
-    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÓÌíá ãÑÊÌÚÇÊ ÇáãÔÊÑíÇÊ", "You do not have the permission to record purchase returns"
-    LangAdd "ãæÇØä (ÇáÊÃãíäÇÊ ÈÍÕÊí ÇáãæÙİ æÇáãäÔÃÉ", "Citizen (social insurance with the employee and employer shares"
-    LangAdd "æåĞÇ ÇáÌåÇÒ íÚãá Úáì ãáİ Access ÇáŞÏíã", "and this PC works on the old Access file"
-    LangAdd "ÃÏÎá ÊÇÑíÎ ÇÚÊãÇÏ ÇáÅŞÑÇÑ (íæã ÊŞÏíãå", "Enter the approval date of the return (the day it is filed"
-    LangAdd "ÃÏÎá ÊÇÑíÎ ÇáÓÏÇÏ æÇáãÈáÛ æÍÓÇÈ ÇáÈäß", "Enter the payment date, the amount and the bank account"
-    LangAdd "ÇÎÊÑ ÇáÍÌã æÇáÅÖÇİÇÊ¡ Ëã «ÅÖÇİÉ ááØáÈ", "Choose the size and extras, then Add to order"
-    LangAdd "ÇÓã ÇáãÓÊÎÏã Ãæ ßáãÉ ÇáãÑæÑ ÛíÑ ÕÍíÍÉ", "The user name or the password is wrong"
 End Sub

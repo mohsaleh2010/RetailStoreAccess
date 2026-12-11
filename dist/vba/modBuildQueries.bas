@@ -30,9 +30,9 @@ Private Const QUERY_NAMES As String = "qryLocAccounts1,qryLocAccounts,qryLocPaym
     "BoxDays,qryCashBoxDayOpening,qryCashBoxDayClosings,CashDayBookQuery,CashClosingsQuery,qryCashClosingPrint,qryCashVoucherPrint,qrySaleCost,qryReturnCost,qryStockCountValue,qryStockTransferValue,qryStockNoteValue,qryInvoicedNotes,NotesNotInvoicedQuery,qryOrderLineNotes,qrySalesOrderLineStatus,qryReservedStock,ReservedStockQuery,PendingOrdersQuery,qryPurchaseOrderLineNotes,qryPurchaseOrderLineStatus," & _
     "qryOnOrderStock,PurchaseSuggestQuery,PendingPurchaseOrdersQuery,QuotationListQuery,qryQuotationPrint,qryRepDayStock,qryRepDaySales,qryRepDayReturns,qryRepDayCollections,RepDaySummaryQuery,RepVisitListQuery,RouteExecutionQuery,PriceListQuery,RepVanStockQuery,qryJournalStockTransfer,qryJournalStockNote,TransfersInTransitQuery,qryStockPartyAccounts,qryStockDocumentValue,qryJournalStockDocument,qryJou" & _
     "rnalSale,qryJournalSalesReturn,qryJournalPurchase,qryJournalPurchaseReturn,qryJournalPayments,qryJournalExpense,qryJournalCashVoucher,qryJournalStock,qryJournalOpening,qryManualEntryLines,qryJournalManual,qryYearCloseLines,qryJournalYearClose,qryJournalVatReturn,qryJournalCheque,qryAssetRevalTotals,qryAssetLastReval,qryAssetFirstCenter,qryJournalAsset,qryJournalAssetReval,qryJournalAssetTransfer,q" & _
-    "ryJournalRepShortage,qryDepreciationLines,qryJournalDepreciation,qryPayrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBankTx,qryBankItemSums,qryBankItems,qryBankTotals,BankBalanceQuery,qryAssetDepTotals,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals,AdvanceBalanceQuery,PayrollSheetQuery,InsuranceContributionsQuery,Che" & _
-    "quesQuery,JournalLinesQuery,qryJournalEntryPrint,qryTrialBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollup,TrialBalanceTreeQuery,qryIncomeMoves,qryCompareMoves,qryIncomeAccounts,IncomeStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCenterProfitQuery,CostCenterAccountsQuery,qryBudgetMonths,qryBudgetPlanned,qryBudgetActua" & _
-    "l,BudgetVsActualQuery,qryBalanceAt,qryBalanceCompare,qryBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,AccountTreeQuery,qrySalesInvoiceLineTotals,qryPurchaseInvoiceLineTotals,qrySalesReturnedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
+    "ryJournalRepShortage,qryDepreciationLines,qryJournalDepreciation,qryPayrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBankTx,qryBankItemSums,qryBankItems,qryBankTotals,BankBalanceQuery,qryAssetDepTotals,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals,AdvanceBalanceQuery,PayrollSheetQuery,InsuranceContributionsQuery,Sal" & _
+    "aryTaxQuery,ChequesQuery,JournalLinesQuery,qryJournalEntryPrint,qryTrialBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollup,TrialBalanceTreeQuery,qryIncomeMoves,qryCompareMoves,qryIncomeAccounts,IncomeStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCenterProfitQuery,CostCenterAccountsQuery,qryBudgetMonths,qryBudgetPlanned" & _
+    ",qryBudgetActual,BudgetVsActualQuery,qryBalanceAt,qryBalanceCompare,qryBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,AccountTreeQuery,qrySalesInvoiceLineTotals,qryPurchaseInvoiceLineTotals,qrySalesReturnedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
 
 Private m_db As DAO.Database
 Private m_created As Long
@@ -901,6 +901,7 @@ Private Sub CreateAllQueries()
     Q_AdvanceBalanceQuery
     Q_PayrollSheetQuery
     Q_InsuranceContributionsQuery
+    Q_SalaryTaxQuery
     Q_ChequesQuery
     Q_JournalLinesQuery
     Q_qryJournalEntryPrint
@@ -3760,7 +3761,7 @@ Private Sub Q_qryPayrollTotals()
     s = "SELECT PayrollRunID, Sum(Basic + Housing - AbsenceDeduction) AS SumSalaries," & vbCrLf
     s = s & "       Sum(OtherAllow + Overtime + Additions) AS SumAllowances, Sum(GosiEmployer) AS SumGosiER," & vbCrLf
     s = s & "       Sum(GosiEmployee + GosiEmployer) AS SumGosi, Sum(AdvanceDeduction) AS SumAdvance," & vbCrLf
-    s = s & "       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet, Count(*) AS LineCount" & vbCrLf
+    s = s & "       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet, Sum(SalaryTax) AS SumTax, Count(*) AS LineCount" & vbCrLf
     s = s & "FROM PayrollLines" & vbCrLf
     s = s & "GROUP BY PayrollRunID" & vbCrLf
     SaveQuery "qryPayrollTotals", "„Ã«„Ì⁄ ﬂ· „”Ì— —Ê« » ·ﬁÌœÂ", s
@@ -3771,7 +3772,7 @@ Private Sub Q_qryPayrollCenterTotals()
     s = "SELECT PayrollRunID, IIf(CostCenterID Is Null, 0, CostCenterID) AS CenterKey," & vbCrLf
     s = s & "       Sum(Basic + Housing - AbsenceDeduction) AS SumSalaries, Sum(OtherAllow + Overtime + Additions) AS SumAllowances," & vbCrLf
     s = s & "       Sum(GosiEmployer) AS SumGosiER, Sum(GosiEmployee + GosiEmployer) AS SumGosi, Sum(AdvanceDeduction) AS SumAdvance," & vbCrLf
-    s = s & "       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet" & vbCrLf
+    s = s & "       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet, Sum(SalaryTax) AS SumTax" & vbCrLf
     s = s & "FROM PayrollLines" & vbCrLf
     s = s & "GROUP BY PayrollRunID, IIf(CostCenterID Is Null, 0, CostCenterID)" & vbCrLf
     SaveQuery "qryPayrollCenterTotals", "„Ã«„Ì⁄ ﬂ· „”Ì— —Ê« » ·ﬂ· „—ﬂ“  ﬂ·›… ·ﬁÌœÂ", s
@@ -3806,6 +3807,10 @@ Private Sub Q_qryJournalPayroll()
     s = s & "SELECT 'PAYROLL' AS SourceType, r.PayrollRunID AS SourceID, r.RunNumber AS SourceNumber, r.PayMonth AS SourceDate, '„”Ì— «·—Ê« »' AS Party, 7 + 10 * t.CenterKey AS LineOrder, 2310 AS AccountCode, CCur(0) AS Debit, t.SumNet AS Credit, '’«›Ì «·—Ê« »' AS LineText, t.CenterKey AS CostCenter" & vbCrLf
     s = s & "FROM PayrollRuns AS r INNER JOIN qryPayrollCenterTotals AS t ON r.PayrollRunID = t.PayrollRunID" & vbCrLf
     s = s & "WHERE r.Status = 'POSTED' AND t.SumNet <> 0" & vbCrLf
+    s = s & "UNION ALL" & vbCrLf
+    s = s & "SELECT 'PAYROLL' AS SourceType, r.PayrollRunID AS SourceID, r.RunNumber AS SourceNumber, r.PayMonth AS SourceDate, '„”Ì— «·—Ê« »' AS Party, 8 + 10 * t.CenterKey AS LineOrder, 2340 AS AccountCode, CCur(0) AS Debit, t.SumTax AS Credit, '÷—Ì»… ﬂ”» «·⁄„·' AS LineText, t.CenterKey AS CostCenter" & vbCrLf
+    s = s & "FROM PayrollRuns AS r INNER JOIN qryPayrollCenterTotals AS t ON r.PayrollRunID = t.PayrollRunID" & vbCrLf
+    s = s & "WHERE r.Status = 'POSTED' AND t.SumTax <> 0" & vbCrLf
     s = s & "UNION ALL" & vbCrLf
     s = s & "SELECT 'PAYROLL_PAYMENT' AS SourceType, r.PayrollRunID AS SourceID, r.RunNumber AS SourceNumber, r.PaidDate AS SourceDate, '’—› «·—Ê« »' AS Party, 1 AS LineOrder, 2310 AS AccountCode, r.PaidAmount AS Debit, CCur(0) AS Credit, '’«›Ì «·—Ê« »' AS LineText, 0 AS CostCenter" & vbCrLf
     s = s & "FROM PayrollRuns AS r" & vbCrLf
@@ -4006,7 +4011,7 @@ Private Sub Q_PayrollSheetQuery()
     Dim s As String
     s = "SELECT r.PayrollRunID, r.RunNumber, r.PayMonth, r.Status, l.EmployeeName, l.Basic, l.Housing, l.OtherAllow, l.Overtime," & vbCrLf
     s = s & "       l.Additions, l.Basic + l.Housing + l.OtherAllow + l.Overtime + l.Additions AS Gross, l.AbsenceDeduction," & vbCrLf
-    s = s & "       l.AdvanceDeduction, l.OtherDeduction, l.GosiEmployee, l.GosiEmployer, l.NetPay" & vbCrLf
+    s = s & "       l.AdvanceDeduction, l.OtherDeduction, l.GosiEmployee, l.GosiEmployer, l.SalaryTax, l.NetPay" & vbCrLf
     s = s & "FROM PayrollRuns AS r INNER JOIN PayrollLines AS l ON r.PayrollRunID = l.PayrollRunID" & vbCrLf
     s = s & "WHERE r.PayrollRunID = QLong('PayrollRunID')" & vbCrLf
     SaveQuery "PayrollSheetQuery", "„”Ì— «·—Ê« » «·„Œ «— »√”ÿ— «·„ÊŸ›Ì‰", s
@@ -4020,6 +4025,18 @@ Private Sub Q_InsuranceContributionsQuery()
     s = s & "     INNER JOIN Employees AS e ON l.EmployeeID = e.EmployeeID" & vbCrLf
     s = s & "WHERE r.Status = 'POSTED' AND l.GosiEmployee + l.GosiEmployer <> 0 AND r.PayMonth >= QDate('PeriodStart') AND r.PayMonth < QDate('PeriodEnd')" & vbCrLf
     SaveQuery "InsuranceContributionsQuery", "«‘ —«ﬂ«  «· √„Ì‰«  «·«Ã „«⁄Ì… „‰ «·„”Ì—«  «·„—ÕÛ¯·…: ·ﬂ· ‘Â— Ê„ÊŸ› (docs/116)", s
+End Sub
+
+Private Sub Q_SalaryTaxQuery()
+    Dim s As String
+    s = "SELECT r.PayMonth, l.EmployeeName, e.NationalID," & vbCrLf
+    s = s & "       l.Basic + l.Housing + l.OtherAllow + l.Overtime + l.Additions - l.AbsenceDeduction AS TaxGross," & vbCrLf
+    s = s & "       l.GosiEmployee, l.Basic + l.Housing + l.OtherAllow + l.Overtime + l.Additions - l.AbsenceDeduction - l.GosiEmployee AS TaxBase," & vbCrLf
+    s = s & "       l.SalaryTax" & vbCrLf
+    s = s & "FROM (PayrollRuns AS r INNER JOIN PayrollLines AS l ON r.PayrollRunID = l.PayrollRunID)" & vbCrLf
+    s = s & "     INNER JOIN Employees AS e ON l.EmployeeID = e.EmployeeID" & vbCrLf
+    s = s & "WHERE r.Status = 'POSTED' AND l.SalaryTax <> 0 AND r.PayMonth >= QDate('PeriodStart') AND r.PayMonth < QDate('PeriodEnd')" & vbCrLf
+    SaveQuery "SalaryTaxQuery", "÷—Ì»… ﬂ”» «·⁄„· „‰ «·„”Ì—«  «·„—ÕÛ¯·…: ·ﬂ· ‘Â— Ê„ÊŸ› (docs/117)", s
 End Sub
 
 Private Sub Q_ChequesQuery()

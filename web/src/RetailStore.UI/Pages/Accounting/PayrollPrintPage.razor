@@ -47,6 +47,10 @@ else
             <dt>@L.T("الإجمالي")</dt><dd><MoneyText Value="view.Lines.Sum(l => l.Gross)" /></dd>
             <dt>@L.T("خصم السلف")</dt><dd><MoneyText Value="view.Totals.SumAdvance" /></dd>
             <dt>@L.T("التأمينات")</dt><dd><MoneyText Value="view.Lines.Sum(l => l.GosiEmployee)" /></dd>
+            @if (view.Totals.SumTax != 0)
+            {
+                <dt>@L.T("ضريبة كسب العمل")</dt><dd><MoneyText Value="view.Totals.SumTax" /></dd>
+            }
             <dt class="erp-sheet-grand">@L.T("صافي الرواتب")</dt>
             <dd class="erp-sheet-grand"><MoneyText Value="view.Totals.SumNet" ShowCurrency="true" Bold="true" /></dd>
         </dl>
@@ -91,6 +95,7 @@ else
             new(L.T("سلفة"), l => ErpFormat.Money(l.AdvanceDeduction), Number: true, Narrow: false),
             new(L.T("جزاءات"), l => ErpFormat.Money(l.OtherDeduction), Number: true, Narrow: false),
             new(L.T("التأمينات"), l => ErpFormat.Money(l.GosiEmployee), Number: true, Narrow: false),
+            new(L.T("الضريبة"), l => ErpFormat.Money(l.SalaryTax), Number: true, Narrow: false),
             new(L.T("الصافي"), l => ErpFormat.Money(l.NetPay), Number: true),
         ];
         loaded = true;

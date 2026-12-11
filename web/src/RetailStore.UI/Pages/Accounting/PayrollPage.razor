@@ -146,6 +146,12 @@ else
                         <TemplateColumn T="PayrollLineRow" Title="@L.T("التأمينات")" SortBy="l => AmountsOf(l).GosiEmployee" HeaderClass="erp-num" CellClass="erp-num">
                             <CellTemplate><MoneyText Value="AmountsOf(context.Item).GosiEmployee" /></CellTemplate>
                         </TemplateColumn>
+                        @if (rates.FullWage)
+                        {
+                            <TemplateColumn T="PayrollLineRow" Title="@L.T("الضريبة")" SortBy="l => AmountsOf(l).SalaryTax" HeaderClass="erp-num" CellClass="erp-num">
+                                <CellTemplate><MoneyText Value="AmountsOf(context.Item).SalaryTax" /></CellTemplate>
+                            </TemplateColumn>
+                        }
                         <TemplateColumn T="PayrollLineRow" Title="@L.T("الصافي")" SortBy="l => AmountsOf(l).Net" HeaderClass="erp-num" CellClass="erp-num">
                             <CellTemplate><MoneyText Value="AmountsOf(context.Item).Net" Bold="true" /></CellTemplate>
                         </TemplateColumn>
@@ -178,6 +184,10 @@ else
                         <dt>@L.T("خصم السلف")</dt><dd><MoneyText Value="Totals.SumAdvance" /></dd>
                         <dt>@L.T("الجزاءات")</dt><dd><MoneyText Value="Totals.SumOtherDed" /></dd>
                         <dt>@L.T("التأمينات")</dt><dd><MoneyText Value="Totals.SumGosi" /></dd>
+                        @if (rates.FullWage || Totals.SumTax != 0)
+                        {
+                            <dt>@L.T("ضريبة كسب العمل")</dt><dd><MoneyText Value="Totals.SumTax" /></dd>
+                        }
                         <dt class="erp-summary-grand">@L.T("صافي الرواتب")</dt>
                         <dd class="erp-summary-grand"><MoneyText Value="Totals.SumNet" ShowCurrency="true" Bold="true" /></dd>
                     </dl>
@@ -270,7 +280,12 @@ else
                 <MudNumericField T="decimal?" @bind-Value="gosiMax" Label="@L.T("الحد الأعلى للأجر")" Variant="Variant.Outlined" Margin="Margin.Dense"
                                  HideSpinButtons="true" Class="erp-cell-num" Culture="System.Globalization.CultureInfo.InvariantCulture" />
             </MudItem>
-            <MudItem xs="12" md="2" Class="d-flex align-center">
+            <MudItem xs="12" sm="6" md="2">
+                <MudNumericField T="decimal?" @bind-Value="taxExemption" Label="@L.T("إعفاء الضريبة السنوي")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" Culture="System.Globalization.CultureInfo.InvariantCulture"
+                                 HelperText="@L.T("مصر: ضريبة كسب العمل على الشرائح بعد هذا الإعفاء")" />
+            </MudItem>
+            <MudItem xs="12" Class="d-flex align-center gap-2">
                 <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveRates" Disabled="busy">
                     @L.T("حفظ نسب التأمينات")
                 </MudButton>
@@ -325,7 +340,7 @@ else
     private DateTime? paidDate = DateTime.Today;
     private string paidFrom = "BANK";
     private int? runId, bankId, boxId;
-    private decimal? gosiEE, gosiER, gosiNon, gosiMax, gosiMin;
+    private decimal? gosiEE, gosiER, gosiNon, gosiMax, gosiMin, taxExemption;
     private GosiRates rates = new(0, 0, 0, 0);
     private PayrollRunView? view;
     private List<PayrollRunRow> runs = [];
@@ -376,6 +391,7 @@ else
         gosiNon = Plain(rates.NonSaudiRate * 100);
         gosiMax = Plain(rates.MaxWage);
         gosiMin = Plain(rates.MinWage);
+        taxExemption = Plain(rates.TaxExemption);
     }
 
     /// <summary>A rate as typed (9.75, not 9.7500).</summary>
@@ -476,11 +492,11 @@ else
     {
         if (!Draft)
         {
-            return new PayAmounts(l.NetPay, l.GosiWage, l.GosiEmployee, l.GosiEmployer);
+            return new PayAmounts(l.NetPay, l.GosiWage, l.GosiEmployee, l.GosiEmployer, l.SalaryTax);
         }
         var e = Edit(l);
         return PayrollService.CalcPayLine(rates, l.Basic, l.Housing, l.OtherAllow, e.Overtime, e.Additions, e.AbsenceDeduction,
-                                          e.AdvanceDeduction, e.OtherDeduction, l.IsSaudi, l.InsuredWage);
+                                          e.AdvanceDeduction, e.OtherDeduction, l.IsSaudi, l.InsuredWage, l.SalaryTaxExempt);
     }
 
     /// <summary>qryPayrollTotals of the lines as shown (a draft with its typed amounts).</summary>
@@ -491,7 +507,7 @@ else
         return l with
         {
             Overtime = e.Overtime, Additions = e.Additions, AbsenceDeduction = e.AbsenceDeduction, AdvanceDeduction = e.AdvanceDeduction,
-            OtherDeduction = e.OtherDeduction, GosiEmployee = a.GosiEmployee, GosiEmployer = a.GosiEmployer, NetPay = a.Net,
+            OtherDeduction = e.OtherDeduction, GosiEmployee = a.GosiEmployee, GosiEmployer = a.GosiEmployer, NetPay = a.Net, SalaryTax = a.SalaryTax,
         };
     }).ToList());
 
@@ -708,7 +724,7 @@ else
         busy = true;
         try
         {
-            var r = await Payroll.SaveGosiRatesAsync(Who, gosiEE / 100, gosiER / 100, gosiNon / 100, gosiMax, gosiMin ?? 0);
+            var r = await Payroll.SaveGosiRatesAsync(Who, gosiEE / 100, gosiER / 100, gosiNon / 100, gosiMax, gosiMin ?? 0, taxExemption ?? 0);
             if (r.Status != SaveStatus.Saved)
             {
                 Refused(r.Message);

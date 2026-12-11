@@ -16,6 +16,14 @@ Public Sub LangData3()
 End Sub
 
 Private Sub D3_1()
+    LangAdd "سعر الحبة في القائمة يجعل سعر الكرتونة", "A piece price in the list makes the carton price"
+    LangAdd "لا تملك صلاحية تسجيل مرتجعات المشتريات", "You do not have the permission to record purchase returns"
+    LangAdd "مواطن (التأمينات بحصتي الموظف والمنشأة", "Citizen (social insurance with the employee and employer shares"
+    LangAdd "وهذا الجهاز يعمل على ملف Access القديم", "and this PC works on the old Access file"
+    LangAdd "أدخل تاريخ اعتماد الإقرار (يوم تقديمه", "Enter the approval date of the return (the day it is filed"
+    LangAdd "أدخل تاريخ السداد والمبلغ وحساب البنك", "Enter the payment date, the amount and the bank account"
+    LangAdd "اختر الحجم والإضافات، ثم «إضافة للطلب", "Choose the size and extras, then Add to order"
+    LangAdd "اسم المستخدم أو كلمة المرور غير صحيحة", "The user name or the password is wrong"
     LangAdd "اعتماد الطلبية وحجز كمياتها في المخزن", "Approve the order and reserve its quantities in the warehouse"
     LangAdd "اكتب الكميات والتكلفة، ثم «استيراد من", "Write the quantities and costs, then Import from"
     LangAdd "اكتب رمز التحقق (OTP) من بوابة فاتورة", "Enter the verification code (OTP) from the Fatoora portal"
@@ -128,6 +136,9 @@ Private Sub D3_1()
     LangAdd "تسجيل ارتداد الشيك؟ يعود مبلغه على", "Record the bounce of the cheque? Its amount goes back to"
     LangAdd "تسويات وتصحيحات من الفترات السابقة", "Adjustments and corrections of earlier periods"
     LangAdd "تعذر إرسال فترة التقرير إلى الخادم", "Could not send the report period to the server"
+End Sub
+
+Private Sub D3_2()
     LangAdd "رصيد كل عميل يوم بدء التشغيل: موجب", "The balance of each customer on the start-up day: positive"
     LangAdd "رصيد كل مورد يوم بدء التشغيل: موجب", "The balance of each supplier on the start-up day: positive"
     LangAdd "رقم التسجيل الضريبي في مصر 9 أرقام", "The Egyptian tax registration number has 9 digits"
@@ -136,9 +147,6 @@ Private Sub D3_1()
     LangAdd "فاتورة إذن الاستلام بعملة البرنامج", "The invoice of a receipt note is in the program currency"
     LangAdd "فحص سلامة البيانات: لا توجد مشكلات", "Data integrity check: no problems"
     LangAdd "كل الأذونات المرحّلة صدرت فواتيرها", "Every posted note is invoiced"
-End Sub
-
-Private Sub D3_2()
     LangAdd "لا تملك صلاحية أرصدة بداية التشغيل", "You do not have the permission for the start-up opening balances"
     LangAdd "لا تملك صلاحية المندوبين وعمولاتهم", "You do not have the permission for sales reps and their commissions"
     LangAdd "لا تملك صلاحية حذف الحركات البنكية", "You do not have the permission to delete bank transactions"
@@ -147,6 +155,7 @@ Private Sub D3_2()
     LangAdd "لا توجد أيام مندوبين في هذه الفترة", "No rep days in this period"
     LangAdd "لا تُسجَّل دفعات على العميل النقدي", "No payments are recorded on the cash customer"
     LangAdd "مبيعاته ومسير راتبه على هذا المركز", "His sales and payroll are on this center"
+    LangAdd "مصر: لا تُحسب عليه ضريبة كسب العمل", "Egypt: no salary tax is taken from him"
     LangAdd "نسبة الخصم: من قيمة السطر بعد خصمه", "Discount percent: of the line value after its discount"
     LangAdd "نقل الأصل إلى مركز التكلفة المختار", "Transfer the asset to the chosen cost centre"
     LangAdd "نوع الحركة غير متاح للإدخال اليدوي", "The move type is not available for manual entry"
@@ -221,6 +230,7 @@ Private Sub D3_2()
     LangAdd "موجود قبل البرنامج (رصيد افتتاحي", "Owned before the program (opening balance"
     LangAdd "نهاية الفترة لا تكون قبل بدايتها", "The end of the period cannot be before its start"
     LangAdd "هذا التحويل ليس بانتظار الاستلام", "This transfer is not waiting for a receipt"
+    LangAdd "يُلغى ما قبلها إذا زاد الدخل على", "Brackets before it dropped above an income of"
     LangAdd "يُولَّد تلقائيًا إذا تُرك فارغًا", "Generated automatically if left empty"
     LangAdd "اختر الشهر ثم «إنشاء مسير الشهر", "Choose the month, then Create the run of the month"
     LangAdd "اختر الصنف الذي يُشترى في العرض", "Choose the product bought in the promotion"
@@ -249,6 +259,9 @@ Private Sub D3_2()
     LangAdd "لا تملك صلاحية إدارة المستخدمين", "You do not have the permission to manage users"
     LangAdd "لا توجد قيود للاختيارات المحددة", "There are no entries for the choices made"
     LangAdd "لا عملاء في خط سير المندوب ليوم", "No customers on the route of the rep for"
+End Sub
+
+Private Sub D3_3()
     LangAdd "لا يمكن التحويل إلى نفس الصندوق", "Cannot transfer to the same box"
     LangAdd "لا يمكن الترحيل إلى نفس الصندوق", "Cannot transfer to the same box"
     LangAdd "لا يمكن تعديل التصفية بعد الحفظ", "The closing cannot be edited after saving"
@@ -259,9 +272,6 @@ Private Sub D3_2()
     LangAdd "يعود للمسودة أمر الشراء المعتمد", "An approved purchase order returns to a draft"
     LangAdd "يوجد إقرار معتمد بعد هذه الفترة", "There is an approved return after this period"
     LangAdd "يُحذف قيد إقفالها وتُفتح فترتها", "Its closing entry is deleted and its period opened"
-End Sub
-
-Private Sub D3_3()
     LangAdd "يُخصم كل رصيد السلف في أول مسير", "The whole advance balance is deducted in the first run"
     LangAdd "آخر تسوية معتمدة لهذا البنك في", "Last approved reconciliation of this bank on"
     LangAdd "أضفه في تصحيحات الإقرار التالي", "Add it to the corrections of the next return"
@@ -372,6 +382,9 @@ Private Sub D3_3()
     LangAdd "مستخدم لوحدة من وحدات الأصناف", "is used by a product unit"
     LangAdd "موجود في الموازنة لنفس المركز", "already in the budget for the same center"
     LangAdd "مُسلَّمة كلها، لم تُفوتر كلها", "Fully delivered, not fully invoiced"
+End Sub
+
+Private Sub D3_4()
     LangAdd "نسبة الخصم فقط: أصناف التصنيف", "Discount percent only: the products of the category"
     LangAdd "نسخة البيانات ناقصة في الجدول", "the data copy is incomplete in the table"
     LangAdd "هذا الإجراء غير موجود في شاشة", "This action does not exist in the screen"
@@ -382,9 +395,6 @@ Private Sub D3_3()
     LangAdd "يوم المندوب والبيع من السيارة", "Rep day and van sales"
     LangAdd "أسطر إذن التسليم أو الاستلام", "Lines of the delivery or receipt note"
     LangAdd "إقفال الفترات والسنة المالية", "Period and fiscal year closing"
-End Sub
-
-Private Sub D3_4()
     LangAdd "إلغاء ترحيل المسير وحذف قيده", "Unpost the run and delete its entry"
     LangAdd "احفظ تاريخ بدء التشغيل أولًا", "Save the start-up date first"
     LangAdd "اختر السنة أو الفترة المالية", "Choose the fiscal year or period"
@@ -411,6 +421,7 @@ Private Sub D3_4()
     LangAdd "المنظومة غير متاحة الآن (رمز", "The platform is not available now (code"
     LangAdd "النسخ الموجودة (الأحدث أولًا", "Existing backups (newest first"
     LangAdd "بداية الإهلاك قبل شهر الشراء", "The depreciation starts before the month of purchase"
+    LangAdd "بلا حد أعلى (الشريحة الأخيرة", "no top (the last bracket"
     LangAdd "تاريخ نهاية العرض قبل بدايته", "The promotion end date is before its start"
     LangAdd "تسجيل دفعة من عميل على حسابه", "Record a payment from a customer on his account"
     LangAdd "جهات الصرف والاستلام المخزني", "Stock issue and receipt parties"
@@ -424,6 +435,7 @@ Private Sub D3_4()
     LangAdd "صافي الضريبة المستحقة للسداد", "Net VAT due for payment"
     LangAdd "ضريبة المخرجات على بيع الأصل", "Output VAT on the asset sale"
     LangAdd "ضريبة المدخلات أقل من المبلغ", "Input VAT is less than the amount"
+    LangAdd "ضريبة كسب العمل على المرتبات", "Salary tax on the payroll"
     LangAdd "على حساب آخر (مستحقات أو قرض", "On another account (accruals or a loan"
     LangAdd "عملة البرنامج لا تحتاج سعرًا", "The program currency needs no rate"
     LangAdd "فرق جرد السيارة (عجز بالسالب", "Van count difference (shortage negative"
@@ -493,6 +505,9 @@ Private Sub D3_4()
     LangAdd "آخر سعر شراء للحبة × العدد", "the last piece cost x the count"
     LangAdd "أدخل بداية الفترة ونهايتها", "Enter the start and the end of the period"
     LangAdd "أضف الأصناف وكمياتها أولًا", "Add the products and their quantities first"
+End Sub
+
+Private Sub D3_5()
     LangAdd "أضف صنفًا واحدًا على الأقل", "Add at least one item"
     LangAdd "أقصى خصم بدون موافقة (مثال", "Maximum discount without approval (example"
     LangAdd "ألغِ اعتماد الإقرار اللاحق", "Cancel the approval of the later return"
@@ -502,22 +517,4 @@ Private Sub D3_4()
     LangAdd "اختر الصندوق الذي دُفع منه", "Choose the box it was paid from"
     LangAdd "اختر الصندوق المحوَّل إليه", "Choose the box transferred to"
     LangAdd "اختر قيمة صحيحة من القائمة", "Choose a valid value from the list"
-    LangAdd "البرنامج يعمل الآن على ملف", "The program now works on the file"
-    LangAdd "البريد الإلكتروني غير صحيح", "The e-mail is not valid"
-    LangAdd "التأمينات على أجر الاشتراك", "Social insurance on the insured wage"
-End Sub
-
-Private Sub D3_5()
-    LangAdd "الرقم السري لفلاشة التوقيع", "PIN of the signing token"
-    LangAdd "السطر الثاني أسفل الباركود", "Second line below the barcode"
-    LangAdd "السطر الثاني أعلى الباركود", "Second line above the barcode"
-    LangAdd "العمر الباقي شهر على الأقل", "The remaining life is at least one month"
-    LangAdd "العملاء والأهداف والعمولات", "Customers, targets and commissions"
-    LangAdd "العميل في زيارات هذا اليوم", "The customer is already in the visits of this day"
-    LangAdd "المجموع قبل الخصم والضريبة", "Total before discount and VAT"
-    LangAdd "المخزن المستلم غير المرسِل", "The receiving warehouse must differ from the sending one"
-    LangAdd "المرتجعات على هذه الفاتورة", "Returns on this invoice"
-    LangAdd "المسير غير موجود أو مرحَّل", "The run does not exist or is posted"
-    LangAdd "بعد اعتماد الإقرار الضريبي", "after the VAT return is approved"
-    LangAdd "تأكيد أخير: استعادة النسخة", "Last confirmation: restore the backup"
 End Sub

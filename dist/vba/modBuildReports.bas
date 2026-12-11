@@ -31,7 +31,7 @@ Private m_report As String
 Private m_passed As Long
 Private Const REPORT_NAMES As String = "rptSalesReceipt,rptSalesInvoiceA4,rptPurchaseDocument,rptQuotation,rptVoucher,rptStockCount,rptBarcodeLabels,rptStatistics,rptCashVoucher,rptCashClosing,rptCashDayBook,rptJournalEntry,rptAccountStatement,rptGeneralLedger,rptIncomeStatement,rptBalanceSheet,rptVatReturn,rptVatReturnEG,rptAging,rptPayroll,rptCommissionRun,rptDailySales,rptMonthlySales,rptSalesByPeriod,rptSalesByProduct,rptBestSelling," & _
     "rptLeastSelling,rptPurchases,rptStockBalance,rptStockByWarehouse,rptStockValueByWarehouse,rptTransfersInTransit,rptNotesNotInvoiced,rptPendingOrders,rptInstallments,rptInstallmentsLate,rptReservedStock,rptRepDays,rptRouteExecution,rptRepVisits,rptRepVanStock,rptPurchaseSuggest,rptPendingPurchaseOrders,rptQuotations,rptPriceLists,rptStockCountDiff,rptLowStock,rptItemCard,rptProductMovement," & _
-    "rptCustomerStatement,rptSupplierStatement,rptExpenses,rptInsurance,rptExpensesByType,rptCashStatement,rptCashDaily,rptCostCenterProfit,rptCostCenterAccounts,rptBudgetVsActual,rptEInvoiceDocs,rptAuditTrail,rptFixedAssets,rptCashBalances,rptCashClosings,rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving,rptStockByCategory,rptCustomerBalances," & _
+    "rptCustomerStatement,rptSupplierStatement,rptExpenses,rptInsurance,rptSalaryTax,rptExpensesByType,rptCashStatement,rptCashDaily,rptCostCenterProfit,rptCostCenterAccounts,rptBudgetVsActual,rptEInvoiceDocs,rptAuditTrail,rptFixedAssets,rptCashBalances,rptCashClosings,rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving,rptStockByCategory,rptCustomerBalances," & _
     "rptSupplierBalances,rptSupplierFx,rptRepPerformance,rptRepCustomers,rptRepCommissionBalance,rptIntegrityCheck,rptProfit,rptVatSummary"
 
 Public Function BuildReports() As Boolean
@@ -95,6 +95,7 @@ Public Function BuildReports() As Boolean
     BuildReport_rptSupplierStatement
     BuildReport_rptExpenses
     BuildReport_rptInsurance
+    BuildReport_rptSalaryTax
     BuildReport_rptExpensesByType
     BuildReport_rptCashStatement
     BuildReport_rptCashDaily
@@ -1642,40 +1643,43 @@ Private Sub BuildReport_rptPayroll()
     SetCtl c, "BackStyle", 1
     SetCtl c, "BackColor", CLR_SECONDARY
     Set c = RLabel(3, "lblCol1", "«·„ÊŸ›", 0, 1292, 2381, 284, 8, True, 2)
-    Set c = RLabel(3, "lblCol2", "«·√”«”Ì", 2381, 1292, 1195, 284, 8, True, 2)
-    Set c = RLabel(3, "lblCol3", "«·”ﬂ‰", 3576, 1292, 1195, 284, 8, True, 2)
-    Set c = RLabel(3, "lblCol4", "»œ·«  √Œ—Ï", 4771, 1292, 1195, 284, 8, True, 2)
-    Set c = RLabel(3, "lblCol5", "«·≈÷«›Ì", 5966, 1292, 1195, 284, 8, True, 2)
-    Set c = RLabel(3, "lblCol6", "„ﬂ«›¬ ", 7161, 1292, 1195, 284, 8, True, 2)
-    Set c = RLabel(3, "lblCol7", "«·≈Ã„«·Ì", 8356, 1292, 1195, 284, 8, True, 2)
-    Set c = RLabel(3, "lblCol8", "€Ì«»", 9551, 1292, 1195, 284, 8, True, 2)
-    Set c = RLabel(3, "lblCol9", "”·›…", 10746, 1292, 1195, 284, 8, True, 2)
-    Set c = RLabel(3, "lblCol10", "Ã“«¡« ", 11941, 1292, 1195, 284, 8, True, 2)
-    Set c = RLabel(3, "lblCol11", "«· √„Ì‰« ", 13136, 1292, 1195, 284, 8, True, 2)
-    Set c = RLabel(3, "lblCol12", "«·’«›Ì", 14331, 1292, 1205, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol2", "«·√”«”Ì", 2381, 1292, 1096, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol3", "«·”ﬂ‰", 3477, 1292, 1096, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol4", "»œ·«  √Œ—Ï", 4573, 1292, 1096, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol5", "«·≈÷«›Ì", 5669, 1292, 1096, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol6", "„ﬂ«›¬ ", 6765, 1292, 1096, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol7", "«·≈Ã„«·Ì", 7861, 1292, 1096, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol8", "€Ì«»", 8957, 1292, 1096, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol9", "”·›…", 10053, 1292, 1096, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol10", "Ã“«¡« ", 11149, 1292, 1096, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol11", "«· √„Ì‰« ", 12245, 1292, 1096, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol12", "«·÷—Ì»…", 13341, 1292, 1096, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol13", "«·’«›Ì", 14437, 1292, 1099, 284, 8, True, 2)
     Set c = RText(4, "txtPrinted", "=ReportPrintedAt()", 0, 57, 9321, 255, 8, False, 0)
     Set c = RText(4, "txtPage", "=""’›Õ… "" & [Page] & "" „‰ "" & [Pages]", 9321, 57, 6215, 255, 8, False, 1)
-    Set c = RText(2, "txtSum2", "=Sum([Basic])", 2381, 85, 1195, 312, 8, True, 2)
+    Set c = RText(2, "txtSum2", "=Sum([Basic])", 2381, 85, 1096, 312, 8, True, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(2, "txtSum3", "=Sum([Housing])", 3576, 85, 1195, 312, 8, True, 2)
+    Set c = RText(2, "txtSum3", "=Sum([Housing])", 3477, 85, 1096, 312, 8, True, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(2, "txtSum4", "=Sum([OtherAllow])", 4771, 85, 1195, 312, 8, True, 2)
+    Set c = RText(2, "txtSum4", "=Sum([OtherAllow])", 4573, 85, 1096, 312, 8, True, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(2, "txtSum5", "=Sum([Overtime])", 5966, 85, 1195, 312, 8, True, 2)
+    Set c = RText(2, "txtSum5", "=Sum([Overtime])", 5669, 85, 1096, 312, 8, True, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(2, "txtSum6", "=Sum([Additions])", 7161, 85, 1195, 312, 8, True, 2)
+    Set c = RText(2, "txtSum6", "=Sum([Additions])", 6765, 85, 1096, 312, 8, True, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(2, "txtSum7", "=Sum([Gross])", 8356, 85, 1195, 312, 8, True, 2)
+    Set c = RText(2, "txtSum7", "=Sum([Gross])", 7861, 85, 1096, 312, 8, True, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(2, "txtSum8", "=Sum([AbsenceDeduction])", 9551, 85, 1195, 312, 8, True, 2)
+    Set c = RText(2, "txtSum8", "=Sum([AbsenceDeduction])", 8957, 85, 1096, 312, 8, True, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(2, "txtSum9", "=Sum([AdvanceDeduction])", 10746, 85, 1195, 312, 8, True, 2)
+    Set c = RText(2, "txtSum9", "=Sum([AdvanceDeduction])", 10053, 85, 1096, 312, 8, True, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(2, "txtSum10", "=Sum([OtherDeduction])", 11941, 85, 1195, 312, 8, True, 2)
+    Set c = RText(2, "txtSum10", "=Sum([OtherDeduction])", 11149, 85, 1096, 312, 8, True, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(2, "txtSum11", "=Sum([GosiEmployee])", 13136, 85, 1195, 312, 8, True, 2)
+    Set c = RText(2, "txtSum11", "=Sum([GosiEmployee])", 12245, 85, 1096, 312, 8, True, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(2, "txtSum12", "=Sum([NetPay])", 14331, 85, 1205, 312, 8, True, 2)
+    Set c = RText(2, "txtSum12", "=Sum([SalaryTax])", 13341, 85, 1096, 312, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtSum13", "=Sum([NetPay])", 14437, 85, 1099, 312, 8, True, 2)
     SetCtl c, "Format", "#,##0.00"
     Set c = RLine(2, "lnTotals", 28, 15536)
     Set c = RText(2, "txtSumCaption", "=""«·≈Ã„«·Ì""", 0, 85, 2381, 312, 9, True, 0)
@@ -1683,27 +1687,29 @@ Private Sub BuildReport_rptPayroll()
     Set c = RLabel(2, "lblSign2", "—«Ã⁄Â: ....................", 3591, 737, 3591, 312, 10, False, 0)
     Set c = RLabel(2, "lblSign3", "«⁄ „œÂ: ....................", 7182, 737, 3591, 312, 10, False, 0)
     Set c = RText(0, "txtCol1", "EmployeeName", 0, 17, 2381, 284, 8, False, 0)
-    Set c = RText(0, "txtCol2", "Basic", 2381, 17, 1195, 284, 8, False, 2)
+    Set c = RText(0, "txtCol2", "Basic", 2381, 17, 1096, 284, 8, False, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(0, "txtCol3", "Housing", 3576, 17, 1195, 284, 8, False, 2)
+    Set c = RText(0, "txtCol3", "Housing", 3477, 17, 1096, 284, 8, False, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(0, "txtCol4", "OtherAllow", 4771, 17, 1195, 284, 8, False, 2)
+    Set c = RText(0, "txtCol4", "OtherAllow", 4573, 17, 1096, 284, 8, False, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(0, "txtCol5", "Overtime", 5966, 17, 1195, 284, 8, False, 2)
+    Set c = RText(0, "txtCol5", "Overtime", 5669, 17, 1096, 284, 8, False, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(0, "txtCol6", "Additions", 7161, 17, 1195, 284, 8, False, 2)
+    Set c = RText(0, "txtCol6", "Additions", 6765, 17, 1096, 284, 8, False, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(0, "txtCol7", "Gross", 8356, 17, 1195, 284, 8, False, 2)
+    Set c = RText(0, "txtCol7", "Gross", 7861, 17, 1096, 284, 8, False, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(0, "txtCol8", "AbsenceDeduction", 9551, 17, 1195, 284, 8, False, 2)
+    Set c = RText(0, "txtCol8", "AbsenceDeduction", 8957, 17, 1096, 284, 8, False, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(0, "txtCol9", "AdvanceDeduction", 10746, 17, 1195, 284, 8, False, 2)
+    Set c = RText(0, "txtCol9", "AdvanceDeduction", 10053, 17, 1096, 284, 8, False, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(0, "txtCol10", "OtherDeduction", 11941, 17, 1195, 284, 8, False, 2)
+    Set c = RText(0, "txtCol10", "OtherDeduction", 11149, 17, 1096, 284, 8, False, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(0, "txtCol11", "GosiEmployee", 13136, 17, 1195, 284, 8, False, 2)
+    Set c = RText(0, "txtCol11", "GosiEmployee", 12245, 17, 1096, 284, 8, False, 2)
     SetCtl c, "Format", "#,##0.00"
-    Set c = RText(0, "txtCol12", "NetPay", 14331, 17, 1205, 284, 8, True, 2)
+    Set c = RText(0, "txtCol12", "SalaryTax", 13341, 17, 1096, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol13", "NetPay", 14437, 17, 1099, 284, 8, True, 2)
     SetCtl c, "Format", "#,##0.00"
     m_rpt.OnNoData = EP
     s = ""
@@ -3802,6 +3808,65 @@ Private Sub BuildReport_rptInsurance()
     Exit Sub
 EH:
     AbortReport "rptInsurance", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildReport_rptSalaryTax()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartReport "rptSalaryTax", "÷—Ì»… ﬂ”» «·⁄„· ⁄·Ï «·„— »« ", "SalaryTaxQuery", 15536, "", "PayMonth,EmployeeName", True, True
+    SetSection 3, 1673
+    SetSection 4, 340
+    SetSection 2, 454
+    SetSection 0, 318
+    HideSection 1
+    Set c = RText(3, "txtStoreName", "=Nz(SettingValue(""StoreName""),"""")", 0, 28, 7768, 340, 11, True, 0)
+    Set c = RText(3, "txtStoreVat", "=IIf(Len(Nz(SettingValue(""VATNumber""),""""))>0,""«·—ﬁ„ «·÷—Ì»Ì: "" & SettingValue(""VATNumber""),"""")", 7768, 28, 7768, 340, 9, False, 1)
+    Set c = RLabel(3, "lblTitle", "÷—Ì»… ﬂ”» «·⁄„· ⁄·Ï «·„— »« ", 0, 397, 15536, 482, 16, True, 2)
+    Set c = RText(3, "txtCriteria", "=ReportCriteria()", 0, 907, 15536, 284, 10, False, 2)
+    Set c = RBox(3, "boxColumns", 0, 1247, 15536, 369)
+    SetCtl c, "BackStyle", 1
+    SetCtl c, "BackColor", CLR_SECONDARY
+    Set c = RLabel(3, "lblCol1", "«·‘Â—", 0, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol2", "«·„ÊŸ›", 1361, 1292, 2835, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol3", "—ﬁ„ «·ÂÊÌ…", 4196, 1292, 1701, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol4", "«·√Ã— «·Œ«÷⁄", 5897, 1292, 1588, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol5", "Õ’… «·„ÊŸ› ›Ì «· √„Ì‰« ", 7485, 1292, 1588, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol6", "Ê⁄«¡ «·÷—Ì»…", 9073, 1292, 1588, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol7", "÷—Ì»… ﬂ”» «·⁄„·", 10661, 1292, 4875, 284, 8, True, 2)
+    Set c = RText(4, "txtPrinted", "=ReportPrintedAt()", 0, 57, 9321, 255, 8, False, 0)
+    Set c = RText(4, "txtPage", "=""’›Õ… "" & [Page] & "" „‰ "" & [Pages]", 9321, 57, 6215, 255, 8, False, 1)
+    Set c = RText(2, "txtTotal4", "=Sum([TaxGross])", 5897, 85, 1588, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtTotal5", "=Sum([GosiEmployee])", 7485, 85, 1588, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtTotal6", "=Sum([TaxBase])", 9073, 85, 1588, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtTotal7", "=Sum([SalaryTax])", 10661, 85, 4875, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RLine(2, "lnTotals", 28, 15536)
+    Set c = RText(2, "txtCount", "=""«·≈Ã„«·Ì ("" & Count(*) & "" ”Ã·)""", 0, 85, 5897, 284, 8, True, 0)
+    Set c = RText(0, "txtCol1", "=GDate([PayMonth])", 0, 17, 1361, 284, 8, False, 0)
+    Set c = RText(0, "txtCol2", "EmployeeName", 1361, 17, 2835, 284, 8, False, 0)
+    SetCtl c, "CanGrow", True
+    Set c = RText(0, "txtCol3", "NationalID", 4196, 17, 1701, 284, 8, False, 0)
+    Set c = RText(0, "txtCol4", "TaxGross", 5897, 17, 1588, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol5", "GosiEmployee", 7485, 17, 1588, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol6", "TaxBase", 9073, 17, 1588, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol7", "SalaryTax", 10661, 17, 4875, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    m_rpt.OnNoData = EP
+    SetSecProp 0, "AlternateBackColor", 15921906
+    s = ""
+    s = s & "Private Sub Report_NoData(Cancel As Integer)" & vbCrLf
+    s = s & "    ReportNoData Cancel, ""·«  ÊÃœ ÷—Ì»… ﬂ”» ⁄„· ›Ì „”Ì—«  „—ÕÛ¯·… ›Ì Â–Â «·› —….""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishReport "rptSalaryTax", s
+    Exit Sub
+EH:
+    AbortReport "rptSalaryTax", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildReport_rptExpensesByType()

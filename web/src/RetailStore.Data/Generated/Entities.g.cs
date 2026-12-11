@@ -86,6 +86,8 @@ public partial class Settings
     public decimal GosiMaxWage { get; set; } = 45000m;
     /// <summary>التأمينات: الحد الأدنى لأجر الاشتراك</summary>
     public decimal GosiMinWage { get; set; } = 0m;
+    /// <summary>ضريبة كسب العمل: الإعفاء الشخصي السنوي</summary>
+    public decimal SalaryTaxExemption { get; set; } = 20000m;
     /// <summary>إيقاف البيع الآجل لعميل متأخر أكثر من (يوم)</summary>
     public short? CreditBlockDays { get; set; } = (short)0;
     /// <summary>تفعيل الفاتورة الإلكترونية</summary>
@@ -273,6 +275,8 @@ public partial class Employees
     public decimal AdvanceInstallment { get; set; } = 0m;
     /// <summary>أجر الاشتراك في التأمينات</summary>
     public decimal InsuredWage { get; set; } = 0m;
+    /// <summary>معفى من ضريبة كسب العمل</summary>
+    public bool SalaryTaxExempt { get; set; }
     /// <summary>رقم الهوية / الإقامة</summary>
     public string? NationalID { get; set; }
     /// <summary>آيبان الموظف</summary>
@@ -1799,8 +1803,27 @@ public partial class PayrollLines
     public decimal GosiEmployee { get; set; } = 0m;
     /// <summary>التأمينات - حصة المنشأة</summary>
     public decimal GosiEmployer { get; set; } = 0m;
+    /// <summary>معفى من ضريبة كسب العمل</summary>
+    public bool SalaryTaxExempt { get; set; }
+    /// <summary>ضريبة كسب العمل</summary>
+    public decimal SalaryTax { get; set; } = 0m;
     /// <summary>صافي الراتب</summary>
     public decimal NetPay { get; set; } = 0m;
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+}
+
+/// <summary>شرائح ضريبة كسب العمل: شرائح الضريبة على المرتبات في مصر (docs/117، القانون 7 لسنة 2024): الدخل السنوي بعد التأمينات والإعفاء الشخصي يُقسَّم على الشرائح بالترتيب. «يُلغى ما قبلها فوق» = إذا زاد الدخل على هذا المبلغ حُسبت الضريبة من أول جنيه بنسبة هذه الشريحة حتى حدها الأعلى، ثم ما فوقه بالشرائح التالية.</summary>
+public partial class SalaryTaxBrackets
+{
+    /// <summary>رقم الشريحة</summary>
+    public int BracketID { get; set; }
+    /// <summary>حتى دخل سنوي</summary>
+    public decimal UpTo { get; set; } = 0m;
+    /// <summary>نسبة الضريبة</summary>
+    public decimal TaxRate { get; set; } = 0m;
+    /// <summary>يُلغى ما قبلها إذا زاد الدخل على</summary>
+    public decimal FlatAbove { get; set; } = 0m;
     /// <summary>ملاحظات</summary>
     public string? Notes { get; set; }
 }

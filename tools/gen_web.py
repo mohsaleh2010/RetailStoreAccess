@@ -50,7 +50,7 @@ WEB_SCREENS = [("products", "frmProducts"), ("customers", "frmCustomers"), ("sup
                # docs/114: promotions and coupons
                ("promotions", "frmPromotions"), ("coupons", "frmCoupons"),
                # batch 8H-2 (docs/105): the salary data of each employee (no add, no delete: a user is added in frmUsers)
-               ("employee-pay", "frmEmployeePay"),
+               ("employee-pay", "frmEmployeePay"), ("salary-tax-brackets", "frmSalaryTaxBrackets"),
                # batch 8I (docs/106): the users and the settings of the store
                ("users", "frmUsers"), ("settings", "frmSettings")]
 
@@ -181,10 +181,11 @@ WEB_FORM_LAYOUT = {
     "frmPromotions": dict(noun="العرض", new="عرض جديد", mode="dialog", style="sections", sections=[]),
     "frmCoupons": dict(noun="الكوبون", new="كوبون جديد", mode="dialog", style="sections", sections=[]),
     # batch 8H-2 (docs/105)
+    "frmSalaryTaxBrackets": dict(noun="الشريحة", new="شريحة جديدة", mode="dialog", style="sections", sections=[]),
     "frmEmployeePay": dict(noun="راتب الموظف", new="", mode="dialog", style="sections", sections=[
         ("الموظف", ["EmployeeName", "OnPayroll", "IsSaudi", "HireDate", "NationalID", "IBAN", "CostCenterID"]),
         ("الراتب والبدلات", ["BasicSalary", "HousingAllowance", "TransportAllowance", "OtherAllowance", "AdvanceInstallment",
-                             "InsuredWage", "lblPayNote"]),
+                             "InsuredWage", "SalaryTaxExempt", "lblPayNote"]),
     ]),
     "frmExpenses": dict(noun="المصروف", new="مصروف جديد", mode="dialog", style="sections", sections=[
         ("المصروف", ["ExpenseNumber", "ExpenseDate", "ExpenseTypeID", "SupplierInvoiceRef", "Description"]),

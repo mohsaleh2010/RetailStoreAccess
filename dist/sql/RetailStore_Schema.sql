@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  102 tables, 1311 fields, 160 indexes, 239 relationships, 460 seed rows
+  103 tables, 1320 fields, 161 indexes, 239 relationships, 469 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -65,6 +65,7 @@ IF OBJECT_ID(N'dbo.Settings', N'U') IS NULL
         [GosiNonSaudiRate] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiNonSaudiRate] DEFAULT (0.02),
         [GosiMaxWage] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiMaxWage] DEFAULT (45000),
         [GosiMinWage] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiMinWage] DEFAULT (0),
+        [SalaryTaxExemption] MONEY NOT NULL CONSTRAINT [DF_Settings_SalaryTaxExemption] DEFAULT (20000),
         [CreditBlockDays] SMALLINT NULL CONSTRAINT [DF_Settings_CreditBlockDays] DEFAULT (0),
         [EInvoiceEnabled] BIT NOT NULL CONSTRAINT [DF_Settings_EInvoiceEnabled] DEFAULT (0),
         [OpenSslPath] NVARCHAR(255) NULL,
@@ -171,6 +172,7 @@ IF OBJECT_ID(N'dbo.Employees', N'U') IS NULL
         [IsSaudi] BIT NOT NULL CONSTRAINT [DF_Employees_IsSaudi] DEFAULT (0),
         [AdvanceInstallment] MONEY NOT NULL CONSTRAINT [DF_Employees_AdvanceInstallment] DEFAULT (0),
         [InsuredWage] MONEY NOT NULL CONSTRAINT [DF_Employees_InsuredWage] DEFAULT (0),
+        [SalaryTaxExempt] BIT NOT NULL CONSTRAINT [DF_Employees_SalaryTaxExempt] DEFAULT (0),
         [NationalID] NVARCHAR(15) NULL,
         [IBAN] NVARCHAR(34) NULL,
         [HireDate] DATETIME NULL,
@@ -1049,10 +1051,22 @@ IF OBJECT_ID(N'dbo.PayrollLines', N'U') IS NULL
         [GosiWage] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_GosiWage] DEFAULT (0),
         [GosiEmployee] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_GosiEmployee] DEFAULT (0),
         [GosiEmployer] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_GosiEmployer] DEFAULT (0),
+        [SalaryTaxExempt] BIT NOT NULL CONSTRAINT [DF_PayrollLines_SalaryTaxExempt] DEFAULT (0),
+        [SalaryTax] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_SalaryTax] DEFAULT (0),
         [NetPay] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_NetPay] DEFAULT (0),
         [Notes] NVARCHAR(150) NULL,
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_PayrollLines] PRIMARY KEY ([PayrollLineID])
+    );
+IF OBJECT_ID(N'dbo.SalaryTaxBrackets', N'U') IS NULL
+    CREATE TABLE [dbo].[SalaryTaxBrackets] (
+        [BracketID] INT IDENTITY(1,1) NOT NULL,
+        [UpTo] MONEY NOT NULL CONSTRAINT [DF_SalaryTaxBrackets_UpTo] DEFAULT (0),
+        [TaxRate] MONEY NOT NULL CONSTRAINT [DF_SalaryTaxBrackets_TaxRate] DEFAULT (0),
+        [FlatAbove] MONEY NOT NULL CONSTRAINT [DF_SalaryTaxBrackets_FlatAbove] DEFAULT (0),
+        [Notes] NVARCHAR(100) NULL,
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_SalaryTaxBrackets] PRIMARY KEY ([BracketID])
     );
 IF OBJECT_ID(N'dbo.BankReconciliations', N'U') IS NULL
     CREATE TABLE [dbo].[BankReconciliations] (
@@ -1929,6 +1943,8 @@ IF COL_LENGTH(N'dbo.Settings', N'GosiMaxWage') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [GosiMaxWage] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiMaxWage] DEFAULT (45000);
 IF COL_LENGTH(N'dbo.Settings', N'GosiMinWage') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [GosiMinWage] MONEY NOT NULL CONSTRAINT [DF_Settings_GosiMinWage] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Settings', N'SalaryTaxExemption') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [SalaryTaxExemption] MONEY NOT NULL CONSTRAINT [DF_Settings_SalaryTaxExemption] DEFAULT (20000);
 IF COL_LENGTH(N'dbo.Settings', N'CreditBlockDays') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [CreditBlockDays] SMALLINT NULL CONSTRAINT [DF_Settings_CreditBlockDays] DEFAULT (0);
 IF COL_LENGTH(N'dbo.Settings', N'EInvoiceEnabled') IS NULL
@@ -2101,6 +2117,8 @@ IF COL_LENGTH(N'dbo.Employees', N'AdvanceInstallment') IS NULL
     ALTER TABLE [dbo].[Employees] ADD [AdvanceInstallment] MONEY NOT NULL CONSTRAINT [DF_Employees_AdvanceInstallment] DEFAULT (0);
 IF COL_LENGTH(N'dbo.Employees', N'InsuredWage') IS NULL
     ALTER TABLE [dbo].[Employees] ADD [InsuredWage] MONEY NOT NULL CONSTRAINT [DF_Employees_InsuredWage] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Employees', N'SalaryTaxExempt') IS NULL
+    ALTER TABLE [dbo].[Employees] ADD [SalaryTaxExempt] BIT NOT NULL CONSTRAINT [DF_Employees_SalaryTaxExempt] DEFAULT (0);
 IF COL_LENGTH(N'dbo.Employees', N'NationalID') IS NULL
     ALTER TABLE [dbo].[Employees] ADD [NationalID] NVARCHAR(15) NULL;
 IF COL_LENGTH(N'dbo.Employees', N'IBAN') IS NULL
@@ -3489,12 +3507,28 @@ IF COL_LENGTH(N'dbo.PayrollLines', N'GosiEmployee') IS NULL
     ALTER TABLE [dbo].[PayrollLines] ADD [GosiEmployee] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_GosiEmployee] DEFAULT (0);
 IF COL_LENGTH(N'dbo.PayrollLines', N'GosiEmployer') IS NULL
     ALTER TABLE [dbo].[PayrollLines] ADD [GosiEmployer] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_GosiEmployer] DEFAULT (0);
+IF COL_LENGTH(N'dbo.PayrollLines', N'SalaryTaxExempt') IS NULL
+    ALTER TABLE [dbo].[PayrollLines] ADD [SalaryTaxExempt] BIT NOT NULL CONSTRAINT [DF_PayrollLines_SalaryTaxExempt] DEFAULT (0);
+IF COL_LENGTH(N'dbo.PayrollLines', N'SalaryTax') IS NULL
+    ALTER TABLE [dbo].[PayrollLines] ADD [SalaryTax] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_SalaryTax] DEFAULT (0);
 IF COL_LENGTH(N'dbo.PayrollLines', N'NetPay') IS NULL
     ALTER TABLE [dbo].[PayrollLines] ADD [NetPay] MONEY NOT NULL CONSTRAINT [DF_PayrollLines_NetPay] DEFAULT (0);
 IF COL_LENGTH(N'dbo.PayrollLines', N'Notes') IS NULL
     ALTER TABLE [dbo].[PayrollLines] ADD [Notes] NVARCHAR(150) NULL;
 IF COL_LENGTH(N'dbo.PayrollLines', N'RowVer') IS NULL
     ALTER TABLE [dbo].[PayrollLines] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.SalaryTaxBrackets', N'BracketID') IS NULL
+    ALTER TABLE [dbo].[SalaryTaxBrackets] ADD [BracketID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.SalaryTaxBrackets', N'UpTo') IS NULL
+    ALTER TABLE [dbo].[SalaryTaxBrackets] ADD [UpTo] MONEY NOT NULL CONSTRAINT [DF_SalaryTaxBrackets_UpTo] DEFAULT (0);
+IF COL_LENGTH(N'dbo.SalaryTaxBrackets', N'TaxRate') IS NULL
+    ALTER TABLE [dbo].[SalaryTaxBrackets] ADD [TaxRate] MONEY NOT NULL CONSTRAINT [DF_SalaryTaxBrackets_TaxRate] DEFAULT (0);
+IF COL_LENGTH(N'dbo.SalaryTaxBrackets', N'FlatAbove') IS NULL
+    ALTER TABLE [dbo].[SalaryTaxBrackets] ADD [FlatAbove] MONEY NOT NULL CONSTRAINT [DF_SalaryTaxBrackets_FlatAbove] DEFAULT (0);
+IF COL_LENGTH(N'dbo.SalaryTaxBrackets', N'Notes') IS NULL
+    ALTER TABLE [dbo].[SalaryTaxBrackets] ADD [Notes] NVARCHAR(100) NULL;
+IF COL_LENGTH(N'dbo.SalaryTaxBrackets', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[SalaryTaxBrackets] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.BankReconciliations', N'ReconciliationID') IS NULL
     ALTER TABLE [dbo].[BankReconciliations] ADD [ReconciliationID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.BankReconciliations', N'ReconNumber') IS NULL
@@ -4722,6 +4756,9 @@ ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_GosiMaxWage]
 IF OBJECT_ID(N'dbo.CK_Settings_GosiMinWage', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_GosiMinWage];
 ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_GosiMinWage] CHECK ([GosiMinWage] >=0);
+IF OBJECT_ID(N'dbo.CK_Settings_SalaryTaxExemption', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_SalaryTaxExemption];
+ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_SalaryTaxExemption] CHECK ([SalaryTaxExemption] >=0);
 IF OBJECT_ID(N'dbo.CK_Settings_CreditBlockDays', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_CreditBlockDays];
 ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_CreditBlockDays] CHECK ([CreditBlockDays] >=0);
@@ -5334,6 +5371,18 @@ ALTER TABLE [dbo].[PayrollLines] WITH CHECK ADD CONSTRAINT [CK_PayrollLines_Gosi
 IF OBJECT_ID(N'dbo.CK_PayrollLines_GosiEmployer', N'C') IS NOT NULL
     ALTER TABLE [dbo].[PayrollLines] DROP CONSTRAINT [CK_PayrollLines_GosiEmployer];
 ALTER TABLE [dbo].[PayrollLines] WITH CHECK ADD CONSTRAINT [CK_PayrollLines_GosiEmployer] CHECK ([GosiEmployer] >=0);
+IF OBJECT_ID(N'dbo.CK_PayrollLines_SalaryTax', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[PayrollLines] DROP CONSTRAINT [CK_PayrollLines_SalaryTax];
+ALTER TABLE [dbo].[PayrollLines] WITH CHECK ADD CONSTRAINT [CK_PayrollLines_SalaryTax] CHECK ([SalaryTax] >=0);
+IF OBJECT_ID(N'dbo.CK_SalaryTaxBrackets_UpTo', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[SalaryTaxBrackets] DROP CONSTRAINT [CK_SalaryTaxBrackets_UpTo];
+ALTER TABLE [dbo].[SalaryTaxBrackets] WITH CHECK ADD CONSTRAINT [CK_SalaryTaxBrackets_UpTo] CHECK ([UpTo] >=0);
+IF OBJECT_ID(N'dbo.CK_SalaryTaxBrackets_TaxRate', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[SalaryTaxBrackets] DROP CONSTRAINT [CK_SalaryTaxBrackets_TaxRate];
+ALTER TABLE [dbo].[SalaryTaxBrackets] WITH CHECK ADD CONSTRAINT [CK_SalaryTaxBrackets_TaxRate] CHECK (([TaxRate] >=0 AND [TaxRate] <1));
+IF OBJECT_ID(N'dbo.CK_SalaryTaxBrackets_FlatAbove', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[SalaryTaxBrackets] DROP CONSTRAINT [CK_SalaryTaxBrackets_FlatAbove];
+ALTER TABLE [dbo].[SalaryTaxBrackets] WITH CHECK ADD CONSTRAINT [CK_SalaryTaxBrackets_FlatAbove] CHECK ([FlatAbove] >=0);
 IF OBJECT_ID(N'dbo.CK_BankReconciliations_Status', N'C') IS NOT NULL
     ALTER TABLE [dbo].[BankReconciliations] DROP CONSTRAINT [CK_BankReconciliations_Status];
 ALTER TABLE [dbo].[BankReconciliations] WITH CHECK ADD CONSTRAINT [CK_BankReconciliations_Status] CHECK ([Status] IN (N'OPEN',N'DONE'));
@@ -5872,6 +5921,8 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_PayMonth' AND object_
     CREATE UNIQUE INDEX [UX_PayMonth] ON [dbo].[PayrollRuns] ([PayMonth]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_PayrollRunID_EmployeeID' AND object_id = OBJECT_ID(N'dbo.PayrollLines'))
     CREATE UNIQUE INDEX [UX_PayrollRunID_EmployeeID] ON [dbo].[PayrollLines] ([PayrollRunID], [EmployeeID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_UpTo' AND object_id = OBJECT_ID(N'dbo.SalaryTaxBrackets'))
+    CREATE UNIQUE INDEX [UX_UpTo] ON [dbo].[SalaryTaxBrackets] ([UpTo]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_ReconNumber' AND object_id = OBJECT_ID(N'dbo.BankReconciliations'))
     CREATE UNIQUE INDEX [UX_ReconNumber] ON [dbo].[BankReconciliations] ([ReconNumber]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_BankID' AND object_id = OBJECT_ID(N'dbo.BankReconciliations'))
@@ -6692,7 +6743,7 @@ BEGIN
     INSERT INTO [dbo].[Employees] ([EmployeeID], [EmployeeName], [JobTitle], [Username], [RoleID], [MaxDiscountPercent], [MustChangePassword], [IsActive]) VALUES (1, N'مدير النظام', N'مدير النظام', N'admin', 1, 1, 1, 1);
 END;
 SET IDENTITY_INSERT [dbo].[Employees] OFF;
--- Screens: 87 rows (the missing ones)
+-- Screens: 88 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPOS')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPOS', N'نقطة البيع (المحلات)', N'المبيعات', 10, N'SALES_POS', 1, 0, 0);
@@ -6822,52 +6873,54 @@ BEGIN
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAssetChanges', N'إعادة تقييم الأصول ونقلها', N'الحسابات', 630, N'FIXED_ASSETS', 1, 0, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPayroll')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPayroll', N'مسير الرواتب', N'الحسابات', 640, N'PAYROLL', 1, 1, 1);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmSalaryTaxBrackets')
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSalaryTaxBrackets', N'شرائح ضريبة كسب العمل', N'الحسابات', 650, N'PAYROLL', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCostCenters')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCostCenters', N'مراكز التكلفة والفروع', N'الحسابات', 650, N'JOURNAL', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCostCenters', N'مراكز التكلفة والفروع', N'الحسابات', 660, N'JOURNAL', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmBudget')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBudget', N'الموازنة التقديرية', N'الحسابات', 660, N'BUDGET', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBudget', N'الموازنة التقديرية', N'الحسابات', 670, N'BUDGET', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCurrencies')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCurrencies', N'العملات', N'الحسابات', 670, N'CURRENCIES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCurrencies', N'العملات', N'الحسابات', 680, N'CURRENCIES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmSalesReps')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSalesReps', N'المندوبين', N'المبيعات', 680, N'SALES_REPS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSalesReps', N'المندوبين', N'المبيعات', 690, N'SALES_REPS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmRepTargets')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRepTargets', N'أهداف المندوبين', N'المبيعات', 690, N'SALES_REPS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRepTargets', N'أهداف المندوبين', N'المبيعات', 700, N'SALES_REPS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCommissions')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCommissions', N'عمولات المندوبين', N'المبيعات', 700, N'SALES_REPS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCommissions', N'عمولات المندوبين', N'المبيعات', 710, N'SALES_REPS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCurrencyRates')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCurrencyRates', N'أسعار العملات', N'الحسابات', 710, N'CURRENCIES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCurrencyRates', N'أسعار العملات', N'الحسابات', 720, N'CURRENCIES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmAllocation')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAllocation', N'ربط السداد بالفواتير', N'العملاء', 720, N'CUSTOMER_PAYMENTS', 1, 0, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAllocation', N'ربط السداد بالفواتير', N'العملاء', 730, N'CUSTOMER_PAYMENTS', 1, 0, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmReportCenter')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmReportCenter', N'التقارير', N'التقارير', 730, N'REPORTS', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmReportCenter', N'التقارير', N'التقارير', 740, N'REPORTS', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmSearch')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSearch', N'البحث', N'النظام', 740, NULL, 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSearch', N'البحث', N'النظام', 750, NULL, 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmSettings')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSettings', N'إعدادات المحل', N'النظام', 750, N'SETTINGS', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSettings', N'إعدادات المحل', N'النظام', 760, N'SETTINGS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmUsers')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmUsers', N'المستخدمون', N'النظام', 760, N'USERS', 1, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmUsers', N'المستخدمون', N'النظام', 770, N'USERS', 1, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmRoles')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRoles', N'الأدوار والصلاحيات', N'النظام', 770, N'USERS', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRoles', N'الأدوار والصلاحيات', N'النظام', 780, N'USERS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmUserScreens')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmUserScreens', N'صلاحيات الشاشات للمستخدمين', N'النظام', 780, N'USERS', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmUserScreens', N'صلاحيات الشاشات للمستخدمين', N'النظام', 790, N'USERS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmAuditLog')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAuditLog', N'سجل التدقيق', N'النظام', 790, N'AUDIT_LOG', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAuditLog', N'سجل التدقيق', N'النظام', 800, N'AUDIT_LOG', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmBackup')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBackup', N'النسخ الاحتياطي', N'النظام', 800, N'BACKUP', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBackup', N'النسخ الاحتياطي', N'النظام', 810, N'BACKUP', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmSqlServer')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSqlServer', N'قاعدة البيانات على SQL Server', N'النظام', 810, N'SQL_SERVER', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSqlServer', N'قاعدة البيانات على SQL Server', N'النظام', 820, N'SQL_SERVER', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmOfficeSync')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmOfficeSync', N'مهام المكتب', N'النظام', 820, N'OFFICE_SYNC', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmOfficeSync', N'مهام المكتب', N'النظام', 830, N'OFFICE_SYNC', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmEnglishNames')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEnglishNames', N'الأسماء الإنجليزية', N'النظام', 830, N'SETTINGS', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEnglishNames', N'الأسماء الإنجليزية', N'النظام', 840, N'SETTINGS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmEInvoices')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEInvoices', N'الفاتورة الإلكترونية', N'المبيعات', 840, N'EINVOICE', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEInvoices', N'الفاتورة الإلكترونية', N'المبيعات', 850, N'EINVOICE', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmZatcaSetup')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmZatcaSetup', N'إعداد ربط منصة فاتورة', N'النظام', 850, N'SETTINGS', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmZatcaSetup', N'إعداد ربط منصة فاتورة', N'النظام', 860, N'SETTINGS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmEtaSetup')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEtaSetup', N'إعداد ربط منظومة الإيصال الإلكتروني', N'النظام', 860, N'SETTINGS', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEtaSetup', N'إعداد ربط منظومة الإيصال الإلكتروني', N'النظام', 870, N'SETTINGS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmInstallments')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmInstallments', N'البيع بالتقسيط', N'العملاء', 870, N'INSTALLMENTS', 1, 0, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmInstallments', N'البيع بالتقسيط', N'العملاء', 880, N'INSTALLMENTS', 1, 0, 1);
 END;
 -- Categories: 1 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[Categories] ON;
@@ -6960,6 +7013,19 @@ BEGIN
     INSERT INTO [dbo].[Customers] ([CustomerID], [CustomerName], [AllowCredit], [IsSystem]) VALUES (1, N'عميل نقدي', 0, 1);
 END;
 SET IDENTITY_INSERT [dbo].[Customers] OFF;
+-- SalaryTaxBrackets: 7 rows (an empty table)
+SET IDENTITY_INSERT [dbo].[SalaryTaxBrackets] ON;
+IF NOT EXISTS (SELECT 1 FROM [dbo].[SalaryTaxBrackets])
+BEGIN
+    INSERT INTO [dbo].[SalaryTaxBrackets] ([BracketID], [UpTo], [TaxRate], [FlatAbove]) VALUES (1, 40000, 0, 0);
+    INSERT INTO [dbo].[SalaryTaxBrackets] ([BracketID], [UpTo], [TaxRate], [FlatAbove]) VALUES (2, 55000, 0.1, 600000);
+    INSERT INTO [dbo].[SalaryTaxBrackets] ([BracketID], [UpTo], [TaxRate], [FlatAbove]) VALUES (3, 70000, 0.15, 700000);
+    INSERT INTO [dbo].[SalaryTaxBrackets] ([BracketID], [UpTo], [TaxRate], [FlatAbove]) VALUES (4, 200000, 0.2, 800000);
+    INSERT INTO [dbo].[SalaryTaxBrackets] ([BracketID], [UpTo], [TaxRate], [FlatAbove]) VALUES (5, 400000, 0.225, 900000);
+    INSERT INTO [dbo].[SalaryTaxBrackets] ([BracketID], [UpTo], [TaxRate], [FlatAbove]) VALUES (6, 1200000, 0.25, 1200000);
+    INSERT INTO [dbo].[SalaryTaxBrackets] ([BracketID], [UpTo], [TaxRate], [FlatAbove]) VALUES (7, 0, 0.275, 0);
+END;
+SET IDENTITY_INSERT [dbo].[SalaryTaxBrackets] OFF;
 -- ExpenseTypes: 9 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[ExpenseTypes] ON;
 IF NOT EXISTS (SELECT 1 FROM [dbo].[ExpenseTypes])
@@ -6975,7 +7041,7 @@ BEGIN
     INSERT INTO [dbo].[ExpenseTypes] ([ExpenseTypeID], [ExpenseTypeName]) VALUES (9, N'مصروفات أخرى');
 END;
 SET IDENTITY_INSERT [dbo].[ExpenseTypes] OFF;
--- Accounts: 89 rows (the missing ones)
+-- Accounts: 90 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Accounts] WHERE [AccountCode] = 1)
         INSERT INTO [dbo].[Accounts] ([AccountCode], [AccountName], [AccountType], [ParentCode], [IsPosting], [IsSystem]) VALUES (1, N'الأصول', N'ASSET', NULL, 0, 1);
@@ -7059,6 +7125,8 @@ BEGIN
         INSERT INTO [dbo].[Accounts] ([AccountCode], [AccountName], [AccountType], [ParentCode], [IsPosting], [IsSystem]) VALUES (2320, N'التأمينات الاجتماعية المستحقة', N'LIABILITY', 21, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Accounts] WHERE [AccountCode] = 2330)
         INSERT INTO [dbo].[Accounts] ([AccountCode], [AccountName], [AccountType], [ParentCode], [IsPosting], [IsSystem]) VALUES (2330, N'عمولات مستحقة للمندوبين', N'LIABILITY', 21, 1, 1);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Accounts] WHERE [AccountCode] = 2340)
+        INSERT INTO [dbo].[Accounts] ([AccountCode], [AccountName], [AccountType], [ParentCode], [IsPosting], [IsSystem]) VALUES (2340, N'ضريبة كسب العمل المستحقة', N'LIABILITY', 21, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Accounts] WHERE [AccountCode] = 2400)
         INSERT INTO [dbo].[Accounts] ([AccountCode], [AccountName], [AccountType], [ParentCode], [IsPosting], [IsSystem]) VALUES (2400, N'دفعات مقدمة من العملاء', N'LIABILITY', 21, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Accounts] WHERE [AccountCode] = 2500)
@@ -7324,6 +7392,7 @@ UPDATE [dbo].[Accounts] SET [AccountNameEn] = N'Accrued expenses' WHERE [Account
 UPDATE [dbo].[Accounts] SET [AccountNameEn] = N'Salaries and wages payable' WHERE [AccountCode] = 2310 AND [AccountNameEn] IS NULL;
 UPDATE [dbo].[Accounts] SET [AccountNameEn] = N'Social insurance payable' WHERE [AccountCode] = 2320 AND [AccountNameEn] IS NULL;
 UPDATE [dbo].[Accounts] SET [AccountNameEn] = N'Sales rep commissions payable' WHERE [AccountCode] = 2330 AND [AccountNameEn] IS NULL;
+UPDATE [dbo].[Accounts] SET [AccountNameEn] = N'Salary tax payable' WHERE [AccountCode] = 2340 AND [AccountNameEn] IS NULL;
 UPDATE [dbo].[Accounts] SET [AccountNameEn] = N'Customer advances' WHERE [AccountCode] = 2400 AND [AccountNameEn] IS NULL;
 UPDATE [dbo].[Accounts] SET [AccountNameEn] = N'Short-term loans' WHERE [AccountCode] = 2500 AND [AccountNameEn] IS NULL;
 UPDATE [dbo].[Accounts] SET [AccountNameEn] = N'Zakat payable' WHERE [AccountCode] = 2600 AND [AccountNameEn] IS NULL;
@@ -7556,6 +7625,7 @@ UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Received and issued cheques' WHER
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Fixed assets' WHERE [ScreenName] = N'frmAssets' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Monthly depreciation' WHERE [ScreenName] = N'frmDepreciation' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Payroll' WHERE [ScreenName] = N'frmPayroll' AND [ScreenTitleEn] IS NULL;
+UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Salary tax brackets' WHERE [ScreenName] = N'frmSalaryTaxBrackets' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Cost centers and branches' WHERE [ScreenName] = N'frmCostCenters' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Budget' WHERE [ScreenName] = N'frmBudget' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Currencies' WHERE [ScreenName] = N'frmCurrencies' AND [ScreenTitleEn] IS NULL;
@@ -8178,5 +8248,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (102 tables, 1311 fields, 160 indexes, 239 relationships, 460 seed rows).';
+PRINT N'RetailStore schema: done (103 tables, 1320 fields, 161 indexes, 239 relationships, 469 seed rows).';
 GO

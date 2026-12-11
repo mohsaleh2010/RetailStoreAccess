@@ -59,7 +59,8 @@ def aging_reports() -> List[ReportModel]:
 PAY_COLS = [("الموظف", "EmployeeName", 4.2, None), ("الأساسي", "Basic", 0, "M"), ("السكن", "Housing", 0, "M"),
             ("بدلات أخرى", "OtherAllow", 0, "M"), ("الإضافي", "Overtime", 0, "M"), ("مكافآت", "Additions", 0, "M"),
             ("الإجمالي", "Gross", 0, "M"), ("غياب", "AbsenceDeduction", 0, "M"), ("سلفة", "AdvanceDeduction", 0, "M"),
-            ("جزاءات", "OtherDeduction", 0, "M"), ("التأمينات", "GosiEmployee", 0, "M"), ("الصافي", "NetPay", 0, "M")]
+            ("جزاءات", "OtherDeduction", 0, "M"), ("التأمينات", "GosiEmployee", 0, "M"),
+            ("الضريبة", "SalaryTax", 0, "M"), ("الصافي", "NetPay", 0, "M")]
 
 
 def payroll_sheet() -> ReportModel:
@@ -72,7 +73,7 @@ def payroll_sheet() -> ReportModel:
     y = title_block(m, "مسير الرواتب", W, True)
     m.add(SEC_PAGE_HEADER, Control("rect", "boxColumns", 0, y, W, cm(0.65),
                                    {"BackStyle": 1, "BackColor": Sym("CLR_SECONDARY")}, decorative=True))
-    money_w = (W - cm(4.2)) // 11
+    money_w = (W - cm(4.2)) // 12
     x = 0
     for i, (title, source, width, fmt) in enumerate(PAY_COLS):
         cw = cm(width) if width else (money_w if i < len(PAY_COLS) - 1 else W - x)

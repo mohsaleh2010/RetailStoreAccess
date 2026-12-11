@@ -401,17 +401,24 @@ class Store:
         return w
 
     def payroll_line(self, basic, housing, other, overtime=0, additions=0, absence=0, advance=0, penalties=0,
-                     saudi=False, insured=0):
-        """CalcPayLine: (net, GOSI wage, employee share, employer share)."""
+                     saudi=False, insured=0, tax_exempt=False, with_tax=False):
+        """CalcPayLine: (net, GOSI wage, employee share, employer share), + the salary tax when with_tax (docs/117)."""
+        import salary_tax_reference as ST
         ee_rate, er_rate, non_rate, max_wage, min_wage = (dec(v) for v in self.c.execute(
             "SELECT GosiEmployeeRate, GosiEmployerRate, GosiNonSaudiRate, GosiMaxWage, GosiMinWage FROM Settings").fetchone())
         egypt = (self.one("SELECT CountryCode FROM Settings") or "SA").upper() == "EG"
         wage = self.insurance_wage(basic, housing, other, insured, egypt, min_wage, max_wage)
         ee = (wage * ee_rate).quantize(D("0.01")) if saudi else D(0)
         er = (wage * (er_rate if saudi else non_rate)).quantize(D("0.01"))
+        tax = D(0)
+        if egypt and not tax_exempt:
+            brackets = self.c.execute("SELECT UpTo, TaxRate, FlatAbove FROM SalaryTaxBrackets").fetchall()
+            exemption = dec(self.one("SELECT SalaryTaxExemption FROM Settings") or 0)
+            tax = ST.monthly_tax(dec(basic) + dec(housing) + dec(other) + dec(overtime) + dec(additions) - dec(absence) - ee,
+                                 exemption, [(dec(t), dec(r), dec(f)) for t, r, f in brackets])
         net = (dec(basic) + dec(housing) + dec(other) + dec(overtime) + dec(additions) - dec(absence) - dec(advance)
-               - dec(penalties) - ee)
-        return net, wage, ee, er
+               - dec(penalties) - ee - tax)
+        return (net, wage, ee, er, tax) if with_tax else (net, wage, ee, er)
 
     def advance_balance(self, emp):
         return dec(self.one("SELECT AdvanceBalance FROM qryAdvanceTotals WHERE EmployeeID = ?", emp) or 0)
@@ -420,20 +427,21 @@ class Store:
         """CreatePayroll: a draft with a line for each active employee on payroll (with the advance installment)."""
         run = self.insert("PayrollRuns", RunNumber=self.next_number("PAYROLL"), PayMonth=month_end[:10] + " 00:00:00",
                           Status="DRAFT", PaidAmount=0, EmployeeID=self.user)
-        for emp, name, saudi, basic, housing, transport, other, installment, insured in self.c.execute(
+        for emp, name, saudi, basic, housing, transport, other, installment, insured, exempt in self.c.execute(
                 "SELECT EmployeeID, EmployeeName, IsSaudi, BasicSalary, HousingAllowance, TransportAllowance, "
-                "OtherAllowance, AdvanceInstallment, InsuredWage FROM Employees WHERE OnPayroll = 1 AND IsActive = 1 AND "
+                "OtherAllowance, AdvanceInstallment, InsuredWage, SalaryTaxExempt FROM Employees WHERE OnPayroll = 1 AND IsActive = 1 AND "
                 "BasicSalary > 0 ORDER BY EmployeeName").fetchall():
             allow = dec(transport) + dec(other)
             advance = self.advance_balance(emp)
             if dec(installment) > 0 and advance > dec(installment):
                 advance = dec(installment)
-            room = self.payroll_line(basic, housing, allow, saudi=bool(saudi), insured=insured or 0)[0]
+            room = self.payroll_line(basic, housing, allow, saudi=bool(saudi), insured=insured or 0,
+                                     tax_exempt=bool(exempt))[0]
             advance = max(D(0), min(advance, room))
-            net, wage, ee, er = self.payroll_line(basic, housing, allow, advance=advance, saudi=bool(saudi),
-                                                  insured=insured or 0)
+            net, wage, ee, er, tax = self.payroll_line(basic, housing, allow, advance=advance, saudi=bool(saudi),
+                                                       insured=insured or 0, tax_exempt=bool(exempt), with_tax=True)
             self.insert("PayrollLines", PayrollRunID=run, EmployeeID=emp, EmployeeName=name, IsSaudi=saudi,
-                        InsuredWage=float(dec(insured or 0)),
+                        InsuredWage=float(dec(insured or 0)), SalaryTaxExempt=exempt, SalaryTax=float(tax),
                         Basic=basic, Housing=housing, OtherAllow=float(allow), Overtime=0, Additions=0,
                         AbsenceDeduction=0, AdvanceDeduction=float(advance), OtherDeduction=0, GosiWage=float(wage),
                         GosiEmployee=float(ee), GosiEmployer=float(er), NetPay=float(net))

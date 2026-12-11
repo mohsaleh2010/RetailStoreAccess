@@ -17,6 +17,21 @@ Public Sub LangData4()
 End Sub
 
 Private Sub D4_1()
+    LangAdd "ÇáÈÑäÇãÌ íÚãá ÇáÂä Úáì ãáİ", "The program now works on the file"
+    LangAdd "ÇáÈÑíÏ ÇáÅáßÊÑæäí ÛíÑ ÕÍíÍ", "The e-mail is not valid"
+    LangAdd "ÇáÊÃãíäÇÊ Úáì ÃÌÑ ÇáÇÔÊÑÇß", "Social insurance on the insured wage"
+    LangAdd "ÇáÑŞã ÇáÓÑí áİáÇÔÉ ÇáÊæŞíÚ", "PIN of the signing token"
+    LangAdd "ÇáÓØÑ ÇáËÇäí ÃÓİá ÇáÈÇÑßæÏ", "Second line below the barcode"
+    LangAdd "ÇáÓØÑ ÇáËÇäí ÃÚáì ÇáÈÇÑßæÏ", "Second line above the barcode"
+    LangAdd "ÇáÚãÑ ÇáÈÇŞí ÔåÑ Úáì ÇáÃŞá", "The remaining life is at least one month"
+    LangAdd "ÇáÚãáÇÁ æÇáÃåÏÇİ æÇáÚãæáÇÊ", "Customers, targets and commissions"
+    LangAdd "ÇáÚãíá İí ÒíÇÑÇÊ åĞÇ Çáíæã", "The customer is already in the visits of this day"
+    LangAdd "ÇáãÌãæÚ ŞÈá ÇáÎÕã æÇáÖÑíÈÉ", "Total before discount and VAT"
+    LangAdd "ÇáãÎÒä ÇáãÓÊáã ÛíÑ ÇáãÑÓöá", "The receiving warehouse must differ from the sending one"
+    LangAdd "ÇáãÑÊÌÚÇÊ Úáì åĞå ÇáİÇÊæÑÉ", "Returns on this invoice"
+    LangAdd "ÇáãÓíÑ ÛíÑ ãæÌæÏ Ãæ ãÑÍóøá", "The run does not exist or is posted"
+    LangAdd "ÈÚÏ ÇÚÊãÇÏ ÇáÅŞÑÇÑ ÇáÖÑíÈí", "after the VAT return is approved"
+    LangAdd "ÊÃßíÏ ÃÎíÑ: ÇÓÊÚÇÏÉ ÇáäÓÎÉ", "Last confirmation: restore the backup"
     LangAdd "ÊÇÑíÎ ÇáÕÑİ ŞÈá ÔåÑ ÇáãÓíÑ", "The payment date is before the month of the run"
     LangAdd "ÊÍæøá ÇáÚÑÖ Ãæ ÑõİÖ ãä ŞÈá", "The quotation was already turned into a document or rejected"
     LangAdd "ÊÑÍíá Åáì ÇáÎÒíäÉ ÇáÑÆíÓíÉ", "Transfer to the main treasury"
@@ -122,6 +137,9 @@ Private Sub D4_1()
     LangAdd "ÇÎÊÑ ÓØÑ ÍÓÇÈ ãä ÇáŞÇÆãÉ", "Choose an account line from the list"
     LangAdd "ÇÎÊÑ İÇÊæÑÉ ÇáÔÑÇÁ ÃæáğÇ", "Choose the purchase invoice first"
     LangAdd "ÇÓÊõÚãá ÇáÚÏÏ ÇáãÓãæÍ Èå", "has been used the allowed number of times"
+End Sub
+
+Private Sub D4_2()
     LangAdd "ÇßÊÈ ÑŞã ÇáİÇÊæÑÉ ÇáÂÌáÉ", "Type the number of the credit invoice"
     LangAdd "ÇßÊÈ ÓÈÈ ÅÚÇÏÉ İÊÍ ÇáÓäÉ", "Type the reason for reopening the year"
     LangAdd "ÇáÈíÚ ãä ÇáÓíÇÑÉ æÊÓæíÊå", "Van sales and settlement"
@@ -137,9 +155,6 @@ Private Sub D4_1()
     LangAdd "ÇáãÊÈŞí İí ÇáÕäÏæŞ (ÚåÏÉ", "Left in the box (float"
     LangAdd "ÇáãáÛÇÉ Ãæ ÇáÊí áÇ ÊõÑÓá", "Cancelled or not sent"
     LangAdd "ÇáããáßÉ ÇáÚÑÈíÉ ÇáÓÚæÏíÉ", "Kingdom of Saudi Arabia"
-End Sub
-
-Private Sub D4_2()
     LangAdd "ÇáäÓÎ Úáì ÌåÇÒ ÇáÎÇÏã İí", "The backups are on the server computer in"
     LangAdd "ÇáæÇÑÏ ÎáÇá ÇáİÊÑÉ (ßãíÉ", "In during the period (quantity"
     LangAdd "ÈíÇäÇÊ ÇáãæÑÏíä æÃÑÕÏÊåã", "Supplier data and balances"
@@ -237,6 +252,7 @@ Private Sub D4_2()
     LangAdd "ÍÏ ÇÆÊãÇä ÚãáÇÁ ÇáãäÏæÈ", "Credit limit of the rep customers"
     LangAdd "ÍĞİ ãÓæÏÉ ãÓíÑ ÇáÚãæáÇÊ", "Delete the draft of the commission run"
     LangAdd "ÍÑßÉ ÍÓÇÈ æÏİÊÑ ÇáÃÓÊÇĞ", "Account moves and the general ledger"
+    LangAdd "ÍÕÉ ÇáãæÙİ İí ÇáÊÃãíäÇÊ", "Employee insurance share"
     LangAdd "ÏæÑÇä ÇáãÎÒæä (12 ÔåÑğÇ", "Stock turnover (12 months"
     LangAdd "ÑÏ ÛíÑ ãÊæŞÚ ãä ÇáãÕáÍÉ", "Unexpected reply from the Tax Authority"
     LangAdd "ÑŞã ÇáÅŞÑÇÑ áÏì ÇáãÕáÍÉ", "Return number at the Tax Authority"
@@ -244,6 +260,9 @@ Private Sub D4_2()
     LangAdd "ÑŞãå¡ æÇáÑÕíÏ ãä ÇáŞíæÏ", "its number, and the balance from the entries"
     LangAdd "ÔÇãá ÇáÖÑíÈÉ ßÓÚÑ ÇáÕäİ", "VAT included like the product price"
     LangAdd "ÔíßÇÊ æÇÑÏÉ (ãä ÇáÚãáÇÁ", "Received cheques (from customers"
+End Sub
+
+Private Sub D4_3()
     LangAdd "ÕæÑÉ ÇáÒÑ İí ÔÇÔÉ ÇááãÓ", "Button picture on the touch screen"
     LangAdd "ÚÏÏ ÇáæÍÏÇÊ ÇáÕÛÑì İíåÇ", "Smallest units in it"
     LangAdd "ÚÑÖ ÇáÓÚÑ (ÇáÃÍÏË ÃæáğÇ", "Quotation (latest first"
@@ -260,9 +279,7 @@ Private Sub D4_2()
     LangAdd "áÇ íõÍÕóøá ŞÈá ÇÓÊÍŞÇŞå", "is not collected before its due date"
     LangAdd "áã ÊÚãá ãåÇã ÇáãßÊÈ ÈÚÏ", "The office tasks have not run yet"
     LangAdd "ãÓíÑ ÇáÑæÇÊÈ æÇáÊÃãíäÇÊ", "Payroll and social insurance"
-End Sub
-
-Private Sub D4_3()
+    LangAdd "ãÚİì ãä ÖÑíÈÉ ßÓÈ ÇáÚãá", "Exempt from the salary tax"
     LangAdd "ãÛáŞ ÈÚÏ ÇÓÊáÇã ÌÒÁ ãäå", "Closed after part was received"
     LangAdd "ãä ÇáÚíäÇÊ İÍÕ ÇáÇãÊËÇá", "of the samples in the compliance checks"
     LangAdd "ãæÇÒäÉ ÇáÓäÉ: ÇáÅíÑÇÏÇÊ", "Budget of the year: revenue"
@@ -366,6 +383,9 @@ Private Sub D4_3()
     LangAdd "ÅÚÇÏÉ ÊŞííã ÇáÃÕá Åáì", "Revalue the asset to"
     LangAdd "ÅÚÏÇÏ ÑÈØ ãäÕÉ İÇÊæÑÉ", "Fatoora connection setup"
     LangAdd "ÇÎÊÑ ÇáÃÕá ãä ÇáŞÇÆãÉ", "Choose the asset from the list"
+End Sub
+
+Private Sub D4_4()
     LangAdd "ÇÎÊÑ ÇáÑÈØ ãä ÇáŞÇÆãÉ", "Choose the link from the list"
     LangAdd "ÇÎÊÑ ÇáÔíß ãä ÇáŞÇÆãÉ", "Choose the cheque from the list"
     LangAdd "ÇÎÊÑ ÇáãÎÒä (ãÎÒä äÔØ", "Choose the warehouse (an active warehouse"
@@ -383,9 +403,6 @@ Private Sub D4_3()
     LangAdd "ÇáÓãÇÍ ÈÇáÈíÚ ÈÇáÓÇáÈ", "Allow selling below zero stock"
     LangAdd "ÇáÔíß áíÓ ÊÍÊ ÇáÊÍÕíá", "The cheque is not under collection"
     LangAdd "ÇáØáÈíÉ (ÇáÃÍÏË ÃæáğÇ", "Order (newest first"
-End Sub
-
-Private Sub D4_4()
     LangAdd "ÇáŞíãÉ ÇáÏİÊÑíÉ ŞÈáåÇ", "Book value before"
     LangAdd "ÇáãÈÇáÛ áÇ Êßæä ÓÇáÈÉ", "Amounts are never negative"
     LangAdd "ÇáãÈáÛ áÇ íßæä ÓÇáÈğÇ", "The amount is never negative"
@@ -410,6 +427,7 @@ Private Sub D4_4()
     LangAdd "ÑÕíÏ ÓíÇÑÇÊ ÇáãäÏæÈíä", "Stock in the rep vans"
     LangAdd "ÓÇÑí ÍÊì» áíÓ ÊÇÑíÎğÇ", "Valid until is not a date"
     LangAdd "ÓäÏÇÊ ÇáÕÑİ æÇáÇÓÊáÇã", "Issue and receipt vouchers"
+    LangAdd "ÔÑÇÆÍ ÖÑíÈÉ ßÓÈ ÇáÚãá", "Salary tax brackets"
     LangAdd "ÔíßÇÊ ÕÇÏÑÉ (ááãæÑÏíä", "Issued cheques (to suppliers"
     LangAdd "ÕÇİí ÇáÖÑíÈÉ ÇáãÓÊÍŞÉ", "Net VAT due"
     LangAdd "ÖÑíÈÉ ÇáãÎÑÌÇÊ ááİÊÑÉ", "Output VAT of the period"
@@ -428,6 +446,7 @@ Private Sub D4_4()
     LangAdd "ãÑÇßÒ ÇáÊßáİÉ æÇáİÑæÚ", "Cost centers and branches"
     LangAdd "ãÑßÒ ãä íõäÔÆ ÇáãÕÑæİ", "Center of the user who creates the expense"
     LangAdd "ãÓíÑ ÚãæáÇÊ ÇáãäÏæÈíä", "Sales rep commission run"
+    LangAdd "ãÕÑ İŞØ: ÇáÏÎá ÇáÓäæí", "Egypt only: the yearly income"
     LangAdd "ãÕÑ: EGS Ãæ GS1 (İÇÑÛ", "Egypt: EGS or GS1 (empty"
     LangAdd "ãáİ ÇáÊæŞíÚ İÇÑÛ (ÑãÒ", "The signature file is empty (code"
     LangAdd "ãáİ ÇáÓßÑÈÊ ÛíÑ ãæÌæÏ", "The script file does not exist"
@@ -445,6 +464,7 @@ Private Sub D4_4()
     LangAdd "ÃİÖá ÇáãäÊÌÇÊ ãÈíÚğÇ", "Best-selling products"
     LangAdd "ÃŞÓÇØ ÇáÌÏæá ÇáãÎÊÇÑ", "Instalments of the chosen plan"
     LangAdd "ÅÚÇÏÉ ÇáÊŞííã æÇáäŞá", "Revaluation and transfer"
+    LangAdd "ÅÚİÇÁ ÇáÖÑíÈÉ ÇáÓäæí", "Yearly tax exemption"
     LangAdd "ÅíÏÇÚ äŞÏíÉ İí ÇáÈäß", "Deposit cash in the bank"
     LangAdd "ÅíÏÇÚ äŞÏíÉ ãä ÕäÏæŞ", "Deposit cash from a box"
     LangAdd "ÇÎÊÑ ÇáÓäÏ æÇáİÇÊæÑÉ", "Choose the voucher and the invoice"
@@ -486,6 +506,9 @@ Private Sub D4_4()
     LangAdd "Êã ÊÓÌíá ÕÑİ ÇáÑæÇÊÈ", "The salary payment was recorded"
     LangAdd "Êã ÍİÙ İÇÊæÑÉ ÇáÔÑÇÁ", "The purchase invoice was saved"
     LangAdd "Êã ÍİÙ ãÓæÏÉ ÇáÅŞÑÇÑ", "The draft of the return was saved"
+End Sub
+
+Private Sub D4_5()
     LangAdd "ÊãÊ ÅÚÇÏÉ İÊÍ ÇáİÊÑÉ", "The period was reopened"
     LangAdd "ÊæÌÏ İÊÑÉ ÈåĞÇ ÇáÇÓã", "A period with this name exists"
     LangAdd "ÍÊì ÊõÛáŞ åĞå ÇáÔÇÔÉ", "until this screen is closed"
@@ -506,9 +529,6 @@ Private Sub D4_4()
     LangAdd "Ôíß æÇÑÏ ÊÍÊ ÇáÊÍÕíá", "Received cheque under collection"
     LangAdd "ÔíßÇÊ ÕÇÏÑÉ áã ÊõÕÑİ", "Issued cheques not yet cashed"
     LangAdd "ÕÇİí ÇáÑÈÍ: ÇáãæÇÒäÉ", "Net profit: budget"
-End Sub
-
-Private Sub D4_5()
     LangAdd "ÖÑíÈÉ ÇáŞíãÉ ÇáãÖÇİÉ", "VAT"
     LangAdd "ÚÏÏ ÇáÃŞÓÇØ ãä 1 Åáì", "The number of instalments is from 1 to"
     LangAdd "ÚÏÏ ÇáãáÕŞÇÊ İí ÇáÕİ", "Labels per row"
@@ -609,6 +629,9 @@ Private Sub D4_5()
     LangAdd "ãÚÇãá ÚãáÉ ÇáÈÑäÇãÌ", "Rate of the program currency"
     LangAdd "äŞÏí Ãæ ÈØÇŞÉ ááÏİÚ", "Cash or card for payment"
     LangAdd "äæÚ ÇáÓäÏ ÛíÑ ãÚÑæİ", "Unknown voucher type"
+End Sub
+
+Private Sub D4_6()
     LangAdd "íõŞİá ÈÚÏ Ãæá ÚãáíÉ", "Locked after the first transaction"
     LangAdd "ÃÏÎá ÊÇÑíÎ Ãæá ŞÓØ", "Enter the date of the first instalment"
     LangAdd "ÃÓØÑ ÇáÓäÏ ÇáãÎÒäí", "Stock voucher lines"
@@ -629,9 +652,6 @@ Private Sub D4_5()
     LangAdd "ÇÓã ÇáÈäß / ÇáÍÓÇÈ", "Bank / account name"
     LangAdd "ÇáÃÏæÇÑ æÇáÕáÇÍíÇÊ", "Roles and permissions"
     LangAdd "ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ", "Opening balances"
-End Sub
-
-Private Sub D4_6()
     LangAdd "ÇáÃÓãÇÁ ÇáÅäÌáíÒíÉ", "English names"
     LangAdd "ÇáÅÌãÇáí ŞÈá ÇáÎÕã", "Total before discount"
     LangAdd "ÇáÊÃãíäÇÊ ÇáãÓÊÍŞÉ", "Social insurance payable"
@@ -664,27 +684,4 @@ Private Sub D4_6()
     LangAdd "ÊÇÑíÎ ÇáÕáÇÍíÉ ãÖì", "The validity date has passed"
     LangAdd "ÊÍæíá Èíä ÇáÕäÇÏíŞ", "Transfer between boxes"
     LangAdd "ÊÍæíá ãä ÕäÏæŞ ÂÎÑ", "Transfer from another box"
-    LangAdd "ÊÓÌíá ÅåáÇß ÇáÃÕæá", "Record asset depreciation"
-    LangAdd "ÊÚĞÑ ÅáÛÇÁ ÇáÊÑÍíá", "Could not unpost"
-    LangAdd "ÊÚĞÑ ÅäÔÇÁ ÇáØáÈíÉ", "Could not make the order"
-    LangAdd "ÊÚĞÑ ÊÑÍíá ÇáÊÍæíá", "Could not post the transfer"
-    LangAdd "ÊÚĞÑ ÍİÙ ÓäÏ ÇáÕÑİ", "Could not save the payment voucher"
-    LangAdd "ÊÚĞÑ ÍİÙ ÓäÏ ÇáŞÈÖ", "Could not save the receipt voucher"
-    LangAdd "ÊÚĞÑ ÑÈØ ÇáÇÓÊÚáÇã", "Could not link the query"
-    LangAdd "ÊÚĞøÑ ÈäÇÁ ÇáÅíÕÇá", "Could not build the receipt"
-    LangAdd "ÊÚĞøÑ ÊÍÏíË ÇáÍÇáÉ", "Could not refresh the status"
-    LangAdd "Êã ÇáÇÊÕÇá ÈÇáÎÇÏã", "Connected to the server"
-    LangAdd "Êã ÊÓÌíá ÕÑİ ÇáÔíß", "The payment of the cheque was recorded"
-    LangAdd "Êã ÍİÙ ÅÚÏÇÏ ÇáÑÈØ", "The connection setup was saved"
-    LangAdd "Êã ÍİÙ ßáãÉ ÇáãÑæÑ", "The password was saved"
-    LangAdd "Êã äŞá ÇáÃÕá æŞíÏå", "The asset and its entry were transferred"
-    LangAdd "ÍĞİ ÂÎÑ İÊÑÉ ãÇáíÉ", "Delete the last fiscal period"
-    LangAdd "ÍÕÉ ÇáãäÔÃÉ (ãæÇØä", "Employer share (citizen"
-    LangAdd "ÍÕÉ ÇáãæÙİ ÇáãæÇØä", "Citizen employee share"
-    LangAdd "ÎÕã ãä ÑÕíÏ ÇáÚãíá", "Deduct from the customer balance"
-    LangAdd "ÎÕã ãä ÑÕíÏ ÇáãæÑÏ", "Deduct from the supplier balance"
-    LangAdd "ÑÈØ ÊáŞÇÆí ÈÇáÃŞÏã", "Auto-link to the oldest"
-    LangAdd "ÑŞã İÇÊæÑÉ ÇáãÕÑæİ", "Expense invoice number"
-    LangAdd "ÓÈÈ ÅáÛÇÁ ÇáÇÚÊãÇÏ", "Reason for cancelling the approval"
-    LangAdd "ÓÌá ÇáÃÕæá ÇáËÇÈÊÉ", "Fixed asset register"
 End Sub

@@ -414,7 +414,7 @@ def _depreciation():
 def _payroll():
     # the posted payroll on the last day of its month: salaries 5500 (basic + housing - absence), allowances 5510,
     # the employer's GOSI 5520 against GOSI payable 2320 (both shares), the advances deducted 1600, the
-    # penalties 4200 and the net salaries payable 2310; the payment: 2310 against the bank or a cash box
+    # penalties 4200, the net salaries payable 2310 and the Egyptian salary tax payable 2340 (docs/117); the payment: 2310 against the bank or a cash box
     src = "PayrollRuns AS r INNER JOIN qryPayrollCenterTotals AS t ON r.PayrollRunID = t.PayrollRunID"
     k = ("'PAYROLL'", "r.PayrollRunID", "r.RunNumber", "r.PayMonth", "'مسير الرواتب'")
     kp = ("'PAYROLL_PAYMENT'", "r.PayrollRunID", "r.RunNumber", "r.PaidDate", "'صرف الرواتب'")
@@ -422,7 +422,8 @@ def _payroll():
     lines = [(1, 5500, "t.SumSalaries", True, "'الرواتب'"), (2, 5510, "t.SumAllowances", True, "'البدلات والإضافي'"),
              (3, 5520, "t.SumGosiER", True, "'التأمينات - حصة المنشأة'"),
              (4, 2320, "t.SumGosi", False, "'التأمينات المستحقة'"), (5, 1600, "t.SumAdvance", False, "'خصم السلف'"),
-             (6, 4200, "t.SumOtherDed", False, "'جزاءات وخصومات'"), (7, 2310, "t.SumNet", False, "'صافي الرواتب'")]
+             (6, 4200, "t.SumOtherDed", False, "'جزاءات وخصومات'"), (7, 2310, "t.SumNet", False, "'صافي الرواتب'"),
+             (8, 2340, "t.SumTax", False, "'ضريبة كسب العمل'")]
     # a group of lines for each cost centre of the employees (line order: centre x 10 + line)
     out = [jline(*k, f"{n} + 10 * t.CenterKey", acc, amount if debit else ZERO, ZERO if debit else amount, text, src,
                  f"{posted} AND {amount} <> 0", center="t.CenterKey") for n, acc, amount, debit, text in lines]
@@ -2217,14 +2218,14 @@ FROM (DepreciationRuns AS r INNER JOIN AssetDepreciations AS d ON r.RunID = d.Ru
 SELECT PayrollRunID, Sum(Basic + Housing - AbsenceDeduction) AS SumSalaries,
        Sum(OtherAllow + Overtime + Additions) AS SumAllowances, Sum(GosiEmployer) AS SumGosiER,
        Sum(GosiEmployee + GosiEmployer) AS SumGosi, Sum(AdvanceDeduction) AS SumAdvance,
-       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet, Count(*) AS LineCount
+       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet, Sum(SalaryTax) AS SumTax, Count(*) AS LineCount
 FROM PayrollLines
 GROUP BY PayrollRunID"""),
     Query("qryPayrollCenterTotals", "مجاميع كل مسير رواتب لكل مركز تكلفة لقيده", """
 SELECT PayrollRunID, IIf(CostCenterID Is Null, 0, CostCenterID) AS CenterKey,
        Sum(Basic + Housing - AbsenceDeduction) AS SumSalaries, Sum(OtherAllow + Overtime + Additions) AS SumAllowances,
        Sum(GosiEmployer) AS SumGosiER, Sum(GosiEmployee + GosiEmployer) AS SumGosi, Sum(AdvanceDeduction) AS SumAdvance,
-       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet
+       Sum(OtherDeduction) AS SumOtherDed, Sum(NetPay) AS SumNet, Sum(SalaryTax) AS SumTax
 FROM PayrollLines
 GROUP BY PayrollRunID, IIf(CostCenterID Is Null, 0, CostCenterID)"""),
     Query("qryJournalPayroll", "أسطر قيود مسيرات الرواتب المرحَّلة وصرفها", _payroll()),
@@ -2318,7 +2319,7 @@ WHERE t.AdvanceBalance <> 0"""),
     Query("PayrollSheetQuery", "مسير الرواتب المختار بأسطر الموظفين", """
 SELECT r.PayrollRunID, r.RunNumber, r.PayMonth, r.Status, l.EmployeeName, l.Basic, l.Housing, l.OtherAllow, l.Overtime,
        l.Additions, l.Basic + l.Housing + l.OtherAllow + l.Overtime + l.Additions AS Gross, l.AbsenceDeduction,
-       l.AdvanceDeduction, l.OtherDeduction, l.GosiEmployee, l.GosiEmployer, l.NetPay
+       l.AdvanceDeduction, l.OtherDeduction, l.GosiEmployee, l.GosiEmployer, l.SalaryTax, l.NetPay
 FROM PayrollRuns AS r INNER JOIN PayrollLines AS l ON r.PayrollRunID = l.PayrollRunID
 WHERE r.PayrollRunID = QLong('PayrollRunID')""", ["PayrollRunID"]),
 
@@ -2328,6 +2329,15 @@ SELECT r.PayMonth, l.EmployeeName, e.NationalID, l.GosiWage, l.GosiEmployee, l.G
 FROM (PayrollRuns AS r INNER JOIN PayrollLines AS l ON r.PayrollRunID = l.PayrollRunID)
      INNER JOIN Employees AS e ON l.EmployeeID = e.EmployeeID
 WHERE r.Status = 'POSTED' AND l.GosiEmployee + l.GosiEmployer <> 0 AND {period("r.PayMonth")}""", P),
+
+    Query("SalaryTaxQuery", "ضريبة كسب العمل من المسيرات المرحَّلة: لكل شهر وموظف (docs/117)", f"""
+SELECT r.PayMonth, l.EmployeeName, e.NationalID,
+       l.Basic + l.Housing + l.OtherAllow + l.Overtime + l.Additions - l.AbsenceDeduction AS TaxGross,
+       l.GosiEmployee, l.Basic + l.Housing + l.OtherAllow + l.Overtime + l.Additions - l.AbsenceDeduction - l.GosiEmployee AS TaxBase,
+       l.SalaryTax
+FROM (PayrollRuns AS r INNER JOIN PayrollLines AS l ON r.PayrollRunID = l.PayrollRunID)
+     INNER JOIN Employees AS e ON l.EmployeeID = e.EmployeeID
+WHERE r.Status = 'POSTED' AND l.SalaryTax <> 0 AND {period("r.PayMonth")}""", P),
 
     Query("ChequesQuery", "الشيكات الواردة والصادرة مع العميل أو المورد وحالتها", """
 SELECT q.ChequeID, q.ChequeRef, q.Direction, IIf(q.Direction = 'IN', 'وارد', 'صادر') AS DirectionName,

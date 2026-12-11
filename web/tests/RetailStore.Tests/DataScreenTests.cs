@@ -18,7 +18,7 @@ public class DataScreenTests
         Assert.Equal(["frmProducts", "frmCustomers", "frmSuppliers", "frmWarehouses", "frmLabelSettings", "frmCategories", "frmUnits",
                       "frmExpenseTypes", "frmCostCenters", "frmBanks", "frmStockParties", "frmCurrencies", "frmCurrencyRates",
                       "frmAccounts", "frmCashBoxes", "frmCashBoxUsers", "frmSalesReps", "frmRepTargets", "frmProductUnits",
-                      "frmPriceLists", "frmPriceListItems", "frmExpenses", "frmRecurring", "frmRouteStops", "frmRepPrices", "frmPromotions", "frmCoupons", "frmEmployeePay",
+                      "frmPriceLists", "frmPriceListItems", "frmExpenses", "frmRecurring", "frmRouteStops", "frmRepPrices", "frmPromotions", "frmCoupons", "frmEmployeePay", "frmSalaryTaxBrackets",
                       "frmUsers", "frmSettings"],
                      ScreenSpecs.All.Select(s => s.Name));
         Assert.Equal("ProductName", P.Field("ProductName")!.Name);

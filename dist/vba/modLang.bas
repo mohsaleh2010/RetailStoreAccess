@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 3640
+Private Const ENTRY_COUNT As Long = 3660
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean
@@ -241,10 +241,10 @@ Public Function TestLang() As Boolean
     CheckLang Tr("BANK;ãä ÇáÈäß;CASHBOX;ãä ÕäÏæŞ;ACCOUNT;Úáì ÍÓÇÈ ÂÎÑ (ãÓÊÍŞÇÊ Ãæ ŞÑÖ...);OPENING;ãæÌæÏ ŞÈá ÇáÈÑäÇãÌ (ÑÕíÏ ÇİÊÊÇÍí)") = "BANK;From the bank;CASHBOX;From a box;ACCOUNT;On another account (accruals or a loan...);OPENING;Owned before the program (opening balance)", "Tr sample 1", passed, failed, report
     CheckLang Tr("ÅÔÚÇÑ ÏÇÆä ÖÑíÈí") = "Standard credit note", "Tr sample 2", passed, failed, report
     CheckLang Tr("ÇáÈÇŞí ãä ÇáİÇÊæÑÉ ÈÚÏ ãÇ ÑõÈØ ÈåÇ æãÑÊÌÚÇÊåÇ ") = "What remains of the invoice after what was linked to it and its returns ", "Tr sample 3", passed, failed, report
-    CheckLang Tr("ÇáãÈíÚÇÊ ÍÓÈ ÇáÊÕäíİ") = "Sales by category", "Tr sample 4", passed, failed, report
-    CheckLang Tr("ÊÚĞøÑ ÇáÅÑÓÇá: ") = "Could not send: ", "Tr sample 5", passed, failed, report
-    CheckLang Tr("ÓÚÑ ÇáÈíÚ ááãäÏæÈ") = "Selling price for the rep", "Tr sample 6", passed, failed, report
-    CheckLang Tr("áÇ íãßäß ÊÛííÑ ÕáÇÍíÇÊß ÈäİÓß.") = "You cannot change your own permissions.", "Tr sample 7", passed, failed, report
+    CheckLang Tr("ÇáãÈíÚÇÊ ÍÓÈ İÊÑÉ") = "Sales by period", "Tr sample 4", passed, failed, report
+    CheckLang Tr("ÊÚĞøÑ ÈäÇÁ ÇáÅíÕÇá: ") = "Could not build the receipt: ", "Tr sample 5", passed, failed, report
+    CheckLang Tr("ÓÚÑ ÇáÕäİ İí ÇáŞÇÆãÉ áßá æÍÏÉ¡ ÈÊÇÑíÎ ÓÑíÇäº Èíä ÇáÃÓÚÇÑ ÇáÓÇÑíÉ íõÄÎĞ ÇáĞí ÈÏÃ ÂÎÑğÇ") = "The price of a product in the list for each unit, with validity dates, among the valid prices the one that starts last is used", "Tr sample 6", passed, failed, report
+    CheckLang Tr("áÇ íæÌÏ ÈÑäÇãÌ ÊÔÛíá SQL Server (ODBC) Úáì åĞÇ ÇáÌåÇÒ: ËÈøÊ ODBC Driver 18 for SQL Server.") = "There is no SQL Server ODBC driver on this PC: install ODBC Driver 18 for SQL Server.", "Tr sample 7", passed, failed, report
     CheckLang Tr("TEST æ 12.50: æíÉ") = "TEST and 12.50: æíÉ", "Tr sample 8", passed, failed, report
     UseLanguage "AR"
     CheckLang MSG_RTL = &H180000 And UiAlign(1) = 1 And Tr("ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ") = "ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ", "ÇáÚÑÈíÉ: ãä Çáíãíä æáÇ ÊÑÌãÉ", _

@@ -22,6 +22,7 @@ Private Sub D1_1()
     LangAdd "الحسابات الأساسية (المعلَّمة) تستخدمها القيود الآلية: لا تُحذف ولا يتغير نوعها. القيود اليدوية من زر «قيد يدوي", "The system accounts (marked) are used by the automatic entries: they are not deleted and their type does not change. Manual entries from the button Manual entry"
     LangAdd "يُعرض التقرير للمعاينة ومنها الطباعة. «حفظ PDF» و«تصدير Excel» يحفظان الملف في مجلد Reports بجانب ملف البرنامج", "The report is shown in preview and printed from it. Save PDF and Export Excel save the file in the Reports folder next to the program file"
     LangAdd "كرتونة أو علبة لها عدد من الوحدة الصغرى للصنف، وباركود وسعر: تُباع وتُشترى بها، والمخزون بالوحدة الصغرى", "A carton or box holding a count of the smallest unit, with its barcode and price: sold and bought in it, stock in the smallest unit"
+    LangAdd "شرائح الضريبة على المرتبات في مصر: الدخل السنوي بعد التأمينات والإعفاء الشخصي يُقسَّم عليها بالترتيب", "The salary tax brackets of Egypt: the yearly income after the insurance and the personal exemption is split on them in order"
     LangAdd "أول جهاز: تُطابَق البيانات أولًا، ثم يصير الخادم هو البيانات الفعلية. الأجهزة التالية تُربط مباشرة", "First PC: the data is compared first, then the server holds the real data. The next PCs are linked directly"
     LangAdd "رصيد كل حساب وعميل ومورد وصندوق وبنك وصنف يوم بدء التشغيل، ومقابلها حساب إجمالي الأرصدة الافتتاحية", "The balance of every account, customer, supplier, cash box, bank and item on the start-up date, against the total opening balances account"
     LangAdd "تسليم أصناف لعميل أو استلامها من مورد قبل الفاتورة: «ترحيل» يحرك المخزون، ثم «إنشاء الفاتورة» منه", "Deliver goods to a customer or receive them from a supplier before the invoice: Post moves the stock, then Make the invoice from it"
@@ -121,9 +122,11 @@ Private Sub D1_1()
     LangAdd "اكتب التاريخ والبيان، ثم سطرًا لكل حساب: المبلغ في المدين أو في الدائن", "Type the date and the description, then a line for each account: the amount in debit or in credit"
     LangAdd "البيانات داخل هذا الملف نفسه (غير مقسمة)، فلا يمكن استعادتها وهو مفتوح", "The data is inside this same file (not split), so it cannot be restored while it is open"
     LangAdd "سجّل الدخول ثم: «نسخة احتياطية» ثم «SQL Server» ثم «التشغيل على الخادم", "Log in, then Backup, then SQL Server, then Run on the server"
+    LangAdd "إذا زاد الدخل السنوي عليه حُسبت الضريبة من أول جنيه بنسبة هذه الشريحة", "When the yearly income is above it, the tax is taken from the first pound at the rate of this bracket"
     LangAdd "اختر نتيجة الزيارة: لا فاتورة ولا طلبية ولا تحصيل للعميل في هذا اليوم", "Choose the result of the visit: the customer has no invoice, order or payment on this day"
     LangAdd "الفترة الأولى تبدأ في 1 يناير (والسنوات قبلها ميلادية) أو قبل أول قيد", "The first period starts on 1 January (the years before it are calendar years) or before the first entry"
     LangAdd "حساب إجمالي الأرصدة الافتتاحية هو مقابل كل الأرصدة، ولا يُدخل له رصيد", "The total opening balances account is the other side of every balance and takes no balance of its own"
+    LangAdd "صافي الراتب الخاضع بعد التأمينات × 12) - الإعفاء الشخصي، مقربًا لأدنى", "taxable pay after the insurance x 12) - the personal exemption, rounded down to"
     LangAdd "لا تنتهي فترتان في سنة ميلادية واحدة: إقفال الفترة يُعرف بسنة نهايتها", "No two periods end in the same calendar year: a closing is known by the year of its end"
     LangAdd "للصنف حركات بعد رصيده الافتتاحي، فلا يُلغى ترحيله. صحّح الكمية بالجرد", "The item has moves after its opening stock, so it cannot be unposted. Correct the quantity with a stock count"
     LangAdd "الدخول الأول: اسم المستخدم admin بدون كلمة مرور، وسيُطلب منك تعيينها", "First login: user name admin with no password, and you will be asked to set one"
@@ -131,12 +134,12 @@ Private Sub D1_1()
     LangAdd "في شاشة فاتورة المشتريات فاتورة لم تُحفظ بعد. احفظها أو امسحها أولًا", "The purchase invoice screen has an unsaved invoice. Save or clear it first"
     LangAdd "لكل سطر عرض واحد: الأكبر خصمًا؛ خصم العرض لا يُحسب من حد خصم الكاشير", "One promotion per line, the biggest discount, the promotion discount is not counted in the cashier discount limit"
     LangAdd "الأرصدة الدائنة (رأس المال والالتزامات) أكبر من المدينة بهذا المبلغ", "The credit balances (capital and liabilities) exceed the debit balances by this amount"
-    LangAdd "الرصيد الافتتاحي يُسجَّل مرة واحدة قبل أي حركة على المنتج في المخزن", "The opening balance is recorded once, before any move of the product in the warehouse"
-    LangAdd "تسجيل الشيك يسدد رصيد العميل أو المورد، ثم يُحصَّل في البنك أو يرتد", "Recording the cheque pays the balance of the customer or supplier, then it is collected in the bank or bounces"
-    LangAdd "حساب الأصل حساب فرعي من الأصول غير المتداولة (12)، غير مجمع الإهلاك", "The asset account is a sub-account of the non-current assets (12), not the accumulated depreciation"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "الرصيد الافتتاحي يُسجَّل مرة واحدة قبل أي حركة على المنتج في المخزن", "The opening balance is recorded once, before any move of the product in the warehouse"
+    LangAdd "تسجيل الشيك يسدد رصيد العميل أو المورد، ثم يُحصَّل في البنك أو يرتد", "Recording the cheque pays the balance of the customer or supplier, then it is collected in the bank or bounces"
+    LangAdd "حساب الأصل حساب فرعي من الأصول غير المتداولة (12)، غير مجمع الإهلاك", "The asset account is a sub-account of the non-current assets (12), not the accumulated depreciation"
     LangAdd "لم تُعيَّن كلمة مرور لهذا المستخدم بعد. اطلب من مدير النظام تعيينها", "No password is set for this user yet. Ask the system administrator to set one"
     LangAdd "ما رُبط بالفاتورة من سندات القبض ومرتجعاتها، ويسدد الأقساط بترتيبها", "What receipt vouchers and returns linked to the invoice, paying the instalments in their order"
     LangAdd "يجب أن يكون البرنامج مغلقًا على كل الأجهزة الأخرى. هل تريد المتابعة", "The program must be closed on all other computers. Do you want to continue"
@@ -254,15 +257,11 @@ Private Sub D1_2()
     LangAdd "الفاتورة الإلكترونية غير مفعّلة: المهام تحدّث القيود فقط", "E-invoicing is off: the tasks update the journal only"
     LangAdd "المبلغ المدفوع (F8) - اتركه فارغًا إذا دفع المبلغ بالضبط", "Amount paid (F8) - leave it empty if the exact amount is paid"
     LangAdd "المتبقي من كل فاتورة آجلة حسب تأخيرها عن تاريخ الاستحقاق", "The remainder of each credit invoice by its delay after the due date"
-    LangAdd "دور مدير النظام يملك كل الصلاحيات دائمًا ولا يمكن تقييده", "The system administrator role always has all the permissions and cannot be restricted"
-    LangAdd "رصيد المخزون يُدخل في قسم «المخزون»: كمية وتكلفة لكل صنف", "The stock balance is entered in the Stock part: quantity and cost of each item"
-    LangAdd "رفضت الهيئة بيانات الدخول (شهادة الجهاز أو الكلمة السرية", "ZATCA refused the credentials (device certificate or secret"
 End Sub
 
 Private Sub D1_3()
+    LangAdd "دور مدير النظام يملك كل الصلاحيات دائمًا ولا يمكن تقييده", "The system administrator role always has all the permissions and cannot be restricted"
+    LangAdd "رصيد المخزون يُدخل في قسم «المخزون»: كمية وتكلفة لكل صنف", "The stock balance is entered in the Stock part: quantity and cost of each item"
+    LangAdd "رفضت الهيئة بيانات الدخول (شهادة الجهاز أو الكلمة السرية", "ZATCA refused the credentials (device certificate or secret"
     LangAdd "على الأصل قيود إهلاك: لا تتغير بياناته المالية ولا يُحذف", "The asset has depreciation entries: its financial data do not change and it is not deleted"
-    LangAdd "كم حبة (الوحدة الصغرى للصنف) في هذه الوحدة؛ مثال: كرتونة", "How many pieces (the smallest unit) are in this unit, example: carton"
-    LangAdd "لا توجد اشتراكات تأمينات في مسيرات مرحَّلة في هذه الفترة", "No social insurance contributions in posted payrolls in this period"
-    LangAdd "لا يتغير رقم حساب محفوظ. أنشئ حسابًا جديدًا وعطّل القديم", "A saved account number does not change. Create a new account and deactivate the old one"
-    LangAdd "لكل عملة سعر واحد في اليوم؛ عملة البرنامج لا تحتاج سعرًا", "Each currency has one rate a day, the program currency needs no rate"
 End Sub

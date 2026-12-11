@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (102 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (103 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -64,6 +64,7 @@ public partial class RetailDbContext : DbContext
     public DbSet<BudgetLines> BudgetLines => Set<BudgetLines>();
     public DbSet<PayrollRuns> PayrollRuns => Set<PayrollRuns>();
     public DbSet<PayrollLines> PayrollLines => Set<PayrollLines>();
+    public DbSet<SalaryTaxBrackets> SalaryTaxBrackets => Set<SalaryTaxBrackets>();
     public DbSet<BankReconciliations> BankReconciliations => Set<BankReconciliations>();
     public DbSet<BankClearings> BankClearings => Set<BankClearings>();
     public DbSet<CustomerAllocations> CustomerAllocations => Set<CustomerAllocations>();
@@ -150,6 +151,7 @@ public partial class RetailDbContext : DbContext
             if (sqlServer) e.Property(x => x.GosiNonSaudiRate).HasColumnType("money"); else e.Property(x => x.GosiNonSaudiRate).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.GosiMaxWage).HasColumnType("money"); else e.Property(x => x.GosiMaxWage).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.GosiMinWage).HasColumnType("money"); else e.Property(x => x.GosiMinWage).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.SalaryTaxExemption).HasColumnType("money"); else e.Property(x => x.SalaryTaxExemption).HasColumnType("NUMERIC");
             e.Property(x => x.OpenSslPath).HasMaxLength(255);
             e.Property(x => x.ZatcaKeyFile).HasMaxLength(255);
             e.Property(x => x.ZatcaDeviceSerial).HasMaxLength(36);
@@ -1107,12 +1109,25 @@ public partial class RetailDbContext : DbContext
             if (sqlServer) e.Property(x => x.GosiWage).HasColumnType("money"); else e.Property(x => x.GosiWage).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.GosiEmployee).HasColumnType("money"); else e.Property(x => x.GosiEmployee).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.GosiEmployer).HasColumnType("money"); else e.Property(x => x.GosiEmployer).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.SalaryTax).HasColumnType("money"); else e.Property(x => x.SalaryTax).HasColumnType("NUMERIC");
             if (sqlServer) e.Property(x => x.NetPay).HasColumnType("money"); else e.Property(x => x.NetPay).HasColumnType("NUMERIC");
             e.Property(x => x.Notes).HasMaxLength(150);
             if (!sqlServer) e.HasIndex(x => new { x.PayrollRunID, x.EmployeeID }).HasDatabaseName("PayrollLines_UX_PayrollRunID_EmployeeID").IsUnique();
             e.HasOne<PayrollRuns>().WithMany().HasForeignKey(x => x.PayrollRunID).HasConstraintName("FK_PayrollLines_PayrollRunID").OnDelete(DeleteBehavior.Cascade);
             e.HasOne<Employees>().WithMany().HasForeignKey(x => x.EmployeeID).HasConstraintName("FK_PayrollLines_EmployeeID").OnDelete(DeleteBehavior.Restrict);
             e.HasOne<CostCenters>().WithMany().HasForeignKey(x => x.CostCenterID).HasConstraintName("FK_PayrollLines_CostCenterID").OnDelete(DeleteBehavior.ClientSetNull);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<SalaryTaxBrackets>(e =>
+        {
+            e.ToTable("SalaryTaxBrackets");
+            e.HasKey(x => x.BracketID);
+            e.Property(x => x.BracketID).ValueGeneratedOnAdd();
+            if (sqlServer) e.Property(x => x.UpTo).HasColumnType("money"); else e.Property(x => x.UpTo).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.TaxRate).HasColumnType("money"); else e.Property(x => x.TaxRate).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.FlatAbove).HasColumnType("money"); else e.Property(x => x.FlatAbove).HasColumnType("NUMERIC");
+            e.Property(x => x.Notes).HasMaxLength(100);
+            if (!sqlServer) e.HasIndex(x => x.UpTo).HasDatabaseName("SalaryTaxBrackets_UX_UpTo").IsUnique();
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<BankReconciliations>(e =>

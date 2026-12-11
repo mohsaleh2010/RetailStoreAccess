@@ -17,6 +17,21 @@ Public Sub LangData4()
 End Sub
 
 Private Sub D4_1()
+    LangAdd "البرنامج يعمل الآن على ملف", "The program now works on the file"
+    LangAdd "البريد الإلكتروني غير صحيح", "The e-mail is not valid"
+    LangAdd "التأمينات على أجر الاشتراك", "Social insurance on the insured wage"
+    LangAdd "الرقم السري لفلاشة التوقيع", "PIN of the signing token"
+    LangAdd "السطر الثاني أسفل الباركود", "Second line below the barcode"
+    LangAdd "السطر الثاني أعلى الباركود", "Second line above the barcode"
+    LangAdd "العمر الباقي شهر على الأقل", "The remaining life is at least one month"
+    LangAdd "العملاء والأهداف والعمولات", "Customers, targets and commissions"
+    LangAdd "العميل في زيارات هذا اليوم", "The customer is already in the visits of this day"
+    LangAdd "المجموع قبل الخصم والضريبة", "Total before discount and VAT"
+    LangAdd "المخزن المستلم غير المرسِل", "The receiving warehouse must differ from the sending one"
+    LangAdd "المرتجعات على هذه الفاتورة", "Returns on this invoice"
+    LangAdd "المسير غير موجود أو مرحَّل", "The run does not exist or is posted"
+    LangAdd "بعد اعتماد الإقرار الضريبي", "after the VAT return is approved"
+    LangAdd "تأكيد أخير: استعادة النسخة", "Last confirmation: restore the backup"
     LangAdd "تاريخ الصرف قبل شهر المسير", "The payment date is before the month of the run"
     LangAdd "تحوّل العرض أو رُفض من قبل", "The quotation was already turned into a document or rejected"
     LangAdd "ترحيل إلى الخزينة الرئيسية", "Transfer to the main treasury"
@@ -122,6 +137,9 @@ Private Sub D4_1()
     LangAdd "اختر سطر حساب من القائمة", "Choose an account line from the list"
     LangAdd "اختر فاتورة الشراء أولًا", "Choose the purchase invoice first"
     LangAdd "استُعمل العدد المسموح به", "has been used the allowed number of times"
+End Sub
+
+Private Sub D4_2()
     LangAdd "اكتب رقم الفاتورة الآجلة", "Type the number of the credit invoice"
     LangAdd "اكتب سبب إعادة فتح السنة", "Type the reason for reopening the year"
     LangAdd "البيع من السيارة وتسويته", "Van sales and settlement"
@@ -137,9 +155,6 @@ Private Sub D4_1()
     LangAdd "المتبقي في الصندوق (عهدة", "Left in the box (float"
     LangAdd "الملغاة أو التي لا تُرسل", "Cancelled or not sent"
     LangAdd "المملكة العربية السعودية", "Kingdom of Saudi Arabia"
-End Sub
-
-Private Sub D4_2()
     LangAdd "النسخ على جهاز الخادم في", "The backups are on the server computer in"
     LangAdd "الوارد خلال الفترة (كمية", "In during the period (quantity"
     LangAdd "بيانات الموردين وأرصدتهم", "Supplier data and balances"
@@ -237,6 +252,7 @@ Private Sub D4_2()
     LangAdd "حد ائتمان عملاء المندوب", "Credit limit of the rep customers"
     LangAdd "حذف مسودة مسير العمولات", "Delete the draft of the commission run"
     LangAdd "حركة حساب ودفتر الأستاذ", "Account moves and the general ledger"
+    LangAdd "حصة الموظف في التأمينات", "Employee insurance share"
     LangAdd "دوران المخزون (12 شهرًا", "Stock turnover (12 months"
     LangAdd "رد غير متوقع من المصلحة", "Unexpected reply from the Tax Authority"
     LangAdd "رقم الإقرار لدى المصلحة", "Return number at the Tax Authority"
@@ -244,6 +260,9 @@ Private Sub D4_2()
     LangAdd "رقمه، والرصيد من القيود", "its number, and the balance from the entries"
     LangAdd "شامل الضريبة كسعر الصنف", "VAT included like the product price"
     LangAdd "شيكات واردة (من العملاء", "Received cheques (from customers"
+End Sub
+
+Private Sub D4_3()
     LangAdd "صورة الزر في شاشة اللمس", "Button picture on the touch screen"
     LangAdd "عدد الوحدات الصغرى فيها", "Smallest units in it"
     LangAdd "عرض السعر (الأحدث أولًا", "Quotation (latest first"
@@ -260,9 +279,7 @@ Private Sub D4_2()
     LangAdd "لا يُحصَّل قبل استحقاقه", "is not collected before its due date"
     LangAdd "لم تعمل مهام المكتب بعد", "The office tasks have not run yet"
     LangAdd "مسير الرواتب والتأمينات", "Payroll and social insurance"
-End Sub
-
-Private Sub D4_3()
+    LangAdd "معفى من ضريبة كسب العمل", "Exempt from the salary tax"
     LangAdd "مغلق بعد استلام جزء منه", "Closed after part was received"
     LangAdd "من العينات فحص الامتثال", "of the samples in the compliance checks"
     LangAdd "موازنة السنة: الإيرادات", "Budget of the year: revenue"
@@ -366,6 +383,9 @@ Private Sub D4_3()
     LangAdd "إعادة تقييم الأصل إلى", "Revalue the asset to"
     LangAdd "إعداد ربط منصة فاتورة", "Fatoora connection setup"
     LangAdd "اختر الأصل من القائمة", "Choose the asset from the list"
+End Sub
+
+Private Sub D4_4()
     LangAdd "اختر الربط من القائمة", "Choose the link from the list"
     LangAdd "اختر الشيك من القائمة", "Choose the cheque from the list"
     LangAdd "اختر المخزن (مخزن نشط", "Choose the warehouse (an active warehouse"
@@ -383,9 +403,6 @@ Private Sub D4_3()
     LangAdd "السماح بالبيع بالسالب", "Allow selling below zero stock"
     LangAdd "الشيك ليس تحت التحصيل", "The cheque is not under collection"
     LangAdd "الطلبية (الأحدث أولًا", "Order (newest first"
-End Sub
-
-Private Sub D4_4()
     LangAdd "القيمة الدفترية قبلها", "Book value before"
     LangAdd "المبالغ لا تكون سالبة", "Amounts are never negative"
     LangAdd "المبلغ لا يكون سالبًا", "The amount is never negative"
@@ -410,6 +427,7 @@ Private Sub D4_4()
     LangAdd "رصيد سيارات المندوبين", "Stock in the rep vans"
     LangAdd "ساري حتى» ليس تاريخًا", "Valid until is not a date"
     LangAdd "سندات الصرف والاستلام", "Issue and receipt vouchers"
+    LangAdd "شرائح ضريبة كسب العمل", "Salary tax brackets"
     LangAdd "شيكات صادرة (للموردين", "Issued cheques (to suppliers"
     LangAdd "صافي الضريبة المستحقة", "Net VAT due"
     LangAdd "ضريبة المخرجات للفترة", "Output VAT of the period"
@@ -428,6 +446,7 @@ Private Sub D4_4()
     LangAdd "مراكز التكلفة والفروع", "Cost centers and branches"
     LangAdd "مركز من يُنشئ المصروف", "Center of the user who creates the expense"
     LangAdd "مسير عمولات المندوبين", "Sales rep commission run"
+    LangAdd "مصر فقط: الدخل السنوي", "Egypt only: the yearly income"
     LangAdd "مصر: EGS أو GS1 (فارغ", "Egypt: EGS or GS1 (empty"
     LangAdd "ملف التوقيع فارغ (رمز", "The signature file is empty (code"
     LangAdd "ملف السكربت غير موجود", "The script file does not exist"
@@ -445,6 +464,7 @@ Private Sub D4_4()
     LangAdd "أفضل المنتجات مبيعًا", "Best-selling products"
     LangAdd "أقساط الجدول المختار", "Instalments of the chosen plan"
     LangAdd "إعادة التقييم والنقل", "Revaluation and transfer"
+    LangAdd "إعفاء الضريبة السنوي", "Yearly tax exemption"
     LangAdd "إيداع نقدية في البنك", "Deposit cash in the bank"
     LangAdd "إيداع نقدية من صندوق", "Deposit cash from a box"
     LangAdd "اختر السند والفاتورة", "Choose the voucher and the invoice"
@@ -486,6 +506,9 @@ Private Sub D4_4()
     LangAdd "تم تسجيل صرف الرواتب", "The salary payment was recorded"
     LangAdd "تم حفظ فاتورة الشراء", "The purchase invoice was saved"
     LangAdd "تم حفظ مسودة الإقرار", "The draft of the return was saved"
+End Sub
+
+Private Sub D4_5()
     LangAdd "تمت إعادة فتح الفترة", "The period was reopened"
     LangAdd "توجد فترة بهذا الاسم", "A period with this name exists"
     LangAdd "حتى تُغلق هذه الشاشة", "until this screen is closed"
@@ -506,9 +529,6 @@ Private Sub D4_4()
     LangAdd "شيك وارد تحت التحصيل", "Received cheque under collection"
     LangAdd "شيكات صادرة لم تُصرف", "Issued cheques not yet cashed"
     LangAdd "صافي الربح: الموازنة", "Net profit: budget"
-End Sub
-
-Private Sub D4_5()
     LangAdd "ضريبة القيمة المضافة", "VAT"
     LangAdd "عدد الأقساط من 1 إلى", "The number of instalments is from 1 to"
     LangAdd "عدد الملصقات في الصف", "Labels per row"
@@ -609,6 +629,9 @@ Private Sub D4_5()
     LangAdd "معامل عملة البرنامج", "Rate of the program currency"
     LangAdd "نقدي أو بطاقة للدفع", "Cash or card for payment"
     LangAdd "نوع السند غير معروف", "Unknown voucher type"
+End Sub
+
+Private Sub D4_6()
     LangAdd "يُقفل بعد أول عملية", "Locked after the first transaction"
     LangAdd "أدخل تاريخ أول قسط", "Enter the date of the first instalment"
     LangAdd "أسطر السند المخزني", "Stock voucher lines"
@@ -629,9 +652,6 @@ Private Sub D4_5()
     LangAdd "اسم البنك / الحساب", "Bank / account name"
     LangAdd "الأدوار والصلاحيات", "Roles and permissions"
     LangAdd "الأرصدة الافتتاحية", "Opening balances"
-End Sub
-
-Private Sub D4_6()
     LangAdd "الأسماء الإنجليزية", "English names"
     LangAdd "الإجمالي قبل الخصم", "Total before discount"
     LangAdd "التأمينات المستحقة", "Social insurance payable"
@@ -664,27 +684,4 @@ Private Sub D4_6()
     LangAdd "تاريخ الصلاحية مضى", "The validity date has passed"
     LangAdd "تحويل بين الصناديق", "Transfer between boxes"
     LangAdd "تحويل من صندوق آخر", "Transfer from another box"
-    LangAdd "تسجيل إهلاك الأصول", "Record asset depreciation"
-    LangAdd "تعذر إلغاء الترحيل", "Could not unpost"
-    LangAdd "تعذر إنشاء الطلبية", "Could not make the order"
-    LangAdd "تعذر ترحيل التحويل", "Could not post the transfer"
-    LangAdd "تعذر حفظ سند الصرف", "Could not save the payment voucher"
-    LangAdd "تعذر حفظ سند القبض", "Could not save the receipt voucher"
-    LangAdd "تعذر ربط الاستعلام", "Could not link the query"
-    LangAdd "تعذّر بناء الإيصال", "Could not build the receipt"
-    LangAdd "تعذّر تحديث الحالة", "Could not refresh the status"
-    LangAdd "تم الاتصال بالخادم", "Connected to the server"
-    LangAdd "تم تسجيل صرف الشيك", "The payment of the cheque was recorded"
-    LangAdd "تم حفظ إعداد الربط", "The connection setup was saved"
-    LangAdd "تم حفظ كلمة المرور", "The password was saved"
-    LangAdd "تم نقل الأصل وقيده", "The asset and its entry were transferred"
-    LangAdd "حذف آخر فترة مالية", "Delete the last fiscal period"
-    LangAdd "حصة المنشأة (مواطن", "Employer share (citizen"
-    LangAdd "حصة الموظف المواطن", "Citizen employee share"
-    LangAdd "خصم من رصيد العميل", "Deduct from the customer balance"
-    LangAdd "خصم من رصيد المورد", "Deduct from the supplier balance"
-    LangAdd "ربط تلقائي بالأقدم", "Auto-link to the oldest"
-    LangAdd "رقم فاتورة المصروف", "Expense invoice number"
-    LangAdd "سبب إلغاء الاعتماد", "Reason for cancelling the approval"
-    LangAdd "سجل الأصول الثابتة", "Fixed asset register"
 End Sub

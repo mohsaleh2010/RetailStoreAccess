@@ -791,6 +791,10 @@ WEB_EN = {
     "مبالغ سريعة": "Quick amounts",
     "نوع الطلب": "Order type",
     "نوع الطلب: داخلي أو سفري أو توصيل": "Order type: dine-in, takeaway or delivery",
+    'الشريحة': 'The bracket',
+    'شريحة جديدة': 'New bracket',
+    'مصر: ضريبة كسب العمل على الشرائح بعد هذا الإعفاء': 'Egypt: the salary tax on the brackets after this exemption',
+    'يُلغى فوق': 'Dropped above',
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

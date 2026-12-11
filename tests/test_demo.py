@@ -122,7 +122,7 @@ class ReplayTests(unittest.TestCase):
                     continue                          # needs a customer quotation (not demo data)
                 if rep.key == "PRICE_LISTS":
                     continue                          # needs a price list, entered by the user (not demo data)
-                if rep.key == "INSURANCE":
+                if rep.key in ("INSURANCE", "SALARY_TAX"):
                     continue                          # needs a posted payroll (not demo data): tests/test_insurance_eg.py
                 if rep.key in ("INSTALLMENTS", "INSTALLMENTS_LATE"):
                     continue                          # needs an instalment plan (not demo data): tests/test_installments.py

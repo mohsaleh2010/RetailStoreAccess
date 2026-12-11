@@ -136,7 +136,7 @@ class CodeTests(unittest.TestCase):
         self.assertIn("decimal? MinWage = null", API)
         self.assertIn("body.MaxWage, body.MinWage", API)
         self.assertIn('@bind-Value="gosiMin"', PAGE)
-        self.assertIn("l.IsSaudi, l.InsuredWage)", PAGE)
+        self.assertIn("l.IsSaudi, l.InsuredWage, l.SalaryTaxExempt)", PAGE)
 
     def test_lines_carry_the_insured_wage(self):
         self.assertIn("l!InsuredWage = Nz(e!InsuredWage, 0)", proc(PAYROLL, "AddLines"))
@@ -155,7 +155,7 @@ class CodeTests(unittest.TestCase):
         self.assertEqual((keys["INSURANCE"].query, keys["INSURANCE"].needs), ("InsuranceContributionsQuery", "P"))
         self.assertIn("INSURANCE", dict(F.REPORT_GROUPS)["الحسابات"])
         self.assertIn("INSURANCE", {s.key for s in reports_catalog.LIST_SPECS})
-        self.assertIn('"InsuredWage", "lblPayNote"', read("tools", "gen_web.py"))
+        self.assertIn('"InsuredWage", "SalaryTaxExempt", "lblPayNote"', read("tools", "gen_web.py"))
 
 
 if __name__ == "__main__":

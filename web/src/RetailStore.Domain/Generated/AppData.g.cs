@@ -87,6 +87,7 @@ public static partial class AppData
         ["frmReportCenter"] = "REPORTS",
         ["frmRoles"] = "USERS",
         ["frmRouteStops"] = "REP_ROUTES",
+        ["frmSalaryTaxBrackets"] = "PAYROLL",
         ["frmSalesInvoice"] = "SALES_VIEW",
         ["frmSalesOrder"] = "SALES_ORDERS",
         ["frmSalesReps"] = "SALES_REPS",

@@ -823,7 +823,7 @@ public static partial class ScreenSpecs
         AllowAdd = false, AllowDelete = false,
         ActiveField = "IsActive",
         RecordNoun = "راتب الموظف", NewTitle = "", FormMode = FormMode.Dialog, FormStyle = FormStyle.Sections,
-        Links = [new("مسير الرواتب", "frmPayroll")],
+        Links = [new("مسير الرواتب", "frmPayroll"), new("شرائح الضريبة", "frmSalaryTaxBrackets")],
         Columns = [new("الموظف", "EmployeeName", 4.6m), new("في المسير", "OnPayroll", 1.8m), new("الأساسي", "BasicSalary", 2.0m)],
         Fields =
         [
@@ -836,11 +836,34 @@ public static partial class ScreenSpecs
             new FieldSpec<Employees> { Name = "OtherAllowance", Kind = FieldKind.Money, Label = "بدلات أخرى", Caption = "بدلات أخرى", Section = "الراتب والبدلات", Required = true, Min = 0m, Get = e => e.OtherAllowance, Set = (e, v) => e.OtherAllowance = ValueConvert.Decimal(v) },
             new FieldSpec<Employees> { Name = "AdvanceInstallment", Kind = FieldKind.Money, Label = "قسط السلفة الشهري", Caption = "قسط السلفة الشهري", Hint = "0 = يُخصم كل رصيد السلف في أول مسير", Section = "الراتب والبدلات", Required = true, Min = 0m, Get = e => e.AdvanceInstallment, Set = (e, v) => e.AdvanceInstallment = ValueConvert.Decimal(v) },
             new FieldSpec<Employees> { Name = "InsuredWage", Kind = FieldKind.Money, Label = "أجر الاشتراك في التأمينات", Caption = "أجر الاشتراك في التأمينات", Hint = "0 = من الراتب؛ مصر: الأجر المسجَّل في التأمينات", Section = "الراتب والبدلات", Required = true, Min = 0m, Get = e => e.InsuredWage, Set = (e, v) => e.InsuredWage = ValueConvert.Decimal(v) },
+            new FieldSpec<Employees> { Name = "SalaryTaxExempt", Kind = FieldKind.Bool, Label = "معفى من ضريبة كسب العمل", Caption = "معفى من ضريبة كسب العمل", Hint = "مصر: لا تُحسب عليه ضريبة كسب العمل", Section = "الراتب والبدلات", Get = e => e.SalaryTaxExempt, Set = (e, v) => e.SalaryTaxExempt = ValueConvert.Bool(v) },
             new FieldSpec<Employees> { Name = "HireDate", Kind = FieldKind.Date, Label = "تاريخ التعيين", Caption = "تاريخ التعيين", Section = "الموظف", Get = e => e.HireDate, Set = (e, v) => e.HireDate = ValueConvert.DateN(v) },
             new FieldSpec<Employees> { Name = "NationalID", Kind = FieldKind.Text, Label = "رقم الهوية / الإقامة", Caption = "رقم الهوية / الإقامة", Section = "الموظف", MaxLength = 15, Get = e => e.NationalID, Set = (e, v) => e.NationalID = ValueConvert.TextN(v) },
             new FieldSpec<Employees> { Name = "IBAN", Kind = FieldKind.Text, Label = "آيبان الموظف", Caption = "آيبان الموظف", Section = "الموظف", MaxLength = 34, Get = e => e.IBAN, Set = (e, v) => e.IBAN = ValueConvert.TextN(v) },
             new FieldSpec<Employees> { Name = "CostCenterID", Kind = FieldKind.Lookup, Label = "مركز التكلفة", Caption = "مركز التكلفة", Hint = "مبيعاته ومسير راتبه على هذا المركز", Section = "الموظف", Lookup = new LookupSpec("CostCenters", "CostCenterID", "CenterName", "CenterNameEn"), Get = e => e.CostCenterID, Set = (e, v) => e.CostCenterID = ValueConvert.IntN(v) },
             new FieldSpec<Employees> { Name = "lblPayNote", Kind = FieldKind.Info, Label = "التأمينات على أجر الاشتراك (0 = من الراتب): المواطن بحصتي الموظف والمنشأة، وغيره بحصة المنشأة", Section = "الراتب والبدلات" },
+        ],
+    };
+
+    public static readonly ScreenSpec<SalaryTaxBrackets> SalaryTaxBrackets = new()
+    {
+        Name = "frmSalaryTaxBrackets", Table = "SalaryTaxBrackets", Key = "BracketID", Route = "salary-tax-brackets", Icon = "users",
+        Caption = "شرائح ضريبة كسب العمل", Subtitle = "شرائح الضريبة على المرتبات في مصر: الدخل السنوي بعد التأمينات والإعفاء الشخصي يُقسَّم عليها بالترتيب",
+        KeyOf = e => e.BracketID,
+        FindAsync = (db, id) => db.SalaryTaxBrackets.FirstOrDefaultAsync(e => e.BracketID == (int)id),
+        Query = db => db.SalaryTaxBrackets,
+        OrderBy = (q, db) => q.OrderBy(e => e.TaxRate).ThenBy(e => e.UpTo),
+        Search = ["Notes"],
+        RecordNoun = "الشريحة", NewTitle = "شريحة جديدة", FormMode = FormMode.Dialog, FormStyle = FormStyle.Sections,
+        Unique = ["UpTo"],
+        Columns = [new("حتى", "UpTo", 2.6m), new("النسبة", "TaxRate", 2.0m), new("يُلغى فوق", "FlatAbove", 2.6m)],
+        Fields =
+        [
+            new FieldSpec<SalaryTaxBrackets> { Name = "UpTo", Kind = FieldKind.Money, Label = "حتى دخل سنوي", Caption = "حتى دخل سنوي", Hint = "0 = بلا حد أعلى (الشريحة الأخيرة)", Required = true, Min = 0m, Get = e => e.UpTo, Set = (e, v) => e.UpTo = ValueConvert.Decimal(v) },
+            new FieldSpec<SalaryTaxBrackets> { Name = "TaxRate", Kind = FieldKind.Rate, Label = "نسبة الضريبة", Caption = "نسبة الضريبة", Required = true, Min = 0m, Max = 1m, MaxExclusive = true, Get = e => e.TaxRate, Set = (e, v) => e.TaxRate = ValueConvert.Decimal(v) },
+            new FieldSpec<SalaryTaxBrackets> { Name = "FlatAbove", Kind = FieldKind.Money, Label = "يُلغى ما قبلها إذا زاد الدخل على", Caption = "يُلغى ما قبلها إذا زاد الدخل على", Hint = "إذا زاد الدخل السنوي عليه حُسبت الضريبة من أول جنيه بنسبة هذه الشريحة؛ 0 = لا", Required = true, Min = 0m, Get = e => e.FlatAbove, Set = (e, v) => e.FlatAbove = ValueConvert.Decimal(v) },
+            new FieldSpec<SalaryTaxBrackets> { Name = "Notes", Kind = FieldKind.Text, Label = "ملاحظات", Caption = "ملاحظات", Span = 2, MaxLength = 100, Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
+            new FieldSpec<SalaryTaxBrackets> { Name = "lblTaxNote", Kind = FieldKind.Info, Label = "مصر فقط: الدخل السنوي = (صافي الراتب الخاضع بعد التأمينات × 12) - الإعفاء الشخصي، مقربًا لأدنى 10" },
         ],
     };
 
@@ -927,7 +950,7 @@ public static partial class ScreenSpecs
         ],
     };
 
-    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses, LabelSettings, Categories, Units, ExpenseTypes, CostCenters, Banks, StockParties, Currencies, CurrencyRates, Accounts, CashBoxes, CashBoxUsers, SalesReps, SalesRepTargets, ProductUnits, PriceLists, PriceListItems, Expenses, RecurringExpenses, RouteStops, RepPrices, Promotions, Coupons, Employees, Users, Settings];
+    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses, LabelSettings, Categories, Units, ExpenseTypes, CostCenters, Banks, StockParties, Currencies, CurrencyRates, Accounts, CashBoxes, CashBoxUsers, SalesReps, SalesRepTargets, ProductUnits, PriceLists, PriceListItems, Expenses, RecurringExpenses, RouteStops, RepPrices, Promotions, Coupons, Employees, SalaryTaxBrackets, Users, Settings];
 }
 
 /// <summary>The rows of the look-up lists of the screens: key, name (English when the interface is), active.</summary>

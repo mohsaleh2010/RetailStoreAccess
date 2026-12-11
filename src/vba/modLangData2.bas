@@ -15,6 +15,10 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "كم حبة (الوحدة الصغرى للصنف) في هذه الوحدة؛ مثال: كرتونة", "How many pieces (the smallest unit) are in this unit, example: carton"
+    LangAdd "لا توجد اشتراكات تأمينات في مسيرات مرحَّلة في هذه الفترة", "No social insurance contributions in posted payrolls in this period"
+    LangAdd "لا يتغير رقم حساب محفوظ. أنشئ حسابًا جديدًا وعطّل القديم", "A saved account number does not change. Create a new account and deactivate the old one"
+    LangAdd "لكل عملة سعر واحد في اليوم؛ عملة البرنامج لا تحتاج سعرًا", "Each currency has one rate a day, the program currency needs no rate"
     LangAdd "للأصل نقل في يوم إعادة التقييم أو بعده: احذف النقل أولًا", "The asset has a transfer on or after the revaluation day: delete the transfer first"
     LangAdd "لم تُعيَّن كلمة مرور بعد، ولا يستطيع هذا المستخدم الدخول", "No password is set yet, and this user cannot log in"
     LangAdd "الاستعادة تحتاج صلاحية dbcreator أو sysadmin على الخادم", "A restore needs the dbcreator or sysadmin role on the server"
@@ -52,6 +56,7 @@ Private Sub D2_1()
     LangAdd "حركة الشيك مطابقة في تسوية بنكية: ألغِ مطابقتها أولًا", "The cheque move is matched in a bank reconciliation: unmatch it first"
     LangAdd "صنف بلا مورد نشط لم يدخل: حدّد مورده في شاشة المنتجات", "products without an active supplier were left out: set their supplier on the products screen"
     LangAdd "قيد لكل عملية مربوط بأصلها: افتح القيد أو أصل العملية", "One entry for each transaction, linked to its source: open the entry or the source transaction"
+    LangAdd "لا توجد ضريبة كسب عمل في مسيرات مرحَّلة في هذه الفترة", "There is no salary tax in posted payrolls in this period"
     LangAdd "مبيعات المستخدم ومشترياته وحركاته من هذا المخزن؛ فارغ", "The sales, purchases and moves of the user use this warehouse, empty"
     LangAdd "إلغاء أمر الشراء؟ لا يبقى ما لم يُستلم منه تحت الطلب", "Cancel the purchase order? What was not received is no longer on order"
     LangAdd "الحساب الرئيسي الذي يتبعه (نوع الحساب يتبعه تلقائيًا", "The main account it belongs to (the account type follows it automatically"
@@ -130,14 +135,14 @@ Private Sub D2_1()
     LangAdd "اقتراح الشراء: الأصناف التي وصلت لحد إعادة الطلب", "Purchase suggestion: products at their reorder level"
     LangAdd "الصغير؛ سعر الوسط أو الكبير يجعل للمشروب أحجامًا", "small, a medium or large price gives the drink sizes"
     LangAdd "المخزن الذي تُحمَّل منه السيارة غير مخزن السيارة", "The van cannot load from itself"
+End Sub
+
+Private Sub D2_2()
     LangAdd "الهدف الشهري لصافي مبيعات كل مندوب (بدون الضريبة", "The monthly target for the net sales of each sales rep (without VAT"
     LangAdd "تُعدَّل أسطر المسودة فقط. أعد العرض لمسودة أولًا", "Only the lines of a draft are changed. Return the quotation to a draft first"
     LangAdd "غير متاح في ملف ACCDE. غيّر كلمة المرور من نسختك", "Not available in an ACCDE file. Change the password from your copy"
     LangAdd "لتصحيح الكمية الآن استخدم الجرد أو الإضافة/الخصم", "To correct the quantity now use the stock count or the addition/deduction"
     LangAdd "لهذا الحساب حسابات تابعة. احذفها أو انقلها أولًا", "This account has sub-accounts. Delete them or move them first"
-End Sub
-
-Private Sub D2_2()
     LangAdd "مدير النظام يفتح كل الشاشات بكل الصلاحيات دائمًا", "The system administrator always opens every screen with every permission"
     LangAdd "مستندات الفاتورة الإلكترونية (المقبولة والمرفوضة", "E-invoicing documents (accepted and rejected"
     LangAdd "هذا الصنف لا يتابع المخزون، فلا يُصرف ولا يُستلم", "This item does not track stock, so it is not issued or received"
@@ -217,6 +222,7 @@ Private Sub D2_2()
     LangAdd "إلغاء الطلبية؟ يُلغى حجز ما لم يُسلَّم منها", "Cancel the order? What was not delivered is no longer reserved"
     LangAdd "اتركه فارغًا للطباعة على الطابعة الافتراضية", "Leave it empty to print on the default printer"
     LangAdd "اختر المشروب: الحجم والإضافات تظهر تلقائيًا", "Choose the drink: the size and extras appear automatically"
+    LangAdd "اكتب الإعفاء الشخصي السنوي لضريبة كسب العمل", "Type the yearly personal exemption of the salary tax"
     LangAdd "السعر والخصم لا يمكن أن يكونا سالبين (السطر", "The price and the discount cannot be negative (line"
     LangAdd "القيمة الجديدة أقل من القيمة المتبقية للأصل", "The new value is below the salvage value of the asset"
     LangAdd "تاريخ النهاية يجب أن يكون بعد تاريخ البداية", "The end date must be after the start date"
@@ -252,15 +258,15 @@ Private Sub D2_2()
     LangAdd "في الأرباح المحتجزة، وتُقفل السنة كلها حتى", "to retained earnings, and the whole year is closed through"
     LangAdd "كل الأصناف. اشترِ واحصل: الصنف الذي يُشترى", "all products. Buy and get: the product bought"
     LangAdd "كلمة مرور مؤقتة: سيُطلب تغييرها عند الدخول", "Temporary password: the user is asked to change it at login"
+End Sub
+
+Private Sub D2_3()
     LangAdd "لا توجد شهادة الجهاز (CSID) في إعداد الربط", "There is no device certificate (CSID) in the connection setup"
     LangAdd "مشكلة في البيانات - راجع تقرير فحص السلامة", "A data problem - check the integrity report"
     LangAdd "مصر: يُطلب في الإيصال 150 ألف جنيه أو أكثر", "Egypt: needed for a receipt of 150,000 pounds or more"
     LangAdd "ملف المفتاح الخاص غير موجود على هذا الجهاز", "The private key file is not on this computer"
     LangAdd "منصة فاتورة (هيئة الزكاة والضريبة والجمارك", "the Fatoora platform (ZATCA"
     LangAdd "نسبة الخصم: صنف واحد؛ فارغ مع فراغ التصنيف", "Discount percent: one product, empty with no category"
-End Sub
-
-Private Sub D2_3()
     LangAdd "نسبة من الفاتورة بعد خصومات الأسطر والعروض", "A percent of the invoice after the line and promotion discounts"
     LangAdd "يوجد حقل مطلوب فارغ. أكمل البيانات ثم احفظ", "A required field is empty. Complete the data, then save"
     LangAdd "يُسجَّل إهلاك الشهر في آخر يوم منه أو بعده", "The depreciation of a month is recorded on its last day or later"
@@ -375,20 +381,12 @@ Private Sub D2_3()
     LangAdd "تحتاج صلاحيتي عروض الأسعار ونقطة البيع", "You need the quotations and point of sale permissions"
     LangAdd "ترتيب الزر في شاشة اللمس (الأصغر أولًا", "Order of the button on the touch screen (smallest first"
     LangAdd "تسوية أيام المندوبين: البضاعة والنقدية", "Rep day settlements: goods and cash"
+End Sub
+
+Private Sub D2_4()
     LangAdd "تم نقل البيانات. الآن «مطابقة البيانات", "The data was transferred. Now Compare the data"
     LangAdd "ديون العملاء ÷ المبيعات الآجلة اليومية", "Customer receivables / daily credit sales"
     LangAdd "رفضت المصلحة بيانات دخول البرنامج (رمز", "The Tax Authority refused the credentials of the program (code"
     LangAdd "سطر في الإذن لا يطابق سطرًا في الطلبية", "A note line does not match a line of the order"
     LangAdd "سطر لا ينتمي إلى فاتورة الشراء الأصلية", "A line that does not belong to the original purchase invoice"
-    LangAdd "سعر الحبة في القائمة يجعل سعر الكرتونة", "A piece price in the list makes the carton price"
-End Sub
-
-Private Sub D2_4()
-    LangAdd "لا تملك صلاحية تسجيل مرتجعات المشتريات", "You do not have the permission to record purchase returns"
-    LangAdd "مواطن (التأمينات بحصتي الموظف والمنشأة", "Citizen (social insurance with the employee and employer shares"
-    LangAdd "وهذا الجهاز يعمل على ملف Access القديم", "and this PC works on the old Access file"
-    LangAdd "أدخل تاريخ اعتماد الإقرار (يوم تقديمه", "Enter the approval date of the return (the day it is filed"
-    LangAdd "أدخل تاريخ السداد والمبلغ وحساب البنك", "Enter the payment date, the amount and the bank account"
-    LangAdd "اختر الحجم والإضافات، ثم «إضافة للطلب", "Choose the size and extras, then Add to order"
-    LangAdd "اسم المستخدم أو كلمة المرور غير صحيحة", "The user name or the password is wrong"
 End Sub

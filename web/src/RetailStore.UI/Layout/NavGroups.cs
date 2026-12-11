@@ -111,6 +111,7 @@ public static class NavGroups
             ("asset-changes", Icons.Material.Outlined.PublishedWithChanges),
             ("payroll", Icons.Material.Outlined.Payments),
             ("employee-pay", Icons.Material.Outlined.Badge),
+            ("salary-tax-brackets", Icons.Material.Outlined.Percent),
             ("cost-centers", Icons.Material.Outlined.Hub),
         ]),
         ("reports", "التقارير", Icons.Material.Outlined.Assessment,

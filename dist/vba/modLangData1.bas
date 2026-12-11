@@ -22,6 +22,7 @@ Private Sub D1_1()
     LangAdd "ÇáÍÓÇÈÇÊ ÇáÃÓÇÓíÉ (ÇáãÚáóøãÉ) ÊÓÊÎÏãåÇ ÇáŞíæÏ ÇáÂáíÉ: áÇ ÊõÍĞİ æáÇ íÊÛíÑ äæÚåÇ. ÇáŞíæÏ ÇáíÏæíÉ ãä ÒÑ «ŞíÏ íÏæí", "The system accounts (marked) are used by the automatic entries: they are not deleted and their type does not change. Manual entries from the button Manual entry"
     LangAdd "íõÚÑÖ ÇáÊŞÑíÑ ááãÚÇíäÉ æãäåÇ ÇáØÈÇÚÉ. «ÍİÙ PDF» æ«ÊÕÏíÑ Excel» íÍİÙÇä Çáãáİ İí ãÌáÏ Reports ÈÌÇäÈ ãáİ ÇáÈÑäÇãÌ", "The report is shown in preview and printed from it. Save PDF and Export Excel save the file in the Reports folder next to the program file"
     LangAdd "ßÑÊæäÉ Ãæ ÚáÈÉ áåÇ ÚÏÏ ãä ÇáæÍÏÉ ÇáÕÛÑì ááÕäİ¡ æÈÇÑßæÏ æÓÚÑ: ÊõÈÇÚ æÊõÔÊÑì ÈåÇ¡ æÇáãÎÒæä ÈÇáæÍÏÉ ÇáÕÛÑì", "A carton or box holding a count of the smallest unit, with its barcode and price: sold and bought in it, stock in the smallest unit"
+    LangAdd "ÔÑÇÆÍ ÇáÖÑíÈÉ Úáì ÇáãÑÊÈÇÊ İí ãÕÑ: ÇáÏÎá ÇáÓäæí ÈÚÏ ÇáÊÃãíäÇÊ æÇáÅÚİÇÁ ÇáÔÎÕí íõŞÓóøã ÚáíåÇ ÈÇáÊÑÊíÈ", "The salary tax brackets of Egypt: the yearly income after the insurance and the personal exemption is split on them in order"
     LangAdd "Ãæá ÌåÇÒ: ÊõØÇÈóŞ ÇáÈíÇäÇÊ ÃæáğÇ¡ Ëã íÕíÑ ÇáÎÇÏã åæ ÇáÈíÇäÇÊ ÇáİÚáíÉ. ÇáÃÌåÒÉ ÇáÊÇáíÉ ÊõÑÈØ ãÈÇÔÑÉ", "First PC: the data is compared first, then the server holds the real data. The next PCs are linked directly"
     LangAdd "ÑÕíÏ ßá ÍÓÇÈ æÚãíá æãæÑÏ æÕäÏæŞ æÈäß æÕäİ íæã ÈÏÁ ÇáÊÔÛíá¡ æãŞÇÈáåÇ ÍÓÇÈ ÅÌãÇáí ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ", "The balance of every account, customer, supplier, cash box, bank and item on the start-up date, against the total opening balances account"
     LangAdd "ÊÓáíã ÃÕäÇİ áÚãíá Ãæ ÇÓÊáÇãåÇ ãä ãæÑÏ ŞÈá ÇáİÇÊæÑÉ: «ÊÑÍíá» íÍÑß ÇáãÎÒæä¡ Ëã «ÅäÔÇÁ ÇáİÇÊæÑÉ» ãäå", "Deliver goods to a customer or receive them from a supplier before the invoice: Post moves the stock, then Make the invoice from it"
@@ -121,9 +122,11 @@ Private Sub D1_1()
     LangAdd "ÇßÊÈ ÇáÊÇÑíÎ æÇáÈíÇä¡ Ëã ÓØÑğÇ áßá ÍÓÇÈ: ÇáãÈáÛ İí ÇáãÏíä Ãæ İí ÇáÏÇÆä", "Type the date and the description, then a line for each account: the amount in debit or in credit"
     LangAdd "ÇáÈíÇäÇÊ ÏÇÎá åĞÇ Çáãáİ äİÓå (ÛíÑ ãŞÓãÉ)¡ İáÇ íãßä ÇÓÊÚÇÏÊåÇ æåæ ãİÊæÍ", "The data is inside this same file (not split), so it cannot be restored while it is open"
     LangAdd "ÓÌøá ÇáÏÎæá Ëã: «äÓÎÉ ÇÍÊíÇØíÉ» Ëã «SQL Server» Ëã «ÇáÊÔÛíá Úáì ÇáÎÇÏã", "Log in, then Backup, then SQL Server, then Run on the server"
+    LangAdd "ÅĞÇ ÒÇÏ ÇáÏÎá ÇáÓäæí Úáíå ÍõÓÈÊ ÇáÖÑíÈÉ ãä Ãæá Ìäíå ÈäÓÈÉ åĞå ÇáÔÑíÍÉ", "When the yearly income is above it, the tax is taken from the first pound at the rate of this bracket"
     LangAdd "ÇÎÊÑ äÊíÌÉ ÇáÒíÇÑÉ: áÇ İÇÊæÑÉ æáÇ ØáÈíÉ æáÇ ÊÍÕíá ááÚãíá İí åĞÇ Çáíæã", "Choose the result of the visit: the customer has no invoice, order or payment on this day"
     LangAdd "ÇáİÊÑÉ ÇáÃæáì ÊÈÏÃ İí 1 íäÇíÑ (æÇáÓäæÇÊ ŞÈáåÇ ãíáÇÏíÉ) Ãæ ŞÈá Ãæá ŞíÏ", "The first period starts on 1 January (the years before it are calendar years) or before the first entry"
     LangAdd "ÍÓÇÈ ÅÌãÇáí ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ åæ ãŞÇÈá ßá ÇáÃÑÕÏÉ¡ æáÇ íõÏÎá áå ÑÕíÏ", "The total opening balances account is the other side of every balance and takes no balance of its own"
+    LangAdd "ÕÇİí ÇáÑÇÊÈ ÇáÎÇÖÚ ÈÚÏ ÇáÊÃãíäÇÊ × 12) - ÇáÅÚİÇÁ ÇáÔÎÕí¡ ãŞÑÈğÇ áÃÏäì", "taxable pay after the insurance x 12) - the personal exemption, rounded down to"
     LangAdd "áÇ ÊäÊåí İÊÑÊÇä İí ÓäÉ ãíáÇÏíÉ æÇÍÏÉ: ÅŞİÇá ÇáİÊÑÉ íõÚÑİ ÈÓäÉ äåÇíÊåÇ", "No two periods end in the same calendar year: a closing is known by the year of its end"
     LangAdd "ááÕäİ ÍÑßÇÊ ÈÚÏ ÑÕíÏå ÇáÇİÊÊÇÍí¡ İáÇ íõáÛì ÊÑÍíáå. ÕÍøÍ ÇáßãíÉ ÈÇáÌÑÏ", "The item has moves after its opening stock, so it cannot be unposted. Correct the quantity with a stock count"
     LangAdd "ÇáÏÎæá ÇáÃæá: ÇÓã ÇáãÓÊÎÏã admin ÈÏæä ßáãÉ ãÑæÑ¡ æÓíõØáÈ ãäß ÊÚííäåÇ", "First login: user name admin with no password, and you will be asked to set one"
@@ -131,12 +134,12 @@ Private Sub D1_1()
     LangAdd "İí ÔÇÔÉ İÇÊæÑÉ ÇáãÔÊÑíÇÊ İÇÊæÑÉ áã ÊõÍİÙ ÈÚÏ. ÇÍİÙåÇ Ãæ ÇãÓÍåÇ ÃæáğÇ", "The purchase invoice screen has an unsaved invoice. Save or clear it first"
     LangAdd "áßá ÓØÑ ÚÑÖ æÇÍÏ: ÇáÃßÈÑ ÎÕãğÇº ÎÕã ÇáÚÑÖ áÇ íõÍÓÈ ãä ÍÏ ÎÕã ÇáßÇÔíÑ", "One promotion per line, the biggest discount, the promotion discount is not counted in the cashier discount limit"
     LangAdd "ÇáÃÑÕÏÉ ÇáÏÇÆäÉ (ÑÃÓ ÇáãÇá æÇáÇáÊÒÇãÇÊ) ÃßÈÑ ãä ÇáãÏíäÉ ÈåĞÇ ÇáãÈáÛ", "The credit balances (capital and liabilities) exceed the debit balances by this amount"
-    LangAdd "ÇáÑÕíÏ ÇáÇİÊÊÇÍí íõÓÌóøá ãÑÉ æÇÍÏÉ ŞÈá Ãí ÍÑßÉ Úáì ÇáãäÊÌ İí ÇáãÎÒä", "The opening balance is recorded once, before any move of the product in the warehouse"
-    LangAdd "ÊÓÌíá ÇáÔíß íÓÏÏ ÑÕíÏ ÇáÚãíá Ãæ ÇáãæÑÏ¡ Ëã íõÍÕóøá İí ÇáÈäß Ãæ íÑÊÏ", "Recording the cheque pays the balance of the customer or supplier, then it is collected in the bank or bounces"
-    LangAdd "ÍÓÇÈ ÇáÃÕá ÍÓÇÈ İÑÚí ãä ÇáÃÕæá ÛíÑ ÇáãÊÏÇæáÉ (12)¡ ÛíÑ ãÌãÚ ÇáÅåáÇß", "The asset account is a sub-account of the non-current assets (12), not the accumulated depreciation"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "ÇáÑÕíÏ ÇáÇİÊÊÇÍí íõÓÌóøá ãÑÉ æÇÍÏÉ ŞÈá Ãí ÍÑßÉ Úáì ÇáãäÊÌ İí ÇáãÎÒä", "The opening balance is recorded once, before any move of the product in the warehouse"
+    LangAdd "ÊÓÌíá ÇáÔíß íÓÏÏ ÑÕíÏ ÇáÚãíá Ãæ ÇáãæÑÏ¡ Ëã íõÍÕóøá İí ÇáÈäß Ãæ íÑÊÏ", "Recording the cheque pays the balance of the customer or supplier, then it is collected in the bank or bounces"
+    LangAdd "ÍÓÇÈ ÇáÃÕá ÍÓÇÈ İÑÚí ãä ÇáÃÕæá ÛíÑ ÇáãÊÏÇæáÉ (12)¡ ÛíÑ ãÌãÚ ÇáÅåáÇß", "The asset account is a sub-account of the non-current assets (12), not the accumulated depreciation"
     LangAdd "áã ÊõÚíóøä ßáãÉ ãÑæÑ áåĞÇ ÇáãÓÊÎÏã ÈÚÏ. ÇØáÈ ãä ãÏíÑ ÇáäÙÇã ÊÚííäåÇ", "No password is set for this user yet. Ask the system administrator to set one"
     LangAdd "ãÇ ÑõÈØ ÈÇáİÇÊæÑÉ ãä ÓäÏÇÊ ÇáŞÈÖ æãÑÊÌÚÇÊåÇ¡ æíÓÏÏ ÇáÃŞÓÇØ ÈÊÑÊíÈåÇ", "What receipt vouchers and returns linked to the invoice, paying the instalments in their order"
     LangAdd "íÌÈ Ãä íßæä ÇáÈÑäÇãÌ ãÛáŞğÇ Úáì ßá ÇáÃÌåÒÉ ÇáÃÎÑì. åá ÊÑíÏ ÇáãÊÇÈÚÉ", "The program must be closed on all other computers. Do you want to continue"
@@ -254,15 +257,11 @@ Private Sub D1_2()
     LangAdd "ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ ÛíÑ ãİÚøáÉ: ÇáãåÇã ÊÍÏøË ÇáŞíæÏ İŞØ", "E-invoicing is off: the tasks update the journal only"
     LangAdd "ÇáãÈáÛ ÇáãÏİæÚ (F8) - ÇÊÑßå İÇÑÛğÇ ÅĞÇ ÏİÚ ÇáãÈáÛ ÈÇáÖÈØ", "Amount paid (F8) - leave it empty if the exact amount is paid"
     LangAdd "ÇáãÊÈŞí ãä ßá İÇÊæÑÉ ÂÌáÉ ÍÓÈ ÊÃÎíÑåÇ Úä ÊÇÑíÎ ÇáÇÓÊÍŞÇŞ", "The remainder of each credit invoice by its delay after the due date"
-    LangAdd "ÏæÑ ãÏíÑ ÇáäÙÇã íãáß ßá ÇáÕáÇÍíÇÊ ÏÇÆãğÇ æáÇ íãßä ÊŞííÏå", "The system administrator role always has all the permissions and cannot be restricted"
-    LangAdd "ÑÕíÏ ÇáãÎÒæä íõÏÎá İí ŞÓã «ÇáãÎÒæä»: ßãíÉ æÊßáİÉ áßá Õäİ", "The stock balance is entered in the Stock part: quantity and cost of each item"
-    LangAdd "ÑİÖÊ ÇáåíÆÉ ÈíÇäÇÊ ÇáÏÎæá (ÔåÇÏÉ ÇáÌåÇÒ Ãæ ÇáßáãÉ ÇáÓÑíÉ", "ZATCA refused the credentials (device certificate or secret"
 End Sub
 
 Private Sub D1_3()
+    LangAdd "ÏæÑ ãÏíÑ ÇáäÙÇã íãáß ßá ÇáÕáÇÍíÇÊ ÏÇÆãğÇ æáÇ íãßä ÊŞííÏå", "The system administrator role always has all the permissions and cannot be restricted"
+    LangAdd "ÑÕíÏ ÇáãÎÒæä íõÏÎá İí ŞÓã «ÇáãÎÒæä»: ßãíÉ æÊßáİÉ áßá Õäİ", "The stock balance is entered in the Stock part: quantity and cost of each item"
+    LangAdd "ÑİÖÊ ÇáåíÆÉ ÈíÇäÇÊ ÇáÏÎæá (ÔåÇÏÉ ÇáÌåÇÒ Ãæ ÇáßáãÉ ÇáÓÑíÉ", "ZATCA refused the credentials (device certificate or secret"
     LangAdd "Úáì ÇáÃÕá ŞíæÏ ÅåáÇß: áÇ ÊÊÛíÑ ÈíÇäÇÊå ÇáãÇáíÉ æáÇ íõÍĞİ", "The asset has depreciation entries: its financial data do not change and it is not deleted"
-    LangAdd "ßã ÍÈÉ (ÇáæÍÏÉ ÇáÕÛÑì ááÕäİ) İí åĞå ÇáæÍÏÉº ãËÇá: ßÑÊæäÉ", "How many pieces (the smallest unit) are in this unit, example: carton"
-    LangAdd "áÇ ÊæÌÏ ÇÔÊÑÇßÇÊ ÊÃãíäÇÊ İí ãÓíÑÇÊ ãÑÍóøáÉ İí åĞå ÇáİÊÑÉ", "No social insurance contributions in posted payrolls in this period"
-    LangAdd "áÇ íÊÛíÑ ÑŞã ÍÓÇÈ ãÍİæÙ. ÃäÔÆ ÍÓÇÈğÇ ÌÏíÏğÇ æÚØøá ÇáŞÏíã", "A saved account number does not change. Create a new account and deactivate the old one"
-    LangAdd "áßá ÚãáÉ ÓÚÑ æÇÍÏ İí Çáíæãº ÚãáÉ ÇáÈÑäÇãÌ áÇ ÊÍÊÇÌ ÓÚÑğÇ", "Each currency has one rate a day, the program currency needs no rate"
 End Sub

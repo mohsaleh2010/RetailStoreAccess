@@ -18,7 +18,8 @@ public sealed record PayrollRunRow(int PayrollRunID, string RunNumber, DateTime 
 public sealed record PayrollLineRow(int PayrollLineID, int EmployeeID, string EmployeeName, bool IsSaudi, decimal Basic, decimal Housing,
                                     decimal OtherAllow, decimal Overtime, decimal Additions, decimal AbsenceDeduction,
                                     decimal AdvanceDeduction, decimal OtherDeduction, decimal GosiWage, decimal GosiEmployee,
-                                    decimal GosiEmployer, decimal NetPay, string? Notes, decimal InsuredWage = 0)
+                                    decimal GosiEmployer, decimal NetPay, string? Notes, decimal InsuredWage = 0,
+                                    bool SalaryTaxExempt = false, decimal SalaryTax = 0)
 {
     /// <summary>PayrollSheetQuery.Gross.</summary>
     public decimal Gross => Basic + Housing + OtherAllow + Overtime + Additions;
@@ -30,12 +31,12 @@ public sealed record PayrollLineEdit(int PayrollLineID, decimal Overtime, decima
 
 /// <summary>qryPayrollTotals of a run.</summary>
 public sealed record PayrollTotals(int LineCount, decimal SumSalaries, decimal SumAllowances, decimal SumGosiER, decimal SumGosi,
-                                   decimal SumAdvance, decimal SumOtherDed, decimal SumNet)
+                                   decimal SumAdvance, decimal SumOtherDed, decimal SumNet, decimal SumTax = 0)
 {
     public static PayrollTotals Of(IReadOnlyCollection<PayrollLineRow> l) =>
         new(l.Count, l.Sum(x => x.Basic + x.Housing - x.AbsenceDeduction), l.Sum(x => x.OtherAllow + x.Overtime + x.Additions),
             l.Sum(x => x.GosiEmployer), l.Sum(x => x.GosiEmployee + x.GosiEmployer), l.Sum(x => x.AdvanceDeduction),
-            l.Sum(x => x.OtherDeduction), l.Sum(x => x.NetPay));
+            l.Sum(x => x.OtherDeduction), l.Sum(x => x.NetPay), l.Sum(x => x.SalaryTax));
 }
 
 /// <summary>A run with its lines by employee name and their totals.</summary>
@@ -43,11 +44,15 @@ public sealed record PayrollRunView(PayrollRunRow Run, List<PayrollLineRow> Line
 
 /// <summary>The GOSI rates of the settings (Settings.GosiEmployeeRate / GosiEmployerRate / GosiNonSaudiRate / GosiMaxWage /
 /// GosiMinWage); FullWage = Egypt (docs/116): the wage without an insured wage is basic + housing + the other allowances.</summary>
+/// FullWage = Egypt also takes the salary tax (docs/117) on TaxBrackets (SalaryTaxBrackets) after TaxExemption.</summary>
 public sealed record GosiRates(decimal EmployeeRate, decimal EmployerRate, decimal NonSaudiRate, decimal MaxWage, decimal MinWage = 0,
-                               bool FullWage = false);
+                               bool FullWage = false, decimal TaxExemption = 0, IReadOnlyList<SalaryTaxBracket>? TaxBrackets = null);
 
-/// <summary>The amounts of a line (CalcPayLine): the net, the GOSI wage and the two shares.</summary>
-public readonly record struct PayAmounts(decimal Net, decimal Wage, decimal GosiEmployee, decimal GosiEmployer);
+/// <summary>A row of SalaryTaxBrackets (docs/117): UpTo 0 = no top; FlatAbove 0 = the brackets before it are never dropped.</summary>
+public sealed record SalaryTaxBracket(decimal UpTo, decimal Rate, decimal FlatAbove);
+
+/// <summary>The amounts of a line (CalcPayLine): the net, the GOSI wage, the two shares and the Egyptian salary tax.</summary>
+public readonly record struct PayAmounts(decimal Net, decimal Wage, decimal GosiEmployee, decimal GosiEmployer, decimal SalaryTax = 0);
 
 /// <summary>modPayroll on the web (plan 8, batch 8H-2, docs/105): the monthly payroll (PayrollRuns + PayrollLines) made from the
 /// employees on payroll with the advance installment, edited as a draft, posted (journal source PAYROLL through SyncJournal),
@@ -92,7 +97,68 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
     public async Task<GosiRates> RatesAsync()
     {
         await using var db = await factory.CreateDbContextAsync();
-        return RatesOf(await SettingsReader.ReadAsync(db));
+        return await RatesAsync(db);
+    }
+
+    /// <summary>The rates with the salary tax brackets and the personal exemption (docs/117).</summary>
+    private static async Task<GosiRates> RatesAsync(RetailDbContext db)
+    {
+        var s = await SettingsReader.ReadAsync(db);
+        var brackets = (await db.SalaryTaxBrackets.AsNoTracking().ToListAsync())
+            .Select(b => new SalaryTaxBracket(b.UpTo, b.TaxRate, b.FlatAbove)).ToList();
+        return RatesOf(s) with { TaxExemption = s.SalaryTaxExemption, TaxBrackets = brackets };
+    }
+
+    /// <summary>modPayroll.AnnualSalaryTax (= tools/salary_tax_reference.annual_tax, docs/117): the brackets with a top in order, then
+    /// the one with no top; above the FlatAbove of a bracket (the last such one) the income up to its top is taxed at its rate, then
+    /// what is above at the following brackets; VBA Round half to even.</summary>
+    public static decimal AnnualSalaryTax(decimal income, IReadOnlyList<SalaryTaxBracket>? brackets)
+    {
+        if (income <= 0 || brackets is null)
+        {
+            return 0;
+        }
+        var rows = brackets.Where(b => b.UpTo > 0).OrderBy(b => b.UpTo).Concat(brackets.Where(b => b.UpTo <= 0).Take(1)).ToList();
+        int k = -1;
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].FlatAbove > 0 && income > rows[i].FlatAbove)
+            {
+                k = i;
+            }
+        }
+        decimal tax = 0, lower = 0, upper;
+        if (k >= 0)
+        {
+            upper = rows[k].UpTo > 0 && rows[k].UpTo < income ? rows[k].UpTo : income;
+            tax = upper * rows[k].Rate;
+            lower = upper;
+        }
+        for (int i = k + 1; i < rows.Count; i++)
+        {
+            if (income > lower)
+            {
+                upper = rows[i].UpTo > 0 && rows[i].UpTo < income ? rows[i].UpTo : income;
+                if (upper > lower)
+                {
+                    tax += (upper - lower) * rows[i].Rate;
+                    lower = upper;
+                }
+            }
+        }
+        return Math.Round(tax, 2, MidpointRounding.ToEven);
+    }
+
+    /// <summary>modPayroll.MonthlySalaryTax: (the taxable of the month x 12 - the exemption) rounded down to 10, taxed, / 12.</summary>
+    public static decimal MonthlySalaryTax(decimal taxable, decimal exemption, IReadOnlyList<SalaryTaxBracket>? brackets)
+    {
+        decimal annual = taxable * 12 - exemption;
+        if (annual <= 0)
+        {
+            return 0;
+        }
+        annual = Math.Floor(annual / 10) * 10;
+        return Math.Round(AnnualSalaryTax(annual, brackets) / 12, 2, MidpointRounding.ToEven);
     }
 
     /// <summary>modPayroll.InsuranceWage (= tools/sim.py Store.insurance_wage, docs/116): the insured wage of the employee when
@@ -126,24 +192,29 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
     }
 
     /// <summary>modPayroll.CalcPayLine (= tools/sim.py Store.payroll_line): the GOSI wage = InsuranceWage; a citizen (IsSaudi) pays the employee rate and the employer the employer rate, another only the employer the non-Saudi
-    /// rate (VBA Round: half to even); net = gross - absence - advance - penalties - the employee's share.</summary>
+    /// rate (VBA Round: half to even); in Egypt the salary tax of an employee not exempt (docs/117) on gross - absence - the
+    /// employee's share; net = gross - absence - advance - penalties - the employee's share - the salary tax.</summary>
     public static PayAmounts CalcPayLine(GosiRates rates, decimal basic, decimal housing, decimal otherAllow, decimal overtime,
                                          decimal additions, decimal absence, decimal advance, decimal otherDed, bool isSaudi,
-                                         decimal insuredWage = 0)
+                                         decimal insuredWage = 0, bool taxExempt = false)
     {
         decimal wage = InsuranceWage(basic, housing, otherAllow, insuredWage, rates.FullWage, rates.MinWage, rates.MaxWage);
         decimal ee = isSaudi ? Math.Round(wage * rates.EmployeeRate, 2, MidpointRounding.ToEven) : 0;
         decimal er = Math.Round(wage * (isSaudi ? rates.EmployerRate : rates.NonSaudiRate), 2, MidpointRounding.ToEven);
-        decimal net = basic + housing + otherAllow + overtime + additions - absence - advance - otherDed - ee;
-        return new PayAmounts(net, wage, ee, er);
+        decimal tax = rates.FullWage && !taxExempt
+            ? MonthlySalaryTax(basic + housing + otherAllow + overtime + additions - absence - ee, rates.TaxExemption, rates.TaxBrackets)
+            : 0;
+        decimal net = basic + housing + otherAllow + overtime + additions - absence - advance - otherDed - ee - tax;
+        return new PayAmounts(net, wage, ee, er, tax);
     }
 
     /// <summary>modPayroll.SaveLineAmounts: GOSI and the net of a line.</summary>
     private static void SaveLineAmounts(PayrollLines l, GosiRates rates)
     {
         var a = CalcPayLine(rates, l.Basic, l.Housing, l.OtherAllow, l.Overtime, l.Additions, l.AbsenceDeduction, l.AdvanceDeduction,
-                            l.OtherDeduction, l.IsSaudi, l.InsuredWage);
+                            l.OtherDeduction, l.IsSaudi, l.InsuredWage, l.SalaryTaxExempt);
         l.NetPay = a.Net;
+        l.SalaryTax = a.SalaryTax;
         l.GosiWage = a.Wage;
         l.GosiEmployee = a.GosiEmployee;
         l.GosiEmployer = a.GosiEmployer;
@@ -179,7 +250,8 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
             .OrderBy(l => l.EmployeeName, StringComparer.Ordinal)
             .Select(l => new PayrollLineRow(l.PayrollLineID, l.EmployeeID, l.EmployeeName ?? "", l.IsSaudi, l.Basic, l.Housing, l.OtherAllow,
                                             l.Overtime, l.Additions, l.AbsenceDeduction, l.AdvanceDeduction, l.OtherDeduction, l.GosiWage,
-                                            l.GosiEmployee, l.GosiEmployer, l.NetPay, l.Notes, l.InsuredWage)).ToList();
+                                            l.GosiEmployee, l.GosiEmployer, l.NetPay, l.Notes, l.InsuredWage, l.SalaryTaxExempt,
+                                            l.SalaryTax)).ToList();
         return new PayrollRunView(Row(r, lines.Count, lines.Sum(l => l.NetPay)), lines, PayrollTotals.Of(lines));
     }
 
@@ -214,7 +286,7 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
     /// the installment (or all the balance when 0), not more than what the salary leaves.</summary>
     private static async Task AddLinesAsync(RetailDbContext db, int runId)
     {
-        var rates = RatesOf(await SettingsReader.ReadAsync(db));
+        var rates = await RatesAsync(db);
         var people = (await db.Employees.AsNoTracking().Where(e => e.OnPayroll && e.IsActive && e.BasicSalary > 0).ToListAsync())
             .OrderBy(e => e.EmployeeName, StringComparer.Ordinal).ToList();
         foreach (var e in people)
@@ -223,7 +295,7 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
             {
                 PayrollRunID = runId, EmployeeID = e.EmployeeID,
                 EmployeeName = e.EmployeeName.Length > 100 ? e.EmployeeName[..100] : e.EmployeeName, CostCenterID = e.CostCenterID,
-                IsSaudi = e.IsSaudi, InsuredWage = e.InsuredWage, Basic = e.BasicSalary, Housing = e.HousingAllowance, OtherAllow = e.TransportAllowance + e.OtherAllowance,
+                IsSaudi = e.IsSaudi, InsuredWage = e.InsuredWage, SalaryTaxExempt = e.SalaryTaxExempt, Basic = e.BasicSalary, Housing = e.HousingAllowance, OtherAllow = e.TransportAllowance + e.OtherAllowance,
                 Overtime = 0, Additions = 0, AbsenceDeduction = 0, OtherDeduction = 0,
             };
             decimal advance = await TreasuryService.AdvanceBalanceAsync(db, e.EmployeeID);
@@ -231,7 +303,8 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
             {
                 advance = e.AdvanceInstallment;
             }
-            decimal room = CalcPayLine(rates, l.Basic, l.Housing, l.OtherAllow, 0, 0, 0, 0, 0, l.IsSaudi, l.InsuredWage).Net;
+            decimal room = CalcPayLine(rates, l.Basic, l.Housing, l.OtherAllow, 0, 0, 0, 0, 0, l.IsSaudi, l.InsuredWage,
+                                       l.SalaryTaxExempt).Net;
             if (advance > room)
             {
                 advance = room;
@@ -330,7 +403,7 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
         {
             return StockResult.Refused(msg);
         }
-        var rates = RatesOf(await SettingsReader.ReadAsync(db));
+        var rates = await RatesAsync(db);
         await using var tx = await db.Database.BeginTransactionAsync();
         var lines = await db.PayrollLines.Where(l => l.PayrollRunID == runId).ToListAsync();
         foreach (var e in edits)
@@ -414,7 +487,7 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
             return StockResult.Refused("المسير غير موجود أو مرحَّل.");
         }
         var pm = run.PayMonth;
-        var rates = RatesOf(await SettingsReader.ReadAsync(db));
+        var rates = await RatesAsync(db);
         foreach (var l in await db.PayrollLines.Where(l => l.PayrollRunID == runId).ToListAsync())
         {
             SaveLineAmounts(l, rates);                        // RecalcPayroll
@@ -616,7 +689,7 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
     /// <summary>modPayroll.SaveGosiRates: the rates of the coming payrolls (a posted payroll keeps its amounts). The three rates are
     /// fractions (0.0975 = 9.75%), the maximum wage 0 = none; the minimum insured wage (docs/116) 0 = none, null = kept.</summary>
     public async Task<StockResult> SaveGosiRatesAsync(ActingUser user, decimal? employeeRate, decimal? employerRate, decimal? nonSaudiRate,
-                                                      decimal? maxWage, decimal? minWage = null)
+                                                      decimal? maxWage, decimal? minWage = null, decimal? taxExemption = null)
     {
         string msg = await CanPayrollAsync(user.EmployeeID, ScreenAction.Edit);
         if (msg.Length > 0)
@@ -649,11 +722,17 @@ public sealed class PayrollService(IDbContextFactory<RetailDbContext> factory, P
         {
             return StockResult.Refused("الحد الأدنى لأجر الاشتراك أكبر من الحد الأعلى.");
         }
+        decimal exemption = taxExemption ?? s.SalaryTaxExemption;
+        if (exemption < 0)
+        {
+            return StockResult.Refused("اكتب الإعفاء الشخصي السنوي لضريبة كسب العمل.");
+        }
         s.GosiEmployeeRate = employeeRate!.Value;
         s.GosiEmployerRate = employerRate!.Value;
         s.GosiNonSaudiRate = nonSaudiRate!.Value;
         s.GosiMaxWage = maxWage.Value;
         s.GosiMinWage = min;
+        s.SalaryTaxExemption = exemption;
         Audit.LogAction(db, user, "GOSI_RATES", "Settings");
         await db.SaveChangesAsync();
         return new StockResult(SaveStatus.Saved, "");

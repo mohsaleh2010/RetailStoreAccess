@@ -125,6 +125,7 @@
 | 98 | `/database` | `Pages/Admin/DatabasePage.razor` | إعدادات | D (سطر الحالة، أربع بطاقات، شريط تقدّم السكربتين، جدول الجداول وصفوفها) | 109 | ✅ الدفعة 8ك (بانتظار الموافقة) |
 | 99 | `/activation` | `Pages/Admin/ActivationPage.razor` | إعدادات | C (سطر «لا يحتاج تفعيلًا»، بطاقتان، جدول الأجهزة بإلغاء التفعيل) | 109 | ✅ الدفعة 8ك (بانتظار الموافقة) |
 | 100 | `/installments` | `Pages/Accounting/InstallmentsPage.razor` | حسابات | B (الفلتر، ثلاث بطاقات، جداول الأقساط، جدول جديد لفاتورة آجلة، التحصيل والحذف، أقساط الجدول بحالتها) | 468 | ✅ البيع بالتقسيط `docs/115` (بانتظار الموافقة) |
+| 101 | `/salary-tax-brackets` | `Pages/SalaryTaxBracketsPage.razor` (صف `WEB_SCREENS`) | حسابات | A (شرائح ضريبة كسب العمل، نافذة بقسم واحد) | 5 | ✅ ضريبة كسب العمل `docs/117` (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 

@@ -109,7 +109,7 @@ class ScreensTests(unittest.TestCase):
         spec = read("web/src/RetailStore.Data/Generated/Screens.g.cs")
         block = spec[spec.index('Name = "frmEmployeePay"'):]
         self.assertIn("AllowAdd = false, AllowDelete = false,", block[:block.index("Fields =")])
-        self.assertIn('Links = [new("مسير الرواتب", "frmPayroll")]', block)
+        self.assertIn('Links = [new("مسير الرواتب", "frmPayroll"), new("شرائح الضريبة", "frmSalaryTaxBrackets")]', block)
         service = read("web/src/RetailStore.Data/Services/DataScreenService.cs")
         self.assertIn("isNew && !spec.AllowAdd", service)
         self.assertIn("!spec.AllowDelete", service)
