@@ -31,6 +31,10 @@ public sealed class CartItem(PosProduct product, int? unitId, string unitName, d
     public decimal UnitPrice { get; set; } = price;
     public decimal LineDiscount { get; set; }
     public decimal ListPrice { get; set; } = price;
+
+    /// <summary>The promotion of the line (PromotionEngine = modPromotions, docs/114), set by PosCart.ApplyPromotions.</summary>
+    public decimal PromoDiscount { get; set; }
+    public int PromotionID { get; set; }
     public decimal Gross => MoneyMath.RoundMoney(Quantity * UnitPrice) - LineDiscount;
 }
 
@@ -57,6 +61,9 @@ public sealed class PosCart(PosSnapshot snapshot)
     public int? PaymentMethodID { get; set; } = SalesService.CashMethodId;
     public decimal InvoiceDiscount { get; set; }
     public decimal? Tendered { get; set; }
+
+    /// <summary>A coupon typed by the cashier (docs/114): its discount is added to InvoiceDiscount.</summary>
+    public string? CouponCode { get; set; }
     public string? Notes { get; set; }
 
     /// <summary>The order of the restaurant or cafe touch screen (docs/112): null = a sale of the POS screen.</summary>
@@ -289,6 +296,7 @@ public sealed class PosCart(PosSnapshot snapshot)
         Items.Clear();
         Order = null;
         InvoiceDiscount = 0;
+        CouponCode = null;
         Tendered = null;
         Notes = null;
         CustomerID = Snapshot.Settings.DefaultCustomerID;
@@ -298,10 +306,59 @@ public sealed class PosCart(PosSnapshot snapshot)
 
     // ------------------------------------------------------------------ the calculation and the checks
 
-    private CalcResult Calc() =>
-        InvoiceCalculator.Calc(Items.Select(i => new CalcLineIn(i.Quantity, i.UnitPrice, i.LineDiscount,
-                                                                i.Product.VATCategory == "S" ? Snapshot.Settings.VATRate : 0)).ToList(),
-                               InvoiceDiscount, Snapshot.Settings.PricesIncludeVAT);
+    private CalcResult Calc()
+    {
+        ApplyPromotions();
+        return InvoiceCalculator.Calc(Items.Select(i => new CalcLineIn(i.Quantity, i.UnitPrice, i.LineDiscount + i.PromoDiscount,
+                                                                       i.Product.VATCategory == "S" ? Snapshot.Settings.VATRate : 0)).ToList(),
+                                      InvoiceDiscount + CouponDiscount(), Snapshot.Settings.PricesIncludeVAT);
+    }
+
+    // ------------------------------------------------------------------ promotions and coupons (modPromotions, docs/114)
+
+    private List<PromoLine> PromoLines() =>
+        Items.Select(i => new PromoLine(i.Product.ProductID, i.Product.CategoryID, i.Quantity, i.Factor, i.UnitPrice, i.LineDiscount)).ToList();
+
+    /// <summary>modPOS.RecalcPOS -> ApplyCartPromotions: the promotion of each line today, from the snapshot.</summary>
+    public void ApplyPromotions()
+    {
+        var hits = PromotionEngine.Apply(Snapshot.Promotions ?? [], PromoLines(), DateTime.Today);
+        for (int n = 0; n < Items.Count; n++)
+        {
+            Items[n].PromoDiscount = hits[n].Discount;
+            Items[n].PromotionID = hits[n].PromotionID;
+        }
+    }
+
+    /// <summary>The promotions in the cart by name, for the screen.</summary>
+    public List<(string Name, decimal Amount)> AppliedPromotions() =>
+        Items.Where(i => i.PromoDiscount > 0).GroupBy(i => i.PromotionID)
+             .Select(g => ((Snapshot.Promotions ?? []).FirstOrDefault(p => p.PromotionID == g.Key)?.Name ?? "", g.Sum(i => i.PromoDiscount)))
+             .ToList();
+
+    private decimal CouponBase() => PromoLines().Select((pl, n) => PromotionEngine.Room(pl) - Items[n].PromoDiscount).Sum();
+
+    /// <summary>modPromotions.CouponProblem against the coupons of the snapshot ("" = none typed or usable).</summary>
+    public string CouponProblem()
+    {
+        if (string.IsNullOrWhiteSpace(CouponCode) || Items.Count == 0)
+        {
+            return "";
+        }
+        string code = CouponCode.Trim();
+        var c = (Snapshot.Coupons ?? []).FirstOrDefault(k => k.Code == code);
+        return PromotionEngine.CouponProblem(c, code, CouponBase(), DateTime.Today);
+    }
+
+    public decimal CouponDiscount()
+    {
+        if (string.IsNullOrWhiteSpace(CouponCode) || CouponProblem().Length > 0)
+        {
+            return 0;
+        }
+        string code = CouponCode.Trim();
+        return PromotionEngine.CouponDiscount((Snapshot.Coupons ?? []).First(k => k.Code == code), CouponBase());
+    }
 
     public CartTotals Totals()
     {
@@ -359,7 +416,13 @@ public sealed class PosCart(PosSnapshot snapshot)
         {
             return (SaveStatus.Refused, user.SellProblem, null, null);
         }
-        // ---- 1. cart -> calculation engine
+        // ---- 1. cart -> calculation engine (the coupon before CalcRun, as PostSaleFromCart)
+        ApplyPromotions();
+        string couponProblem = CouponProblem();
+        if (couponProblem.Length > 0)
+        {
+            return (SaveStatus.Refused, couponProblem, null, null);
+        }
         var calc = Calc();
         if (!calc.Ok)
         {
@@ -399,12 +462,13 @@ public sealed class PosCart(PosSnapshot snapshot)
     /// <summary>modSales.CheckDiscountAllowed with the limit of the snapshot (the rep's when he has one).</summary>
     private string DiscountProblem(CalcResult calc)
     {
-        decimal lineDisc = Items.Sum(i => i.LineDiscount);
+        decimal lineDisc = Items.Sum(i => i.LineDiscount + i.PromoDiscount);
         if (calc.Gross + lineDisc <= 0)
         {
             return "";
         }
-        double pct = (double)(lineDisc + InvoiceDiscount) / (double)(calc.Gross + lineDisc);
+        // neither the promotions nor the coupon count in the limit (docs/114)
+        double pct = (double)(lineDisc - Items.Sum(i => i.PromoDiscount) + InvoiceDiscount) / (double)(calc.Gross + lineDisc);
         double maxPct = (double)Snapshot.User.MaxDiscountPercent;
         if (pct <= 0 || pct <= maxPct || Snapshot.User.DiscountOverride)
         {
@@ -505,7 +569,8 @@ public sealed class PosCart(PosSnapshot snapshot)
                                             CustomerID, PaymentType, PaymentMethodID, InvoiceDiscount, Tendered ?? (isCredit ? 0 : calc.Total),
                                             string.IsNullOrWhiteSpace(Notes) ? null : Notes.Trim(),
                                             Items.Select(i => new CartLine(i.Product.ProductID, i.Quantity, i.UnitPrice, i.LineDiscount,
-                                                                           i.UnitID, i.LineNote)).ToArray(), Order);
+                                                                           i.UnitID, i.LineNote, i.PromoDiscount)).ToArray(), Order,
+                                            string.IsNullOrWhiteSpace(CouponCode) ? null : CouponCode.Trim());
         var s = Snapshot.Settings;
         var c = Customer!;
         string? qr = !string.IsNullOrEmpty(s.VATNumber) && s.CountryCode == "SA"

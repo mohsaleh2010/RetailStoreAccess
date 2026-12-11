@@ -137,6 +137,7 @@ REP_ROWS = "SELECT s.SalesRepID, s.RepName FROM [@SalesReps] AS s WHERE s.IsActi
 CASHBOX_ROWS = "SELECT b.CashBoxID, b.BoxName FROM [@CashBoxes] AS b ORDER BY b.BoxType DESC, b.BoxName"
 BOX_TYPES = "MAIN;خزينة رئيسية;CASHIER;صندوق كاشير;CUSTODY;عهدة مندوب"
 WAREHOUSE_TYPES = "MAIN;مخزن رئيسي;BRANCH;مخزن فرع;VAN;سيارة مندوب;WIP;تحت التشغيل"
+PROMO_TYPES = "PERCENT;نسبة خصم;BUY_GET;اشترِ واحصل"
 STOCK_PARTY_TYPES = "DEPARTMENT;قسم;PRODUCTION;صالة إنتاج;WASTE;هالك;OTHER;أخرى"
 # the account of a stock party: an expense account or work in progress (docs/59)
 STOCK_PARTY_ACCOUNTS = ("SELECT a.AccountCode, a.AccountCode & '  ' & a.AccountName AS Account FROM [@Accounts] AS a "
@@ -209,7 +210,8 @@ DATA_SCREENS: List[DataScreen] = [
         ],
         extra_buttons=[("btnItemCard", "كارت الصنف", 'OpenScreen "frmReportCenter", 0, "ITEM_CARD|" & Nz(Me!ProductID, 0)'),
                        ("btnProductUnits", "وحدات الصنف", 'OpenProductUnits Me'),
-                       ("btnPriceLists", "قوائم الأسعار", 'OpenScreen "frmPriceLists"')]),
+                       ("btnPriceLists", "قوائم الأسعار", 'OpenScreen "frmPriceLists"'),
+                       ("btnPromotions", "عروض الخصم", 'OpenScreen "frmPromotions"')]),
     DataScreen(
         "frmCustomers", "Customers", "العملاء", "بيانات العملاء وأرصدتهم", "customers",
         list_select="t.CustomerName AS [العميل], t.Mobile AS [رقم الجوال], t.CurrentBalance AS [الرصيد]",
@@ -497,6 +499,42 @@ DATA_SCREENS: List[DataScreen] = [
                 Fld("IsActive"), Fld("Notes", span=2),
                 Info("lblListNote", "تُسند القائمة للعميل من شاشة العملاء؛ أسعار الأصناف من زر «أسعار القائمة»")]),
     DataScreen(
+        "frmPromotions", "Promotions", "العروض والخصومات",
+        "خصم لصنف أو تصنيف أو لكل الأصناف، واشترِ واحصل؛ يُطبّق في نقطة البيع العرض الساري يوم البيع", "category",
+        list_select="t.PromoName AS [العرض], IIf(t.PromoType = 'BUY_GET', 'اشترِ واحصل', 'نسبة خصم') AS [نوع العرض], "
+                    "t.ValidTo AS [ساري حتى]",
+        list_from="Promotions AS t", list_order="t.PromoName",
+        list_headers=[("العرض", 4.4), ("النوع", 2.4), ("حتى", 1.8)],
+        search=["t.PromoName", "t.Notes"], active="t.IsActive", unique=["PromoName"],
+        extra_buttons=[("btnCoupons", "الكوبونات", 'OpenScreen "frmCoupons"')],
+        fields=[Fld("PromoName", span=2), Fld("PromoType", rows=PROMO_TYPES, widths="0;5"),
+                Fld("DiscountPercent", hint="نسبة الخصم: من قيمة السطر بعد خصمه"),
+                Fld("ProductID", rows=PRODUCT_ROWS, widths="0;7", span=2,
+                    hint="نسبة الخصم: صنف واحد؛ فارغ مع فراغ التصنيف = كل الأصناف. اشترِ واحصل: الصنف الذي يُشترى"),
+                Fld("CategoryID", rows=CATEGORY_ROWS, widths="0;5", hint="نسبة الخصم فقط: أصناف التصنيف"),
+                Fld("MinQty", hint="نسبة الخصم: أقل كمية في السطر بالوحدة الصغرى؛ 0 = أي كمية"),
+                Fld("BuyQty", hint="اشترِ واحصل: كمية الشراء بالوحدة الصغرى"),
+                Fld("GetQty", hint="كمية الهدية بالوحدة الصغرى"),
+                Fld("GetProductID", rows=PRODUCT_ROWS, widths="0;7", span=2, hint="فارغ = الهدية من الصنف نفسه"),
+                Fld("GetPercent", hint="خصم الهدية: 100% = مجانًا"),
+                Fld("ValidFrom", hint="فارغ = من الآن"), Fld("ValidTo", hint="فارغ = بلا نهاية"),
+                Fld("IsActive"), Fld("Notes", span=2),
+                Info("lblPromoNote", "لكل سطر عرض واحد: الأكبر خصمًا؛ خصم العرض لا يُحسب من حد خصم الكاشير")]),
+    DataScreen(
+        "frmCoupons", "Coupons", "كوبونات الخصم",
+        "كود يكتبه الكاشير فيُخصم من الفاتورة نسبة أو مبلغ، بحد أدنى وعدد مرات وفترة سريان", "category",
+        list_select="t.CouponCode AS [الكود], t.CouponName AS [وصف الكوبون], t.ValidTo AS [ساري حتى]",
+        list_from="Coupons AS t", list_order="t.CouponCode",
+        list_headers=[("الكود", 2.4), ("الوصف", 4.4), ("حتى", 1.8)],
+        search=["t.CouponCode", "t.CouponName", "t.Notes"], active="t.IsActive", unique=["CouponCode"],
+        fields=[Fld("CouponCode"), Fld("CouponName"),
+                Fld("DiscountPercent", hint="نسبة من الفاتورة بعد خصومات الأسطر والعروض"),
+                Fld("DiscountAmount", hint="أو مبلغ ثابت (لا يزيد على الفاتورة)"),
+                Fld("MinInvoice", hint="0 = أي فاتورة"), Fld("MaxUses", hint="0 = بلا حد"),
+                Fld("ValidFrom", hint="فارغ = من الآن"), Fld("ValidTo", hint="فارغ = بلا نهاية"),
+                Fld("IsActive"), Fld("Notes", span=2),
+                Info("lblCouponNote", "خصم الكوبون لا يُحسب من حد خصم الكاشير؛ كل فاتورة به تُحسب مرة")]),
+    DataScreen(
         "frmPriceListItems", "PriceListItems", "أسعار قوائم الأسعار",
         "سعر الصنف في القائمة لكل وحدة، بتاريخ سريان؛ بين الأسعار السارية يُؤخذ الذي بدأ آخرًا", "category",
         list_select="l.ListName AS [القائمة], p.ProductName AS [الصنف], u.UnitName AS [وحدة السعر], "
@@ -725,7 +763,7 @@ SCREEN_PERMISSIONS = {
     "frmCustomerPayment": "CUSTOMER_PAYMENTS", "frmCustomers": "CUSTOMERS",
     "frmSuppliers": "SUPPLIERS", "frmSupplierPayment": "SUPPLIER_PAYMENTS",
     "frmPurchaseInvoice": "PURCHASES", "frmPurchaseView": "PURCHASES", "frmPurchaseReturn": "PURCHASE_RETURN",
-    "frmProducts": "PRODUCTS", "frmCategories": "PRODUCTS", "frmUnits": "PRODUCTS", "frmProductUnits": "PRODUCTS", "frmPriceLists": "PRODUCTS", "frmPriceListItems": "PRODUCTS", "frmInventory": "PRODUCTS",
+    "frmProducts": "PRODUCTS", "frmCategories": "PRODUCTS", "frmUnits": "PRODUCTS", "frmProductUnits": "PRODUCTS", "frmPriceLists": "PRODUCTS", "frmPriceListItems": "PRODUCTS", "frmPromotions": "PRODUCTS", "frmCoupons": "PRODUCTS", "frmInventory": "PRODUCTS",
     "frmStockCount": "STOCK_COUNT", "frmExpenses": "EXPENSES", "frmExpenseTypes": "EXPENSES",
     "frmReportCenter": "REPORTS", "frmSettings": "SETTINGS", "frmUsers": "USERS", "frmRoles": "USERS",
     "frmUserScreens": "USERS", "frmActivation": "",

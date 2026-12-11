@@ -155,6 +155,8 @@ public static class ApiEndpoints
         MapScreen(secured, ScreenSpecs.SalesRepTargets, "SALES_REPS");
         MapScreen(secured, ScreenSpecs.ProductUnits, "PRODUCTS");
         MapScreen(secured, ScreenSpecs.PriceLists, "PRODUCTS");
+        MapScreen(secured, ScreenSpecs.Promotions, "PRODUCTS");
+        MapScreen(secured, ScreenSpecs.Coupons, "PRODUCTS");
         MapScreen(secured, ScreenSpecs.PriceListItems, "PRODUCTS");
         MapScreen(secured, ScreenSpecs.Expenses, "EXPENSES");
         MapScreen(secured, ScreenSpecs.RecurringExpenses, "EXPENSES");

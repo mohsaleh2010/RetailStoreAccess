@@ -16,6 +16,21 @@ Public Sub LangData3()
 End Sub
 
 Private Sub D3_1()
+    LangAdd "ÍÑßÉ ÇáÎÒíäÉ ÇáíæãíÉ (Ãæá Çáíæã æÂÎÑå", "Daily treasury moves (start and end of the day"
+    LangAdd "ÑŞã ÌÏíÏ áÇ íÊßÑÑº áÇ íÊÛíÑ ÈÚÏ ÇáÍİÙ", "A new number that is not repeated, it does not change after saving"
+    LangAdd "ÓÌá ÇáÊÏŞíŞ íÍÊÇÌ ÕáÇÍíÉ «ÓÌá ÇáÊÏŞíŞ", "The audit trail needs the permission Audit trail"
+    LangAdd "ÔÇãá ÇáÖÑíÈÉ ßÓÚÑ ÇáÈíÚ İí äŞØÉ ÇáÈíÚ", "Including VAT, as the selling price in the POS"
+    LangAdd "ÚÏÏ ÃÑŞÇã ÑãÒ ÇáÕäİ İí ÈÇÑßæÏ ÇáãíÒÇä", "Item code digits in a scale barcode"
+    LangAdd "ÚÑÖ İŞØ - ÇáÊÕÍíÍ íßæä ÈãÑÊÌÚ ãÔÊÑíÇÊ", "View only - a correction is made with a purchase return"
+    LangAdd "ÛíÑ äÔØ. İÚøáå ãä ÔÇÔÉ ÇáãäÊÌÇÊ ÃæáğÇ", "is not active. Activate it in the Products screen first"
+    LangAdd "İÍÕ ÓáÇãÉ ÇáÈíÇäÇÊ: áÇ ÊæÌÏ Ãí ãÔßáÇÊ", "Data integrity check: no problems at all"
+    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇÚÊãÇÏ ÇáÊÓæíÉ ÇáÈäßíÉ", "You do not have the permission to approve the bank reconciliation"
+    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÓÌíá İæÇÊíÑ ÇáãÔÊÑíÇÊ", "You do not have the permission to record purchase invoices"
+    LangAdd "áÇ Êãáß åĞå ÇáÕáÇÍíÉ İí ÔÇÔÉ ÇáãæÇÒäÉ", "You do not have this permission in the budget screen"
+    LangAdd "áÇ ÊæÌÏ ÃÓÚÇÑ İí ŞæÇÆã ÇáÃÓÚÇÑ ÇáäÔØÉ", "No prices in the active price lists"
+    LangAdd "áÇ ÊæÌÏ ÍÑßÉ äŞÏíÉ ááÇÎÊíÇÑÇÊ ÇáãÍÏÏÉ", "There is no cash move for the choices made"
+    LangAdd "áÇ íæÌÏ íæã. ÇÎÊÑ ÇáãäÏæÈ Ëã «İÊÍ íæã", "No day. Choose the rep, then Open day"
+    LangAdd "áã ÊÚÏ ãä æÍÏÇÊå. ÇÎÊÑ ÇáæÍÏÉ ãä ÌÏíÏ", "is no longer one of its units. Choose the unit again"
     LangAdd "ãŞİáÉ ÈŞíÏ ÅŞİÇá. ÃÚÏ İÊÍ ÇáÓäÉ ÃæáğÇ", "closed with a closing entry. Reopen the year first"
     LangAdd "ãä ÈÏÇíÉ ÇáÕäÏæŞ (áÇ ÊæÌÏ ÊÕİíÉ ÓÇÈŞÉ", "since the box started (no previous closing"
     LangAdd "åĞÇ ÓÌá ÃÓÇÓí İí ÇáäÙÇã æáÇ íãßä ÍĞİå", "This is a system record and cannot be deleted"
@@ -82,6 +97,7 @@ Private Sub D3_1()
     LangAdd "áÇ ÊæÌÏ ØáÈíÇÊ ãİÊæÍÉ ÈÇŞò ãäåÇ ÔíÁ", "No open order has anything left to deliver"
     LangAdd "ááãÈÑãÌ: ÊæáíÏ ßæÏ ÊİÚíá áÌåÇÒ Úãíá", "For the developer: generate an activation code for a customer computer"
     LangAdd "ãÓÊÍŞÉ ÎáÇá 7 ÃíÇã Ãæ İÇÊ ÇÓÊÍŞÇŞåÇ", "Due within 7 days or overdue"
+    LangAdd "Ãæ ãÈáÛ ËÇÈÊ (áÇ íÒíÏ Úáì ÇáİÇÊæÑÉ", "or a fixed amount (never more than the invoice"
     LangAdd "ÇßÊÈ ÇáÊÇÑíÎ æÇáãÚÇãá (ÃßÈÑ ãä ÕİÑ", "Type the date and the rate (greater than zero"
     LangAdd "ÇßÊÈ ÊÇÑíÎ ÕáÇÍíÉ ÇáÚÑÖ («ÓÇÑí ÍÊì", "Type the validity date of the quotation (Valid until"
     LangAdd "ÇáÃÕá ãÓÊÈÚÏ: ÃáÛö ÇáÇÓÊÈÚÇÏ ÃæáğÇ", "The asset is disposed: cancel the disposal first"
@@ -110,6 +126,7 @@ Private Sub D3_1()
     LangAdd "áÇ ÊæÌÏ ÃíÇã ãäÏæÈíä İí åĞå ÇáİÊÑÉ", "No rep days in this period"
     LangAdd "áÇ ÊõÓÌóøá ÏİÚÇÊ Úáì ÇáÚãíá ÇáäŞÏí", "No payments are recorded on the cash customer"
     LangAdd "ãÈíÚÇÊå æãÓíÑ ÑÇÊÈå Úáì åĞÇ ÇáãÑßÒ", "His sales and payroll are on this center"
+    LangAdd "äÓÈÉ ÇáÎÕã: ãä ŞíãÉ ÇáÓØÑ ÈÚÏ ÎÕãå", "Discount percent: of the line value after its discount"
     LangAdd "äŞá ÇáÃÕá Åáì ãÑßÒ ÇáÊßáİÉ ÇáãÎÊÇÑ", "Transfer the asset to the chosen cost centre"
     LangAdd "äæÚ ÇáÍÑßÉ ÛíÑ ãÊÇÍ ááÅÏÎÇá ÇáíÏæí", "The move type is not available for manual entry"
     LangAdd "åĞÇ ÇáÍÓÇÈ ãÚØøá. ÑÇÌÚ ãÏíÑ ÇáäÙÇã", "This account is disabled. Ask the system administrator"
@@ -119,6 +136,10 @@ Private Sub D3_1()
     LangAdd "Åáì ÊÇÑíÎ (ÇáãíÒÇäíÉ İí åĞÇ Çáíæã", "To date (the balance sheet on this day"
     LangAdd "ÇÎÊÑ ÂÎÑ íæã İí ÇáİÊÑÉ ÇáÊí ÊõŞİá", "Choose the last day of the period to close"
     LangAdd "ÇÎÊÑ ÇáÃÕá ãä ÔÇÔÉ ÇáÃÕæá ÇáËÇÈÊÉ", "Choose the asset in the fixed assets screen"
+End Sub
+
+Private Sub D3_2()
+    LangAdd "ÇÎÊÑ ÇáÕäİ Ãæ ÇáÊÕäíİ¡ áÇ ÇáÇËäíä", "Choose the product or the category, not both"
     LangAdd "ÇØáÈ ÔåÇÏÉ ÇáÇãÊËÇá ÃæáğÇ (ÇáÎØæÉ", "Request the compliance certificate first (step"
     LangAdd "ÇßÊÈ ßáãÉ ÇáãÑæÑ ãÑÉ ÃÎÑì ááÊÃßíÏ", "Type the password again to confirm"
     LangAdd "ÇáÅĞä ÛíÑ ãõÑÍóøá Ãæ ÕÏÑÊ İÇÊæÑÊå", "The note is not posted or is already invoiced"
@@ -136,9 +157,6 @@ Private Sub D3_1()
     LangAdd "ÍĞİ ÇáÊÓæíÉ ÇáÌÇÑíÉ æßá ãØÇÈŞÇÊåÇ", "Delete the open reconciliation and all its matches"
     LangAdd "ÍĞİ ÇáÍÑßÉ ÇáÈäßíÉ ÇáãÍÏÏÉ æŞíÏåÇ", "Delete the selected bank transaction and its entry"
     LangAdd "ÍÓÈ ÕÇİí ÇáßãíÉ ÎáÇá İÊÑÉ ÇáÊŞÑíÑ", "By net quantity during the report period"
-End Sub
-
-Private Sub D3_2()
     LangAdd "Íæøá ÇáÚÑÖ Åáì İÇÊæÑÉ ÈÏá ÇáØáÈíÉ", "Turn the quotation into an invoice instead of an order"
     LangAdd "ÎÕã ÇáÛíÇÈ ÃßÈÑ ãä ÇáÃÓÇÓí æÇáÓßä", "The absence deduction is more than the basic and housing"
     LangAdd "ÑÍøáå Ãæ ÃáÛå ŞÈá ÈÏÁ ÌÑÏ ÌÏíÏ áå", "Post or cancel it before starting a new count for it"
@@ -186,6 +204,7 @@ Private Sub D3_2()
     LangAdd "åĞÇ ÇáÊÍæíá áíÓ ÈÇäÊÙÇÑ ÇáÇÓÊáÇã", "This transfer is not waiting for a receipt"
     LangAdd "íõæáóøÏ ÊáŞÇÆíğÇ ÅĞÇ ÊõÑß İÇÑÛğÇ", "Generated automatically if left empty"
     LangAdd "ÇÎÊÑ ÇáÔåÑ Ëã «ÅäÔÇÁ ãÓíÑ ÇáÔåÑ", "Choose the month, then Create the run of the month"
+    LangAdd "ÇÎÊÑ ÇáÕäİ ÇáĞí íõÔÊÑì İí ÇáÚÑÖ", "Choose the product bought in the promotion"
     LangAdd "ÇßÊÈ ÇÓã ÇáÎÇÏã æŞÇÚÏÉ ÇáÈíÇäÇÊ", "Enter the server and the database names"
     LangAdd "ÇáÅĞä áíÓ áÚãíá ÇáØáÈíÉ æãÎÒäåÇ", "The note is not for the customer and warehouse of the order"
     LangAdd "ÇáÅŞÑÇÑ ãÓÏÏ: ÃáÛö ÇáÓÏÇÏ ÃæáğÇ", "The return is paid: cancel the payment first"
@@ -240,11 +259,15 @@ Private Sub D3_2()
     LangAdd "ÇáßãíÉ íÌÈ Ãä Êßæä ÃßÈÑ ãä ÕİÑ", "The quantity must be greater than zero"
     LangAdd "ÇáãÈáÛ ÃßÈÑ ãä ÑÕíÏ Óáİ ÇáãæÙİ", "The amount is more than the advance balance of the employee"
     LangAdd "ÇáãÈáÛ íÌÈ Ãä íßæä ÃßÈÑ ãä ÕİÑ", "The amount must be greater than zero"
+End Sub
+
+Private Sub D3_3()
     LangAdd "ÇáãÈíÚÇÊ ÇáÔåÑíÉ (ÂÎÑ 12 ÔåÑğÇ", "Monthly sales (last 12 months"
     LangAdd "ÇáãÈíÚÇÊ ÇáÔåÑíÉ: ÂÎÑ 12 ÔåÑğÇ", "Monthly sales: last 12 months"
     LangAdd "ÇáãÈíÚÇÊ ÇáíæãíÉ: ÂÎÑ 30 íæãğÇ", "Daily sales: last 30 days"
     LangAdd "ÇáãÓíÑ ãÕÑæİ: ÃáÛö ÇáÕÑİ ÃæáğÇ", "The run is paid: cancel the payment first"
     LangAdd "ÇáãÔÊÑíÇÊ ÇáãÚİÇÉ æÛíÑ ÇáÎÇÖÚÉ", "Exempt and non-taxable purchases"
+    LangAdd "ÊÇÑíÎ äåÇíÉ ÇáßæÈæä ŞÈá ÈÏÇíÊå", "The coupon end date is before its start"
     LangAdd "ÊŞÑíÑ ÇáãáÕŞÇÊ ÛíÑ ãæÌæÏ. ÔÛøá", "The labels report does not exist. Run"
     LangAdd "ÍÑßÉ ÇáÎÒíäÉ / ÇáÕäÏæŞ (ÊİÕíáí", "Treasury / box moves (detailed"
     LangAdd "ÍÓÇÈ ÅÌãÇáí ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ", "Total opening balances account"
@@ -259,9 +282,6 @@ Private Sub D3_2()
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÚÏíá ÓÚÑ ÇáÈíÚ", "You do not have the permission to change the sale price"
     LangAdd "áÇ ÊæÌÏ İÇÊæÑÉ ÔÑÇÁ ÈåĞÇ ÇáÑŞã", "There is no purchase invoice with this number"
     LangAdd "áÇ íæÌÏ ÓÏÇÏ ãÓÌá áåĞÇ ÇáÅŞÑÇÑ", "No payment is recorded for this return"
-End Sub
-
-Private Sub D3_3()
     LangAdd "ááÈíÚ ÇáÂÌá ÇÎÊÑ ÚãíáğÇ ãÓÌáğÇ", "For a credit sale choose a registered customer"
     LangAdd "ááÚãáÇÁ ÇáãäÔÂÊ (İÇÊæÑÉ ÖÑíÈíÉ", "For business customers (tax invoice"
     LangAdd "áã ÊõÕÏÑ ÇáåíÆÉ ÔåÇÏÉ ÇáÇãÊËÇá", "ZATCA did not issue the compliance certificate"
@@ -284,6 +304,7 @@ Private Sub D3_3()
     LangAdd "ÇÓã ÇáÚãíá Úáì ÇáßæÈ (ÇÎÊíÇÑí", "Customer name on the cup (optional"
     LangAdd "ÇßÊÈ ÇáÍÏ ÇáÃÚáì ááÃÌÑ ÇáÎÇÖÚ", "Type the maximum insurable wage"
     LangAdd "ÇßÊÈ ÊÇÑíÎ ÇáÈíÚ Ãæ ÇáÇÓÊÈÚÇÏ", "Type the date of the sale or disposal"
+    LangAdd "ÇßÊÈ ßãíÉ ÇáÔÑÇÁ æßãíÉ ÇáåÏíÉ", "Enter the quantity bought and the free quantity"
     LangAdd "ÇáÅíÌÇÑ æÇáßåÑÈÇÁ æÇáÇÔÊÑÇßÇÊ", "Rent, electricity and subscriptions"
     LangAdd "ÇáÈÑäÇãÌ ãİÚøá Úáì åĞÇ ÇáÌåÇÒ", "The program is activated on this computer"
     LangAdd "ÇáÈÑäÇãÌ íÚãá ÇáÂä Úáì ÇáÎÇÏã", "The program now works on the server"
@@ -328,6 +349,7 @@ Private Sub D3_3()
     LangAdd "ãÓÊÎÏã áæÍÏÉ ãä æÍÏÇÊ ÇáÃÕäÇİ", "is used by a product unit"
     LangAdd "ãæÌæÏ İí ÇáãæÇÒäÉ áäİÓ ÇáãÑßÒ", "already in the budget for the same center"
     LangAdd "ãõÓáóøãÉ ßáåÇ¡ áã ÊõİæÊÑ ßáåÇ", "Fully delivered, not fully invoiced"
+    LangAdd "äÓÈÉ ÇáÎÕã İŞØ: ÃÕäÇİ ÇáÊÕäíİ", "Discount percent only: the products of the category"
     LangAdd "äÓÎÉ ÇáÈíÇäÇÊ äÇŞÕÉ İí ÇáÌÏæá", "the data copy is incomplete in the table"
     LangAdd "åĞÇ ÇáÅÌÑÇÁ ÛíÑ ãæÌæÏ İí ÔÇÔÉ", "This action does not exist in the screen"
     LangAdd "åá ÊÑíÏ ÍĞİ åĞÇ ÇáÓÌá äåÇÆíğÇ", "Do you want to delete this record for good"
@@ -360,7 +382,11 @@ Private Sub D3_3()
     LangAdd "ÇáãäÏæÈ ÛíÑ ãæÌæÏ Ãæ ÛíÑ äÔØ", "The rep does not exist or is not active"
     LangAdd "ÇáãäÙæãÉ ÛíÑ ãÊÇÍÉ ÇáÂä (ÑãÒ", "The platform is not available now (code"
     LangAdd "ÇáäÓÎ ÇáãæÌæÏÉ (ÇáÃÍÏË ÃæáğÇ", "Existing backups (newest first"
+End Sub
+
+Private Sub D3_4()
     LangAdd "ÈÏÇíÉ ÇáÅåáÇß ŞÈá ÔåÑ ÇáÔÑÇÁ", "The depreciation starts before the month of purchase"
+    LangAdd "ÊÇÑíÎ äåÇíÉ ÇáÚÑÖ ŞÈá ÈÏÇíÊå", "The promotion end date is before its start"
     LangAdd "ÊÓÌíá ÏİÚÉ ãä Úãíá Úáì ÍÓÇÈå", "Record a payment from a customer on his account"
     LangAdd "ÌåÇÊ ÇáÕÑİ æÇáÇÓÊáÇã ÇáãÎÒäí", "Stock issue and receipt parties"
     LangAdd "ÍÊì áÇ ÊÊÛíÑ ãÓÊäÏÇÊ ÇáÅŞÑÇÑ", "so that the documents of the return do not change"
@@ -382,9 +408,6 @@ Private Sub D3_3()
     LangAdd "áÇ ÊæÌÏ ÊÕİíÇÊ İí åĞå ÇáİÊÑÉ", "There are no closings in this period"
     LangAdd "áÇ ÊæÌÏ ÒíÇÑÇÊ İí åĞå ÇáİÊÑÉ", "There are no visits in this period"
     LangAdd "áÇ ÊæÌÏ ÚÑæÖ ÃÓÚÇÑ İí ÇáİÊÑÉ", "No quotations in the period"
-End Sub
-
-Private Sub D3_4()
     LangAdd "áÇ ÊæÌÏ ßãíÇÊ ãÍÌæÒÉ áØáÈíÇÊ", "Nothing is reserved for orders"
     LangAdd "áÇ ÊæÌÏ ãÈíÚÇÊ İí åĞå ÇáİÊÑÉ", "There are no sales in this period"
     LangAdd "áãä áÇ ãÑßÒ áå ãä ÇáãÓÊÎÏãíä", "for users without a center"
@@ -482,7 +505,11 @@ Private Sub D3_4()
     LangAdd "ÑŞã ÇáÌåÇÒ 16 ÍÑİğÇ ÈÇáÔßá", "The computer number has 16 characters in the form"
     LangAdd "ÓØÑ ÍÓÈ ŞÇÆãÉ ÃÓÚÇÑ ÇáÚãíá", "lines by the price list of the customer"
     LangAdd "İí İÊÑÉ ãŞİáÉ (ÇáÅŞİÇá ÍÊì", "in a closed period (closed up to"
+End Sub
+
+Private Sub D3_5()
     LangAdd "ßáãÉ ÇáãÑæÑ íÌÈ ÃáÇ ÊŞá Úä", "The password must have at least"
+    LangAdd "ßãíÉ ÇáåÏíÉ ÈÇáæÍÏÉ ÇáÕÛÑì", "The free quantity in the smallest unit"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÓäÏÇÊ ÇáÕÑİ", "You do not have the permission for payment vouchers"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÓäÏÇÊ ÇáŞÈÖ", "You do not have the permission for receipt vouchers"
     LangAdd "áÇ ÊæÌÏ ŞíæÏ İí åĞå ÇáİÊÑÉ", "There are no entries in this period"
@@ -499,39 +526,4 @@ Private Sub D3_4()
     LangAdd "æÓíÕÈÍ ÇáãæÑÏ ãÏíäğÇ ááãÍá", "and the supplier will owe the store"
     LangAdd "íæÌÏ ÌÑÏ ãİÊæÍ áåĞÇ ÇáãÎÒä", "This warehouse has an open stock count"
     LangAdd "ÃÕá ÌÏíÏ: ŞÓØ ÇáÔåÑ ÇáÃæá", "New asset: depreciation of the first month"
-    LangAdd "ÅÚÇÏÉ ÇáİÊÍ Åáì åĞÇ Çáíæã", "Reopen up to this day"
-    LangAdd "ÅÚÇÏÉ ÊŞííã ÇáÃÕæá æäŞáåÇ", "Fixed asset revaluation and transfer"
-    LangAdd "ÅáÛÇÁ ÈíÚ / ÇÓÊÈÚÇÏ ÇáÃÕá", "Cancel the sale / disposal of the asset"
-    LangAdd "ÅáÛÇÁ ÊİÚíá ÇáÌåÇÒ ÇáãÍÏÏ", "Deactivate the selected computer"
-    LangAdd "ÇßÊÈ ÇáŞíãÉ ÇáÌÏíÏÉ ááÃÕá", "Enter the new value of the asset"
-    LangAdd "ÇßÊÈ ÇáãÈáÛ ÈÚãáÉ ÇáãÕÑæİ", "Type the amount in the currency of the expense"
-End Sub
-
-Private Sub D3_5()
-    LangAdd "ÇßÊÈ ÚÏÏ ÇáÏŞÇÆŞ ãä 0 Åáì", "Type the minutes from 0 to"
-    LangAdd "ÇßÊÈ ãÚÇãá ÇáÊÍæíá ááÚãáÉ", "Type the exchange rate of the currency"
-    LangAdd "ÇáÃÑŞÇã ãä ÇáãÓÊäÏÇÊ ÇáÂä", "The figures come from the documents now"
-    LangAdd "ÇáÃÕá ÛíÑ ãæÌæÏ Ãæ ãÓÊÈÚÏ", "The asset does not exist or is disposed"
-    LangAdd "ÇáÅŞÑÇÑÇÊ ÊõÚÊãÏ ÈÇáÊÑÊíÈ", "Returns are approved in order"
-    LangAdd "ÇáÊÍæíá Èíä Èäßíä ãÎÊáİíä", "Transfer between two different banks"
-    LangAdd "ÇáÍÓÇÈÇÊ ÇáÈäßíÉ æÇáÊÓæíÉ", "Bank accounts and reconciliation"
-    LangAdd "ÇáÓØÑ ÇáÃæá ÃÓİá ÇáÈÇÑßæÏ", "First line below the barcode"
-    LangAdd "ÇáÓØÑ ÇáÃæá ÃÚáì ÇáÈÇÑßæÏ", "First line above the barcode"
-    LangAdd "ÇáÖÑíÈÉ Úáì Ëãä ÇáÈíÚ İŞØ", "VAT applies to a sale price only"
-    LangAdd "ÇáßãíÉ ÇáãÊæİÑÉ ÛíÑ ßÇİíÉ", "The available quantity is not enough"
-    LangAdd "ÇáãÈáÛ ÃŞá ãä ÇáÅÌãÇáí ÈÜ", "The amount is less than the total by"
-    LangAdd "ÇáãŞÈæÖ äŞÏğÇ ãä ÇáİæÇÊíÑ", "Cash received on invoices"
-    LangAdd "ÇáãäÕÑİ ÎáÇá ÇáİÊÑÉ (ßãíÉ", "Out in the period (quantity"
-    LangAdd "ÈÇäÊÙÇÑ ÇáÅÑÓÇá Ãæ ÇáÊÍŞŞ", "Waiting to be sent or validated"
-    LangAdd "ÊÃßíÏ ßáãÉ ÇáãÑæÑ ÇáÌÏíÏÉ", "Confirm the new password"
-    LangAdd "ÊÇÑíÎ ÇáÇÓÊÍŞÇŞ ŞÈá ÊÇÑíÎ", "The due date is before the date"
-    LangAdd "ÊÌÇæÒ ÍÏ ÇáÇÆÊãÇä: ÇáÑÕíÏ", "Credit limit exceeded: balance"
-    LangAdd "ÊÓÌíá Ãä ÇáÚãíá ÑİÖ ÇáÚÑÖ", "Record that the customer rejected the quotation"
-    LangAdd "ÊÓÌíá ÏİÚÉ áãæÑÏ ãä ÍÓÇÈå", "Record a payment to a supplier on his account"
-    LangAdd "ÊÓæíÉ¡ ÕÇİí ŞíãÉ ÇáİÑæŞÇÊ", "Adjustment, net value of the differences"
-    LangAdd "Êã ÇÚÊãÇÏ ÇáÊÓæíÉ ÇáÈäßíÉ", "The bank reconciliation was approved"
-    LangAdd "Êã ÍİÙ ÇáÃÓãÇÁ ÇáÅäÌáíÒíÉ", "English names saved"
-    LangAdd "ÊäÈíå: ÇáßãíÉ ÇáãÊæİÑÉ ãä", "Warning: the available quantity of"
-    LangAdd "ÊõŞÊÑÍ İí İæÇÊíÑå æÓäÏÇÊå", "Suggested in his invoices and vouchers"
-    LangAdd "ÍÏÏ ãÇ íÓÊØíÚ ßá ÏæÑ İÚáå", "Set what each role can do"
 End Sub

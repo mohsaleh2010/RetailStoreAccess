@@ -82,6 +82,8 @@ Public Function ScreenPermission(ByVal FormName As String) As String
         Case "frmProductUnits": ScreenPermission = "PRODUCTS"
         Case "frmPriceLists": ScreenPermission = "PRODUCTS"
         Case "frmPriceListItems": ScreenPermission = "PRODUCTS"
+        Case "frmPromotions": ScreenPermission = "PRODUCTS"
+        Case "frmCoupons": ScreenPermission = "PRODUCTS"
         Case "frmInventory": ScreenPermission = "PRODUCTS"
         Case "frmStockCount": ScreenPermission = "STOCK_COUNT"
         Case "frmExpenses": ScreenPermission = "EXPENSES"

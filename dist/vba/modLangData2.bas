@@ -15,6 +15,12 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "Çáãáİ íÍÊÇÌ ÚãæÏíä Úáì ÇáÃŞá: ÇáßæÏ æÇáßãíÉ¡ Ëã ÇáÊßáİÉ", "The file needs at least two columns: the code and the quantity, then the cost"
+    LangAdd "ÊÃßÏ ãä ÇáØÇÈÚÉ ÇáÇİÊÑÇÖíÉ¡ æíãßäß ÅÚÇÏÉ ÇáØÈÇÚÉ áÇÍŞğÇ", "Check the default printer, you can reprint later"
+    LangAdd "ÊæÌÏ İÇÊæÑÉ ÛíÑ ãßÊãáÉ ãä ÌáÓÉ ÓÇÈŞÉ. åá ÊÑíÏ ÇÓÊßãÇáåÇ", "There is an unfinished invoice from a previous session. Do you want to continue it"
+    LangAdd "áÇ ÊæÌÏ ÈíÇäÇÊ áÚÑÖåÇ İí åĞÇ ÇáÊŞÑíÑ ááÇÎÊíÇÑÇÊ ÇáãÍÏÏÉ", "There is no data to show in this report for the choices made"
+    LangAdd "áÇ íãßä ÇáÍĞİ Ãæ ÇáÊÚÏíá áæÌæÏ ÚãáíÇÊ ãÑÊÈØÉ ÈåĞÇ ÇáÓÌá", "Cannot delete or edit because there are transactions linked to this record"
+    LangAdd "áÇ íãßä ÊÛííÑ ÏæáÉ ÇáÊÔÛíá ÈÚÏ ÊÓÌíá ÚãáíÇÊ İí ÇáÈÑäÇãÌ", "The operating country cannot change after operations are recorded"
     LangAdd "áíÓÊ İí ÇáİÊÑÇÊ ÇáãÇáíÉ. ÃÖİåÇ İí ÔÇÔÉ «ÇáİÊÑÇÊ ÇáãÇáíÉ", "is not in the fiscal periods. Add it in the Fiscal periods screen"
     LangAdd "åĞÇ ÇáÕäİ áÇ íÊÇÈÚ ÇáãÎÒæä¡ İáÇ íõÓáóøã æáÇ íõÓÊáã ÈÅĞä", "This item does not track stock, so it has no delivery or receipt note"
     LangAdd "íõãÓÍ İí äŞØÉ ÇáÈíÚ æÇáãÔÊÑíÇÊ İíõÖÇİ ÇáÓØÑ ÈåĞå ÇáæÍÏÉ", "Scanned in the POS and purchases, it adds the line in this unit"
@@ -129,15 +135,15 @@ Private Sub D2_1()
     LangAdd "ÅáÛÇÁ ÇáÌÑÏ ÇáÍÇáí¿ áä ÊÊÛíÑ Ãí ßãíÉ İí ÇáãÎÒæä", "Cancel the current count? No stock quantity will change"
     LangAdd "ÇßÊÈ ÇáãÈáÛ ãÏíäğÇ Ãæ ÏÇÆäğÇ İí ßá ÓØÑ İíå ÍÓÇÈ", "Type the amount as debit or credit in every line with an account"
     LangAdd "ÇáÅíÕÇá ÇáÅáßÊÑæäí ÇáãÕÑí áÏæáÉ ÇáÊÔÛíá ãÕÑ İŞØ", "The Egyptian e-receipt is for the operating country Egypt only"
+End Sub
+
+Private Sub D2_2()
     LangAdd "ÇáÑÇÊÈ æÇáÈÏáÇÊ æÇáÊÃãíäÇÊ æŞÓØ ÇáÓáİÉ áßá ãæÙİ", "Salary, allowances, social insurance and advance installment of each employee"
     LangAdd "Çáãáİ ÇáãÎÊÇÑ áíÓ äÓÎÉ ÕÇáÍÉ ãä ÈíÇäÇÊ ÇáÈÑäÇãÌ", "The chosen file is not a valid backup of the program data"
     LangAdd "ÈÚÏ ÇáÊÑÍíá áÇ íõÚÏóøá ÇáÑÕíÏ ÅáÇ ÈÅáÛÇÁ ÊÑÍíáå", "Once posted, a balance is changed only by unposting it"
     LangAdd "ÊõÍÓÈ ÇáİÑæŞÇÊ Úáì ÇáßãíÇÊ ÇáÍÇáíÉ áÍÙÉ ÇáÊÑÍíá", "The differences are calculated on the current quantities at the time of posting"
     LangAdd "ÍÓÇÈÇÊ áÇ íãßä æÖÚåÇ İí ÇáÔÌÑÉ (ÍáŞÉ Ãæ ÃßËÑ ãä", "Accounts that cannot be placed in the tree (a loop or more than"
     LangAdd "ÕäİğÇ ÈßãíÉ ÕİÑ. ÇßÊÈ ÇáßãíÇÊ¡ Ëã «ÊÑÍíá ÇáÑÕíÏ", "items with a zero quantity. Write the quantities, then Post the stock"
-End Sub
-
-Private Sub D2_2()
     LangAdd "ŞÇÚÏÉ ÇáÎÇÏã İíåÇ ÇáÈíÇäÇÊ ÇáİÚáíÉ ááÈÑäÇãÌ ãäĞ", "The server database holds the real data of the program since"
     LangAdd "áØÇÈÚÉ ÇáãáÕŞÇÊ¡ æÃßËÑ áæÑŞ A4 İíå ÃÚãÏÉ ãáÕŞÇÊ", "for a label printer, and more for A4 paper with columns of labels"
     LangAdd "ÃæáğÇ: ÑÕíÏå ÇáãÑÍóøá ŞÏ íÚÊãÏ Úáì åĞÇ ÇáÅŞÑÇÑ", "first: its carried balance may depend on this return"
@@ -195,6 +201,7 @@ Private Sub D2_2()
     LangAdd "áÊÕİíÑ Õäİ ÛíÑ ãæÌæÏ ÇßÊÈ 0 İí ßãíÊå ÇáİÚáíÉ", "To set a missing item to zero type 0 as its actual quantity"
     LangAdd "ãÇ ÓõÌøá Úáì ÇáÎÇÏã ÈÚÏ ÇáÑÈØ áÇ íÙåÑ İí ãáİ", "What was recorded on the server after linking does not appear in the file"
     LangAdd "ãÓæÏÉ ÃãÑ ÔÑÇÁ. ÑÇÌÚ ÇáßãíÇÊ Ëã ÇÚÊãÏ ßá ÃãÑ", "draft purchase orders. Check the quantities then approve each order"
+    LangAdd "äÓÈÉ ÇáÎÕã: ÃŞá ßãíÉ İí ÇáÓØÑ ÈÇáæÍÏÉ ÇáÕÛÑì", "Discount percent: the minimum line quantity in the smallest unit"
     LangAdd "íæãíÉ ÇáÕäÏæŞ ÇáÊİÕíáíÉ (ÕİÍÉ áßá ÕäÏæŞ æíæã", "Detailed cash box day book (a page per box and day"
     LangAdd "ÅáÛÇÁ ÇáÊÍæíá æÅÚÇÏÉ ÇáãÈáÛ ááÕäÏæŞ ÇáãÑÓöá", "Cancel the transfer and return the amount to the sending box"
     LangAdd "ÅáÛÇÁ ÇáØáÈíÉ¿ íõáÛì ÍÌÒ ãÇ áã íõÓáóøã ãäåÇ", "Cancel the order? What was not delivered is no longer reserved"
@@ -231,12 +238,15 @@ Private Sub D2_2()
     LangAdd "İÇÊæÑÉ Ãæ ãÑÊÌÚ İí ÇáİÊÑÉ áã ÊŞÈáåÇ ãäÙæãÉ", "invoices or returns of the period not accepted by the"
     LangAdd "İÇÊæÑÉ ÅĞä ÇáÇÓÊáÇã ÈÇáæÍÏÉ ÇáÕÛÑì ááÃÕäÇİ", "The invoice of a receipt note is in the smallest unit of the products"
     LangAdd "İí ÇáÃÑÈÇÍ ÇáãÍÊÌÒÉ¡ æÊõŞİá ÇáÓäÉ ßáåÇ ÍÊì", "to retained earnings, and the whole year is closed through"
+    LangAdd "ßá ÇáÃÕäÇİ. ÇÔÊÑö æÇÍÕá: ÇáÕäİ ÇáĞí íõÔÊÑì", "all products. Buy and get: the product bought"
     LangAdd "ßáãÉ ãÑæÑ ãÄŞÊÉ: ÓíõØáÈ ÊÛííÑåÇ ÚäÏ ÇáÏÎæá", "Temporary password: the user is asked to change it at login"
     LangAdd "áÇ ÊæÌÏ ÔåÇÏÉ ÇáÌåÇÒ (CSID) İí ÅÚÏÇÏ ÇáÑÈØ", "There is no device certificate (CSID) in the connection setup"
     LangAdd "ãÔßáÉ İí ÇáÈíÇäÇÊ - ÑÇÌÚ ÊŞÑíÑ İÍÕ ÇáÓáÇãÉ", "A data problem - check the integrity report"
     LangAdd "ãÕÑ: íõØáÈ İí ÇáÅíÕÇá 150 Ãáİ Ìäíå Ãæ ÃßËÑ", "Egypt: needed for a receipt of 150,000 pounds or more"
     LangAdd "ãáİ ÇáãİÊÇÍ ÇáÎÇÕ ÛíÑ ãæÌæÏ Úáì åĞÇ ÇáÌåÇÒ", "The private key file is not on this computer"
     LangAdd "ãäÕÉ İÇÊæÑÉ (åíÆÉ ÇáÒßÇÉ æÇáÖÑíÈÉ æÇáÌãÇÑß", "the Fatoora platform (ZATCA"
+    LangAdd "äÓÈÉ ÇáÎÕã: Õäİ æÇÍÏº İÇÑÛ ãÚ İÑÇÛ ÇáÊÕäíİ", "Discount percent: one product, empty with no category"
+    LangAdd "äÓÈÉ ãä ÇáİÇÊæÑÉ ÈÚÏ ÎÕæãÇÊ ÇáÃÓØÑ æÇáÚÑæÖ", "A percent of the invoice after the line and promotion discounts"
     LangAdd "íæÌÏ ÍŞá ãØáæÈ İÇÑÛ. Ãßãá ÇáÈíÇäÇÊ Ëã ÇÍİÙ", "A required field is empty. Complete the data, then save"
     LangAdd "íõÓÌóøá ÅåáÇß ÇáÔåÑ İí ÂÎÑ íæã ãäå Ãæ ÈÚÏå", "The depreciation of a month is recorded on its last day or later"
     LangAdd "ÅÌãÇáí İÇÊæÑÉ ÇáÈíÚ áÇ íÓÇæí ãÌãæÚ ÃÓØÑåÇ", "The sales invoice total does not equal the sum of its lines"
@@ -248,6 +258,9 @@ Private Sub D2_2()
     LangAdd "ÇßÊÈ Ëãä ÇáÈíÚ¡ Ãæ ÇÎÊÑ «ÇÓÊÈÚÇÏ ÈÏæä Ëãä", "Type the sale price, or choose Disposal without a price"
     LangAdd "ÇáÓØÑ íßæä ãÏíäğÇ Ãæ ÏÇÆäğÇ¡ æáíÓ ÇáÇËäíä", "A line is debit or credit, not both"
     LangAdd "ÇáŞíÏ ÓØÑÇä Úáì ÇáÃŞá: ØÑİ ãÏíä æØÑİ ÏÇÆä", "An entry has at least two lines: a debit side and a credit side"
+End Sub
+
+Private Sub D2_3()
     LangAdd "ÇáßãíÉ İí ÇáÅĞä ÃßÈÑ ãä ÇáÈÇŞí İí ÇáØáÈíÉ", "The note quantity is more than what is left of the order"
     LangAdd "ÇáãÈáÛ ÃßÈÑ ãä ÊÍÕíáÇÊ ãÏì ÇáÊí áã ÊõÓæóø", "The amount is more than the Mada collections not yet settled"
     LangAdd "ÇáãæÇÒäÉ áÍÓÇÈÇÊ ÇáÅíÑÇÏÇÊ æÇáãÕÑæİÇÊ İŞØ", "The budget is for revenue and expense accounts only"
@@ -258,9 +271,6 @@ Private Sub D2_2()
     LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ. ÃáÛö ÊÑÍíá ÇáÓäÏ ÃæáğÇ", "Only a draft is deleted. Unpost the voucher first"
     LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ ÓØÑğÇ İí ÃãÑ ÇáÔÑÇÁ", "A note line does not match a line of the purchase order"
     LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ Õäİ ÓØÑå İí ÇáØáÈíÉ", "A note line does not match the product of its order line"
-End Sub
-
-Private Sub D2_3()
     LangAdd "ÔÌÑÉ ÇáÍÓÇÈÇÊ: ÇáÍÓÇÈÇÊ ÇáÑÆíÓíÉ æÇáİÑÚíÉ", "Account tree: main and sub-accounts"
     LangAdd "ØáÈíÇÊ ÇáÚãáÇÁ ÇáãİÊæÍÉ: ÇáÈÇŞí ÈáÇ ÊÓáíã", "Open customer orders: what is left to deliver"
     LangAdd "İÇÊæÑÉ ÅĞä ÇáÊÓáíã ÈÇáæÍÏÉ ÇáÕÛÑì ááÃÕäÇİ", "The invoice of a delivery note is in the smallest unit of the products"
@@ -309,6 +319,7 @@ Private Sub D2_3()
     LangAdd "ÃÑÕÏÉ Ãæá ÇáãÏÉ (İí ÈÏÇíÉ ÊÇÑíÎ ÇáÈÏÇíÉ", "Opening balances (at the start of the start date"
     LangAdd "ÅÚÇÏÉ ÇáØáÈíÉ áãÓæÏÉ¿ íõáÛì ÍÌÒ ßãíÇÊåÇ", "Return the order to draft? Its quantities are no longer reserved"
     LangAdd "ÇÎÊÑ Ãíä ÇÓÊõáã Ëãä ÇáÈíÚ (Èäß Ãæ ÕäÏæŞ", "Choose where the sale price was received (bank or box"
+    LangAdd "ÇÔÊÑö æÇÍÕá: ßãíÉ ÇáÔÑÇÁ ÈÇáæÍÏÉ ÇáÕÛÑì", "Buy and get: the quantity bought in the smallest unit"
     LangAdd "ÇáÃÕäÇİ ÇáãÍÌæÒÉ ááØáÈíÇÊ æÇáãÊÇÍ ááÈíÚ", "Stock reserved for orders and free to sell"
     LangAdd "ÇáãÈíÚÇÊ ÇáÎÇÖÚÉ ááÖÑíÈÉ (ÈÚÏ ÇáãÑÊÌÚÇÊ", "Taxable sales (after returns"
     LangAdd "ÇáãÈíÚÇÊ ÇáãÍáíÉ ÇáÎÇÖÚÉ ááäÓÈÉ ÇáÕİÑíÉ", "Domestic zero-rated sales"
@@ -338,6 +349,7 @@ Private Sub D2_3()
     LangAdd "ÅÚÏÇÏ ÇáÑÈØ íÍÊÇÌ ÕáÇÍíÉ ÅÚÏÇÏÇÊ ÇáãÍá", "The connection setup needs the store settings permission"
     LangAdd "ÅÛáÇŞ íæã ÇáãäÏæÈ¿ áÇ íõİÊÍ ÈÚÏ ÅÛáÇŞå", "Close the rep day? It cannot be opened again"
     LangAdd "ÇßÊÈ ÇáãÈáÛ İí ÇáãÏíä Ãæ İí ÇáÏÇÆä İŞØ", "Enter the amount as a debit or as a credit only"
+    LangAdd "ÇßÊÈ äÓÈÉ ÇáÎÕã Ãæ ãÈáÛå¡ æÇÍÏğÇ ãäåãÇ", "Enter the discount percent or its amount, one of them"
     LangAdd "ÇáÅŞÑÇÑÇÊ ÇáãÍİæÙÉ (ÇÎÊÑ ÅŞÑÇÑğÇ áÚÑÖå", "Saved returns (choose a return to show it"
     LangAdd "ÇáÌÑÏ ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå Ãæ ÅáÛÇÄå", "The count does not exist or was posted or cancelled"
     LangAdd "ÇáÑÕíÏ ÇáÏÇÆä ÇáãÑÍóøá ãä ÇáÔåÑ ÇáÓÇÈŞ", "Credit balance carried from the previous month"
@@ -369,6 +381,9 @@ Private Sub D2_3()
     LangAdd "ÇáÍÓÇÈÇÊ æÇáÚãáÇÁ æÇáãæÑÏæä æÇáÕäÇÏíŞ", "Accounts, customers, suppliers and cash boxes"
     LangAdd "ÇáÑÕíÏ ÇáÏÇÆä ÇáãÑÍóøá áÇ íßæä ÓÇáÈğÇ", "The carried credit balance is never negative"
     LangAdd "ÇáØáÈíÉ ãõÓáóøãÉ ßáåÇ Ãæ ãáÛÇÉ ãä ŞÈá", "The order is fully delivered or already cancelled"
+End Sub
+
+Private Sub D2_4()
     LangAdd "ÇáßãíÉ ÇáãÓÌáÉ áÇ ÊØÇÈŞ ÍÑßÇÊ ÇáãÎÒæä", "The recorded quantity does not match the stock moves"
     LangAdd "ÇáßãíÉ íÌÈ Ãä Êßæä ÃßÈÑ ãä ÕİÑ (ÇáÓØÑ", "The quantity must be greater than zero (line"
     LangAdd "ÇáãŞÇÑäÉ ÏÇÎá ÓäÉ æÇÍÏÉ (ãæÇÒäÉ ÇáÓäÉ", "Comparison within one year (the budget of the year"
@@ -378,22 +393,4 @@ Private Sub D2_3()
     LangAdd "ÊÚĞÑ Úãá ÇáäÓÎÉ ÇáÇÍÊíÇØíÉ Úáì ÇáÎÇÏã", "The backup on the server failed"
     LangAdd "Êã ÇÓÊáÇã ÇáÊÍæíá æÏÎá ÇáãÈáÛ ÇáÕäÏæŞ", "The transfer was received and the amount entered the box"
     LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ: ÃáÛö ÇáÊÑÍíá ÃæáğÇ", "Only the draft is deleted: unpost it first"
-    LangAdd "ÍÑßÉ ÇáÎÒíäÉ ÇáíæãíÉ (Ãæá Çáíæã æÂÎÑå", "Daily treasury moves (start and end of the day"
-    LangAdd "ÑŞã ÌÏíÏ áÇ íÊßÑÑº áÇ íÊÛíÑ ÈÚÏ ÇáÍİÙ", "A new number that is not repeated, it does not change after saving"
-    LangAdd "ÓÌá ÇáÊÏŞíŞ íÍÊÇÌ ÕáÇÍíÉ «ÓÌá ÇáÊÏŞíŞ", "The audit trail needs the permission Audit trail"
-End Sub
-
-Private Sub D2_4()
-    LangAdd "ÔÇãá ÇáÖÑíÈÉ ßÓÚÑ ÇáÈíÚ İí äŞØÉ ÇáÈíÚ", "Including VAT, as the selling price in the POS"
-    LangAdd "ÚÏÏ ÃÑŞÇã ÑãÒ ÇáÕäİ İí ÈÇÑßæÏ ÇáãíÒÇä", "Item code digits in a scale barcode"
-    LangAdd "ÚÑÖ İŞØ - ÇáÊÕÍíÍ íßæä ÈãÑÊÌÚ ãÔÊÑíÇÊ", "View only - a correction is made with a purchase return"
-    LangAdd "ÛíÑ äÔØ. İÚøáå ãä ÔÇÔÉ ÇáãäÊÌÇÊ ÃæáğÇ", "is not active. Activate it in the Products screen first"
-    LangAdd "İÍÕ ÓáÇãÉ ÇáÈíÇäÇÊ: áÇ ÊæÌÏ Ãí ãÔßáÇÊ", "Data integrity check: no problems at all"
-    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇÚÊãÇÏ ÇáÊÓæíÉ ÇáÈäßíÉ", "You do not have the permission to approve the bank reconciliation"
-    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÓÌíá İæÇÊíÑ ÇáãÔÊÑíÇÊ", "You do not have the permission to record purchase invoices"
-    LangAdd "áÇ Êãáß åĞå ÇáÕáÇÍíÉ İí ÔÇÔÉ ÇáãæÇÒäÉ", "You do not have this permission in the budget screen"
-    LangAdd "áÇ ÊæÌÏ ÃÓÚÇÑ İí ŞæÇÆã ÇáÃÓÚÇÑ ÇáäÔØÉ", "No prices in the active price lists"
-    LangAdd "áÇ ÊæÌÏ ÍÑßÉ äŞÏíÉ ááÇÎÊíÇÑÇÊ ÇáãÍÏÏÉ", "There is no cash move for the choices made"
-    LangAdd "áÇ íæÌÏ íæã. ÇÎÊÑ ÇáãäÏæÈ Ëã «İÊÍ íæã", "No day. Choose the rep, then Open day"
-    LangAdd "áã ÊÚÏ ãä æÍÏÇÊå. ÇÎÊÑ ÇáæÍÏÉ ãä ÌÏíÏ", "is no longer one of its units. Choose the unit again"
 End Sub

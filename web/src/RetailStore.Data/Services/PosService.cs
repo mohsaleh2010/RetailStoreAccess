@@ -53,19 +53,22 @@ public sealed record PosMethod(int PaymentMethodID, string MethodName);
 
 /// <summary>Everything the POS keeps to sell without the database. PriceGroups: for each price list, the prices that
 /// differ from the price without a customer, keyed "product:unit" (unit 0 = the smallest unit). Categories = the active
-/// categories for the touch screens (docs/112; null in a snapshot kept before them).</summary>
+/// categories for the touch screens (docs/112; null in a snapshot kept before them). Promotions / Coupons = the active ones
+/// (docs/114; a coupon with the invoices that carry it), applied on the PC as the program applies them.</summary>
 public sealed record PosSnapshot(DateTime ServerTime, PosSettings Settings, PosUser User, List<PosProduct> Products,
                                  List<PosCustomer> Customers, Dictionary<string, Dictionary<string, decimal>> PriceGroups,
-                                 List<PosRep> Reps, List<PosMethod> Methods, List<PosCategory>? Categories = null);
+                                 List<PosRep> Reps, List<PosMethod> Methods, List<PosCategory>? Categories = null,
+                                 List<PromoRule>? Promotions = null, List<CouponRule>? Coupons = null);
 
 /// <summary>A sale made on the POS: its number on the device (ClientRef), the invoice number it printed, the time, and
 /// ConfirmStock = the user answered yes to the question on the stock (or the settings allow it). Order = a sale of the
 /// restaurant or cafe touch screen (docs/112): the order fields and the screen whose permission it needs.</summary>
 public sealed record DeviceSaleRequest(string ClientRef, string InvoiceNumber, DateTime TakenAt, bool ConfirmStock, int CustomerID,
                                        string PaymentType, int? PaymentMethodID, decimal InvoiceDiscount, decimal? Tendered,
-                                       string? Notes, CartLine[] Lines, TouchOrderInfo? Order = null)
+                                       string? Notes, CartLine[] Lines, TouchOrderInfo? Order = null, string? CouponCode = null)
 {
-    public SaleRequest ToSale() => new(CustomerID, PaymentType, PaymentMethodID, InvoiceDiscount, Tendered, Notes, Lines ?? [], Order);
+    public SaleRequest ToSale() => new(CustomerID, PaymentType, PaymentMethodID, InvoiceDiscount, Tendered, Notes, Lines ?? [], Order,
+                                       CouponCode);
 }
 
 /// <summary>The answer to a device sale: Duplicate = it was already on the server (sent before), nothing added.</summary>
@@ -286,7 +289,13 @@ public sealed class PosService(IDbContextFactory<RetailDbContext> factory, Permi
         var categories = (await db.Categories.AsNoTracking().Where(c => c.IsActive).ToListAsync())
             .Select(c => new PosCategory(c.CategoryID, Name(c.CategoryName, c.CategoryNameEn, english), c.TileColor, c.SortOrder, c.IsAddOn))
             .OrderBy(c => c.SortOrder).ThenBy(c => c.Name, StringComparer.Ordinal).ToList();
-        return new PosSnapshot(DateTime.Now, settings, user, list, customers, groups, reps, methods, categories);
+        var promotions = await SalesService.PromotionsAsync(db);
+        var coupons = new List<CouponRule>();
+        foreach (var k in await db.Coupons.AsNoTracking().Where(k => k.IsActive).Select(k => k.CouponCode).ToListAsync())
+        {
+            coupons.Add((await SalesService.CouponAsync(db, k))!);
+        }
+        return new PosSnapshot(DateTime.Now, settings, user, list, customers, groups, reps, methods, categories, promotions, coupons);
     }
 
     // ------------------------------------------------------------------ the sale of a device

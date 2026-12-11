@@ -22,7 +22,7 @@ public static partial class ScreenSpecs
         Sequence = "PRODUCT_CODE", SequenceField = "ProductCode",
         RecordNoun = "المنتج", NewTitle = "منتج جديد", FormMode = FormMode.Page, FormStyle = FormStyle.Tabs,
         Unique = ["ProductCode", "Barcode"],
-        Links = [new("كارت الصنف", "frmReportCenter"), new("وحدات الصنف", "frmProductUnits"), new("قوائم الأسعار", "frmPriceLists")],
+        Links = [new("كارت الصنف", "frmReportCenter"), new("وحدات الصنف", "frmProductUnits"), new("قوائم الأسعار", "frmPriceLists"), new("عروض الخصم", "frmPromotions")],
         Columns = [new("الكود", "ProductCode", 2.0m), new("المنتج", "ProductName", 4.9m), new("الكمية", "CurrentQuantity", 1.5m)],
         Fields =
         [
@@ -748,6 +748,69 @@ public static partial class ScreenSpecs
         ],
     };
 
+    public static readonly ScreenSpec<Promotions> Promotions = new()
+    {
+        Name = "frmPromotions", Table = "Promotions", Key = "PromotionID", Route = "promotions", Icon = "category",
+        Caption = "العروض والخصومات", Subtitle = "خصم لصنف أو تصنيف أو لكل الأصناف، واشترِ واحصل؛ يُطبّق في نقطة البيع العرض الساري يوم البيع",
+        KeyOf = e => e.PromotionID,
+        FindAsync = (db, id) => db.Promotions.FirstOrDefaultAsync(e => e.PromotionID == (int)id),
+        Query = db => db.Promotions,
+        OrderBy = (q, db) => q.OrderBy(e => e.PromoName),
+        Search = ["PromoName", "Notes"],
+        ActiveField = "IsActive",
+        RecordNoun = "العرض", NewTitle = "عرض جديد", FormMode = FormMode.Dialog, FormStyle = FormStyle.Sections,
+        Unique = ["PromoName"],
+        Links = [new("الكوبونات", "frmCoupons")],
+        Columns = [new("العرض", "PromoName", 4.4m), new("النوع", "PromoType", 2.4m), new("حتى", "ValidTo", 1.8m)],
+        Fields =
+        [
+            new FieldSpec<Promotions> { Name = "PromoName", Kind = FieldKind.Text, Label = "اسم العرض", Caption = "اسم العرض", Span = 2, Required = true, MaxLength = 100, Get = e => e.PromoName, Set = (e, v) => e.PromoName = ValueConvert.Text(v) },
+            new FieldSpec<Promotions> { Name = "PromoType", Kind = FieldKind.Choice, Label = "نوع العرض", Caption = "نوع العرض", Required = true, MaxLength = 10, Options = [new("PERCENT", "نسبة خصم"), new("BUY_GET", "اشترِ واحصل")], Get = e => e.PromoType, Set = (e, v) => e.PromoType = ValueConvert.Text(v) },
+            new FieldSpec<Promotions> { Name = "DiscountPercent", Kind = FieldKind.Rate, Label = "نسبة الخصم", Caption = "نسبة الخصم", Hint = "نسبة الخصم: من قيمة السطر بعد خصمه", Required = true, Min = 0m, Max = 1m, MaxExclusive = true, Get = e => e.DiscountPercent, Set = (e, v) => e.DiscountPercent = ValueConvert.Decimal(v) },
+            new FieldSpec<Promotions> { Name = "ProductID", Kind = FieldKind.Lookup, Label = "الصنف", Caption = "الصنف", Hint = "نسبة الخصم: صنف واحد؛ فارغ مع فراغ التصنيف = كل الأصناف. اشترِ واحصل: الصنف الذي يُشترى", Span = 2, Lookup = new LookupSpec("Products", "ProductID", "ProductName", "ProductNameEn"), Get = e => e.ProductID, Set = (e, v) => e.ProductID = ValueConvert.IntN(v) },
+            new FieldSpec<Promotions> { Name = "CategoryID", Kind = FieldKind.Lookup, Label = "التصنيف", Caption = "التصنيف", Hint = "نسبة الخصم فقط: أصناف التصنيف", Lookup = new LookupSpec("Categories", "CategoryID", "CategoryName", "CategoryNameEn"), Get = e => e.CategoryID, Set = (e, v) => e.CategoryID = ValueConvert.IntN(v) },
+            new FieldSpec<Promotions> { Name = "MinQty", Kind = FieldKind.Quantity, Label = "أقل كمية في السطر", Caption = "أقل كمية في السطر", Hint = "نسبة الخصم: أقل كمية في السطر بالوحدة الصغرى؛ 0 = أي كمية", Required = true, Min = 0m, Get = e => e.MinQty, Set = (e, v) => e.MinQty = ValueConvert.Decimal(v) },
+            new FieldSpec<Promotions> { Name = "BuyQty", Kind = FieldKind.Quantity, Label = "كمية الشراء", Caption = "كمية الشراء", Hint = "اشترِ واحصل: كمية الشراء بالوحدة الصغرى", Required = true, Min = 0m, Get = e => e.BuyQty, Set = (e, v) => e.BuyQty = ValueConvert.Decimal(v) },
+            new FieldSpec<Promotions> { Name = "GetQty", Kind = FieldKind.Quantity, Label = "كمية الهدية", Caption = "كمية الهدية", Hint = "كمية الهدية بالوحدة الصغرى", Required = true, Min = 0m, Get = e => e.GetQty, Set = (e, v) => e.GetQty = ValueConvert.Decimal(v) },
+            new FieldSpec<Promotions> { Name = "GetProductID", Kind = FieldKind.Lookup, Label = "صنف الهدية", Caption = "صنف الهدية", Hint = "فارغ = الهدية من الصنف نفسه", Span = 2, Lookup = new LookupSpec("Products", "ProductID", "ProductName", "ProductNameEn"), Get = e => e.GetProductID, Set = (e, v) => e.GetProductID = ValueConvert.IntN(v) },
+            new FieldSpec<Promotions> { Name = "GetPercent", Kind = FieldKind.Rate, Label = "خصم الهدية", Caption = "خصم الهدية", Hint = "خصم الهدية: 100% = مجانًا", Required = true, Min = 0m, MinExclusive = true, Max = 1m, Get = e => e.GetPercent, Set = (e, v) => e.GetPercent = ValueConvert.Decimal(v) },
+            new FieldSpec<Promotions> { Name = "ValidFrom", Kind = FieldKind.Date, Label = "ساري من", Caption = "ساري من", Hint = "فارغ = من الآن", Get = e => e.ValidFrom, Set = (e, v) => e.ValidFrom = ValueConvert.DateN(v) },
+            new FieldSpec<Promotions> { Name = "ValidTo", Kind = FieldKind.Date, Label = "ساري حتى", Caption = "ساري حتى", Hint = "فارغ = بلا نهاية", Get = e => e.ValidTo, Set = (e, v) => e.ValidTo = ValueConvert.DateN(v) },
+            new FieldSpec<Promotions> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+            new FieldSpec<Promotions> { Name = "Notes", Kind = FieldKind.Text, Label = "ملاحظات", Caption = "ملاحظات", Span = 2, MaxLength = 255, Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
+            new FieldSpec<Promotions> { Name = "lblPromoNote", Kind = FieldKind.Info, Label = "لكل سطر عرض واحد: الأكبر خصمًا؛ خصم العرض لا يُحسب من حد خصم الكاشير" },
+        ],
+    };
+
+    public static readonly ScreenSpec<Coupons> Coupons = new()
+    {
+        Name = "frmCoupons", Table = "Coupons", Key = "CouponID", Route = "coupons", Icon = "category",
+        Caption = "كوبونات الخصم", Subtitle = "كود يكتبه الكاشير فيُخصم من الفاتورة نسبة أو مبلغ، بحد أدنى وعدد مرات وفترة سريان",
+        KeyOf = e => e.CouponID,
+        FindAsync = (db, id) => db.Coupons.FirstOrDefaultAsync(e => e.CouponID == (int)id),
+        Query = db => db.Coupons,
+        OrderBy = (q, db) => q.OrderBy(e => e.CouponCode),
+        Search = ["CouponCode", "CouponName", "Notes"],
+        ActiveField = "IsActive",
+        RecordNoun = "الكوبون", NewTitle = "كوبون جديد", FormMode = FormMode.Dialog, FormStyle = FormStyle.Sections,
+        Unique = ["CouponCode"],
+        Columns = [new("الكود", "CouponCode", 2.4m), new("الوصف", "CouponName", 4.4m), new("حتى", "ValidTo", 1.8m)],
+        Fields =
+        [
+            new FieldSpec<Coupons> { Name = "CouponCode", Kind = FieldKind.Text, Label = "كود الكوبون", Caption = "كود الكوبون", Required = true, MaxLength = 30, Get = e => e.CouponCode, Set = (e, v) => e.CouponCode = ValueConvert.Text(v) },
+            new FieldSpec<Coupons> { Name = "CouponName", Kind = FieldKind.Text, Label = "وصف الكوبون", Caption = "وصف الكوبون", MaxLength = 100, Get = e => e.CouponName, Set = (e, v) => e.CouponName = ValueConvert.TextN(v) },
+            new FieldSpec<Coupons> { Name = "DiscountPercent", Kind = FieldKind.Rate, Label = "نسبة الخصم", Caption = "نسبة الخصم", Hint = "نسبة من الفاتورة بعد خصومات الأسطر والعروض", Required = true, Min = 0m, Max = 1m, MaxExclusive = true, Get = e => e.DiscountPercent, Set = (e, v) => e.DiscountPercent = ValueConvert.Decimal(v) },
+            new FieldSpec<Coupons> { Name = "DiscountAmount", Kind = FieldKind.Money, Label = "مبلغ الخصم", Caption = "مبلغ الخصم", Hint = "أو مبلغ ثابت (لا يزيد على الفاتورة)", Required = true, Min = 0m, Get = e => e.DiscountAmount, Set = (e, v) => e.DiscountAmount = ValueConvert.Decimal(v) },
+            new FieldSpec<Coupons> { Name = "MinInvoice", Kind = FieldKind.Money, Label = "أقل قيمة للفاتورة", Caption = "أقل قيمة للفاتورة", Hint = "0 = أي فاتورة", Required = true, Min = 0m, Get = e => e.MinInvoice, Set = (e, v) => e.MinInvoice = ValueConvert.Decimal(v) },
+            new FieldSpec<Coupons> { Name = "MaxUses", Kind = FieldKind.Integer, Label = "عدد مرات الاستعمال", Caption = "عدد مرات الاستعمال", Hint = "0 = بلا حد", Min = 0m, Get = e => e.MaxUses, Set = (e, v) => e.MaxUses = ValueConvert.IntN(v) },
+            new FieldSpec<Coupons> { Name = "ValidFrom", Kind = FieldKind.Date, Label = "ساري من", Caption = "ساري من", Hint = "فارغ = من الآن", Get = e => e.ValidFrom, Set = (e, v) => e.ValidFrom = ValueConvert.DateN(v) },
+            new FieldSpec<Coupons> { Name = "ValidTo", Kind = FieldKind.Date, Label = "ساري حتى", Caption = "ساري حتى", Hint = "فارغ = بلا نهاية", Get = e => e.ValidTo, Set = (e, v) => e.ValidTo = ValueConvert.DateN(v) },
+            new FieldSpec<Coupons> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+            new FieldSpec<Coupons> { Name = "Notes", Kind = FieldKind.Text, Label = "ملاحظات", Caption = "ملاحظات", Span = 2, MaxLength = 255, Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
+            new FieldSpec<Coupons> { Name = "lblCouponNote", Kind = FieldKind.Info, Label = "خصم الكوبون لا يُحسب من حد خصم الكاشير؛ كل فاتورة به تُحسب مرة" },
+        ],
+    };
+
     public static readonly ScreenSpec<Employees> Employees = new()
     {
         Name = "frmEmployeePay", Table = "Employees", Key = "EmployeeID", Route = "employee-pay", Icon = "users",
@@ -863,7 +926,7 @@ public static partial class ScreenSpecs
         ],
     };
 
-    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses, LabelSettings, Categories, Units, ExpenseTypes, CostCenters, Banks, StockParties, Currencies, CurrencyRates, Accounts, CashBoxes, CashBoxUsers, SalesReps, SalesRepTargets, ProductUnits, PriceLists, PriceListItems, Expenses, RecurringExpenses, RouteStops, RepPrices, Employees, Users, Settings];
+    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses, LabelSettings, Categories, Units, ExpenseTypes, CostCenters, Banks, StockParties, Currencies, CurrencyRates, Accounts, CashBoxes, CashBoxUsers, SalesReps, SalesRepTargets, ProductUnits, PriceLists, PriceListItems, Expenses, RecurringExpenses, RouteStops, RepPrices, Promotions, Coupons, Employees, Users, Settings];
 }
 
 /// <summary>The rows of the look-up lists of the screens: key, name (English when the interface is), active.</summary>

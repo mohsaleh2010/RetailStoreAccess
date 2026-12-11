@@ -720,6 +720,72 @@ public partial class PriceListItems
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
+/// <summary>العروض والخصومات: عروض البيع (docs/114): PERCENT = نسبة خصم على صنف أو تصنيف أو كل الأصناف، BUY_GET = اشترِ كمية من صنف واحصل على كمية من صنف (أو منه) بخصم (100% = مجانًا). يُطبّق في نقطة البيع العرض الساري يوم البيع، ولكل سطر عرض واحد: الأكبر خصمًا. خصم العرض لا يُحسب من حد خصم المستخدم.</summary>
+public partial class Promotions
+{
+    /// <summary>رقم العرض</summary>
+    public int PromotionID { get; set; }
+    /// <summary>اسم العرض</summary>
+    public string PromoName { get; set; } = "";
+    /// <summary>نوع العرض</summary>
+    public string PromoType { get; set; } = "PERCENT";
+    /// <summary>الصنف</summary>
+    public int? ProductID { get; set; }
+    /// <summary>التصنيف</summary>
+    public int? CategoryID { get; set; }
+    /// <summary>نسبة الخصم</summary>
+    public decimal DiscountPercent { get; set; } = 0m;
+    /// <summary>أقل كمية في السطر</summary>
+    public decimal MinQty { get; set; } = 0m;
+    /// <summary>كمية الشراء</summary>
+    public decimal BuyQty { get; set; } = 0m;
+    /// <summary>صنف الهدية</summary>
+    public int? GetProductID { get; set; }
+    /// <summary>كمية الهدية</summary>
+    public decimal GetQty { get; set; } = 0m;
+    /// <summary>خصم الهدية</summary>
+    public decimal GetPercent { get; set; } = 1m;
+    /// <summary>ساري من</summary>
+    public DateTime? ValidFrom { get; set; }
+    /// <summary>ساري حتى</summary>
+    public DateTime? ValidTo { get; set; }
+    /// <summary>نشط</summary>
+    public bool IsActive { get; set; } = true;
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>الكوبونات: كوبونات الخصم (docs/114): كود يكتبه الكاشير فيُخصم من الفاتورة نسبة منها أو مبلغ، بعد خصومات الأسطر والعروض، بحد أدنى للفاتورة وعدد مرات استعمال (0 = بلا حد) وفترة سريان. خصم الكوبون لا يُحسب من حد خصم المستخدم.</summary>
+public partial class Coupons
+{
+    /// <summary>رقم الكوبون</summary>
+    public int CouponID { get; set; }
+    /// <summary>كود الكوبون</summary>
+    public string CouponCode { get; set; } = "";
+    /// <summary>وصف الكوبون</summary>
+    public string? CouponName { get; set; }
+    /// <summary>نسبة الخصم</summary>
+    public decimal DiscountPercent { get; set; } = 0m;
+    /// <summary>مبلغ الخصم</summary>
+    public decimal DiscountAmount { get; set; } = 0m;
+    /// <summary>أقل قيمة للفاتورة</summary>
+    public decimal MinInvoice { get; set; } = 0m;
+    /// <summary>عدد مرات الاستعمال</summary>
+    public int? MaxUses { get; set; } = 0;
+    /// <summary>ساري من</summary>
+    public DateTime? ValidFrom { get; set; }
+    /// <summary>ساري حتى</summary>
+    public DateTime? ValidTo { get; set; }
+    /// <summary>نشط</summary>
+    public bool IsActive { get; set; } = true;
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
 /// <summary>فواتير المبيعات: رأس فاتورة البيع. لا تُحذف ولا تُعدَّل بعد الحفظ؛ التصحيح بمرتجع.</summary>
 public partial class SalesInvoices
 {
@@ -819,6 +885,8 @@ public partial class SalesInvoices
     public int WarehouseID { get; set; } = 1;
     /// <summary>رقم الفاتورة في جهاز نقطة البيع</summary>
     public string? ClientRef { get; set; }
+    /// <summary>الكوبون</summary>
+    public int? CouponID { get; set; }
 }
 
 /// <summary>تفاصيل فواتير المبيعات: أسطر فاتورة البيع، مع حفظ تكلفة الصنف لحظة البيع لحساب الربح بدقة.</summary>
@@ -856,6 +924,8 @@ public partial class SalesInvoiceDetails
     public int? UnitID { get; set; }
     /// <summary>عدد الوحدات الصغرى في وحدة السطر</summary>
     public decimal UnitFactor { get; set; } = 1m;
+    /// <summary>العرض</summary>
+    public int? PromotionID { get; set; }
 }
 
 /// <summary>مرتجعات المبيعات: إشعار دائن مرتبط بالفاتورة الأصلية؛ يعيد الكمية للمخزون ويعكس المبلغ.</summary>

@@ -15,6 +15,12 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "الملف يحتاج عمودين على الأقل: الكود والكمية، ثم التكلفة", "The file needs at least two columns: the code and the quantity, then the cost"
+    LangAdd "تأكد من الطابعة الافتراضية، ويمكنك إعادة الطباعة لاحقًا", "Check the default printer, you can reprint later"
+    LangAdd "توجد فاتورة غير مكتملة من جلسة سابقة. هل تريد استكمالها", "There is an unfinished invoice from a previous session. Do you want to continue it"
+    LangAdd "لا توجد بيانات لعرضها في هذا التقرير للاختيارات المحددة", "There is no data to show in this report for the choices made"
+    LangAdd "لا يمكن الحذف أو التعديل لوجود عمليات مرتبطة بهذا السجل", "Cannot delete or edit because there are transactions linked to this record"
+    LangAdd "لا يمكن تغيير دولة التشغيل بعد تسجيل عمليات في البرنامج", "The operating country cannot change after operations are recorded"
     LangAdd "ليست في الفترات المالية. أضفها في شاشة «الفترات المالية", "is not in the fiscal periods. Add it in the Fiscal periods screen"
     LangAdd "هذا الصنف لا يتابع المخزون، فلا يُسلَّم ولا يُستلم بإذن", "This item does not track stock, so it has no delivery or receipt note"
     LangAdd "يُمسح في نقطة البيع والمشتريات فيُضاف السطر بهذه الوحدة", "Scanned in the POS and purchases, it adds the line in this unit"
@@ -129,15 +135,15 @@ Private Sub D2_1()
     LangAdd "إلغاء الجرد الحالي؟ لن تتغير أي كمية في المخزون", "Cancel the current count? No stock quantity will change"
     LangAdd "اكتب المبلغ مدينًا أو دائنًا في كل سطر فيه حساب", "Type the amount as debit or credit in every line with an account"
     LangAdd "الإيصال الإلكتروني المصري لدولة التشغيل مصر فقط", "The Egyptian e-receipt is for the operating country Egypt only"
+End Sub
+
+Private Sub D2_2()
     LangAdd "الراتب والبدلات والتأمينات وقسط السلفة لكل موظف", "Salary, allowances, social insurance and advance installment of each employee"
     LangAdd "الملف المختار ليس نسخة صالحة من بيانات البرنامج", "The chosen file is not a valid backup of the program data"
     LangAdd "بعد الترحيل لا يُعدَّل الرصيد إلا بإلغاء ترحيله", "Once posted, a balance is changed only by unposting it"
     LangAdd "تُحسب الفروقات على الكميات الحالية لحظة الترحيل", "The differences are calculated on the current quantities at the time of posting"
     LangAdd "حسابات لا يمكن وضعها في الشجرة (حلقة أو أكثر من", "Accounts that cannot be placed in the tree (a loop or more than"
     LangAdd "صنفًا بكمية صفر. اكتب الكميات، ثم «ترحيل الرصيد", "items with a zero quantity. Write the quantities, then Post the stock"
-End Sub
-
-Private Sub D2_2()
     LangAdd "قاعدة الخادم فيها البيانات الفعلية للبرنامج منذ", "The server database holds the real data of the program since"
     LangAdd "لطابعة الملصقات، وأكثر لورق A4 فيه أعمدة ملصقات", "for a label printer, and more for A4 paper with columns of labels"
     LangAdd "أولًا: رصيده المرحَّل قد يعتمد على هذا الإقرار", "first: its carried balance may depend on this return"
@@ -195,6 +201,7 @@ Private Sub D2_2()
     LangAdd "لتصفير صنف غير موجود اكتب 0 في كميته الفعلية", "To set a missing item to zero type 0 as its actual quantity"
     LangAdd "ما سُجّل على الخادم بعد الربط لا يظهر في ملف", "What was recorded on the server after linking does not appear in the file"
     LangAdd "مسودة أمر شراء. راجع الكميات ثم اعتمد كل أمر", "draft purchase orders. Check the quantities then approve each order"
+    LangAdd "نسبة الخصم: أقل كمية في السطر بالوحدة الصغرى", "Discount percent: the minimum line quantity in the smallest unit"
     LangAdd "يومية الصندوق التفصيلية (صفحة لكل صندوق ويوم", "Detailed cash box day book (a page per box and day"
     LangAdd "إلغاء التحويل وإعادة المبلغ للصندوق المرسِل", "Cancel the transfer and return the amount to the sending box"
     LangAdd "إلغاء الطلبية؟ يُلغى حجز ما لم يُسلَّم منها", "Cancel the order? What was not delivered is no longer reserved"
@@ -231,12 +238,15 @@ Private Sub D2_2()
     LangAdd "فاتورة أو مرتجع في الفترة لم تقبلها منظومة", "invoices or returns of the period not accepted by the"
     LangAdd "فاتورة إذن الاستلام بالوحدة الصغرى للأصناف", "The invoice of a receipt note is in the smallest unit of the products"
     LangAdd "في الأرباح المحتجزة، وتُقفل السنة كلها حتى", "to retained earnings, and the whole year is closed through"
+    LangAdd "كل الأصناف. اشترِ واحصل: الصنف الذي يُشترى", "all products. Buy and get: the product bought"
     LangAdd "كلمة مرور مؤقتة: سيُطلب تغييرها عند الدخول", "Temporary password: the user is asked to change it at login"
     LangAdd "لا توجد شهادة الجهاز (CSID) في إعداد الربط", "There is no device certificate (CSID) in the connection setup"
     LangAdd "مشكلة في البيانات - راجع تقرير فحص السلامة", "A data problem - check the integrity report"
     LangAdd "مصر: يُطلب في الإيصال 150 ألف جنيه أو أكثر", "Egypt: needed for a receipt of 150,000 pounds or more"
     LangAdd "ملف المفتاح الخاص غير موجود على هذا الجهاز", "The private key file is not on this computer"
     LangAdd "منصة فاتورة (هيئة الزكاة والضريبة والجمارك", "the Fatoora platform (ZATCA"
+    LangAdd "نسبة الخصم: صنف واحد؛ فارغ مع فراغ التصنيف", "Discount percent: one product, empty with no category"
+    LangAdd "نسبة من الفاتورة بعد خصومات الأسطر والعروض", "A percent of the invoice after the line and promotion discounts"
     LangAdd "يوجد حقل مطلوب فارغ. أكمل البيانات ثم احفظ", "A required field is empty. Complete the data, then save"
     LangAdd "يُسجَّل إهلاك الشهر في آخر يوم منه أو بعده", "The depreciation of a month is recorded on its last day or later"
     LangAdd "إجمالي فاتورة البيع لا يساوي مجموع أسطرها", "The sales invoice total does not equal the sum of its lines"
@@ -248,6 +258,9 @@ Private Sub D2_2()
     LangAdd "اكتب ثمن البيع، أو اختر «استبعاد بدون ثمن", "Type the sale price, or choose Disposal without a price"
     LangAdd "السطر يكون مدينًا أو دائنًا، وليس الاثنين", "A line is debit or credit, not both"
     LangAdd "القيد سطران على الأقل: طرف مدين وطرف دائن", "An entry has at least two lines: a debit side and a credit side"
+End Sub
+
+Private Sub D2_3()
     LangAdd "الكمية في الإذن أكبر من الباقي في الطلبية", "The note quantity is more than what is left of the order"
     LangAdd "المبلغ أكبر من تحصيلات مدى التي لم تُسوَّ", "The amount is more than the Mada collections not yet settled"
     LangAdd "الموازنة لحسابات الإيرادات والمصروفات فقط", "The budget is for revenue and expense accounts only"
@@ -258,9 +271,6 @@ Private Sub D2_2()
     LangAdd "تُحذف المسودة فقط. ألغِ ترحيل السند أولًا", "Only a draft is deleted. Unpost the voucher first"
     LangAdd "سطر في الإذن لا يطابق سطرًا في أمر الشراء", "A note line does not match a line of the purchase order"
     LangAdd "سطر في الإذن لا يطابق صنف سطره في الطلبية", "A note line does not match the product of its order line"
-End Sub
-
-Private Sub D2_3()
     LangAdd "شجرة الحسابات: الحسابات الرئيسية والفرعية", "Account tree: main and sub-accounts"
     LangAdd "طلبيات العملاء المفتوحة: الباقي بلا تسليم", "Open customer orders: what is left to deliver"
     LangAdd "فاتورة إذن التسليم بالوحدة الصغرى للأصناف", "The invoice of a delivery note is in the smallest unit of the products"
@@ -309,6 +319,7 @@ Private Sub D2_3()
     LangAdd "أرصدة أول المدة (في بداية تاريخ البداية", "Opening balances (at the start of the start date"
     LangAdd "إعادة الطلبية لمسودة؟ يُلغى حجز كمياتها", "Return the order to draft? Its quantities are no longer reserved"
     LangAdd "اختر أين استُلم ثمن البيع (بنك أو صندوق", "Choose where the sale price was received (bank or box"
+    LangAdd "اشترِ واحصل: كمية الشراء بالوحدة الصغرى", "Buy and get: the quantity bought in the smallest unit"
     LangAdd "الأصناف المحجوزة للطلبيات والمتاح للبيع", "Stock reserved for orders and free to sell"
     LangAdd "المبيعات الخاضعة للضريبة (بعد المرتجعات", "Taxable sales (after returns"
     LangAdd "المبيعات المحلية الخاضعة للنسبة الصفرية", "Domestic zero-rated sales"
@@ -338,6 +349,7 @@ Private Sub D2_3()
     LangAdd "إعداد الربط يحتاج صلاحية إعدادات المحل", "The connection setup needs the store settings permission"
     LangAdd "إغلاق يوم المندوب؟ لا يُفتح بعد إغلاقه", "Close the rep day? It cannot be opened again"
     LangAdd "اكتب المبلغ في المدين أو في الدائن فقط", "Enter the amount as a debit or as a credit only"
+    LangAdd "اكتب نسبة الخصم أو مبلغه، واحدًا منهما", "Enter the discount percent or its amount, one of them"
     LangAdd "الإقرارات المحفوظة (اختر إقرارًا لعرضه", "Saved returns (choose a return to show it"
     LangAdd "الجرد غير موجود أو تم ترحيله أو إلغاؤه", "The count does not exist or was posted or cancelled"
     LangAdd "الرصيد الدائن المرحَّل من الشهر السابق", "Credit balance carried from the previous month"
@@ -369,6 +381,9 @@ Private Sub D2_3()
     LangAdd "الحسابات والعملاء والموردون والصناديق", "Accounts, customers, suppliers and cash boxes"
     LangAdd "الرصيد الدائن المرحَّل لا يكون سالبًا", "The carried credit balance is never negative"
     LangAdd "الطلبية مُسلَّمة كلها أو ملغاة من قبل", "The order is fully delivered or already cancelled"
+End Sub
+
+Private Sub D2_4()
     LangAdd "الكمية المسجلة لا تطابق حركات المخزون", "The recorded quantity does not match the stock moves"
     LangAdd "الكمية يجب أن تكون أكبر من صفر (السطر", "The quantity must be greater than zero (line"
     LangAdd "المقارنة داخل سنة واحدة (موازنة السنة", "Comparison within one year (the budget of the year"
@@ -378,22 +393,4 @@ Private Sub D2_3()
     LangAdd "تعذر عمل النسخة الاحتياطية على الخادم", "The backup on the server failed"
     LangAdd "تم استلام التحويل ودخل المبلغ الصندوق", "The transfer was received and the amount entered the box"
     LangAdd "تُحذف المسودة فقط: ألغِ الترحيل أولًا", "Only the draft is deleted: unpost it first"
-    LangAdd "حركة الخزينة اليومية (أول اليوم وآخره", "Daily treasury moves (start and end of the day"
-    LangAdd "رقم جديد لا يتكرر؛ لا يتغير بعد الحفظ", "A new number that is not repeated, it does not change after saving"
-    LangAdd "سجل التدقيق يحتاج صلاحية «سجل التدقيق", "The audit trail needs the permission Audit trail"
-End Sub
-
-Private Sub D2_4()
-    LangAdd "شامل الضريبة كسعر البيع في نقطة البيع", "Including VAT, as the selling price in the POS"
-    LangAdd "عدد أرقام رمز الصنف في باركود الميزان", "Item code digits in a scale barcode"
-    LangAdd "عرض فقط - التصحيح يكون بمرتجع مشتريات", "View only - a correction is made with a purchase return"
-    LangAdd "غير نشط. فعّله من شاشة المنتجات أولًا", "is not active. Activate it in the Products screen first"
-    LangAdd "فحص سلامة البيانات: لا توجد أي مشكلات", "Data integrity check: no problems at all"
-    LangAdd "لا تملك صلاحية اعتماد التسوية البنكية", "You do not have the permission to approve the bank reconciliation"
-    LangAdd "لا تملك صلاحية تسجيل فواتير المشتريات", "You do not have the permission to record purchase invoices"
-    LangAdd "لا تملك هذه الصلاحية في شاشة الموازنة", "You do not have this permission in the budget screen"
-    LangAdd "لا توجد أسعار في قوائم الأسعار النشطة", "No prices in the active price lists"
-    LangAdd "لا توجد حركة نقدية للاختيارات المحددة", "There is no cash move for the choices made"
-    LangAdd "لا يوجد يوم. اختر المندوب ثم «فتح يوم", "No day. Choose the rep, then Open day"
-    LangAdd "لم تعد من وحداته. اختر الوحدة من جديد", "is no longer one of its units. Choose the unit again"
 End Sub

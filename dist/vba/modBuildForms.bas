@@ -25,11 +25,11 @@ Option Explicit
 
 Private Const MIRROR_LAYOUT As Boolean = False
 Private Const EP As String = "[Event Procedure]"
-Private Const FORM_NAMES As String = "frmMain,frmProducts,frmCustomers,frmSuppliers,frmExpenses,frmCurrencies,frmCurrencyRates,frmSalesReps,frmRepTargets,frmRouteStops,frmRepPrices,frmRecurring,frmUsers,frmCostCenters,frmEmployeePay,frmCategories,frmUnits,frmProductUnits,frmPriceLists,frmPriceListItems,frmExpenseTypes,frmCashBoxes,frmCashBoxUsers,frmWarehouses,frmStockParties,frmBanks,frmAccounts,frmSettings,frmLabelSettings,frmSearch," & _
-    "frmReportCenter,frmPOSLines,frmPOS,frmReturnLines,frmSalesReturn,frmCustomerPayment,frmSalesInvoice,frmPurchaseLines,frmPurchaseInvoice,frmPurchaseReturnLines,frmPurchaseReturn,frmSupplierPayment,frmPurchaseView,frmInventory,frmStockCountLines,frmStockCount,frmStockTransferLines,frmStockTransfer,frmStockDocumentLines,frmStockDocument,frmStockNoteLines,frmStockNote,frmLogin,frmChangePassword," & _
-    "frmRolePermLines,frmRoles,frmUserScreenLines,frmUserScreens,frmActivation,frmBackup,frmLabelLines,frmBarcodeLabels,frmTouchLines,frmTouchPOS,frmTouchPay,frmCafePOS,frmCafeItem,frmTreasury,frmCashVoucher,frmCashClosing,frmCashTransfers,frmJournal,frmJournalEntry,frmManualLines,frmManualEntry,frmLedger,frmFinancials,frmPeriodClosing,frmFiscalPeriods,frmVatReturn,frmAging,frmAllocation,frmBankTx," & _
-    "frmBankRecon,frmCheques,frmAssets,frmDepreciation,frmAssetChanges,frmPayrollLines,frmPayroll,frmBudgetLines,frmBudget,frmAccounting,frmAuditLog,frmCommissionLines,frmCommissions,frmEnglishNameLines,frmEnglishNames,frmEInvoices,frmZatcaSetup,frmEtaSetup,frmOpeningAccountLines,frmOpeningCustomers,frmOpeningSuppliers,frmOpeningBoxes,frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines," & _
-    "frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync"
+Private Const FORM_NAMES As String = "frmMain,frmProducts,frmCustomers,frmSuppliers,frmExpenses,frmCurrencies,frmCurrencyRates,frmSalesReps,frmRepTargets,frmRouteStops,frmRepPrices,frmRecurring,frmUsers,frmCostCenters,frmEmployeePay,frmCategories,frmUnits,frmProductUnits,frmPriceLists,frmPromotions,frmCoupons,frmPriceListItems,frmExpenseTypes,frmCashBoxes,frmCashBoxUsers,frmWarehouses,frmStockParties,frmBanks,frmAccounts,frmSettings," & _
+    "frmLabelSettings,frmSearch,frmReportCenter,frmPOSLines,frmPOS,frmReturnLines,frmSalesReturn,frmCustomerPayment,frmSalesInvoice,frmPurchaseLines,frmPurchaseInvoice,frmPurchaseReturnLines,frmPurchaseReturn,frmSupplierPayment,frmPurchaseView,frmInventory,frmStockCountLines,frmStockCount,frmStockTransferLines,frmStockTransfer,frmStockDocumentLines,frmStockDocument,frmStockNoteLines,frmStockNote," & _
+    "frmLogin,frmChangePassword,frmRolePermLines,frmRoles,frmUserScreenLines,frmUserScreens,frmActivation,frmBackup,frmLabelLines,frmBarcodeLabels,frmTouchLines,frmTouchPOS,frmTouchPay,frmCafePOS,frmCafeItem,frmTreasury,frmCashVoucher,frmCashClosing,frmCashTransfers,frmJournal,frmJournalEntry,frmManualLines,frmManualEntry,frmLedger,frmFinancials,frmPeriodClosing,frmFiscalPeriods,frmVatReturn,frmAging," & _
+    "frmAllocation,frmBankTx,frmBankRecon,frmCheques,frmAssets,frmDepreciation,frmAssetChanges,frmPayrollLines,frmPayroll,frmBudgetLines,frmBudget,frmAccounting,frmAuditLog,frmCommissionLines,frmCommissions,frmEnglishNameLines,frmEnglishNames,frmEInvoices,frmZatcaSetup,frmEtaSetup,frmOpeningAccountLines,frmOpeningCustomers,frmOpeningSuppliers,frmOpeningBoxes,frmOpeningBanks,frmOpeningStock," & _
+    "frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync"
 
 Private m_frm As Access.Form
 Private m_tmpName As String
@@ -595,6 +595,8 @@ Private Sub BuildAllForms()
     BuildForm_frmUnits
     BuildForm_frmProductUnits
     BuildForm_frmPriceLists
+    BuildForm_frmPromotions
+    BuildForm_frmCoupons
     BuildForm_frmPriceListItems
     BuildForm_frmExpenseTypes
     BuildForm_frmCashBoxes
@@ -1290,6 +1292,8 @@ Private Sub BuildForm_frmProducts()
     c.OnClick = EP
     Set c = AddButton("btnPriceLists", "ﬁÊ«∆„ «·√”⁄«—", 9751, 1021, 1701, 482, "secondary")
     c.OnClick = EP
+    Set c = AddButton("btnPromotions", "⁄—Ê÷ «·Œ’„", 11565, 1021, 1701, 482, "secondary")
+    c.OnClick = EP
     Set c = AddButton("btnClose", "≈€·«ﬁ", 13721, 1021, 1361, 482, "secondary")
     c.OnClick = EP
     Set c = AddLabel("lblSearch", "»ÕÀ (F3)", 227, 1701, 3118, 284, 9, False, CLR_MUTED, "", 0)
@@ -1435,6 +1439,9 @@ Private Sub BuildForm_frmProducts()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnPriceLists_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmPriceLists""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnPromotions_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmPromotions""" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnClose_Click()" & vbCrLf
     s = s & "    FormAction Me, ""CLOSE""" & vbCrLf
@@ -3629,6 +3636,283 @@ EH:
     AbortForm "frmPriceLists", Err.Number, Err.Description
 End Sub
 
+Private Sub BuildForm_frmPromotions()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmPromotions", "«·⁄—Ê÷ Ê«·Œ’Ê„« ", "SELECT * FROM Promotions", 15309, 8222, True, True, True, _
+              "KIND=LIST|TABLE=Promotions|PK=PromotionID|LIST=SELECT t.PromotionID, t.PromoName AS [«·⁄—÷], IIf(t.PromoType = 'BUY_GET', '«‘ —ˆ Ê«Õ’·', '‰”»… Œ’„') AS [‰Ê⁄ «·⁄—÷], t.ValidTo AS [”«—Ì Õ Ï] FROM Promotions AS t WHERE ({ACTIVE}) AND ({SEARCH}) ORDER BY t.PromoName|SEARCH=t.PromoName,t.Notes|ACTIVE=t.IsActive|UNIQUE=PromoName"
+    Set c = AddRect("boxTitle", 0, 0, 15309, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE8FD), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "«·⁄—Ê÷ Ê«·Œ’Ê„« ", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "Œ’„ ·’‰› √Ê  ’‰Ì› √Ê ·ﬂ· «·√’‰«›° Ê«‘ —ˆ Ê«Õ’·∫ Ìıÿ»¯ﬁ ›Ì ‰ﬁÿ… «·»Ì⁄ «·⁄—÷ «·”«—Ì ÌÊ„ «·»Ì⁄", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddButton("btnNew", "ÃœÌœ", 227, 1021, 1361, 482, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnSave", "Õ›Ÿ", 1701, 1021, 1361, 482, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnUndo", " —«Ã⁄", 3175, 1021, 1361, 482, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnDelete", "Õ–›", 4649, 1021, 1361, 482, "danger")
+    c.OnClick = EP
+    Set c = AddButton("btnCoupons", "«·ﬂÊ»Ê‰« ", 6123, 1021, 1701, 482, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnClose", "≈€·«ﬁ", 13721, 1021, 1361, 482, "secondary")
+    c.OnClick = EP
+    Set c = AddLabel("lblSearch", "»ÕÀ (F3)", 227, 1701, 3118, 284, 9, False, CLR_MUTED, "", 0)
+    Set c = AddLabel("lblCount", " ", 3402, 1701, 1815, 284, 9, False, CLR_MUTED, "", 3)
+    Set c = AddText("txtSearch", "", 227, 1985, 4990, 454)
+    c.OnChange = EP
+    Set c = AddCheck("chkShowInactive", "", 227, 2579)
+    SetCtlProp c, "DefaultValue", "False"
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblShowInactive", "≈ŸÂ«— €Ì— «·‰‘ÿ", 567, 2551, 2835, 340, 9, False, CLR_MUTED, "", 0)
+    Set c = AddList("lstItems", 227, 3005, 4990, 4933, 4, "0;2495;1361;1021", True)
+    c.AfterUpdate = EP
+    Set c = AddText("PromoName", "PromoName", 7201, 1701, 7881, 425)
+    Set c = AddLabel("lblPromoName", "«”„ «·⁄—÷ *", 5443, 1701, 1701, 425, 10, False, CLR_MUTED, "PromoName", 0)
+    Set c = AddCombo("PromoType", "PromoType", 7201, 2268, 2948, 425, "PERCENT;‰”»… Œ’„;BUY_GET;«‘ —ˆ Ê«Õ’·", 2, "0;2835")
+    Set c = AddLabel("lblPromoType", "‰Ê⁄ «·⁄—÷", 5443, 2268, 1701, 425, 10, False, CLR_MUTED, "PromoType", 0)
+    Set c = AddText("DiscountPercent", "DiscountPercent", 12134, 2268, 2948, 425)
+    SetCtlProp c, "Format", "0.00%"
+    SetCtlProp c, "ControlTipText", "‰”»… «·Œ’„: „‰ ﬁÌ„… «·”ÿ— »⁄œ Œ’„Â"
+    SetCtlProp c, "StatusBarText", "‰”»… «·Œ’„: „‰ ﬁÌ„… «·”ÿ— »⁄œ Œ’„Â"
+    Set c = AddLabel("lblDiscountPercent", "‰”»… «·Œ’„", 10376, 2268, 1701, 425, 10, False, CLR_MUTED, "DiscountPercent", 0)
+    Set c = AddCombo("ProductID", "ProductID", 7201, 2835, 7881, 425, "SELECT ProductID, ProductName & ' (' & ProductCode & ')' AS Item FROM Products ORDER BY ProductName", 2, "0;3969")
+    SetCtlProp c, "ControlTipText", "‰”»… «·Œ’„: ’‰› Ê«Õœ∫ ›«—€ „⁄ ›—«€ «· ’‰Ì› = ﬂ· «·√’‰«›. «‘ —ˆ Ê«Õ’·: «·’‰› «·–Ì Ìı‘ —Ï"
+    SetCtlProp c, "StatusBarText", "‰”»… «·Œ’„: ’‰› Ê«Õœ∫ ›«—€ „⁄ ›—«€ «· ’‰Ì› = ﬂ· «·√’‰«›. «‘ —ˆ Ê«Õ’·: «·’‰› «·–Ì Ìı‘ —Ï"
+    Set c = AddLabel("lblProductID", "«·’‰›", 5443, 2835, 1701, 425, 10, False, CLR_MUTED, "ProductID", 0)
+    Set c = AddCombo("CategoryID", "CategoryID", 7201, 3402, 2948, 425, "SELECT c.CategoryID, c.CategoryName FROM [@Categories] AS c ORDER BY c.CategoryName", 2, "0;2835")
+    SetCtlProp c, "ControlTipText", "‰”»… «·Œ’„ ›ﬁÿ: √’‰«› «· ’‰Ì›"
+    SetCtlProp c, "StatusBarText", "‰”»… «·Œ’„ ›ﬁÿ: √’‰«› «· ’‰Ì›"
+    Set c = AddLabel("lblCategoryID", "«· ’‰Ì›", 5443, 3402, 1701, 425, 10, False, CLR_MUTED, "CategoryID", 0)
+    Set c = AddText("MinQty", "MinQty", 12134, 3402, 2948, 425)
+    SetCtlProp c, "Format", "#,##0.###"
+    SetCtlProp c, "ControlTipText", "‰”»… «·Œ’„: √ﬁ· ﬂ„Ì… ›Ì «·”ÿ— »«·ÊÕœ… «·’€—Ï∫ 0 = √Ì ﬂ„Ì…"
+    SetCtlProp c, "StatusBarText", "‰”»… «·Œ’„: √ﬁ· ﬂ„Ì… ›Ì «·”ÿ— »«·ÊÕœ… «·’€—Ï∫ 0 = √Ì ﬂ„Ì…"
+    Set c = AddLabel("lblMinQty", "√ﬁ· ﬂ„Ì… ›Ì «·”ÿ—", 10376, 3402, 1701, 425, 10, False, CLR_MUTED, "MinQty", 0)
+    Set c = AddText("BuyQty", "BuyQty", 7201, 3969, 2948, 425)
+    SetCtlProp c, "Format", "#,##0.###"
+    SetCtlProp c, "ControlTipText", "«‘ —ˆ Ê«Õ’·: ﬂ„Ì… «·‘—«¡ »«·ÊÕœ… «·’€—Ï"
+    SetCtlProp c, "StatusBarText", "«‘ —ˆ Ê«Õ’·: ﬂ„Ì… «·‘—«¡ »«·ÊÕœ… «·’€—Ï"
+    Set c = AddLabel("lblBuyQty", "ﬂ„Ì… «·‘—«¡", 5443, 3969, 1701, 425, 10, False, CLR_MUTED, "BuyQty", 0)
+    Set c = AddText("GetQty", "GetQty", 12134, 3969, 2948, 425)
+    SetCtlProp c, "Format", "#,##0.###"
+    SetCtlProp c, "ControlTipText", "ﬂ„Ì… «·ÂœÌ… »«·ÊÕœ… «·’€—Ï"
+    SetCtlProp c, "StatusBarText", "ﬂ„Ì… «·ÂœÌ… »«·ÊÕœ… «·’€—Ï"
+    Set c = AddLabel("lblGetQty", "ﬂ„Ì… «·ÂœÌ…", 10376, 3969, 1701, 425, 10, False, CLR_MUTED, "GetQty", 0)
+    Set c = AddCombo("GetProductID", "GetProductID", 7201, 4536, 7881, 425, "SELECT ProductID, ProductName & ' (' & ProductCode & ')' AS Item FROM Products ORDER BY ProductName", 2, "0;3969")
+    SetCtlProp c, "ControlTipText", "›«—€ = «·ÂœÌ… „‰ «·’‰› ‰›”Â"
+    SetCtlProp c, "StatusBarText", "›«—€ = «·ÂœÌ… „‰ «·’‰› ‰›”Â"
+    Set c = AddLabel("lblGetProductID", "’‰› «·ÂœÌ…", 5443, 4536, 1701, 425, 10, False, CLR_MUTED, "GetProductID", 0)
+    Set c = AddText("GetPercent", "GetPercent", 7201, 5103, 2948, 425)
+    SetCtlProp c, "Format", "0.00%"
+    SetCtlProp c, "ControlTipText", "Œ’„ «·ÂœÌ…: 100% = „Ã«‰«"
+    SetCtlProp c, "StatusBarText", "Œ’„ «·ÂœÌ…: 100% = „Ã«‰«"
+    Set c = AddLabel("lblGetPercent", "Œ’„ «·ÂœÌ…", 5443, 5103, 1701, 425, 10, False, CLR_MUTED, "GetPercent", 0)
+    Set c = AddText("ValidFrom", "ValidFrom", 12134, 5103, 2948, 425)
+    SetCtlProp c, "Format", "yyyy/mm/dd"
+    SetCtlProp c, "ControlTipText", "›«—€ = „‰ «·¬‰"
+    SetCtlProp c, "StatusBarText", "›«—€ = „‰ «·¬‰"
+    Set c = AddLabel("lblValidFrom", "”«—Ì „‰", 10376, 5103, 1701, 425, 10, False, CLR_MUTED, "ValidFrom", 0)
+    Set c = AddText("ValidTo", "ValidTo", 7201, 5670, 2948, 425)
+    SetCtlProp c, "Format", "yyyy/mm/dd"
+    SetCtlProp c, "ControlTipText", "›«—€ = »·« ‰Â«Ì…"
+    SetCtlProp c, "StatusBarText", "›«—€ = »·« ‰Â«Ì…"
+    Set c = AddLabel("lblValidTo", "”«—Ì Õ Ï", 5443, 5670, 1701, 425, 10, False, CLR_MUTED, "ValidTo", 0)
+    Set c = AddCheck("IsActive", "IsActive", 12134, 5755)
+    Set c = AddLabel("lblIsActive", "‰‘ÿ", 10376, 5670, 1701, 425, 10, False, CLR_MUTED, "IsActive", 0)
+    Set c = AddText("Notes", "Notes", 7201, 6237, 7881, 425)
+    Set c = AddLabel("lblNotes", "„·«ÕŸ« ", 5443, 6237, 1701, 425, 10, False, CLR_MUTED, "Notes", 0)
+    Set c = AddLabel("lblPromoNote", "·ﬂ· ”ÿ— ⁄—÷ Ê«Õœ: «·√ﬂ»— Œ’„«∫ Œ’„ «·⁄—÷ ·« ÌıÕ”» „‰ Õœ Œ’„ «·ﬂ«‘Ì—", 5443, 6804, 9639, 425, 10, True, CLR_ACCENT, "", 0)
+    Set c = AddLabel("lblStatus", " ", 5443, 7484, 9639, 340, 10, True, CLR_MUTED, "", 0)
+    m_frm.OnLoad = EP
+    m_frm.OnCurrent = EP
+    m_frm.BeforeUpdate = EP
+    m_frm.AfterUpdate = EP
+    m_frm.OnError = EP
+    m_frm.OnKeyDown = EP
+    m_frm.OnUnload = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    FormLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_Current()" & vbCrLf
+    s = s & "    FormCurrent Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_BeforeUpdate(Cancel As Integer)" & vbCrLf
+    s = s & "    Cancel = Not FormBeforeUpdate(Me)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_AfterUpdate()" & vbCrLf
+    s = s & "    FormAfterUpdate Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_Error(DataErr As Integer, Response As Integer)" & vbCrLf
+    s = s & "    Response = FormError(Me, DataErr)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)" & vbCrLf
+    s = s & "    FormKeyDown Me, KeyCode, Shift" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_Unload(Cancel As Integer)" & vbCrLf
+    s = s & "    Cancel = Not FormUnload(Me)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnNew_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""NEW""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSave_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""SAVE""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnUndo_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""UNDO""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDelete_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""DELETE""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnCoupons_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmCoupons""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""CLOSE""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub txtSearch_Change()" & vbCrLf
+    s = s & "    RefreshList Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub chkShowInactive_AfterUpdate()" & vbCrLf
+    s = s & "    RefreshList Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstItems_AfterUpdate()" & vbCrLf
+    s = s & "    ListPick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmPromotions", s
+    Exit Sub
+EH:
+    AbortForm "frmPromotions", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmCoupons()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmCoupons", "ﬂÊ»Ê‰«  «·Œ’„", "SELECT * FROM Coupons", 15309, 8222, True, True, True, _
+              "KIND=LIST|TABLE=Coupons|PK=CouponID|LIST=SELECT t.CouponID, t.CouponCode AS [«·ﬂÊœ], t.CouponName AS [Ê’› «·ﬂÊ»Ê‰], t.ValidTo AS [”«—Ì Õ Ï] FROM Coupons AS t WHERE ({ACTIVE}) AND ({SEARCH}) ORDER BY t.CouponCode|SEARCH=t.CouponCode,t.CouponName,t.Notes|ACTIVE=t.IsActive|UNIQUE=CouponCode"
+    Set c = AddRect("boxTitle", 0, 0, 15309, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE8FD), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "ﬂÊ»Ê‰«  «·Œ’„", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "ﬂÊœ Ìﬂ »Â «·ﬂ«‘Ì— ›ÌıŒ’„ „‰ «·›« Ê—… ‰”»… √Ê „»·€° »Õœ √œ‰Ï Ê⁄œœ „—«  Ê› —… ”—Ì«‰", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddButton("btnNew", "ÃœÌœ", 227, 1021, 1361, 482, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnSave", "Õ›Ÿ", 1701, 1021, 1361, 482, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnUndo", " —«Ã⁄", 3175, 1021, 1361, 482, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnDelete", "Õ–›", 4649, 1021, 1361, 482, "danger")
+    c.OnClick = EP
+    Set c = AddButton("btnClose", "≈€·«ﬁ", 13721, 1021, 1361, 482, "secondary")
+    c.OnClick = EP
+    Set c = AddLabel("lblSearch", "»ÕÀ (F3)", 227, 1701, 3118, 284, 9, False, CLR_MUTED, "", 0)
+    Set c = AddLabel("lblCount", " ", 3402, 1701, 1815, 284, 9, False, CLR_MUTED, "", 3)
+    Set c = AddText("txtSearch", "", 227, 1985, 4990, 454)
+    c.OnChange = EP
+    Set c = AddCheck("chkShowInactive", "", 227, 2579)
+    SetCtlProp c, "DefaultValue", "False"
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblShowInactive", "≈ŸÂ«— €Ì— «·‰‘ÿ", 567, 2551, 2835, 340, 9, False, CLR_MUTED, "", 0)
+    Set c = AddList("lstItems", 227, 3005, 4990, 4933, 4, "0;1361;2495;1021", True)
+    c.AfterUpdate = EP
+    Set c = AddText("CouponCode", "CouponCode", 7201, 1701, 2948, 425)
+    Set c = AddLabel("lblCouponCode", "ﬂÊœ «·ﬂÊ»Ê‰ *", 5443, 1701, 1701, 425, 10, False, CLR_MUTED, "CouponCode", 0)
+    Set c = AddText("CouponName", "CouponName", 12134, 1701, 2948, 425)
+    Set c = AddLabel("lblCouponName", "Ê’› «·ﬂÊ»Ê‰", 10376, 1701, 1701, 425, 10, False, CLR_MUTED, "CouponName", 0)
+    Set c = AddText("DiscountPercent", "DiscountPercent", 7201, 2268, 2948, 425)
+    SetCtlProp c, "Format", "0.00%"
+    SetCtlProp c, "ControlTipText", "‰”»… „‰ «·›« Ê—… »⁄œ Œ’Ê„«  «·√”ÿ— Ê«·⁄—Ê÷"
+    SetCtlProp c, "StatusBarText", "‰”»… „‰ «·›« Ê—… »⁄œ Œ’Ê„«  «·√”ÿ— Ê«·⁄—Ê÷"
+    Set c = AddLabel("lblDiscountPercent", "‰”»… «·Œ’„", 5443, 2268, 1701, 425, 10, False, CLR_MUTED, "DiscountPercent", 0)
+    Set c = AddText("DiscountAmount", "DiscountAmount", 12134, 2268, 2948, 425)
+    SetCtlProp c, "Format", "#,##0.00"
+    SetCtlProp c, "ControlTipText", "√Ê „»·€ À«»  (·« Ì“Ìœ ⁄·Ï «·›« Ê—…)"
+    SetCtlProp c, "StatusBarText", "√Ê „»·€ À«»  (·« Ì“Ìœ ⁄·Ï «·›« Ê—…)"
+    Set c = AddLabel("lblDiscountAmount", "„»·€ «·Œ’„", 10376, 2268, 1701, 425, 10, False, CLR_MUTED, "DiscountAmount", 0)
+    Set c = AddText("MinInvoice", "MinInvoice", 7201, 2835, 2948, 425)
+    SetCtlProp c, "Format", "#,##0.00"
+    SetCtlProp c, "ControlTipText", "0 = √Ì ›« Ê—…"
+    SetCtlProp c, "StatusBarText", "0 = √Ì ›« Ê—…"
+    Set c = AddLabel("lblMinInvoice", "√ﬁ· ﬁÌ„… ··›« Ê—…", 5443, 2835, 1701, 425, 10, False, CLR_MUTED, "MinInvoice", 0)
+    Set c = AddText("MaxUses", "MaxUses", 12134, 2835, 2948, 425)
+    SetCtlProp c, "ControlTipText", "0 = »·« Õœ"
+    SetCtlProp c, "StatusBarText", "0 = »·« Õœ"
+    Set c = AddLabel("lblMaxUses", "⁄œœ „—«  «·«” ⁄„«·", 10376, 2835, 1701, 425, 10, False, CLR_MUTED, "MaxUses", 0)
+    Set c = AddText("ValidFrom", "ValidFrom", 7201, 3402, 2948, 425)
+    SetCtlProp c, "Format", "yyyy/mm/dd"
+    SetCtlProp c, "ControlTipText", "›«—€ = „‰ «·¬‰"
+    SetCtlProp c, "StatusBarText", "›«—€ = „‰ «·¬‰"
+    Set c = AddLabel("lblValidFrom", "”«—Ì „‰", 5443, 3402, 1701, 425, 10, False, CLR_MUTED, "ValidFrom", 0)
+    Set c = AddText("ValidTo", "ValidTo", 12134, 3402, 2948, 425)
+    SetCtlProp c, "Format", "yyyy/mm/dd"
+    SetCtlProp c, "ControlTipText", "›«—€ = »·« ‰Â«Ì…"
+    SetCtlProp c, "StatusBarText", "›«—€ = »·« ‰Â«Ì…"
+    Set c = AddLabel("lblValidTo", "”«—Ì Õ Ï", 10376, 3402, 1701, 425, 10, False, CLR_MUTED, "ValidTo", 0)
+    Set c = AddCheck("IsActive", "IsActive", 7201, 4054)
+    Set c = AddLabel("lblIsActive", "‰‘ÿ", 5443, 3969, 1701, 425, 10, False, CLR_MUTED, "IsActive", 0)
+    Set c = AddText("Notes", "Notes", 7201, 4536, 7881, 425)
+    Set c = AddLabel("lblNotes", "„·«ÕŸ« ", 5443, 4536, 1701, 425, 10, False, CLR_MUTED, "Notes", 0)
+    Set c = AddLabel("lblCouponNote", "Œ’„ «·ﬂÊ»Ê‰ ·« ÌıÕ”» „‰ Õœ Œ’„ «·ﬂ«‘Ì—∫ ﬂ· ›« Ê—… »Â  ıÕ”» „—…", 5443, 5103, 9639, 425, 10, True, CLR_ACCENT, "", 0)
+    Set c = AddLabel("lblStatus", " ", 5443, 5783, 9639, 340, 10, True, CLR_MUTED, "", 0)
+    m_frm.OnLoad = EP
+    m_frm.OnCurrent = EP
+    m_frm.BeforeUpdate = EP
+    m_frm.AfterUpdate = EP
+    m_frm.OnError = EP
+    m_frm.OnKeyDown = EP
+    m_frm.OnUnload = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    FormLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_Current()" & vbCrLf
+    s = s & "    FormCurrent Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_BeforeUpdate(Cancel As Integer)" & vbCrLf
+    s = s & "    Cancel = Not FormBeforeUpdate(Me)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_AfterUpdate()" & vbCrLf
+    s = s & "    FormAfterUpdate Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_Error(DataErr As Integer, Response As Integer)" & vbCrLf
+    s = s & "    Response = FormError(Me, DataErr)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)" & vbCrLf
+    s = s & "    FormKeyDown Me, KeyCode, Shift" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub Form_Unload(Cancel As Integer)" & vbCrLf
+    s = s & "    Cancel = Not FormUnload(Me)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnNew_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""NEW""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSave_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""SAVE""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnUndo_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""UNDO""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDelete_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""DELETE""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    FormAction Me, ""CLOSE""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub txtSearch_Change()" & vbCrLf
+    s = s & "    RefreshList Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub chkShowInactive_AfterUpdate()" & vbCrLf
+    s = s & "    RefreshList Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstItems_AfterUpdate()" & vbCrLf
+    s = s & "    ListPick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmCoupons", s
+    Exit Sub
+EH:
+    AbortForm "frmCoupons", Err.Number, Err.Description
+End Sub
+
 Private Sub BuildForm_frmPriceListItems()
     Dim c As Access.Control, s As String
     On Error GoTo EH
@@ -5057,21 +5341,26 @@ Private Sub BuildForm_frmPOSLines()
     SetCtlProp c, "Locked", True
     c.BackColor = CLR_LOCKED
     SetCtlProp c, "TabStop", False
-    Set c = AddText("ProductName", "ProductName", 623, 0, 3118, 425)
+    Set c = AddText("ProductName", "ProductName", 623, 0, 2211, 425)
     SetCtlProp c, "Locked", True
     c.BackColor = CLR_LOCKED
     SetCtlProp c, "TabStop", False
-    Set c = AddCombo("UnitID", "UnitID", 3769, 0, 1106, 425, "SELECT u.UnitID, u.UnitName FROM [@Units] AS u ORDER BY u.UnitName", 2, "0;1106")
+    Set c = AddCombo("UnitID", "UnitID", 2862, 0, 1106, 425, "SELECT u.UnitID, u.UnitName FROM [@Units] AS u ORDER BY u.UnitName", 2, "0;1106")
     c.AfterUpdate = EP
-    Set c = AddText("Quantity", "Quantity", 4903, 0, 1247, 425)
+    Set c = AddText("Quantity", "Quantity", 3996, 0, 1247, 425)
     SetCtlProp c, "Format", "#,##0.###"
     c.AfterUpdate = EP
-    Set c = AddText("UnitPrice", "UnitPrice", 6178, 0, 1474, 425)
+    Set c = AddText("UnitPrice", "UnitPrice", 5271, 0, 1474, 425)
     SetCtlProp c, "Format", "#,##0.00"
     c.AfterUpdate = EP
-    Set c = AddText("LineDiscount", "LineDiscount", 7680, 0, 1247, 425)
+    Set c = AddText("LineDiscount", "LineDiscount", 6773, 0, 1247, 425)
     SetCtlProp c, "Format", "#,##0.00"
     c.AfterUpdate = EP
+    Set c = AddText("PromoDiscount", "PromoDiscount", 8048, 0, 879, 425)
+    SetCtlProp c, "Locked", True
+    c.BackColor = CLR_LOCKED
+    SetCtlProp c, "TabStop", False
+    SetCtlProp c, "Format", "#,##0.00"
     Set c = AddText("LineTotal", "LineTotal", 8955, 0, 1588, 425)
     c.FontBold = True
     SetCtlProp c, "Locked", True
@@ -5131,13 +5420,14 @@ Private Sub BuildForm_frmPOS()
     c.AfterUpdate = EP
     Set c = AddLabel("lblProduct", "√Ê «»ÕÀ »«”„ «·„‰ Ã (F4)", 6237, 992, 6010, 284, 9, False, CLR_MUTED, "cboProduct", 0)
     Set c = AddLabel("lblCol1", "#", 255, 2041, 567, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol2", "«·’‰›", 850, 2041, 3118, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol3", "«·ÊÕœ…", 3996, 2041, 1106, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol4", "«·ﬂ„Ì…", 5130, 2041, 1247, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol5", "«·”⁄—", 6405, 2041, 1474, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol6", "Œ’„ «·”ÿ—", 7907, 2041, 1247, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol7", "«·≈Ã„«·Ì", 9182, 2041, 1588, 312, 9, True, CLR_MUTED, "", 2)
-    Set c = AddLabel("lblCol8", "«·„ Ê›—", 10798, 2041, 907, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol2", "«·’‰›", 850, 2041, 2211, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol3", "«·ÊÕœ…", 3089, 2041, 1106, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol4", "«·ﬂ„Ì…", 4223, 2041, 1247, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol5", "«·”⁄—", 5498, 2041, 1474, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol6", "Œ’„ «·”ÿ—", 7000, 2041, 1247, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol7", "Œ’„ «·⁄—÷", 8275, 2041, 879, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol8", "«·≈Ã„«·Ì", 9182, 2041, 1588, 312, 9, True, CLR_MUTED, "", 2)
+    Set c = AddLabel("lblCol9", "«·„ Ê›—", 10798, 2041, 907, 312, 9, True, CLR_MUTED, "", 2)
     Set c = AddSubform("subLines", "frmPOSLines", 227, 2410, 12020, 4706)
     Set c = AddLabel("lblStatus", " ", 227, 7229, 12020, 397, 11, True, CLR_MUTED, "", 0)
     Set c = AddButton("btnSave", "Õ›Ÿ (F9)", 227, 7881, 1928, 624, "primary")
@@ -5162,12 +5452,15 @@ Private Sub BuildForm_frmPOS()
     Set c = AddCombo("cboPaymentMethod", "", 15735, 2438, 3033, 454, "SELECT p.PaymentMethodID, p.MethodName FROM [@PaymentMethods] AS p WHERE p.IsActive <> 0 ORDER BY p.SortOrder", 2, "0;2835")
     c.AfterUpdate = EP
     Set c = AddLabel("lblPaymentMethod", "ÿ—Ìﬁ… «·œ›⁄", 15735, 2126, 3033, 284, 9, False, CLR_MUTED, "cboPaymentMethod", 0)
-    Set c = AddText("txtInvoiceDiscount", "", 12474, 3260, 3033, 454)
+    Set c = AddText("txtInvoiceDiscount", "", 12474, 3260, 2013, 454)
     SetCtlProp c, "Format", "#,##0.00"
     c.AfterUpdate = EP
-    Set c = AddLabel("lblInvoiceDiscount", "Œ’„ ⁄·Ï «·›« Ê—…", 12474, 2948, 3033, 284, 9, False, CLR_MUTED, "txtInvoiceDiscount", 0)
-    Set c = AddText("txtNotes", "", 15735, 3260, 3033, 454)
-    Set c = AddLabel("lblNotes", "„·«ÕŸ« ", 15735, 2948, 3033, 284, 9, False, CLR_MUTED, "txtNotes", 0)
+    Set c = AddLabel("lblInvoiceDiscount", "Œ’„ ⁄·Ï «·›« Ê—…", 12474, 2948, 2013, 284, 9, False, CLR_MUTED, "txtInvoiceDiscount", 0)
+    Set c = AddText("txtCoupon", "", 14614, 3260, 2013, 454)
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblCoupon", "ﬂÊ»Ê‰ «·Œ’„", 14614, 2948, 2013, 284, 9, False, CLR_MUTED, "txtCoupon", 0)
+    Set c = AddText("txtNotes", "", 16755, 3260, 2013, 454)
+    Set c = AddLabel("lblNotes", "„·«ÕŸ« ", 16755, 2948, 2013, 284, 9, False, CLR_MUTED, "txtNotes", 0)
     Set c = AddRect("boxTotals", 12474, 3884, 6294, 2665, CLR_SURFACE)
     Set c = AddLabel("lblCapSubTotal", "«·„Ã„Ê⁄ ﬁ»· «·Œ’„ Ê«·÷—Ì»…", 12644, 3941, 3686, 340, 11, False, CLR_MUTED, "", 0)
     Set c = AddLabel("lblSubTotal", "0.00", 16386, 3941, 2211, 340, 12, True, CLR_TEXT, "", 3)
@@ -5220,6 +5513,9 @@ Private Sub BuildForm_frmPOS()
     s = s & "Private Sub txtInvoiceDiscount_AfterUpdate()" & vbCrLf
     s = s & "    RecalcPOS Me" & vbCrLf
     s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub txtCoupon_AfterUpdate()" & vbCrLf
+    s = s & "    RecalcPOS Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
     s = s & "Private Sub txtTendered_AfterUpdate()" & vbCrLf
     s = s & "    RecalcPOS Me" & vbCrLf
     s = s & "End Sub" & vbCrLf
@@ -5248,11 +5544,11 @@ Private Sub BuildForm_frmPOS()
     s = s & "    Dim spec As String" & vbCrLf
     s = s & "    spec = ""boxTitle,0,0,18994,850,0,1000,0,0;cboProduct,6237,1304,6010,567,0,1000,0,0;subLines,227,2410,12020,4706,0,1000,0,1000;lblStatus,227,7229,12020,397,0,1000,1000,0;btnSave,227,7881,1928,624,0,0,1000,0;btnSavePrint,2268,7881,2381,624,0,0,1000,0""" & vbCrLf
     s = s & "    spec = spec & "";btnNewSale,4762,7881,2155,624,0,0,1000,0;btnReturn,7030,7881,1474,624,0,0,1000,0;btnPayment,8617,7881,1474,624,0,0,1000,0;btnReprint,10204,7881,1588,624,0,0,1000,0;cboCustomer,12474,1304,6294,454,1000,0,0,0;lblCustomer,12474,992,6294,284,1000,0,0,0""" & vbCrLf
-    s = s & "    spec = spec & "";lblCustomerInfo,12474,1786,6294,284,1000,0,0,0;cboPaymentType,12474,2438,3033,454,1000,0,0,0;lblPaymentType,12474,2126,3033,284,1000,0,0,0;cboPaymentMethod,15735,2438,3033,454,1000,0,0,0;lblPaymentMethod,15735,2126,3033,284,1000,0,0,0;txtInvoiceDiscount,12474,3260,3033,454,1000,0,0,0""" & vbCrLf
-    s = s & "    spec = spec & "";lblInvoiceDiscount,12474,2948,3033,284,1000,0,0,0;txtNotes,15735,3260,3033,454,1000,0,0,0;lblNotes,15735,2948,3033,284,1000,0,0,0;boxTotals,12474,3884,6294,2665,1000,0,0,0;lblCapSubTotal,12644,3941,3686,340,1000,0,0,0;lblSubTotal,16386,3941,2211,340,1000,0,0,0""" & vbCrLf
-    s = s & "    spec = spec & "";lblCapDiscount,12644,4281,3686,340,1000,0,0,0;lblDiscount,16386,4281,2211,340,1000,0,0,0;lblCapTax,12644,4621,3686,340,1000,0,0,0;lblTax,16386,4621,2211,340,1000,0,0,0;lblCapTotal,12644,4990,5954,340,1000,0,0,0;lblTotal,12644,5330,5954,822,1000,0,0,0""" & vbCrLf
-    s = s & "    spec = spec & "";lblItems,12644,6180,5954,312,1000,0,0,0;txtTendered,12474,6889,6294,567,1000,0,1000,0;lblTendered,12474,6577,6294,284,1000,0,1000,0;lblChange,12474,7484,6294,369,1000,0,1000,0;lblLastInvoiceCap,12474,7995,1701,312,1000,0,1000,0;lblLastInvoice,14232,7995,2778,312,1000,0,1000,0""" & vbCrLf
-    s = s & "    spec = spec & "";btnClose,17067,7881,1701,624,1000,0,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";lblCustomerInfo,12474,1786,6294,284,1000,0,0,0;cboPaymentType,12474,2438,3033,454,1000,0,0,0;lblPaymentType,12474,2126,3033,284,1000,0,0,0;cboPaymentMethod,15735,2438,3033,454,1000,0,0,0;lblPaymentMethod,15735,2126,3033,284,1000,0,0,0;txtInvoiceDiscount,12474,3260,2013,454,1000,0,0,0""" & vbCrLf
+    s = s & "    spec = spec & "";lblInvoiceDiscount,12474,2948,2013,284,1000,0,0,0;txtCoupon,14614,3260,2013,454,1000,0,0,0;lblCoupon,14614,2948,2013,284,1000,0,0,0;txtNotes,16755,3260,2013,454,1000,0,0,0;lblNotes,16755,2948,2013,284,1000,0,0,0;boxTotals,12474,3884,6294,2665,1000,0,0,0""" & vbCrLf
+    s = s & "    spec = spec & "";lblCapSubTotal,12644,3941,3686,340,1000,0,0,0;lblSubTotal,16386,3941,2211,340,1000,0,0,0;lblCapDiscount,12644,4281,3686,340,1000,0,0,0;lblDiscount,16386,4281,2211,340,1000,0,0,0;lblCapTax,12644,4621,3686,340,1000,0,0,0;lblTax,16386,4621,2211,340,1000,0,0,0""" & vbCrLf
+    s = s & "    spec = spec & "";lblCapTotal,12644,4990,5954,340,1000,0,0,0;lblTotal,12644,5330,5954,822,1000,0,0,0;lblItems,12644,6180,5954,312,1000,0,0,0;txtTendered,12474,6889,6294,567,1000,0,1000,0;lblTendered,12474,6577,6294,284,1000,0,1000,0;lblChange,12474,7484,6294,369,1000,0,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";lblLastInvoiceCap,12474,7995,1701,312,1000,0,1000,0;lblLastInvoice,14232,7995,2778,312,1000,0,1000,0;btnClose,17067,7881,1701,624,1000,0,1000,0""" & vbCrLf
     s = s & "    FitControls Me, 18994, 8675, 0, " & IIf(MirrorLayout(), "True", "False") & ", spec" & vbCrLf
     s = s & "End Sub" & vbCrLf
     FinishForm "frmPOS", s

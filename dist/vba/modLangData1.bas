@@ -29,6 +29,7 @@ Private Sub D1_1()
     LangAdd "ÕäÏæŞ ÈáÇ ÃãäÇÁ íÕÑİ ãäå ßá ãä áå ÕáÇÍíÉ ÇáÎÒíäÉ. æÕáÇÍíÉ «ÇáÕÑİ ãä ßá ÇáÕäÇÏíŞ» ÊÊÌÇæÒ ÇáÃãäÇÁ", "Everyone with the treasury permission pays from a box without custodians. The permission to pay from every box goes past the custodians"
     LangAdd "Êã ÇáäÓÎ áßä ÊÚĞÑ İÊÍ ÇáäÓÎÉ ááÊÍŞŞ ãäåÇ. ÃÚÏ ÇáãÍÇæáÉ ÈÚÏ ÅÛáÇŞ ÇáÈÑäÇãÌ Úáì ÇáÃÌåÒÉ ÇáÃÎÑì", "Copied, but the copy could not be opened to check it. Try again after closing the program on the other computers"
     LangAdd "ØÇÈŞ ÇáÚãáíÇÊ ÇáÙÇåÑÉ İí ÇáßÔİ¡ æÓÌøá ãÇ İí ÇáßÔİ æáã íõÓÌóøá (ÚãæáÇÊ¡ İæÇÆÏ...) ßÍÑßÉ ÈäßíÉ", "Match the transactions shown on the statement, and record what is on the statement but not in the books (fees, interest...) as a bank transaction"
+    LangAdd "ÎÕã áÕäİ Ãæ ÊÕäíİ Ãæ áßá ÇáÃÕäÇİ¡ æÇÔÊÑö æÇÍÕáº íõØÈøŞ İí äŞØÉ ÇáÈíÚ ÇáÚÑÖ ÇáÓÇÑí íæã ÇáÈíÚ", "A discount on a product, a category or all products, and buy and get, the POS applies the promotion valid on the sale day"
     LangAdd "áÇ íæÌÏ ãæÙİæä İí ãÓíÑ ÇáÑæÇÊÈ: ÍÏøÏ «İí ãÓíÑ ÇáÑæÇÊÈ» æÇáÑÇÊÈ ÇáÃÓÇÓí İí ÔÇÔÉ ÇáãÓÊÎÏãíä", "No employees on payroll: set On payroll and the basic salary in the Users screen"
     LangAdd "ÊÍãíá ÇáÓíÇÑÉ¡ æÇáÈíÚ æÇáãÑÊÌÚ æÇáÊÍÕíá ÈÇÓã ÇáãäÏæÈ¡ Ëã ÌÑÏ ÇáÓíÇÑÉ æÊÕİíÉ ÕäÏæŞ ÇáÚåÏÉ", "Load the van, sell, take returns and collect in the rep name, then count the van and close the custody box"
     LangAdd "ãÓæÏÉ ÈÇáÃÕäÇİ¡ Ëã «ÊÑÍíá»: ÊõÎÕã ãä ÇáãÑÓöá æÊõÖÇİ ááãÓÊáã¡ Ãæ ÊÈŞì ÈÇáØÑíŞ ÍÊì íÓÊáãåÇ", "A draft with the products, then Post: they leave the sender and enter the receiver, or stay in transit until received"
@@ -60,6 +61,7 @@ Private Sub D1_1()
     LangAdd "ÇáÈÑäÇãÌ ÛíÑ ãİÚøá Úáì åĞÇ ÇáÌåÇÒ: ÃÑÓá ÑŞã ÇáÌåÇÒ ááãÈÑãÌ æÇßÊÈ ÇáßæÏ ÇáĞí íÑÓáå", "The program is not activated on this computer: send the computer number to the developer and type the code he sends"
     LangAdd "ÇáãæÌÈ ãÓÊÍŞ ááåíÆÉ¡ æÇáÓÇáÈ ÑÕíÏ ãÓÊÑÏ. ÑÇÌÚ ÇáÃÑŞÇã ãÚ ãÍÇÓÈß ŞÈá ÊŞÏíã ÇáÅŞÑÇÑ", "A positive amount is due to the Authority, a negative one is a refundable balance. Review the figures with your accountant before filing the return"
     LangAdd "ÚãáíÇÊ İí İÊÑÉ ãŞİáÉ ÊÛíÑÊ æáã íÊÛíÑ ŞíÏåÇ (ÃÚÏ İÊÍ ÇáİÊÑÉ Åä ßÇä ÇáÊÛííÑ ãŞÕæÏğÇ", "Transactions in a closed period that changed while their entry did not (reopen the period if the change is intended"
+    LangAdd "ßæÏ íßÊÈå ÇáßÇÔíÑ İíõÎÕã ãä ÇáİÇÊæÑÉ äÓÈÉ Ãæ ãÈáÛ¡ ÈÍÏ ÃÏäì æÚÏÏ ãÑÇÊ æİÊÑÉ ÓÑíÇä", "A code the cashier types to take a percent or an amount off the invoice, with a minimum, a number of uses and a validity period"
     LangAdd "ãÓíÑ ßá ÔåÑ ãä ãÈíÚÇÊ ÇáãäÏæÈíä Ãæ ÊÍÕíáÇÊåã¡ Ëã ÊÑÍíá ŞíÏåº ÇáÕÑİ ÈÓäÏ ÕÑİ äŞÏíÉ", "A run each month from the sales or collections of the sales reps, then posting its entry, payment with a cash payment voucher"
     LangAdd "ÇÚÊãÇÏ» íÍÌÒ ÇáßãíÉ İí ÇáãÎÒä¡ Ëã «ÅĞä ÇáÊÓáíã» ãä ÇáØáÈíÉ¡ Ëã ÇáİÇÊæÑÉ ãä ÇáÅĞä", "Approve reserves the quantities in the warehouse, then a delivery note from the order, then the invoice from the note"
     LangAdd "ÇáÊÃãíäÇÊ Úáì ÇáÃÓÇÓí + ÇáÓßä: ÇáÓÚæÏí ÈÍÕÊí ÇáãæÙİ æÇáãäÔÃÉ¡ æÛíÑå ÈÍÕÉ ÇáãäÔÃÉ", "Social insurance on basic + housing: Saudis with the employee and employer shares, others with the employer share"
@@ -127,16 +129,17 @@ Private Sub D1_1()
     LangAdd "ÇáÏÎæá ÇáÃæá: ÇÓã ÇáãÓÊÎÏã admin ÈÏæä ßáãÉ ãÑæÑ¡ æÓíõØáÈ ãäß ÊÚííäåÇ", "First login: user name admin with no password, and you will be asked to set one"
     LangAdd "Êã ÊÛííÑ ßáãÉ ãÑæÑ ÇáãÈÑãÌ. ÇÏÎá ÈÇÓã developer æßáãÉ ÇáãÑæÑ ÇáÌÏíÏÉ", "The developer password was changed. Log in as developer with the new password"
     LangAdd "İí ÔÇÔÉ İÇÊæÑÉ ÇáãÔÊÑíÇÊ İÇÊæÑÉ áã ÊõÍİÙ ÈÚÏ. ÇÍİÙåÇ Ãæ ÇãÓÍåÇ ÃæáğÇ", "The purchase invoice screen has an unsaved invoice. Save or clear it first"
+    LangAdd "áßá ÓØÑ ÚÑÖ æÇÍÏ: ÇáÃßÈÑ ÎÕãğÇº ÎÕã ÇáÚÑÖ áÇ íõÍÓÈ ãä ÍÏ ÎÕã ÇáßÇÔíÑ", "One promotion per line, the biggest discount, the promotion discount is not counted in the cashier discount limit"
     LangAdd "ÇáÃÑÕÏÉ ÇáÏÇÆäÉ (ÑÃÓ ÇáãÇá æÇáÇáÊÒÇãÇÊ) ÃßÈÑ ãä ÇáãÏíäÉ ÈåĞÇ ÇáãÈáÛ", "The credit balances (capital and liabilities) exceed the debit balances by this amount"
     LangAdd "ÇáÑÕíÏ ÇáÇİÊÊÇÍí íõÓÌóøá ãÑÉ æÇÍÏÉ ŞÈá Ãí ÍÑßÉ Úáì ÇáãäÊÌ İí ÇáãÎÒä", "The opening balance is recorded once, before any move of the product in the warehouse"
     LangAdd "ÊÓÌíá ÇáÔíß íÓÏÏ ÑÕíÏ ÇáÚãíá Ãæ ÇáãæÑÏ¡ Ëã íõÍÕóøá İí ÇáÈäß Ãæ íÑÊÏ", "Recording the cheque pays the balance of the customer or supplier, then it is collected in the bank or bounces"
     LangAdd "ÍÓÇÈ ÇáÃÕá ÍÓÇÈ İÑÚí ãä ÇáÃÕæá ÛíÑ ÇáãÊÏÇæáÉ (12)¡ ÛíÑ ãÌãÚ ÇáÅåáÇß", "The asset account is a sub-account of the non-current assets (12), not the accumulated depreciation"
-    LangAdd "áã ÊõÚíóøä ßáãÉ ãÑæÑ áåĞÇ ÇáãÓÊÎÏã ÈÚÏ. ÇØáÈ ãä ãÏíÑ ÇáäÙÇã ÊÚííäåÇ", "No password is set for this user yet. Ask the system administrator to set one"
-    LangAdd "íÌÈ Ãä íßæä ÇáÈÑäÇãÌ ãÛáŞğÇ Úáì ßá ÇáÃÌåÒÉ ÇáÃÎÑì. åá ÊÑíÏ ÇáãÊÇÈÚÉ", "The program must be closed on all other computers. Do you want to continue"
-    LangAdd "ÇÈÏÃ ÌÑÏğÇ¡ ÃÏÎá ÇáßãíÉ ÇáİÚáíÉ Ãæ ÇãÓÍ ÇáÈÇÑßæÏ¡ Ëã ÑÍøá ÇáİÑæŞÇÊ", "Start a count, enter the actual quantity or scan the barcode, then post the differences"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "áã ÊõÚíóøä ßáãÉ ãÑæÑ áåĞÇ ÇáãÓÊÎÏã ÈÚÏ. ÇØáÈ ãä ãÏíÑ ÇáäÙÇã ÊÚííäåÇ", "No password is set for this user yet. Ask the system administrator to set one"
+    LangAdd "íÌÈ Ãä íßæä ÇáÈÑäÇãÌ ãÛáŞğÇ Úáì ßá ÇáÃÌåÒÉ ÇáÃÎÑì. åá ÊÑíÏ ÇáãÊÇÈÚÉ", "The program must be closed on all other computers. Do you want to continue"
+    LangAdd "ÇÈÏÃ ÌÑÏğÇ¡ ÃÏÎá ÇáßãíÉ ÇáİÚáíÉ Ãæ ÇãÓÍ ÇáÈÇÑßæÏ¡ Ëã ÑÍøá ÇáİÑæŞÇÊ", "Start a count, enter the actual quantity or scan the barcode, then post the differences"
     LangAdd "ÇáÔÇÔÇÊ ÇáÊí íİÊÍåÇ ßá ãÓÊÎÏã¡ æÇáÅÖÇİÉ æÇáÊÚÏíá æÇáÍĞİ İí ßá ÔÇÔÉ", "The screens each user opens, and add, edit and delete in each screen"
     LangAdd "ÈÚÏåÇ áÇ íõÖÇİ æáÇ íõÚÏóøá æáÇ íõÍĞİ Ãí ãÓÊäÏ ÈÊÇÑíÎ ÍÊì åĞÇ Çáíæã", "After that, no document dated up to this day is added, edited or deleted"
     LangAdd "ÓíõäÔÃ ãİÊÇÍ ÌÏíÏ æíõÚÇÏ ÊÓÌíá ÇáÌåÇÒ ãä ÇáÈÏÇíÉ. åá ÊÑíÏ ÇáãÊÇÈÚÉ", "A new key will be created and the device registered again from the start. Continue"
@@ -172,6 +175,7 @@ Private Sub D1_2()
     LangAdd "ÇáßÇİíå: ÃÕäÇİ åĞå ÇáİÆÉ ÊÙåÑ ßÅÖÇİÇÊ ááãÔÑæÈ (ÍáíÈ¡ ÔæÊ ÅÖÇİí", "Cafe: the items of this category appear as extras of the drink (milk, extra shot"
     LangAdd "ÇáãÔÊÑíÇÊ ÇáÎÇÖÚÉ ááäÓÈÉ ÇáÃÓÇÓíÉ (ãÚ ÇáãÕÑæİÇÊ ÈİÇÊæÑÉ ÖÑíÈíÉ", "Purchases at the standard rate (with expenses with a tax invoice"
     LangAdd "ÊÇÑíÎ ÕáÇÍíÉ ÇáãÓæÏÉ ãÖì. ÃäÔÆ ãäåÇ ÚÑÖğÇ ÌÏíÏğÇ ÈÕáÇÍíÉ ÌÏíÏÉ", "The validity date of the draft has passed. Make a new quotation from it with a new validity"
+    LangAdd "ÎÕã ÇáßæÈæä áÇ íõÍÓÈ ãä ÍÏ ÎÕã ÇáßÇÔíÑº ßá İÇÊæÑÉ Èå ÊõÍÓÈ ãÑÉ", "The coupon discount is not counted in the cashier discount limit, each invoice with it counts as one use"
     LangAdd "ÕÏÑÊ İÇÊæÑÉ åĞÇ ÇáÅĞä¡ İáÇ íõáÛì ÊÑÍíáå. ÇÚãá ãÑÊÌÚğÇ ááİÇÊæÑÉ", "This note is invoiced and cannot be unposted. Make a return of the invoice"
     LangAdd "ÕÏÑÊ ãä ÇáÃãÑ ÃĞæäÇÊ ÇÓÊáÇã. ÇÍĞİ ÇáãÓæÏÇÊ ãäåÇ¡ Ãæ ÃáÛö ÇáÃãÑ", "Receipt notes were made from the order. Delete their drafts, or cancel the order"
     LangAdd "ŞíÏ ÅåáÇß ßá ÔåÑ ÈÇáÊÑÊíÈ: ãÕÑæİ ÇáÅåáÇß æãÌãÚ ÇáÅåáÇß áßá ÃÕá", "A depreciation entry for each month in order: depreciation expense and accumulated depreciation of each asset"
@@ -253,19 +257,13 @@ Private Sub D1_2()
     LangAdd "Úáì ÇáÃÕá ŞíæÏ ÅåáÇß: áÇ ÊÊÛíÑ ÈíÇäÇÊå ÇáãÇáíÉ æáÇ íõÍĞİ", "The asset has depreciation entries: its financial data do not change and it is not deleted"
     LangAdd "ßã ÍÈÉ (ÇáæÍÏÉ ÇáÕÛÑì ááÕäİ) İí åĞå ÇáæÍÏÉº ãËÇá: ßÑÊæäÉ", "How many pieces (the smallest unit) are in this unit, example: carton"
     LangAdd "áÇ íÊÛíÑ ÑŞã ÍÓÇÈ ãÍİæÙ. ÃäÔÆ ÍÓÇÈğÇ ÌÏíÏğÇ æÚØøá ÇáŞÏíã", "A saved account number does not change. Create a new account and deactivate the old one"
+End Sub
+
+Private Sub D1_3()
     LangAdd "áßá ÚãáÉ ÓÚÑ æÇÍÏ İí Çáíæãº ÚãáÉ ÇáÈÑäÇãÌ áÇ ÊÍÊÇÌ ÓÚÑğÇ", "Each currency has one rate a day, the program currency needs no rate"
     LangAdd "ááÃÕá äŞá İí íæã ÅÚÇÏÉ ÇáÊŞííã Ãæ ÈÚÏå: ÇÍĞİ ÇáäŞá ÃæáğÇ", "The asset has a transfer on or after the revaluation day: delete the transfer first"
     LangAdd "áã ÊõÚíóøä ßáãÉ ãÑæÑ ÈÚÏ¡ æáÇ íÓÊØíÚ åĞÇ ÇáãÓÊÎÏã ÇáÏÎæá", "No password is set yet, and this user cannot log in"
     LangAdd "ÇáÇÓÊÚÇÏÉ ÊÍÊÇÌ ÕáÇÍíÉ dbcreator Ãæ sysadmin Úáì ÇáÎÇÏã", "A restore needs the dbcreator or sysadmin role on the server"
-End Sub
-
-Private Sub D1_3()
     LangAdd "ÇáÈÑäÇãÌ íÚãá Úáì ãáİ Access ÇáÂä. ÃÛáŞå æÇİÊÍå ãä ÌÏíÏ", "The program works on the Access file now. Close it and open it again"
     LangAdd "ÇáÚãáÇÁ æÇáãæÑÏæä æÇáÕäÇÏíŞ æÇáÈäæß æÇáãÎÒæä İí ÃŞÓÇãåÇ", "Customers, suppliers, cash boxes, banks and stock have their own parts"
-    LangAdd "Çáãáİ íÍÊÇÌ ÚãæÏíä Úáì ÇáÃŞá: ÇáßæÏ æÇáßãíÉ¡ Ëã ÇáÊßáİÉ", "The file needs at least two columns: the code and the quantity, then the cost"
-    LangAdd "ÊÃßÏ ãä ÇáØÇÈÚÉ ÇáÇİÊÑÇÖíÉ¡ æíãßäß ÅÚÇÏÉ ÇáØÈÇÚÉ áÇÍŞğÇ", "Check the default printer, you can reprint later"
-    LangAdd "ÊæÌÏ İÇÊæÑÉ ÛíÑ ãßÊãáÉ ãä ÌáÓÉ ÓÇÈŞÉ. åá ÊÑíÏ ÇÓÊßãÇáåÇ", "There is an unfinished invoice from a previous session. Do you want to continue it"
-    LangAdd "áÇ ÊæÌÏ ÈíÇäÇÊ áÚÑÖåÇ İí åĞÇ ÇáÊŞÑíÑ ááÇÎÊíÇÑÇÊ ÇáãÍÏÏÉ", "There is no data to show in this report for the choices made"
-    LangAdd "áÇ íãßä ÇáÍĞİ Ãæ ÇáÊÚÏíá áæÌæÏ ÚãáíÇÊ ãÑÊÈØÉ ÈåĞÇ ÇáÓÌá", "Cannot delete or edit because there are transactions linked to this record"
-    LangAdd "áÇ íãßä ÊÛííÑ ÏæáÉ ÇáÊÔÛíá ÈÚÏ ÊÓÌíá ÚãáíÇÊ İí ÇáÈÑäÇãÌ", "The operating country cannot change after operations are recorded"
 End Sub

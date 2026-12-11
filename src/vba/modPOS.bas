@@ -36,6 +36,9 @@ Public Sub EnsureLocalTables()
     If Not LocalFieldExists("tmpPOSLines", "ListPrice") Then        ' the price the program gave the line (docs/73)
         CurrentDb.Execute "ALTER TABLE tmpPOSLines ADD COLUMN ListPrice CURRENCY", dbFailOnError
     End If
+    If Not LocalFieldExists("tmpPOSLines", "PromoDiscount") Then    ' the promotion of the line (docs/114)
+        CurrentDb.Execute "ALTER TABLE tmpPOSLines ADD COLUMN PromoDiscount CURRENCY, PromotionID LONG", dbFailOnError
+    End If
     If Not LocalTableExists("tmpReturnLines") Then
         CurrentDb.Execute "CREATE TABLE tmpReturnLines (SalesDetailID LONG CONSTRAINT pkReturnLines " & _
             "PRIMARY KEY, ProductID LONG, ProductName TEXT(150), SoldQty CURRENCY, ReturnedQty CURRENCY, " & _
@@ -153,6 +156,7 @@ Public Sub ResetSaleHeader(ByVal frm As Access.Form)
     frm!cboPaymentType.Value = "CASH"
     frm!cboPaymentMethod.Value = 1
     frm!txtInvoiceDiscount.Value = 0
+    If HasControl(frm, "txtCoupon") Then frm.Controls("txtCoupon").Value = Null         ' modPromotions
     frm!txtTendered.Value = Null
     frm!txtNotes.Value = Null
     frm!txtQty.Value = 1
@@ -252,6 +256,7 @@ Public Sub AddLine(ByVal frm As Access.Form, ByVal ProductID As Long, ByVal Qty 
         rs!UnitPrice = UnitSalePrice(ProductID, UnitID, CartCustomerID(frm))
         rs!ListPrice = rs!UnitPrice
         rs!LineDiscount = 0
+        rs!PromoDiscount = 0
         rs!UnitID = UnitID
         rs!UnitFactor = factor
     Else
@@ -352,21 +357,28 @@ End Sub
 Public Sub RecalcPOS(ByVal frm As Access.Form)
     ' Recalculates every line and the totals with the same engine used for posting.
     Dim rs As DAO.Recordset, msg As String, i As Long, n As Long, rate As Currency, vatRate As Currency
-    Dim total As Currency, tendered As Currency
+    Dim total As Currency, tendered As Currency, couponBase As Currency, couponMsg As String, couponID As Long
+    Dim couponDisc As Currency
     vatRate = Nz(SettingValue("VATRate"), 0.15)
+    ApplyCartPromotions                                 ' the promotions of today (modPromotions)
     CalcReset
     ' read through a snapshot of the join, write through the cart table alone (same order)
-    Set rs = CurrentDb.OpenRecordset("SELECT t.LineNo, t.Quantity, t.UnitPrice, t.LineDiscount, p.VATCategory " & _
-                                     "FROM tmpPOSLines AS t LEFT JOIN Products AS p ON t.ProductID = p.ProductID " & _
+    Set rs = CurrentDb.OpenRecordset("SELECT t.LineNo, t.Quantity, t.UnitPrice, t.LineDiscount, t.PromoDiscount, " & _
+                                     "p.VATCategory FROM tmpPOSLines AS t LEFT JOIN Products AS p ON t.ProductID = p.ProductID " & _
                                      "ORDER BY t.LineNo", dbOpenSnapshot)
     Do Until rs.EOF
         If Nz(rs!VATCategory, "S") = "S" Then rate = vatRate Else rate = 0
-        CalcAddLine Nz(rs!Quantity, 0), Nz(rs!UnitPrice, 0), Nz(rs!LineDiscount, 0), rate
+        CalcAddLine Nz(rs!Quantity, 0), Nz(rs!UnitPrice, 0), Nz(rs!LineDiscount, 0) + Nz(rs!PromoDiscount, 0), rate
+        couponBase = couponBase + PromoLineRoom(Nz(rs!Quantity, 0), Nz(rs!UnitPrice, 0), Nz(rs!LineDiscount, 0)) - _
+                     Nz(rs!PromoDiscount, 0)
         n = n + 1
         rs.MoveNext
     Loop
     rs.Close
-    If n > 0 Then msg = CalcRun(Nz(frm!txtInvoiceDiscount.Value, 0), Nz(SettingValue("PricesIncludeVAT"), True))
+    If n > 0 And Len(Trim$(CtlText(frm, "txtCoupon"))) > 0 Then
+        couponMsg = CouponProblem(CtlText(frm, "txtCoupon"), couponBase, Date, couponID, couponDisc)
+    End If
+    If n > 0 Then msg = CalcRun(Nz(frm!txtInvoiceDiscount.Value, 0) + couponDisc, Nz(SettingValue("PricesIncludeVAT"), True))
     If n > 0 And Len(msg) = 0 Then
         Set rs = CurrentDb.OpenRecordset("SELECT LineNo, LineTotal FROM tmpPOSLines ORDER BY LineNo", dbOpenDynaset, dbSeeChanges)
         For i = 0 To n - 1
@@ -395,6 +407,7 @@ Public Sub RecalcPOS(ByVal frm As Access.Form)
     frm!lblTax.Caption = Tr(Format$(CalcTotal("TAX"), "#,##0.00"))
     frm!lblTotal.Caption = Tr(Format$(total, "#,##0.00"))
     frm!lblItems.Caption = Tr(n & " صنف")
+    If Len(couponMsg) > 0 Then SetPOSStatus frm, couponMsg, CLR_WARNING
     If IsNull(frm!txtTendered.Value) Then
         frm!lblChange.Caption = Tr(" ")
     Else
@@ -463,12 +476,13 @@ Public Function SavePOS(ByVal frm As Access.Form, ByVal PrintAfter As Boolean) A
                                    frm!txtTendered.Value, Nz(frm!txtNotes.Value, ""), newID, _
                                    CtlText(frm, "txtOrderType"), CtlText(frm, "cboTable"), _
                                    CtlText(frm, "txtDeliveryPhone"), CtlText(frm, "txtDeliveryAddress"), _
-                                   CtlText(frm, "txtOrderName"))
+                                   CtlText(frm, "txtOrderName"), CouponCode:=CtlText(frm, "txtCoupon"))
         End If
     Else
         msg = PostSaleFromCart(Nz(frm!cboCustomer.Value, 1), Nz(frm!cboPaymentType.Value, "CASH"), _
                                frm!cboPaymentMethod.Value, Nz(frm!txtInvoiceDiscount.Value, 0), _
-                               frm!txtTendered.Value, Nz(frm!txtNotes.Value, ""), newID)
+                               frm!txtTendered.Value, Nz(frm!txtNotes.Value, ""), newID, _
+                               CouponCode:=CtlText(frm, "txtCoupon"))
     End If
     If Len(msg) > 0 Then
         SetPOSStatus frm, msg, CLR_DANGER

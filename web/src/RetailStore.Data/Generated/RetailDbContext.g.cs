@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (98 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (100 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -35,6 +35,8 @@ public partial class RetailDbContext : DbContext
     public DbSet<Products> Products => Set<Products>();
     public DbSet<ProductUnits> ProductUnits => Set<ProductUnits>();
     public DbSet<PriceListItems> PriceListItems => Set<PriceListItems>();
+    public DbSet<Promotions> Promotions => Set<Promotions>();
+    public DbSet<Coupons> Coupons => Set<Coupons>();
     public DbSet<SalesInvoices> SalesInvoices => Set<SalesInvoices>();
     public DbSet<SalesInvoiceDetails> SalesInvoiceDetails => Set<SalesInvoiceDetails>();
     public DbSet<SalesReturns> SalesReturns => Set<SalesReturns>();
@@ -493,6 +495,39 @@ public partial class RetailDbContext : DbContext
             e.HasOne<Units>().WithMany().HasForeignKey(x => x.UnitID).HasConstraintName("FK_PriceListItems_UnitID").OnDelete(DeleteBehavior.ClientSetNull);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
+        b.Entity<Promotions>(e =>
+        {
+            e.ToTable("Promotions");
+            e.HasKey(x => x.PromotionID);
+            e.Property(x => x.PromotionID).ValueGeneratedOnAdd();
+            e.Property(x => x.PromoName).HasMaxLength(100).IsRequired();
+            e.Property(x => x.PromoType).HasMaxLength(10).IsRequired();
+            if (sqlServer) e.Property(x => x.DiscountPercent).HasColumnType("money"); else e.Property(x => x.DiscountPercent).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.MinQty).HasColumnType("money"); else e.Property(x => x.MinQty).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.BuyQty).HasColumnType("money"); else e.Property(x => x.BuyQty).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.GetQty).HasColumnType("money"); else e.Property(x => x.GetQty).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.GetPercent).HasColumnType("money"); else e.Property(x => x.GetPercent).HasColumnType("NUMERIC");
+            e.Property(x => x.Notes).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => x.PromoName).HasDatabaseName("Promotions_UX_PromoName").IsUnique();
+            e.HasOne<Products>().WithMany().HasForeignKey(x => x.ProductID).HasConstraintName("FK_Promotions_ProductID").OnDelete(DeleteBehavior.ClientSetNull);
+            e.HasOne<Categories>().WithMany().HasForeignKey(x => x.CategoryID).HasConstraintName("FK_Promotions_CategoryID").OnDelete(DeleteBehavior.ClientSetNull);
+            e.HasOne<Products>().WithMany().HasForeignKey(x => x.GetProductID).HasConstraintName("FK_Promotions_GetProductID").OnDelete(DeleteBehavior.ClientSetNull);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<Coupons>(e =>
+        {
+            e.ToTable("Coupons");
+            e.HasKey(x => x.CouponID);
+            e.Property(x => x.CouponID).ValueGeneratedOnAdd();
+            e.Property(x => x.CouponCode).HasMaxLength(30).IsRequired();
+            e.Property(x => x.CouponName).HasMaxLength(100);
+            if (sqlServer) e.Property(x => x.DiscountPercent).HasColumnType("money"); else e.Property(x => x.DiscountPercent).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.DiscountAmount).HasColumnType("money"); else e.Property(x => x.DiscountAmount).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.MinInvoice).HasColumnType("money"); else e.Property(x => x.MinInvoice).HasColumnType("NUMERIC");
+            e.Property(x => x.Notes).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => x.CouponCode).HasDatabaseName("Coupons_UX_CouponCode").IsUnique();
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
         b.Entity<SalesInvoices>(e =>
         {
             e.ToTable("SalesInvoices");
@@ -541,6 +576,7 @@ public partial class RetailDbContext : DbContext
             e.HasOne<CostCenters>().WithMany().HasForeignKey(x => x.CostCenterID).HasConstraintName("FK_SalesInvoices_CostCenterID").OnDelete(DeleteBehavior.ClientSetNull);
             e.HasOne<SalesReps>().WithMany().HasForeignKey(x => x.SalesRepID).HasConstraintName("FK_SalesInvoices_SalesRepID").OnDelete(DeleteBehavior.ClientSetNull);
             e.HasOne<Warehouses>().WithMany().HasForeignKey(x => x.WarehouseID).HasConstraintName("FK_SalesInvoices_WarehouseID").OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Coupons>().WithMany().HasForeignKey(x => x.CouponID).HasConstraintName("FK_SalesInvoices_CouponID").OnDelete(DeleteBehavior.ClientSetNull);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<SalesInvoiceDetails>(e =>
@@ -563,6 +599,7 @@ public partial class RetailDbContext : DbContext
             e.HasOne<SalesInvoices>().WithMany().HasForeignKey(x => x.SalesInvoiceID).HasConstraintName("FK_SalesInvoiceDetails_SalesInvoiceID").OnDelete(DeleteBehavior.Cascade);
             e.HasOne<Products>().WithMany().HasForeignKey(x => x.ProductID).HasConstraintName("FK_SalesInvoiceDetails_ProductID").OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Units>().WithMany().HasForeignKey(x => x.UnitID).HasConstraintName("FK_SalesInvoiceDetails_UnitID").OnDelete(DeleteBehavior.ClientSetNull);
+            e.HasOne<Promotions>().WithMany().HasForeignKey(x => x.PromotionID).HasConstraintName("FK_SalesInvoiceDetails_PromotionID").OnDelete(DeleteBehavior.ClientSetNull);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<SalesReturns>(e =>

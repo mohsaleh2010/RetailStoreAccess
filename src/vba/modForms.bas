@@ -156,6 +156,10 @@ Public Function FormBeforeUpdate(ByVal frm As Access.Form) As Boolean
             If Not ValidateProductUnit(frm) Then Exit Function     ' modProductUnits
         Case "PriceListItems"
             If Not ValidatePriceListItem(frm) Then Exit Function   ' modPriceLists
+        Case "Promotions"
+            If Not ValidatePromotion(frm) Then Exit Function       ' modPromotions
+        Case "Coupons"
+            If Not ValidateCoupon(frm) Then Exit Function          ' modPromotions
     End Select
     If Not CheckUnique(frm) Then Exit Function
     If Not AssignSequence(frm) Then Exit Function      ' last: a refused save wastes no number

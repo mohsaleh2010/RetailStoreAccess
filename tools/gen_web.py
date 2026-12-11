@@ -47,6 +47,8 @@ WEB_SCREENS = [("products", "frmProducts"), ("customers", "frmCustomers"), ("sup
                ("recurring-expenses", "frmRecurring"),
                # batch 8E-1 (docs/96): the routes and the price lists of the reps
                ("route-stops", "frmRouteStops"), ("rep-prices", "frmRepPrices"),
+               # docs/114: promotions and coupons
+               ("promotions", "frmPromotions"), ("coupons", "frmCoupons"),
                # batch 8H-2 (docs/105): the salary data of each employee (no add, no delete: a user is added in frmUsers)
                ("employee-pay", "frmEmployeePay"),
                # batch 8I (docs/106): the users and the settings of the store
@@ -175,6 +177,9 @@ WEB_FORM_LAYOUT = {
     # batch 8E-1 (docs/96)
     "frmRouteStops": dict(noun="محطة خط السير", new="عميل جديد في خط السير", mode="dialog", style="sections", sections=[]),
     "frmRepPrices": dict(noun="سعر المندوب", new="سعر مندوب جديد", mode="dialog", style="sections", sections=[]),
+    # docs/114
+    "frmPromotions": dict(noun="العرض", new="عرض جديد", mode="dialog", style="sections", sections=[]),
+    "frmCoupons": dict(noun="الكوبون", new="كوبون جديد", mode="dialog", style="sections", sections=[]),
     # batch 8H-2 (docs/105)
     "frmEmployeePay": dict(noun="راتب الموظف", new="", mode="dialog", style="sections", sections=[
         ("الموظف", ["EmployeeName", "OnPayroll", "IsSaudi", "HireDate", "NationalID", "IBAN", "CostCenterID"]),
@@ -972,7 +977,10 @@ def build_vectors() -> str:
                           for c in BARCODE_SAMPLES)
     import translit as TL
     translits = "\n".join(f"        ({cs_str(c)}, {cs_str(TL.transliterate(c))})," for c in TRANSLIT_SAMPLES)
-    return f"""{HEADER}namespace RetailStore.Tests;
+    promotions, coupons = promotion_vectors()
+    return f"""{HEADER}using RetailStore.Domain.Sales;
+
+namespace RetailStore.Tests;
 
 /// <summary>Expected values computed by the Python mirrors (security_reference, i18n.translate, pricing,
 /// zatca_reference, scale_reference, barcode_reference).</summary>
@@ -1010,8 +1018,51 @@ public static class Vectors
     [
 {translits}
     ];
+
+    /// <summary>tools/promotion_reference.py (CASES): promotions + cart lines on a day -> the promotion of each line; docs/114.</summary>
+    public static readonly (string Name, PromoRule[] Promos, PromoLine[] Lines, DateTime Day, PromoHit[] Hits)[] Promotions =
+    [
+{promotions}
+    ];
+
+    /// <summary>tools/promotion_reference.py (COUPONS): a coupon (null = not found), the code, the base, the day -> problem, discount.</summary>
+    public static readonly (CouponRule? Coupon, string Code, decimal Base, DateTime Day, string Problem, decimal Discount)[] Coupons =
+    [
+{coupons}
+    ];
 {pricing}}}
 """
+
+
+def promotion_vectors():
+    """Vectors.Promotions / Vectors.Coupons: the cases of tools/promotion_reference.py and their results."""
+    import promotion_reference as PR
+
+    def dt(x):
+        return "null" if x is None else f"new DateTime({x.year}, {x.month}, {x.day})"
+
+    def num(x):
+        return "null" if x is None else str(x)
+
+    def rule(p):
+        return (f"new PromoRule({p.promo_id}, {cs_str(p.kind)}, {num(p.product)}, {num(p.category)}, {p.percent}m, {p.min_qty}m, "
+                f"{p.buy_qty}m, {num(p.get_product)}, {p.get_qty}m, {p.get_percent}m, {dt(p.valid_from)}, {dt(p.valid_to)}, "
+                f"{'true' if p.active else 'false'})")
+
+    def line(ln):
+        return f"new PromoLine({ln.product}, {ln.category}, {ln.qty}m, {ln.factor}m, {ln.price}m, {ln.discount}m)"
+    promos = []
+    for name, ps, lines, day in PR.CASES:
+        hits = ", ".join(f"new PromoHit({i}, {v}m)" for i, v in PR.apply_promotions(ps, lines, day))
+        promos.append(f"        ({cs_str(name)}, [{', '.join(rule(p) for p in ps)}], [{', '.join(line(x) for x in lines)}], "
+                      f"{dt(day)}, [{hits}]),")
+    coupons = []
+    for c, code, base, day in PR.COUPONS:
+        cr = "null" if c is None else (f"new CouponRule({c.coupon_id}, {cs_str(c.code)}, {c.percent}m, {c.amount}m, {c.min_invoice}m, "
+                                       f"{c.max_uses}, {c.used}, {dt(c.valid_from)}, {dt(c.valid_to)}, {'true' if c.active else 'false'})")
+        disc = PR.coupon_discount(c, base) if c is not None else 0
+        coupons.append(f"        ({cr}, {cs_str(code)}, {base}m, {dt(day)}, {cs_str(PR.coupon_problem(c, code, base, day))}, {disc}m),")
+    return "\n".join(promos), "\n".join(coupons)
 
 
 BARCODE_SAMPLES = ["6281000000014", "6281000000015", "4006381333931", "P-1001", "12345", "1234", "A", "abc 123", "سكر", ""]

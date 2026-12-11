@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  98 tables, 1261 fields, 154 indexes, 231 relationships, 454 seed rows
+  100 tables, 1291 fields, 156 indexes, 236 relationships, 456 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -439,6 +439,44 @@ IF OBJECT_ID(N'dbo.PriceListItems', N'U') IS NULL
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_PriceListItems] PRIMARY KEY ([PriceListItemID])
     );
+IF OBJECT_ID(N'dbo.Promotions', N'U') IS NULL
+    CREATE TABLE [dbo].[Promotions] (
+        [PromotionID] INT IDENTITY(1,1) NOT NULL,
+        [PromoName] NVARCHAR(100) NOT NULL,
+        [PromoType] NVARCHAR(10) NOT NULL CONSTRAINT [DF_Promotions_PromoType] DEFAULT (N'PERCENT'),
+        [ProductID] INT NULL,
+        [CategoryID] INT NULL,
+        [DiscountPercent] MONEY NOT NULL CONSTRAINT [DF_Promotions_DiscountPercent] DEFAULT (0),
+        [MinQty] MONEY NOT NULL CONSTRAINT [DF_Promotions_MinQty] DEFAULT (0),
+        [BuyQty] MONEY NOT NULL CONSTRAINT [DF_Promotions_BuyQty] DEFAULT (0),
+        [GetProductID] INT NULL,
+        [GetQty] MONEY NOT NULL CONSTRAINT [DF_Promotions_GetQty] DEFAULT (0),
+        [GetPercent] MONEY NOT NULL CONSTRAINT [DF_Promotions_GetPercent] DEFAULT (1),
+        [ValidFrom] DATETIME NULL,
+        [ValidTo] DATETIME NULL,
+        [IsActive] BIT NOT NULL CONSTRAINT [DF_Promotions_IsActive] DEFAULT (1),
+        [Notes] NVARCHAR(255) NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_Promotions_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_Promotions] PRIMARY KEY ([PromotionID])
+    );
+IF OBJECT_ID(N'dbo.Coupons', N'U') IS NULL
+    CREATE TABLE [dbo].[Coupons] (
+        [CouponID] INT IDENTITY(1,1) NOT NULL,
+        [CouponCode] NVARCHAR(30) NOT NULL,
+        [CouponName] NVARCHAR(100) NULL,
+        [DiscountPercent] MONEY NOT NULL CONSTRAINT [DF_Coupons_DiscountPercent] DEFAULT (0),
+        [DiscountAmount] MONEY NOT NULL CONSTRAINT [DF_Coupons_DiscountAmount] DEFAULT (0),
+        [MinInvoice] MONEY NOT NULL CONSTRAINT [DF_Coupons_MinInvoice] DEFAULT (0),
+        [MaxUses] INT NULL CONSTRAINT [DF_Coupons_MaxUses] DEFAULT (0),
+        [ValidFrom] DATETIME NULL,
+        [ValidTo] DATETIME NULL,
+        [IsActive] BIT NOT NULL CONSTRAINT [DF_Coupons_IsActive] DEFAULT (1),
+        [Notes] NVARCHAR(255) NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_Coupons_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_Coupons] PRIMARY KEY ([CouponID])
+    );
 IF OBJECT_ID(N'dbo.SalesInvoices', N'U') IS NULL
     CREATE TABLE [dbo].[SalesInvoices] (
         [SalesInvoiceID] INT IDENTITY(1,1) NOT NULL,
@@ -489,6 +527,7 @@ IF OBJECT_ID(N'dbo.SalesInvoices', N'U') IS NULL
         [SalesRepID] INT NULL,
         [WarehouseID] INT NOT NULL CONSTRAINT [DF_SalesInvoices_WarehouseID] DEFAULT (1),
         [ClientRef] NVARCHAR(40) NULL,
+        [CouponID] INT NULL,
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_SalesInvoices] PRIMARY KEY ([SalesInvoiceID])
     );
@@ -510,6 +549,7 @@ IF OBJECT_ID(N'dbo.SalesInvoiceDetails', N'U') IS NULL
         [LineNote] NVARCHAR(100) NULL,
         [UnitID] INT NULL,
         [UnitFactor] MONEY NOT NULL CONSTRAINT [DF_SalesInvoiceDetails_UnitFactor] DEFAULT (1),
+        [PromotionID] INT NULL,
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_SalesInvoiceDetails] PRIMARY KEY ([SalesDetailID])
     );
@@ -2427,6 +2467,66 @@ IF COL_LENGTH(N'dbo.PriceListItems', N'CreatedAt') IS NULL
     ALTER TABLE [dbo].[PriceListItems] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_PriceListItems_CreatedAt] DEFAULT (GETDATE());
 IF COL_LENGTH(N'dbo.PriceListItems', N'RowVer') IS NULL
     ALTER TABLE [dbo].[PriceListItems] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.Promotions', N'PromotionID') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [PromotionID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.Promotions', N'PromoName') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [PromoName] NVARCHAR(100) NOT NULL;
+IF COL_LENGTH(N'dbo.Promotions', N'PromoType') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [PromoType] NVARCHAR(10) NOT NULL CONSTRAINT [DF_Promotions_PromoType] DEFAULT (N'PERCENT');
+IF COL_LENGTH(N'dbo.Promotions', N'ProductID') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [ProductID] INT NULL;
+IF COL_LENGTH(N'dbo.Promotions', N'CategoryID') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [CategoryID] INT NULL;
+IF COL_LENGTH(N'dbo.Promotions', N'DiscountPercent') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [DiscountPercent] MONEY NOT NULL CONSTRAINT [DF_Promotions_DiscountPercent] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Promotions', N'MinQty') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [MinQty] MONEY NOT NULL CONSTRAINT [DF_Promotions_MinQty] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Promotions', N'BuyQty') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [BuyQty] MONEY NOT NULL CONSTRAINT [DF_Promotions_BuyQty] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Promotions', N'GetProductID') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [GetProductID] INT NULL;
+IF COL_LENGTH(N'dbo.Promotions', N'GetQty') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [GetQty] MONEY NOT NULL CONSTRAINT [DF_Promotions_GetQty] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Promotions', N'GetPercent') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [GetPercent] MONEY NOT NULL CONSTRAINT [DF_Promotions_GetPercent] DEFAULT (1);
+IF COL_LENGTH(N'dbo.Promotions', N'ValidFrom') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [ValidFrom] DATETIME NULL;
+IF COL_LENGTH(N'dbo.Promotions', N'ValidTo') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [ValidTo] DATETIME NULL;
+IF COL_LENGTH(N'dbo.Promotions', N'IsActive') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [IsActive] BIT NOT NULL CONSTRAINT [DF_Promotions_IsActive] DEFAULT (1);
+IF COL_LENGTH(N'dbo.Promotions', N'Notes') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [Notes] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.Promotions', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_Promotions_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.Promotions', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[Promotions] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.Coupons', N'CouponID') IS NULL
+    ALTER TABLE [dbo].[Coupons] ADD [CouponID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.Coupons', N'CouponCode') IS NULL
+    ALTER TABLE [dbo].[Coupons] ADD [CouponCode] NVARCHAR(30) NOT NULL;
+IF COL_LENGTH(N'dbo.Coupons', N'CouponName') IS NULL
+    ALTER TABLE [dbo].[Coupons] ADD [CouponName] NVARCHAR(100) NULL;
+IF COL_LENGTH(N'dbo.Coupons', N'DiscountPercent') IS NULL
+    ALTER TABLE [dbo].[Coupons] ADD [DiscountPercent] MONEY NOT NULL CONSTRAINT [DF_Coupons_DiscountPercent] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Coupons', N'DiscountAmount') IS NULL
+    ALTER TABLE [dbo].[Coupons] ADD [DiscountAmount] MONEY NOT NULL CONSTRAINT [DF_Coupons_DiscountAmount] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Coupons', N'MinInvoice') IS NULL
+    ALTER TABLE [dbo].[Coupons] ADD [MinInvoice] MONEY NOT NULL CONSTRAINT [DF_Coupons_MinInvoice] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Coupons', N'MaxUses') IS NULL
+    ALTER TABLE [dbo].[Coupons] ADD [MaxUses] INT NULL CONSTRAINT [DF_Coupons_MaxUses] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Coupons', N'ValidFrom') IS NULL
+    ALTER TABLE [dbo].[Coupons] ADD [ValidFrom] DATETIME NULL;
+IF COL_LENGTH(N'dbo.Coupons', N'ValidTo') IS NULL
+    ALTER TABLE [dbo].[Coupons] ADD [ValidTo] DATETIME NULL;
+IF COL_LENGTH(N'dbo.Coupons', N'IsActive') IS NULL
+    ALTER TABLE [dbo].[Coupons] ADD [IsActive] BIT NOT NULL CONSTRAINT [DF_Coupons_IsActive] DEFAULT (1);
+IF COL_LENGTH(N'dbo.Coupons', N'Notes') IS NULL
+    ALTER TABLE [dbo].[Coupons] ADD [Notes] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.Coupons', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[Coupons] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_Coupons_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.Coupons', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[Coupons] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.SalesInvoices', N'SalesInvoiceID') IS NULL
     ALTER TABLE [dbo].[SalesInvoices] ADD [SalesInvoiceID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.SalesInvoices', N'InvoiceNumber') IS NULL
@@ -2523,6 +2623,8 @@ IF COL_LENGTH(N'dbo.SalesInvoices', N'WarehouseID') IS NULL
     ALTER TABLE [dbo].[SalesInvoices] ADD [WarehouseID] INT NOT NULL CONSTRAINT [DF_SalesInvoices_WarehouseID] DEFAULT (1);
 IF COL_LENGTH(N'dbo.SalesInvoices', N'ClientRef') IS NULL
     ALTER TABLE [dbo].[SalesInvoices] ADD [ClientRef] NVARCHAR(40) NULL;
+IF COL_LENGTH(N'dbo.SalesInvoices', N'CouponID') IS NULL
+    ALTER TABLE [dbo].[SalesInvoices] ADD [CouponID] INT NULL;
 IF COL_LENGTH(N'dbo.SalesInvoices', N'RowVer') IS NULL
     ALTER TABLE [dbo].[SalesInvoices] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.SalesInvoiceDetails', N'SalesDetailID') IS NULL
@@ -2557,6 +2659,8 @@ IF COL_LENGTH(N'dbo.SalesInvoiceDetails', N'UnitID') IS NULL
     ALTER TABLE [dbo].[SalesInvoiceDetails] ADD [UnitID] INT NULL;
 IF COL_LENGTH(N'dbo.SalesInvoiceDetails', N'UnitFactor') IS NULL
     ALTER TABLE [dbo].[SalesInvoiceDetails] ADD [UnitFactor] MONEY NOT NULL CONSTRAINT [DF_SalesInvoiceDetails_UnitFactor] DEFAULT (1);
+IF COL_LENGTH(N'dbo.SalesInvoiceDetails', N'PromotionID') IS NULL
+    ALTER TABLE [dbo].[SalesInvoiceDetails] ADD [PromotionID] INT NULL;
 IF COL_LENGTH(N'dbo.SalesInvoiceDetails', N'RowVer') IS NULL
     ALTER TABLE [dbo].[SalesInvoiceDetails] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.SalesReturns', N'SalesReturnID') IS NULL
@@ -4649,6 +4753,36 @@ ALTER TABLE [dbo].[ProductUnits] WITH CHECK ADD CONSTRAINT [CK_ProductUnits_Purc
 IF OBJECT_ID(N'dbo.CK_PriceListItems_UnitPrice', N'C') IS NOT NULL
     ALTER TABLE [dbo].[PriceListItems] DROP CONSTRAINT [CK_PriceListItems_UnitPrice];
 ALTER TABLE [dbo].[PriceListItems] WITH CHECK ADD CONSTRAINT [CK_PriceListItems_UnitPrice] CHECK ([UnitPrice] >0);
+IF OBJECT_ID(N'dbo.CK_Promotions_PromoType', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Promotions] DROP CONSTRAINT [CK_Promotions_PromoType];
+ALTER TABLE [dbo].[Promotions] WITH CHECK ADD CONSTRAINT [CK_Promotions_PromoType] CHECK ([PromoType] IN (N'PERCENT',N'BUY_GET'));
+IF OBJECT_ID(N'dbo.CK_Promotions_DiscountPercent', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Promotions] DROP CONSTRAINT [CK_Promotions_DiscountPercent];
+ALTER TABLE [dbo].[Promotions] WITH CHECK ADD CONSTRAINT [CK_Promotions_DiscountPercent] CHECK (([DiscountPercent] >=0 AND [DiscountPercent] <1));
+IF OBJECT_ID(N'dbo.CK_Promotions_MinQty', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Promotions] DROP CONSTRAINT [CK_Promotions_MinQty];
+ALTER TABLE [dbo].[Promotions] WITH CHECK ADD CONSTRAINT [CK_Promotions_MinQty] CHECK ([MinQty] >=0);
+IF OBJECT_ID(N'dbo.CK_Promotions_BuyQty', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Promotions] DROP CONSTRAINT [CK_Promotions_BuyQty];
+ALTER TABLE [dbo].[Promotions] WITH CHECK ADD CONSTRAINT [CK_Promotions_BuyQty] CHECK ([BuyQty] >=0);
+IF OBJECT_ID(N'dbo.CK_Promotions_GetQty', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Promotions] DROP CONSTRAINT [CK_Promotions_GetQty];
+ALTER TABLE [dbo].[Promotions] WITH CHECK ADD CONSTRAINT [CK_Promotions_GetQty] CHECK ([GetQty] >=0);
+IF OBJECT_ID(N'dbo.CK_Promotions_GetPercent', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Promotions] DROP CONSTRAINT [CK_Promotions_GetPercent];
+ALTER TABLE [dbo].[Promotions] WITH CHECK ADD CONSTRAINT [CK_Promotions_GetPercent] CHECK (([GetPercent] >0 AND [GetPercent] <=1));
+IF OBJECT_ID(N'dbo.CK_Coupons_DiscountPercent', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Coupons] DROP CONSTRAINT [CK_Coupons_DiscountPercent];
+ALTER TABLE [dbo].[Coupons] WITH CHECK ADD CONSTRAINT [CK_Coupons_DiscountPercent] CHECK (([DiscountPercent] >=0 AND [DiscountPercent] <1));
+IF OBJECT_ID(N'dbo.CK_Coupons_DiscountAmount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Coupons] DROP CONSTRAINT [CK_Coupons_DiscountAmount];
+ALTER TABLE [dbo].[Coupons] WITH CHECK ADD CONSTRAINT [CK_Coupons_DiscountAmount] CHECK ([DiscountAmount] >=0);
+IF OBJECT_ID(N'dbo.CK_Coupons_MinInvoice', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Coupons] DROP CONSTRAINT [CK_Coupons_MinInvoice];
+ALTER TABLE [dbo].[Coupons] WITH CHECK ADD CONSTRAINT [CK_Coupons_MinInvoice] CHECK ([MinInvoice] >=0);
+IF OBJECT_ID(N'dbo.CK_Coupons_MaxUses', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Coupons] DROP CONSTRAINT [CK_Coupons_MaxUses];
+ALTER TABLE [dbo].[Coupons] WITH CHECK ADD CONSTRAINT [CK_Coupons_MaxUses] CHECK ([MaxUses] >=0);
 IF OBJECT_ID(N'dbo.CK_SalesInvoices_PaymentType', N'C') IS NOT NULL
     ALTER TABLE [dbo].[SalesInvoices] DROP CONSTRAINT [CK_SalesInvoices_PaymentType];
 ALTER TABLE [dbo].[SalesInvoices] WITH CHECK ADD CONSTRAINT [CK_SalesInvoices_PaymentType] CHECK ([PaymentType] IN (N'CASH',N'CREDIT'));
@@ -5534,6 +5668,10 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_PriceListID_ProductID
     CREATE INDEX [IX_PriceListID_ProductID] ON [dbo].[PriceListItems] ([PriceListID], [ProductID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ProductID' AND object_id = OBJECT_ID(N'dbo.PriceListItems'))
     CREATE INDEX [IX_ProductID] ON [dbo].[PriceListItems] ([ProductID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_PromoName' AND object_id = OBJECT_ID(N'dbo.Promotions'))
+    CREATE UNIQUE INDEX [UX_PromoName] ON [dbo].[Promotions] ([PromoName]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_CouponCode' AND object_id = OBJECT_ID(N'dbo.Coupons'))
+    CREATE UNIQUE INDEX [UX_CouponCode] ON [dbo].[Coupons] ([CouponCode]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_InvoiceNumber' AND object_id = OBJECT_ID(N'dbo.SalesInvoices'))
     CREATE UNIQUE INDEX [UX_InvoiceNumber] ON [dbo].[SalesInvoices] ([InvoiceNumber]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_InvoiceDate' AND object_id = OBJECT_ID(N'dbo.SalesInvoices'))
@@ -6437,7 +6575,7 @@ BEGIN
     INSERT INTO [dbo].[Employees] ([EmployeeID], [EmployeeName], [JobTitle], [Username], [RoleID], [MaxDiscountPercent], [MustChangePassword], [IsActive]) VALUES (1, N'مدير النظام', N'مدير النظام', N'admin', 1, 1, 1, 1);
 END;
 SET IDENTITY_INSERT [dbo].[Employees] OFF;
--- Screens: 84 rows (the missing ones)
+-- Screens: 86 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPOS')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPOS', N'نقطة البيع (المحلات)', N'المبيعات', 10, N'SALES_POS', 1, 0, 0);
@@ -6475,138 +6613,142 @@ BEGIN
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPriceLists', N'قوائم الأسعار', N'المبيعات', 170, N'PRODUCTS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPriceListItems')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPriceListItems', N'أسعار قوائم الأسعار', N'المبيعات', 180, N'PRODUCTS', 1, 1, 1);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPromotions')
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPromotions', N'العروض والخصومات', N'المبيعات', 190, N'PRODUCTS', 1, 1, 1);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCoupons')
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCoupons', N'كوبونات الخصم', N'المبيعات', 200, N'PRODUCTS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmInventory')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmInventory', N'المخزون والحركات اليدوية', N'المخزون', 190, N'PRODUCTS', 1, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmInventory', N'المخزون والحركات اليدوية', N'المخزون', 210, N'PRODUCTS', 1, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmStockCount')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmStockCount', N'الجرد', N'المخزون', 200, N'STOCK_COUNT', 1, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmStockCount', N'الجرد', N'المخزون', 220, N'STOCK_COUNT', 1, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmBarcodeLabels')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBarcodeLabels', N'ملصقات الباركود', N'المخزون', 210, N'PRODUCTS', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBarcodeLabels', N'ملصقات الباركود', N'المخزون', 230, N'PRODUCTS', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmLabelSettings')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmLabelSettings', N'إعدادات الملصقات', N'المخزون', 220, N'PRODUCTS', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmLabelSettings', N'إعدادات الملصقات', N'المخزون', 240, N'PRODUCTS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmExpenses')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmExpenses', N'المصروفات', N'المصروفات', 230, N'EXPENSES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmExpenses', N'المصروفات', N'المصروفات', 250, N'EXPENSES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmExpenseTypes')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmExpenseTypes', N'أنواع المصروفات', N'المصروفات', 240, N'EXPENSES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmExpenseTypes', N'أنواع المصروفات', N'المصروفات', 260, N'EXPENSES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmRecurring')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRecurring', N'المصروفات المتكررة', N'المصروفات', 250, N'EXPENSES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRecurring', N'المصروفات المتكررة', N'المصروفات', 270, N'EXPENSES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmTreasury')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmTreasury', N'الخزينة', N'الخزينة', 260, N'CASH_CLOSING', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmTreasury', N'الخزينة', N'الخزينة', 280, N'CASH_CLOSING', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCashVoucher')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCashVoucher', N'سندات النقدية والتحويل', N'الخزينة', 270, N'CASH_BOX', 1, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCashVoucher', N'سندات النقدية والتحويل', N'الخزينة', 290, N'CASH_BOX', 1, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCashClosing')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCashClosing', N'تصفية يومية الكاشير', N'الخزينة', 280, N'CASH_CLOSING', 1, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCashClosing', N'تصفية يومية الكاشير', N'الخزينة', 300, N'CASH_CLOSING', 1, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCashBoxes')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCashBoxes', N'الصناديق', N'الخزينة', 290, N'CASH_BOX', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCashBoxes', N'الصناديق', N'الخزينة', 310, N'CASH_BOX', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmWarehouses')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmWarehouses', N'المخازن', N'المخزون', 300, N'PRODUCTS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmWarehouses', N'المخازن', N'المخزون', 320, N'PRODUCTS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmStockTransfer')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmStockTransfer', N'التحويل بين المخازن', N'المخزون', 310, N'STOCK_TRANSFER', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmStockTransfer', N'التحويل بين المخازن', N'المخزون', 330, N'STOCK_TRANSFER', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmStockParties')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmStockParties', N'جهات الصرف والاستلام المخزني', N'المخزون', 320, N'STOCK_DOCS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmStockParties', N'جهات الصرف والاستلام المخزني', N'المخزون', 340, N'STOCK_DOCS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmStockDocument')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmStockDocument', N'سندات الصرف والاستلام المخزني', N'المخزون', 330, N'STOCK_DOCS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmStockDocument', N'سندات الصرف والاستلام المخزني', N'المخزون', 350, N'STOCK_DOCS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmStockNote')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmStockNote', N'أذونات التسليم والاستلام', N'المخزون', 340, N'STOCK_NOTES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmStockNote', N'أذونات التسليم والاستلام', N'المخزون', 360, N'STOCK_NOTES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmSalesOrder')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSalesOrder', N'طلبيات العملاء', N'المبيعات', 350, N'SALES_ORDERS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSalesOrder', N'طلبيات العملاء', N'المبيعات', 370, N'SALES_ORDERS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPurchaseOrder')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPurchaseOrder', N'أوامر الشراء', N'المشتريات', 360, N'PURCHASE_ORDERS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPurchaseOrder', N'أوامر الشراء', N'المشتريات', 380, N'PURCHASE_ORDERS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmQuotation')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmQuotation', N'عروض الأسعار للعملاء', N'المبيعات', 370, N'QUOTATIONS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmQuotation', N'عروض الأسعار للعملاء', N'المبيعات', 390, N'QUOTATIONS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmRepDay')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRepDay', N'يوم المندوب والبيع من السيارة', N'المبيعات', 380, N'REP_DAYS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRepDay', N'يوم المندوب والبيع من السيارة', N'المبيعات', 400, N'REP_DAYS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmRepVisits')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRepVisits', N'زيارات المندوبين وخطة اليوم', N'المبيعات', 390, N'REP_ROUTES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRepVisits', N'زيارات المندوبين وخطة اليوم', N'المبيعات', 410, N'REP_ROUTES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmRouteStops')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRouteStops', N'خط سير المندوبين', N'المبيعات', 400, N'REP_ROUTES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRouteStops', N'خط سير المندوبين', N'المبيعات', 420, N'REP_ROUTES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmRepPrices')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRepPrices', N'أسعار المندوبين', N'المبيعات', 410, N'REP_ROUTES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRepPrices', N'أسعار المندوبين', N'المبيعات', 430, N'REP_ROUTES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCashBoxUsers')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCashBoxUsers', N'أمناء الصناديق', N'الخزينة', 420, N'CASH_ALL_BOXES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCashBoxUsers', N'أمناء الصناديق', N'الخزينة', 440, N'CASH_ALL_BOXES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCashTransfers')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCashTransfers', N'استلام التحويلات بين الصناديق', N'الخزينة', 430, N'CASH_CLOSING', 0, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCashTransfers', N'استلام التحويلات بين الصناديق', N'الخزينة', 450, N'CASH_CLOSING', 0, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmAccounting')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAccounting', N'المحاسبة والمالية', N'الحسابات', 440, NULL, 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAccounting', N'المحاسبة والمالية', N'الحسابات', 460, NULL, 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmJournal')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmJournal', N'قيود اليومية', N'الحسابات', 450, N'JOURNAL', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmJournal', N'قيود اليومية', N'الحسابات', 470, N'JOURNAL', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmAccounts')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAccounts', N'دليل الحسابات', N'الحسابات', 460, N'JOURNAL', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAccounts', N'دليل الحسابات', N'الحسابات', 480, N'JOURNAL', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmManualEntry')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmManualEntry', N'القيود اليدوية', N'الحسابات', 470, N'MANUAL_ENTRY', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmManualEntry', N'القيود اليدوية', N'الحسابات', 490, N'MANUAL_ENTRY', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmLedger')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmLedger', N'كشف حساب ودفتر الأستاذ', N'الحسابات', 480, N'JOURNAL', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmLedger', N'كشف حساب ودفتر الأستاذ', N'الحسابات', 500, N'JOURNAL', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmFinancials')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmFinancials', N'القوائم المالية', N'الحسابات', 490, N'REPORTS_PROFIT', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmFinancials', N'القوائم المالية', N'الحسابات', 510, N'REPORTS_PROFIT', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPeriodClosing')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPeriodClosing', N'إقفال الفترات والسنة المالية', N'الحسابات', 500, N'PERIOD_CLOSE', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPeriodClosing', N'إقفال الفترات والسنة المالية', N'الحسابات', 520, N'PERIOD_CLOSE', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmFiscalPeriods')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmFiscalPeriods', N'الفترات المالية', N'الحسابات', 510, N'PERIOD_CLOSE', 1, 0, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmFiscalPeriods', N'الفترات المالية', N'الحسابات', 530, N'PERIOD_CLOSE', 1, 0, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmVatReturn')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmVatReturn', N'إقرار ضريبة القيمة المضافة', N'الحسابات', 520, N'VAT_RETURN', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmVatReturn', N'إقرار ضريبة القيمة المضافة', N'الحسابات', 540, N'VAT_RETURN', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmOpeningBalances')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmOpeningBalances', N'أرصدة بداية التشغيل', N'الحسابات', 530, N'OPENING_BALANCES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmOpeningBalances', N'أرصدة بداية التشغيل', N'الحسابات', 550, N'OPENING_BALANCES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmAging')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAging', N'أعمار الديون (العملاء والموردون)', N'التقارير', 540, N'REPORTS', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAging', N'أعمار الديون (العملاء والموردون)', N'التقارير', 560, N'REPORTS', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmBanks')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBanks', N'البنوك', N'الخزينة', 550, N'BANKS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBanks', N'البنوك', N'الخزينة', 570, N'BANKS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmBankTx')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBankTx', N'الحركات البنكية', N'الخزينة', 560, N'BANKS', 1, 0, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBankTx', N'الحركات البنكية', N'الخزينة', 580, N'BANKS', 1, 0, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmBankRecon')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBankRecon', N'التسوية البنكية', N'الخزينة', 570, N'BANKS', 1, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBankRecon', N'التسوية البنكية', N'الخزينة', 590, N'BANKS', 1, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCheques')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCheques', N'الشيكات الواردة والصادرة', N'الخزينة', 580, N'CHEQUES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCheques', N'الشيكات الواردة والصادرة', N'الخزينة', 600, N'CHEQUES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmAssets')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAssets', N'الأصول الثابتة', N'الحسابات', 590, N'FIXED_ASSETS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAssets', N'الأصول الثابتة', N'الحسابات', 610, N'FIXED_ASSETS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmDepreciation')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmDepreciation', N'الإهلاك الشهري', N'الحسابات', 600, N'FIXED_ASSETS', 1, 0, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmDepreciation', N'الإهلاك الشهري', N'الحسابات', 620, N'FIXED_ASSETS', 1, 0, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmAssetChanges')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAssetChanges', N'إعادة تقييم الأصول ونقلها', N'الحسابات', 610, N'FIXED_ASSETS', 1, 0, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAssetChanges', N'إعادة تقييم الأصول ونقلها', N'الحسابات', 630, N'FIXED_ASSETS', 1, 0, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPayroll')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPayroll', N'مسير الرواتب', N'الحسابات', 620, N'PAYROLL', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPayroll', N'مسير الرواتب', N'الحسابات', 640, N'PAYROLL', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCostCenters')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCostCenters', N'مراكز التكلفة والفروع', N'الحسابات', 630, N'JOURNAL', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCostCenters', N'مراكز التكلفة والفروع', N'الحسابات', 650, N'JOURNAL', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmBudget')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBudget', N'الموازنة التقديرية', N'الحسابات', 640, N'BUDGET', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBudget', N'الموازنة التقديرية', N'الحسابات', 660, N'BUDGET', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCurrencies')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCurrencies', N'العملات', N'الحسابات', 650, N'CURRENCIES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCurrencies', N'العملات', N'الحسابات', 670, N'CURRENCIES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmSalesReps')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSalesReps', N'المندوبين', N'المبيعات', 660, N'SALES_REPS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSalesReps', N'المندوبين', N'المبيعات', 680, N'SALES_REPS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmRepTargets')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRepTargets', N'أهداف المندوبين', N'المبيعات', 670, N'SALES_REPS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRepTargets', N'أهداف المندوبين', N'المبيعات', 690, N'SALES_REPS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCommissions')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCommissions', N'عمولات المندوبين', N'المبيعات', 680, N'SALES_REPS', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCommissions', N'عمولات المندوبين', N'المبيعات', 700, N'SALES_REPS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmCurrencyRates')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCurrencyRates', N'أسعار العملات', N'الحسابات', 690, N'CURRENCIES', 1, 1, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmCurrencyRates', N'أسعار العملات', N'الحسابات', 710, N'CURRENCIES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmAllocation')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAllocation', N'ربط السداد بالفواتير', N'العملاء', 700, N'CUSTOMER_PAYMENTS', 1, 0, 1);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAllocation', N'ربط السداد بالفواتير', N'العملاء', 720, N'CUSTOMER_PAYMENTS', 1, 0, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmReportCenter')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmReportCenter', N'التقارير', N'التقارير', 710, N'REPORTS', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmReportCenter', N'التقارير', N'التقارير', 730, N'REPORTS', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmSearch')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSearch', N'البحث', N'النظام', 720, NULL, 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSearch', N'البحث', N'النظام', 740, NULL, 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmSettings')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSettings', N'إعدادات المحل', N'النظام', 730, N'SETTINGS', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSettings', N'إعدادات المحل', N'النظام', 750, N'SETTINGS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmUsers')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmUsers', N'المستخدمون', N'النظام', 740, N'USERS', 1, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmUsers', N'المستخدمون', N'النظام', 760, N'USERS', 1, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmRoles')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRoles', N'الأدوار والصلاحيات', N'النظام', 750, N'USERS', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmRoles', N'الأدوار والصلاحيات', N'النظام', 770, N'USERS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmUserScreens')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmUserScreens', N'صلاحيات الشاشات للمستخدمين', N'النظام', 760, N'USERS', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmUserScreens', N'صلاحيات الشاشات للمستخدمين', N'النظام', 780, N'USERS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmAuditLog')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAuditLog', N'سجل التدقيق', N'النظام', 770, N'AUDIT_LOG', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAuditLog', N'سجل التدقيق', N'النظام', 790, N'AUDIT_LOG', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmBackup')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBackup', N'النسخ الاحتياطي', N'النظام', 780, N'BACKUP', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBackup', N'النسخ الاحتياطي', N'النظام', 800, N'BACKUP', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmSqlServer')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSqlServer', N'قاعدة البيانات على SQL Server', N'النظام', 790, N'SQL_SERVER', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSqlServer', N'قاعدة البيانات على SQL Server', N'النظام', 810, N'SQL_SERVER', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmOfficeSync')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmOfficeSync', N'مهام المكتب', N'النظام', 800, N'OFFICE_SYNC', 0, 0, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmOfficeSync', N'مهام المكتب', N'النظام', 820, N'OFFICE_SYNC', 0, 0, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmEnglishNames')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEnglishNames', N'الأسماء الإنجليزية', N'النظام', 810, N'SETTINGS', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEnglishNames', N'الأسماء الإنجليزية', N'النظام', 830, N'SETTINGS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmEInvoices')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEInvoices', N'الفاتورة الإلكترونية', N'المبيعات', 820, N'EINVOICE', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEInvoices', N'الفاتورة الإلكترونية', N'المبيعات', 840, N'EINVOICE', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmZatcaSetup')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmZatcaSetup', N'إعداد ربط منصة فاتورة', N'النظام', 830, N'SETTINGS', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmZatcaSetup', N'إعداد ربط منصة فاتورة', N'النظام', 850, N'SETTINGS', 0, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmEtaSetup')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEtaSetup', N'إعداد ربط منظومة الإيصال الإلكتروني', N'النظام', 840, N'SETTINGS', 0, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmEtaSetup', N'إعداد ربط منظومة الإيصال الإلكتروني', N'النظام', 860, N'SETTINGS', 0, 1, 0);
 END;
 -- Categories: 1 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[Categories] ON;
@@ -7249,6 +7391,8 @@ UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Price lists' WHERE [ScreenName] =
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Purchase orders' WHERE [ScreenName] = N'frmPurchaseOrder' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Customer quotations' WHERE [ScreenName] = N'frmQuotation' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Price list prices' WHERE [ScreenName] = N'frmPriceListItems' AND [ScreenTitleEn] IS NULL;
+UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Promotions and discounts' WHERE [ScreenName] = N'frmPromotions' AND [ScreenTitleEn] IS NULL;
+UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Discount coupons' WHERE [ScreenName] = N'frmCoupons' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock and manual moves' WHERE [ScreenName] = N'frmInventory' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock count' WHERE [ScreenName] = N'frmStockCount' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Barcode labels' WHERE [ScreenName] = N'frmBarcodeLabels' AND [ScreenTitleEn] IS NULL;
@@ -7418,6 +7562,12 @@ IF OBJECT_ID(N'dbo.FK_PriceListItems_ProductID', N'F') IS NULL
     ALTER TABLE [dbo].[PriceListItems] WITH CHECK ADD CONSTRAINT [FK_PriceListItems_ProductID] FOREIGN KEY ([ProductID]) REFERENCES [dbo].[Products] ([ProductID]);
 IF OBJECT_ID(N'dbo.FK_PriceListItems_UnitID', N'F') IS NULL
     ALTER TABLE [dbo].[PriceListItems] WITH CHECK ADD CONSTRAINT [FK_PriceListItems_UnitID] FOREIGN KEY ([UnitID]) REFERENCES [dbo].[Units] ([UnitID]);
+IF OBJECT_ID(N'dbo.FK_Promotions_ProductID', N'F') IS NULL
+    ALTER TABLE [dbo].[Promotions] WITH CHECK ADD CONSTRAINT [FK_Promotions_ProductID] FOREIGN KEY ([ProductID]) REFERENCES [dbo].[Products] ([ProductID]);
+IF OBJECT_ID(N'dbo.FK_Promotions_CategoryID', N'F') IS NULL
+    ALTER TABLE [dbo].[Promotions] WITH CHECK ADD CONSTRAINT [FK_Promotions_CategoryID] FOREIGN KEY ([CategoryID]) REFERENCES [dbo].[Categories] ([CategoryID]);
+IF OBJECT_ID(N'dbo.FK_Promotions_GetProductID', N'F') IS NULL
+    ALTER TABLE [dbo].[Promotions] WITH CHECK ADD CONSTRAINT [FK_Promotions_GetProductID] FOREIGN KEY ([GetProductID]) REFERENCES [dbo].[Products] ([ProductID]);
 IF OBJECT_ID(N'dbo.FK_SalesInvoices_CustomerID', N'F') IS NULL
     ALTER TABLE [dbo].[SalesInvoices] WITH CHECK ADD CONSTRAINT [FK_SalesInvoices_CustomerID] FOREIGN KEY ([CustomerID]) REFERENCES [dbo].[Customers] ([CustomerID]);
 IF OBJECT_ID(N'dbo.FK_SalesInvoices_EmployeeID', N'F') IS NULL
@@ -7434,12 +7584,16 @@ IF OBJECT_ID(N'dbo.FK_SalesInvoices_SalesRepID', N'F') IS NULL
     ALTER TABLE [dbo].[SalesInvoices] WITH CHECK ADD CONSTRAINT [FK_SalesInvoices_SalesRepID] FOREIGN KEY ([SalesRepID]) REFERENCES [dbo].[SalesReps] ([SalesRepID]);
 IF OBJECT_ID(N'dbo.FK_SalesInvoices_WarehouseID', N'F') IS NULL
     ALTER TABLE [dbo].[SalesInvoices] WITH CHECK ADD CONSTRAINT [FK_SalesInvoices_WarehouseID] FOREIGN KEY ([WarehouseID]) REFERENCES [dbo].[Warehouses] ([WarehouseID]);
+IF OBJECT_ID(N'dbo.FK_SalesInvoices_CouponID', N'F') IS NULL
+    ALTER TABLE [dbo].[SalesInvoices] WITH CHECK ADD CONSTRAINT [FK_SalesInvoices_CouponID] FOREIGN KEY ([CouponID]) REFERENCES [dbo].[Coupons] ([CouponID]);
 IF OBJECT_ID(N'dbo.FK_SalesInvoiceDetails_SalesInvoiceID', N'F') IS NULL
     ALTER TABLE [dbo].[SalesInvoiceDetails] WITH CHECK ADD CONSTRAINT [FK_SalesInvoiceDetails_SalesInvoiceID] FOREIGN KEY ([SalesInvoiceID]) REFERENCES [dbo].[SalesInvoices] ([SalesInvoiceID]) ON DELETE CASCADE;
 IF OBJECT_ID(N'dbo.FK_SalesInvoiceDetails_ProductID', N'F') IS NULL
     ALTER TABLE [dbo].[SalesInvoiceDetails] WITH CHECK ADD CONSTRAINT [FK_SalesInvoiceDetails_ProductID] FOREIGN KEY ([ProductID]) REFERENCES [dbo].[Products] ([ProductID]);
 IF OBJECT_ID(N'dbo.FK_SalesInvoiceDetails_UnitID', N'F') IS NULL
     ALTER TABLE [dbo].[SalesInvoiceDetails] WITH CHECK ADD CONSTRAINT [FK_SalesInvoiceDetails_UnitID] FOREIGN KEY ([UnitID]) REFERENCES [dbo].[Units] ([UnitID]);
+IF OBJECT_ID(N'dbo.FK_SalesInvoiceDetails_PromotionID', N'F') IS NULL
+    ALTER TABLE [dbo].[SalesInvoiceDetails] WITH CHECK ADD CONSTRAINT [FK_SalesInvoiceDetails_PromotionID] FOREIGN KEY ([PromotionID]) REFERENCES [dbo].[Promotions] ([PromotionID]);
 IF OBJECT_ID(N'dbo.FK_SalesReturns_SalesInvoiceID', N'F') IS NULL
     ALTER TABLE [dbo].[SalesReturns] WITH CHECK ADD CONSTRAINT [FK_SalesReturns_SalesInvoiceID] FOREIGN KEY ([SalesInvoiceID]) REFERENCES [dbo].[SalesInvoices] ([SalesInvoiceID]);
 IF OBJECT_ID(N'dbo.FK_SalesReturns_CustomerID', N'F') IS NULL
@@ -7895,5 +8049,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (98 tables, 1261 fields, 154 indexes, 231 relationships, 454 seed rows).';
+PRINT N'RetailStore schema: done (100 tables, 1291 fields, 156 indexes, 236 relationships, 456 seed rows).';
 GO

@@ -60,6 +60,8 @@ public static class NavGroups
             ("product-units", Icons.Material.Outlined.ViewInAr),
             ("price-lists", Icons.Material.Outlined.PriceChange),
             ("price-list-items", Icons.Material.Outlined.Sell),
+            ("promotions", Icons.Material.Outlined.LocalOffer),
+            ("coupons", Icons.Material.Outlined.ConfirmationNumber),
             ("warehouses", Icons.Material.Outlined.Store),
             ("stock", Icons.Material.Outlined.Inventory),
             ("transfers", Icons.Material.Outlined.SyncAlt),

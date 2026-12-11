@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 3502
+Private Const ENTRY_COUNT As Long = 3556
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean
@@ -238,13 +238,13 @@ Public Function TestLang() As Boolean
     CheckLang MSG_RTL = 0 And UiAlign(1) = 3 And UiAlign(3) = 1 And UiAlign(2) = 2, "English: left to right", _
               passed, failed, report
     CheckLang Tr(12) = 12 And Tr("ABC") = "ABC", "Tr leaves numbers and Latin text", passed, failed, report
-    CheckLang Tr("AS [ãÈáÛ ÇáÔíß], StatusName AS [ÇáÍÇáÉ], Format(StatusDate, 'yyyy/mm/dd') AS [İí], Nz(BankName, DrawerBank) AS [ÇáÈäß] ") = "AS [Cheque amount], StatusName AS [Status], Format(StatusDate, 'yyyy/mm/dd') AS [in], Nz(BankName, DrawerBank) AS [Bank] ", "Tr sample 1", passed, failed, report
-    CheckLang Tr("ÅÖÇİÉ ßá ÇáÍÓÇÈÇÊ") = "Add all accounts", "Tr sample 2", passed, failed, report
-    CheckLang Tr("ÇáÈÑäÇãÌ íÚãá Úáì ãáİ Access ÈÇáİÚá.") = "The program already works on the Access file.", "Tr sample 3", passed, failed, report
-    CheckLang Tr("ÇáãÊÈŞí İí ÇáÕäÏæŞ (ÚåÏÉ)") = "Left in the box (float)", "Tr sample 4", passed, failed, report
-    CheckLang Tr("ÊÚĞøÑ ÅäÔÇÁ ÇáãİÊÇÍ ÈÈÑäÇãÌ OpenSSL: ") = "Could not create the key with OpenSSL: ", "Tr sample 5", passed, failed, report
-    CheckLang Tr("ÓÚÑ ÇáÈíÚ ÇáÌÏíÏ áÇ íãßä Ãä íßæä ÓÇáÈğÇ («") = "The new sale price cannot be negative (", "Tr sample 6", passed, failed, report
-    CheckLang Tr("áÇ íæÌÏ ÅĞä. ÇÎÊÑ ÇáäæÚ æÇáãÎÒä æÇáÚãíá Ãæ ÇáãæÑÏ Ëã «ÅĞä ÌÏíÏ».") = "No note. Choose the type, the warehouse and the customer or supplier, then New note.", "Tr sample 7", passed, failed, report
+    CheckLang Tr("BANK;ÈíÚ - ÇáËãä İí ÇáÈäß;CASHBOX;ÈíÚ - ÇáËãä İí ÕäÏæŞ;NONE;ÇÓÊÈÚÇÏ ÈÏæä Ëãä (Êáİ Ãæ İŞÏ)") = "BANK;Sale - price in the bank;CASHBOX;Sale - price in a box;NONE;Disposal without a price (damage or loss)", "Tr sample 1", passed, failed, report
+    CheckLang Tr("ÅÖÇİÉ ááØáÈ") = "Add to order", "Tr sample 2", passed, failed, report
+    CheckLang Tr("ÇáÈÑäÇãÌ íÚãá Úáì ÇáÎÇÏã ÈÇáİÚá.") = "The program already works on the server.", "Tr sample 3", passed, failed, report
+    CheckLang Tr("ÇáãÊæİÑ") = "Available", "Tr sample 4", passed, failed, report
+    CheckLang Tr("ÊÚĞøÑ ÊÍÏíË ÇáÍÇáÉ: ") = "Could not refresh the status: ", "Tr sample 5", passed, failed, report
+    CheckLang Tr("ÓÚÑ ÈíÚ ÇáæÍÏÉ") = "Unit selling price", "Tr sample 6", passed, failed, report
+    CheckLang Tr("áÇ íæÌÏ ÌÑÏ. ÇÎÊÑ ÇáÊÕäíİ (Ãæ ÇÊÑßå ááßá) Ëã ÇÖÛØ «ÌÑÏ ÌÏíÏ».") = "No count. Choose the category (or leave it for all), then click New count.", "Tr sample 7", passed, failed, report
     CheckLang Tr("TEST æ 12.50: æíÉ") = "TEST and 12.50: æíÉ", "Tr sample 8", passed, failed, report
     UseLanguage "AR"
     CheckLang MSG_RTL = &H180000 And UiAlign(1) = 1 And Tr("ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ") = "ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ", "ÇáÚÑÈíÉ: ãä Çáíãíä æáÇ ÊÑÌãÉ", _

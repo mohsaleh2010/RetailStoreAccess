@@ -14,6 +14,9 @@ public sealed class InvoiceLine<TProduct>
     public decimal Discount { get; set; }
     public decimal VatRate { get; set; }
 
+    /// <summary>The promotion of the line (PromotionEngine, docs/114), set by the page: added to its own discount.</summary>
+    public decimal PromoDiscount { get; set; }
+
     /// <summary>The line as the engine computed it (net, VAT, total), null while the document has a problem.</summary>
     public CalcLineOut? Amounts { get; internal set; }
 
@@ -38,7 +41,7 @@ public static class InvoiceLines
         {
             return new CalcResult("", [], 0, 0, 0, 0, 0, 0);
         }
-        var result = InvoiceCalculator.Calc(filled.Select(l => new CalcLineIn(l.Quantity, l.Price, l.Discount, l.VatRate)).ToList(),
+        var result = InvoiceCalculator.Calc(filled.Select(l => new CalcLineIn(l.Quantity, l.Price, l.Discount + l.PromoDiscount, l.VatRate)).ToList(),
                                             invoiceDiscount, pricesIncludeVat);
         if (result.Ok)
         {

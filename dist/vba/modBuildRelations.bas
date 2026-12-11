@@ -25,7 +25,7 @@ Private Const REL_CASCADE_DELETE As Long = 4096    ' dbRelationDeleteCascade
 Private Const REL_DONT_ENFORCE As Long = 2         ' dbRelationDontEnforce
 Private Const ERR_HAS_RELATED_RECORDS As Long = 3200
 Private Const ERR_RELATED_RECORD_REQUIRED As Long = 3201
-Private Const EXPECTED_RELATION_COUNT As Long = 231
+Private Const EXPECTED_RELATION_COUNT As Long = 236
 
 Private m_db As DAO.Database
 Private m_created As Long
@@ -414,6 +414,9 @@ Private Function RelationSpecs() As Collection
     c.Add Array("FK_PriceListItems_PriceListID", "PriceLists", "PriceListID", "PriceListItems", "PriceListID", 4096&)
     c.Add Array("FK_PriceListItems_ProductID", "Products", "ProductID", "PriceListItems", "ProductID", 0&)
     c.Add Array("FK_PriceListItems_UnitID", "Units", "UnitID", "PriceListItems", "UnitID", 0&)
+    c.Add Array("FK_Promotions_ProductID", "Products", "ProductID", "Promotions", "ProductID", 0&)
+    c.Add Array("FK_Promotions_CategoryID", "Categories", "CategoryID", "Promotions", "CategoryID", 0&)
+    c.Add Array("FK_Promotions_GetProductID", "Products", "ProductID", "Promotions", "GetProductID", 0&)
     c.Add Array("FK_SalesInvoices_CustomerID", "Customers", "CustomerID", "SalesInvoices", "CustomerID", 0&)
     c.Add Array("FK_SalesInvoices_EmployeeID", "Employees", "EmployeeID", "SalesInvoices", "EmployeeID", 0&)
     c.Add Array("FK_SalesInvoices_PaymentMethodID", "PaymentMethods", "PaymentMethodID", "SalesInvoices", "PaymentMethodID", 0&)
@@ -422,9 +425,11 @@ Private Function RelationSpecs() As Collection
     c.Add Array("FK_SalesInvoices_CostCenterID", "CostCenters", "CostCenterID", "SalesInvoices", "CostCenterID", 0&)
     c.Add Array("FK_SalesInvoices_SalesRepID", "SalesReps", "SalesRepID", "SalesInvoices", "SalesRepID", 0&)
     c.Add Array("FK_SalesInvoices_WarehouseID", "Warehouses", "WarehouseID", "SalesInvoices", "WarehouseID", 0&)
+    c.Add Array("FK_SalesInvoices_CouponID", "Coupons", "CouponID", "SalesInvoices", "CouponID", 0&)
     c.Add Array("FK_SalesInvoiceDetails_SalesInvoiceID", "SalesInvoices", "SalesInvoiceID", "SalesInvoiceDetails", "SalesInvoiceID", 4096&)
     c.Add Array("FK_SalesInvoiceDetails_ProductID", "Products", "ProductID", "SalesInvoiceDetails", "ProductID", 0&)
     c.Add Array("FK_SalesInvoiceDetails_UnitID", "Units", "UnitID", "SalesInvoiceDetails", "UnitID", 0&)
+    c.Add Array("FK_SalesInvoiceDetails_PromotionID", "Promotions", "PromotionID", "SalesInvoiceDetails", "PromotionID", 0&)
     c.Add Array("FK_SalesReturns_SalesInvoiceID", "SalesInvoices", "SalesInvoiceID", "SalesReturns", "SalesInvoiceID", 0&)
     c.Add Array("FK_SalesReturns_CustomerID", "Customers", "CustomerID", "SalesReturns", "CustomerID", 0&)
     c.Add Array("FK_SalesReturns_EmployeeID", "Employees", "EmployeeID", "SalesReturns", "EmployeeID", 0&)

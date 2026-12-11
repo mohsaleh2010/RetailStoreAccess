@@ -48,8 +48,8 @@ class SnapshotTests(unittest.TestCase):
 
     def test_the_device_sale_carries_the_order(self):
         pos = read(POS)
-        self.assertIn("string? Notes, CartLine[] Lines, TouchOrderInfo? Order = null)", pos)
-        self.assertIn("Tendered, Notes, Lines ?? [], Order);", pos)
+        self.assertIn("string? Notes, CartLine[] Lines, TouchOrderInfo? Order = null, string? CouponCode = null)", pos)   # + the coupon, docs/114
+        self.assertIn("Tendered, Notes, Lines ?? [], Order,", pos)
 
 
 class CartTests(unittest.TestCase):
@@ -72,7 +72,7 @@ class CartTests(unittest.TestCase):
         self.assertIn("if (item.Quantity <= 0)", step)
         self.assertIn("Order = null;", method(cart, "    public void Clear("))
         self.assertIn(".Take(TouchOrder.AddOnTiles)", method(cart, "    public List<TouchItem> AddOns("))
-        self.assertIn("i.UnitID, i.LineNote)).ToArray(), Order);", cart)
+        self.assertIn("i.UnitID, i.LineNote, i.PromoDiscount)).ToArray(), Order,", cart)   # + the promotion, docs/114
         self.assertIn("new ReceiptLine(i.Name, i.UnitName,", cart)
 
     def test_every_message_of_the_cart_is_one_of_the_program(self):

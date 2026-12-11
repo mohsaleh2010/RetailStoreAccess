@@ -192,6 +192,9 @@ else
                 <MudNumericField T="decimal" @bind-Value="cart.InvoiceDiscount" @bind-Value:after="Changed" Label="@L.T("خصم الفاتورة")"
                                  Variant="Variant.Outlined" Margin="Margin.Normal" HideSpinButtons="true" Format="0.00" Class="erp-cell-num"
                                  Culture="CultureInfo.InvariantCulture" />
+                <MudTextField T="string" @bind-Value="cart.CouponCode" @bind-Value:after="Changed" Label="@L.T("كوبون الخصم")"
+                              Variant="Variant.Outlined" Margin="Margin.Normal" MaxLength="30" Clearable="true"
+                              Error="@(cart.CouponProblem().Length > 0)" ErrorText="@L.T(cart.CouponProblem())" />
                 <MudNumericField T="decimal?" @bind-Value="cart.Tendered" @bind-Value:after="Changed" Label="@L.T("المبلغ المستلم")"
                                  Variant="Variant.Outlined" Margin="Margin.Normal" HideSpinButtons="true" Class="erp-cell-num"
                                  Culture="CultureInfo.InvariantCulture" />
@@ -199,6 +202,14 @@ else
                               Margin="Margin.Normal" MaxLength="255" Class="mb-3" />
                 <dl class="erp-summary-list">
                     <dt>@L.T("قبل الضريبة")</dt><dd><MoneyText Value="totals.SubTotal - totals.Discount" /></dd>
+                    @foreach (var (name, amount) in cart.AppliedPromotions())
+                    {
+                        <dt>@name</dt><dd><MoneyText Value="amount" /></dd>
+                    }
+                    @if (cart.CouponDiscount() > 0)
+                    {
+                        <dt>@L.T("كوبون الخصم")</dt><dd><MoneyText Value="cart.CouponDiscount()" /></dd>
+                    }
                     <dt>@L.T("الضريبة")</dt><dd><MoneyText Value="totals.Tax" /></dd>
                     <dt class="erp-summary-grand pos-grand">@L.T("الإجمالي")</dt>
                     <dd class="erp-summary-grand pos-grand"><MoneyText Value="totals.Total" ShowCurrency="true" Bold="true" /></dd>

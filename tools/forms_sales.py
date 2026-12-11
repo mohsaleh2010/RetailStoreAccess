@@ -50,7 +50,7 @@ LOCKED = {"Locked": True, "TabStop": False}
 
 
 # ------------------------------------------------------------------ cart lines
-POS_COLUMNS_TITLES = ["#", "الصنف", "الوحدة", "الكمية", "السعر", "خصم السطر", "الإجمالي", "المتوفر", ""]
+POS_COLUMNS_TITLES = ["#", "الصنف", "الوحدة", "الكمية", "السعر", "خصم السطر", "خصم العرض", "الإجمالي", "المتوفر", ""]
 
 
 def layout_pos_lines() -> Tuple[FormModel, list]:
@@ -60,12 +60,13 @@ def layout_pos_lines() -> Tuple[FormModel, list]:
     m.form_props = {"DefaultView": 1, "ScrollBars": 2, "Cycle": 0}
     heads = grid_row(m, [
         ("LineNo", "LineNo", 1.0, dict(LOCKED), []),
-        ("ProductName", "ProductName", 5.5, dict(LOCKED), []),
+        ("ProductName", "ProductName", 3.9, dict(LOCKED), []),
         ("UnitID", "UnitID", 1.95, {"_kind": "combo", "RowSource": UNIT_ROWS, "ColumnCount": 2, "ColumnWidths": "0;1.95"},
          ["AfterUpdate"]),
         ("Quantity", "Quantity", 2.2, {"Format": "#,##0.###"}, ["AfterUpdate"]),
         ("UnitPrice", "UnitPrice", 2.6, {"Format": "#,##0.00"}, ["AfterUpdate"]),
         ("LineDiscount", "LineDiscount", 2.2, {"Format": "#,##0.00"}, ["AfterUpdate"]),
+        ("PromoDiscount", "PromoDiscount", 1.55, {**LOCKED, "Format": "#,##0.00"}, []),
         ("LineTotal", "LineTotal", 2.8, {**LOCKED, "Format": "#,##0.00", "FontBold": True}, []),
         ("Available", "Available", 1.6, {**LOCKED, "Format": "#,##0.###"}, []),
         ("btnRemove", "", 0.8, {"_kind": "button", "Caption": Sym(f"ChrW(&H{0xE74D:X})"),
@@ -130,10 +131,13 @@ def layout_pos(line_heads) -> FormModel:
                       {"RowSource": PAYMENT_ROWS, "ColumnCount": 2, "ColumnWidths": "0;5"},
                       events=["AfterUpdate"]))
     labelled(m, "cboPaymentMethod", "طريقة الدفع", c)
-    c = m.add(Control("text", "txtInvoiceDiscount", px, cm(5.75), half, cm(0.8),
+    third = cm(3.55)
+    c = m.add(Control("text", "txtInvoiceDiscount", px, cm(5.75), third, cm(0.8),
                       {"Format": "#,##0.00"}, events=["AfterUpdate"]))
     labelled(m, "txtInvoiceDiscount", "خصم على الفاتورة", c)
-    c = m.add(Control("text", "txtNotes", px + pw - half, cm(5.75), half, cm(0.8), {}))
+    c = m.add(Control("text", "txtCoupon", px + (pw - third) // 2, cm(5.75), third, cm(0.8), {}, events=["AfterUpdate"]))
+    labelled(m, "txtCoupon", "كوبون الخصم", c)
+    c = m.add(Control("text", "txtNotes", px + pw - third, cm(5.75), third, cm(0.8), {}))
     labelled(m, "txtNotes", "ملاحظات", c)
 
     m.add(Control("rect", "boxTotals", px, cm(6.85), pw, cm(4.7), {"BackColor": Sym("CLR_SURFACE")},
@@ -183,6 +187,7 @@ def layout_pos(line_heads) -> FormModel:
         "Private Sub cboPaymentType_AfterUpdate()", "    PaymentTypeChanged Me", "End Sub",
         "Private Sub cboPaymentMethod_AfterUpdate()", "    PaymentMethodChanged Me", "End Sub",
         "Private Sub txtInvoiceDiscount_AfterUpdate()", "    RecalcPOS Me", "End Sub",
+        "Private Sub txtCoupon_AfterUpdate()", "    RecalcPOS Me", "End Sub",
         "Private Sub txtTendered_AfterUpdate()", "    RecalcPOS Me", "End Sub",
     ] + m.code)
     return m

@@ -118,7 +118,7 @@ else
 
             <InvoiceLinesEditor TProduct="SaleProduct" Lines="lines" SearchProducts="SearchProducts" CodeOf="p => p.ProductCode"
                                 NameOf="p => p.ProductName" PriceOf="p => p.Price" VatRateOf="p => p.VATCategory == VatStandard ? vatRate : 0"
-                                VatRate="vatRate" PricesIncludeVat="includeVat" InvoiceDiscount="invoiceDiscount"
+                                VatRate="vatRate" PricesIncludeVat="includeVat" InvoiceDiscount="invoiceDiscount + CouponDiscount"
                                 OnProductPicked="Picked" OnChange="_ => StateHasChanged()" ShowSummary="false" ShowVat="false"
                                 Class="erp-lines-compact">
                 <InfoTemplate Context="p"><MoneyText Value="p.Price" /></InfoTemplate>
@@ -153,6 +153,10 @@ else
                 <MudNumericField T="decimal" @bind-Value="invoiceDiscount" Label="@L.T("خصم الفاتورة")" Variant="Variant.Outlined"
                                  Margin="Margin.Dense" HideSpinButtons="true" Min="0" Format="0.00" Class="erp-cell-num mb-3"
                                  Culture="System.Globalization.CultureInfo.InvariantCulture" />
+                <MudTextField T="string" Value="couponCode" ValueChanged="CouponChanged" Label="@L.T("كوبون الخصم")"
+                              Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-3" MaxLength="30" Clearable="true"
+                              AdornmentIcon="@Icons.Material.Outlined.ConfirmationNumber" Adornment="Adornment.Start"
+                              Error="@(CouponMessage.Length > 0)" ErrorText="@L.T(CouponMessage)" />
                 <MudNumericField T="decimal?" @bind-Value="tendered" Label="@L.T("المبلغ المدفوع")" Variant="Variant.Outlined"
                                  Margin="Margin.Dense" HideSpinButtons="true" Min="0" Format="0.00" Class="erp-cell-num mb-3"
                                  Placeholder="@ErpFormat.Money(paymentType == "CREDIT" ? 0 : Calc.Total)"
@@ -160,6 +164,14 @@ else
                 <dl class="erp-summary-list">
                     <dt>@L.T("قبل الضريبة")</dt><dd><MoneyText Value="Calc.Taxable" /></dd>
                     <dt>@L.T("الخصم")</dt><dd><MoneyText Value="Calc.Discount" /></dd>
+                    @foreach (var (name, amount) in AppliedPromotions)
+                    {
+                        <dt>@name</dt><dd><MoneyText Value="amount" /></dd>
+                    }
+                    @if (CouponDiscount > 0)
+                    {
+                        <dt>@L.T("كوبون الخصم")</dt><dd><MoneyText Value="CouponDiscount" /></dd>
+                    }
                     <dt>@L.T("ضريبة القيمة المضافة")</dt><dd><MoneyText Value="Calc.Tax" /></dd>
                     <dt class="erp-summary-grand">@L.T("الإجمالي")</dt>
                     <dd class="erp-summary-grand"><MoneyText Value="Calc.Total" ShowCurrency="true" Bold="true" /></dd>
@@ -186,6 +198,10 @@ else
         public string UnitName = "";
         public List<UnitChoice> Units = [];
         public decimal ListPrice;
+        public int CategoryID;
+        public int PromotionID;
+
+        public decimal Factor => Units.FirstOrDefault(u => u.UnitID == UnitID)?.Factor ?? 1;
     }
 
     private sealed record CustomerChoice(int Id, string Name, decimal Balance);
@@ -207,6 +223,9 @@ else
     private List<CustomerChoice> customers = [];
     private List<(int Id, string Name)> methods = [];
     private MudTextField<string>? scan;
+    private List<PromoRule> promotions = [];
+    private string couponCode = "";
+    private CouponRule? coupon;
 
     private int EmployeeId => UserInfo.EmployeeId(user);
 
@@ -214,8 +233,48 @@ else
 
     private List<InvoiceLine<SaleProduct>> Filled => lines.Where(l => !l.IsEmpty).ToList();
 
-    /// <summary>The totals of the lines from the invoice engine (InvoiceCalculator = modSales.CalcRun), as the editor shows them.</summary>
-    private CalcResult Calc => InvoiceLines.Calculate(lines, invoiceDiscount, includeVat);
+    /// <summary>The totals of the lines from the invoice engine (InvoiceCalculator = modSales.CalcRun), as the editor shows them,
+    /// after the promotions of today and the coupon (PromotionEngine = modPromotions, docs/114).</summary>
+    private CalcResult Calc
+    {
+        get
+        {
+            ApplyPromotions();
+            return InvoiceLines.Calculate(lines, invoiceDiscount + CouponDiscount, includeVat);
+        }
+    }
+
+    private List<PromoLine> PromoLines => Filled.Select(l => new PromoLine(l.Product!.ProductID, TagOf(l).CategoryID, l.Quantity,
+                                                                            TagOf(l).Factor, l.Price, l.Discount)).ToList();
+
+    /// <summary>modPOS.RecalcPOS -> ApplyCartPromotions: the promotion of each line.</summary>
+    private void ApplyPromotions()
+    {
+        var filled = Filled;
+        var hits = PromotionEngine.Apply(promotions, PromoLines, DateTime.Today);
+        for (int i = 0; i < filled.Count; i++)
+        {
+            filled[i].PromoDiscount = hits[i].Discount;
+            TagOf(filled[i]).PromotionID = hits[i].PromotionID;
+        }
+    }
+
+    private IEnumerable<(string Name, decimal Amount)> AppliedPromotions =>
+        Filled.Where(l => l.PromoDiscount > 0).GroupBy(l => TagOf(l).PromotionID)
+              .Select(g => (promotions.FirstOrDefault(p => p.PromotionID == g.Key)?.Name ?? "", g.Sum(l => l.PromoDiscount)));
+
+    private decimal CouponBase => PromoLines.Select((pl, i) => PromotionEngine.Room(pl) - Filled[i].PromoDiscount).Sum();
+
+    private string CouponMessage => couponCode.Trim().Length == 0 || Filled.Count == 0 ? ""
+        : PromotionEngine.CouponProblem(coupon, couponCode, CouponBase, DateTime.Today);
+
+    private decimal CouponDiscount => coupon is not null && CouponMessage.Length == 0 ? PromotionEngine.CouponDiscount(coupon, CouponBase) : 0;
+
+    private async Task CouponChanged(string? value)
+    {
+        couponCode = (value ?? "").Trim();
+        coupon = couponCode.Length == 0 ? null : await Sales.FindCouponAsync(couponCode);
+    }
 
     private decimal Change => Calc is { Ok: true } c && c.Total > 0 && tendered is { } t && t > c.Total ? t - c.Total : 0;
 
@@ -234,6 +293,7 @@ else
         customerId = cashCustomer;
         await LoadCustomers();
         methods = await Sales.PaymentMethodsAsync(L.English);
+        promotions = await Sales.ActivePromotionsAsync();
     }
 
     private async Task LoadCustomers() =>
@@ -303,7 +363,8 @@ else
         var p = line.Product!;
         var units = await Sales.UnitsAsync(p.ProductID, L.English);
         int baseUnit = units.Count > 0 ? units[0].UnitID : 0;
-        line.Tag = new LineTag { UnitID = p.UnitID ?? baseUnit, UnitName = p.UnitName, Units = units, ListPrice = p.Price };
+        line.Tag = new LineTag { UnitID = p.UnitID ?? baseUnit, UnitName = p.UnitName, Units = units, ListPrice = p.Price,
+                                 CategoryID = await Sales.CategoryOfAsync(p.ProductID) };
     }
 
     private async Task UnitChanged(InvoiceLine<SaleProduct> line, int unit)
@@ -339,6 +400,8 @@ else
         lines = [];
         choices = [];
         invoiceDiscount = 0;
+        couponCode = "";
+        coupon = null;
         tendered = null;
         notes = "";
         if (scan is not null)
@@ -360,7 +423,9 @@ else
         {
             var r = await Sales.PostSaleAsync(RepDay.Apply(UserInfo.Acting(user)),
                 new SaleRequest(customerId, paymentType, methodId, invoiceDiscount, tendered, notes,
-                                Filled.Select(l => new CartLine(l.Product!.ProductID, l.Quantity, l.Price, l.Discount, TagOf(l).UnitID)).ToList()),
+                                Filled.Select(l => new CartLine(l.Product!.ProductID, l.Quantity, l.Price, l.Discount, TagOf(l).UnitID,
+                                                                PromoDiscount: l.PromoDiscount)).ToList(),
+                                CouponCode: couponCode.Length > 0 ? couponCode : null),
                 confirmed);
             if (r.Status == SaveStatus.NeedsConfirmation)
             {

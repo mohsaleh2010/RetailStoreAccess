@@ -420,6 +420,24 @@ public sealed partial class DataScreenService
         return null;
     }
 
+    // ------------------------------------------------------------------ promotions and coupons (modPromotions, docs/114)
+
+    /// <summary>modPromotions.ValidatePromotion (PromotionProblem).</summary>
+    private static SaveResult? ValidatePromotion(Promotions p)
+    {
+        string msg = PromotionEngine.PromotionProblem(p.PromoType, p.ProductID, p.CategoryID, p.DiscountPercent, p.BuyQty, p.GetQty,
+                                                      p.GetPercent, p.ValidFrom, p.ValidTo);
+        return msg.Length > 0 ? SaveResult.Refuse(msg) : null;
+    }
+
+    /// <summary>modPromotions.ValidateCoupon (the code trimmed, CouponSetupProblem).</summary>
+    private static SaveResult? ValidateCoupon(Coupons c)
+    {
+        c.CouponCode = (c.CouponCode ?? "").Trim();
+        string msg = PromotionEngine.CouponSetupProblem(c.DiscountPercent, c.DiscountAmount, c.ValidFrom, c.ValidTo);
+        return msg.Length > 0 ? SaveResult.Refuse(msg) : null;
+    }
+
     // ------------------------------------------------------------------ after a change, field hooks, information lines
 
     /// <summary>A saved or deleted expense gets its journal entry at once (SyncJournal), as the bank transactions do.</summary>

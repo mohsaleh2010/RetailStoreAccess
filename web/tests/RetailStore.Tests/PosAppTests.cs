@@ -79,7 +79,7 @@ public sealed class PosPc : IDisposable
     public void Dispose() => File.Delete(_file);
 }
 
-public class PosAppTests
+public partial class PosAppTests
 {
     private const string Password = "Cash@2026x";
 

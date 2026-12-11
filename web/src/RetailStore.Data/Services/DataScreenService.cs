@@ -298,6 +298,8 @@ public sealed partial class DataScreenService(IDbContextFactory<RetailDbContext>
             RecurringExpenses r => ValidateRecurring(r, before as RecurringExpenses),
             ProductUnits u => await ValidateProductUnitAsync(db, u),
             PriceListItems i => await ValidatePriceListItemAsync(db, i),
+            Promotions pr => ValidatePromotion(pr),
+            Coupons c => ValidateCoupon(c),
             _ => null,
         };
         if (own is not null)

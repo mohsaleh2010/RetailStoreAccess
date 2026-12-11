@@ -6,14 +6,17 @@ using RetailStore.Domain.Sales;
 namespace RetailStore.Data.Services;
 
 /// <summary>A line of the cart (tmpPOSLines): UnitID null = the smallest unit of the product; UnitPrice as typed (VAT
-/// included when the prices include VAT); LineDiscount on the same basis.</summary>
+/// included when the prices include VAT); LineDiscount on the same basis = the one the cashier typed; PromoDiscount = the
+/// promotion the screen gave the line (PromotionEngine, docs/114): added to it, out of the discount limit as far as the
+/// promotions valid on the day of the sale give it.</summary>
 public sealed record CartLine(int ProductID, decimal Quantity, decimal UnitPrice, decimal LineDiscount = 0, int? UnitID = null,
-                              string? LineNote = null);
+                              string? LineNote = null, decimal PromoDiscount = 0);
 
 /// <summary>A sale (modSales.PostSaleFromCart): PaymentType CASH or CREDIT; Tendered null = the total of a cash sale,
-/// nothing for a credit sale.</summary>
+/// nothing for a credit sale; InvoiceDiscount = the one the cashier typed; CouponCode = a coupon (docs/114) whose discount the
+/// program adds to it.</summary>
 public sealed record SaleRequest(int CustomerID, string PaymentType, int? PaymentMethodID, decimal InvoiceDiscount, decimal? Tendered,
-                                 string? Notes, IReadOnlyList<CartLine> Lines, TouchOrderInfo? Order = null);
+                                 string? Notes, IReadOnlyList<CartLine> Lines, TouchOrderInfo? Order = null, string? CouponCode = null);
 
 /// <summary>A restaurant or cafe order (modTouchPOS, docs/110): OrderType DINE_IN / TAKEAWAY / DELIVERY, the table, the delivery
 /// phone and address, the name on the cup; Cafe = made on frmCafePOS (else frmTouchPOS), the screen whose permission it needs.</summary>
@@ -453,16 +456,18 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
     }
 
     /// <summary>modSales.CheckDiscountAllowed: the line and invoice discounts against the user's limit (the rep's when
-    /// the user is a rep with a limit), unless DISCOUNT_OVERRIDE.</summary>
+    /// the user is a rep with a limit), unless DISCOUNT_OVERRIDE.
+    /// promoExempt = the promotions in the line discounts, invoiceDiscount = the one the cashier typed (not the coupon):
+    /// neither counts in the limit (docs/114).</summary>
     private async Task<string> CheckDiscountAsync(RetailDbContext db, int employeeId, int repId, CalcResult calc,
-                                                  IReadOnlyList<CartLine> lines, decimal invoiceDiscount)
+                                                  IReadOnlyList<CartLine> lines, decimal invoiceDiscount, decimal promoExempt = 0)
     {
-        decimal lineDisc = lines.Sum(l => l.LineDiscount);
+        decimal lineDisc = lines.Sum(l => l.LineDiscount + l.PromoDiscount);
         if (calc.Gross + lineDisc <= 0)
         {
             return "";
         }
-        double pct = (double)(lineDisc + invoiceDiscount) / (double)(calc.Gross + lineDisc);
+        double pct = (double)(lineDisc - promoExempt + invoiceDiscount) / (double)(calc.Gross + lineDisc);
         if (pct <= 0)
         {
             return "";
@@ -481,6 +486,49 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
             return "الخصم (" + Percent(pct) + ") أكبر من الحد المسموح لك (" + Percent(maxPct) + ").";
         }
         return "";
+    }
+
+    // ------------------------------------------------------------------ promotions and coupons (modPromotions, docs/114)
+
+    /// <summary>Every active promotion (PromotionEngine.Apply keeps those valid on the day).</summary>
+    public static async Task<List<PromoRule>> PromotionsAsync(RetailDbContext db) =>
+        (await db.Promotions.AsNoTracking().Where(p => p.IsActive).OrderBy(p => p.PromotionID).ToListAsync())
+        .Select(p => new PromoRule(p.PromotionID, p.PromoType, p.ProductID, p.CategoryID, p.DiscountPercent, p.MinQty, p.BuyQty,
+                                   p.GetProductID, p.GetQty, p.GetPercent, p.ValidFrom, p.ValidTo, p.IsActive, p.PromoName)).ToList();
+
+    /// <summary>The coupon of a code (null = none); countUses = the invoices that carry it (modPromotions.CouponUses).</summary>
+    public static async Task<CouponRule?> CouponAsync(RetailDbContext db, string code, bool countUses = true)
+    {
+        string c = code.Trim();
+        var x = await db.Coupons.AsNoTracking().FirstOrDefaultAsync(k => k.CouponCode == c);
+        if (x is null)
+        {
+            return null;
+        }
+        int used = countUses ? await db.SalesInvoices.CountAsync(i => i.CouponID == x.CouponID) : 0;
+        return new CouponRule(x.CouponID, x.CouponCode, x.DiscountPercent, x.DiscountAmount, x.MinInvoice, x.MaxUses ?? 0, used,
+                              x.ValidFrom, x.ValidTo, x.IsActive);
+    }
+
+    /// <summary>For the sale screen: the active promotions (PromotionEngine keeps those valid today).</summary>
+    public async Task<List<PromoRule>> ActivePromotionsAsync()
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        return await PromotionsAsync(db);
+    }
+
+    /// <summary>For the sale screen: the category of a product (a promotion of a category).</summary>
+    public async Task<int> CategoryOfAsync(int productId)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        return await db.Products.Where(p => p.ProductID == productId).Select(p => p.CategoryID).FirstOrDefaultAsync();
+    }
+
+    /// <summary>For the sale screen: the coupon of a code and its use count.</summary>
+    public async Task<CouponRule?> FindCouponAsync(string code)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        return await CouponAsync(db, code);
     }
 
     /// <summary>Format$(x, "0.0%").</summary>
@@ -559,10 +607,33 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
             {
                 priceChanged = true;
             }
-            calcLines.Add(new CalcLineIn(l.Quantity, l.UnitPrice, l.LineDiscount, p.VATCategory == "S" ? vatRate : 0));
+            calcLines.Add(new CalcLineIn(l.Quantity, l.UnitPrice, l.LineDiscount + l.PromoDiscount, p.VATCategory == "S" ? vatRate : 0));
             factors.Add(factor);
         }
-        var calc = InvoiceCalculator.Calc(calcLines, sale.InvoiceDiscount, settings.PricesIncludeVAT);
+        // the promotions and the coupon (modPromotions, docs/114): not for the invoice of a note or a quotation
+        var saleDay = device is not null && device.TakenAt < DateTime.Now ? device.TakenAt : DateTime.Now;
+        bool promosApply = stockNoteId == 0 && quotationId == 0;
+        var promoLines = sale.Lines.Select((l, i) => new PromoLine(l.ProductID, products[l.ProductID].CategoryID, l.Quantity, factors[i],
+                                                                   l.UnitPrice, l.LineDiscount)).ToList();
+        var hits = promosApply ? PromotionEngine.Apply(await PromotionsAsync(db), promoLines, saleDay)
+                               : promoLines.Select(_ => new PromoHit(0, 0)).ToArray();
+        decimal promoExempt = sale.Lines.Select((l, i) => Math.Min(l.PromoDiscount, hits[i].Discount)).Sum();
+        decimal couponDisc = 0;
+        int? couponId = null;
+        if (promosApply && !string.IsNullOrWhiteSpace(sale.CouponCode))
+        {
+            decimal couponBase = promoLines.Select((pl, i) => PromotionEngine.Room(pl) - sale.Lines[i].PromoDiscount).Sum();
+            // a sale the PC already printed (docs/83) is not refused for the number of uses
+            var coupon = await CouponAsync(db, sale.CouponCode, device is null);
+            string couponProblem = PromotionEngine.CouponProblem(coupon, sale.CouponCode, couponBase, saleDay);
+            if (couponProblem.Length > 0)
+            {
+                return SaleResult.Refused(couponProblem);
+            }
+            couponDisc = PromotionEngine.CouponDiscount(coupon!, couponBase);
+            couponId = coupon!.CouponID;
+        }
+        var calc = InvoiceCalculator.Calc(calcLines, sale.InvoiceDiscount + couponDisc, settings.PricesIncludeVAT);
         if (!calc.Ok)
         {
             return SaleResult.Refused(calc.Problem);
@@ -573,7 +644,7 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
         {
             return SaleResult.Refused("لا تملك صلاحية تعديل سعر البيع.");
         }
-        string msg = await CheckDiscountAsync(db, user.EmployeeID, repId, calc, sale.Lines, sale.InvoiceDiscount);
+        string msg = await CheckDiscountAsync(db, user.EmployeeID, repId, calc, sale.Lines, sale.InvoiceDiscount, promoExempt);
         if (msg.Length > 0)
         {
             return SaleResult.Refused(msg);
@@ -652,7 +723,7 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
             Notes = Clip(sale.Notes, 255),
             OrderType = sale.Order?.OrderType, TableNo = Clip(sale.Order?.TableNo?.Trim(), 10),
             DeliveryPhone = Clip(sale.Order?.DeliveryPhone?.Trim(), 20), DeliveryAddress = Clip(sale.Order?.DeliveryAddress?.Trim(), 255),
-            OrderName = Clip(sale.Order?.OrderName?.Trim(), 50),
+            OrderName = Clip(sale.Order?.OrderName?.Trim(), 50), CouponID = couponId,
         };
         await SetZatcaFieldsAsync(db, settings, inv, string.IsNullOrEmpty(customer!.VATNumber) ? "SIMPLIFIED" : "STANDARD", now);
         db.SalesInvoices.Add(inv);
@@ -668,6 +739,7 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
                 UnitPrice = c.UnitPrice, Discount = c.Discount, NetAmount = c.Net, VATCategory = p.VATCategory, VATRate = c.Rate,
                 Tax = c.Tax, LineTotal = c.Total, UnitCost = noteCosts?[i] ?? p.AverageCost * factors[i], LineNote = Clip(l.LineNote, 100),
                 UnitID = IsBaseUnit(p, l.UnitID) ? null : l.UnitID, UnitFactor = factors[i],
+                PromotionID = hits[i].Discount > 0 && l.PromoDiscount > 0 ? hits[i].PromotionID : null,
             });
         }
         await db.SaveChangesAsync();

@@ -252,19 +252,23 @@ Public Function PostSaleFromCart(ByVal CustomerID As Long, ByVal PaymentType As 
                                  Optional ByVal TableNo As String = "", Optional ByVal DeliveryPhone As String = "", _
                                  Optional ByVal DeliveryAddress As String = "", _
                                  Optional ByVal OrderName As String = "", Optional ByVal StockNoteID As Long = 0, _
-                                 Optional ByVal QuotationID As Long = 0) As String
+                                 Optional ByVal QuotationID As Long = 0, Optional ByVal CouponCode As String = "") As String
     ' OrderType / TableNo / Delivery* / OrderName: restaurant and café orders (touch screens).
     ' A cart line may carry a note (café size and options) and a size price of the product.
     ' StockNoteID: the invoice of a posted delivery note (modStockNotes, docs/61): the note already took the
     ' goods out of its warehouse, so no stock moves here; each line keeps the cost of the note line.
     ' QuotationID: the invoice of an issued quotation (modQuotations, docs/75): its prices are not a price
     ' change, and the quotation is marked INVOICED inside the transaction.
+    ' The promotions of today (modPromotions, docs/114) are added to the line discounts and CouponCode takes its
+    ' discount off the invoice (not for the invoice of a note or a quotation); neither counts in the discount limit.
     Dim db As DAO.Database, ws As DAO.Workspace, rs As DAO.Recordset, inTrans As Boolean
     Dim n As Long, i As Long, msg As String, vatRate As Currency, rate As Currency
     Dim productIDs() As Long, costs() As Currency, vatCats() As String
     Dim isCredit As Boolean, tend As Currency, paid As Currency, remaining As Currency, change As Currency
     Dim invoiceID As Long, invNo As String, invDate As Date, subType As String, priceChanged As Boolean
     Dim lineNotes() As String, noteWh As Long, factors() As Currency, unitIDs() As Variant, pieceCosts() As Currency
+    Dim promoIDs() As Long, promoDisc() As Currency, promoN As Long, promoTotal As Currency, couponBase As Currency
+    Dim couponID As Long, couponDisc As Currency
 
     On Error GoTo EH
     NewInvoiceID = 0
@@ -272,7 +276,8 @@ Public Function PostSaleFromCart(ByVal CustomerID As Long, ByVal PaymentType As 
     Set db = CurrentDb
     vatRate = Nz(SettingValue("VATRate"), 0.15)
 
-    ' ---- 1. cart -> calculation engine
+    ' ---- 1. cart -> calculation engine (the promotions of each line first: modPromotions)
+    If StockNoteID = 0 And QuotationID = 0 Then promoN = CartPromotions(promoIDs, promoDisc, Date)
     Set rs = db.OpenRecordset( _
         "SELECT t.ProductID, t.Quantity, t.UnitPrice, t.LineDiscount, t.LineNote, t.UnitID, p.ProductName, " & _
         "p.VATCategory, p.AverageCost, p.SellingPrice, p.SizePriceM, p.SizePriceL, p.IsActive " & _
@@ -318,7 +323,13 @@ Public Function PostSaleFromCart(ByVal CustomerID As Long, ByVal PaymentType As 
             End If
         End If
         If Nz(rs!VATCategory, "S") = "S" Then rate = vatRate Else rate = 0
-        CalcAddLine rs!Quantity, rs!UnitPrice, Nz(rs!LineDiscount, 0), rate
+        If n >= promoN Then
+            ReDim Preserve promoIDs(0 To n)
+            ReDim Preserve promoDisc(0 To n)
+        End If
+        CalcAddLine rs!Quantity, rs!UnitPrice, Nz(rs!LineDiscount, 0) + promoDisc(n), rate
+        promoTotal = promoTotal + promoDisc(n)
+        couponBase = couponBase + PromoLineRoom(rs!Quantity, rs!UnitPrice, Nz(rs!LineDiscount, 0)) - promoDisc(n)
         ReDim Preserve productIDs(0 To n)
         ReDim Preserve costs(0 To n)
         ReDim Preserve vatCats(0 To n)
@@ -332,7 +343,14 @@ Public Function PostSaleFromCart(ByVal CustomerID As Long, ByVal PaymentType As 
         rs.MoveNext
     Loop
     rs.Close
-    msg = CalcRun(InvoiceDiscount, Nz(SettingValue("PricesIncludeVAT"), True))
+    If Len(Trim$(CouponCode)) > 0 And StockNoteID = 0 And QuotationID = 0 Then
+        msg = CouponProblem(CouponCode, couponBase, Date, couponID, couponDisc)            ' modPromotions
+        If Len(msg) > 0 Then
+            PostSaleFromCart = msg
+            Exit Function
+        End If
+    End If
+    msg = CalcRun(InvoiceDiscount + couponDisc, Nz(SettingValue("PricesIncludeVAT"), True))
     If Len(msg) > 0 Then
         PostSaleFromCart = msg
         Exit Function
@@ -343,7 +361,7 @@ Public Function PostSaleFromCart(ByVal CustomerID As Long, ByVal PaymentType As 
         PostSaleFromCart = "áÇ Êãáß ÕáÇÍíÉ ÊÚÏíá ÓÚÑ ÇáÈíÚ."
         Exit Function
     End If
-    msg = CheckDiscountAllowed(InvoiceDiscount)
+    msg = CheckDiscountAllowed(InvoiceDiscount, promoTotal)
     If Len(msg) > 0 Then
         PostSaleFromCart = msg
         Exit Function
@@ -408,6 +426,7 @@ Public Function PostSaleFromCart(ByVal CustomerID As Long, ByVal PaymentType As 
     If Len(Trim$(DeliveryPhone)) > 0 Then rs!DeliveryPhone = Left$(Trim$(DeliveryPhone), 20)
     If Len(Trim$(DeliveryAddress)) > 0 Then rs!DeliveryAddress = Left$(Trim$(DeliveryAddress), 255)
     If Len(Trim$(OrderName)) > 0 Then rs!OrderName = Left$(Trim$(OrderName), 50)
+    If couponID > 0 Then rs!CouponID = couponID                                     ' modPromotions
     SetZatcaFields rs, subType, "388", invDate, CalcTotal("TOTAL"), CalcTotal("TAX")
     rs.Update
     rs.Bookmark = rs.LastModified
@@ -432,6 +451,7 @@ Public Function PostSaleFromCart(ByVal CustomerID As Long, ByVal PaymentType As 
         If Len(lineNotes(i)) > 0 Then rs!LineNote = Left$(lineNotes(i), 100)
         rs!UnitID = unitIDs(i)
         rs!UnitFactor = factors(i)
+        If promoIDs(i) > 0 Then rs!PromotionID = promoIDs(i)                       ' modPromotions
         rs.Update
     Next
     rs.Close
@@ -842,13 +862,15 @@ NextLine:
     End If
 End Function
 
-Private Function CheckDiscountAllowed(ByVal InvoiceDiscount As Currency) As String
+Private Function CheckDiscountAllowed(ByVal InvoiceDiscount As Currency, Optional ByVal PromoDiscount As Currency = 0) As String
+    ' InvoiceDiscount = the one the cashier typed (not the coupon); PromoDiscount = the promotions in the line
+    ' discounts (modPromotions): neither the coupon nor the promotions count in the limit.
     Dim maxPct As Currency, pct As Double, lineDisc As Currency, i As Long
     For i = 0 To m_n - 1
         lineDisc = lineDisc + m_disc(i)
     Next
     If CalcTotal("GROSS") + lineDisc <= 0 Then Exit Function      ' value before any discount
-    pct = (lineDisc + InvoiceDiscount) / (CalcTotal("GROSS") + lineDisc)
+    pct = (lineDisc - PromoDiscount + InvoiceDiscount) / (CalcTotal("GROSS") + lineDisc)
     If pct <= 0 Then Exit Function
     maxPct = Nz(DbValue("SELECT MaxDiscountPercent FROM Employees WHERE EmployeeID = " & CurrentUserID()), 0)
     maxPct = RepDiscountLimit(maxPct)                           ' the rep who sells has his own limit (modRepRoutes)
