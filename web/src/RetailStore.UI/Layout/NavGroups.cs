@@ -59,6 +59,7 @@ public static class NavGroups
             ("categories", Icons.Material.Outlined.Category),
             ("units", Icons.Material.Outlined.Straighten),
             ("serials", Icons.Material.Outlined.QrCode2),
+            ("batches", Icons.Material.Outlined.EventBusy),
             ("product-variants", Icons.Material.Outlined.Palette),
             ("product-units", Icons.Material.Outlined.ViewInAr),
             ("price-lists", Icons.Material.Outlined.PriceChange),

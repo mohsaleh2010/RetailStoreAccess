@@ -267,6 +267,7 @@ Private Function PrepareReport(ByVal frm As Access.Form, ByRef r As Variant, ByR
         Exit Function
     End If
     needs = r(4)
+    If BatchReportSyncs(CStr(r(0))) Then SyncBatches   ' the batch quantities of the sales and returns (modBatches)
     where = ""
     criteria = ""
     If HasNeed(needs, "$") And Not HasPermission("REPORTS_PROFIT") Then

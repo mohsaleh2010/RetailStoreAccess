@@ -14,6 +14,11 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "تحويل تصفية الكاشير لا يُلغى: يستلمه أمين الصندوق المستلم", "A cashier closing transfer is not cancelled: the custodian of the receiving box receives it"
+    LangAdd "عدد الوحدات الصغرى في الوحدة يجب أن يكون أكبر من صفر وغير", "The count of smallest units must be more than zero and not"
+    LangAdd "عملية مطابقة تغيّر مبلغها في الدفاتر بعد المطابقة: راجعها", "A matched transaction whose amount changed in the books after matching: review it"
+    LangAdd "في شاشة البيع فاتورة لم تُحفظ بعد. احفظها أو امسحها أولًا", "The sales screen has an unsaved invoice. Save or clear it first"
+    LangAdd "في هذا اليوم حركة (تحميل أو بيع أو تحصيل). سوِّه بدل حذفه", "This day has activity (loading, sales or collections). Settle it instead of deleting it"
     LangAdd "قيد محفوظ: عدّل ثم احفظ، فيتحدث قيده في اليومية بنفس رقمه", "Saved entry: edit and save, and its journal entry is updated with the same number"
     LangAdd "لا توجد أصناف وصلت لحد إعادة الطلب (أو هي في مسودات أوامر", "No products are at their reorder level (or they are in draft orders"
     LangAdd "لا يوجد عرض سعر. اختر العميل وتاريخ الصلاحية ثم «عرض جديد", "No quotation. Choose the customer and the validity date then New quotation"
@@ -35,6 +40,7 @@ Private Sub D2_1()
     LangAdd "لا يتغير رقم حساب محفوظ. أنشئ حسابًا جديدًا وعطّل القديم", "A saved account number does not change. Create a new account and deactivate the old one"
     LangAdd "لكل عملة سعر واحد في اليوم؛ عملة البرنامج لا تحتاج سعرًا", "Each currency has one rate a day, the program currency needs no rate"
     LangAdd "للأصل نقل في يوم إعادة التقييم أو بعده: احذف النقل أولًا", "The asset has a transfer on or after the revaluation day: delete the transfer first"
+    LangAdd "للتشغيلة حركات غير الاستلام، فلا تُحذف: سوِّها أو أتلفها", "The batch has moves other than its receipts, so it cannot be deleted: adjust it or write it off"
     LangAdd "لم تُعيَّن كلمة مرور بعد، ولا يستطيع هذا المستخدم الدخول", "No password is set yet, and this user cannot log in"
     LangAdd "اكتب المقاسات أو الألوان: مفصولة بفاصلة أو سطر لكل منها", "Type the sizes or the colours: separated by a comma or a line for each"
     LangAdd "الاستعادة تحتاج صلاحية dbcreator أو sysadmin على الخادم", "A restore needs the dbcreator or sysadmin role on the server"
@@ -50,6 +56,7 @@ Private Sub D2_1()
     LangAdd "هذا الصنف لا يتابع المخزون، فلا يُسلَّم ولا يُستلم بإذن", "This item does not track stock, so it has no delivery or receipt note"
     LangAdd "يُمسح في نقطة البيع والمشتريات فيُضاف السطر بهذه الوحدة", "Scanned in the POS and purchases, it adds the line in this unit"
     LangAdd "أغلق البرنامج وانسخ ملف النسخة الاحتياطية مكانه يدويًا", "Close the program and copy the backup file in its place by hand"
+    LangAdd "إتلاف الكمية من التشغيلة المختارة بسند صرف لجهة الهالك", "Write the quantity of the selected batch off by an issue voucher to the waste party"
     LangAdd "إجمالي ضريبة القيمة المضافة المستحقة عن الفترة الحالية", "Total VAT due for the current period"
     LangAdd "اختر شاشة واحدة على الأقل، أو ألغِ «صلاحيات شاشات خاصة", "Choose at least one screen, or clear Custom screen permissions"
     LangAdd "الرقم الضريبي في السعودية 15 رقمًا ويبدأ وينتهي بالرقم", "The Saudi tax number has 15 digits and starts and ends with the digit"
@@ -66,6 +73,7 @@ Private Sub D2_1()
     LangAdd "يعمل البرنامج على الأجهزة المفعّلة فقط بكود من المبرمج", "The program runs only on computers activated with a code from the developer"
     LangAdd "إلغاء الاستبدال وحذف كوبونه؟ تعود النقاط لرصيد العميل", "Cancel the redemption and delete its coupon? The points go back to the customer balance"
     LangAdd "اختر سطر قيد من القائمة (سطر رصيد أول المدة ليس قيدًا", "Choose an entry line from the list (the opening balance line is not an entry"
+    LangAdd "التشغيلة مسجلة من قبل في هذا المخزن بتاريخ انتهاء آخر", "The batch is already recorded in this warehouse with another expiry date"
     LangAdd "الحساب مقفل مؤقتًا بسبب محاولات دخول خاطئة حتى الساعة", "The account is locked for a while after wrong login attempts, until"
     LangAdd "المخزن الرئيسي والفروع وسيارات المندوبين وتحت التشغيل", "The main warehouse, branches, sales rep vans and work in progress"
     LangAdd "امسح الباركود أو اختر الصنف بالاسم، وحدد عدد الملصقات", "Scan the barcode or choose the item by name, and set the number of labels"
@@ -126,6 +134,9 @@ Private Sub D2_1()
     LangAdd "صلاحيات شاشات خاصة بهذا المستخدم (بدل صلاحيات دوره", "Custom screen permissions for this user (instead of the permissions of his role"
     LangAdd "ضريبة المبيعات ناقص الضريبة القابلة للخصم عن الشهر", "Output VAT less deductible input VAT of the month"
     LangAdd "في السعودية يُصحَّح المستند بإشعار دائن، ولا يُلغى", "In Saudi Arabia a document is corrected by a credit note, not cancelled"
+End Sub
+
+Private Sub D2_2()
     LangAdd "لا توجد طلبية. اختر العميل والمخزن ثم «طلبية جديدة", "No order. Choose the customer and the warehouse, then New order"
     LangAdd "للتصحيح سجّل سند قبض نقدية بالمبلغ ثم سند صرف جديد", "To correct, record a cash receipt voucher with the amount, then a new payment voucher"
     LangAdd "للطلبية إذن تسليم لم يُرحَّل. رحّله أو احذفه أولًا", "The order has a delivery note not posted yet. Post it or delete it first"
@@ -134,9 +145,6 @@ Private Sub D2_1()
     LangAdd "أداء المندوبين: المبيعات والتحصيل والهدف والعمولة", "Sales rep performance: sales, collections, target and commission"
     LangAdd "أغلق الملف وافتحه من جديد ليظهر النظام بدون أدوات", "Close the file and open it again to start the system without the tools of"
     LangAdd "إلغاء ترحيل التحويل وإعادة الأصناف للمخزن المرسِل", "Unpost the transfer and return the products to the sending warehouse"
-End Sub
-
-Private Sub D2_2()
     LangAdd "الاستيرادات الخاضعة للضريبة بآلية الاحتساب العكسي", "Imports subject to VAT under the reverse charge"
     LangAdd "البرنامج مربوط بالخادم الآن. أغلقه وافتحه من جديد", "The program is linked to the server now. Close it and open it again"
     LangAdd "الحركة مطابقة في تسوية بنكية: ألغِ مطابقتها أولًا", "The move is matched in a bank reconciliation: unmatch it first"
@@ -209,6 +217,7 @@ Private Sub D2_2()
     LangAdd "اختر العمليات الظاهرة في كشف البنك ثم «مطابقة", "Choose the transactions shown on the bank statement, then Match"
     LangAdd "اختر الفاتورة الأصلية ثم حدد الكميات المرتجعة", "Choose the original invoice, then set the returned quantities"
     LangAdd "اختر نوع الإذن: تسليم لعميل أو استلام من مورد", "Choose the note type: delivery to a customer or receipt from a supplier"
+    LangAdd "اكتب كمية التسوية: موجبة للزيادة وسالبة للنقص", "Enter the adjustment quantity: positive to add, negative to remove"
     LangAdd "الباقي من الفاتورة بعد ما رُبط بها ومرتجعاتها", "What remains of the invoice after what was linked to it and its returns"
     LangAdd "التقارير المحاسبية تحتاج صلاحية «قيود اليومية", "The accounting reports need the permission Journal entries"
     LangAdd "الحد الأدنى لأجر الاشتراك أكبر من الحد الأعلى", "The minimum insured wage is above the maximum"
@@ -219,9 +228,11 @@ Private Sub D2_2()
     LangAdd "برنامج التوقيع (فلاشة التوقيع) في إعداد الربط", "Signing program (USB token) in the connection setup"
     LangAdd "بعد الحفظ عيّن كلمة المرور من زر «كلمة المرور", "After saving, set the password with the button Password"
     LangAdd "رصيد الحساب في البنك عند بدء استخدام البرنامج", "The account balance in the bank when the program is first used"
+    LangAdd "كل مبيعات الأصناف المتتبعة أُخذت من تشغيلاتها", "Every sale of the tracked products was taken from its batches"
     LangAdd "لا تملك صلاحية الإضافة في شاشة البيع بالتقسيط", "You may not add in the instalment sales screen"
     LangAdd "لا تملك صلاحية الفترات المالية (إقفال الفترات", "You do not have the permission for the fiscal periods (period closing"
     LangAdd "لا تملك هذه الصلاحية في شاشة عمولات المندوبين", "You do not have this permission in the sales rep commissions screen"
+    LangAdd "لا توجد تشغيلات منتهية لها رصيد في هذا المخزن", "No expired batch has a quantity in this warehouse"
     LangAdd "لا توجد حركة لهذا الصنف في الاختيارات المحددة", "No movement of this item for the selected choices"
     LangAdd "لصندوق عهدة المندوب: مستخدم المندوب أمين عليه", "For a sales rep custody box: the user of the sales rep keeps it"
     LangAdd "للعمل في الدولة الأخرى ابدأ ملف بيانات جديدًا", "To work in the other country start a new data file"
@@ -246,6 +257,9 @@ Private Sub D2_2()
     LangAdd "مسودة أمر شراء. راجع الكميات ثم اعتمد كل أمر", "draft purchase orders. Check the quantities then approve each order"
     LangAdd "نسبة الخصم: أقل كمية في السطر بالوحدة الصغرى", "Discount percent: the minimum line quantity in the smallest unit"
     LangAdd "يومية الصندوق التفصيلية (صفحة لكل صندوق ويوم", "Detailed cash box day book (a page per box and day"
+End Sub
+
+Private Sub D2_3()
     LangAdd "إلغاء التحويل وإعادة المبلغ للصندوق المرسِل", "Cancel the transfer and return the amount to the sending box"
     LangAdd "إلغاء الطلبية؟ يُلغى حجز ما لم يُسلَّم منها", "Cancel the order? What was not delivered is no longer reserved"
     LangAdd "اتركه فارغًا للطباعة على الطابعة الافتراضية", "Leave it empty to print on the default printer"
@@ -257,9 +271,6 @@ Private Sub D2_2()
     LangAdd "تمت النسخة الاحتياطية بنجاح وتم التحقق منها", "The backup was made successfully and checked"
     LangAdd "تنبيه: سعر البيع الجديد أقل من تكلفة الشراء", "Warning: the new sale price is below the purchase cost"
     LangAdd "سبب الإرجاع مطلوب (إلزامي في الإشعار الدائن", "The return reason is required (mandatory on the credit note"
-End Sub
-
-Private Sub D2_3()
     LangAdd "عمليات غير متوازنة لم يُنشأ لها قيد (راجعها", "Unbalanced transactions with no entry created (review them"
     LangAdd "عميل المرتجع يختلف عن عميل الفاتورة الأصلية", "The customer of the return differs from the customer of the original invoice"
     LangAdd "لا تملك صلاحية الحذف في شاشة البيع بالتقسيط", "You may not delete in the instalment sales screen"
@@ -356,24 +367,9 @@ Private Sub D2_3()
     LangAdd "فواتير بيع لم تُربط قطعها بأرقام تسلسلية", "Sales invoices whose pieces have no serial numbers"
     LangAdd "قوائم الأسعار: أسعار الأصناف في كل قائمة", "Price lists: the product prices in each list"
     LangAdd "كلمتا المرور غير متطابقتين. لم يتغير شيء", "The two passwords do not match. Nothing changed"
+    LangAdd "لا تملك صلاحية الإضافة في شاشة التشغيلات", "You may not add on the batches screen"
+    LangAdd "لا تملك صلاحية التعديل في شاشة التشغيلات", "You may not edit on the batches screen"
     LangAdd "لا تملك صلاحية الحذف في شاشة نقاط الولاء", "You may not delete in the loyalty points screen"
+    LangAdd "لا توجد تشغيلات منتهية أو قريبة الانتهاء", "No batch is expired or near expiry"
     LangAdd "لا يمكنك تعطيل حسابك وأنت مسجل الدخول به", "You cannot deactivate your own account while logged in with it"
-    LangAdd "لم يُنشئ برنامج التوقيع ملف التوقيع (رمز", "The signing program did not create the signature file (code"
-    LangAdd "مبلغ القسط أقل من 0.01: قلّل عدد الأقساط", "The instalment amount is below 0.01: lower the number of instalments"
-    LangAdd "مبلغ مستحق للمورد (بعملة البرنامج دائمًا", "an amount due to the supplier (always in the program currency"
-    LangAdd "نقل كل البيانات من ملف Access إلى الخادم", "Transfer all the data from the Access file to the server"
-    LangAdd "هذا الصنف لا يتابع المخزون، فليس له رصيد", "This item does not track stock, so it has no balance"
-    LangAdd "هذه الشاشة ستكون متاحة بعد تنفيذ المرحلة", "This screen will be available after phase"
-    LangAdd "واحدة. تُحذف آخر فترة فقط، وهي غير مقفلة", "year. Only the last period can be deleted, while it is not closed"
-    LangAdd "يجب أن يبقى مدير نظام نشط واحد على الأقل", "At least one active system administrator must remain"
-    LangAdd "يعود للمسودة العرض الصادر الذي لم يتحوّل", "An issued quotation not yet converted returns to a draft"
-    LangAdd "يُقفل ما قبل اليوم فقط: اختر تاريخًا قبل", "Only the days before today are closed: choose a date before"
-    LangAdd "أذونات التسليم والاستلام التي لم تُفوتر", "Delivery and goods receipt notes not invoiced"
-    LangAdd "أرصدة أول المدة (في بداية تاريخ البداية", "Opening balances (at the start of the start date"
-    LangAdd "إعادة الطلبية لمسودة؟ يُلغى حجز كمياتها", "Return the order to draft? Its quantities are no longer reserved"
-    LangAdd "اختر أين استُلم ثمن البيع (بنك أو صندوق", "Choose where the sale price was received (bank or box"
-    LangAdd "اشترِ واحصل: كمية الشراء بالوحدة الصغرى", "Buy and get: the quantity bought in the smallest unit"
-    LangAdd "الأصناف المحجوزة للطلبيات والمتاح للبيع", "Stock reserved for orders and free to sell"
-    LangAdd "المبيعات الخاضعة للضريبة (بعد المرتجعات", "Taxable sales (after returns"
-    LangAdd "المبيعات المحلية الخاضعة للنسبة الصفرية", "Domestic zero-rated sales"
 End Sub

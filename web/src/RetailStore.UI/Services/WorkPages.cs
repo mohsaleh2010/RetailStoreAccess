@@ -21,6 +21,7 @@ public static class WorkPages
         new("rep-visits", "frmRepVisits", "زيارات المندوبين", "خطة اليوم من خط السير، والزيارات خارجه، وتسجيل نتيجة كل زيارة"),
         new("commissions", "frmCommissions", "عمولات المندوبين", "مسير عمولات المندوبين لكل شهر: مسودة تُعدَّل، ثم ترحيل قيدها، والصرف بسند صرف نقدية"),
         new("payments", "frmCustomerPayment", "سندات القبض", "تحصيل من العملاء نقدًا أو بالبطاقة أو التحويل"),
+        new("batches", "frmBatches", "التشغيلات وتواريخ الانتهاء", "رقم التشغيلة وتاريخ انتهائها عند الاستلام، والبيع من الأقرب انتهاءً، وتقرير قرب الانتهاء، وإتلاف المنتهي"),
         new("serials", "frmSerials", "الأرقام التسلسلية والضمان", "رقم لكل قطعة من الأصناف المتتبعة: استلامها وربطها بفاتورة البيع وضمانها وطلبات صيانتها"),
         new("product-variants", "frmProductVariants", "المقاسات والألوان", "صنف بمقاسات وألوان: كل مقاس ولون صنف له كوده وباركوده ورصيده، والموديل لا يُباع"),
         new("purchase", "frmPurchaseInvoice", "فاتورة شراء", "الأصناف بسعر الشراء ووحدتها، والمورد، والدفع، والمخزن"),
@@ -167,6 +168,14 @@ public static class WorkPages
     /// <summary>The states of a serial and of its warranty (frmSerials, docs/119).</summary>
     public static readonly (string Key, string Name)[] SerialStates = [("IN_STOCK", "في المخزون"), ("SOLD", "مباع"),
         ("NONE", "بدون ضمان"), ("IN", "داخل الضمان"), ("ENDED", "انتهى الضمان")];
+
+    /// <summary>The states of a batch (frmBatches, docs/121): EMPTY, EXPIRED, NEAR, OK.</summary>
+    public static readonly (string Key, string Name)[] BatchStates = [("EMPTY", "نفدت"), ("EXPIRED", "منتهية"),
+        ("NEAR", "قرب الانتهاء"), ("OK", "سارية")];
+
+    /// <summary>The moves of a batch (BatchMoveQuery, docs/121).</summary>
+    public static readonly (string Key, string Name)[] BatchMoveTypes = [("RECEIVE", "استلام"), ("SALE", "بيع"),
+        ("RETURN", "مرتجع بيع"), ("WRITE_OFF", "إتلاف"), ("ADJUST", "تسوية"), ("TRANSFER", "نقل")];
 
     /// <summary>The states of a repair request (frmSerials, docs/119).</summary>
     public static readonly (string Key, string Name)[] RepairStates = [("OPEN", "مفتوح"), ("DONE", "تم الإصلاح"),

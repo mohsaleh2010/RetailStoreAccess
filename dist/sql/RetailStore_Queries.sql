@@ -1012,6 +1012,98 @@ SELECT m.ProductID AS ModelID, m.ProductCode AS ModelCode, m.ProductName AS Mode
        p.ProductName, p.VariantSize, p.VariantColor, p.CurrentQuantity, p.SellingPrice, p.IsActive
 FROM [dbo].[Products] AS p INNER JOIN [dbo].[Products] AS m ON p.ParentProductID = m.ProductID;
 GO
+CREATE OR ALTER VIEW [dbo].[qryBatchBalance] AS
+-- رصيد كل تشغيلة = مجموع حركاتها (docs/121)
+SELECT BatchID, Sum(Quantity) AS BatchQty
+FROM [dbo].[BatchMoves]
+GROUP BY BatchID;
+GO
+CREATE OR ALTER VIEW [dbo].[qryBatchState] AS
+-- التشغيلات برصيدها والأيام الباقية حتى الانتهاء وأيام تنبيه الصنف (docs/121)
+SELECT b.BatchID, b.ProductID, b.WarehouseID, b.BatchNo, b.ExpiryDate, b.ProductionDate, b.ReceivedDate,
+       b.PurchaseInvoiceID, b.Notes, COALESCE(bb.BatchQty, 0) AS Remaining, DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), b.ExpiryDate) AS DaysLeft,
+       p.ExpiryAlertDays AS AlertDays
+FROM ([dbo].[ProductBatches] AS b INNER JOIN [dbo].[Products] AS p ON b.ProductID = p.ProductID)
+     LEFT JOIN [dbo].[qryBatchBalance] AS bb ON b.BatchID = bb.BatchID;
+GO
+CREATE OR ALTER VIEW [dbo].[BatchListQuery] AS
+-- التشغيلات: الصنف والمخزن والرصيد وتاريخ الانتهاء وحالته (docs/121)
+SELECT s.BatchID, s.ProductID, p.ProductCode, p.ProductName, s.WarehouseID, w.WarehouseName, s.BatchNo, s.ExpiryDate,
+       s.ProductionDate, s.ReceivedDate, pi.InvoiceNumber AS PurchaseNumber, s.Remaining, s.DaysLeft, s.AlertDays,
+       IIF(s.Remaining <= 0, N'EMPTY', IIF(s.DaysLeft < 0, N'EXPIRED', IIF(s.DaysLeft <= s.AlertDays, N'NEAR', N'OK')))
+           AS ExpiryState,
+       IIF(s.Remaining <= 0, N'نفدت', IIF(s.DaysLeft < 0, N'منتهية', IIF(s.DaysLeft <= s.AlertDays, N'قرب الانتهاء', N'سارية')))
+           AS StateName, s.Notes
+FROM (([dbo].[qryBatchState] AS s INNER JOIN [dbo].[Products] AS p ON s.ProductID = p.ProductID)
+      INNER JOIN [dbo].[Warehouses] AS w ON s.WarehouseID = w.WarehouseID)
+     LEFT JOIN [dbo].[PurchaseInvoices] AS pi ON s.PurchaseInvoiceID = pi.PurchaseInvoiceID;
+GO
+CREATE OR ALTER VIEW [dbo].[BatchStockQuery] AS
+-- التشغيلات التي لها رصيد، الأقرب انتهاءً أولًا لكل صنف (docs/121)
+SELECT q.BatchID, q.ProductID, q.ProductCode, q.ProductName, q.WarehouseID, q.WarehouseName, q.BatchNo, q.ExpiryDate,
+       q.ReceivedDate, q.PurchaseNumber, q.Remaining, q.DaysLeft, q.ExpiryState, q.StateName
+FROM [dbo].[BatchListQuery] AS q
+WHERE q.Remaining > 0;
+GO
+CREATE OR ALTER VIEW [dbo].[NearExpiryQuery] AS
+-- تشغيلات برصيد انتهت أو تنتهي خلال أيام التنبيه، الأقرب انتهاءً أولًا (docs/121)
+SELECT s.BatchID, s.ProductID, p.ProductCode, p.ProductName, s.WarehouseID, w.WarehouseName, s.BatchNo, s.ExpiryDate,
+       s.Remaining, s.DaysLeft, IIF(s.DaysLeft < 0, N'منتهية', N'قرب الانتهاء') AS StateName,
+       s.Remaining * p.AverageCost AS StockValue
+FROM ([dbo].[qryBatchState] AS s INNER JOIN [dbo].[Products] AS p ON s.ProductID = p.ProductID)
+     INNER JOIN [dbo].[Warehouses] AS w ON s.WarehouseID = w.WarehouseID
+WHERE s.Remaining > 0 AND s.DaysLeft <= s.AlertDays;
+GO
+CREATE OR ALTER VIEW [dbo].[qryBatchFirstReceived] AS
+-- أول استلام لتشغيلات كل صنف في كل مخزن: البيع قبله لا يؤخذ من تشغيلة (docs/121)
+SELECT ProductID, WarehouseID, Min(ReceivedDate) AS FirstReceived
+FROM [dbo].[ProductBatches]
+GROUP BY ProductID, WarehouseID;
+GO
+CREATE OR ALTER VIEW [dbo].[qryBatchSaleTaken] AS
+-- ما أخذه كل سطر بيع من التشغيلات (docs/121)
+SELECT SalesDetailID, 0 - Sum(Quantity) AS Taken
+FROM [dbo].[BatchMoves]
+WHERE MoveType = N'SALE'
+GROUP BY SalesDetailID;
+GO
+CREATE OR ALTER VIEW [dbo].[qryBatchSaleLines] AS
+-- أسطر بيع الأصناف المتتبعة بالتشغيلة منذ أول استلام في مخزن الفاتورة: القطع وما أُخذ (docs/121)
+SELECT d.SalesDetailID, d.SalesInvoiceID, d.ProductID, h.WarehouseID, h.InvoiceDate, d.Quantity * d.UnitFactor AS Pieces,
+       COALESCE(t.Taken, 0) AS TakenQty
+FROM ((([dbo].[SalesInvoiceDetails] AS d INNER JOIN [dbo].[SalesInvoices] AS h ON d.SalesInvoiceID = h.SalesInvoiceID)
+       INNER JOIN [dbo].[Products] AS p ON d.ProductID = p.ProductID)
+      INNER JOIN [dbo].[qryBatchFirstReceived] AS f ON (d.ProductID = f.ProductID AND h.WarehouseID = f.WarehouseID))
+     LEFT JOIN [dbo].[qryBatchSaleTaken] AS t ON d.SalesDetailID = t.SalesDetailID
+WHERE p.HasExpiry <> 0 AND h.InvoiceDate >= f.FirstReceived;
+GO
+CREATE OR ALTER VIEW [dbo].[qryBatchReturnBack] AS
+-- ما عاد للتشغيلات من كل سطر مرتجع بيع (docs/121)
+SELECT ReturnDetailID, Sum(Quantity) AS BackQty
+FROM [dbo].[BatchMoves]
+WHERE MoveType = N'RETURN'
+GROUP BY ReturnDetailID;
+GO
+CREATE OR ALTER VIEW [dbo].[BatchMoveQuery] AS
+-- حركات التشغيلات بنوعها ومستندها: فاتورة البيع أو المرتجع أو سند الإتلاف (docs/121)
+SELECT m.MoveID, m.BatchID, m.MoveDate, m.MoveType,
+       IIF(m.MoveType = N'RECEIVE', N'استلام', IIF(m.MoveType = N'SALE', N'بيع', IIF(m.MoveType = N'RETURN', N'مرتجع بيع', IIF(m.MoveType = N'WRITE_OFF', N'إتلاف', IIF(m.MoveType = N'ADJUST', N'تسوية', N'نقل'))))) AS MoveName,
+       m.Quantity, COALESCE(h.InvoiceNumber, COALESCE(sr.ReturnNumber, sd.DocNumber)) AS DocRef, m.Notes
+FROM (((([dbo].[BatchMoves] AS m LEFT JOIN [dbo].[SalesInvoiceDetails] AS d ON m.SalesDetailID = d.SalesDetailID)
+        LEFT JOIN [dbo].[SalesInvoices] AS h ON d.SalesInvoiceID = h.SalesInvoiceID)
+       LEFT JOIN [dbo].[SalesReturnDetails] AS r ON m.ReturnDetailID = r.ReturnDetailID)
+      LEFT JOIN [dbo].[SalesReturns] AS sr ON r.SalesReturnID = sr.SalesReturnID)
+     LEFT JOIN [dbo].[StockDocuments] AS sd ON m.StockDocumentID = sd.StockDocumentID;
+GO
+CREATE OR ALTER VIEW [dbo].[BatchesMissingQuery] AS
+-- مبيعات أصناف متتبعة بالتشغيلة لم تؤخذ كل قطعها من تشغيلة سارية (docs/121)
+SELECT l.SalesDetailID, h.InvoiceNumber, h.InvoiceDate, p.ProductCode, p.ProductName, w.WarehouseName, l.Pieces,
+       l.TakenQty, l.Pieces - l.TakenQty AS MissingQty
+FROM (([dbo].[qryBatchSaleLines] AS l INNER JOIN [dbo].[SalesInvoices] AS h ON l.SalesInvoiceID = h.SalesInvoiceID)
+      INNER JOIN [dbo].[Products] AS p ON l.ProductID = p.ProductID)
+     INNER JOIN [dbo].[Warehouses] AS w ON l.WarehouseID = w.WarehouseID
+WHERE l.Pieces > l.TakenQty;
+GO
 CREATE OR ALTER VIEW [dbo].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -4175,6 +4267,98 @@ SELECT m.ProductID AS ModelID, m.ProductCode AS ModelCode, m.ProductName AS Mode
        p.ProductName, p.VariantSize, p.VariantColor, p.CurrentQuantity, p.SellingPrice, p.IsActive
 FROM [dbo].[Products] AS p INNER JOIN [dbo].[Products] AS m ON p.ParentProductID = m.ProductID;
 GO
+CREATE OR ALTER VIEW [en].[qryBatchBalance] AS
+-- رصيد كل تشغيلة = مجموع حركاتها (docs/121)
+SELECT BatchID, Sum(Quantity) AS BatchQty
+FROM [dbo].[BatchMoves]
+GROUP BY BatchID;
+GO
+CREATE OR ALTER VIEW [en].[qryBatchState] AS
+-- التشغيلات برصيدها والأيام الباقية حتى الانتهاء وأيام تنبيه الصنف (docs/121)
+SELECT b.BatchID, b.ProductID, b.WarehouseID, b.BatchNo, b.ExpiryDate, b.ProductionDate, b.ReceivedDate,
+       b.PurchaseInvoiceID, b.Notes, COALESCE(bb.BatchQty, 0) AS Remaining, DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), b.ExpiryDate) AS DaysLeft,
+       p.ExpiryAlertDays AS AlertDays
+FROM ([dbo].[ProductBatches] AS b INNER JOIN [dbo].[Products] AS p ON b.ProductID = p.ProductID)
+     LEFT JOIN [en].[qryBatchBalance] AS bb ON b.BatchID = bb.BatchID;
+GO
+CREATE OR ALTER VIEW [en].[BatchListQuery] AS
+-- التشغيلات: الصنف والمخزن والرصيد وتاريخ الانتهاء وحالته (docs/121)
+SELECT s.BatchID, s.ProductID, p.ProductCode, p.ProductName, s.WarehouseID, w.WarehouseName, s.BatchNo, s.ExpiryDate,
+       s.ProductionDate, s.ReceivedDate, pi.InvoiceNumber AS PurchaseNumber, s.Remaining, s.DaysLeft, s.AlertDays,
+       IIF(s.Remaining <= 0, N'EMPTY', IIF(s.DaysLeft < 0, N'EXPIRED', IIF(s.DaysLeft <= s.AlertDays, N'NEAR', N'OK')))
+           AS ExpiryState,
+       IIF(s.Remaining <= 0, N'Used up', IIF(s.DaysLeft < 0, N'Expired', IIF(s.DaysLeft <= s.AlertDays, N'Near expiry', N'Valid')))
+           AS StateName, s.Notes
+FROM (([en].[qryBatchState] AS s INNER JOIN [dbo].[Products] AS p ON s.ProductID = p.ProductID)
+      INNER JOIN [en].[qryLocWarehouses] AS w ON s.WarehouseID = w.WarehouseID)
+     LEFT JOIN [dbo].[PurchaseInvoices] AS pi ON s.PurchaseInvoiceID = pi.PurchaseInvoiceID;
+GO
+CREATE OR ALTER VIEW [en].[BatchStockQuery] AS
+-- التشغيلات التي لها رصيد، الأقرب انتهاءً أولًا لكل صنف (docs/121)
+SELECT q.BatchID, q.ProductID, q.ProductCode, q.ProductName, q.WarehouseID, q.WarehouseName, q.BatchNo, q.ExpiryDate,
+       q.ReceivedDate, q.PurchaseNumber, q.Remaining, q.DaysLeft, q.ExpiryState, q.StateName
+FROM [en].[BatchListQuery] AS q
+WHERE q.Remaining > 0;
+GO
+CREATE OR ALTER VIEW [en].[NearExpiryQuery] AS
+-- تشغيلات برصيد انتهت أو تنتهي خلال أيام التنبيه، الأقرب انتهاءً أولًا (docs/121)
+SELECT s.BatchID, s.ProductID, p.ProductCode, p.ProductName, s.WarehouseID, w.WarehouseName, s.BatchNo, s.ExpiryDate,
+       s.Remaining, s.DaysLeft, IIF(s.DaysLeft < 0, N'Expired', N'Near expiry') AS StateName,
+       s.Remaining * p.AverageCost AS StockValue
+FROM ([en].[qryBatchState] AS s INNER JOIN [dbo].[Products] AS p ON s.ProductID = p.ProductID)
+     INNER JOIN [en].[qryLocWarehouses] AS w ON s.WarehouseID = w.WarehouseID
+WHERE s.Remaining > 0 AND s.DaysLeft <= s.AlertDays;
+GO
+CREATE OR ALTER VIEW [en].[qryBatchFirstReceived] AS
+-- أول استلام لتشغيلات كل صنف في كل مخزن: البيع قبله لا يؤخذ من تشغيلة (docs/121)
+SELECT ProductID, WarehouseID, Min(ReceivedDate) AS FirstReceived
+FROM [dbo].[ProductBatches]
+GROUP BY ProductID, WarehouseID;
+GO
+CREATE OR ALTER VIEW [en].[qryBatchSaleTaken] AS
+-- ما أخذه كل سطر بيع من التشغيلات (docs/121)
+SELECT SalesDetailID, 0 - Sum(Quantity) AS Taken
+FROM [dbo].[BatchMoves]
+WHERE MoveType = N'SALE'
+GROUP BY SalesDetailID;
+GO
+CREATE OR ALTER VIEW [en].[qryBatchSaleLines] AS
+-- أسطر بيع الأصناف المتتبعة بالتشغيلة منذ أول استلام في مخزن الفاتورة: القطع وما أُخذ (docs/121)
+SELECT d.SalesDetailID, d.SalesInvoiceID, d.ProductID, h.WarehouseID, h.InvoiceDate, d.Quantity * d.UnitFactor AS Pieces,
+       COALESCE(t.Taken, 0) AS TakenQty
+FROM ((([dbo].[SalesInvoiceDetails] AS d INNER JOIN [dbo].[SalesInvoices] AS h ON d.SalesInvoiceID = h.SalesInvoiceID)
+       INNER JOIN [dbo].[Products] AS p ON d.ProductID = p.ProductID)
+      INNER JOIN [en].[qryBatchFirstReceived] AS f ON (d.ProductID = f.ProductID AND h.WarehouseID = f.WarehouseID))
+     LEFT JOIN [en].[qryBatchSaleTaken] AS t ON d.SalesDetailID = t.SalesDetailID
+WHERE p.HasExpiry <> 0 AND h.InvoiceDate >= f.FirstReceived;
+GO
+CREATE OR ALTER VIEW [en].[qryBatchReturnBack] AS
+-- ما عاد للتشغيلات من كل سطر مرتجع بيع (docs/121)
+SELECT ReturnDetailID, Sum(Quantity) AS BackQty
+FROM [dbo].[BatchMoves]
+WHERE MoveType = N'RETURN'
+GROUP BY ReturnDetailID;
+GO
+CREATE OR ALTER VIEW [en].[BatchMoveQuery] AS
+-- حركات التشغيلات بنوعها ومستندها: فاتورة البيع أو المرتجع أو سند الإتلاف (docs/121)
+SELECT m.MoveID, m.BatchID, m.MoveDate, m.MoveType,
+       IIF(m.MoveType = N'RECEIVE', N'Receipt', IIF(m.MoveType = N'SALE', N'Sale', IIF(m.MoveType = N'RETURN', N'Sales return', IIF(m.MoveType = N'WRITE_OFF', N'Write-off', IIF(m.MoveType = N'ADJUST', N'Adjustment', N'Transfer'))))) AS MoveName,
+       m.Quantity, COALESCE(h.InvoiceNumber, COALESCE(sr.ReturnNumber, sd.DocNumber)) AS DocRef, m.Notes
+FROM (((([dbo].[BatchMoves] AS m LEFT JOIN [dbo].[SalesInvoiceDetails] AS d ON m.SalesDetailID = d.SalesDetailID)
+        LEFT JOIN [dbo].[SalesInvoices] AS h ON d.SalesInvoiceID = h.SalesInvoiceID)
+       LEFT JOIN [dbo].[SalesReturnDetails] AS r ON m.ReturnDetailID = r.ReturnDetailID)
+      LEFT JOIN [dbo].[SalesReturns] AS sr ON r.SalesReturnID = sr.SalesReturnID)
+     LEFT JOIN [dbo].[StockDocuments] AS sd ON m.StockDocumentID = sd.StockDocumentID;
+GO
+CREATE OR ALTER VIEW [en].[BatchesMissingQuery] AS
+-- مبيعات أصناف متتبعة بالتشغيلة لم تؤخذ كل قطعها من تشغيلة سارية (docs/121)
+SELECT l.SalesDetailID, h.InvoiceNumber, h.InvoiceDate, p.ProductCode, p.ProductName, w.WarehouseName, l.Pieces,
+       l.TakenQty, l.Pieces - l.TakenQty AS MissingQty
+FROM (([en].[qryBatchSaleLines] AS l INNER JOIN [dbo].[SalesInvoices] AS h ON l.SalesInvoiceID = h.SalesInvoiceID)
+      INNER JOIN [dbo].[Products] AS p ON l.ProductID = p.ProductID)
+     INNER JOIN [en].[qryLocWarehouses] AS w ON l.WarehouseID = w.WarehouseID
+WHERE l.Pieces > l.TakenQty;
+GO
 CREATE OR ALTER VIEW [en].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -6388,5 +6572,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'e152a3ee30f1' AS Version;
+SELECT N'2b4419e2e2dc' AS Version;
 GO

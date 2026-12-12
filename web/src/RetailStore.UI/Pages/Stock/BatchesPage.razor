@@ -1,0 +1,465 @@
+@page "/batches"
+@attribute [Authorize]
+@inject BatchService Batches
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template B (docs/ui-inventory.md section 8) for frmBatches (docs/121, module 5 of docs/69): PageHeader (the reports) -> the product
+   with its two settings (tracked by batch and expiry, alert days; BatchesSaveProduct) -> StatCards -> the receipt of a batch (number,
+   expiry, production, quantity, warehouse, purchase invoice) -> EntityGrid of the batches of the product (a row picks the batch) ->
+   the actions on the batch picked (adjust with a reason, transfer, write-off, delete; asked first, ConfirmDialog) and the write-off
+   of every expired batch of a warehouse -> the moves of the batch picked. The work is BatchService = modBatches, with the permission
+   of frmBatches; the batch quantities of the sales are brought up to date (SyncBatches) when the page opens and after each action;
+   ?product= opens a product as the OpenArgs of Access. *@
+<PageHeader Title="@L.T("التشغيلات وتواريخ الانتهاء")"
+            Description="@L.T("رقم التشغيلة وتاريخ انتهائها عند الاستلام، والبيع من الأقرب انتهاءً، وتقرير قرب الانتهاء، وإتلاف المنتهي")"
+            Icon="@NavGroups.IconOf("batches")" Group="@L.T("المخازن")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Assessment" Href="/reports?report=BATCH_STOCK">
+                @L.T("أرصدة التشغيلات")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.EventBusy" Href="/reports?report=NEAR_EXPIRY">
+                @L.T("قرب الانتهاء")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.ReportProblem" Href="/reports?report=BATCHES_MISSING">
+                @L.T("مبيعات بلا تشغيلة")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="5">
+                <MudSelect T="int" Value="productId" ValueChanged="ProductChanged" Label="@L.T("الصنف")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="ProductText">
+                    @foreach (var p in products)
+                    {
+                        <MudSelectItem T="int" Value="@p.ProductID">@(p.ProductName + (p.HasExpiry ? " #" : ""))</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="4" md="3" Class="d-flex align-center">
+                <MudSwitch T="bool" @bind-Value="hasExpiry" Label="@L.T("يُتتبع بالتشغيلة وتاريخ الانتهاء")" Color="Color.Primary"
+                           Disabled="productId == 0" />
+            </MudItem>
+            <MudItem xs="6" sm="4" md="2">
+                <MudNumericField T="int" @bind-Value="alertDays" Label="@L.T("التنبيه قبل الانتهاء (أيام)")" Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num" Disabled="productId == 0" />
+            </MudItem>
+            <MudItem xs="6" sm="4" md="2" Class="d-flex align-center">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveProduct" Disabled="busy || productId == 0">
+                    @L.T("حفظ للصنف")
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (Product is { } current)
+    {
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("رصيد التشغيلات")" Icon="@Icons.Material.Outlined.Inventory2" Value="@Num(current.Remaining)" />
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("قرب الانتهاء")" Icon="@Icons.Material.Outlined.HourglassBottom" Color="Color.Warning" Value="@Num(current.Near)" />
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("منتهية")" Icon="@Icons.Material.Outlined.EventBusy" Color="Color.Error" Value="@Num(current.Expired)" />
+            </MudItem>
+        </MudGrid>
+
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("استلام تشغيلة")</MudText>
+            <MudGrid Spacing="3">
+                <MudItem xs="12" sm="6" md="3">
+                    <MudTextField T="string" @bind-Value="batchNo" Label="@L.T("رقم التشغيلة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  MaxLength="30" Class="erp-ltr" />
+                </MudItem>
+                <MudItem xs="6" sm="3" md="2">
+                    <MudDatePicker @bind-Date="expiry" Label="@L.T("تاريخ الانتهاء")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" Clearable="true" />
+                </MudItem>
+                <MudItem xs="6" sm="3" md="2">
+                    <MudDatePicker @bind-Date="production" Label="@L.T("تاريخ الإنتاج")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" Clearable="true" />
+                </MudItem>
+                <MudItem xs="6" sm="3" md="2">
+                    <MudNumericField T="decimal" @bind-Value="receiveQty" Label="@L.T("الكمية")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" Culture="@System.Globalization.CultureInfo.InvariantCulture" />
+                </MudItem>
+                <MudItem xs="6" sm="3" md="3">
+                    <MudSelect T="int" @bind-Value="warehouseId" Label="@L.T("المخزن")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Dense="true" ToStringFunc="WarehouseText">
+                        @foreach (var w in warehouses)
+                        {
+                            <MudSelectItem T="int" Value="@w.Id">@w.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4">
+                    <MudSelect T="int" @bind-Value="purchaseId" Label="@L.T("فاتورة الشراء (اختياري)")" Variant="Variant.Outlined"
+                               Margin="Margin.Dense" Dense="true" Clearable="true" ToStringFunc="PurchaseText">
+                        @foreach (var h in purchases)
+                        {
+                            <MudSelectItem T="int" Value="@h.Id">@h.Number</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6" md="2" Class="d-flex align-center">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.MoveToInbox"
+                               OnClick="Receive" Disabled="busy">
+                        @L.T("استلام التشغيلة")
+                    </MudButton>
+                </MudItem>
+                <MudItem xs="12" md="6">
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        @L.T("تاريخ الاستلام هو تاريخ فاتورة الشراء إن اخترتها، وإلا اليوم. تؤخذ مبيعات الصنف من تشغيلات مخزن الفاتورة غير المنتهية يوم البيع، الأقرب انتهاءً أولًا.")
+                    </MudText>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+
+        <EntityGrid T="BatchRow" Items="batches" Title="@L.T("تشغيلات الصنف")" Loading="busy" Filterable="false" Class="mb-4"
+                    RowClick="PickBatch" RowClass="@((r, _) => r.BatchID == batchId ? "erp-row-selected" : "")"
+                    SearchText="@(r => r.BatchNo + " " + r.WarehouseName + " " + r.PurchaseNumber)" EmptyText="@L.T("لا توجد تشغيلات.")">
+            <Columns>
+                <TemplateColumn T="BatchRow" Title="@L.T("التشغيلة")" SortBy="r => r.BatchNo">
+                    <CellTemplate><bdi dir="ltr">@context.Item.BatchNo</bdi></CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="BatchRow" TProperty="string" Property="r => r.WarehouseName" Title="@L.T("المخزن")" />
+                <TemplateColumn T="BatchRow" Title="@L.T("تاريخ الانتهاء")" SortBy="r => r.ExpiryDate">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.ExpiryDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="BatchRow" Title="@L.T("الأيام الباقية")" SortBy="r => r.DaysLeft" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate><bdi dir="ltr">@context.Item.DaysLeft</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="BatchRow" Title="@L.T("الرصيد")" SortBy="r => r.Remaining" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate><QtyText Value="context.Item.Remaining" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="BatchRow" Title="@L.T("الحالة")" SortBy="r => r.State">
+                    <CellTemplate><StatusChip Text="@L.T(StateName(context.Item.State))" Color="@StateColor(context.Item.State)" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="BatchRow" Title="@L.T("تاريخ الاستلام")" SortBy="r => r.ReceivedDate">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.ReceivedDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="BatchRow" TProperty="string" Property="r => r.PurchaseNumber ?? string.Empty" Title="@L.T("فاتورة الشراء")" />
+            </Columns>
+        </EntityGrid>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.subtitle1" Class="mb-3">@L.T("التشغيلة المختارة")</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="6" sm="3" md="2">
+                <MudNumericField T="decimal" @bind-Value="moveQty" Label="@L.T("الكمية")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" Culture="@System.Globalization.CultureInfo.InvariantCulture" />
+            </MudItem>
+            <MudItem xs="12" sm="9" md="4">
+                <MudTextField T="string" @bind-Value="reason" Label="@L.T("السبب (للتسوية والإتلاف)")" Variant="Variant.Outlined"
+                              Margin="Margin.Dense" MaxLength="200" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect T="int" @bind-Value="toWarehouseId" Label="@L.T("إلى المخزن")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                           Dense="true" Clearable="true" ToStringFunc="WarehouseText">
+                    @foreach (var w in warehouses)
+                    {
+                        <MudSelectItem T="int" Value="@w.Id">@w.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" Class="d-flex align-center gap-2 flex-wrap">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Tune" OnClick="Adjust" Disabled="busy || batchId == 0">
+                    @L.T("تسوية")
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.SwapHoriz" OnClick="Transfer" Disabled="busy || batchId == 0">
+                    @L.T("نقل لمخزن")
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.DeleteSweep" OnClick="WriteOff"
+                           Disabled="busy || batchId == 0">
+                    @L.T("إتلاف الكمية")
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="DeleteBatch"
+                           Disabled="busy || batchId == 0">
+                    @L.T("حذف التشغيلة")
+                </MudButton>
+                <MudSpacer />
+                <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.EventBusy" OnClick="WriteOffExpired"
+                           Disabled="busy">
+                    @L.T("إتلاف كل المنتهي في المخزن")
+                </MudButton>
+            </MudItem>
+            <MudItem xs="12">
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    @L.T("الإتلاف سند صرف مخزني لجهة الهالك يُرحَّل في الحال بمتوسط التكلفة، ولا يُلغى. كمية التسوية موجبة للزيادة وسالبة للنقص.")
+                </MudText>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <EntityGrid T="BatchMoveRow" Items="moves" Title="@L.T("حركات التشغيلة")" Loading="busy" Filterable="false"
+                SearchText="@(r => r.DocRef + " " + r.Notes)" EmptyText="@L.T("اختر تشغيلة لترى حركاتها.")">
+        <Columns>
+            <TemplateColumn T="BatchMoveRow" Title="@L.T("التاريخ")" SortBy="r => r.MoveDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@ErpFormat.Date(context.Item.MoveDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="BatchMoveRow" Title="@L.T("الحركة")" SortBy="r => r.MoveType">
+                <CellTemplate>@L.T(MoveName(context.Item.MoveType))</CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="BatchMoveRow" Title="@L.T("الكمية")" SortBy="r => r.Quantity" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><QtyText Value="context.Item.Quantity" /></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="BatchMoveRow" TProperty="string" Property="r => r.DocRef ?? string.Empty" Title="@L.T("المستند")" />
+            <PropertyColumn T="BatchMoveRow" TProperty="string" Property="r => r.Notes ?? string.Empty" Title="@L.T("ملاحظات")" />
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "product")] public int? ProductArg { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, hasExpiry;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Warning;
+    private int productId, alertDays, purchaseId, batchId, warehouseId = 1, toWarehouseId;
+    private decimal receiveQty, moveQty;
+    private DateTime? expiry, production;
+    private string? batchNo, reason;
+    private List<BatchProductRow> products = [];
+    private List<(int Id, string Number)> purchases = [];
+    private List<(int Id, string Name)> warehouses = [];
+    private List<BatchRow> batches = [];
+    private List<BatchMoveRow> moves = [];
+
+    private BatchProductRow? Product => products.FirstOrDefault(p => p.ProductID == productId);
+
+    private BatchRow? Picked => batches.FirstOrDefault(b => b.BatchID == batchId);
+
+    private static string Num(decimal value) => value.ToString("#,##0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+    private string ProductText(int id) => products.Where(p => p.ProductID == id).Select(p => p.ProductName).FirstOrDefault() ?? "";
+
+    private string PurchaseText(int id) => purchases.Where(h => h.Id == id).Select(h => h.Number).FirstOrDefault() ?? "";
+
+    private string WarehouseText(int id) => warehouses.Where(w => w.Id == id).Select(w => w.Name).FirstOrDefault() ?? "";
+
+    private static string StateName(string key) => WorkPages.BatchStates.Where(t => t.Key == key).Select(t => t.Name).FirstOrDefault() ?? key;
+
+    private static string MoveName(string key) => WorkPages.BatchMoveTypes.Where(t => t.Key == key).Select(t => t.Name).FirstOrDefault() ?? key;
+
+    private static Color StateColor(string key) => key switch
+    {
+        "EXPIRED" => Color.Error, "NEAR" => Color.Warning, "OK" => Color.Success, _ => Color.Default,
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Batches.OpenProblemAsync(UserInfo.EmployeeId(user));
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        await Batches.SyncAsync();
+        warehouses = await Batches.WarehousesAsync(L.English);
+        products = await Batches.ProductsAsync(L.English);
+        if (ProductArg is > 0)
+        {
+            await ProductChanged(ProductArg.Value);
+        }
+    }
+
+    /// <summary>BatchesProductPicked: its settings, its batches and the purchase invoices that have it.</summary>
+    private async Task ProductChanged(int value)
+    {
+        productId = value;
+        batchId = 0;
+        moves = [];
+        message = "";
+        hasExpiry = Product?.HasExpiry ?? false;
+        alertDays = Product?.AlertDays ?? 30;
+        purchaseId = 0;
+        await Refresh();
+    }
+
+    private async Task Refresh()
+    {
+        busy = true;
+        try
+        {
+            await Batches.SyncAsync();
+            products = await Batches.ProductsAsync(L.English);
+            if (productId > 0)
+            {
+                batches = await Batches.BatchesAsync(productId, L.English);
+                purchases = await Batches.PurchasesAsync(productId);
+            }
+            if (batches.All(b => b.BatchID != batchId))
+            {
+                batchId = 0;
+            }
+            moves = batchId > 0 ? await Batches.MovesAsync(batchId) : [];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>BatchesRefreshMoves: a row picks the batch and shows its moves.</summary>
+    private async Task PickBatch(BatchRow row)
+    {
+        batchId = row.BatchID == batchId ? 0 : row.BatchID;
+        moves = batchId > 0 ? await Batches.MovesAsync(batchId) : [];
+    }
+
+    private void Show(string text, Severity kind)
+    {
+        message = text;
+        severity = kind;
+    }
+
+    /// <summary>Runs a service call with busy set; a question (the free stock of a write-off) is asked, then the call is made again
+    /// with the answer; a refusal is shown.</summary>
+    private async Task<StockResult?> Run(Func<bool, Task<StockResult>> call)
+    {
+        StockResult r;
+        bool confirm = false;
+        while (true)
+        {
+            busy = true;
+            try
+            {
+                r = await call(confirm);
+            }
+            finally
+            {
+                busy = false;
+            }
+            if (r.Status != SaveStatus.NeedsConfirmation || confirm)
+            {
+                break;
+            }
+            if (!await ConfirmDialog.AskAsync(Dialogs, L.T("تأكيد"), L.T(r.Message), L.T("نعم"), Color.Primary))
+            {
+                return null;
+            }
+            confirm = true;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return null;
+        }
+        message = "";
+        return r;
+    }
+
+    private async Task SaveProduct()
+    {
+        if (await Run(_ => Batches.SaveSettingsAsync(UserInfo.Acting(user), productId, hasExpiry, alertDays)) is not null)
+        {
+            Show(L.T("حُفظت إعدادات الصنف."), Severity.Success);
+            await Refresh();
+        }
+    }
+
+    private async Task Receive()
+    {
+        if (await Run(_ => Batches.ReceiveAsync(UserInfo.Acting(user), productId, warehouseId > 0 ? warehouseId : null, batchNo, expiry,
+                                                production, receiveQty, purchaseId > 0 ? purchaseId : null)) is { } done)
+        {
+            Show(L.T("استُلمت التشغيلة") + " " + done.Number + ".", Severity.Success);
+            batchNo = null;
+            expiry = null;
+            production = null;
+            receiveQty = 0;
+            batchId = done.Id;
+            await Refresh();
+        }
+    }
+
+    private async Task Adjust()
+    {
+        if (await Run(_ => Batches.AdjustAsync(UserInfo.Acting(user), batchId, moveQty, reason)) is not null)
+        {
+            moveQty = 0;
+            reason = null;
+            await Refresh();
+        }
+    }
+
+    private async Task Transfer()
+    {
+        if (await Run(_ => Batches.TransferAsync(UserInfo.Acting(user), batchId, toWarehouseId > 0 ? toWarehouseId : null, moveQty)) is not null)
+        {
+            moveQty = 0;
+            await Refresh();
+        }
+    }
+
+    private async Task WriteOff()
+    {
+        string text = L.T("إتلاف الكمية من التشغيلة المختارة بسند صرف لجهة الهالك؟ لا يُلغى الإتلاف.");
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إتلاف الكمية"), text, L.T("إتلاف الكمية")))
+        {
+            return;
+        }
+        if (await Run(confirm => Batches.WriteOffAsync(UserInfo.Acting(user), batchId, moveQty, reason, confirm)) is { } done)
+        {
+            Show(L.T("أُتلفت الكمية بسند الصرف") + " " + done.Number + ".", Severity.Success);
+            moveQty = 0;
+            reason = null;
+            await Refresh();
+        }
+    }
+
+    private async Task WriteOffExpired()
+    {
+        int wh = Picked?.WarehouseID ?? warehouseId;
+        string text = L.T("إتلاف كل التشغيلات المنتهية التي لها رصيد في المخزن") + " " + WarehouseText(wh) + L.T("؟ لا يُلغى الإتلاف.");
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إتلاف المنتهي"), text, L.T("إتلاف المنتهي")))
+        {
+            return;
+        }
+        if (await Run(confirm => Batches.WriteOffExpiredAsync(UserInfo.Acting(user), wh, confirm)) is { } done)
+        {
+            Show(L.T("أُتلفت التشغيلات المنتهية بسند الصرف") + " " + done.Number + ".", Severity.Success);
+            await Refresh();
+        }
+    }
+
+    private async Task DeleteBatch()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف التشغيلة"), L.T("حذف التشغيلة المختارة؟"), L.T("حذف التشغيلة")))
+        {
+            return;
+        }
+        if (await Run(_ => Batches.DeleteAsync(UserInfo.Acting(user), batchId)) is not null)
+        {
+            batchId = 0;
+            await Refresh();
+        }
+    }
+}

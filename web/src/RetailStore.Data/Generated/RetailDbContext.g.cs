@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (107 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (109 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -72,6 +72,8 @@ public partial class RetailDbContext : DbContext
     public DbSet<InstallmentLines> InstallmentLines => Set<InstallmentLines>();
     public DbSet<LoyaltyMoves> LoyaltyMoves => Set<LoyaltyMoves>();
     public DbSet<ProductSerials> ProductSerials => Set<ProductSerials>();
+    public DbSet<ProductBatches> ProductBatches => Set<ProductBatches>();
+    public DbSet<BatchMoves> BatchMoves => Set<BatchMoves>();
     public DbSet<SerialRepairs> SerialRepairs => Set<SerialRepairs>();
     public DbSet<GiftCards> GiftCards => Set<GiftCards>();
     public DbSet<SupplierAllocations> SupplierAllocations => Set<SupplierAllocations>();
@@ -1236,6 +1238,33 @@ public partial class RetailDbContext : DbContext
             e.HasOne<PurchaseInvoices>().WithMany().HasForeignKey(x => x.PurchaseInvoiceID).HasConstraintName("FK_ProductSerials_PurchaseInvoiceID").OnDelete(DeleteBehavior.ClientSetNull);
             e.HasOne<SalesInvoices>().WithMany().HasForeignKey(x => x.SalesInvoiceID).HasConstraintName("FK_ProductSerials_SalesInvoiceID").OnDelete(DeleteBehavior.ClientSetNull);
             e.HasOne<Customers>().WithMany().HasForeignKey(x => x.CustomerID).HasConstraintName("FK_ProductSerials_CustomerID").OnDelete(DeleteBehavior.ClientSetNull);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<ProductBatches>(e =>
+        {
+            e.ToTable("ProductBatches");
+            e.HasKey(x => x.BatchID);
+            e.Property(x => x.BatchID).ValueGeneratedOnAdd();
+            e.Property(x => x.BatchNo).HasMaxLength(30).IsRequired();
+            e.Property(x => x.Notes).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => new { x.ProductID, x.WarehouseID, x.BatchNo }).HasDatabaseName("ProductBatches_UX_ProductID_WarehouseID_BatchNo").IsUnique();
+            if (!sqlServer) e.HasIndex(x => x.ExpiryDate).HasDatabaseName("ProductBatches_IX_ExpiryDate");
+            e.HasOne<Products>().WithMany().HasForeignKey(x => x.ProductID).HasConstraintName("FK_ProductBatches_ProductID").OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Warehouses>().WithMany().HasForeignKey(x => x.WarehouseID).HasConstraintName("FK_ProductBatches_WarehouseID").OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PurchaseInvoices>().WithMany().HasForeignKey(x => x.PurchaseInvoiceID).HasConstraintName("FK_ProductBatches_PurchaseInvoiceID").OnDelete(DeleteBehavior.ClientSetNull);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<BatchMoves>(e =>
+        {
+            e.ToTable("BatchMoves");
+            e.HasKey(x => x.MoveID);
+            e.Property(x => x.MoveID).ValueGeneratedOnAdd();
+            e.Property(x => x.MoveType).HasMaxLength(10).IsRequired();
+            if (sqlServer) e.Property(x => x.Quantity).HasColumnType("money"); else e.Property(x => x.Quantity).HasColumnType("NUMERIC");
+            e.Property(x => x.Notes).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => x.SalesDetailID).HasDatabaseName("BatchMoves_IX_SalesDetailID");
+            if (!sqlServer) e.HasIndex(x => x.ReturnDetailID).HasDatabaseName("BatchMoves_IX_ReturnDetailID");
+            e.HasOne<ProductBatches>().WithMany().HasForeignKey(x => x.BatchID).HasConstraintName("FK_BatchMoves_BatchID").OnDelete(DeleteBehavior.Cascade);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<SerialRepairs>(e =>

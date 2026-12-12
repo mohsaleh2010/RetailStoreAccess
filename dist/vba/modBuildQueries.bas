@@ -25,15 +25,15 @@ Private Const QUERY_NAMES As String = "qryLocAccounts1,qryLocAccounts,qryLocPaym
     "esMonthlyCost,MonthlySalesQuery,SalesByPeriodQuery,SalesByProductQuery,BestSellingProductsQuery,SalesByCategoryQuery,LeastSellingProductsQuery,qryPurchaseDocuments,PurchasesQuery,qryProductLedger,qryWarehouseStock,StockByWarehouseQuery,qryProductLastSale,StockBalanceQuery,LowStockQuery,ProductMovementQuery,qryStockMoveParty,ItemCardQuery,StockValueByWarehouseQuery,StockCountDiffQuery,SlowMovingPro" & _
     "ductsQuery,StockByCategoryQuery,StockCountQuery,qryCustomerOpening,qrySupplierOpening,qryOpeningAccountLines,qryOpeningTotals,qryCustomerLedger,qryCustomerLedgerTotals,CustomerBalanceQuery,CustomersWithDebtQuery,CustomerStatementQuery,qrySupplierLedger,qrySupplierLedgerTotals,SupplierBalanceQuery,qrySupplierFxMoves,qryLatestRateDates,qryLatestRates,qrySupplierFxTotals,SupplierFxBalanceQuery,Suppli" & _
     "erStatementQuery,qryCustomerAllocSums,qryCustomerPaymentFree,qryCustomerInvoiceAlloc,qryCustomerInvoiceReturns,qryCustomerInvoiceFree,qrySupplierAllocSums,qrySupplierPaymentFree,qrySupplierInvoiceAlloc,qrySupplierInvoiceReturns,qrySupplierInvoiceFree,qryAgingDebits,qryAgingCredits,qryAgingAllocations,qryInstallmentUpTo,qryInstallmentPlanPaid,qryInstallmentStatus,qryInstallmentPlanDue,InstallmentPl" & _
-    "anQuery,InstallmentScheduleQuery,InstallmentLateQuery,qryLoyaltyReturns,qryLoyaltyBalance,LoyaltyBalanceQuery,GiftCardQuery,qrySerialSaleLines,qrySerialSoldCount,SerialsMissingQuery,SerialListQuery,SerialRepairQuery,VariantStockQuery,ExpensesQuery,ExpensesByTypeQuery,qryProfitSales,qryProfitAdjustments,qryProfitExpenses,ProfitQuery,qryVatOutput,qryVatInputPurchases,qryVatInputExpenses,VatSummaryQu" & _
-    "ery,qryVatReturnLines,qryVatReturnTotals,qryVatReturnHead,VatReturnQuery,VatReturnQueryEG,DashboardQuery,qryRepDocs,qryRepPeriodTotals,qryRepTargetTotals,qryRepCommissionPaid,qryRepCommissionPosted,RepPerformanceQuery,RepCustomersQuery,RepCommissionBalanceQuery,CommissionSheetQuery,qryIndicatorLines,FinancialIndicatorsQuery,qryDashboardTopProducts,qryEInvoiceDocs,EInvoiceReportQuery,qrySalesDocPri" & _
-    "nt,qryPurchaseDocPrint,qryVoucherPrint,qryCashMovements,qryCashBoxTotals,CashBoxBalanceQuery,CashStatementQuery,qryCashDays,qryCashDayOpening,CashDailyQuery,qryCashBoxMoves,qryCashBoxDays,qryCashBoxDayOpening,qryCashBoxDayClosings,CashDayBookQuery,CashClosingsQuery,qryCashClosingPrint,qryCashVoucherPrint,qrySaleCost,qryReturnCost,qryStockCountValue,qryStockTransferValue,qryStockNoteValue,qryInvoic" & _
-    "edNotes,NotesNotInvoicedQuery,qryOrderLineNotes,qrySalesOrderLineStatus,qryReservedStock,ReservedStockQuery,PendingOrdersQuery,qryPurchaseOrderLineNotes,qryPurchaseOrderLineStatus,qryOnOrderStock,PurchaseSuggestQuery,PendingPurchaseOrdersQuery,QuotationListQuery,qryQuotationPrint,qryRepDayStock,qryRepDaySales,qryRepDayReturns,qryRepDayCollections,RepDaySummaryQuery,RepVisitListQuery,RouteExecution" & _
-    "Query,PriceListQuery,RepVanStockQuery,qryJournalStockTransfer,qryJournalStockNote,TransfersInTransitQuery,qryStockPartyAccounts,qryStockDocumentValue,qryJournalStockDocument,qryJournalSale,qryJournalSalesReturn,qryJournalPurchase,qryJournalPurchaseReturn,qryJournalPayments,qryJournalExpense,qryJournalCashVoucher,qryJournalStock,qryJournalOpening,qryManualEntryLines,qryJournalManual,qryYearCloseLin" & _
-    "es,qryJournalYearClose,qryJournalVatReturn,qryJournalCheque,qryAssetRevalTotals,qryAssetLastReval,qryAssetFirstCenter,qryJournalAsset,qryJournalAssetReval,qryJournalAssetTransfer,qryJournalRepShortage,qryDepreciationLines,qryJournalDepreciation,qryPayrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBankTx,qryBankItemSums,qryBankItems,qryB" & _
-    "ankTotals,BankBalanceQuery,qryAssetDepTotals,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals,AdvanceBalanceQuery,PayrollSheetQuery,InsuranceContributionsQuery,SalaryTaxQuery,ChequesQuery,JournalLinesQuery,qryJournalEntryPrint,qryTrialBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollup,TrialBalanceTreeQuery,qryIncomeMov" & _
-    "es,qryCompareMoves,qryIncomeAccounts,IncomeStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCenterProfitQuery,CostCenterAccountsQuery,qryBudgetMonths,qryBudgetPlanned,qryBudgetActual,BudgetVsActualQuery,qryBalanceAt,qryBalanceCompare,qryBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,AccountTreeQuery,qrySalesInvoiceLineTotals," & _
-    "qryPurchaseInvoiceLineTotals,qrySalesReturnedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
+    "anQuery,InstallmentScheduleQuery,InstallmentLateQuery,qryLoyaltyReturns,qryLoyaltyBalance,LoyaltyBalanceQuery,GiftCardQuery,qrySerialSaleLines,qrySerialSoldCount,SerialsMissingQuery,SerialListQuery,SerialRepairQuery,VariantStockQuery,qryBatchBalance,qryBatchState,BatchListQuery,BatchStockQuery,NearExpiryQuery,qryBatchFirstReceived,qryBatchSaleTaken,qryBatchSaleLines,qryBatchReturnBack,BatchMoveQue" & _
+    "ry,BatchesMissingQuery,ExpensesQuery,ExpensesByTypeQuery,qryProfitSales,qryProfitAdjustments,qryProfitExpenses,ProfitQuery,qryVatOutput,qryVatInputPurchases,qryVatInputExpenses,VatSummaryQuery,qryVatReturnLines,qryVatReturnTotals,qryVatReturnHead,VatReturnQuery,VatReturnQueryEG,DashboardQuery,qryRepDocs,qryRepPeriodTotals,qryRepTargetTotals,qryRepCommissionPaid,qryRepCommissionPosted,RepPerformanc" & _
+    "eQuery,RepCustomersQuery,RepCommissionBalanceQuery,CommissionSheetQuery,qryIndicatorLines,FinancialIndicatorsQuery,qryDashboardTopProducts,qryEInvoiceDocs,EInvoiceReportQuery,qrySalesDocPrint,qryPurchaseDocPrint,qryVoucherPrint,qryCashMovements,qryCashBoxTotals,CashBoxBalanceQuery,CashStatementQuery,qryCashDays,qryCashDayOpening,CashDailyQuery,qryCashBoxMoves,qryCashBoxDays,qryCashBoxDayOpening,qr" & _
+    "yCashBoxDayClosings,CashDayBookQuery,CashClosingsQuery,qryCashClosingPrint,qryCashVoucherPrint,qrySaleCost,qryReturnCost,qryStockCountValue,qryStockTransferValue,qryStockNoteValue,qryInvoicedNotes,NotesNotInvoicedQuery,qryOrderLineNotes,qrySalesOrderLineStatus,qryReservedStock,ReservedStockQuery,PendingOrdersQuery,qryPurchaseOrderLineNotes,qryPurchaseOrderLineStatus,qryOnOrderStock,PurchaseSuggest" & _
+    "Query,PendingPurchaseOrdersQuery,QuotationListQuery,qryQuotationPrint,qryRepDayStock,qryRepDaySales,qryRepDayReturns,qryRepDayCollections,RepDaySummaryQuery,RepVisitListQuery,RouteExecutionQuery,PriceListQuery,RepVanStockQuery,qryJournalStockTransfer,qryJournalStockNote,TransfersInTransitQuery,qryStockPartyAccounts,qryStockDocumentValue,qryJournalStockDocument,qryJournalSale,qryJournalSalesReturn," & _
+    "qryJournalPurchase,qryJournalPurchaseReturn,qryJournalPayments,qryJournalExpense,qryJournalCashVoucher,qryJournalStock,qryJournalOpening,qryManualEntryLines,qryJournalManual,qryYearCloseLines,qryJournalYearClose,qryJournalVatReturn,qryJournalCheque,qryAssetRevalTotals,qryAssetLastReval,qryAssetFirstCenter,qryJournalAsset,qryJournalAssetReval,qryJournalAssetTransfer,qryJournalRepShortage,qryDepreci" & _
+    "ationLines,qryJournalDepreciation,qryPayrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBankTx,qryBankItemSums,qryBankItems,qryBankTotals,BankBalanceQuery,qryAssetDepTotals,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals,AdvanceBalanceQuery,PayrollSheetQuery,InsuranceContributionsQuery,SalaryTaxQuery,ChequesQuery,Journa" & _
+    "lLinesQuery,qryJournalEntryPrint,qryTrialBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollup,TrialBalanceTreeQuery,qryIncomeMoves,qryCompareMoves,qryIncomeAccounts,IncomeStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCenterProfitQuery,CostCenterAccountsQuery,qryBudgetMonths,qryBudgetPlanned,qryBudgetActual,BudgetVsActual" & _
+    "Query,qryBalanceAt,qryBalanceCompare,qryBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,AccountTreeQuery,qrySalesInvoiceLineTotals,qryPurchaseInvoiceLineTotals,qrySalesReturnedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
 
 Private m_db As DAO.Database
 Private m_created As Long
@@ -788,6 +788,17 @@ Private Sub CreateAllQueries()
     Q_SerialListQuery
     Q_SerialRepairQuery
     Q_VariantStockQuery
+    Q_qryBatchBalance
+    Q_qryBatchState
+    Q_BatchListQuery
+    Q_BatchStockQuery
+    Q_NearExpiryQuery
+    Q_qryBatchFirstReceived
+    Q_qryBatchSaleTaken
+    Q_qryBatchSaleLines
+    Q_qryBatchReturnBack
+    Q_BatchMoveQuery
+    Q_BatchesMissingQuery
     Q_ExpensesQuery
     Q_ExpensesByTypeQuery
     Q_qryProfitSales
@@ -2171,6 +2182,126 @@ Private Sub Q_VariantStockQuery()
     s = s & "FROM Products AS p INNER JOIN Products AS m ON p.ParentProductID = m.ProductID" & vbCrLf
     s = s & "ORDER BY m.ProductName, p.VariantSize, p.VariantColor" & vbCrLf
     SaveQuery "VariantStockQuery", "√—’œ… «·„ﬁ«”«  Ê«·√·Ê«‰ ·ﬂ· „ÊœÌ· Ê”⁄—Â« (docs/120)", s
+End Sub
+
+Private Sub Q_qryBatchBalance()
+    Dim s As String
+    s = "SELECT BatchID, Sum(Quantity) AS BatchQty" & vbCrLf
+    s = s & "FROM BatchMoves" & vbCrLf
+    s = s & "GROUP BY BatchID" & vbCrLf
+    SaveQuery "qryBatchBalance", "—’Ìœ ﬂ·  ‘€Ì·… = „Ã„Ê⁄ Õ—ﬂ« Â« (docs/121)", s
+End Sub
+
+Private Sub Q_qryBatchState()
+    Dim s As String
+    s = "SELECT b.BatchID, b.ProductID, b.WarehouseID, b.BatchNo, b.ExpiryDate, b.ProductionDate, b.ReceivedDate," & vbCrLf
+    s = s & "       b.PurchaseInvoiceID, b.Notes, Nz(bb.BatchQty, 0) AS Remaining, DateDiff('d', Date(), b.ExpiryDate) AS DaysLeft," & vbCrLf
+    s = s & "       p.ExpiryAlertDays AS AlertDays" & vbCrLf
+    s = s & "FROM (ProductBatches AS b INNER JOIN Products AS p ON b.ProductID = p.ProductID)" & vbCrLf
+    s = s & "     LEFT JOIN qryBatchBalance AS bb ON b.BatchID = bb.BatchID" & vbCrLf
+    SaveQuery "qryBatchState", "«· ‘€Ì·«  »—’ÌœÂ« Ê«·√Ì«„ «·»«ﬁÌ… Õ Ï «·«‰ Â«¡ Ê√Ì«„  ‰»ÌÂ «·’‰› (docs/121)", s
+End Sub
+
+Private Sub Q_BatchListQuery()
+    Dim s As String
+    s = "SELECT s.BatchID, s.ProductID, p.ProductCode, p.ProductName, s.WarehouseID, w.WarehouseName, s.BatchNo, s.ExpiryDate," & vbCrLf
+    s = s & "       s.ProductionDate, s.ReceivedDate, pi.InvoiceNumber AS PurchaseNumber, s.Remaining, s.DaysLeft, s.AlertDays," & vbCrLf
+    s = s & "       IIf(s.Remaining <= 0, 'EMPTY', IIf(s.DaysLeft < 0, 'EXPIRED', IIf(s.DaysLeft <= s.AlertDays, 'NEAR', 'OK')))" & vbCrLf
+    s = s & "           AS ExpiryState," & vbCrLf
+    s = s & "       IIf(s.Remaining <= 0, '‰›œ ', IIf(s.DaysLeft < 0, '„‰ ÂÌ…', IIf(s.DaysLeft <= s.AlertDays, 'ﬁ—» «·«‰ Â«¡', '”«—Ì…')))" & vbCrLf
+    s = s & "           AS StateName, s.Notes" & vbCrLf
+    s = s & "FROM ((qryBatchState AS s INNER JOIN Products AS p ON s.ProductID = p.ProductID)" & vbCrLf
+    s = s & "      INNER JOIN [@Warehouses] AS w ON s.WarehouseID = w.WarehouseID)" & vbCrLf
+    s = s & "     LEFT JOIN PurchaseInvoices AS pi ON s.PurchaseInvoiceID = pi.PurchaseInvoiceID" & vbCrLf
+    s = s & "ORDER BY p.ProductName, s.ExpiryDate, s.BatchID" & vbCrLf
+    SaveQuery "BatchListQuery", "«· ‘€Ì·« : «·’‰› Ê«·„Œ“‰ Ê«·—’Ìœ Ê «—ÌŒ «·«‰ Â«¡ ÊÕ«· Â (docs/121)", s
+End Sub
+
+Private Sub Q_BatchStockQuery()
+    Dim s As String
+    s = "SELECT q.BatchID, q.ProductID, q.ProductCode, q.ProductName, q.WarehouseID, q.WarehouseName, q.BatchNo, q.ExpiryDate," & vbCrLf
+    s = s & "       q.ReceivedDate, q.PurchaseNumber, q.Remaining, q.DaysLeft, q.ExpiryState, q.StateName" & vbCrLf
+    s = s & "FROM BatchListQuery AS q" & vbCrLf
+    s = s & "WHERE q.Remaining > 0" & vbCrLf
+    s = s & "ORDER BY q.ProductName, q.ExpiryDate, q.BatchID" & vbCrLf
+    SaveQuery "BatchStockQuery", "«· ‘€Ì·«  «· Ì ·Â« —’Ìœ° «·√ﬁ—» «‰ Â«¡ √Ê·« ·ﬂ· ’‰› (docs/121)", s
+End Sub
+
+Private Sub Q_NearExpiryQuery()
+    Dim s As String
+    s = "SELECT s.BatchID, s.ProductID, p.ProductCode, p.ProductName, s.WarehouseID, w.WarehouseName, s.BatchNo, s.ExpiryDate," & vbCrLf
+    s = s & "       s.Remaining, s.DaysLeft, IIf(s.DaysLeft < 0, '„‰ ÂÌ…', 'ﬁ—» «·«‰ Â«¡') AS StateName," & vbCrLf
+    s = s & "       s.Remaining * p.AverageCost AS StockValue" & vbCrLf
+    s = s & "FROM (qryBatchState AS s INNER JOIN Products AS p ON s.ProductID = p.ProductID)" & vbCrLf
+    s = s & "     INNER JOIN [@Warehouses] AS w ON s.WarehouseID = w.WarehouseID" & vbCrLf
+    s = s & "WHERE s.Remaining > 0 AND s.DaysLeft <= s.AlertDays" & vbCrLf
+    s = s & "ORDER BY s.ExpiryDate, p.ProductName, s.BatchNo" & vbCrLf
+    SaveQuery "NearExpiryQuery", " ‘€Ì·«  »—’Ìœ «‰ Â  √Ê  ‰ ÂÌ Œ·«· √Ì«„ «· ‰»ÌÂ° «·√ﬁ—» «‰ Â«¡ √Ê·« (docs/121)", s
+End Sub
+
+Private Sub Q_qryBatchFirstReceived()
+    Dim s As String
+    s = "SELECT ProductID, WarehouseID, Min(ReceivedDate) AS FirstReceived" & vbCrLf
+    s = s & "FROM ProductBatches" & vbCrLf
+    s = s & "GROUP BY ProductID, WarehouseID" & vbCrLf
+    SaveQuery "qryBatchFirstReceived", "√Ê· «” ·«„ · ‘€Ì·«  ﬂ· ’‰› ›Ì ﬂ· „Œ“‰: «·»Ì⁄ ﬁ»·Â ·« ÌƒŒ– „‰  ‘€Ì·… (docs/121)", s
+End Sub
+
+Private Sub Q_qryBatchSaleTaken()
+    Dim s As String
+    s = "SELECT SalesDetailID, 0 - Sum(Quantity) AS Taken" & vbCrLf
+    s = s & "FROM BatchMoves" & vbCrLf
+    s = s & "WHERE MoveType = 'SALE'" & vbCrLf
+    s = s & "GROUP BY SalesDetailID" & vbCrLf
+    SaveQuery "qryBatchSaleTaken", "„« √Œ–Â ﬂ· ”ÿ— »Ì⁄ „‰ «· ‘€Ì·«  (docs/121)", s
+End Sub
+
+Private Sub Q_qryBatchSaleLines()
+    Dim s As String
+    s = "SELECT d.SalesDetailID, d.SalesInvoiceID, d.ProductID, h.WarehouseID, h.InvoiceDate, d.Quantity * d.UnitFactor AS Pieces," & vbCrLf
+    s = s & "       Nz(t.Taken, 0) AS TakenQty" & vbCrLf
+    s = s & "FROM (((SalesInvoiceDetails AS d INNER JOIN SalesInvoices AS h ON d.SalesInvoiceID = h.SalesInvoiceID)" & vbCrLf
+    s = s & "       INNER JOIN Products AS p ON d.ProductID = p.ProductID)" & vbCrLf
+    s = s & "      INNER JOIN qryBatchFirstReceived AS f ON (d.ProductID = f.ProductID AND h.WarehouseID = f.WarehouseID))" & vbCrLf
+    s = s & "     LEFT JOIN qryBatchSaleTaken AS t ON d.SalesDetailID = t.SalesDetailID" & vbCrLf
+    s = s & "WHERE p.HasExpiry <> 0 AND h.InvoiceDate >= f.FirstReceived" & vbCrLf
+    SaveQuery "qryBatchSaleLines", "√”ÿ— »Ì⁄ «·√’‰«› «·„  »⁄… »«· ‘€Ì·… „‰– √Ê· «” ·«„ ›Ì „Œ“‰ «·›« Ê—…: «·ﬁÿ⁄ Ê„« √ıŒ– (docs/121)", s
+End Sub
+
+Private Sub Q_qryBatchReturnBack()
+    Dim s As String
+    s = "SELECT ReturnDetailID, Sum(Quantity) AS BackQty" & vbCrLf
+    s = s & "FROM BatchMoves" & vbCrLf
+    s = s & "WHERE MoveType = 'RETURN'" & vbCrLf
+    s = s & "GROUP BY ReturnDetailID" & vbCrLf
+    SaveQuery "qryBatchReturnBack", "„« ⁄«œ ·· ‘€Ì·«  „‰ ﬂ· ”ÿ— „— Ã⁄ »Ì⁄ (docs/121)", s
+End Sub
+
+Private Sub Q_BatchMoveQuery()
+    Dim s As String
+    s = "SELECT m.MoveID, m.BatchID, m.MoveDate, m.MoveType," & vbCrLf
+    s = s & "       IIf(m.MoveType = 'RECEIVE', '«” ·«„', IIf(m.MoveType = 'SALE', '»Ì⁄', IIf(m.MoveType = 'RETURN', '„— Ã⁄ »Ì⁄'," & vbCrLf
+    s = s & "       IIf(m.MoveType = 'WRITE_OFF', '≈ ·«›', IIf(m.MoveType = 'ADJUST', ' ”ÊÌ…', '‰ﬁ·'))))) AS MoveName," & vbCrLf
+    s = s & "       m.Quantity, Nz(h.InvoiceNumber, Nz(sr.ReturnNumber, sd.DocNumber)) AS DocRef, m.Notes" & vbCrLf
+    s = s & "FROM ((((BatchMoves AS m LEFT JOIN SalesInvoiceDetails AS d ON m.SalesDetailID = d.SalesDetailID)" & vbCrLf
+    s = s & "        LEFT JOIN SalesInvoices AS h ON d.SalesInvoiceID = h.SalesInvoiceID)" & vbCrLf
+    s = s & "       LEFT JOIN SalesReturnDetails AS r ON m.ReturnDetailID = r.ReturnDetailID)" & vbCrLf
+    s = s & "      LEFT JOIN SalesReturns AS sr ON r.SalesReturnID = sr.SalesReturnID)" & vbCrLf
+    s = s & "     LEFT JOIN StockDocuments AS sd ON m.StockDocumentID = sd.StockDocumentID" & vbCrLf
+    s = s & "ORDER BY m.MoveDate DESC, m.MoveID DESC" & vbCrLf
+    SaveQuery "BatchMoveQuery", "Õ—ﬂ«  «· ‘€Ì·«  »‰Ê⁄Â« Ê„” ‰œÂ«: ›« Ê—… «·»Ì⁄ √Ê «·„— Ã⁄ √Ê ”‰œ «·≈ ·«› (docs/121)", s
+End Sub
+
+Private Sub Q_BatchesMissingQuery()
+    Dim s As String
+    s = "SELECT l.SalesDetailID, h.InvoiceNumber, h.InvoiceDate, p.ProductCode, p.ProductName, w.WarehouseName, l.Pieces," & vbCrLf
+    s = s & "       l.TakenQty, l.Pieces - l.TakenQty AS MissingQty" & vbCrLf
+    s = s & "FROM ((qryBatchSaleLines AS l INNER JOIN SalesInvoices AS h ON l.SalesInvoiceID = h.SalesInvoiceID)" & vbCrLf
+    s = s & "      INNER JOIN Products AS p ON l.ProductID = p.ProductID)" & vbCrLf
+    s = s & "     INNER JOIN [@Warehouses] AS w ON l.WarehouseID = w.WarehouseID" & vbCrLf
+    s = s & "WHERE l.Pieces > l.TakenQty" & vbCrLf
+    s = s & "ORDER BY h.InvoiceDate DESC, h.InvoiceNumber" & vbCrLf
+    SaveQuery "BatchesMissingQuery", "„»Ì⁄«  √’‰«› „  »⁄… »«· ‘€Ì·… ·„  ƒŒ– ﬂ· ﬁÿ⁄Â« „‰  ‘€Ì·… ”«—Ì… (docs/121)", s
 End Sub
 
 Private Sub Q_ExpensesQuery()

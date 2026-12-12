@@ -23,6 +23,7 @@ public static partial class AppData
         ["frmBankTx"] = "BANKS",
         ["frmBanks"] = "BANKS",
         ["frmBarcodeLabels"] = "PRODUCTS",
+        ["frmBatches"] = "BATCHES",
         ["frmBudget"] = "BUDGET",
         ["frmCafeItem"] = "SALES_POS",
         ["frmCafePOS"] = "SALES_POS",

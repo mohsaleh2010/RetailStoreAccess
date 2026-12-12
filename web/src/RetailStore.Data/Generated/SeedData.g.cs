@@ -62,7 +62,7 @@ public static partial class SeedData
             new Roles { RoleID = 2, RoleCode = "MANAGER", RoleName = "مدير", Description = "المبيعات والمشتريات والمخزون والتقارير", RoleNameEn = "Manager" },
             new Roles { RoleID = 3, RoleCode = "CASHIER", RoleName = "كاشير", Description = "المبيعات والعملاء فقط", RoleNameEn = "Cashier" }
         );
-        // Permissions: 52 rows
+        // Permissions: 53 rows
         db.Permissions.AddRange(
             new Permissions { PermissionKey = "SALES_POS", PermissionName = "نقطة البيع", ModuleName = "المبيعات", SortOrder = (short)10, PermissionNameEn = "Point of sale", ModuleNameEn = "Sales" },
             new Permissions { PermissionKey = "SALES_VIEW", PermissionName = "عرض وإعادة طباعة الفواتير", ModuleName = "المبيعات", SortOrder = (short)11, PermissionNameEn = "View and reprint invoices", ModuleNameEn = "Sales" },
@@ -86,6 +86,7 @@ public static partial class SeedData
             new Permissions { PermissionKey = "PRODUCTS", PermissionName = "إدارة المنتجات والأسعار", ModuleName = "المخزون", SortOrder = (short)50, PermissionNameEn = "Manage products and prices", ModuleNameEn = "Inventory" },
             new Permissions { PermissionKey = "INVENTORY_ADJUST", PermissionName = "إضافة وخصم مخزون يدوي", ModuleName = "المخزون", SortOrder = (short)51, PermissionNameEn = "Manual stock addition and deduction", ModuleNameEn = "Inventory" },
             new Permissions { PermissionKey = "SERIALS", PermissionName = "الأرقام التسلسلية والضمان والصيانة", ModuleName = "المخزون", SortOrder = (short)53, PermissionNameEn = "Serial numbers, warranty and repairs", ModuleNameEn = "Inventory" },
+            new Permissions { PermissionKey = "BATCHES", PermissionName = "التشغيلات وتواريخ الانتهاء والإتلاف", ModuleName = "المخزون", SortOrder = (short)53, PermissionNameEn = "Batches, expiry dates and write-offs", ModuleNameEn = "Inventory" },
             new Permissions { PermissionKey = "STOCK_COUNT", PermissionName = "الجرد", ModuleName = "المخزون", SortOrder = (short)52, PermissionNameEn = "Stock count", ModuleNameEn = "Inventory" },
             new Permissions { PermissionKey = "STOCK_TRANSFER", PermissionName = "التحويل بين المخازن: الإرسال والاستلام", ModuleName = "المخزون", SortOrder = (short)53, PermissionNameEn = "Transfers between warehouses: sending and receiving", ModuleNameEn = "Inventory" },
             new Permissions { PermissionKey = "STOCK_DOCS", PermissionName = "سندات الصرف والاستلام المخزني وجهاتها", ModuleName = "المخزون", SortOrder = (short)54, PermissionNameEn = "Stock issue and receipt vouchers and their parties", ModuleNameEn = "Inventory" },
@@ -117,7 +118,7 @@ public static partial class SeedData
             new Permissions { PermissionKey = "AUDIT_LOG", PermissionName = "سجل التدقيق: من أضاف أو عدّل أو حذف، والقيم قبل وبعد", ModuleName = "النظام", SortOrder = (short)83, PermissionNameEn = "Audit trail: who added, edited or deleted, with the values before and after", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "EINVOICE", PermissionName = "الفاتورة الإلكترونية: المتابعة وإعادة الإرسال", ModuleName = "المبيعات", SortOrder = (short)16, PermissionNameEn = "E-invoicing: follow-up and resending", ModuleNameEn = "Sales" }
         );
-        // RolePermissions: 101 rows
+        // RolePermissions: 103 rows
         db.RolePermissions.AddRange(
             new RolePermissions { RoleID = 1, PermissionKey = "SALES_POS" },
             new RolePermissions { RoleID = 1, PermissionKey = "SALES_VIEW" },
@@ -141,6 +142,7 @@ public static partial class SeedData
             new RolePermissions { RoleID = 1, PermissionKey = "PRODUCTS" },
             new RolePermissions { RoleID = 1, PermissionKey = "INVENTORY_ADJUST" },
             new RolePermissions { RoleID = 1, PermissionKey = "SERIALS" },
+            new RolePermissions { RoleID = 1, PermissionKey = "BATCHES" },
             new RolePermissions { RoleID = 1, PermissionKey = "STOCK_COUNT" },
             new RolePermissions { RoleID = 1, PermissionKey = "STOCK_TRANSFER" },
             new RolePermissions { RoleID = 1, PermissionKey = "STOCK_DOCS" },
@@ -192,6 +194,7 @@ public static partial class SeedData
             new RolePermissions { RoleID = 2, PermissionKey = "PRODUCTS" },
             new RolePermissions { RoleID = 2, PermissionKey = "INVENTORY_ADJUST" },
             new RolePermissions { RoleID = 2, PermissionKey = "SERIALS" },
+            new RolePermissions { RoleID = 2, PermissionKey = "BATCHES" },
             new RolePermissions { RoleID = 2, PermissionKey = "STOCK_COUNT" },
             new RolePermissions { RoleID = 2, PermissionKey = "STOCK_TRANSFER" },
             new RolePermissions { RoleID = 2, PermissionKey = "STOCK_DOCS" },
@@ -225,7 +228,7 @@ public static partial class SeedData
         db.Employees.AddRange(
             new Employees { EmployeeID = 1, EmployeeName = "مدير النظام", JobTitle = "مدير النظام", Username = "admin", RoleID = 1, MaxDiscountPercent = 1m, MustChangePassword = true, IsActive = true }
         );
-        // Screens: 91 rows
+        // Screens: 92 rows
         db.Screens.AddRange(
             new Screens { ScreenName = "frmPOS", ScreenTitle = "نقطة البيع (المحلات)", ModuleName = "المبيعات", SortOrder = (short)10, PermissionKey = "SALES_POS", HasAdd = true, HasEdit = false, HasDelete = false, ScreenTitleEn = "Point of sale (shops)", ModuleNameEn = "Sales" },
             new Screens { ScreenName = "frmTouchPOS", ScreenTitle = "نقطة البيع (المطاعم)", ModuleName = "المبيعات", SortOrder = (short)20, PermissionKey = "SALES_POS", HasAdd = true, HasEdit = false, HasDelete = false, ScreenTitleEn = "Point of sale (restaurants)", ModuleNameEn = "Sales" },
@@ -317,7 +320,8 @@ public static partial class SeedData
             new Screens { ScreenName = "frmInstallments", ScreenTitle = "البيع بالتقسيط", ModuleName = "العملاء", SortOrder = (short)880, PermissionKey = "INSTALLMENTS", HasAdd = true, HasEdit = false, HasDelete = true, ScreenTitleEn = "Instalment sales", ModuleNameEn = "Customers" },
             new Screens { ScreenName = "frmLoyalty", ScreenTitle = "نقاط الولاء وبطاقات الهدايا", ModuleName = "العملاء", SortOrder = (short)890, PermissionKey = "LOYALTY", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Loyalty points and gift cards", ModuleNameEn = "Customers" },
             new Screens { ScreenName = "frmSerials", ScreenTitle = "الأرقام التسلسلية والضمان", ModuleName = "المخزون", SortOrder = (short)900, PermissionKey = "SERIALS", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Serial numbers and warranty", ModuleNameEn = "Inventory" },
-            new Screens { ScreenName = "frmProductVariants", ScreenTitle = "المقاسات والألوان", ModuleName = "المخزون", SortOrder = (short)910, PermissionKey = "PRODUCTS", HasAdd = true, HasEdit = true, HasDelete = false, ScreenTitleEn = "Sizes and colours", ModuleNameEn = "Inventory" }
+            new Screens { ScreenName = "frmBatches", ScreenTitle = "التشغيلات وتواريخ الانتهاء", ModuleName = "المخزون", SortOrder = (short)910, PermissionKey = "BATCHES", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Batches and expiry dates", ModuleNameEn = "Inventory" },
+            new Screens { ScreenName = "frmProductVariants", ScreenTitle = "المقاسات والألوان", ModuleName = "المخزون", SortOrder = (short)920, PermissionKey = "PRODUCTS", HasAdd = true, HasEdit = true, HasDelete = false, ScreenTitleEn = "Sizes and colours", ModuleNameEn = "Inventory" }
         );
         // Categories: 1 rows
         db.Categories.AddRange(

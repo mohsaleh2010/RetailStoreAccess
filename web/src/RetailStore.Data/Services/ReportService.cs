@@ -57,6 +57,11 @@ public sealed class ReportService(IDbContextFactory<RetailDbContext> factory, Pe
             return ReportResult.Fail(null, "اختر تقريرًا من القائمة أولًا.");
         }
         int emp = user.EmployeeID;
+        if (BatchService.ReportSyncs(r.Key))
+        {
+            await using var bdb = await factory.CreateDbContextAsync();
+            await BatchService.SyncAsync(bdb);     // the batch quantities of the sales and returns (modBatches.SyncBatches)
+        }
         if (r.Has('$') && !await permissions.HasPermissionAsync(emp, "REPORTS_PROFIT"))
         {
             return ReportResult.Fail(r, "هذا التقرير يعرض التكلفة والأرباح ويحتاج صلاحية «تقارير الأرباح والضريبة».");

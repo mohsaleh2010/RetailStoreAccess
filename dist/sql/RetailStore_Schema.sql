@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  107 tables, 1379 fields, 172 indexes, 249 relationships, 481 seed rows
+  109 tables, 1403 fields, 176 indexes, 253 relationships, 485 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -425,6 +425,8 @@ IF OBJECT_ID(N'dbo.Products', N'U') IS NULL
         [ParentProductID] INT NULL,
         [VariantSize] NVARCHAR(20) NULL,
         [VariantColor] NVARCHAR(30) NULL,
+        [HasExpiry] BIT NOT NULL CONSTRAINT [DF_Products_HasExpiry] DEFAULT (0),
+        [ExpiryAlertDays] SMALLINT NULL CONSTRAINT [DF_Products_ExpiryAlertDays] DEFAULT (30),
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_Products] PRIMARY KEY ([ProductID])
     );
@@ -1181,6 +1183,38 @@ IF OBJECT_ID(N'dbo.ProductSerials', N'U') IS NULL
         [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_ProductSerials_CreatedAt] DEFAULT (GETDATE()),
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_ProductSerials] PRIMARY KEY ([SerialID])
+    );
+IF OBJECT_ID(N'dbo.ProductBatches', N'U') IS NULL
+    CREATE TABLE [dbo].[ProductBatches] (
+        [BatchID] INT IDENTITY(1,1) NOT NULL,
+        [ProductID] INT NOT NULL,
+        [WarehouseID] INT NOT NULL CONSTRAINT [DF_ProductBatches_WarehouseID] DEFAULT (1),
+        [BatchNo] NVARCHAR(30) NOT NULL,
+        [ExpiryDate] DATETIME NOT NULL,
+        [ProductionDate] DATETIME NULL,
+        [ReceivedDate] DATETIME NOT NULL CONSTRAINT [DF_ProductBatches_ReceivedDate] DEFAULT (CONVERT(DATETIME, CONVERT(DATE, GETDATE()))),
+        [PurchaseInvoiceID] INT NULL,
+        [Notes] NVARCHAR(255) NULL,
+        [EmployeeID] INT NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_ProductBatches_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_ProductBatches] PRIMARY KEY ([BatchID])
+    );
+IF OBJECT_ID(N'dbo.BatchMoves', N'U') IS NULL
+    CREATE TABLE [dbo].[BatchMoves] (
+        [MoveID] INT IDENTITY(1,1) NOT NULL,
+        [BatchID] INT NOT NULL,
+        [MoveType] NVARCHAR(10) NOT NULL,
+        [MoveDate] DATETIME NOT NULL CONSTRAINT [DF_BatchMoves_MoveDate] DEFAULT (GETDATE()),
+        [Quantity] MONEY NOT NULL,
+        [SalesDetailID] INT NULL,
+        [ReturnDetailID] INT NULL,
+        [StockDocumentID] INT NULL,
+        [Notes] NVARCHAR(255) NULL,
+        [EmployeeID] INT NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_BatchMoves_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_BatchMoves] PRIMARY KEY ([MoveID])
     );
 IF OBJECT_ID(N'dbo.SerialRepairs', N'U') IS NULL
     CREATE TABLE [dbo].[SerialRepairs] (
@@ -2582,6 +2616,10 @@ IF COL_LENGTH(N'dbo.Products', N'VariantSize') IS NULL
     ALTER TABLE [dbo].[Products] ADD [VariantSize] NVARCHAR(20) NULL;
 IF COL_LENGTH(N'dbo.Products', N'VariantColor') IS NULL
     ALTER TABLE [dbo].[Products] ADD [VariantColor] NVARCHAR(30) NULL;
+IF COL_LENGTH(N'dbo.Products', N'HasExpiry') IS NULL
+    ALTER TABLE [dbo].[Products] ADD [HasExpiry] BIT NOT NULL CONSTRAINT [DF_Products_HasExpiry] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Products', N'ExpiryAlertDays') IS NULL
+    ALTER TABLE [dbo].[Products] ADD [ExpiryAlertDays] SMALLINT NULL CONSTRAINT [DF_Products_ExpiryAlertDays] DEFAULT (30);
 IF COL_LENGTH(N'dbo.Products', N'RowVer') IS NULL
     ALTER TABLE [dbo].[Products] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.ProductUnits', N'ProductUnitID') IS NULL
@@ -3780,6 +3818,54 @@ IF COL_LENGTH(N'dbo.ProductSerials', N'CreatedAt') IS NULL
     ALTER TABLE [dbo].[ProductSerials] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_ProductSerials_CreatedAt] DEFAULT (GETDATE());
 IF COL_LENGTH(N'dbo.ProductSerials', N'RowVer') IS NULL
     ALTER TABLE [dbo].[ProductSerials] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.ProductBatches', N'BatchID') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] ADD [BatchID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.ProductBatches', N'ProductID') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] ADD [ProductID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.ProductBatches', N'WarehouseID') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] ADD [WarehouseID] INT NOT NULL CONSTRAINT [DF_ProductBatches_WarehouseID] DEFAULT (1);
+IF COL_LENGTH(N'dbo.ProductBatches', N'BatchNo') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] ADD [BatchNo] NVARCHAR(30) NOT NULL;
+IF COL_LENGTH(N'dbo.ProductBatches', N'ExpiryDate') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] ADD [ExpiryDate] DATETIME NOT NULL;
+IF COL_LENGTH(N'dbo.ProductBatches', N'ProductionDate') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] ADD [ProductionDate] DATETIME NULL;
+IF COL_LENGTH(N'dbo.ProductBatches', N'ReceivedDate') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] ADD [ReceivedDate] DATETIME NOT NULL CONSTRAINT [DF_ProductBatches_ReceivedDate] DEFAULT (CONVERT(DATETIME, CONVERT(DATE, GETDATE())));
+IF COL_LENGTH(N'dbo.ProductBatches', N'PurchaseInvoiceID') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] ADD [PurchaseInvoiceID] INT NULL;
+IF COL_LENGTH(N'dbo.ProductBatches', N'Notes') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] ADD [Notes] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.ProductBatches', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] ADD [EmployeeID] INT NULL;
+IF COL_LENGTH(N'dbo.ProductBatches', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_ProductBatches_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.ProductBatches', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.BatchMoves', N'MoveID') IS NULL
+    ALTER TABLE [dbo].[BatchMoves] ADD [MoveID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.BatchMoves', N'BatchID') IS NULL
+    ALTER TABLE [dbo].[BatchMoves] ADD [BatchID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.BatchMoves', N'MoveType') IS NULL
+    ALTER TABLE [dbo].[BatchMoves] ADD [MoveType] NVARCHAR(10) NOT NULL;
+IF COL_LENGTH(N'dbo.BatchMoves', N'MoveDate') IS NULL
+    ALTER TABLE [dbo].[BatchMoves] ADD [MoveDate] DATETIME NOT NULL CONSTRAINT [DF_BatchMoves_MoveDate] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.BatchMoves', N'Quantity') IS NULL
+    ALTER TABLE [dbo].[BatchMoves] ADD [Quantity] MONEY NOT NULL;
+IF COL_LENGTH(N'dbo.BatchMoves', N'SalesDetailID') IS NULL
+    ALTER TABLE [dbo].[BatchMoves] ADD [SalesDetailID] INT NULL;
+IF COL_LENGTH(N'dbo.BatchMoves', N'ReturnDetailID') IS NULL
+    ALTER TABLE [dbo].[BatchMoves] ADD [ReturnDetailID] INT NULL;
+IF COL_LENGTH(N'dbo.BatchMoves', N'StockDocumentID') IS NULL
+    ALTER TABLE [dbo].[BatchMoves] ADD [StockDocumentID] INT NULL;
+IF COL_LENGTH(N'dbo.BatchMoves', N'Notes') IS NULL
+    ALTER TABLE [dbo].[BatchMoves] ADD [Notes] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.BatchMoves', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[BatchMoves] ADD [EmployeeID] INT NULL;
+IF COL_LENGTH(N'dbo.BatchMoves', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[BatchMoves] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_BatchMoves_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.BatchMoves', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[BatchMoves] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairID') IS NULL
     ALTER TABLE [dbo].[SerialRepairs] ADD [RepairID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairNumber') IS NULL
@@ -5078,6 +5164,9 @@ ALTER TABLE [dbo].[Products] WITH CHECK ADD CONSTRAINT [CK_Products_SizePriceL] 
 IF OBJECT_ID(N'dbo.CK_Products_ReorderQuantity', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Products] DROP CONSTRAINT [CK_Products_ReorderQuantity];
 ALTER TABLE [dbo].[Products] WITH CHECK ADD CONSTRAINT [CK_Products_ReorderQuantity] CHECK ([ReorderQuantity] >=0);
+IF OBJECT_ID(N'dbo.CK_Products_ExpiryAlertDays', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Products] DROP CONSTRAINT [CK_Products_ExpiryAlertDays];
+ALTER TABLE [dbo].[Products] WITH CHECK ADD CONSTRAINT [CK_Products_ExpiryAlertDays] CHECK ([ExpiryAlertDays] >=0);
 IF OBJECT_ID(N'dbo.CK_ProductUnits_UnitFactor', N'C') IS NOT NULL
     ALTER TABLE [dbo].[ProductUnits] DROP CONSTRAINT [CK_ProductUnits_UnitFactor];
 ALTER TABLE [dbo].[ProductUnits] WITH CHECK ADD CONSTRAINT [CK_ProductUnits_UnitFactor] CHECK (([UnitFactor] >0 AND [UnitFactor] <>1));
@@ -5636,6 +5725,12 @@ ALTER TABLE [dbo].[LoyaltyMoves] WITH CHECK ADD CONSTRAINT [CK_LoyaltyMoves_Poin
 IF OBJECT_ID(N'dbo.CK_ProductSerials_Status', N'C') IS NOT NULL
     ALTER TABLE [dbo].[ProductSerials] DROP CONSTRAINT [CK_ProductSerials_Status];
 ALTER TABLE [dbo].[ProductSerials] WITH CHECK ADD CONSTRAINT [CK_ProductSerials_Status] CHECK ([Status] IN (N'IN_STOCK',N'SOLD'));
+IF OBJECT_ID(N'dbo.CK_BatchMoves_MoveType', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[BatchMoves] DROP CONSTRAINT [CK_BatchMoves_MoveType];
+ALTER TABLE [dbo].[BatchMoves] WITH CHECK ADD CONSTRAINT [CK_BatchMoves_MoveType] CHECK ([MoveType] IN (N'RECEIVE',N'SALE',N'RETURN',N'WRITE_OFF',N'ADJUST',N'TRANSFER'));
+IF OBJECT_ID(N'dbo.CK_BatchMoves_Quantity', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[BatchMoves] DROP CONSTRAINT [CK_BatchMoves_Quantity];
+ALTER TABLE [dbo].[BatchMoves] WITH CHECK ADD CONSTRAINT [CK_BatchMoves_Quantity] CHECK ([Quantity] <>0);
 IF OBJECT_ID(N'dbo.CK_SerialRepairs_Status', N'C') IS NOT NULL
     ALTER TABLE [dbo].[SerialRepairs] DROP CONSTRAINT [CK_SerialRepairs_Status];
 ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [CK_SerialRepairs_Status] CHECK ([Status] IN (N'OPEN',N'DONE',N'DELIVERED'));
@@ -6196,6 +6291,14 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SerialNo' AND object_
     CREATE INDEX [IX_SerialNo] ON [dbo].[ProductSerials] ([SerialNo]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SalesInvoiceID' AND object_id = OBJECT_ID(N'dbo.ProductSerials'))
     CREATE INDEX [IX_SalesInvoiceID] ON [dbo].[ProductSerials] ([SalesInvoiceID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_ProductID_WarehouseID_BatchNo' AND object_id = OBJECT_ID(N'dbo.ProductBatches'))
+    CREATE UNIQUE INDEX [UX_ProductID_WarehouseID_BatchNo] ON [dbo].[ProductBatches] ([ProductID], [WarehouseID], [BatchNo]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ExpiryDate' AND object_id = OBJECT_ID(N'dbo.ProductBatches'))
+    CREATE INDEX [IX_ExpiryDate] ON [dbo].[ProductBatches] ([ExpiryDate]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SalesDetailID' AND object_id = OBJECT_ID(N'dbo.BatchMoves'))
+    CREATE INDEX [IX_SalesDetailID] ON [dbo].[BatchMoves] ([SalesDetailID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ReturnDetailID' AND object_id = OBJECT_ID(N'dbo.BatchMoves'))
+    CREATE INDEX [IX_ReturnDetailID] ON [dbo].[BatchMoves] ([ReturnDetailID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_RepairNumber' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
     CREATE UNIQUE INDEX [UX_RepairNumber] ON [dbo].[SerialRepairs] ([RepairNumber]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SerialID' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
@@ -6454,7 +6557,7 @@ BEGIN
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (2, N'MANAGER', N'مدير', N'المبيعات والمشتريات والمخزون والتقارير');
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (3, N'CASHIER', N'كاشير', N'المبيعات والعملاء فقط');
 END;
--- Permissions: 52 rows (the missing ones)
+-- Permissions: 53 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SALES_POS')
     BEGIN
@@ -6655,6 +6758,15 @@ BEGIN
         BEGIN
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SERIALS');
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'SERIALS');
+        END
+    END
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'BATCHES')
+    BEGIN
+        INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'BATCHES', N'التشغيلات وتواريخ الانتهاء والإتلاف', N'المخزون', 53);
+        IF EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
+        BEGIN
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'BATCHES');
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'BATCHES');
         END
     END
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'STOCK_COUNT')
@@ -6922,7 +7034,7 @@ BEGIN
         END
     END
 END;
--- RolePermissions: 101 rows (an empty table)
+-- RolePermissions: 103 rows (an empty table)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
 BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SALES_POS');
@@ -6947,6 +7059,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PRODUCTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'INVENTORY_ADJUST');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SERIALS');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'BATCHES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'STOCK_COUNT');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'STOCK_TRANSFER');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'STOCK_DOCS');
@@ -6998,6 +7111,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PRODUCTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'INVENTORY_ADJUST');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'SERIALS');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'BATCHES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'STOCK_COUNT');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'STOCK_TRANSFER');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'STOCK_DOCS');
@@ -7034,7 +7148,7 @@ BEGIN
     INSERT INTO [dbo].[Employees] ([EmployeeID], [EmployeeName], [JobTitle], [Username], [RoleID], [MaxDiscountPercent], [MustChangePassword], [IsActive]) VALUES (1, N'مدير النظام', N'مدير النظام', N'admin', 1, 1, 1, 1);
 END;
 SET IDENTITY_INSERT [dbo].[Employees] OFF;
--- Screens: 91 rows (the missing ones)
+-- Screens: 92 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPOS')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPOS', N'نقطة البيع (المحلات)', N'المبيعات', 10, N'SALES_POS', 1, 0, 0);
@@ -7216,8 +7330,10 @@ BEGIN
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmLoyalty', N'نقاط الولاء وبطاقات الهدايا', N'العملاء', 890, N'LOYALTY', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmSerials')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSerials', N'الأرقام التسلسلية والضمان', N'المخزون', 900, N'SERIALS', 1, 1, 1);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmBatches')
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBatches', N'التشغيلات وتواريخ الانتهاء', N'المخزون', 910, N'BATCHES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmProductVariants')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmProductVariants', N'المقاسات والألوان', N'المخزون', 910, N'PRODUCTS', 1, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmProductVariants', N'المقاسات والألوان', N'المخزون', 920, N'PRODUCTS', 1, 1, 0);
 END;
 -- Categories: 1 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[Categories] ON;
@@ -7808,6 +7924,7 @@ UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Receipt vouchers' WHERE [P
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Instalment sales: plans and collection' WHERE [PermissionKey] = N'INSTALLMENTS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Loyalty points and gift cards' WHERE [PermissionKey] = N'LOYALTY' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Serial numbers, warranty and repairs' WHERE [PermissionKey] = N'SERIALS' AND [PermissionNameEn] IS NULL;
+UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Batches, expiry dates and write-offs' WHERE [PermissionKey] = N'BATCHES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase invoices' WHERE [PermissionKey] = N'PURCHASES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase returns' WHERE [PermissionKey] = N'PURCHASE_RETURN' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = N'PURCHASE_ORDERS' AND [PermissionNameEn] IS NULL;
@@ -7884,6 +8001,7 @@ UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Discount coupons' WHERE [ScreenNa
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Instalment sales' WHERE [ScreenName] = N'frmInstallments' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Loyalty points and gift cards' WHERE [ScreenName] = N'frmLoyalty' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Serial numbers and warranty' WHERE [ScreenName] = N'frmSerials' AND [ScreenTitleEn] IS NULL;
+UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Batches and expiry dates' WHERE [ScreenName] = N'frmBatches' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Sizes and colours' WHERE [ScreenName] = N'frmProductVariants' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock and manual moves' WHERE [ScreenName] = N'frmInventory' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock count' WHERE [ScreenName] = N'frmStockCount' AND [ScreenTitleEn] IS NULL;
@@ -8293,6 +8411,14 @@ IF OBJECT_ID(N'dbo.FK_ProductSerials_SalesInvoiceID', N'F') IS NULL
     ALTER TABLE [dbo].[ProductSerials] WITH CHECK ADD CONSTRAINT [FK_ProductSerials_SalesInvoiceID] FOREIGN KEY ([SalesInvoiceID]) REFERENCES [dbo].[SalesInvoices] ([SalesInvoiceID]);
 IF OBJECT_ID(N'dbo.FK_ProductSerials_CustomerID', N'F') IS NULL
     ALTER TABLE [dbo].[ProductSerials] WITH CHECK ADD CONSTRAINT [FK_ProductSerials_CustomerID] FOREIGN KEY ([CustomerID]) REFERENCES [dbo].[Customers] ([CustomerID]);
+IF OBJECT_ID(N'dbo.FK_ProductBatches_ProductID', N'F') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] WITH CHECK ADD CONSTRAINT [FK_ProductBatches_ProductID] FOREIGN KEY ([ProductID]) REFERENCES [dbo].[Products] ([ProductID]);
+IF OBJECT_ID(N'dbo.FK_ProductBatches_WarehouseID', N'F') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] WITH CHECK ADD CONSTRAINT [FK_ProductBatches_WarehouseID] FOREIGN KEY ([WarehouseID]) REFERENCES [dbo].[Warehouses] ([WarehouseID]);
+IF OBJECT_ID(N'dbo.FK_ProductBatches_PurchaseInvoiceID', N'F') IS NULL
+    ALTER TABLE [dbo].[ProductBatches] WITH CHECK ADD CONSTRAINT [FK_ProductBatches_PurchaseInvoiceID] FOREIGN KEY ([PurchaseInvoiceID]) REFERENCES [dbo].[PurchaseInvoices] ([PurchaseInvoiceID]);
+IF OBJECT_ID(N'dbo.FK_BatchMoves_BatchID', N'F') IS NULL
+    ALTER TABLE [dbo].[BatchMoves] WITH CHECK ADD CONSTRAINT [FK_BatchMoves_BatchID] FOREIGN KEY ([BatchID]) REFERENCES [dbo].[ProductBatches] ([BatchID]) ON DELETE CASCADE;
 IF OBJECT_ID(N'dbo.FK_SerialRepairs_SerialID', N'F') IS NULL
     ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [FK_SerialRepairs_SerialID] FOREIGN KEY ([SerialID]) REFERENCES [dbo].[ProductSerials] ([SerialID]);
 IF OBJECT_ID(N'dbo.FK_GiftCards_CustomerID', N'F') IS NULL
@@ -8570,5 +8696,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (107 tables, 1379 fields, 172 indexes, 249 relationships, 481 seed rows).';
+PRINT N'RetailStore schema: done (109 tables, 1403 fields, 176 indexes, 253 relationships, 485 seed rows).';
 GO

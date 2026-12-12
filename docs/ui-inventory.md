@@ -129,6 +129,7 @@
 | 102 | `/loyalty` | `Pages/Sales/LoyaltyPage.razor` | مبيعات | B (الإعدادات، ثلاث بطاقات، أرصدة العملاء، الاستبدال والتعديل، حركات العميل بإلغاء الاستبدال، بيع بطاقة هدية وقائمة البطاقات) | 4 | ✅ نقاط الولاء `docs/118` (بانتظار الموافقة) |
 | 103 | `/serials` | `Pages/Stock/SerialsPage.razor` | مخازن | B (الصنف وإعداده، ثلاث بطاقات، الأرقام سطرًا سطرًا مع الاستلام والربط بفاتورة البيع، جدول الأرقام بحالة الضمان، البحث والإرجاع والحذف، طلبات الصيانة بدورتها) | 3 | ✅ الأرقام التسلسلية `docs/119` (بانتظار الموافقة) |
 | 104 | `/product-variants` | `Pages/Stock/ProductVariantsPage.razor` | مخازن | B (الموديل والموديلات أولًا، ثلاث بطاقات، المقاسات والألوان بفاصلة أو سطر مع الإنشاء، جدول المقاسات بأرصدتها وأسعارها، سعر واحد لكل المقاسات) | 3 | ✅ المقاسات والألوان `docs/120` (بانتظار الموافقة) |
+| 105 | `/batches` | `Pages/Stock/BatchesPage.razor` | مخازن | B (الصنف وإعداداه، ثلاث بطاقات، استلام تشغيلة، جدول التشغيلات بأرصدتها وحالتها، تسوية ونقل وإتلاف وحذف للمختارة وإتلاف كل المنتهي، حركات التشغيلة) | 3 | ✅ التشغيلات وتواريخ الانتهاء `docs/121` (بانتظار الموافقة) |
 
 مكونات وتخطيط الويب: `Layout/MainLayout.razor` (44)، `Layout/NavMenu.razor` (40)، `Layout/MustChangePasswordGuard.razor`، `Components/DataScreen.razor` (421، الشاشة العامة للبيانات الأساسية)، `Components/QrImage.razor`، `Components/RedirectToLogin.razor`، `RetailStore.Web/Components/Layout/AccountLayout.razor` و`ReconnectModal.razor`.
 

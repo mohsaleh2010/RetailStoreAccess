@@ -706,6 +706,10 @@ public partial class Products
     public string? VariantSize { get; set; }
     /// <summary>اللون</summary>
     public string? VariantColor { get; set; }
+    /// <summary>يُتتبع بالتشغيلة وتاريخ الانتهاء</summary>
+    public bool HasExpiry { get; set; }
+    /// <summary>التنبيه قبل الانتهاء (أيام)</summary>
+    public short? ExpiryAlertDays { get; set; } = (short)30;
 }
 
 /// <summary>وحدات الأصناف: الوحدات الأكبر للصنف (docs/72): كرتونة أو علبة = عدد من وحدته الصغرى (Products.UnitID)، ولها باركودها وسعرها. المخزون والتكلفة بالوحدة الصغرى دائمًا؛ سطر البيع أو الشراء بأي وحدة يحفظ كميتها وسعرها ومعاملها.</summary>
@@ -2013,6 +2017,60 @@ public partial class ProductSerials
     public int? CustomerID { get; set; }
     /// <summary>الضمان حتى</summary>
     public DateTime? WarrantyUntil { get; set; }
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>الموظف</summary>
+    public int? EmployeeID { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>التشغيلات: تشغيلة صنف يُتتبع بالتشغيلة وتاريخ الانتهاء في مخزن (docs/121): رقمها وتاريخ انتهائها وتاريخ استلامها (تاريخ فاتورة الشراء إن اختيرت). رصيدها مجموع حركاتها في BatchMoves؛ البيع يأخذ من الأقرب انتهاءً (FEFO).</summary>
+public partial class ProductBatches
+{
+    /// <summary>رقم داخلي</summary>
+    public int BatchID { get; set; }
+    /// <summary>الصنف</summary>
+    public int ProductID { get; set; }
+    /// <summary>المخزن</summary>
+    public int WarehouseID { get; set; } = 1;
+    /// <summary>رقم التشغيلة</summary>
+    public string BatchNo { get; set; } = "";
+    /// <summary>تاريخ الانتهاء</summary>
+    public DateTime ExpiryDate { get; set; }
+    /// <summary>تاريخ الإنتاج</summary>
+    public DateTime? ProductionDate { get; set; }
+    /// <summary>تاريخ الاستلام</summary>
+    public DateTime ReceivedDate { get; set; } = DateTime.Today;
+    /// <summary>فاتورة الشراء</summary>
+    public int? PurchaseInvoiceID { get; set; }
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>الموظف</summary>
+    public int? EmployeeID { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>حركات التشغيلات: حركة كمية على تشغيلة (docs/121): RECEIVE استلام (+)، SALE بيع بالأقرب انتهاءً (-، سطر فاتورة البيع)، RETURN مرتجع بيع (+، يعود لتشغيلة البيع)، WRITE_OFF إتلاف (-، سند الصرف لجهة الهالك)، ADJUST تسوية بسبب (±)، TRANSFER نقل لمخزن آخر (- ثم +). حركات البيع والمرتجع تكتبها SyncBatches بعد المستند، لا ترحيل البيع.</summary>
+public partial class BatchMoves
+{
+    /// <summary>رقم داخلي</summary>
+    public int MoveID { get; set; }
+    /// <summary>التشغيلة</summary>
+    public int BatchID { get; set; }
+    /// <summary>نوع الحركة</summary>
+    public string MoveType { get; set; } = "";
+    /// <summary>تاريخ الحركة</summary>
+    public DateTime MoveDate { get; set; } = DateTime.Now;
+    /// <summary>الكمية (+ داخل، - خارج)</summary>
+    public decimal Quantity { get; set; }
+    /// <summary>سطر فاتورة البيع</summary>
+    public int? SalesDetailID { get; set; }
+    /// <summary>سطر مرتجع البيع</summary>
+    public int? ReturnDetailID { get; set; }
+    /// <summary>سند الإتلاف</summary>
+    public int? StockDocumentID { get; set; }
     /// <summary>ملاحظات</summary>
     public string? Notes { get; set; }
     /// <summary>الموظف</summary>

@@ -361,9 +361,11 @@ def layout_inventory() -> FormModel:
                    "ForeColor": Sym("CLR_PRIMARY")}))
     m.add(Control("label", "lblProductStock", px, cm(3.15), pw, cm(0.6),
                   {"Caption": " ", "FontSize": 10, "ForeColor": Sym("CLR_TEXT")}))
-    m.add(Control("label", "lblManualCap", px, cm(4.0), pw, cm(0.6),
+    m.add(Control("label", "lblManualCap", px, cm(4.0), pw - cm(3.6), cm(0.6),
                   {"Caption": "حركة يدوية على المنتج المحدد", "FontSize": 11, "FontBold": True,
                    "ForeColor": Sym("CLR_MUTED")}))
+    button(m, "btnBatches", "التشغيلات والانتهاء", px + pw - cm(3.4), cm(3.95), "secondary", w=cm(3.4), h=cm(0.65),
+           call='OpenScreen "frmBatches", 0, Nz(Me!lstProducts.Value, 0)')
     c = m.add(Control("combo", "cboMoveType", px, cm(5.25), cm(5.6), cm(0.8),
                       {"RowSource": MANUAL_TYPE_ROWS, "ColumnCount": 2, "ColumnWidths": "0;5"},
                       events=["AfterUpdate"]))

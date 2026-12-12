@@ -1471,6 +1471,84 @@ SELECT m.ProductID AS ModelID, m.ProductCode AS ModelCode, m.ProductName AS Mode
 FROM Products AS p INNER JOIN Products AS m ON p.ParentProductID = m.ProductID
 ORDER BY m.ProductName, p.VariantSize, p.VariantColor"""),
 
+    # ============================================================= BATCHES AND EXPIRY (docs/121)
+    Query("qryBatchBalance", "رصيد كل تشغيلة = مجموع حركاتها (docs/121)", """
+SELECT BatchID, Sum(Quantity) AS BatchQty
+FROM BatchMoves
+GROUP BY BatchID"""),
+    Query("qryBatchState", "التشغيلات برصيدها والأيام الباقية حتى الانتهاء وأيام تنبيه الصنف (docs/121)", """
+SELECT b.BatchID, b.ProductID, b.WarehouseID, b.BatchNo, b.ExpiryDate, b.ProductionDate, b.ReceivedDate,
+       b.PurchaseInvoiceID, b.Notes, Nz(bb.BatchQty, 0) AS Remaining, DateDiff('d', Date(), b.ExpiryDate) AS DaysLeft,
+       p.ExpiryAlertDays AS AlertDays
+FROM (ProductBatches AS b INNER JOIN Products AS p ON b.ProductID = p.ProductID)
+     LEFT JOIN qryBatchBalance AS bb ON b.BatchID = bb.BatchID"""),
+    Query("BatchListQuery", "التشغيلات: الصنف والمخزن والرصيد وتاريخ الانتهاء وحالته (docs/121)", """
+SELECT s.BatchID, s.ProductID, p.ProductCode, p.ProductName, s.WarehouseID, w.WarehouseName, s.BatchNo, s.ExpiryDate,
+       s.ProductionDate, s.ReceivedDate, pi.InvoiceNumber AS PurchaseNumber, s.Remaining, s.DaysLeft, s.AlertDays,
+       IIf(s.Remaining <= 0, 'EMPTY', IIf(s.DaysLeft < 0, 'EXPIRED', IIf(s.DaysLeft <= s.AlertDays, 'NEAR', 'OK')))
+           AS ExpiryState,
+       IIf(s.Remaining <= 0, 'نفدت', IIf(s.DaysLeft < 0, 'منتهية', IIf(s.DaysLeft <= s.AlertDays, 'قرب الانتهاء', 'سارية')))
+           AS StateName, s.Notes
+FROM ((qryBatchState AS s INNER JOIN Products AS p ON s.ProductID = p.ProductID)
+      INNER JOIN [@Warehouses] AS w ON s.WarehouseID = w.WarehouseID)
+     LEFT JOIN PurchaseInvoices AS pi ON s.PurchaseInvoiceID = pi.PurchaseInvoiceID
+ORDER BY p.ProductName, s.ExpiryDate, s.BatchID"""),
+    Query("BatchStockQuery", "التشغيلات التي لها رصيد، الأقرب انتهاءً أولًا لكل صنف (docs/121)", """
+SELECT q.BatchID, q.ProductID, q.ProductCode, q.ProductName, q.WarehouseID, q.WarehouseName, q.BatchNo, q.ExpiryDate,
+       q.ReceivedDate, q.PurchaseNumber, q.Remaining, q.DaysLeft, q.ExpiryState, q.StateName
+FROM BatchListQuery AS q
+WHERE q.Remaining > 0
+ORDER BY q.ProductName, q.ExpiryDate, q.BatchID"""),
+    Query("NearExpiryQuery", "تشغيلات برصيد انتهت أو تنتهي خلال أيام التنبيه، الأقرب انتهاءً أولًا (docs/121)", """
+SELECT s.BatchID, s.ProductID, p.ProductCode, p.ProductName, s.WarehouseID, w.WarehouseName, s.BatchNo, s.ExpiryDate,
+       s.Remaining, s.DaysLeft, IIf(s.DaysLeft < 0, 'منتهية', 'قرب الانتهاء') AS StateName,
+       s.Remaining * p.AverageCost AS StockValue
+FROM (qryBatchState AS s INNER JOIN Products AS p ON s.ProductID = p.ProductID)
+     INNER JOIN [@Warehouses] AS w ON s.WarehouseID = w.WarehouseID
+WHERE s.Remaining > 0 AND s.DaysLeft <= s.AlertDays
+ORDER BY s.ExpiryDate, p.ProductName, s.BatchNo"""),
+    Query("qryBatchFirstReceived", "أول استلام لتشغيلات كل صنف في كل مخزن: البيع قبله لا يؤخذ من تشغيلة (docs/121)", """
+SELECT ProductID, WarehouseID, Min(ReceivedDate) AS FirstReceived
+FROM ProductBatches
+GROUP BY ProductID, WarehouseID"""),
+    Query("qryBatchSaleTaken", "ما أخذه كل سطر بيع من التشغيلات (docs/121)", """
+SELECT SalesDetailID, 0 - Sum(Quantity) AS Taken
+FROM BatchMoves
+WHERE MoveType = 'SALE'
+GROUP BY SalesDetailID"""),
+    Query("qryBatchSaleLines", "أسطر بيع الأصناف المتتبعة بالتشغيلة منذ أول استلام في مخزن الفاتورة: القطع وما أُخذ (docs/121)", """
+SELECT d.SalesDetailID, d.SalesInvoiceID, d.ProductID, h.WarehouseID, h.InvoiceDate, d.Quantity * d.UnitFactor AS Pieces,
+       Nz(t.Taken, 0) AS TakenQty
+FROM (((SalesInvoiceDetails AS d INNER JOIN SalesInvoices AS h ON d.SalesInvoiceID = h.SalesInvoiceID)
+       INNER JOIN Products AS p ON d.ProductID = p.ProductID)
+      INNER JOIN qryBatchFirstReceived AS f ON (d.ProductID = f.ProductID AND h.WarehouseID = f.WarehouseID))
+     LEFT JOIN qryBatchSaleTaken AS t ON d.SalesDetailID = t.SalesDetailID
+WHERE p.HasExpiry <> 0 AND h.InvoiceDate >= f.FirstReceived"""),
+    Query("qryBatchReturnBack", "ما عاد للتشغيلات من كل سطر مرتجع بيع (docs/121)", """
+SELECT ReturnDetailID, Sum(Quantity) AS BackQty
+FROM BatchMoves
+WHERE MoveType = 'RETURN'
+GROUP BY ReturnDetailID"""),
+    Query("BatchMoveQuery", "حركات التشغيلات بنوعها ومستندها: فاتورة البيع أو المرتجع أو سند الإتلاف (docs/121)", """
+SELECT m.MoveID, m.BatchID, m.MoveDate, m.MoveType,
+       IIf(m.MoveType = 'RECEIVE', 'استلام', IIf(m.MoveType = 'SALE', 'بيع', IIf(m.MoveType = 'RETURN', 'مرتجع بيع',
+       IIf(m.MoveType = 'WRITE_OFF', 'إتلاف', IIf(m.MoveType = 'ADJUST', 'تسوية', 'نقل'))))) AS MoveName,
+       m.Quantity, Nz(h.InvoiceNumber, Nz(sr.ReturnNumber, sd.DocNumber)) AS DocRef, m.Notes
+FROM ((((BatchMoves AS m LEFT JOIN SalesInvoiceDetails AS d ON m.SalesDetailID = d.SalesDetailID)
+        LEFT JOIN SalesInvoices AS h ON d.SalesInvoiceID = h.SalesInvoiceID)
+       LEFT JOIN SalesReturnDetails AS r ON m.ReturnDetailID = r.ReturnDetailID)
+      LEFT JOIN SalesReturns AS sr ON r.SalesReturnID = sr.SalesReturnID)
+     LEFT JOIN StockDocuments AS sd ON m.StockDocumentID = sd.StockDocumentID
+ORDER BY m.MoveDate DESC, m.MoveID DESC"""),
+    Query("BatchesMissingQuery", "مبيعات أصناف متتبعة بالتشغيلة لم تؤخذ كل قطعها من تشغيلة سارية (docs/121)", """
+SELECT l.SalesDetailID, h.InvoiceNumber, h.InvoiceDate, p.ProductCode, p.ProductName, w.WarehouseName, l.Pieces,
+       l.TakenQty, l.Pieces - l.TakenQty AS MissingQty
+FROM ((qryBatchSaleLines AS l INNER JOIN SalesInvoices AS h ON l.SalesInvoiceID = h.SalesInvoiceID)
+      INNER JOIN Products AS p ON l.ProductID = p.ProductID)
+     INNER JOIN [@Warehouses] AS w ON l.WarehouseID = w.WarehouseID
+WHERE l.Pieces > l.TakenQty
+ORDER BY h.InvoiceDate DESC, h.InvoiceNumber"""),
+
     # ============================================================= EXPENSES
     Query("ExpensesQuery", "المصروفات خلال فترة", f"""
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,

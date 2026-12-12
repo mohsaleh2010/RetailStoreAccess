@@ -20,10 +20,11 @@ class RelationDefinitionTests(unittest.TestCase):
         self.rels = R.relations()
 
     def test_count_and_names(self):
-        self.assertEqual(len(self.rels), 249)   # + ProductUnits (2) and the line units (4), docs/72; price lists (4), docs/73;
+        self.assertEqual(len(self.rels), 253)   # + ProductUnits (2) and the line units (4), docs/72; price lists (4), docs/73;
         # purchase orders (6, the recorder unenforced), docs/74; quotations (5, the recorder unenforced), docs/75;
         # promotions and coupons (5), docs/114; instalment plans (3, the recorder unenforced), docs/115;
-        # loyalty moves (3) and gift cards (2), docs/118; product serials (4) and repairs (1), docs/119
+        # loyalty moves (3) and gift cards (2), docs/118; product serials (4) and repairs (1), docs/119;
+        # product batches (3) and their moves (1), docs/121
         names = [r.name for r in self.rels]
         self.assertEqual(len(names), len(set(names)))
         for n in names:
@@ -49,7 +50,7 @@ class RelationDefinitionTests(unittest.TestCase):
             ("StockTransfers", "StockTransferLines"),
             ("StockDocuments", "StockDocumentLines"), ("StockNotes", "StockNoteLines"), ("SalesOrders", "SalesOrderLines"),
             ("PriceLists", "PriceListItems"), ("PurchaseOrders", "PurchaseOrderLines"),
-            ("InstallmentPlans", "InstallmentLines"),
+            ("InstallmentPlans", "InstallmentLines"), ("ProductBatches", "BatchMoves"),
             ("Quotations", "QuotationLines"),
             ("Roles", "RolePermissions"),
             ("Permissions", "RolePermissions"),

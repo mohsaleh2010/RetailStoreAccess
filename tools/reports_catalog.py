@@ -199,6 +199,26 @@ LIST_SPECS: List[ListSpec] = [
         Col("العميل", "CustomerName", 3.2), Col("العطل", "Problem", 3.6), Col("الضمان", "WarrantyText", 2.2),
         Col("الحالة", "StatusName", 2.2), Col("التكلفة", "Cost", 2.0, MONEY, True)],
         [("ReceivedDate", True), ("RepairNumber", False)], landscape=True, no_data="لا توجد طلبات صيانة."),
+    ListSpec("BATCH_STOCK", [
+        Col("الصنف", "ProductName", 5.0, grow=True), Col("المخزن", "WarehouseName", 2.8), Col("التشغيلة", "BatchNo", 2.8),
+        Col("تاريخ الانتهاء", "=GDate([ExpiryDate])", 2.3), Col("الأيام الباقية", "DaysLeft", 2.0, INT),
+        Col("الرصيد", "Remaining", 2.0, QTY, True), Col("الحالة", "StateName", 2.4),
+        Col("فاتورة الشراء", "PurchaseNumber", 2.6)],
+        [("ProductName", False), ("ExpiryDate", False)], landscape=True, no_data="لا توجد تشغيلات لها رصيد."),
+    ListSpec("NEAR_EXPIRY", [
+        Col("تاريخ الانتهاء", "=GDate([ExpiryDate])", 2.3), Col("الأيام الباقية", "DaysLeft", 2.0, INT),
+        Col("الصنف", "ProductName", 5.0, grow=True), Col("المخزن", "WarehouseName", 2.8), Col("التشغيلة", "BatchNo", 2.8),
+        Col("الرصيد", "Remaining", 2.0, QTY, True), Col("قيمة الرصيد", "StockValue", 2.6, MONEY, True),
+        Col("الحالة", "StateName", 2.4)],
+        [("ExpiryDate", False), ("ProductName", False)], landscape=True,
+        no_data="لا توجد تشغيلات منتهية أو قريبة الانتهاء."),
+    ListSpec("BATCHES_MISSING", [
+        Col("رقم الفاتورة", "InvoiceNumber", 2.6), Col("التاريخ", "=GDate([InvoiceDate])", 2.2),
+        Col("الصنف", "ProductName", 5.0, grow=True), Col("المخزن", "WarehouseName", 2.8),
+        Col("القطع", "Pieces", 1.8, QTY), Col("من التشغيلات", "TakenQty", 2.2, QTY),
+        Col("الناقص", "MissingQty", 1.8, QTY, True)],
+        [("InvoiceDate", True), ("InvoiceNumber", False)], landscape=True,
+        no_data="كل مبيعات الأصناف المتتبعة أُخذت من تشغيلاتها."),
     ListSpec("VARIANT_STOCK", [
         Col("الموديل", "ModelName", 5.0, grow=True), Col("المقاس", "VariantSize", 2.2), Col("اللون", "VariantColor", 2.6),
         Col("الكود", "ProductCode", 2.8), Col("الرصيد", "CurrentQuantity", 2.2, QTY, True),

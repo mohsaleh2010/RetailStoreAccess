@@ -481,6 +481,7 @@ TABLES: List[Table] = [
             ("PRODUCTS", "إدارة المنتجات والأسعار", "المخزون", 50),
             ("INVENTORY_ADJUST", "إضافة وخصم مخزون يدوي", "المخزون", 51),
             ("SERIALS", "الأرقام التسلسلية والضمان والصيانة", "المخزون", 53),
+            ("BATCHES", "التشغيلات وتواريخ الانتهاء والإتلاف", "المخزون", 53),
             ("STOCK_COUNT", "الجرد", "المخزون", 52),
             ("STOCK_TRANSFER", "التحويل بين المخازن: الإرسال والاستلام", "المخزون", 53),
             ("STOCK_DOCS", "سندات الصرف والاستلام المخزني وجهاتها", "المخزون", 54),
@@ -956,6 +957,10 @@ TABLES: List[Table] = [
             long_("ParentProductID", "الموديل", note="بدون علاقة: الصنف الأب لمقاس أو لون (docs/120)"),
             text("VariantSize", 20, "المقاس"),
             text("VariantColor", 30, "اللون"),
+            # batches and expiry (docs/121)
+            bool_("HasExpiry", "يُتتبع بالتشغيلة وتاريخ الانتهاء", "False"),
+            int_("ExpiryAlertDays", "التنبيه قبل الانتهاء (أيام)", default="30", rule=">=0",
+                 rule_text="أيام التنبيه لا تكون سالبة"),
         ],
         pk=["ProductID"],
         indexes=[ux("ProductCode"), ux("Barcode", ignore_nulls=True), ix("ProductName"), ix("ParentProductID")],
@@ -1913,6 +1918,51 @@ TABLES: List[Table] = [
         ],
         pk=["SerialID"],
         indexes=[ux("ProductID", "SerialNo"), ix("SerialNo"), ix("SalesInvoiceID")],
+    ),
+
+    Table(
+        "ProductBatches", "التشغيلات",
+        "تشغيلة صنف يُتتبع بالتشغيلة وتاريخ الانتهاء في مخزن (docs/121): رقمها وتاريخ انتهائها وتاريخ استلامها (تاريخ "
+        "فاتورة الشراء إن اختيرت). رصيدها مجموع حركاتها في BatchMoves؛ البيع يأخذ من الأقرب انتهاءً (FEFO).",
+        [
+            auto("BatchID", "رقم داخلي"),
+            long_("ProductID", "الصنف", required=True, fk="Products.ProductID"),
+            long_("WarehouseID", "المخزن", required=True, default="1", fk="Warehouses.WarehouseID"),
+            text("BatchNo", 30, "رقم التشغيلة", required=True),
+            date_("ExpiryDate", "تاريخ الانتهاء", required=True, default=None),
+            date_("ProductionDate", "تاريخ الإنتاج", required=False, default=None),
+            date_("ReceivedDate", "تاريخ الاستلام", required=True, default="Date()"),
+            long_("PurchaseInvoiceID", "فاتورة الشراء", fk="PurchaseInvoices.PurchaseInvoiceID"),
+            text("Notes", 255, "ملاحظات"),
+            long_("EmployeeID", "الموظف", note="بدون علاقة"),
+            created_at(),
+        ],
+        pk=["BatchID"],
+        indexes=[ux("ProductID", "WarehouseID", "BatchNo"), ix("ExpiryDate")],
+    ),
+
+    Table(
+        "BatchMoves", "حركات التشغيلات",
+        "حركة كمية على تشغيلة (docs/121): RECEIVE استلام (+)، SALE بيع بالأقرب انتهاءً (-، سطر فاتورة البيع)، RETURN "
+        "مرتجع بيع (+، يعود لتشغيلة البيع)، WRITE_OFF إتلاف (-، سند الصرف لجهة الهالك)، ADJUST تسوية بسبب (±)، "
+        "TRANSFER نقل لمخزن آخر (- ثم +). حركات البيع والمرتجع تكتبها SyncBatches بعد المستند، لا ترحيل البيع.",
+        [
+            auto("MoveID", "رقم داخلي"),
+            long_("BatchID", "التشغيلة", required=True, fk="ProductBatches.BatchID", cascade=True),
+            text("MoveType", 10, "نوع الحركة", required=True,
+                 rule='In ("RECEIVE","SALE","RETURN","WRITE_OFF","ADJUST","TRANSFER")',
+                 rule_text="النوع: استلام أو بيع أو مرتجع أو إتلاف أو تسوية أو نقل"),
+            datetime_("MoveDate", "تاريخ الحركة", required=True, default="Now()"),
+            qty("Quantity", "الكمية (+ داخل، - خارج)", rule="<>0", rule_text="كمية الحركة لا تكون صفرًا", default=None),
+            long_("SalesDetailID", "سطر فاتورة البيع", note="بدون علاقة"),
+            long_("ReturnDetailID", "سطر مرتجع البيع", note="بدون علاقة"),
+            long_("StockDocumentID", "سند الإتلاف", note="بدون علاقة"),
+            text("Notes", 255, "ملاحظات"),
+            long_("EmployeeID", "الموظف", note="بدون علاقة"),
+            created_at(),
+        ],
+        pk=["MoveID"],
+        indexes=[ix("SalesDetailID"), ix("ReturnDetailID")],
     ),
 
     Table(
@@ -3150,6 +3200,7 @@ SCREEN_LIST = [
     ("frmInstallments", "البيع بالتقسيط", "العملاء", "INSTALLMENTS", True, False, True),
     ("frmLoyalty", "نقاط الولاء وبطاقات الهدايا", "العملاء", "LOYALTY", True, True, True),
     ("frmSerials", "الأرقام التسلسلية والضمان", "المخزون", "SERIALS", True, True, True),
+    ("frmBatches", "التشغيلات وتواريخ الانتهاء", "المخزون", "BATCHES", True, True, True),
     ("frmProductVariants", "المقاسات والألوان", "المخزون", "PRODUCTS", True, True, False),
 ]
 
