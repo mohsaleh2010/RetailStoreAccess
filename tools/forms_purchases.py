@@ -343,17 +343,18 @@ def layout_inventory() -> FormModel:
                   {"Caption": " ", "FontSize": 10, "FontBold": True, "ForeColor": Sym("CLR_MUTED")}))
     bx = cm(0.4)
     for name, caption, style, w, call in [
-            ("btnStockCount", "الجرد", "secondary", 2.6, 'OpenScreen "frmStockCount", 7'),
+            ("btnStockCount", "الجرد", "secondary", 2.2, 'OpenScreen "frmStockCount", 7'),
             ("btnPurchase", "فاتورة مشتريات", "secondary", 3.6, 'OpenScreen "frmPurchaseInvoice", 7'),
             ("btnPurchaseOrders", "أوامر الشراء", "secondary", 3.4, 'OpenScreen "frmPurchaseOrder"'),
-            ("btnStockReport", "تقرير المخزون", "secondary", 3.4,
+            ("btnStockReport", "تقرير المخزون", "secondary", 3.2,
              'OpenReportOrQuery "rptStockBalance", "StockBalanceQuery", ""'),
             ("btnLabels", "طباعة باركود", "secondary", 3.4,
              'OpenScreen "frmBarcodeLabels", 0, Me!lstProducts.Value'),
-            ("btnWarehouses", "المخازن", "secondary", 2.6, 'OpenScreen "frmWarehouses"'),
+            ("btnWarehouses", "المخازن", "secondary", 2.2, 'OpenScreen "frmWarehouses"'),
             ("btnTransfer", "تحويل مخزني", "secondary", 3.0, 'OpenScreen "frmStockTransfer"'),
             ("btnStockDocs", "صرف واستلام", "secondary", 3.0, 'OpenScreen "frmStockDocument"'),
-            ("btnStockNotes", "الأذونات", "secondary", 2.4, 'OpenScreen "frmStockNote"')]:
+            ("btnStockNotes", "الأذونات", "secondary", 2.2, 'OpenScreen "frmStockNote"'),
+            ("btnAssembly", "التجميع", "secondary", 2.2, 'OpenScreen "frmAssembly", 0, Nz(Me!lstProducts.Value, 0)')]:
         button(m, name, caption, bx, cm(16.6), style, w=cm(w), h=cm(1.1), call=call)
         bx += cm(w) + cm(0.2)
 
@@ -395,7 +396,7 @@ def layout_inventory() -> FormModel:
            call='OpenScreen "frmProductVariants", 0, Nz(Me!lstProducts.Value, 0)')
     m.add(Control("list", "lstMoves", px, cm(8.5), pw, cm(7.8),
                   {"ColumnCount": 5, "ColumnWidths": "2.6;2.6;1.8;2;2.4", "ColumnHeads": True}))
-    button(m, "btnClose", "إغلاق", px + pw - cm(3.0), cm(16.6), "secondary", w=cm(3.0), h=cm(1.1),
+    button(m, "btnClose", "إغلاق", px + pw - cm(2.4), cm(16.6), "secondary", w=cm(2.4), h=cm(1.1),
            call="DoCmd.Close acForm, Me.Name")
     m.form_events = ["Load"]
     m.code = (["Private Sub Form_Load()", "    InventoryLoad Me", "End Sub",

@@ -798,7 +798,7 @@ SCREEN_PERMISSIONS = {
     "frmPeriodClosing": "PERIOD_CLOSE", "frmFiscalPeriods": "PERIOD_CLOSE", "frmVatReturn": "VAT_RETURN", "frmOpeningBalances": "OPENING_BALANCES",
     "frmOpeningCustomers": "OPENING_BALANCES", "frmOpeningSuppliers": "OPENING_BALANCES",
     "frmOpeningBoxes": "OPENING_BALANCES", "frmOpeningBanks": "OPENING_BALANCES", "frmOpeningStock": "OPENING_BALANCES",
-    "frmAging": "REPORTS", "frmAllocation": "CUSTOMER_PAYMENTS", "frmInstallments": "INSTALLMENTS", "frmLoyalty": "LOYALTY", "frmSerials": "SERIALS", "frmBatches": "BATCHES", "frmLandedCosts": "LANDED_COSTS", "frmProductVariants": "PRODUCTS",
+    "frmAging": "REPORTS", "frmAllocation": "CUSTOMER_PAYMENTS", "frmInstallments": "INSTALLMENTS", "frmLoyalty": "LOYALTY", "frmSerials": "SERIALS", "frmBatches": "BATCHES", "frmLandedCosts": "LANDED_COSTS", "frmAssembly": "ASSEMBLY", "frmProductVariants": "PRODUCTS",
     "frmBanks": "BANKS", "frmBankTx": "BANKS", "frmBankRecon": "BANKS", "frmCheques": "CHEQUES",
     "frmAssets": "FIXED_ASSETS", "frmDepreciation": "FIXED_ASSETS", "frmAssetChanges": "FIXED_ASSETS",
     "frmPayroll": "PAYROLL", "frmEmployeePay": "PAYROLL", "frmSalaryTaxBrackets": "PAYROLL", "frmCostCenters": "JOURNAL", "frmBudget": "BUDGET",
@@ -924,6 +924,8 @@ REPORTS: List[ReportEntry] = [
     ReportEntry("LANDED_COST_ITEMS", "أثر تكاليف الاستيراد على تكلفة الأصناف", "LandedCostItemsQuery", "rptLandedCostItems",
                 "Ps"),
     ReportEntry("VARIANT_STOCK", "أرصدة المقاسات والألوان", "VariantStockQuery", "rptVariantStock"),
+    ReportEntry("ASSEMBLY_ORDERS", "أوامر التجميع المرحَّلة وتكلفتها", "AssemblyReportQuery", "rptAssemblyOrders", "Prw$"),
+    ReportEntry("PRODUCT_COMPONENTS", "مكونات الأصناف وتكلفتها التقديرية", "ProductComponentQuery", "rptProductComponents", "r$"),
     ReportEntry("STOCK_COUNT_DIFF", "فروقات الجرد المرحّلة لكل مخزن", "StockCountDiffQuery", "rptStockCountDiff",
                 "Dw", "CountDate"),
     ReportEntry("LOW_STOCK", "المنتجات منخفضة المخزون", "LowStockQuery", "rptLowStock"),
@@ -987,7 +989,7 @@ REPORT_GROUPS: List[Tuple[str, List[str]]] = [
     ("المخزون", ["STOCK", "STOCK_WAREHOUSE", "STOCK_VALUE_WAREHOUSE", "TRANSFERS_IN_TRANSIT", "NOTES_NOT_INVOICED",
                  "RESERVED_STOCK", "STOCK_COUNT_DIFF", "LOW_STOCK", "ITEM_CARD", "PRODUCT_MOVEMENT", "SLOW_MOVING",
                  "STOCK_BY_CATEGORY", "SERIALS", "SERIALS_MISSING", "SERIAL_REPAIRS", "BATCH_STOCK", "NEAR_EXPIRY",
-                 "BATCHES_MISSING", "VARIANT_STOCK"]),
+                 "BATCHES_MISSING", "VARIANT_STOCK", "ASSEMBLY_ORDERS", "PRODUCT_COMPONENTS"]),
     ("المندوبون", ["REP_DAYS", "ROUTE_EXECUTION", "REP_VISITS", "REP_VAN_STOCK", "REP_PERFORMANCE", "REP_CUSTOMERS",
                    "REP_COMMISSION_BALANCE"]),
     ("الخزينة والمصروفات", ["EXPENSES", "EXPENSES_BY_TYPE", "CASH_STATEMENT", "CASH_DAILY", "CASH_DAYBOOK",
@@ -1654,6 +1656,7 @@ def all_forms() -> List[FormModel]:
     from forms_serials import serial_forms
     from forms_batches import batch_forms
     from forms_landed import landed_forms
+    from forms_assembly import assembly_forms
     from forms_variants import variant_forms
     return ([layout_main()] + [layout_data_screen(s) for s in DATA_SCREENS]
             + [layout_search(), layout_report_center()] + sales_forms() + purchase_forms()
@@ -1661,4 +1664,4 @@ def all_forms() -> List[FormModel]:
             + bank_forms() + asset_forms() + payroll_forms() + budget_forms() + accounting_forms()
             + audit_forms() + sales_rep_forms() + names_forms() + einvoice_forms() + [layout_zatca_setup(), layout_eta_setup()]
             + opening_forms() + order_forms() + sql_forms() + office_forms() + installment_forms() + loyalty_forms()
-            + serial_forms() + batch_forms() + landed_forms() + variant_forms())
+            + serial_forms() + batch_forms() + landed_forms() + assembly_forms() + variant_forms())

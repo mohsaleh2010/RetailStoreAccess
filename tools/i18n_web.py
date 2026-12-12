@@ -832,6 +832,19 @@ WEB_EN = {
     'طريقة التوزيع': 'Allocation method',
     'ملخص المستند': 'Document summary',
     'نصيب الكمية الباقية في المخزون يرفع متوسط التكلفة، ونصيب ما بيع منها يذهب إلى تكلفة المبيعات': 'The share of the quantity still in stock raises the average cost, the share of what was sold goes to the cost of sales',
+    # docs/123: the assembly page
+    'تكلفة المسودة تقديرية بمتوسط التكلفة الحالي، وتُحسب عند الترحيل': 'The draft cost is an estimate at the current average cost, worked out on posting',
+    'أمر جديد: اختر الصنف المجمَّع والكمية والمخزن ثم احفظ المسودة': 'A new order: choose the assembled product, the quantity and the warehouse, then save the draft',
+    'مكونات الصنف': 'Product components',
+    'ملخص الأمر': 'Order summary',
+    'يمكن تجميعه من المخزون': 'Can be assembled from stock',
+    'ترحيل أمر التجميع؟ تُصرف المكونات من المخزن ويُستلم الصنف بمجموع تكلفتها': 'Post the assembly order? The components are issued from the warehouse and the product received at their total cost',
+    'رُحِّل أمر التجميع': 'The assembly order was posted',
+    'إلغاء ترحيل أمر التجميع وإعادة المكونات إلى المخزن': 'Unpost the assembly order and put the components back in the warehouse',
+    'التكلفة التقديرية للقطعة': 'Estimated cost of a piece',
+    'الكمية للقطعة': 'Qty for one piece',
+    'حذف أمر التجميع': 'Delete the assembly order',
+
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

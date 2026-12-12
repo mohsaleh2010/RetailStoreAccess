@@ -28,14 +28,15 @@ Private Const MSG_RTL As Long = &H180000        ' vbMsgBoxRight + vbMsgBoxRtlRea
 
 Private Const SCHEMA_TABLES As String = "Settings,Sequences,Roles,Permissions,RolePermissions,Employees,Screens,UserScreens,Activations,Categories,Units,PaymentMethods,Currencies,CurrencyRates,CashBoxes,CashBoxUsers,Warehouses,Suppliers,PriceLists,Customers,Products,ProductUnits,PriceListItems,Promotions,Coupons,SalesInvoices,SalesInvoiceDetails,SalesReturns,SalesReturnDetails,PurchaseInvoices,PurchaseInvoiceDetails,PurchaseReturns," & _
     "PurchaseReturnDetails,CustomerPayments,SupplierPayments,Banks,BankTransactions,Cheques,FixedAssets,DepreciationRuns,AssetDepreciations,AssetRevaluations,AssetTransfers,CostCenters,SalesReps,SalesRepTargets,CommissionRuns,CommissionLines,Budgets,BudgetLines,PayrollRuns,PayrollLines,SalaryTaxBrackets,BankReconciliations,BankClearings,CustomerAllocations,InstallmentPlans,InstallmentLines,LoyaltyMoves," & _
-    "ProductSerials,ProductBatches,BatchMoves,LandedCosts,LandedCostCharges,LandedCostLines,SerialRepairs,GiftCards,SupplierAllocations,ExpenseTypes,Expenses,RecurringExpenses,CashVouchers,CashClosings,Accounts,JournalSourceTypes,JournalEntries,JournalLines,PeriodClosings,FiscalPeriods,FiscalYearClosings,FiscalYearClosingLines,VatReturns,ManualEntries,ManualEntryLines,OpeningBalances,OpeningStock," & _
-    "TransactionTypes,InventoryTransactions,StockTransfers,StockTransferLines,StockParties,StockDocuments,StockDocumentLines,StockNotes,StockNoteLines,SalesOrders,Quotations,QuotationLines,PurchaseOrders,PurchaseOrderLines,RepDays,RouteStops,RepVisits,RepPrices,SalesOrderLines,StockCounts,StockCountDetails,AuditLog,AuditChanges,LabelSettings,EInvoiceLog,OfficeSyncLog"
+    "ProductSerials,ProductBatches,BatchMoves,LandedCosts,LandedCostCharges,LandedCostLines,ProductComponents,AssemblyOrders,AssemblyLines,SerialRepairs,GiftCards,SupplierAllocations,ExpenseTypes,Expenses,RecurringExpenses,CashVouchers,CashClosings,Accounts,JournalSourceTypes,JournalEntries,JournalLines,PeriodClosings,FiscalPeriods,FiscalYearClosings,FiscalYearClosingLines,VatReturns,ManualEntries," & _
+    "ManualEntryLines,OpeningBalances,OpeningStock,TransactionTypes,InventoryTransactions,StockTransfers,StockTransferLines,StockParties,StockDocuments,StockDocumentLines,StockNotes,StockNoteLines,SalesOrders,Quotations,QuotationLines,PurchaseOrders,PurchaseOrderLines,RepDays,RouteStops,RepVisits,RepPrices,SalesOrderLines,StockCounts,StockCountDetails,AuditLog,AuditChanges,LabelSettings,EInvoiceLog," & _
+    "OfficeSyncLog"
 Private Const EXPECTED_FIELD_COUNTS As String = "Settings=83;Sequences=5;Roles=5;Permissions=6;RolePermissions=2;Employees=33;Screens=10;UserScreens=6;Activations=6;Categories=9;Units=6;PaymentMethods=6;Currencies=7;CurrencyRates=6;CashBoxes=11;CashBoxUsers=4;Warehouses=12;Suppliers=18;PriceLists=7;Customers=26;Products=34;ProductUnits=9;PriceListItems=8;Promotions=16;Coupons=12;SalesInvoices=49;SalesInvoiceDetails=17;SalesReturns=41;" & _
     "SalesReturnDetails=16;PurchaseInvoices=24;PurchaseInvoiceDetails=13;PurchaseReturns=23;PurchaseReturnDetails=13;CustomerPayments=17;SupplierPayments=15;Banks=10;BankTransactions=15;Cheques=16;FixedAssets=29;DepreciationRuns=6;AssetDepreciations=6;AssetRevaluations=14;AssetTransfers=11;CostCenters=8;SalesReps=15;SalesRepTargets=5;CommissionRuns=9;CommissionLines=13;Budgets=6;BudgetLines=17;" & _
-    "PayrollRuns=12;PayrollLines=22;SalaryTaxBrackets=5;BankReconciliations=12;BankClearings=7;CustomerAllocations=6;InstallmentPlans=12;InstallmentLines=5;LoyaltyMoves=12;ProductSerials=13;ProductBatches=11;BatchMoves=11;LandedCosts=18;LandedCostCharges=6;LandedCostLines=13;SerialRepairs=13;GiftCards=9;SupplierAllocations=6;ExpenseTypes=4;Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;" & _
-    "Accounts=15;JournalSourceTypes=4;JournalEntries=16;JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;VatReturns=28;ManualEntries=13;ManualEntryLines=10;OpeningBalances=6;OpeningStock=7;TransactionTypes=6;InventoryTransactions=14;StockTransfers=12;StockTransferLines=6;StockParties=10;StockDocuments=10;StockDocumentLines=6;StockNotes=15;StockNoteLines=9;" & _
-    "SalesOrders=14;Quotations=16;QuotationLines=9;PurchaseOrders=11;PurchaseOrderLines=6;RepDays=17;RouteStops=8;RepVisits=11;RepPrices=5;SalesOrderLines=6;StockCounts=10;StockCountDetails=9;AuditLog=9;AuditChanges=7;LabelSettings=22;EInvoiceLog=15;OfficeSyncLog=12"
-Private Const EXPECTED_SEED_COUNTS As String = "Settings=1;Sequences=40;Roles=3;Permissions=54;RolePermissions=105;Employees=1;Screens=93;Categories=1;Units=8;PaymentMethods=4;Currencies=11;CurrencyRates=5;CashBoxes=2;Warehouses=1;Customers=1;SalaryTaxBrackets=7;ExpenseTypes=9;Accounts=90;JournalSourceTypes=39;TransactionTypes=15;StockParties=1;LabelSettings=1"
+    "PayrollRuns=12;PayrollLines=22;SalaryTaxBrackets=5;BankReconciliations=12;BankClearings=7;CustomerAllocations=6;InstallmentPlans=12;InstallmentLines=5;LoyaltyMoves=12;ProductSerials=13;ProductBatches=11;BatchMoves=11;LandedCosts=18;LandedCostCharges=6;LandedCostLines=13;ProductComponents=5;AssemblyOrders=13;AssemblyLines=8;SerialRepairs=13;GiftCards=9;SupplierAllocations=6;ExpenseTypes=4;" & _
+    "Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;Accounts=15;JournalSourceTypes=4;JournalEntries=16;JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;VatReturns=28;ManualEntries=13;ManualEntryLines=10;OpeningBalances=6;OpeningStock=7;TransactionTypes=6;InventoryTransactions=14;StockTransfers=12;StockTransferLines=6;StockParties=10;" & _
+    "StockDocuments=10;StockDocumentLines=6;StockNotes=15;StockNoteLines=9;SalesOrders=14;Quotations=16;QuotationLines=9;PurchaseOrders=11;PurchaseOrderLines=6;RepDays=17;RouteStops=8;RepVisits=11;RepPrices=5;SalesOrderLines=6;StockCounts=10;StockCountDetails=9;AuditLog=9;AuditChanges=7;LabelSettings=22;EInvoiceLog=15;OfficeSyncLog=12"
+Private Const EXPECTED_SEED_COUNTS As String = "Settings=1;Sequences=41;Roles=3;Permissions=55;RolePermissions=107;Employees=1;Screens=94;Categories=1;Units=8;PaymentMethods=4;Currencies=11;CurrencyRates=5;CashBoxes=2;Warehouses=1;Customers=1;SalaryTaxBrackets=7;ExpenseTypes=9;Accounts=90;JournalSourceTypes=39;TransactionTypes=17;StockParties=1;LabelSettings=1"
 
 Private m_db As DAO.Database
 Private m_pending As Collection
@@ -695,6 +696,9 @@ Private Sub CreateAllTables()
     CreateTable_LandedCosts
     CreateTable_LandedCostCharges
     CreateTable_LandedCostLines
+    CreateTable_ProductComponents
+    CreateTable_AssemblyOrders
+    CreateTable_AssemblyLines
     CreateTable_SerialRepairs
     CreateTable_GiftCards
     CreateTable_SupplierAllocations
@@ -3141,6 +3145,84 @@ Private Sub CreateTable_LandedCostLines()
     EndTable tdf, "توزيع تكاليف الاستيراد: نصيب كل سطر من أسطر فاتورة الشراء (أصناف تتابع المخزون) من التكاليف (docs/122): يُحسب في المسودة للعرض ويُثبت عند الترحيل مع الرصيد يومها ومتوسط التكلفة قبله وبعده؛ نصيب الرصيد يدخل المخزون ونصيب ما بيع يدخل تكلفة المبيعات.", "", ""
 End Sub
 
+Private Sub CreateTable_ProductComponents()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "ProductComponents") Then Exit Sub
+    AddField tdf, "ComponentLineID", "AUTO", 0, False, "", _
+             "", "", "رقم داخلي", ""
+    AddField tdf, "ProductID", "LONG", 0, True, "", _
+             "", "", "الصنف المجمَّع", "بدون علاقة: حد الفهارس في جدول الأصناف"
+    AddField tdf, "ComponentID", "LONG", 0, True, "", _
+             "", "", "المكوّن", "صنف يتابع المخزون؛ بدون علاقة: حد الفهارس في جدول الأصناف"
+    AddField tdf, "Quantity", "QTY", 0, True, "0", _
+             ">0", "كمية المكوّن أكبر من صفر", "الكمية لقطعة واحدة", "بالوحدة الصغرى للمكوّن، وتقبل الكسور (كيلو، متر)"
+    AddField tdf, "Notes", "TEXT", 100, False, "", _
+             "", "", "ملاحظات", ""
+    AddIndex tdf, "PrimaryKey", "ComponentLineID", True, True, False
+    AddIndex tdf, "UX_ProductID_ComponentID", "ProductID,ComponentID", False, True, False
+    EndTable tdf, "مكونات الأصناف: قائمة مكونات الصنف المجمَّع أو المصنَّع (docs/123): كل مكوّن وكميته لقطعة واحدة من الصنف بالوحدة الصغرى. أمر التجميع يصرف المكونات بهذه الكميات ويستلم الصنف بمجموع تكلفتها.", "", ""
+End Sub
+
+Private Sub CreateTable_AssemblyOrders()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "AssemblyOrders") Then Exit Sub
+    AddField tdf, "AssemblyID", "AUTO", 0, False, "", _
+             "", "", "رقم داخلي", ""
+    AddField tdf, "AssemblyNumber", "TEXT", 20, True, "", _
+             "", "", "رقم الأمر", ""
+    AddField tdf, "AssemblyDate", "DATETIME", 0, True, "Now()", _
+             "", "", "تاريخ الأمر (الترحيل)", ""
+    AddField tdf, "ProductID", "LONG", 0, True, "", _
+             "", "", "الصنف المجمَّع", "بدون علاقة: حد الفهارس في جدول الأصناف (حركاته تحميه من الحذف)"
+    AddField tdf, "Quantity", "QTY", 0, True, "0", _
+             ">0", "الكمية المطلوب تجميعها أكبر من صفر", "الكمية المجمَّعة", ""
+    AddField tdf, "WarehouseID", "LONG", 0, True, "1", _
+             "", "", "المخزن", ""
+    AddField tdf, "Status", "TEXT", 10, True, """DRAFT""", _
+             "In (""DRAFT"",""POSTED"")", "الحالة: مسودة أو مُرحَّل", "الحالة", ""
+    AddField tdf, "ComponentsCost", "MONEY", 0, True, "0", _
+             ">=0", "المبلغ لا يمكن أن يكون سالبًا", "تكلفة المكونات", "مجموع تكلفة المكونات المصروفة يوم الترحيل"
+    AddField tdf, "UnitCost", "MONEY", 0, True, "0", _
+             ">=0", "المبلغ لا يمكن أن يكون سالبًا", "تكلفة القطعة", "تكلفة المكونات / الكمية (4 منازل): تكلفة استلام الصنف"
+    AddField tdf, "Notes", "TEXT", 255, False, "", _
+             "", "", "ملاحظات", ""
+    AddField tdf, "EmployeeID", "LONG", 0, False, "", _
+             "", "", "الموظف", "بدون علاقة"
+    AddField tdf, "PostedAt", "DATETIME", 0, False, "", _
+             "", "", "تاريخ الترحيل", ""
+    AddField tdf, "CreatedAt", "DATETIME", 0, True, "Now()", _
+             "", "", "تاريخ الإنشاء", ""
+    AddIndex tdf, "PrimaryKey", "AssemblyID", True, True, False
+    AddIndex tdf, "UX_AssemblyNumber", "AssemblyNumber", False, True, False
+    AddIndex tdf, "IX_ProductID", "ProductID", False, False, False
+    AddIndex tdf, "IX_AssemblyDate", "AssemblyDate", False, False, False
+    EndTable tdf, "أوامر التجميع: أمر تجميع أو تصنيع بسيط (docs/123): مسودة لصنف وكمية ومخزن، أسطرها من قائمة مكوناته؛ «الترحيل» يصرف المكونات من المخزن بمتوسط تكلفتها ويستلم الصنف فيه بمجموعها، فتبقى قيمة المخزن كما هي ولا قيد له.", "", ""
+End Sub
+
+Private Sub CreateTable_AssemblyLines()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "AssemblyLines") Then Exit Sub
+    AddField tdf, "LineID", "AUTO", 0, False, "", _
+             "", "", "رقم داخلي", ""
+    AddField tdf, "AssemblyID", "LONG", 0, True, "", _
+             "", "", "الأمر", ""
+    AddField tdf, "LineNumber", "INT", 0, True, "", _
+             "", "", "رقم السطر", ""
+    AddField tdf, "ComponentID", "LONG", 0, True, "", _
+             "", "", "المكوّن", "بدون علاقة: حد الفهارس في جدول الأصناف"
+    AddField tdf, "QtyPer", "QTY", 0, True, "0", _
+             "", "", "الكمية لقطعة واحدة", ""
+    AddField tdf, "Quantity", "QTY", 0, True, "0", _
+             "", "", "الكمية المصروفة", ""
+    AddField tdf, "UnitCost", "MONEY", 0, True, "0", _
+             ">=0", "المبلغ لا يمكن أن يكون سالبًا", "متوسط التكلفة يوم الترحيل", ""
+    AddField tdf, "LineCost", "MONEY", 0, True, "0", _
+             ">=0", "المبلغ لا يمكن أن يكون سالبًا", "تكلفة السطر", ""
+    AddIndex tdf, "PrimaryKey", "LineID", True, True, False
+    AddIndex tdf, "IX_AssemblyID", "AssemblyID", False, False, False
+    EndTable tdf, "مكونات أمر التجميع: المكونات التي يصرفها أمر التجميع (docs/123): تُبنى من قائمة مكونات الصنف ما دام الأمر مسودة، وتُثبت عند الترحيل بمتوسط تكلفة كل مكوّن يومها.", "", ""
+End Sub
+
 Private Sub CreateTable_SerialRepairs()
     Dim tdf As DAO.TableDef
     If Not BeginTable(tdf, "SerialRepairs") Then Exit Sub
@@ -4648,6 +4730,7 @@ Private Sub Seed_Sequences()
     SeedRow "[SequenceName] = 'LOYALTY_COUPON'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('LOYALTY_COUPON', 'LP-', 1, 6, 'كوبونات استبدال نقاط الولاء')"
     SeedRow "[SequenceName] = 'GIFT_CARD'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('GIFT_CARD', 'GC-', 1, 6, 'بطاقات الهدايا')"
     SeedRow "[SequenceName] = 'LANDED_COST'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('LANDED_COST', 'LC-', 1, 6, 'تكاليف الاستيراد على فواتير الشراء')"
+    SeedRow "[SequenceName] = 'ASSEMBLY'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ASSEMBLY', 'ASM-', 1, 6, 'أوامر التجميع والتصنيع')"
     SeedRow "[SequenceName] = 'REP_DAY'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('REP_DAY', 'RD-', 1, 6, 'أيام المندوبين (البيع من السيارة)')"
     SeedRow "[SequenceName] = 'PRODUCT_CODE'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('PRODUCT_CODE', 'P', 1, 5, 'أكواد المنتجات')"
     SeedRow "[SequenceName] = 'ZATCA_ICV'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ZATCA_ICV', Null, 1, 0, 'عدّاد ICV لمستندات فاتورة')"
@@ -4665,7 +4748,7 @@ Private Sub Seed_Sequences()
     SeedRow "[SequenceName] = 'DEPRECIATION'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('DEPRECIATION', 'DEP-', 1, 6, 'قيود الإهلاك الشهرية')"
     SeedRow "[SequenceName] = 'ASSET_REVAL'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ASSET_REVAL', 'AR-', 1, 5, 'إعادة تقييم الأصول الثابتة')"
     SeedRow "[SequenceName] = 'ASSET_TRANSFER'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ASSET_TRANSFER', 'AT-', 1, 5, 'نقل الأصول الثابتة بين مراكز التكلفة')"
-    EndSeed "Sequences", 40
+    EndSeed "Sequences", 41
 End Sub
 
 Private Sub Seed_Roles()
@@ -4706,6 +4789,7 @@ Private Sub Seed_Permissions()
     If SeedRow("[PermissionKey] = 'STOCK_TRANSFER'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('STOCK_TRANSFER', 'التحويل بين المخازن: الإرسال والاستلام', 'المخزون', 53)") Then GrantNewPermission "STOCK_TRANSFER", "1,2"
     If SeedRow("[PermissionKey] = 'STOCK_DOCS'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('STOCK_DOCS', 'سندات الصرف والاستلام المخزني وجهاتها', 'المخزون', 54)") Then GrantNewPermission "STOCK_DOCS", "1,2"
     If SeedRow("[PermissionKey] = 'STOCK_NOTES'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('STOCK_NOTES', 'أذونات التسليم للعملاء والاستلام من الموردين', 'المخزون', 55)") Then GrantNewPermission "STOCK_NOTES", "1,2"
+    If SeedRow("[PermissionKey] = 'ASSEMBLY'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('ASSEMBLY', 'التجميع والتصنيع: مكونات الأصناف وأوامر التجميع', 'المخزون', 56)") Then GrantNewPermission "ASSEMBLY", "1,2"
     If SeedRow("[PermissionKey] = 'EXPENSES'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('EXPENSES', 'المصروفات', 'المصروفات', 60)") Then GrantNewPermission "EXPENSES", "1,2"
     If SeedRow("[PermissionKey] = 'CASH_BOX'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('CASH_BOX', 'الخزينة: سندات القبض والصرف والتحويل والصناديق', 'الخزينة', 65)") Then GrantNewPermission "CASH_BOX", "1,2"
     If SeedRow("[PermissionKey] = 'CASH_CLOSING'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('CASH_CLOSING', 'تصفية يومية الكاشير', 'الخزينة', 66)") Then GrantNewPermission "CASH_CLOSING", "1,2,3"
@@ -4732,7 +4816,7 @@ Private Sub Seed_Permissions()
     If SeedRow("[PermissionKey] = 'OFFICE_SYNC'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('OFFICE_SYNC', 'مهام المكتب: تحديث القيود وإرسال الفواتير الإلكترونية لمستندات الويب ونقاط البيع', 'النظام', 85)") Then GrantNewPermission "OFFICE_SYNC", "1"
     If SeedRow("[PermissionKey] = 'AUDIT_LOG'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('AUDIT_LOG', 'سجل التدقيق: من أضاف أو عدّل أو حذف، والقيم قبل وبعد', 'النظام', 83)") Then GrantNewPermission "AUDIT_LOG", "1"
     If SeedRow("[PermissionKey] = 'EINVOICE'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('EINVOICE', 'الفاتورة الإلكترونية: المتابعة وإعادة الإرسال', 'المبيعات', 16)") Then GrantNewPermission "EINVOICE", "1,2"
-    EndSeed "Permissions", 54
+    EndSeed "Permissions", 55
 End Sub
 
 Private Sub Seed_RolePermissions()
@@ -4765,6 +4849,7 @@ Private Sub Seed_RolePermissions()
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'STOCK_TRANSFER')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'STOCK_DOCS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'STOCK_NOTES')"
+    ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'ASSEMBLY')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'EXPENSES')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'CASH_BOX')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'CASH_CLOSING')"
@@ -4818,6 +4903,7 @@ Private Sub Seed_RolePermissions()
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'STOCK_TRANSFER')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'STOCK_DOCS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'STOCK_NOTES')"
+    ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'ASSEMBLY')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'EXPENSES')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'CASH_BOX')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'CASH_CLOSING')"
@@ -4842,7 +4928,7 @@ Private Sub Seed_RolePermissions()
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CUSTOMERS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CUSTOMER_PAYMENTS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CASH_CLOSING')"
-    EndSeed "RolePermissions", 105
+    EndSeed "RolePermissions", 107
 End Sub
 
 Private Sub Seed_Employees()
@@ -4945,8 +5031,9 @@ Private Sub Seed_Screens()
     SeedRow "[ScreenName] = 'frmSerials'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmSerials', 'الأرقام التسلسلية والضمان', 'المخزون', 900, 'SERIALS', True, True, True)"
     SeedRow "[ScreenName] = 'frmBatches'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmBatches', 'التشغيلات وتواريخ الانتهاء', 'المخزون', 910, 'BATCHES', True, True, True)"
     SeedRow "[ScreenName] = 'frmLandedCosts'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmLandedCosts', 'تكاليف الاستيراد', 'المشتريات', 920, 'LANDED_COSTS', True, True, True)"
-    SeedRow "[ScreenName] = 'frmProductVariants'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmProductVariants', 'المقاسات والألوان', 'المخزون', 930, 'PRODUCTS', True, True, False)"
-    EndSeed "Screens", 93
+    SeedRow "[ScreenName] = 'frmAssembly'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmAssembly', 'التجميع والتصنيع', 'المخزون', 930, 'ASSEMBLY', True, True, True)"
+    SeedRow "[ScreenName] = 'frmProductVariants'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmProductVariants', 'المقاسات والألوان', 'المخزون', 940, 'PRODUCTS', True, True, False)"
+    EndSeed "Screens", 94
 End Sub
 
 Private Sub Seed_Categories()
@@ -5204,7 +5291,9 @@ Private Sub Seed_TransactionTypes()
     SeedRow "[TransactionTypeID] = 13", "INSERT INTO [TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (13, 'DELIVERY_NOTE', 'تسليم لعميل (إذن تسليم)', -1, False)"
     SeedRow "[TransactionTypeID] = 14", "INSERT INTO [TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (14, 'RECEIPT_NOTE', 'استلام من مورد (إذن استلام)', 1, False)"
     SeedRow "[TransactionTypeID] = 15", "INSERT INTO [TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (15, 'LANDED_COST', 'تحميل تكاليف استيراد على التكلفة', 0, False)"
-    EndSeed "TransactionTypes", 15
+    SeedRow "[TransactionTypeID] = 16", "INSERT INTO [TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (16, 'ASSEMBLY_ISSUE', 'صرف مكونات لأمر تجميع', -1, False)"
+    SeedRow "[TransactionTypeID] = 17", "INSERT INTO [TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (17, 'ASSEMBLY_RECEIPT', 'استلام صنف مجمَّع (أمر تجميع)', 1, False)"
+    EndSeed "TransactionTypes", 17
 End Sub
 
 Private Sub Seed_StockParties()
@@ -5460,6 +5549,8 @@ Private Sub SeedEnglishNames()
     m_db.Execute "UPDATE [TransactionTypes] SET [TypeNameEn] = 'Delivery to a customer (delivery note)' WHERE [TypeCode] = 'DELIVERY_NOTE' AND [TypeNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [TransactionTypes] SET [TypeNameEn] = 'Receipt from a supplier (receipt note)' WHERE [TypeCode] = 'RECEIPT_NOTE' AND [TypeNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [TransactionTypes] SET [TypeNameEn] = 'Landed costs added to the cost' WHERE [TypeCode] = 'LANDED_COST' AND [TypeNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [TransactionTypes] SET [TypeNameEn] = 'Components issued to an assembly order' WHERE [TypeCode] = 'ASSEMBLY_ISSUE' AND [TypeNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [TransactionTypes] SET [TypeNameEn] = 'Assembled product received (assembly order)' WHERE [TypeCode] = 'ASSEMBLY_RECEIPT' AND [TypeNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Roles] SET [RoleNameEn] = 'System administrator' WHERE [RoleID] = 1 AND [RoleNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Roles] SET [RoleNameEn] = 'Manager' WHERE [RoleID] = 2 AND [RoleNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Roles] SET [RoleNameEn] = 'Cashier' WHERE [RoleID] = 3 AND [RoleNameEn] Is Null", dbFailOnError
@@ -5476,6 +5567,7 @@ Private Sub SeedEnglishNames()
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Serial numbers, warranty and repairs' WHERE [PermissionKey] = 'SERIALS' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Batches, expiry dates and write-offs' WHERE [PermissionKey] = 'BATCHES' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Landed costs: spread over the purchase lines and posted' WHERE [PermissionKey] = 'LANDED_COSTS' AND [PermissionNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Assembly and manufacturing: bills of materials and assembly orders' WHERE [PermissionKey] = 'ASSEMBLY' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase invoices' WHERE [PermissionKey] = 'PURCHASES' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase returns' WHERE [PermissionKey] = 'PURCHASE_RETURN' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = 'PURCHASE_ORDERS' AND [PermissionNameEn] Is Null", dbFailOnError
@@ -5554,6 +5646,7 @@ Private Sub SeedEnglishNames()
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Serial numbers and warranty' WHERE [ScreenName] = 'frmSerials' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Batches and expiry dates' WHERE [ScreenName] = 'frmBatches' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Landed costs' WHERE [ScreenName] = 'frmLandedCosts' AND [ScreenTitleEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Assembly and manufacturing' WHERE [ScreenName] = 'frmAssembly' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Sizes and colours' WHERE [ScreenName] = 'frmProductVariants' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Stock and manual moves' WHERE [ScreenName] = 'frmInventory' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Stock count' WHERE [ScreenName] = 'frmStockCount' AND [ScreenTitleEn] Is Null", dbFailOnError

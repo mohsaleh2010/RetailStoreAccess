@@ -29,7 +29,7 @@ Private Const FORM_NAMES As String = "frmMain,frmProducts,frmCustomers,frmSuppli
     "frmAccounts,frmSettings,frmLabelSettings,frmSearch,frmReportCenter,frmPOSLines,frmPOS,frmReturnLines,frmSalesReturn,frmCustomerPayment,frmSalesInvoice,frmPurchaseLines,frmPurchaseInvoice,frmPurchaseReturnLines,frmPurchaseReturn,frmSupplierPayment,frmPurchaseView,frmInventory,frmStockCountLines,frmStockCount,frmStockTransferLines,frmStockTransfer,frmStockDocumentLines,frmStockDocument," & _
     "frmStockNoteLines,frmStockNote,frmLogin,frmChangePassword,frmRolePermLines,frmRoles,frmUserScreenLines,frmUserScreens,frmActivation,frmBackup,frmLabelLines,frmBarcodeLabels,frmTouchLines,frmTouchPOS,frmTouchPay,frmCafePOS,frmCafeItem,frmTreasury,frmCashVoucher,frmCashClosing,frmCashTransfers,frmJournal,frmJournalEntry,frmManualLines,frmManualEntry,frmLedger,frmFinancials,frmPeriodClosing," & _
     "frmFiscalPeriods,frmVatReturn,frmAging,frmAllocation,frmBankTx,frmBankRecon,frmCheques,frmAssets,frmDepreciation,frmAssetChanges,frmPayrollLines,frmPayroll,frmBudgetLines,frmBudget,frmAccounting,frmAuditLog,frmCommissionLines,frmCommissions,frmEnglishNameLines,frmEnglishNames,frmEInvoices,frmZatcaSetup,frmEtaSetup,frmOpeningAccountLines,frmOpeningCustomers,frmOpeningSuppliers,frmOpeningBoxes," & _
-    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials,frmBatches,frmLandedCosts,frmProductVariants"
+    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials,frmBatches,frmLandedCosts,frmAssembly,frmProductVariants"
 
 Private m_frm As Access.Form
 Private m_tmpName As String
@@ -702,6 +702,7 @@ Private Sub BuildAllForms()
     BuildForm_frmSerials
     BuildForm_frmBatches
     BuildForm_frmLandedCosts
+    BuildForm_frmAssembly
     BuildForm_frmProductVariants
 End Sub
 
@@ -6426,23 +6427,25 @@ Private Sub BuildForm_frmInventory()
     c.AfterUpdate = EP
     c.OnDblClick = EP
     Set c = AddLabel("lblInvTotals", " ", 227, 7711, 11680, 340, 10, True, CLR_MUTED, "", 0)
-    Set c = AddButton("btnStockCount", "الجرد", 227, 8221, 1474, 624, "secondary")
+    Set c = AddButton("btnStockCount", "الجرد", 227, 8221, 1247, 624, "secondary")
     c.OnClick = EP
-    Set c = AddButton("btnPurchase", "فاتورة مشتريات", 1814, 8221, 2041, 624, "secondary")
+    Set c = AddButton("btnPurchase", "فاتورة مشتريات", 1587, 8221, 2041, 624, "secondary")
     c.OnClick = EP
-    Set c = AddButton("btnPurchaseOrders", "أوامر الشراء", 3968, 8221, 1928, 624, "secondary")
+    Set c = AddButton("btnPurchaseOrders", "أوامر الشراء", 3741, 8221, 1928, 624, "secondary")
     c.OnClick = EP
-    Set c = AddButton("btnStockReport", "تقرير المخزون", 6009, 8221, 1928, 624, "secondary")
+    Set c = AddButton("btnStockReport", "تقرير المخزون", 5782, 8221, 1814, 624, "secondary")
     c.OnClick = EP
-    Set c = AddButton("btnLabels", "طباعة باركود", 8050, 8221, 1928, 624, "secondary")
+    Set c = AddButton("btnLabels", "طباعة باركود", 7709, 8221, 1928, 624, "secondary")
     c.OnClick = EP
-    Set c = AddButton("btnWarehouses", "المخازن", 10091, 8221, 1474, 624, "secondary")
+    Set c = AddButton("btnWarehouses", "المخازن", 9750, 8221, 1247, 624, "secondary")
     c.OnClick = EP
-    Set c = AddButton("btnTransfer", "تحويل مخزني", 11678, 8221, 1701, 624, "secondary")
+    Set c = AddButton("btnTransfer", "تحويل مخزني", 11110, 8221, 1701, 624, "secondary")
     c.OnClick = EP
-    Set c = AddButton("btnStockDocs", "صرف واستلام", 13492, 8221, 1701, 624, "secondary")
+    Set c = AddButton("btnStockDocs", "صرف واستلام", 12924, 8221, 1701, 624, "secondary")
     c.OnClick = EP
-    Set c = AddButton("btnStockNotes", "الأذونات", 15306, 8221, 1361, 624, "secondary")
+    Set c = AddButton("btnStockNotes", "الأذونات", 14738, 8221, 1247, 624, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnAssembly", "التجميع", 16098, 8221, 1247, 624, "secondary")
     c.OnClick = EP
     Set c = AddLabel("lblProductName", "اختر منتجًا من القائمة", 12134, 1304, 6634, 454, 14, True, CLR_PRIMARY, "", 0)
     Set c = AddLabel("lblProductStock", " ", 12134, 1786, 6634, 340, 10, False, CLR_TEXT, "", 0)
@@ -6472,7 +6475,7 @@ Private Sub BuildForm_frmInventory()
     Set c = AddButton("btnVariants", "المقاسات والألوان", 14799, 4394, 1928, 369, "secondary")
     c.OnClick = EP
     Set c = AddList("lstMoves", 12134, 4820, 6634, 3232, 5, "1474;1474;1021;1134;1361", True)
-    Set c = AddButton("btnClose", "إغلاق", 17067, 8221, 1701, 624, "secondary")
+    Set c = AddButton("btnClose", "إغلاق", 17407, 8221, 1361, 624, "secondary")
     c.OnClick = EP
     m_frm.OnLoad = EP
     m_frm.OnResize = EP
@@ -6531,6 +6534,9 @@ Private Sub BuildForm_frmInventory()
     s = s & "Private Sub btnStockNotes_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmStockNote""" & vbCrLf
     s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnAssembly_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmAssembly"", 0, Nz(Me!lstProducts.Value, 0)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnBatches_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmBatches"", 0, Nz(Me!lstProducts.Value, 0)" & vbCrLf
     s = s & "End Sub" & vbCrLf
@@ -6548,12 +6554,12 @@ Private Sub BuildForm_frmInventory()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub Form_Resize()" & vbCrLf
     s = s & "    Dim spec As String" & vbCrLf
-    s = s & "    spec = ""boxTitle,0,0,18994,850,0,1000,0,0;lstProducts,227,1984,11680,5613,0,1000,0,1000;lblInvTotals,227,7711,11680,340,0,1000,1000,0;btnStockCount,227,8221,1474,624,0,0,1000,0;btnPurchase,1814,8221,2041,624,0,0,1000,0;btnPurchaseOrders,3968,8221,1928,624,0,0,1000,0""" & vbCrLf
-    s = s & "    spec = spec & "";btnStockReport,6009,8221,1928,624,0,0,1000,0;btnLabels,8050,8221,1928,624,0,0,1000,0;btnWarehouses,10091,8221,1474,624,0,0,1000,0;btnTransfer,11678,8221,1701,624,0,0,1000,0;btnStockDocs,13492,8221,1701,624,1000,0,1000,0;btnStockNotes,15306,8221,1361,624,1000,0,1000,0""" & vbCrLf
-    s = s & "    spec = spec & "";lblProductName,12134,1304,6634,454,1000,0,0,0;lblProductStock,12134,1786,6634,340,1000,0,0,0;lblManualCap,12134,2268,4593,340,1000,0,0,0;btnBatches,16840,2240,1928,369,1000,0,0,0;cboMoveType,12134,2977,3175,454,1000,0,0,0;lblMoveType,12134,2665,3175,284,1000,0,0,0""" & vbCrLf
-    s = s & "    spec = spec & "";txtMoveQty,15479,2977,1531,454,1000,0,0,0;lblMoveQty,15479,2665,1531,284,1000,0,0,0;txtMoveCost,17180,2977,1588,454,1000,0,0,0;lblMoveCost,17180,2665,1588,284,1000,0,0,0;txtMoveNotes,12134,3799,3062,454,1000,0,0,0;lblMoveNotes,12134,3487,3062,284,1000,0,0,0""" & vbCrLf
-    s = s & "    spec = spec & "";cboWarehouse,15309,3799,1758,454,1000,0,0,0;lblWarehouse,15309,3487,1758,284,1000,0,0,0;btnPostMove,17180,3782,1588,482,1000,0,0,0;lblMovesCap,12134,4451,2552,340,1000,0,0,0;btnSerials,16840,4394,1928,369,1000,0,0,0;btnVariants,14799,4394,1928,369,1000,0,0,0""" & vbCrLf
-    s = s & "    spec = spec & "";lstMoves,12134,4820,6634,3232,1000,0,0,1000;btnClose,17067,8221,1701,624,1000,0,1000,0""" & vbCrLf
+    s = s & "    spec = ""boxTitle,0,0,18994,850,0,1000,0,0;lstProducts,227,1984,11680,5613,0,1000,0,1000;lblInvTotals,227,7711,11680,340,0,1000,1000,0;btnStockCount,227,8221,1247,624,0,0,1000,0;btnPurchase,1587,8221,2041,624,0,0,1000,0;btnPurchaseOrders,3741,8221,1928,624,0,0,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";btnStockReport,5782,8221,1814,624,0,0,1000,0;btnLabels,7709,8221,1928,624,0,0,1000,0;btnWarehouses,9750,8221,1247,624,0,0,1000,0;btnTransfer,11110,8221,1701,624,0,0,1000,0;btnStockDocs,12924,8221,1701,624,1000,0,1000,0;btnStockNotes,14738,8221,1247,624,1000,0,1000,0""" & vbCrLf
+    s = s & "    spec = spec & "";btnAssembly,16098,8221,1247,624,1000,0,1000,0;lblProductName,12134,1304,6634,454,1000,0,0,0;lblProductStock,12134,1786,6634,340,1000,0,0,0;lblManualCap,12134,2268,4593,340,1000,0,0,0;btnBatches,16840,2240,1928,369,1000,0,0,0;cboMoveType,12134,2977,3175,454,1000,0,0,0""" & vbCrLf
+    s = s & "    spec = spec & "";lblMoveType,12134,2665,3175,284,1000,0,0,0;txtMoveQty,15479,2977,1531,454,1000,0,0,0;lblMoveQty,15479,2665,1531,284,1000,0,0,0;txtMoveCost,17180,2977,1588,454,1000,0,0,0;lblMoveCost,17180,2665,1588,284,1000,0,0,0;txtMoveNotes,12134,3799,3062,454,1000,0,0,0""" & vbCrLf
+    s = s & "    spec = spec & "";lblMoveNotes,12134,3487,3062,284,1000,0,0,0;cboWarehouse,15309,3799,1758,454,1000,0,0,0;lblWarehouse,15309,3487,1758,284,1000,0,0,0;btnPostMove,17180,3782,1588,482,1000,0,0,0;lblMovesCap,12134,4451,2552,340,1000,0,0,0;btnSerials,16840,4394,1928,369,1000,0,0,0""" & vbCrLf
+    s = s & "    spec = spec & "";btnVariants,14799,4394,1928,369,1000,0,0,0;lstMoves,12134,4820,6634,3232,1000,0,0,1000;btnClose,17407,8221,1361,624,1000,0,1000,0""" & vbCrLf
     s = s & "    FitControls Me, 18994, 9355, -1757, " & IIf(MirrorLayout(), "True", "False") & ", spec" & vbCrLf
     s = s & "End Sub" & vbCrLf
     FinishForm "frmInventory", s
@@ -13672,6 +13678,116 @@ Private Sub BuildForm_frmLandedCosts()
     Exit Sub
 EH:
     AbortForm "frmLandedCosts", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmAssembly()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmAssembly", "التجميع والتصنيع", "", 15309, 11000, True, False, True, _
+              ""
+    Set c = AddRect("boxTitle", 0, 0, 15309, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE7B8), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "التجميع والتصنيع", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "مكونات الصنف، وأمر تجميع يصرف المكونات ويستلم الصنف بمجموع تكلفتها", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddCombo("cboProduct", "", 227, 1304, 3402, 454, "SELECT p.ProductID, p.ProductName FROM Products AS p WHERE p.TrackStock <> 0 AND p.IsActive <> 0 ORDER BY p.ProductName", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblProduct", "الصنف المجمَّع *", 227, 992, 3402, 284, 9, False, CLR_MUTED, "cboProduct", 0)
+    Set c = AddCombo("cboComponent", "", 3742, 1304, 3402, 454, "SELECT p.ProductID, p.ProductName FROM Products AS p WHERE p.TrackStock <> 0 AND p.IsActive <> 0 ORDER BY p.ProductName", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    Set c = AddLabel("lblComponent", "المكوّن", 3742, 992, 3402, 284, 9, False, CLR_MUTED, "cboComponent", 0)
+    Set c = AddText("txtCompQty", "", 7258, 1304, 1361, 454)
+    SetCtlProp c, "Format", "#,##0.###"
+    Set c = AddLabel("lblCompQty", "الكمية لقطعة واحدة", 7258, 992, 1361, 284, 9, False, CLR_MUTED, "txtCompQty", 0)
+    Set c = AddButton("btnAddComponent", "إضافة / تعديل", 8732, 1304, 1701, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnRemoveComponent", "حذف المكوّن", 10546, 1304, 1588, 454, "danger")
+    c.OnClick = EP
+    Set c = AddButton("btnComponentsReport", "تقرير المكونات", 12247, 1304, 1701, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddLabel("lblBomInfo", " ", 227, 1871, 14855, 340, 10, True, CLR_PRIMARY, "", 0)
+    Set c = AddList("lstComponents", 227, 2268, 14855, 2381, 8, "0;1361;3402;1134;1247;1361;1474;1361", True)
+    c.AfterUpdate = EP
+    Set c = AddCombo("cboWarehouse", "", 227, 5160, 2381, 454, "", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblWarehouse", "المخزن *", 227, 4848, 2381, 284, 9, False, CLR_MUTED, "cboWarehouse", 0)
+    Set c = AddText("txtQty", "", 2722, 5160, 1474, 454)
+    SetCtlProp c, "Format", "#,##0.###"
+    Set c = AddLabel("lblQty", "الكمية المطلوب تجميعها *", 2722, 4848, 1474, 284, 9, False, CLR_MUTED, "txtQty", 0)
+    Set c = AddText("txtNotes", "", 4309, 5160, 3629, 454)
+    Set c = AddLabel("lblNotes", "ملاحظات", 4309, 4848, 3629, 284, 9, False, CLR_MUTED, "txtNotes", 0)
+    Set c = AddButton("btnNew", "أمر جديد", 8051, 5160, 1474, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnSave", "حفظ المسودة", 9639, 5160, 1588, 454, "primary")
+    c.OnClick = EP
+    Set c = AddLabel("lblOrderInfo", " ", 11340, 5160, 3742, 454, 10, True, CLR_PRIMARY, "", 0)
+    Set c = AddLabel("lblOrdersCap", "أوامر التجميع", 227, 5783, 7598, 312, 10, True, CLR_TEXT, "", 0)
+    Set c = AddList("lstOrders", 227, 6124, 7598, 3969, 8, "0;1361;1247;2268;907;1361;907;1247", True)
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblLinesCap", "المكونات المصروفة", 7938, 5783, 7144, 312, 10, True, CLR_TEXT, "", 0)
+    Set c = AddList("lstLines", 7938, 6124, 7144, 3969, 6, "0;2495;1021;1021;1021;1247", True)
+    Set c = AddButton("btnPost", "ترحيل", 227, 10319, 1361, 510, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnUnpost", "إلغاء الترحيل", 1701, 10319, 1588, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnDelete", "حذف المسودة", 3402, 10319, 1474, 510, "danger")
+    c.OnClick = EP
+    Set c = AddButton("btnOrdersReport", "تقرير أوامر التجميع", 4989, 10319, 2041, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnClose", "إغلاق", 13608, 10319, 1474, 510, "secondary")
+    c.OnClick = EP
+    m_frm.OnLoad = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    AssemblyLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboProduct_AfterUpdate()" & vbCrLf
+    s = s & "    AssemblyProductChanged Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboWarehouse_AfterUpdate()" & vbCrLf
+    s = s & "    AssemblyRefreshBom Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstComponents_AfterUpdate()" & vbCrLf
+    s = s & "    AssemblyPickComponent Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstOrders_AfterUpdate()" & vbCrLf
+    s = s & "    AssemblyShow Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnAddComponent_Click()" & vbCrLf
+    s = s & "    AssemblySetComponent Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnRemoveComponent_Click()" & vbCrLf
+    s = s & "    AssemblyRemoveComponent Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnComponentsReport_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmReportCenter"", 0, ""PRODUCT_COMPONENTS""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnNew_Click()" & vbCrLf
+    s = s & "    AssemblyNew Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSave_Click()" & vbCrLf
+    s = s & "    AssemblySave Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnPost_Click()" & vbCrLf
+    s = s & "    AssemblyPost Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnUnpost_Click()" & vbCrLf
+    s = s & "    AssemblyUnpost Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDelete_Click()" & vbCrLf
+    s = s & "    AssemblyDelete Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnOrdersReport_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmReportCenter"", 0, ""ASSEMBLY_ORDERS""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmAssembly", s
+    Exit Sub
+EH:
+    AbortForm "frmAssembly", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildForm_frmProductVariants()

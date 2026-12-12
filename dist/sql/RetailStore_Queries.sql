@@ -469,7 +469,12 @@ UNION ALL
 SELECT t.TransactionID, s.SupplierName
 FROM ([dbo].[InventoryTransactions] AS t INNER JOIN [dbo].[LandedCosts] AS l ON t.ReferenceID = l.LandedCostID)
      INNER JOIN [dbo].[Suppliers] AS s ON l.SupplierID = s.SupplierID
-WHERE t.ReferenceType = N'LANDED_COST';
+WHERE t.ReferenceType = N'LANDED_COST'
+UNION ALL
+SELECT t.TransactionID, p.ProductName
+FROM ([dbo].[InventoryTransactions] AS t INNER JOIN [dbo].[AssemblyOrders] AS o ON t.ReferenceID = o.AssemblyID)
+     INNER JOIN [dbo].[Products] AS p ON o.ProductID = p.ProductID
+WHERE t.ReferenceType = N'ASSEMBLY' AND t.Quantity < 0;
 GO
 CREATE OR ALTER VIEW [dbo].[ItemCardQuery] AS
 -- كارت الصنف: رصيد أول المدة بالكمية والقيمة، ثم كل حركة في مخزن (أو كل المخازن) خلال فترة
@@ -1166,6 +1171,36 @@ SELECT l.LandedCostID, l.CostNumber, l.CostDate, l.SupplierID, h.InvoiceNumber A
 FROM ([dbo].[LandedCosts] AS l INNER JOIN [dbo].[PurchaseInvoices] AS h ON l.PurchaseInvoiceID = h.PurchaseInvoiceID)
      INNER JOIN [dbo].[LandedCostLineQuery] AS x ON l.LandedCostID = x.LandedCostID CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE l.Status = N'POSTED' AND l.CostDate >= qp.[qp_PeriodStart] AND l.CostDate < qp.[qp_PeriodEnd];
+GO
+CREATE OR ALTER VIEW [dbo].[ProductComponentQuery] AS
+-- مكونات كل صنف مجمَّع: الكمية لقطعة ومتوسط تكلفة المكوّن وتكلفته التقديرية ورصيده (docs/123)
+SELECT c.ComponentLineID, c.ProductID, p.ProductCode, p.ProductName, c.ComponentID, k.ProductCode AS ComponentCode,
+       k.ProductName AS ComponentName, u.UnitName, c.Quantity, k.AverageCost, ROUND(c.Quantity * k.AverageCost, 2) AS EstCost,
+       k.CurrentQuantity AS ComponentStock, c.Notes
+FROM (([dbo].[ProductComponents] AS c INNER JOIN [dbo].[Products] AS p ON c.ProductID = p.ProductID)
+     INNER JOIN [dbo].[Products] AS k ON c.ComponentID = k.ProductID)
+     LEFT JOIN [dbo].[Units] AS u ON k.UnitID = u.UnitID;
+GO
+CREATE OR ALTER VIEW [dbo].[AssemblyListQuery] AS
+-- أوامر التجميع: الصنف والكمية والمخزن والحالة وتكلفة المكونات وتكلفة القطعة (docs/123)
+SELECT o.AssemblyID, o.AssemblyNumber, o.AssemblyDate, o.ProductID, p.ProductCode, p.ProductName, o.Quantity, o.WarehouseID,
+       w.WarehouseName, o.Status, IIF(o.Status = N'POSTED', N'مُرحَّل', N'مسودة') AS StatusName, o.ComponentsCost, o.UnitCost,
+       o.PostedAt, o.Notes
+FROM ([dbo].[AssemblyOrders] AS o INNER JOIN [dbo].[Products] AS p ON o.ProductID = p.ProductID)
+     INNER JOIN [dbo].[Warehouses] AS w ON o.WarehouseID = w.WarehouseID;
+GO
+CREATE OR ALTER VIEW [dbo].[AssemblyLineQuery] AS
+-- مكونات كل أمر تجميع: الكمية لقطعة والكمية المصروفة وتكلفتها (docs/123)
+SELECT x.LineID, x.AssemblyID, x.LineNumber, x.ComponentID, k.ProductCode AS ComponentCode, k.ProductName AS ComponentName,
+       x.QtyPer, x.Quantity, x.UnitCost, x.LineCost
+FROM [dbo].[AssemblyLines] AS x INNER JOIN [dbo].[Products] AS k ON x.ComponentID = k.ProductID;
+GO
+CREATE OR ALTER VIEW [dbo].[AssemblyReportQuery] AS
+-- أوامر التجميع المرحَّلة خلال فترة: الصنف والكمية وتكلفة المكونات وتكلفة القطعة (docs/123)
+SELECT q.AssemblyID, q.AssemblyNumber, q.AssemblyDate, q.ProductID, q.ProductCode, q.ProductName, q.Quantity, q.WarehouseID,
+       q.WarehouseName, q.ComponentsCost, q.UnitCost
+FROM [dbo].[AssemblyListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE q.Status = N'POSTED' AND q.AssemblyDate >= qp.[qp_PeriodStart] AND q.AssemblyDate < qp.[qp_PeriodEnd];
 GO
 CREATE OR ALTER VIEW [dbo].[ExpensesQuery] AS
 -- المصروفات خلال فترة
@@ -3809,7 +3844,12 @@ UNION ALL
 SELECT t.TransactionID, s.SupplierName
 FROM ([dbo].[InventoryTransactions] AS t INNER JOIN [dbo].[LandedCosts] AS l ON t.ReferenceID = l.LandedCostID)
      INNER JOIN [en].[qryLocSuppliers] AS s ON l.SupplierID = s.SupplierID
-WHERE t.ReferenceType = N'LANDED_COST';
+WHERE t.ReferenceType = N'LANDED_COST'
+UNION ALL
+SELECT t.TransactionID, p.ProductName
+FROM ([dbo].[InventoryTransactions] AS t INNER JOIN [dbo].[AssemblyOrders] AS o ON t.ReferenceID = o.AssemblyID)
+     INNER JOIN [dbo].[Products] AS p ON o.ProductID = p.ProductID
+WHERE t.ReferenceType = N'ASSEMBLY' AND t.Quantity < 0;
 GO
 CREATE OR ALTER VIEW [en].[ItemCardQuery] AS
 -- كارت الصنف: رصيد أول المدة بالكمية والقيمة، ثم كل حركة في مخزن (أو كل المخازن) خلال فترة
@@ -4506,6 +4546,36 @@ SELECT l.LandedCostID, l.CostNumber, l.CostDate, l.SupplierID, h.InvoiceNumber A
 FROM ([dbo].[LandedCosts] AS l INNER JOIN [dbo].[PurchaseInvoices] AS h ON l.PurchaseInvoiceID = h.PurchaseInvoiceID)
      INNER JOIN [en].[LandedCostLineQuery] AS x ON l.LandedCostID = x.LandedCostID CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE l.Status = N'POSTED' AND l.CostDate >= qp.[qp_PeriodStart] AND l.CostDate < qp.[qp_PeriodEnd];
+GO
+CREATE OR ALTER VIEW [en].[ProductComponentQuery] AS
+-- مكونات كل صنف مجمَّع: الكمية لقطعة ومتوسط تكلفة المكوّن وتكلفته التقديرية ورصيده (docs/123)
+SELECT c.ComponentLineID, c.ProductID, p.ProductCode, p.ProductName, c.ComponentID, k.ProductCode AS ComponentCode,
+       k.ProductName AS ComponentName, u.UnitName, c.Quantity, k.AverageCost, ROUND(c.Quantity * k.AverageCost, 2) AS EstCost,
+       k.CurrentQuantity AS ComponentStock, c.Notes
+FROM (([dbo].[ProductComponents] AS c INNER JOIN [dbo].[Products] AS p ON c.ProductID = p.ProductID)
+     INNER JOIN [dbo].[Products] AS k ON c.ComponentID = k.ProductID)
+     LEFT JOIN [en].[qryLocUnits] AS u ON k.UnitID = u.UnitID;
+GO
+CREATE OR ALTER VIEW [en].[AssemblyListQuery] AS
+-- أوامر التجميع: الصنف والكمية والمخزن والحالة وتكلفة المكونات وتكلفة القطعة (docs/123)
+SELECT o.AssemblyID, o.AssemblyNumber, o.AssemblyDate, o.ProductID, p.ProductCode, p.ProductName, o.Quantity, o.WarehouseID,
+       w.WarehouseName, o.Status, IIF(o.Status = N'POSTED', N'Posted', N'Draft') AS StatusName, o.ComponentsCost, o.UnitCost,
+       o.PostedAt, o.Notes
+FROM ([dbo].[AssemblyOrders] AS o INNER JOIN [dbo].[Products] AS p ON o.ProductID = p.ProductID)
+     INNER JOIN [en].[qryLocWarehouses] AS w ON o.WarehouseID = w.WarehouseID;
+GO
+CREATE OR ALTER VIEW [en].[AssemblyLineQuery] AS
+-- مكونات كل أمر تجميع: الكمية لقطعة والكمية المصروفة وتكلفتها (docs/123)
+SELECT x.LineID, x.AssemblyID, x.LineNumber, x.ComponentID, k.ProductCode AS ComponentCode, k.ProductName AS ComponentName,
+       x.QtyPer, x.Quantity, x.UnitCost, x.LineCost
+FROM [dbo].[AssemblyLines] AS x INNER JOIN [dbo].[Products] AS k ON x.ComponentID = k.ProductID;
+GO
+CREATE OR ALTER VIEW [en].[AssemblyReportQuery] AS
+-- أوامر التجميع المرحَّلة خلال فترة: الصنف والكمية وتكلفة المكونات وتكلفة القطعة (docs/123)
+SELECT q.AssemblyID, q.AssemblyNumber, q.AssemblyDate, q.ProductID, q.ProductCode, q.ProductName, q.Quantity, q.WarehouseID,
+       q.WarehouseName, q.ComponentsCost, q.UnitCost
+FROM [en].[AssemblyListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE q.Status = N'POSTED' AND q.AssemblyDate >= qp.[qp_PeriodStart] AND q.AssemblyDate < qp.[qp_PeriodEnd];
 GO
 CREATE OR ALTER VIEW [en].[ExpensesQuery] AS
 -- المصروفات خلال فترة
@@ -6742,5 +6812,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'dbb68d48ca33' AS Version;
+SELECT N'0d4e53ec3a7a' AS Version;
 GO

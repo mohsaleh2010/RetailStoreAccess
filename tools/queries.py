@@ -1003,7 +1003,12 @@ UNION ALL
 SELECT t.TransactionID, s.SupplierName
 FROM (InventoryTransactions AS t INNER JOIN LandedCosts AS l ON t.ReferenceID = l.LandedCostID)
      INNER JOIN [@Suppliers] AS s ON l.SupplierID = s.SupplierID
-WHERE t.ReferenceType = 'LANDED_COST'"""),
+WHERE t.ReferenceType = 'LANDED_COST'
+UNION ALL
+SELECT t.TransactionID, p.ProductName
+FROM (InventoryTransactions AS t INNER JOIN AssemblyOrders AS o ON t.ReferenceID = o.AssemblyID)
+     INNER JOIN Products AS p ON o.ProductID = p.ProductID
+WHERE t.ReferenceType = 'ASSEMBLY' AND t.Quantity < 0"""),
 
     Query("ItemCardQuery", "كارت الصنف: رصيد أول المدة بالكمية والقيمة، ثم كل حركة في مخزن (أو كل المخازن) خلال فترة", f"""
 SELECT 1 AS SortKey, t.TransactionID AS MoveID, t.TransactionDate AS MovementDate, tt.TypeName AS MovementType,
@@ -1627,6 +1632,34 @@ FROM (LandedCosts AS l INNER JOIN PurchaseInvoices AS h ON l.PurchaseInvoiceID =
      INNER JOIN LandedCostLineQuery AS x ON l.LandedCostID = x.LandedCostID
 WHERE l.Status = 'POSTED' AND {period("l.CostDate")}
 ORDER BY l.CostDate, l.CostNumber, x.LineNumber""", P),
+
+    # ============================================================= ASSEMBLY (docs/123)
+    Query("ProductComponentQuery", "مكونات كل صنف مجمَّع: الكمية لقطعة ومتوسط تكلفة المكوّن وتكلفته التقديرية ورصيده (docs/123)", """
+SELECT c.ComponentLineID, c.ProductID, p.ProductCode, p.ProductName, c.ComponentID, k.ProductCode AS ComponentCode,
+       k.ProductName AS ComponentName, u.UnitName, c.Quantity, k.AverageCost, Round(c.Quantity * k.AverageCost, 2) AS EstCost,
+       k.CurrentQuantity AS ComponentStock, c.Notes
+FROM ((ProductComponents AS c INNER JOIN Products AS p ON c.ProductID = p.ProductID)
+     INNER JOIN Products AS k ON c.ComponentID = k.ProductID)
+     LEFT JOIN [@Units] AS u ON k.UnitID = u.UnitID
+ORDER BY p.ProductName, c.ComponentLineID"""),
+    Query("AssemblyListQuery", "أوامر التجميع: الصنف والكمية والمخزن والحالة وتكلفة المكونات وتكلفة القطعة (docs/123)", """
+SELECT o.AssemblyID, o.AssemblyNumber, o.AssemblyDate, o.ProductID, p.ProductCode, p.ProductName, o.Quantity, o.WarehouseID,
+       w.WarehouseName, o.Status, IIf(o.Status = 'POSTED', 'مُرحَّل', 'مسودة') AS StatusName, o.ComponentsCost, o.UnitCost,
+       o.PostedAt, o.Notes
+FROM (AssemblyOrders AS o INNER JOIN Products AS p ON o.ProductID = p.ProductID)
+     INNER JOIN [@Warehouses] AS w ON o.WarehouseID = w.WarehouseID
+ORDER BY o.AssemblyID DESC"""),
+    Query("AssemblyLineQuery", "مكونات كل أمر تجميع: الكمية لقطعة والكمية المصروفة وتكلفتها (docs/123)", """
+SELECT x.LineID, x.AssemblyID, x.LineNumber, x.ComponentID, k.ProductCode AS ComponentCode, k.ProductName AS ComponentName,
+       x.QtyPer, x.Quantity, x.UnitCost, x.LineCost
+FROM AssemblyLines AS x INNER JOIN Products AS k ON x.ComponentID = k.ProductID
+ORDER BY x.AssemblyID, x.LineNumber"""),
+    Query("AssemblyReportQuery", "أوامر التجميع المرحَّلة خلال فترة: الصنف والكمية وتكلفة المكونات وتكلفة القطعة (docs/123)", f"""
+SELECT q.AssemblyID, q.AssemblyNumber, q.AssemblyDate, q.ProductID, q.ProductCode, q.ProductName, q.Quantity, q.WarehouseID,
+       q.WarehouseName, q.ComponentsCost, q.UnitCost
+FROM AssemblyListQuery AS q
+WHERE q.Status = 'POSTED' AND {period("q.AssemblyDate")}
+ORDER BY q.AssemblyDate, q.AssemblyNumber""", P),
 
     # ============================================================= EXPENSES
     Query("ExpensesQuery", "المصروفات خلال فترة", f"""

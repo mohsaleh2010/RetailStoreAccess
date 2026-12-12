@@ -405,6 +405,7 @@ TABLES: List[Table] = [
             ("LOYALTY_COUPON", "LP-", 1, 6, "كوبونات استبدال نقاط الولاء"),
             ("GIFT_CARD", "GC-", 1, 6, "بطاقات الهدايا"),
             ("LANDED_COST", "LC-", 1, 6, "تكاليف الاستيراد على فواتير الشراء"),
+            ("ASSEMBLY", "ASM-", 1, 6, "أوامر التجميع والتصنيع"),
             ("REP_DAY", "RD-", 1, 6, "أيام المندوبين (البيع من السيارة)"),
             ("PRODUCT_CODE", "P", 1, 5, "أكواد المنتجات"),
             ("ZATCA_ICV", None, 1, 0, "عدّاد ICV لمستندات فاتورة"),
@@ -488,6 +489,7 @@ TABLES: List[Table] = [
             ("STOCK_TRANSFER", "التحويل بين المخازن: الإرسال والاستلام", "المخزون", 53),
             ("STOCK_DOCS", "سندات الصرف والاستلام المخزني وجهاتها", "المخزون", 54),
             ("STOCK_NOTES", "أذونات التسليم للعملاء والاستلام من الموردين", "المخزون", 55),
+            ("ASSEMBLY", "التجميع والتصنيع: مكونات الأصناف وأوامر التجميع", "المخزون", 56),
             ("EXPENSES", "المصروفات", "المصروفات", 60),
             ("CASH_BOX", "الخزينة: سندات القبض والصرف والتحويل والصناديق", "الخزينة", 65),
             ("CASH_CLOSING", "تصفية يومية الكاشير", "الخزينة", 66),
@@ -2040,6 +2042,66 @@ TABLES: List[Table] = [
     ),
 
     Table(
+        "ProductComponents", "مكونات الأصناف",
+        "قائمة مكونات الصنف المجمَّع أو المصنَّع (docs/123): كل مكوّن وكميته لقطعة واحدة من الصنف بالوحدة الصغرى. "
+        "أمر التجميع يصرف المكونات بهذه الكميات ويستلم الصنف بمجموع تكلفتها.",
+        [
+            auto("ComponentLineID", "رقم داخلي"),
+            long_("ProductID", "الصنف المجمَّع", required=True, note="بدون علاقة: حد الفهارس في جدول الأصناف"),
+            long_("ComponentID", "المكوّن", required=True,
+                  note="صنف يتابع المخزون؛ بدون علاقة: حد الفهارس في جدول الأصناف"),
+            qty("Quantity", "الكمية لقطعة واحدة", rule=">0", rule_text="كمية المكوّن أكبر من صفر",
+                note="بالوحدة الصغرى للمكوّن، وتقبل الكسور (كيلو، متر)"),
+            text("Notes", 100, "ملاحظات"),
+        ],
+        pk=["ComponentLineID"],
+        indexes=[ux("ProductID", "ComponentID")],
+    ),
+
+    Table(
+        "AssemblyOrders", "أوامر التجميع",
+        "أمر تجميع أو تصنيع بسيط (docs/123): مسودة لصنف وكمية ومخزن، أسطرها من قائمة مكوناته؛ «الترحيل» يصرف المكونات "
+        "من المخزن بمتوسط تكلفتها ويستلم الصنف فيه بمجموعها، فتبقى قيمة المخزن كما هي ولا قيد له.",
+        [
+            auto("AssemblyID", "رقم داخلي"),
+            text("AssemblyNumber", 20, "رقم الأمر", required=True),
+            datetime_("AssemblyDate", "تاريخ الأمر (الترحيل)", required=True, default="Now()"),
+            long_("ProductID", "الصنف المجمَّع", required=True,
+                  note="بدون علاقة: حد الفهارس في جدول الأصناف (حركاته تحميه من الحذف)"),
+            qty("Quantity", "الكمية المجمَّعة", rule=">0", rule_text="الكمية المطلوب تجميعها أكبر من صفر"),
+            long_("WarehouseID", "المخزن", required=True, default="1", fk="Warehouses.WarehouseID"),
+            text("Status", 10, "الحالة", required=True, default='"DRAFT"', rule='In ("DRAFT","POSTED")',
+                 rule_text="الحالة: مسودة أو مُرحَّل"),
+            money("ComponentsCost", "تكلفة المكونات", note="مجموع تكلفة المكونات المصروفة يوم الترحيل"),
+            money("UnitCost", "تكلفة القطعة", note="تكلفة المكونات / الكمية (4 منازل): تكلفة استلام الصنف"),
+            text("Notes", 255, "ملاحظات"),
+            long_("EmployeeID", "الموظف", note="بدون علاقة"),
+            datetime_("PostedAt", "تاريخ الترحيل"),
+            created_at(),
+        ],
+        pk=["AssemblyID"],
+        indexes=[ux("AssemblyNumber"), ix("ProductID"), ix("AssemblyDate")],
+    ),
+
+    Table(
+        "AssemblyLines", "مكونات أمر التجميع",
+        "المكونات التي يصرفها أمر التجميع (docs/123): تُبنى من قائمة مكونات الصنف ما دام الأمر مسودة، وتُثبت عند الترحيل "
+        "بمتوسط تكلفة كل مكوّن يومها.",
+        [
+            auto("LineID", "رقم داخلي"),
+            long_("AssemblyID", "الأمر", required=True, fk="AssemblyOrders.AssemblyID", cascade=True),
+            int_("LineNumber", "رقم السطر", required=True),
+            long_("ComponentID", "المكوّن", required=True, note="بدون علاقة: حد الفهارس في جدول الأصناف"),
+            qty("QtyPer", "الكمية لقطعة واحدة"),
+            qty("Quantity", "الكمية المصروفة"),
+            money("UnitCost", "متوسط التكلفة يوم الترحيل"),
+            money("LineCost", "تكلفة السطر"),
+        ],
+        pk=["LineID"],
+        indexes=[ix("AssemblyID")],
+    ),
+
+    Table(
         "SerialRepairs", "طلبات الصيانة",
         "قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة "
         "عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.",
@@ -2589,6 +2651,8 @@ TABLES: List[Table] = [
             (13, "DELIVERY_NOTE", "تسليم لعميل (إذن تسليم)", -1, False),
             (14, "RECEIPT_NOTE", "استلام من مورد (إذن استلام)", 1, False),
             (15, "LANDED_COST", "تحميل تكاليف استيراد على التكلفة", 0, False),
+            (16, "ASSEMBLY_ISSUE", "صرف مكونات لأمر تجميع", -1, False),
+            (17, "ASSEMBLY_RECEIPT", "استلام صنف مجمَّع (أمر تجميع)", 1, False),
         ],
         seed_missing=True,
     ),
@@ -3278,6 +3342,7 @@ SCREEN_LIST = [
     ("frmSerials", "الأرقام التسلسلية والضمان", "المخزون", "SERIALS", True, True, True),
     ("frmBatches", "التشغيلات وتواريخ الانتهاء", "المخزون", "BATCHES", True, True, True),
     ("frmLandedCosts", "تكاليف الاستيراد", "المشتريات", "LANDED_COSTS", True, True, True),
+    ("frmAssembly", "التجميع والتصنيع", "المخزون", "ASSEMBLY", True, True, True),
     ("frmProductVariants", "المقاسات والألوان", "المخزون", "PRODUCTS", True, True, False),
 ]
 

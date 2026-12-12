@@ -233,6 +233,18 @@ LIST_SPECS: List[ListSpec] = [
         Col("على تكلفة المبيعات", "CostPart", 2.4, MONEY, True), Col("المتوسط قبل", "AvgBefore", 2.0, MONEY),
         Col("المتوسط بعد", "AvgAfter", 2.0, MONEY)],
         [("CostDate", False), ("CostNumber", False)], landscape=True, no_data="لا توجد تكاليف استيراد مرحَّلة في الفترة."),
+    ListSpec("ASSEMBLY_ORDERS", [
+        Col("رقم الأمر", "AssemblyNumber", 2.6), Col("التاريخ", "=GDate([AssemblyDate])", 2.2),
+        Col("الصنف المجمَّع", "ProductName", 5.6, grow=True), Col("المخزن", "WarehouseName", 3.2),
+        Col("الكمية", "Quantity", 2.0, QTY, True), Col("تكلفة المكونات", "ComponentsCost", 2.8, MONEY, True),
+        Col("تكلفة القطعة", "UnitCost", 2.4, MONEY)],
+        [("AssemblyDate", False), ("AssemblyNumber", False)], landscape=True, no_data="لا توجد أوامر تجميع مرحَّلة في الفترة."),
+    ListSpec("PRODUCT_COMPONENTS", [
+        Col("الصنف المجمَّع", "ProductName", 5.0, grow=True), Col("كود المكوّن", "ComponentCode", 2.4),
+        Col("المكوّن", "ComponentName", 5.0, grow=True), Col("الوحدة", "UnitName", 1.8), Col("الكمية لقطعة", "Quantity", 2.0, QTY),
+        Col("متوسط التكلفة", "AverageCost", 2.2, MONEY), Col("التكلفة التقديرية", "EstCost", 2.4, MONEY, True),
+        Col("رصيد المكوّن", "ComponentStock", 2.2, QTY)],
+        [("ProductName", False), ("ComponentLineID", False)], landscape=True, no_data="لم تُعرَّف مكونات لأي صنف."),
     ListSpec("VARIANT_STOCK", [
         Col("الموديل", "ModelName", 5.0, grow=True), Col("المقاس", "VariantSize", 2.2), Col("اللون", "VariantColor", 2.6),
         Col("الكود", "ProductCode", 2.8), Col("الرصيد", "CurrentQuantity", 2.2, QTY, True),

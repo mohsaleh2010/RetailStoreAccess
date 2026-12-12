@@ -14,7 +14,7 @@ public static partial class SeedData
         db.Settings.AddRange(
             new Settings { SettingID = 1, StoreName = "اسم المحل", CountryCode = "SA", VATRate = 0.15m, PricesIncludeVAT = true, AllowNegativeStock = false, CurrencyCode = "SAR", DefaultCustomerID = 1, ZatcaPhase = (byte)1, LastInvoiceHash = "NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==", BackupKeepCount = (short)30, SlowMovingDays = (short)90, ReceiptFooter = "شكرًا لزيارتكم" }
         );
-        // Sequences: 40 rows
+        // Sequences: 41 rows
         db.Sequences.AddRange(
             new Sequences { SequenceName = "SALES_INVOICE", Prefix = "INV-", NextValue = 1, PadLength = (byte)6, Description = "فواتير المبيعات" },
             new Sequences { SequenceName = "SALES_RETURN", Prefix = "CRN-", NextValue = 1, PadLength = (byte)6, Description = "مرتجعات المبيعات (إشعار دائن)" },
@@ -39,6 +39,7 @@ public static partial class SeedData
             new Sequences { SequenceName = "LOYALTY_COUPON", Prefix = "LP-", NextValue = 1, PadLength = (byte)6, Description = "كوبونات استبدال نقاط الولاء" },
             new Sequences { SequenceName = "GIFT_CARD", Prefix = "GC-", NextValue = 1, PadLength = (byte)6, Description = "بطاقات الهدايا" },
             new Sequences { SequenceName = "LANDED_COST", Prefix = "LC-", NextValue = 1, PadLength = (byte)6, Description = "تكاليف الاستيراد على فواتير الشراء" },
+            new Sequences { SequenceName = "ASSEMBLY", Prefix = "ASM-", NextValue = 1, PadLength = (byte)6, Description = "أوامر التجميع والتصنيع" },
             new Sequences { SequenceName = "REP_DAY", Prefix = "RD-", NextValue = 1, PadLength = (byte)6, Description = "أيام المندوبين (البيع من السيارة)" },
             new Sequences { SequenceName = "PRODUCT_CODE", Prefix = "P", NextValue = 1, PadLength = (byte)5, Description = "أكواد المنتجات" },
             new Sequences { SequenceName = "ZATCA_ICV", NextValue = 1, PadLength = (byte)0, Description = "عدّاد ICV لمستندات فاتورة" },
@@ -63,7 +64,7 @@ public static partial class SeedData
             new Roles { RoleID = 2, RoleCode = "MANAGER", RoleName = "مدير", Description = "المبيعات والمشتريات والمخزون والتقارير", RoleNameEn = "Manager" },
             new Roles { RoleID = 3, RoleCode = "CASHIER", RoleName = "كاشير", Description = "المبيعات والعملاء فقط", RoleNameEn = "Cashier" }
         );
-        // Permissions: 54 rows
+        // Permissions: 55 rows
         db.Permissions.AddRange(
             new Permissions { PermissionKey = "SALES_POS", PermissionName = "نقطة البيع", ModuleName = "المبيعات", SortOrder = (short)10, PermissionNameEn = "Point of sale", ModuleNameEn = "Sales" },
             new Permissions { PermissionKey = "SALES_VIEW", PermissionName = "عرض وإعادة طباعة الفواتير", ModuleName = "المبيعات", SortOrder = (short)11, PermissionNameEn = "View and reprint invoices", ModuleNameEn = "Sales" },
@@ -93,6 +94,7 @@ public static partial class SeedData
             new Permissions { PermissionKey = "STOCK_TRANSFER", PermissionName = "التحويل بين المخازن: الإرسال والاستلام", ModuleName = "المخزون", SortOrder = (short)53, PermissionNameEn = "Transfers between warehouses: sending and receiving", ModuleNameEn = "Inventory" },
             new Permissions { PermissionKey = "STOCK_DOCS", PermissionName = "سندات الصرف والاستلام المخزني وجهاتها", ModuleName = "المخزون", SortOrder = (short)54, PermissionNameEn = "Stock issue and receipt vouchers and their parties", ModuleNameEn = "Inventory" },
             new Permissions { PermissionKey = "STOCK_NOTES", PermissionName = "أذونات التسليم للعملاء والاستلام من الموردين", ModuleName = "المخزون", SortOrder = (short)55, PermissionNameEn = "Delivery notes to customers and goods receipt notes from suppliers", ModuleNameEn = "Inventory" },
+            new Permissions { PermissionKey = "ASSEMBLY", PermissionName = "التجميع والتصنيع: مكونات الأصناف وأوامر التجميع", ModuleName = "المخزون", SortOrder = (short)56, PermissionNameEn = "Assembly and manufacturing: bills of materials and assembly orders", ModuleNameEn = "Inventory" },
             new Permissions { PermissionKey = "EXPENSES", PermissionName = "المصروفات", ModuleName = "المصروفات", SortOrder = (short)60, PermissionNameEn = "Expenses", ModuleNameEn = "Expenses" },
             new Permissions { PermissionKey = "CASH_BOX", PermissionName = "الخزينة: سندات القبض والصرف والتحويل والصناديق", ModuleName = "الخزينة", SortOrder = (short)65, PermissionNameEn = "Treasury: receipt, payment and transfer vouchers and boxes", ModuleNameEn = "Treasury" },
             new Permissions { PermissionKey = "CASH_CLOSING", PermissionName = "تصفية يومية الكاشير", ModuleName = "الخزينة", SortOrder = (short)66, PermissionNameEn = "Daily cashier closing", ModuleNameEn = "Treasury" },
@@ -120,7 +122,7 @@ public static partial class SeedData
             new Permissions { PermissionKey = "AUDIT_LOG", PermissionName = "سجل التدقيق: من أضاف أو عدّل أو حذف، والقيم قبل وبعد", ModuleName = "النظام", SortOrder = (short)83, PermissionNameEn = "Audit trail: who added, edited or deleted, with the values before and after", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "EINVOICE", PermissionName = "الفاتورة الإلكترونية: المتابعة وإعادة الإرسال", ModuleName = "المبيعات", SortOrder = (short)16, PermissionNameEn = "E-invoicing: follow-up and resending", ModuleNameEn = "Sales" }
         );
-        // RolePermissions: 105 rows
+        // RolePermissions: 107 rows
         db.RolePermissions.AddRange(
             new RolePermissions { RoleID = 1, PermissionKey = "SALES_POS" },
             new RolePermissions { RoleID = 1, PermissionKey = "SALES_VIEW" },
@@ -150,6 +152,7 @@ public static partial class SeedData
             new RolePermissions { RoleID = 1, PermissionKey = "STOCK_TRANSFER" },
             new RolePermissions { RoleID = 1, PermissionKey = "STOCK_DOCS" },
             new RolePermissions { RoleID = 1, PermissionKey = "STOCK_NOTES" },
+            new RolePermissions { RoleID = 1, PermissionKey = "ASSEMBLY" },
             new RolePermissions { RoleID = 1, PermissionKey = "EXPENSES" },
             new RolePermissions { RoleID = 1, PermissionKey = "CASH_BOX" },
             new RolePermissions { RoleID = 1, PermissionKey = "CASH_CLOSING" },
@@ -203,6 +206,7 @@ public static partial class SeedData
             new RolePermissions { RoleID = 2, PermissionKey = "STOCK_TRANSFER" },
             new RolePermissions { RoleID = 2, PermissionKey = "STOCK_DOCS" },
             new RolePermissions { RoleID = 2, PermissionKey = "STOCK_NOTES" },
+            new RolePermissions { RoleID = 2, PermissionKey = "ASSEMBLY" },
             new RolePermissions { RoleID = 2, PermissionKey = "EXPENSES" },
             new RolePermissions { RoleID = 2, PermissionKey = "CASH_BOX" },
             new RolePermissions { RoleID = 2, PermissionKey = "CASH_CLOSING" },
@@ -232,7 +236,7 @@ public static partial class SeedData
         db.Employees.AddRange(
             new Employees { EmployeeID = 1, EmployeeName = "مدير النظام", JobTitle = "مدير النظام", Username = "admin", RoleID = 1, MaxDiscountPercent = 1m, MustChangePassword = true, IsActive = true }
         );
-        // Screens: 93 rows
+        // Screens: 94 rows
         db.Screens.AddRange(
             new Screens { ScreenName = "frmPOS", ScreenTitle = "نقطة البيع (المحلات)", ModuleName = "المبيعات", SortOrder = (short)10, PermissionKey = "SALES_POS", HasAdd = true, HasEdit = false, HasDelete = false, ScreenTitleEn = "Point of sale (shops)", ModuleNameEn = "Sales" },
             new Screens { ScreenName = "frmTouchPOS", ScreenTitle = "نقطة البيع (المطاعم)", ModuleName = "المبيعات", SortOrder = (short)20, PermissionKey = "SALES_POS", HasAdd = true, HasEdit = false, HasDelete = false, ScreenTitleEn = "Point of sale (restaurants)", ModuleNameEn = "Sales" },
@@ -326,7 +330,8 @@ public static partial class SeedData
             new Screens { ScreenName = "frmSerials", ScreenTitle = "الأرقام التسلسلية والضمان", ModuleName = "المخزون", SortOrder = (short)900, PermissionKey = "SERIALS", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Serial numbers and warranty", ModuleNameEn = "Inventory" },
             new Screens { ScreenName = "frmBatches", ScreenTitle = "التشغيلات وتواريخ الانتهاء", ModuleName = "المخزون", SortOrder = (short)910, PermissionKey = "BATCHES", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Batches and expiry dates", ModuleNameEn = "Inventory" },
             new Screens { ScreenName = "frmLandedCosts", ScreenTitle = "تكاليف الاستيراد", ModuleName = "المشتريات", SortOrder = (short)920, PermissionKey = "LANDED_COSTS", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Landed costs", ModuleNameEn = "Purchases" },
-            new Screens { ScreenName = "frmProductVariants", ScreenTitle = "المقاسات والألوان", ModuleName = "المخزون", SortOrder = (short)930, PermissionKey = "PRODUCTS", HasAdd = true, HasEdit = true, HasDelete = false, ScreenTitleEn = "Sizes and colours", ModuleNameEn = "Inventory" }
+            new Screens { ScreenName = "frmAssembly", ScreenTitle = "التجميع والتصنيع", ModuleName = "المخزون", SortOrder = (short)930, PermissionKey = "ASSEMBLY", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Assembly and manufacturing", ModuleNameEn = "Inventory" },
+            new Screens { ScreenName = "frmProductVariants", ScreenTitle = "المقاسات والألوان", ModuleName = "المخزون", SortOrder = (short)940, PermissionKey = "PRODUCTS", HasAdd = true, HasEdit = true, HasDelete = false, ScreenTitleEn = "Sizes and colours", ModuleNameEn = "Inventory" }
         );
         // Categories: 1 rows
         db.Categories.AddRange(
@@ -542,7 +547,7 @@ public static partial class SeedData
             new JournalSourceTypes { SourceType = "REP_SHORTAGE", TypeName = "عجز بضاعة المندوب سلفة عليه", SortOrder = (short)38, TypeNameEn = "Rep goods shortage charged as an advance" },
             new JournalSourceTypes { SourceType = "LANDED_COST", TypeName = "تكاليف استيراد على فاتورة شراء", SortOrder = (short)39, TypeNameEn = "Landed costs on a purchase invoice" }
         );
-        // TransactionTypes: 15 rows
+        // TransactionTypes: 17 rows
         db.TransactionTypes.AddRange(
             new TransactionTypes { TransactionTypeID = 1, TypeCode = "PURCHASE", TypeName = "شراء", Direction = (short)1, IsManual = false, TypeNameEn = "Purchase" },
             new TransactionTypes { TransactionTypeID = 2, TypeCode = "SALE", TypeName = "بيع", Direction = (short)-1, IsManual = false, TypeNameEn = "Sale" },
@@ -558,7 +563,9 @@ public static partial class SeedData
             new TransactionTypes { TransactionTypeID = 12, TypeCode = "PARTY_RECEIPT", TypeName = "استلام من جهة (سند استلام)", Direction = (short)1, IsManual = false, TypeNameEn = "Receipt from a party (receipt voucher)" },
             new TransactionTypes { TransactionTypeID = 13, TypeCode = "DELIVERY_NOTE", TypeName = "تسليم لعميل (إذن تسليم)", Direction = (short)-1, IsManual = false, TypeNameEn = "Delivery to a customer (delivery note)" },
             new TransactionTypes { TransactionTypeID = 14, TypeCode = "RECEIPT_NOTE", TypeName = "استلام من مورد (إذن استلام)", Direction = (short)1, IsManual = false, TypeNameEn = "Receipt from a supplier (receipt note)" },
-            new TransactionTypes { TransactionTypeID = 15, TypeCode = "LANDED_COST", TypeName = "تحميل تكاليف استيراد على التكلفة", Direction = (short)0, IsManual = false, TypeNameEn = "Landed costs added to the cost" }
+            new TransactionTypes { TransactionTypeID = 15, TypeCode = "LANDED_COST", TypeName = "تحميل تكاليف استيراد على التكلفة", Direction = (short)0, IsManual = false, TypeNameEn = "Landed costs added to the cost" },
+            new TransactionTypes { TransactionTypeID = 16, TypeCode = "ASSEMBLY_ISSUE", TypeName = "صرف مكونات لأمر تجميع", Direction = (short)-1, IsManual = false, TypeNameEn = "Components issued to an assembly order" },
+            new TransactionTypes { TransactionTypeID = 17, TypeCode = "ASSEMBLY_RECEIPT", TypeName = "استلام صنف مجمَّع (أمر تجميع)", Direction = (short)1, IsManual = false, TypeNameEn = "Assembled product received (assembly order)" }
         );
         // StockParties: 1 rows
         db.StockParties.AddRange(

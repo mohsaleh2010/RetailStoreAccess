@@ -2,7 +2,7 @@
 
 > ملف مُولَّد تلقائيًا من `tools/schema.py` بواسطة `tools/generate.py` – لا تعدّله يدويًا.
 
-عدد الجداول: **112** | عدد الحقول: **1440**
+عدد الجداول: **115** | عدد الحقول: **1466**
 
 ## الفهرس
 
@@ -71,53 +71,56 @@
 63. [`LandedCosts`](#landedcosts) – تكاليف الاستيراد
 64. [`LandedCostCharges`](#landedcostcharges) – بنود تكاليف الاستيراد
 65. [`LandedCostLines`](#landedcostlines) – توزيع تكاليف الاستيراد
-66. [`SerialRepairs`](#serialrepairs) – طلبات الصيانة
-67. [`GiftCards`](#giftcards) – بطاقات الهدايا
-68. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
-69. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
-70. [`Expenses`](#expenses) – المصروفات
-71. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
-72. [`CashVouchers`](#cashvouchers) – سندات النقدية
-73. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
-74. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
-75. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
-76. [`JournalEntries`](#journalentries) – قيود اليومية
-77. [`JournalLines`](#journallines) – أسطر القيود
-78. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
-79. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
-80. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
-81. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
-82. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
-83. [`ManualEntries`](#manualentries) – القيود اليدوية
-84. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
-85. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
-86. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
-87. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
-88. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
-89. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
-90. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
-91. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
-92. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
-93. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
-94. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
-95. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
-96. [`SalesOrders`](#salesorders) – طلبيات العملاء
-97. [`Quotations`](#quotations) – عروض الأسعار للعملاء
-98. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
-99. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
-100. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
-101. [`RepDays`](#repdays) – أيام المندوبين
-102. [`RouteStops`](#routestops) – خط سير المندوبين
-103. [`RepVisits`](#repvisits) – زيارات المندوبين
-104. [`RepPrices`](#repprices) – أسعار المندوبين
-105. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
-106. [`StockCounts`](#stockcounts) – جلسات الجرد
-107. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
-108. [`AuditLog`](#auditlog) – سجل العمليات
-109. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
-110. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
-111. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
-112. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
+66. [`ProductComponents`](#productcomponents) – مكونات الأصناف
+67. [`AssemblyOrders`](#assemblyorders) – أوامر التجميع
+68. [`AssemblyLines`](#assemblylines) – مكونات أمر التجميع
+69. [`SerialRepairs`](#serialrepairs) – طلبات الصيانة
+70. [`GiftCards`](#giftcards) – بطاقات الهدايا
+71. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
+72. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
+73. [`Expenses`](#expenses) – المصروفات
+74. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
+75. [`CashVouchers`](#cashvouchers) – سندات النقدية
+76. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
+77. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
+78. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
+79. [`JournalEntries`](#journalentries) – قيود اليومية
+80. [`JournalLines`](#journallines) – أسطر القيود
+81. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
+82. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
+83. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
+84. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
+85. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
+86. [`ManualEntries`](#manualentries) – القيود اليدوية
+87. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
+88. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
+89. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
+90. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
+91. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
+92. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
+93. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
+94. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
+95. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
+96. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
+97. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
+98. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
+99. [`SalesOrders`](#salesorders) – طلبيات العملاء
+100. [`Quotations`](#quotations) – عروض الأسعار للعملاء
+101. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
+102. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
+103. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
+104. [`RepDays`](#repdays) – أيام المندوبين
+105. [`RouteStops`](#routestops) – خط سير المندوبين
+106. [`RepVisits`](#repvisits) – زيارات المندوبين
+107. [`RepPrices`](#repprices) – أسعار المندوبين
+108. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
+109. [`StockCounts`](#stockcounts) – جلسات الجرد
+110. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
+111. [`AuditLog`](#auditlog) – سجل العمليات
+112. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
+113. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
+114. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
+115. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
 
 ## Settings
 
@@ -225,7 +228,7 @@
 | 5 | Description | Short Text | 100 |  |  |  |  | الوصف |
 
 - المفتاح الأساسي: `SequenceName`
-- بيانات أساسية: 40 سجل
+- بيانات أساسية: 41 سجل
 
 ## Roles
 
@@ -257,7 +260,7 @@
 | 6 | SortOrder | Number (Integer) |  | ✔ | `0` |  |  | الترتيب |
 
 - المفتاح الأساسي: `PermissionKey`
-- بيانات أساسية: 54 سجل
+- بيانات أساسية: 55 سجل
 
 ## RolePermissions
 
@@ -269,7 +272,7 @@
 | 2 | **PermissionKey** 🔑 | Short Text | 50 | ✔ |  |  | `Permissions.PermissionKey` | الصلاحية |
 
 - المفتاح الأساسي: `RoleID, PermissionKey`
-- بيانات أساسية: 105 سجل
+- بيانات أساسية: 107 سجل
 
 ## Employees
 
@@ -333,7 +336,7 @@
 | 10 | HasDelete | Yes/No |  |  | `False` |  |  | فيها حذف |
 
 - المفتاح الأساسي: `ScreenName`
-- بيانات أساسية: 93 سجل
+- بيانات أساسية: 94 سجل
 
 ## UserScreens
 
@@ -1750,6 +1753,64 @@
 - المفتاح الأساسي: `LineID`
 - فهرس عادي: `LandedCostID`
 
+## ProductComponents
+
+**مكونات الأصناف** – قائمة مكونات الصنف المجمَّع أو المصنَّع (docs/123): كل مكوّن وكميته لقطعة واحدة من الصنف بالوحدة الصغرى. أمر التجميع يصرف المكونات بهذه الكميات ويستلم الصنف بمجموع تكلفتها.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **ComponentLineID** 🔑 | AutoNumber |  |  |  |  |  | رقم داخلي |
+| 2 | ProductID | Number (Long) |  | ✔ |  |  |  | الصنف المجمَّع – بدون علاقة: حد الفهارس في جدول الأصناف |
+| 3 | ComponentID | Number (Long) |  | ✔ |  |  |  | المكوّن – صنف يتابع المخزون؛ بدون علاقة: حد الفهارس في جدول الأصناف |
+| 4 | Quantity | Currency (كمية) |  | ✔ | `0` | `>0` |  | الكمية لقطعة واحدة – بالوحدة الصغرى للمكوّن، وتقبل الكسور (كيلو، متر) |
+| 5 | Notes | Short Text | 100 |  |  |  |  | ملاحظات |
+
+- المفتاح الأساسي: `ComponentLineID`
+- فهرس فريد: `ProductID, ComponentID`
+
+## AssemblyOrders
+
+**أوامر التجميع** – أمر تجميع أو تصنيع بسيط (docs/123): مسودة لصنف وكمية ومخزن، أسطرها من قائمة مكوناته؛ «الترحيل» يصرف المكونات من المخزن بمتوسط تكلفتها ويستلم الصنف فيه بمجموعها، فتبقى قيمة المخزن كما هي ولا قيد له.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **AssemblyID** 🔑 | AutoNumber |  |  |  |  |  | رقم داخلي |
+| 2 | AssemblyNumber | Short Text | 20 | ✔ |  |  |  | رقم الأمر |
+| 3 | AssemblyDate | Date/Time |  | ✔ | `Now()` |  |  | تاريخ الأمر (الترحيل) |
+| 4 | ProductID | Number (Long) |  | ✔ |  |  |  | الصنف المجمَّع – بدون علاقة: حد الفهارس في جدول الأصناف (حركاته تحميه من الحذف) |
+| 5 | Quantity | Currency (كمية) |  | ✔ | `0` | `>0` |  | الكمية المجمَّعة |
+| 6 | WarehouseID | Number (Long) |  | ✔ | `1` |  | `Warehouses.WarehouseID` | المخزن |
+| 7 | Status | Short Text | 10 | ✔ | `"DRAFT"` | `In ("DRAFT","POSTED")` |  | الحالة |
+| 8 | ComponentsCost | Currency |  | ✔ | `0` | `>=0` |  | تكلفة المكونات – مجموع تكلفة المكونات المصروفة يوم الترحيل |
+| 9 | UnitCost | Currency |  | ✔ | `0` | `>=0` |  | تكلفة القطعة – تكلفة المكونات / الكمية (4 منازل): تكلفة استلام الصنف |
+| 10 | Notes | Short Text | 255 |  |  |  |  | ملاحظات |
+| 11 | EmployeeID | Number (Long) |  |  |  |  |  | الموظف – بدون علاقة |
+| 12 | PostedAt | Date/Time |  |  |  |  |  | تاريخ الترحيل |
+| 13 | CreatedAt | Date/Time |  | ✔ | `Now()` |  |  | تاريخ الإنشاء |
+
+- المفتاح الأساسي: `AssemblyID`
+- فهرس فريد: `AssemblyNumber`
+- فهرس عادي: `ProductID`
+- فهرس عادي: `AssemblyDate`
+
+## AssemblyLines
+
+**مكونات أمر التجميع** – المكونات التي يصرفها أمر التجميع (docs/123): تُبنى من قائمة مكونات الصنف ما دام الأمر مسودة، وتُثبت عند الترحيل بمتوسط تكلفة كل مكوّن يومها.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **LineID** 🔑 | AutoNumber |  |  |  |  |  | رقم داخلي |
+| 2 | AssemblyID | Number (Long) |  | ✔ |  |  | `AssemblyOrders.AssemblyID` | الأمر |
+| 3 | LineNumber | Number (Integer) |  | ✔ |  |  |  | رقم السطر |
+| 4 | ComponentID | Number (Long) |  | ✔ |  |  |  | المكوّن – بدون علاقة: حد الفهارس في جدول الأصناف |
+| 5 | QtyPer | Currency (كمية) |  | ✔ | `0` |  |  | الكمية لقطعة واحدة |
+| 6 | Quantity | Currency (كمية) |  | ✔ | `0` |  |  | الكمية المصروفة |
+| 7 | UnitCost | Currency |  | ✔ | `0` | `>=0` |  | متوسط التكلفة يوم الترحيل |
+| 8 | LineCost | Currency |  | ✔ | `0` | `>=0` |  | تكلفة السطر |
+
+- المفتاح الأساسي: `LineID`
+- فهرس عادي: `AssemblyID`
+
 ## SerialRepairs
 
 **طلبات الصيانة** – قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.
@@ -2248,7 +2309,7 @@
 
 - المفتاح الأساسي: `TransactionTypeID`
 - فهرس فريد: `TypeCode`
-- بيانات أساسية: 15 سجل
+- بيانات أساسية: 17 سجل
 
 ## InventoryTransactions
 

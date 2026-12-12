@@ -239,7 +239,7 @@ class SeedDataTests(unittest.TestCase):
                                 "ADJUSTMENT": 0, "OPENING": 1, "TRANSFER_OUT": -1, "TRANSFER_IN": 1,
                                 "PARTY_ISSUE": -1, "PARTY_RECEIPT": 1,
                                 "DELIVERY_NOTE": -1, "RECEIPT_NOTE": 1,
-                                "LANDED_COST": 0})   # a value move out and in at the new average, docs/122
+                                "LANDED_COST": 0, "ASSEMBLY_ISSUE": -1, "ASSEMBLY_RECEIPT": 1})   # a value move out and in at the new average, docs/122
 
     def test_seed_loads_into_relational_db_with_foreign_keys(self):
         con = build_sqlite()

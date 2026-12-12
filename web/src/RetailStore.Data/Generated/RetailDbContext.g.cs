@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (112 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (115 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -77,6 +77,9 @@ public partial class RetailDbContext : DbContext
     public DbSet<LandedCosts> LandedCosts => Set<LandedCosts>();
     public DbSet<LandedCostCharges> LandedCostCharges => Set<LandedCostCharges>();
     public DbSet<LandedCostLines> LandedCostLines => Set<LandedCostLines>();
+    public DbSet<ProductComponents> ProductComponents => Set<ProductComponents>();
+    public DbSet<AssemblyOrders> AssemblyOrders => Set<AssemblyOrders>();
+    public DbSet<AssemblyLines> AssemblyLines => Set<AssemblyLines>();
     public DbSet<SerialRepairs> SerialRepairs => Set<SerialRepairs>();
     public DbSet<GiftCards> GiftCards => Set<GiftCards>();
     public DbSet<SupplierAllocations> SupplierAllocations => Set<SupplierAllocations>();
@@ -1322,6 +1325,46 @@ public partial class RetailDbContext : DbContext
             if (sqlServer) e.Property(x => x.AvgAfter).HasColumnType("money"); else e.Property(x => x.AvgAfter).HasColumnType("NUMERIC");
             if (!sqlServer) e.HasIndex(x => x.LandedCostID).HasDatabaseName("LandedCostLines_IX_LandedCostID");
             e.HasOne<LandedCosts>().WithMany().HasForeignKey(x => x.LandedCostID).HasConstraintName("FK_LandedCostLines_LandedCostID").OnDelete(DeleteBehavior.Cascade);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<ProductComponents>(e =>
+        {
+            e.ToTable("ProductComponents");
+            e.HasKey(x => x.ComponentLineID);
+            e.Property(x => x.ComponentLineID).ValueGeneratedOnAdd();
+            if (sqlServer) e.Property(x => x.Quantity).HasColumnType("money"); else e.Property(x => x.Quantity).HasColumnType("NUMERIC");
+            e.Property(x => x.Notes).HasMaxLength(100);
+            if (!sqlServer) e.HasIndex(x => new { x.ProductID, x.ComponentID }).HasDatabaseName("ProductComponents_UX_ProductID_ComponentID").IsUnique();
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<AssemblyOrders>(e =>
+        {
+            e.ToTable("AssemblyOrders");
+            e.HasKey(x => x.AssemblyID);
+            e.Property(x => x.AssemblyID).ValueGeneratedOnAdd();
+            e.Property(x => x.AssemblyNumber).HasMaxLength(20).IsRequired();
+            if (sqlServer) e.Property(x => x.Quantity).HasColumnType("money"); else e.Property(x => x.Quantity).HasColumnType("NUMERIC");
+            e.Property(x => x.Status).HasMaxLength(10).IsRequired();
+            if (sqlServer) e.Property(x => x.ComponentsCost).HasColumnType("money"); else e.Property(x => x.ComponentsCost).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.UnitCost).HasColumnType("money"); else e.Property(x => x.UnitCost).HasColumnType("NUMERIC");
+            e.Property(x => x.Notes).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => x.AssemblyNumber).HasDatabaseName("AssemblyOrders_UX_AssemblyNumber").IsUnique();
+            if (!sqlServer) e.HasIndex(x => x.ProductID).HasDatabaseName("AssemblyOrders_IX_ProductID");
+            if (!sqlServer) e.HasIndex(x => x.AssemblyDate).HasDatabaseName("AssemblyOrders_IX_AssemblyDate");
+            e.HasOne<Warehouses>().WithMany().HasForeignKey(x => x.WarehouseID).HasConstraintName("FK_AssemblyOrders_WarehouseID").OnDelete(DeleteBehavior.Restrict);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<AssemblyLines>(e =>
+        {
+            e.ToTable("AssemblyLines");
+            e.HasKey(x => x.LineID);
+            e.Property(x => x.LineID).ValueGeneratedOnAdd();
+            if (sqlServer) e.Property(x => x.QtyPer).HasColumnType("money"); else e.Property(x => x.QtyPer).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.Quantity).HasColumnType("money"); else e.Property(x => x.Quantity).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.UnitCost).HasColumnType("money"); else e.Property(x => x.UnitCost).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.LineCost).HasColumnType("money"); else e.Property(x => x.LineCost).HasColumnType("NUMERIC");
+            if (!sqlServer) e.HasIndex(x => x.AssemblyID).HasDatabaseName("AssemblyLines_IX_AssemblyID");
+            e.HasOne<AssemblyOrders>().WithMany().HasForeignKey(x => x.AssemblyID).HasConstraintName("FK_AssemblyLines_AssemblyID").OnDelete(DeleteBehavior.Cascade);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<SerialRepairs>(e =>

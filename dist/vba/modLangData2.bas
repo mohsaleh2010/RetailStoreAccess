@@ -14,6 +14,12 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "ãä ÃÖÇİ Ãæ ÚÏøá Ãæ ÍĞİ¡ æãÊì¡ æãä Ãí ÌåÇÒ¡ æÇáŞíã ŞÈá æÈÚÏ", "Who added, edited or deleted, when, from which computer, and the values before and after"
+    LangAdd "ÃÍÏ ÇáÃÕäÇİ İí ÇáİÇÊæÑÉ áã íÚÏ ãæÌæÏğÇ. ÇÍĞİå ãä ÇáİÇÊæÑÉ", "An item of the invoice no longer exists. Remove it from the invoice"
+    LangAdd "ÃÖİ ÃÕäÇİ ÇáİÇÊæÑÉ Ãæ ÇÍİÙ İÇÊæÑÉ ÃæáğÇ¡ Ëã ÇØÈÚ ÇáÈÇÑßæÏ", "Add the invoice items or save an invoice first, then print the barcodes"
+    LangAdd "ÃãÑ ÇáÔÑÇÁ áåĞÇ ÇáÅĞä áíÓ ãİÊæÍğÇ ááÇÓÊáÇã (ãÓÊáã Ãæ ãáÛì", "The purchase order of this note is not open for receiving (received or cancelled"
+    LangAdd "ÃíÇã ÒíÇÑÉ ßá Úãíá áßá ãäÏæÈ: ãäåÇ ÊõäÔÃ ÎØÉ ÒíÇÑÇÊ Çáíæã", "The visit days of each customer for each rep: the plan of the day is made from them"
+    LangAdd "ÅáÛÇÁ ÊÑÍíá ÑÕíÏ åĞÇ ÇáÕäİ¿ ÊõÍĞİ ÍÑßÊå æíÚæÏ ÑÕíÏå ÕİÑğÇ", "Unpost the opening stock of this item? Its move is deleted and its quantity goes back to zero"
     LangAdd "ÇÌÑÏ ÇáÓíÇÑÉ æÑÍøá ÇáÌÑÏ ŞÈá ÅÛáÇŞ Çáíæã (ÒÑ «ÌÑÏ ÇáÓíÇÑÉ", "Count the van and post the count before closing the day (button Van count"
     LangAdd "ÇÎÊÑ ÇáÈäß¡ æÇßÊÈ ÊÇÑíÎ ßÔİ ÇáÈäß æÑÕíÏå¡ Ëã «ÈÏÁ ÇáÊÓæíÉ", "Choose the bank, type the date and balance of the bank statement, then Start reconciliation"
     LangAdd "ÇáãäÊÌ ãæÌæÏ áßäå áíÓ Öãä åĞÇ ÇáÌÑÏ (ÊÕäíİ ÂÎÑ Ãæ ÛíÑ äÔØ", "The product exists but is not part of this count (another category or inactive"
@@ -86,6 +92,8 @@ Private Sub D2_1()
     LangAdd "ŞíÏ áßá ÚãáíÉ ãÑÈæØ ÈÃÕáåÇ: ÇİÊÍ ÇáŞíÏ Ãæ ÃÕá ÇáÚãáíÉ", "One entry for each transaction, linked to its source: open the entry or the source transaction"
     LangAdd "áÇ ÊæÌÏ ÖÑíÈÉ ßÓÈ Úãá İí ãÓíÑÇÊ ãÑÍóøáÉ İí åĞå ÇáİÊÑÉ", "There is no salary tax in posted payrolls in this period"
     LangAdd "ãÈíÚÇÊ ÇáãÓÊÎÏã æãÔÊÑíÇÊå æÍÑßÇÊå ãä åĞÇ ÇáãÎÒäº İÇÑÛ", "The sales, purchases and moves of the user use this warehouse, empty"
+    LangAdd "íõÍĞİ ÃãÑ ÇáÊÌãíÚ ÛíÑ ÇáãÑÍóøá İŞØ. ÃáÛö ÊÑÍíáå ÃæáğÇ", "Only an unposted assembly order can be deleted. Unpost it first"
+    LangAdd "ÃãÑ ÌÏíÏ: ÇÎÊÑ ÇáÕäİ æÇáãÎÒä æÇáßãíÉ Ëã ÇÍİÙ ÇáãÓæÏÉ", "New order: choose the product, the warehouse and the quantity, then save the draft"
     LangAdd "ÅáÛÇÁ ÃãÑ ÇáÔÑÇÁ¿ áÇ íÈŞì ãÇ áã íõÓÊáã ãäå ÊÍÊ ÇáØáÈ", "Cancel the purchase order? What was not received is no longer on order"
     LangAdd "ÇáÍÓÇÈ ÇáÑÆíÓí ÇáĞí íÊÈÚå (äæÚ ÇáÍÓÇÈ íÊÈÚå ÊáŞÇÆíğÇ", "The main account it belongs to (the account type follows it automatically"
     LangAdd "ÇáãÈáÛ ÇáãÑÍóøá íÌÈ Ãä íßæä Èíä ÕİÑ æÇáäŞÏíÉ ÇáİÚáíÉ", "The transferred amount must be between zero and the actual cash"
@@ -126,6 +134,9 @@ Private Sub D2_1()
     LangAdd "ÇáÈíÚ ÇáÂÌá íÍÊÇÌ ÚãíáğÇ ãÓÌáğÇ. ÇÎÊÑ ÇáÚãíá ÃæáğÇ", "A credit sale needs a registered customer. Choose the customer first"
     LangAdd "ÇáÊÍæíáÇÊ ÇáÈäßíÉ İí ÇáİæÇÊíÑ æÇáÓäÏÇÊ ÊõŞíóøÏ İíå", "Bank transfers in invoices and vouchers are recorded in it"
     LangAdd "ÇáãÈÇáÛ áÇ Êßæä ÓÇáÈÉ: ÇßÊÈ ÇáãÈáÛ İí ÇáÌÇäÈ ÇáÂÎÑ", "Amounts are never negative: type the amount on the other side"
+End Sub
+
+Private Sub D2_2()
     LangAdd "ÈÚÏ ÊÑÍíá ÊßÇáíİ ÇáÇÓÊíÑÇÏ Úáíå¡ İáÇ íõáÛì ÊÑÍíáåÇ", "moved after the landed costs were posted on it, so they cannot be unposted"
     LangAdd "ÊÃßÏ Ãä ÇáãÈÑãÌ ÃÕÏÑå áÑŞã ÇáÌåÇÒ ÇáÙÇåÑ İí ÇáÔÇÔÉ", "Make sure the developer issued it for the computer number shown on the screen"
     LangAdd "ÊãÊ ÇáÇÓÊÚÇÏÉ. ÓíõÛáŞ ÇáÈÑäÇãÌ ÇáÂä¡ ÇİÊÍå ãä ÌÏíÏ", "Restored. The program will close now, open it again"
@@ -134,9 +145,6 @@ Private Sub D2_1()
     LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ. ÃáÛö ÇáØáÈíÉ ÇáãÚÊãÏÉ ÈÏá ÍĞİåÇ", "Only a draft is deleted. Cancel an approved order instead"
     LangAdd "ÊõÚÏóøá ÃÓØÑ ÇáãÓæÏÉ İŞØ. ÃÚÏ ÇáØáÈíÉ áãÓæÏÉ ÃæáğÇ", "Only the lines of a draft are changed. Return the order to draft first"
     LangAdd "ÑÕíÏ ÇáÚãáÇÁ íõÏÎá İí ŞÓã «ÇáÚãáÇÁ»: ÑÕíÏ áßá Úãíá", "The customers balance is entered in the Customers part: one balance per customer"
-End Sub
-
-Private Sub D2_2()
     LangAdd "ÑİÖÊ ÇáãÕáÍÉ ÈíÇäÇÊ ÇáÏÎæá (ÈíÇäÇÊ ÌåÇÒ äŞØÉ ÇáÈíÚ", "The Tax Authority refused the credentials (POS device data"
     LangAdd "ÕáÇÍíÇÊ ÔÇÔÇÊ ÎÇÕÉ ÈåĞÇ ÇáãÓÊÎÏã (ÈÏá ÕáÇÍíÇÊ ÏæÑå", "Custom screen permissions for this user (instead of the permissions of his role"
     LangAdd "ÖÑíÈÉ ÇáãÈíÚÇÊ äÇŞÕ ÇáÖÑíÈÉ ÇáŞÇÈáÉ ááÎÕã Úä ÇáÔåÑ", "Output VAT less deductible input VAT of the month"
@@ -173,6 +181,7 @@ Private Sub D2_2()
     LangAdd "ÇáãÎÒä ÇáĞí ÊõÍãóøá ãäå ÇáÓíÇÑÉ ÛíÑ ãÎÒä ÇáÓíÇÑÉ", "The van cannot load from itself"
     LangAdd "ÇáåÏİ ÇáÔåÑí áÕÇİí ãÈíÚÇÊ ßá ãäÏæÈ (ÈÏæä ÇáÖÑíÈÉ", "The monthly target for the net sales of each sales rep (without VAT"
     LangAdd "ÊõÚÏóøá ÃÓØÑ ÇáãÓæÏÉ İŞØ. ÃÚÏ ÇáÚÑÖ áãÓæÏÉ ÃæáğÇ", "Only the lines of a draft are changed. Return the quotation to a draft first"
+    LangAdd "ÑõÍöøá ÃãÑ ÇáÊÌãíÚ: ÕõÑİÊ ÇáãßæäÇÊ æÇÓÊõáã ÇáÕäİ", "The assembly order was posted: the components were issued and the product received"
     LangAdd "ÛíÑ ãÊÇÍ İí ãáİ ACCDE. ÛíøÑ ßáãÉ ÇáãÑæÑ ãä äÓÎÊß", "Not available in an ACCDE file. Change the password from your copy"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÅÖÇİÉ İí ÔÇÔÉ ÇáÃÑŞÇã ÇáÊÓáÓáíÉ", "You may not add in the serial numbers screen"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÅÖÇİÉ İí ÔÇÔÉ ÇáãŞÇÓÇÊ æÇáÃáæÇä", "You may not add in the sizes and colours screen"
@@ -248,6 +257,9 @@ Private Sub D2_2()
     LangAdd "ÃÖİ ÕäİğÇ æÇÍÏğÇ Úáì ÇáÃŞá Åáì ŞÇÆãÉ ÇáØÈÇÚÉ", "Add at least one item to the print list"
     LangAdd "ÇÍĞİ ŞíæÏ ÇáÅåáÇß ãä ÔåÑ ÅÚÇÏÉ ÇáÊŞííã ÃæáğÇ", "delete the depreciation entries from the month of the revaluation first"
     LangAdd "ÇáÃÑŞÇã ÇáÊÓáÓáíÉ: ÑŞã İí ßá ÓØÑ (Ãæ ÈÇáãÇÓÍ", "Serial numbers: one per line (or by scanner"
+End Sub
+
+Private Sub D2_3()
     LangAdd "ÇáÃŞÓÇØ ÇáÈÇŞíÉ: ÇáãÊÃÎÑÉ æÇáãÓÊÍŞÉ æÇáŞÇÏãÉ", "Instalments left: late, due and coming"
     LangAdd "ÇáÈíÇäÇÊ ÇáİÚáíÉ ááÈÑäÇãÌ Úáì SQL Server ãäĞ", "The real data of the program is on SQL Server since"
     LangAdd "ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ ÛíÑ ãİÚøáÉ İí ÇáÅÚÏÇÏÇÊ", "E-invoicing is not enabled in the settings"
@@ -257,9 +269,6 @@ Private Sub D2_2()
     LangAdd "ÊÚæÏ ááãÓæÏÉ ÇáØáÈíÉ ÇáãÚÊãÏÉ Ãæ ŞíÏ ÇáÊÌåíÒ", "Only an approved order or one being prepared goes back to draft"
     LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ Õäİ ÓØÑå İí ÃãÑ ÇáÔÑÇÁ", "A note line does not match the product of its purchase order line"
     LangAdd "ØõÈöøŞ ÇáÓÚÑ Úáì ÇáãæÏíá æßá ãŞÇÓÇÊå æÃáæÇäå", "The price was applied to the model and all its sizes and colours"
-End Sub
-
-Private Sub D2_3()
     LangAdd "ÚãáíÇÊ ÇáÏİÇÊÑ ÛíÑ ÇáãØÇÈŞÉ (ÍÊì ÊÇÑíÎ ÇáßÔİ", "Book transactions not matched (up to the statement date"
     LangAdd "ßáãÉ ÇáãÑæÑ áÇ íÌæÒ Ãä Êßæä äİÓ ÇÓã ÇáãÓÊÎÏã", "The password may not be the same as the user name"
     LangAdd "áÇ ÊæÌÏ İí İÇÊæÑÉ ÇáÔÑÇÁ ÃÕäÇİ ÊÊÇÈÚ ÇáãÎÒæä", "The purchase invoice has no stock items"
@@ -357,17 +366,4 @@ Private Sub D2_3()
     LangAdd "ãáİ ÇáãİÊÇÍ ÇáÎÇÕ ÛíÑ ãÍÏÏ İí ÅÚÏÇÏ ÇáÑÈØ", "The private key file is not set in the connection setup"
     LangAdd "ãäÊÌ æÕáÊ ßãíÊå Åáì ÍÏ ÅÚÇÏÉ ÇáØáÈ Ãæ ÃŞá", "products have reached the reorder level or less"
     LangAdd "äÓÈÉ ÇáŞÓØ ÇáãÊäÇŞÕ ááØÑíŞÉ ÇáãÊäÇŞÕÉ İŞØ", "A declining balance rate is for the declining balance method only"
-    LangAdd "åá ÊÑíÏ ÚÑÖ ÊŞÑíÑ ÇáãäÊÌÇÊ ãäÎİÖÉ ÇáãÎÒæä", "Do you want to show the low-stock products report"
-    LangAdd "íÛíøÑåÇ ÇáãÓÊÎÏã ÚäÏ Ãæá ÏÎæá (ßáãÉ ãÄŞÊÉ", "The user changes it at the first login (temporary password"
-    LangAdd "ÃÏÎá ÇáäŞÏíÉ ÇáİÚáíÉ ÇáãæÌæÏÉ İí ÇáÕäÏæŞ", "Enter the actual cash in the box"
-    LangAdd "ÃæÇãÑ ÇáÔÑÇÁ ÇáãİÊæÍÉ: ÇáÈÇŞí ÈáÇ ÇÓÊáÇã", "Open purchase orders: what is left to receive"
-    LangAdd "ÅáÛÇÁ ÊÑÍíá ÇáÅĞä æÅÚÇÏÉ ÇáãÎÒæä ßãÇ ßÇä", "Unpost the note and put the stock back as it was"
-    LangAdd "ÅáÛÇÁ ÊÑÍíá ÇáÓäÏ æÅÚÇÏÉ ÇáãÎÒæä ßãÇ ßÇä", "Unpost the voucher and put the stock back as it was"
-    LangAdd "ÇÍĞİ ŞíæÏ ÇáÅåáÇß ãä ÔåÑ ÇáÇÓÊÈÚÇÏ ÃæáğÇ", "Delete the depreciation entries from the month of disposal first"
-    LangAdd "ÇÎÊÑ ÍÓÇÈ ÇáÈäß ÇáĞí ÓõÏöøÏÊ ãäå ÇáÖÑíÈÉ", "Choose the bank account the tax was paid from"
-    LangAdd "ÇÎÊÑ ÓØÑğÇ İí ÇáÌÏæá æÇßÊÈ ÇáãÈáÛ ÇáÓäæí", "Choose a line in the table and type the yearly amount"
-    LangAdd "ÇáÏÇÆä¡ æíõÑÍóøá áŞíæÏ ÇáíæãíÉ ÚäÏ ÇáÍİÙ", "credit, and is posted to the journal entries when saved"
-    LangAdd "ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ: Client ID ááÈÑäÇãÌ", "E-invoice: Client ID of the program"
-    LangAdd "ÇáãÔÊÑíÇÊ ÇáÎÇÖÚÉ ááÖÑíÈÉ (ÈÚÏ ÇáãÑÊÌÚÇÊ", "Taxable purchases (after returns"
-    LangAdd "ÈíÇäÇÊ ÏÎæá ÌåÇÒ äŞØÉ ÇáÈíÚ (Client ID æ", "Credentials of the POS device (Client ID and"
 End Sub

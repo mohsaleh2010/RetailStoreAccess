@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  112 tables, 1440 fields, 181 indexes, 258 relationships, 492 seed rows
+  115 tables, 1466 fields, 186 indexes, 260 relationships, 499 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -1267,6 +1267,47 @@ IF OBJECT_ID(N'dbo.LandedCostLines', N'U') IS NULL
         [AvgAfter] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_AvgAfter] DEFAULT (0),
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_LandedCostLines] PRIMARY KEY ([LineID])
+    );
+IF OBJECT_ID(N'dbo.ProductComponents', N'U') IS NULL
+    CREATE TABLE [dbo].[ProductComponents] (
+        [ComponentLineID] INT IDENTITY(1,1) NOT NULL,
+        [ProductID] INT NOT NULL,
+        [ComponentID] INT NOT NULL,
+        [Quantity] MONEY NOT NULL CONSTRAINT [DF_ProductComponents_Quantity] DEFAULT (0),
+        [Notes] NVARCHAR(100) NULL,
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_ProductComponents] PRIMARY KEY ([ComponentLineID])
+    );
+IF OBJECT_ID(N'dbo.AssemblyOrders', N'U') IS NULL
+    CREATE TABLE [dbo].[AssemblyOrders] (
+        [AssemblyID] INT IDENTITY(1,1) NOT NULL,
+        [AssemblyNumber] NVARCHAR(20) NOT NULL,
+        [AssemblyDate] DATETIME NOT NULL CONSTRAINT [DF_AssemblyOrders_AssemblyDate] DEFAULT (GETDATE()),
+        [ProductID] INT NOT NULL,
+        [Quantity] MONEY NOT NULL CONSTRAINT [DF_AssemblyOrders_Quantity] DEFAULT (0),
+        [WarehouseID] INT NOT NULL CONSTRAINT [DF_AssemblyOrders_WarehouseID] DEFAULT (1),
+        [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_AssemblyOrders_Status] DEFAULT (N'DRAFT'),
+        [ComponentsCost] MONEY NOT NULL CONSTRAINT [DF_AssemblyOrders_ComponentsCost] DEFAULT (0),
+        [UnitCost] MONEY NOT NULL CONSTRAINT [DF_AssemblyOrders_UnitCost] DEFAULT (0),
+        [Notes] NVARCHAR(255) NULL,
+        [EmployeeID] INT NULL,
+        [PostedAt] DATETIME NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_AssemblyOrders_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_AssemblyOrders] PRIMARY KEY ([AssemblyID])
+    );
+IF OBJECT_ID(N'dbo.AssemblyLines', N'U') IS NULL
+    CREATE TABLE [dbo].[AssemblyLines] (
+        [LineID] INT IDENTITY(1,1) NOT NULL,
+        [AssemblyID] INT NOT NULL,
+        [LineNumber] SMALLINT NOT NULL,
+        [ComponentID] INT NOT NULL,
+        [QtyPer] MONEY NOT NULL CONSTRAINT [DF_AssemblyLines_QtyPer] DEFAULT (0),
+        [Quantity] MONEY NOT NULL CONSTRAINT [DF_AssemblyLines_Quantity] DEFAULT (0),
+        [UnitCost] MONEY NOT NULL CONSTRAINT [DF_AssemblyLines_UnitCost] DEFAULT (0),
+        [LineCost] MONEY NOT NULL CONSTRAINT [DF_AssemblyLines_LineCost] DEFAULT (0),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_AssemblyLines] PRIMARY KEY ([LineID])
     );
 IF OBJECT_ID(N'dbo.SerialRepairs', N'U') IS NULL
     CREATE TABLE [dbo].[SerialRepairs] (
@@ -3998,6 +4039,64 @@ IF COL_LENGTH(N'dbo.LandedCostLines', N'AvgAfter') IS NULL
     ALTER TABLE [dbo].[LandedCostLines] ADD [AvgAfter] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_AvgAfter] DEFAULT (0);
 IF COL_LENGTH(N'dbo.LandedCostLines', N'RowVer') IS NULL
     ALTER TABLE [dbo].[LandedCostLines] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.ProductComponents', N'ComponentLineID') IS NULL
+    ALTER TABLE [dbo].[ProductComponents] ADD [ComponentLineID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.ProductComponents', N'ProductID') IS NULL
+    ALTER TABLE [dbo].[ProductComponents] ADD [ProductID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.ProductComponents', N'ComponentID') IS NULL
+    ALTER TABLE [dbo].[ProductComponents] ADD [ComponentID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.ProductComponents', N'Quantity') IS NULL
+    ALTER TABLE [dbo].[ProductComponents] ADD [Quantity] MONEY NOT NULL CONSTRAINT [DF_ProductComponents_Quantity] DEFAULT (0);
+IF COL_LENGTH(N'dbo.ProductComponents', N'Notes') IS NULL
+    ALTER TABLE [dbo].[ProductComponents] ADD [Notes] NVARCHAR(100) NULL;
+IF COL_LENGTH(N'dbo.ProductComponents', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[ProductComponents] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'AssemblyID') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [AssemblyID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'AssemblyNumber') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [AssemblyNumber] NVARCHAR(20) NOT NULL;
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'AssemblyDate') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [AssemblyDate] DATETIME NOT NULL CONSTRAINT [DF_AssemblyOrders_AssemblyDate] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'ProductID') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [ProductID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'Quantity') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [Quantity] MONEY NOT NULL CONSTRAINT [DF_AssemblyOrders_Quantity] DEFAULT (0);
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'WarehouseID') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [WarehouseID] INT NOT NULL CONSTRAINT [DF_AssemblyOrders_WarehouseID] DEFAULT (1);
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'Status') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_AssemblyOrders_Status] DEFAULT (N'DRAFT');
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'ComponentsCost') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [ComponentsCost] MONEY NOT NULL CONSTRAINT [DF_AssemblyOrders_ComponentsCost] DEFAULT (0);
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'UnitCost') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [UnitCost] MONEY NOT NULL CONSTRAINT [DF_AssemblyOrders_UnitCost] DEFAULT (0);
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'Notes') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [Notes] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [EmployeeID] INT NULL;
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'PostedAt') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [PostedAt] DATETIME NULL;
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_AssemblyOrders_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.AssemblyOrders', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.AssemblyLines', N'LineID') IS NULL
+    ALTER TABLE [dbo].[AssemblyLines] ADD [LineID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.AssemblyLines', N'AssemblyID') IS NULL
+    ALTER TABLE [dbo].[AssemblyLines] ADD [AssemblyID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.AssemblyLines', N'LineNumber') IS NULL
+    ALTER TABLE [dbo].[AssemblyLines] ADD [LineNumber] SMALLINT NOT NULL;
+IF COL_LENGTH(N'dbo.AssemblyLines', N'ComponentID') IS NULL
+    ALTER TABLE [dbo].[AssemblyLines] ADD [ComponentID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.AssemblyLines', N'QtyPer') IS NULL
+    ALTER TABLE [dbo].[AssemblyLines] ADD [QtyPer] MONEY NOT NULL CONSTRAINT [DF_AssemblyLines_QtyPer] DEFAULT (0);
+IF COL_LENGTH(N'dbo.AssemblyLines', N'Quantity') IS NULL
+    ALTER TABLE [dbo].[AssemblyLines] ADD [Quantity] MONEY NOT NULL CONSTRAINT [DF_AssemblyLines_Quantity] DEFAULT (0);
+IF COL_LENGTH(N'dbo.AssemblyLines', N'UnitCost') IS NULL
+    ALTER TABLE [dbo].[AssemblyLines] ADD [UnitCost] MONEY NOT NULL CONSTRAINT [DF_AssemblyLines_UnitCost] DEFAULT (0);
+IF COL_LENGTH(N'dbo.AssemblyLines', N'LineCost') IS NULL
+    ALTER TABLE [dbo].[AssemblyLines] ADD [LineCost] MONEY NOT NULL CONSTRAINT [DF_AssemblyLines_LineCost] DEFAULT (0);
+IF COL_LENGTH(N'dbo.AssemblyLines', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[AssemblyLines] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairID') IS NULL
     ALTER TABLE [dbo].[SerialRepairs] ADD [RepairID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairNumber') IS NULL
@@ -5911,6 +6010,27 @@ ALTER TABLE [dbo].[LandedCostLines] WITH CHECK ADD CONSTRAINT [CK_LandedCostLine
 IF OBJECT_ID(N'dbo.CK_LandedCostLines_AvgAfter', N'C') IS NOT NULL
     ALTER TABLE [dbo].[LandedCostLines] DROP CONSTRAINT [CK_LandedCostLines_AvgAfter];
 ALTER TABLE [dbo].[LandedCostLines] WITH CHECK ADD CONSTRAINT [CK_LandedCostLines_AvgAfter] CHECK ([AvgAfter] >=0);
+IF OBJECT_ID(N'dbo.CK_ProductComponents_Quantity', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[ProductComponents] DROP CONSTRAINT [CK_ProductComponents_Quantity];
+ALTER TABLE [dbo].[ProductComponents] WITH CHECK ADD CONSTRAINT [CK_ProductComponents_Quantity] CHECK ([Quantity] >0);
+IF OBJECT_ID(N'dbo.CK_AssemblyOrders_Quantity', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[AssemblyOrders] DROP CONSTRAINT [CK_AssemblyOrders_Quantity];
+ALTER TABLE [dbo].[AssemblyOrders] WITH CHECK ADD CONSTRAINT [CK_AssemblyOrders_Quantity] CHECK ([Quantity] >0);
+IF OBJECT_ID(N'dbo.CK_AssemblyOrders_Status', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[AssemblyOrders] DROP CONSTRAINT [CK_AssemblyOrders_Status];
+ALTER TABLE [dbo].[AssemblyOrders] WITH CHECK ADD CONSTRAINT [CK_AssemblyOrders_Status] CHECK ([Status] IN (N'DRAFT',N'POSTED'));
+IF OBJECT_ID(N'dbo.CK_AssemblyOrders_ComponentsCost', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[AssemblyOrders] DROP CONSTRAINT [CK_AssemblyOrders_ComponentsCost];
+ALTER TABLE [dbo].[AssemblyOrders] WITH CHECK ADD CONSTRAINT [CK_AssemblyOrders_ComponentsCost] CHECK ([ComponentsCost] >=0);
+IF OBJECT_ID(N'dbo.CK_AssemblyOrders_UnitCost', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[AssemblyOrders] DROP CONSTRAINT [CK_AssemblyOrders_UnitCost];
+ALTER TABLE [dbo].[AssemblyOrders] WITH CHECK ADD CONSTRAINT [CK_AssemblyOrders_UnitCost] CHECK ([UnitCost] >=0);
+IF OBJECT_ID(N'dbo.CK_AssemblyLines_UnitCost', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[AssemblyLines] DROP CONSTRAINT [CK_AssemblyLines_UnitCost];
+ALTER TABLE [dbo].[AssemblyLines] WITH CHECK ADD CONSTRAINT [CK_AssemblyLines_UnitCost] CHECK ([UnitCost] >=0);
+IF OBJECT_ID(N'dbo.CK_AssemblyLines_LineCost', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[AssemblyLines] DROP CONSTRAINT [CK_AssemblyLines_LineCost];
+ALTER TABLE [dbo].[AssemblyLines] WITH CHECK ADD CONSTRAINT [CK_AssemblyLines_LineCost] CHECK ([LineCost] >=0);
 IF OBJECT_ID(N'dbo.CK_SerialRepairs_Status', N'C') IS NOT NULL
     ALTER TABLE [dbo].[SerialRepairs] DROP CONSTRAINT [CK_SerialRepairs_Status];
 ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [CK_SerialRepairs_Status] CHECK ([Status] IN (N'OPEN',N'DONE',N'DELIVERED'));
@@ -6489,6 +6609,16 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_LandedCostID' AND obj
     CREATE INDEX [IX_LandedCostID] ON [dbo].[LandedCostCharges] ([LandedCostID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_LandedCostID' AND object_id = OBJECT_ID(N'dbo.LandedCostLines'))
     CREATE INDEX [IX_LandedCostID] ON [dbo].[LandedCostLines] ([LandedCostID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_ProductID_ComponentID' AND object_id = OBJECT_ID(N'dbo.ProductComponents'))
+    CREATE UNIQUE INDEX [UX_ProductID_ComponentID] ON [dbo].[ProductComponents] ([ProductID], [ComponentID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_AssemblyNumber' AND object_id = OBJECT_ID(N'dbo.AssemblyOrders'))
+    CREATE UNIQUE INDEX [UX_AssemblyNumber] ON [dbo].[AssemblyOrders] ([AssemblyNumber]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ProductID' AND object_id = OBJECT_ID(N'dbo.AssemblyOrders'))
+    CREATE INDEX [IX_ProductID] ON [dbo].[AssemblyOrders] ([ProductID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_AssemblyDate' AND object_id = OBJECT_ID(N'dbo.AssemblyOrders'))
+    CREATE INDEX [IX_AssemblyDate] ON [dbo].[AssemblyOrders] ([AssemblyDate]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_AssemblyID' AND object_id = OBJECT_ID(N'dbo.AssemblyLines'))
+    CREATE INDEX [IX_AssemblyID] ON [dbo].[AssemblyLines] ([AssemblyID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_RepairNumber' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
     CREATE UNIQUE INDEX [UX_RepairNumber] ON [dbo].[SerialRepairs] ([RepairNumber]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SerialID' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
@@ -6659,7 +6789,7 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[Settings])
 BEGIN
     INSERT INTO [dbo].[Settings] ([SettingID], [StoreName], [CountryCode], [VATRate], [PricesIncludeVAT], [AllowNegativeStock], [CurrencyCode], [DefaultCustomerID], [ZatcaPhase], [LastInvoiceHash], [BackupKeepCount], [SlowMovingDays], [ReceiptFooter]) VALUES (1, N'اسم المحل', N'SA', 0.15, 1, 0, N'SAR', 1, 1, N'NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==', 30, 90, N'شكرًا لزيارتكم');
 END;
--- Sequences: 40 rows (the missing ones)
+-- Sequences: 41 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'SALES_INVOICE')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'SALES_INVOICE', N'INV-', 1, 6, N'فواتير المبيعات');
@@ -6707,6 +6837,8 @@ BEGIN
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'GIFT_CARD', N'GC-', 1, 6, N'بطاقات الهدايا');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'LANDED_COST')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'LANDED_COST', N'LC-', 1, 6, N'تكاليف الاستيراد على فواتير الشراء');
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'ASSEMBLY')
+        INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'ASSEMBLY', N'ASM-', 1, 6, N'أوامر التجميع والتصنيع');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'REP_DAY')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'REP_DAY', N'RD-', 1, 6, N'أيام المندوبين (البيع من السيارة)');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'PRODUCT_CODE')
@@ -6749,7 +6881,7 @@ BEGIN
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (2, N'MANAGER', N'مدير', N'المبيعات والمشتريات والمخزون والتقارير');
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (3, N'CASHIER', N'كاشير', N'المبيعات والعملاء فقط');
 END;
--- Permissions: 54 rows (the missing ones)
+-- Permissions: 55 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SALES_POS')
     BEGIN
@@ -7006,6 +7138,15 @@ BEGIN
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'STOCK_NOTES');
         END
     END
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'ASSEMBLY')
+    BEGIN
+        INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'ASSEMBLY', N'التجميع والتصنيع: مكونات الأصناف وأوامر التجميع', N'المخزون', 56);
+        IF EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
+        BEGIN
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'ASSEMBLY');
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'ASSEMBLY');
+        END
+    END
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'EXPENSES')
     BEGIN
         INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'EXPENSES', N'المصروفات', N'المصروفات', 60);
@@ -7235,7 +7376,7 @@ BEGIN
         END
     END
 END;
--- RolePermissions: 105 rows (an empty table)
+-- RolePermissions: 107 rows (an empty table)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
 BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SALES_POS');
@@ -7266,6 +7407,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'STOCK_TRANSFER');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'STOCK_DOCS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'STOCK_NOTES');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'ASSEMBLY');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'EXPENSES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'CASH_BOX');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'CASH_CLOSING');
@@ -7319,6 +7461,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'STOCK_TRANSFER');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'STOCK_DOCS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'STOCK_NOTES');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'ASSEMBLY');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'EXPENSES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'CASH_BOX');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'CASH_CLOSING');
@@ -7351,7 +7494,7 @@ BEGIN
     INSERT INTO [dbo].[Employees] ([EmployeeID], [EmployeeName], [JobTitle], [Username], [RoleID], [MaxDiscountPercent], [MustChangePassword], [IsActive]) VALUES (1, N'مدير النظام', N'مدير النظام', N'admin', 1, 1, 1, 1);
 END;
 SET IDENTITY_INSERT [dbo].[Employees] OFF;
--- Screens: 93 rows (the missing ones)
+-- Screens: 94 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPOS')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPOS', N'نقطة البيع (المحلات)', N'المبيعات', 10, N'SALES_POS', 1, 0, 0);
@@ -7537,8 +7680,10 @@ BEGIN
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBatches', N'التشغيلات وتواريخ الانتهاء', N'المخزون', 910, N'BATCHES', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmLandedCosts')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmLandedCosts', N'تكاليف الاستيراد', N'المشتريات', 920, N'LANDED_COSTS', 1, 1, 1);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmAssembly')
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAssembly', N'التجميع والتصنيع', N'المخزون', 930, N'ASSEMBLY', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmProductVariants')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmProductVariants', N'المقاسات والألوان', N'المخزون', 930, N'PRODUCTS', 1, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmProductVariants', N'المقاسات والألوان', N'المخزون', 940, N'PRODUCTS', 1, 1, 0);
 END;
 -- Categories: 1 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[Categories] ON;
@@ -7923,7 +8068,7 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[JournalSourceTypes] WHERE [SourceType] = N'LANDED_COST')
         INSERT INTO [dbo].[JournalSourceTypes] ([SourceType], [TypeName], [SortOrder]) VALUES (N'LANDED_COST', N'تكاليف استيراد على فاتورة شراء', 39);
 END;
--- TransactionTypes: 15 rows (the missing ones)
+-- TransactionTypes: 17 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[TransactionTypes] WHERE [TransactionTypeID] = 1)
         INSERT INTO [dbo].[TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (1, N'PURCHASE', N'شراء', 1, 0);
@@ -7955,6 +8100,10 @@ BEGIN
         INSERT INTO [dbo].[TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (14, N'RECEIPT_NOTE', N'استلام من مورد (إذن استلام)', 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[TransactionTypes] WHERE [TransactionTypeID] = 15)
         INSERT INTO [dbo].[TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (15, N'LANDED_COST', N'تحميل تكاليف استيراد على التكلفة', 0, 0);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[TransactionTypes] WHERE [TransactionTypeID] = 16)
+        INSERT INTO [dbo].[TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (16, N'ASSEMBLY_ISSUE', N'صرف مكونات لأمر تجميع', -1, 0);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[TransactionTypes] WHERE [TransactionTypeID] = 17)
+        INSERT INTO [dbo].[TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (17, N'ASSEMBLY_RECEIPT', N'استلام صنف مجمَّع (أمر تجميع)', 1, 0);
 END;
 -- StockParties: 1 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[StockParties] ON;
@@ -8121,6 +8270,8 @@ UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Receipt from a party (recei
 UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Delivery to a customer (delivery note)' WHERE [TypeCode] = N'DELIVERY_NOTE' AND [TypeNameEn] IS NULL;
 UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Receipt from a supplier (receipt note)' WHERE [TypeCode] = N'RECEIPT_NOTE' AND [TypeNameEn] IS NULL;
 UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Landed costs added to the cost' WHERE [TypeCode] = N'LANDED_COST' AND [TypeNameEn] IS NULL;
+UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Components issued to an assembly order' WHERE [TypeCode] = N'ASSEMBLY_ISSUE' AND [TypeNameEn] IS NULL;
+UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Assembled product received (assembly order)' WHERE [TypeCode] = N'ASSEMBLY_RECEIPT' AND [TypeNameEn] IS NULL;
 UPDATE [dbo].[Roles] SET [RoleNameEn] = N'System administrator' WHERE [RoleID] = 1 AND [RoleNameEn] IS NULL;
 UPDATE [dbo].[Roles] SET [RoleNameEn] = N'Manager' WHERE [RoleID] = 2 AND [RoleNameEn] IS NULL;
 UPDATE [dbo].[Roles] SET [RoleNameEn] = N'Cashier' WHERE [RoleID] = 3 AND [RoleNameEn] IS NULL;
@@ -8137,6 +8288,7 @@ UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Loyalty points and gift ca
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Serial numbers, warranty and repairs' WHERE [PermissionKey] = N'SERIALS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Batches, expiry dates and write-offs' WHERE [PermissionKey] = N'BATCHES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Landed costs: spread over the purchase lines and posted' WHERE [PermissionKey] = N'LANDED_COSTS' AND [PermissionNameEn] IS NULL;
+UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Assembly and manufacturing: bills of materials and assembly orders' WHERE [PermissionKey] = N'ASSEMBLY' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase invoices' WHERE [PermissionKey] = N'PURCHASES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase returns' WHERE [PermissionKey] = N'PURCHASE_RETURN' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = N'PURCHASE_ORDERS' AND [PermissionNameEn] IS NULL;
@@ -8215,6 +8367,7 @@ UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Loyalty points and gift cards' WH
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Serial numbers and warranty' WHERE [ScreenName] = N'frmSerials' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Batches and expiry dates' WHERE [ScreenName] = N'frmBatches' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Landed costs' WHERE [ScreenName] = N'frmLandedCosts' AND [ScreenTitleEn] IS NULL;
+UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Assembly and manufacturing' WHERE [ScreenName] = N'frmAssembly' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Sizes and colours' WHERE [ScreenName] = N'frmProductVariants' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock and manual moves' WHERE [ScreenName] = N'frmInventory' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock count' WHERE [ScreenName] = N'frmStockCount' AND [ScreenTitleEn] IS NULL;
@@ -8642,6 +8795,10 @@ IF OBJECT_ID(N'dbo.FK_LandedCostCharges_LandedCostID', N'F') IS NULL
     ALTER TABLE [dbo].[LandedCostCharges] WITH CHECK ADD CONSTRAINT [FK_LandedCostCharges_LandedCostID] FOREIGN KEY ([LandedCostID]) REFERENCES [dbo].[LandedCosts] ([LandedCostID]) ON DELETE CASCADE;
 IF OBJECT_ID(N'dbo.FK_LandedCostLines_LandedCostID', N'F') IS NULL
     ALTER TABLE [dbo].[LandedCostLines] WITH CHECK ADD CONSTRAINT [FK_LandedCostLines_LandedCostID] FOREIGN KEY ([LandedCostID]) REFERENCES [dbo].[LandedCosts] ([LandedCostID]) ON DELETE CASCADE;
+IF OBJECT_ID(N'dbo.FK_AssemblyOrders_WarehouseID', N'F') IS NULL
+    ALTER TABLE [dbo].[AssemblyOrders] WITH CHECK ADD CONSTRAINT [FK_AssemblyOrders_WarehouseID] FOREIGN KEY ([WarehouseID]) REFERENCES [dbo].[Warehouses] ([WarehouseID]);
+IF OBJECT_ID(N'dbo.FK_AssemblyLines_AssemblyID', N'F') IS NULL
+    ALTER TABLE [dbo].[AssemblyLines] WITH CHECK ADD CONSTRAINT [FK_AssemblyLines_AssemblyID] FOREIGN KEY ([AssemblyID]) REFERENCES [dbo].[AssemblyOrders] ([AssemblyID]) ON DELETE CASCADE;
 IF OBJECT_ID(N'dbo.FK_SerialRepairs_SerialID', N'F') IS NULL
     ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [FK_SerialRepairs_SerialID] FOREIGN KEY ([SerialID]) REFERENCES [dbo].[ProductSerials] ([SerialID]);
 IF OBJECT_ID(N'dbo.FK_GiftCards_CustomerID', N'F') IS NULL
@@ -8919,5 +9076,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (112 tables, 1440 fields, 181 indexes, 258 relationships, 492 seed rows).';
+PRINT N'RetailStore schema: done (115 tables, 1466 fields, 186 indexes, 260 relationships, 499 seed rows).';
 GO

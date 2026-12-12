@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 4001
+Private Const ENTRY_COUNT As Long = 4057
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean
@@ -239,13 +239,13 @@ Public Function TestLang() As Boolean
     CheckLang MSG_RTL = 0 And UiAlign(1) = 3 And UiAlign(3) = 1 And UiAlign(2) = 2, "English: left to right", _
               passed, failed, report
     CheckLang Tr(12) = 12 And Tr("ABC") = "ABC", "Tr leaves numbers and Latin text", passed, failed, report
-    CheckLang Tr("DIRECT;طباعة مباشرة بدون معاينة;PREVIEW;عرض معاينة الطباعة;NONE;بدون طباعة") = "DIRECT;Print directly without preview;PREVIEW;Show print preview;NONE;No printing", "Tr sample 1", passed, failed, report
-    CheckLang Tr("إرجاع الشيك إلى «تحت التحصيل» وحذف قيد تحصيله أو ارتداده؟") = "Return the cheque to Under collection and delete the entry of its collection or bounce?", "Tr sample 2", passed, failed, report
-    CheckLang Tr("الباقي غير المربوط من السند ") = "The unlinked remainder of the voucher ", "Tr sample 3", passed, failed, report
-    CheckLang Tr("المبيعات حسب فترة") = "Sales by period", "Tr sample 4", passed, failed, report
-    CheckLang Tr("تعذّر تطبيق السعر: ") = "Could not apply the price: ", "Tr sample 5", passed, failed, report
-    CheckLang Tr("سعر البيع الجديد لا يمكن أن يكون سالبًا («") = "The new sale price cannot be negative (", "Tr sample 6", passed, failed, report
-    CheckLang Tr("لا يمكن الحذف أو التعديل لوجود عمليات مرتبطة بهذا السجل.") = "Cannot delete or edit because there are transactions linked to this record.", "Tr sample 7", passed, failed, report
+    CheckLang Tr("DocNumber AS [المستند], PartyName AS [الجهة / البيان], ") = "DocNumber AS [Document], PartyName AS [Party / description], ", "Tr sample 1", passed, failed, report
+    CheckLang Tr("إذن التسليم ") = "Delivery note ", "Tr sample 2", passed, failed, report
+    CheckLang Tr("الباركود المطبوع") = "Printed barcode", "Tr sample 3", passed, failed, report
+    CheckLang Tr("المبيعات اليومية") = "Daily sales", "Tr sample 4", passed, failed, report
+    CheckLang Tr("تعذّر تحديث الحالة: ") = "Could not refresh the status: ", "Tr sample 5", passed, failed, report
+    CheckLang Tr("سطر في الإذن لا يطابق صنف سطره في أمر الشراء.") = "A note line does not match the product of its purchase order line.", "Tr sample 6", passed, failed, report
+    CheckLang Tr("لا يمكن إلغاء جرد مُرحّل أو ملغى.") = "A posted or cancelled count cannot be cancelled.", "Tr sample 7", passed, failed, report
     CheckLang Tr("TEST و 12.50: وية") = "TEST and 12.50: وية", "Tr sample 8", passed, failed, report
     UseLanguage "AR"
     CheckLang MSG_RTL = &H180000 And UiAlign(1) = 1 And Tr("رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA بجانب البرنامج. بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية. للتجربة بلا هيئة: «شهادة تجريبية» ثم «ملف XML لفاتورة") = "رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA بجانب البرنامج. بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية. للتجربة بلا هيئة: «شهادة تجريبية» ثم «ملف XML لفاتورة", "العربية: من اليمين ولا ترجمة", _

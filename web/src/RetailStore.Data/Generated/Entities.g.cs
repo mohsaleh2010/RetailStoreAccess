@@ -2168,6 +2168,73 @@ public partial class LandedCostLines
     public decimal AvgAfter { get; set; } = 0m;
 }
 
+/// <summary>مكونات الأصناف: قائمة مكونات الصنف المجمَّع أو المصنَّع (docs/123): كل مكوّن وكميته لقطعة واحدة من الصنف بالوحدة الصغرى. أمر التجميع يصرف المكونات بهذه الكميات ويستلم الصنف بمجموع تكلفتها.</summary>
+public partial class ProductComponents
+{
+    /// <summary>رقم داخلي</summary>
+    public int ComponentLineID { get; set; }
+    /// <summary>الصنف المجمَّع</summary>
+    public int ProductID { get; set; }
+    /// <summary>المكوّن</summary>
+    public int ComponentID { get; set; }
+    /// <summary>الكمية لقطعة واحدة</summary>
+    public decimal Quantity { get; set; } = 0m;
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+}
+
+/// <summary>أوامر التجميع: أمر تجميع أو تصنيع بسيط (docs/123): مسودة لصنف وكمية ومخزن، أسطرها من قائمة مكوناته؛ «الترحيل» يصرف المكونات من المخزن بمتوسط تكلفتها ويستلم الصنف فيه بمجموعها، فتبقى قيمة المخزن كما هي ولا قيد له.</summary>
+public partial class AssemblyOrders
+{
+    /// <summary>رقم داخلي</summary>
+    public int AssemblyID { get; set; }
+    /// <summary>رقم الأمر</summary>
+    public string AssemblyNumber { get; set; } = "";
+    /// <summary>تاريخ الأمر (الترحيل)</summary>
+    public DateTime AssemblyDate { get; set; } = DateTime.Now;
+    /// <summary>الصنف المجمَّع</summary>
+    public int ProductID { get; set; }
+    /// <summary>الكمية المجمَّعة</summary>
+    public decimal Quantity { get; set; } = 0m;
+    /// <summary>المخزن</summary>
+    public int WarehouseID { get; set; } = 1;
+    /// <summary>الحالة</summary>
+    public string Status { get; set; } = "DRAFT";
+    /// <summary>تكلفة المكونات</summary>
+    public decimal ComponentsCost { get; set; } = 0m;
+    /// <summary>تكلفة القطعة</summary>
+    public decimal UnitCost { get; set; } = 0m;
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>الموظف</summary>
+    public int? EmployeeID { get; set; }
+    /// <summary>تاريخ الترحيل</summary>
+    public DateTime? PostedAt { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>مكونات أمر التجميع: المكونات التي يصرفها أمر التجميع (docs/123): تُبنى من قائمة مكونات الصنف ما دام الأمر مسودة، وتُثبت عند الترحيل بمتوسط تكلفة كل مكوّن يومها.</summary>
+public partial class AssemblyLines
+{
+    /// <summary>رقم داخلي</summary>
+    public int LineID { get; set; }
+    /// <summary>الأمر</summary>
+    public int AssemblyID { get; set; }
+    /// <summary>رقم السطر</summary>
+    public short LineNumber { get; set; }
+    /// <summary>المكوّن</summary>
+    public int ComponentID { get; set; }
+    /// <summary>الكمية لقطعة واحدة</summary>
+    public decimal QtyPer { get; set; } = 0m;
+    /// <summary>الكمية المصروفة</summary>
+    public decimal Quantity { get; set; } = 0m;
+    /// <summary>متوسط التكلفة يوم الترحيل</summary>
+    public decimal UnitCost { get; set; } = 0m;
+    /// <summary>تكلفة السطر</summary>
+    public decimal LineCost { get; set; } = 0m;
+}
+
 /// <summary>طلبات الصيانة: قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.</summary>
 public partial class SerialRepairs
 {
