@@ -29,7 +29,7 @@ Private Const FORM_NAMES As String = "frmMain,frmProducts,frmCustomers,frmSuppli
     "frmAccounts,frmSettings,frmLabelSettings,frmSearch,frmReportCenter,frmPOSLines,frmPOS,frmReturnLines,frmSalesReturn,frmCustomerPayment,frmSalesInvoice,frmPurchaseLines,frmPurchaseInvoice,frmPurchaseReturnLines,frmPurchaseReturn,frmSupplierPayment,frmPurchaseView,frmInventory,frmStockCountLines,frmStockCount,frmStockTransferLines,frmStockTransfer,frmStockDocumentLines,frmStockDocument," & _
     "frmStockNoteLines,frmStockNote,frmLogin,frmChangePassword,frmRolePermLines,frmRoles,frmUserScreenLines,frmUserScreens,frmActivation,frmBackup,frmLabelLines,frmBarcodeLabels,frmTouchLines,frmTouchPOS,frmTouchPay,frmCafePOS,frmCafeItem,frmTreasury,frmCashVoucher,frmCashClosing,frmCashTransfers,frmJournal,frmJournalEntry,frmManualLines,frmManualEntry,frmLedger,frmFinancials,frmPeriodClosing," & _
     "frmFiscalPeriods,frmVatReturn,frmAging,frmAllocation,frmBankTx,frmBankRecon,frmCheques,frmAssets,frmDepreciation,frmAssetChanges,frmPayrollLines,frmPayroll,frmBudgetLines,frmBudget,frmAccounting,frmAuditLog,frmCommissionLines,frmCommissions,frmEnglishNameLines,frmEnglishNames,frmEInvoices,frmZatcaSetup,frmEtaSetup,frmOpeningAccountLines,frmOpeningCustomers,frmOpeningSuppliers,frmOpeningBoxes," & _
-    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials,frmBatches,frmLandedCosts,frmAssembly,frmProductVariants"
+    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials,frmBatches,frmLandedCosts,frmAssembly,frmHR,frmAttendance,frmMyAttendance,frmProductVariants"
 
 Private m_frm As Access.Form
 Private m_tmpName As String
@@ -703,6 +703,9 @@ Private Sub BuildAllForms()
     BuildForm_frmBatches
     BuildForm_frmLandedCosts
     BuildForm_frmAssembly
+    BuildForm_frmHR
+    BuildForm_frmAttendance
+    BuildForm_frmMyAttendance
     BuildForm_frmProductVariants
 End Sub
 
@@ -819,7 +822,9 @@ Private Sub BuildForm_frmMain()
     c.OnClick = EP
     Set c = AddButton("btnSalesChart", "الشاشات", 7087, 340, 1644, 454, "secondary")
     c.OnClick = EP
-    Set c = AddLabel("lblUpdated", " ", 8845, 425, 2835, 312, 9, False, CLR_MUTED, "", 1)
+    Set c = AddButton("btnMyAttendance", "حضوري", 8845, 340, 1247, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddLabel("lblUpdated", " ", 10206, 425, 1474, 312, 9, False, CLR_MUTED, "", 1)
     Set c = AddLabel("lblUser", " ", 3969, 879, 6520, 340, 11, False, CLR_MUTED, "", 1)
     Set c = AddRect("boxTile1", 15066, 1418, 3472, 1361, CLR_SURFACE)
     Set c = AddRect("boxKpiIcon1", 17461, 1645, 907, 907, RGB(67, 160, 71))
@@ -1118,6 +1123,9 @@ Private Sub BuildForm_frmMain()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnSalesChart_Click()" & vbCrLf
     s = s & "    DashboardToggleView Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnMyAttendance_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmMyAttendance""" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnTileSales_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmPOS"", 6" & vbCrLf
@@ -11195,83 +11203,91 @@ Private Sub BuildForm_frmAccounting()
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmPayroll"
     c.OnClick = EP
-    Set c = AddRect("boxNavCenters", 11056, 4962, 3402, 1106, RGB(0, 131, 143))
-    Set c = AddIcon("icoTileCenters", ChrW(&HE8FD), 11056, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileCenters", "مراكز التكلفة", 11056, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintCenters", "الفروع والأقسام", 11056, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileCenters", "مراكز التكلفة", 11056, 4962, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavHR", 11056, 4962, 3402, 1106, RGB(173, 20, 87))
+    Set c = AddIcon("icoTileHR", ChrW(&HE8D7), 11056, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileHR", "الموارد البشرية", 11056, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintHR", "الوثائق والعقود والحضور", 11056, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileHR", "الموارد البشرية", 11056, 4962, 3402, 1106, "secondary")
+    SetCtlProp c, "Transparent", True
+    SetCtlProp c, "Tag", "frmHR"
+    c.OnClick = EP
+    Set c = AddRect("boxNavCenters", 7484, 4962, 3402, 1106, RGB(0, 131, 143))
+    Set c = AddIcon("icoTileCenters", ChrW(&HE8FD), 7484, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileCenters", "مراكز التكلفة", 7484, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintCenters", "الفروع والأقسام", 7484, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileCenters", "مراكز التكلفة", 7484, 4962, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmCostCenters"
     c.OnClick = EP
-    Set c = AddRect("boxNavBudget", 7484, 4962, 3402, 1106, RGB(121, 85, 72))
-    Set c = AddIcon("icoTileBudget", ChrW(&HE8A5), 7484, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileBudget", "الموازنة", 7484, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintBudget", "الموازنة مقابل الفعلي", 7484, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileBudget", "الموازنة", 7484, 4962, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavBudget", 3912, 4962, 3402, 1106, RGB(121, 85, 72))
+    Set c = AddIcon("icoTileBudget", ChrW(&HE8A5), 3912, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileBudget", "الموازنة", 3912, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintBudget", "الموازنة مقابل الفعلي", 3912, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileBudget", "الموازنة", 3912, 4962, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmBudget"
     c.OnClick = EP
-    Set c = AddRect("boxNavRecurring", 3912, 4962, 3402, 1106, RGB(198, 40, 40))
-    Set c = AddIcon("icoTileRecurring", ChrW(&HE8C7), 3912, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileRecurring", "المصروفات المتكررة", 3912, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintRecurring", "الإيجار والكهرباء والاشتراكات", 3912, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileRecurring", "المصروفات المتكررة", 3912, 4962, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavRecurring", 340, 4962, 3402, 1106, RGB(198, 40, 40))
+    Set c = AddIcon("icoTileRecurring", ChrW(&HE8C7), 340, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileRecurring", "المصروفات المتكررة", 340, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintRecurring", "الإيجار والكهرباء والاشتراكات", 340, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileRecurring", "المصروفات المتكررة", 340, 4962, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmRecurring"
     c.OnClick = EP
-    Set c = AddRect("boxNavCurrencies", 340, 4962, 3402, 1106, RGB(46, 125, 50))
-    Set c = AddIcon("icoTileCurrencies", ChrW(&HE825), 340, 5019, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileCurrencies", "العملات", 340, 5461, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintCurrencies", "العملات وأسعار التحويل", 340, 5767, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileCurrencies", "العملات", 340, 4962, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavCurrencies", 14628, 6238, 3402, 1106, RGB(46, 125, 50))
+    Set c = AddIcon("icoTileCurrencies", ChrW(&HE825), 14628, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileCurrencies", "العملات", 14628, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintCurrencies", "العملات وأسعار التحويل", 14628, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileCurrencies", "العملات", 14628, 6238, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmCurrencies"
     c.OnClick = EP
-    Set c = AddRect("boxNavSalesReps", 14628, 6238, 3402, 1106, RGB(0, 105, 92))
-    Set c = AddIcon("icoTileSalesReps", ChrW(&HE716), 14628, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileSalesReps", "المندوبين", 14628, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintSalesReps", "العملاء والأهداف والعمولات", 14628, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileSalesReps", "المندوبين", 14628, 6238, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavSalesReps", 11056, 6238, 3402, 1106, RGB(0, 105, 92))
+    Set c = AddIcon("icoTileSalesReps", ChrW(&HE716), 11056, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileSalesReps", "المندوبين", 11056, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintSalesReps", "العملاء والأهداف والعمولات", 11056, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileSalesReps", "المندوبين", 11056, 6238, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmSalesReps"
     c.OnClick = EP
-    Set c = AddRect("boxNavCommissions", 11056, 6238, 3402, 1106, RGB(106, 27, 154))
-    Set c = AddIcon("icoTileCommissions", ChrW(&HE716), 11056, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileCommissions", "عمولات المندوبين", 11056, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintCommissions", "مسير العمولات الشهري", 11056, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileCommissions", "عمولات المندوبين", 11056, 6238, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavCommissions", 7484, 6238, 3402, 1106, RGB(106, 27, 154))
+    Set c = AddIcon("icoTileCommissions", ChrW(&HE716), 7484, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileCommissions", "عمولات المندوبين", 7484, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintCommissions", "مسير العمولات الشهري", 7484, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileCommissions", "عمولات المندوبين", 7484, 6238, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmCommissions"
     c.OnClick = EP
-    Set c = AddRect("boxNavOrders", 7484, 6238, 3402, 1106, RGB(56, 142, 60))
-    Set c = AddIcon("icoTileOrders", ChrW(&HE8FD), 7484, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileOrders", "طلبيات العملاء", 7484, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintOrders", "الحجز والتسليم والفوترة", 7484, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileOrders", "طلبيات العملاء", 7484, 6238, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavOrders", 3912, 6238, 3402, 1106, RGB(56, 142, 60))
+    Set c = AddIcon("icoTileOrders", ChrW(&HE8FD), 3912, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileOrders", "طلبيات العملاء", 3912, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintOrders", "الحجز والتسليم والفوترة", 3912, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileOrders", "طلبيات العملاء", 3912, 6238, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmSalesOrder"
     c.OnClick = EP
-    Set c = AddRect("boxNavRepDays", 3912, 6238, 3402, 1106, RGB(0, 96, 100))
-    Set c = AddIcon("icoTileRepDays", ChrW(&HE716), 3912, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileRepDays", "يوم المندوب", 3912, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintRepDays", "البيع من السيارة وتسويته", 3912, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileRepDays", "يوم المندوب", 3912, 6238, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavRepDays", 340, 6238, 3402, 1106, RGB(0, 96, 100))
+    Set c = AddIcon("icoTileRepDays", ChrW(&HE716), 340, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileRepDays", "يوم المندوب", 340, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintRepDays", "البيع من السيارة وتسويته", 340, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileRepDays", "يوم المندوب", 340, 6238, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmRepDay"
     c.OnClick = EP
-    Set c = AddRect("boxNavRepVisits", 340, 6238, 3402, 1106, RGB(2, 119, 189))
-    Set c = AddIcon("icoTileRepVisits", ChrW(&HE716), 340, 6295, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileRepVisits", "زيارات المندوبين", 340, 6737, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintRepVisits", "خط السير وخطة اليوم والأسعار", 340, 7043, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileRepVisits", "زيارات المندوبين", 340, 6238, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavRepVisits", 14628, 7514, 3402, 1106, RGB(2, 119, 189))
+    Set c = AddIcon("icoTileRepVisits", ChrW(&HE716), 14628, 7571, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileRepVisits", "زيارات المندوبين", 14628, 8013, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintRepVisits", "خط السير وخطة اليوم والأسعار", 14628, 8319, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileRepVisits", "زيارات المندوبين", 14628, 7514, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmRepVisits"
     c.OnClick = EP
-    Set c = AddRect("boxNavAudit", 14628, 7514, 3402, 1106, RGB(69, 90, 100))
-    Set c = AddIcon("icoTileAudit", ChrW(&HE8D7), 14628, 7571, 3402, 454, 18, False, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblTileAudit", "سجل التدقيق", 14628, 8013, 3402, 312, 12, True, CLR_SURFACE, "", 2)
-    Set c = AddLabel("lblHintAudit", "من أضاف أو عدّل أو حذف", 14628, 8319, 3402, 255, 8, False, CLR_SURFACE, "", 2)
-    Set c = AddButton("btnTileAudit", "سجل التدقيق", 14628, 7514, 3402, 1106, "secondary")
+    Set c = AddRect("boxNavAudit", 11056, 7514, 3402, 1106, RGB(69, 90, 100))
+    Set c = AddIcon("icoTileAudit", ChrW(&HE8D7), 11056, 7571, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileAudit", "سجل التدقيق", 11056, 8013, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintAudit", "من أضاف أو عدّل أو حذف", 11056, 8319, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileAudit", "سجل التدقيق", 11056, 7514, 3402, 1106, "secondary")
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmAuditLog"
     c.OnClick = EP
@@ -11330,6 +11346,9 @@ Private Sub BuildForm_frmAccounting()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnTilePayroll_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmPayroll"", 0" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnTileHR_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmHR""" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnTileCenters_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmCostCenters""" & vbCrLf
@@ -13788,6 +13807,285 @@ Private Sub BuildForm_frmAssembly()
     Exit Sub
 EH:
     AbortForm "frmAssembly", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmHR()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmHR", "الموارد البشرية", "", 16216, 10830, True, False, True, _
+              ""
+    Set c = AddRect("boxTitle", 0, 0, 16216, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE8D7), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "الموارد البشرية", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "وثائق الموظف وتواريخ انتهائها، وعقود العمل وتفعيلها وإنهاؤها", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddCombo("cboEmployee", "", 227, 1304, 3402, 454, "", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblEmployee", "الموظف *", 227, 992, 3402, 284, 9, False, CLR_MUTED, "cboEmployee", 0)
+    Set c = AddLabel("lblEmpInfo", " ", 3742, 1304, 7938, 454, 10, True, CLR_PRIMARY, "", 0)
+    Set c = AddButton("btnAttendance", "الحضور والانصراف", 11794, 1304, 2041, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnExpiringReport", "تقرير الانتهاء", 13948, 1304, 2041, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddLabel("lblAlert", " ", 227, 1871, 15762, 340, 10, True, CLR_DANGER, "", 0)
+    Set c = AddLabel("lblDocsCap", "وثائق الموظف", 227, 2268, 6804, 312, 10, True, CLR_TEXT, "", 0)
+    Set c = AddCombo("cboDocType", "", 227, 2920, 1928, 454, "IQAMA;إقامة;NATIONAL_ID;هوية وطنية;PASSPORT;جواز سفر;WORK_PERMIT;رخصة عمل;HEALTH_CARD;شهادة صحية;DRIVING;رخصة قيادة;OTHER;وثيقة أخرى", 2, "0;2268")
+    SetCtlProp c, "LimitToList", True
+    Set c = AddLabel("lblDocType", "نوع الوثيقة *", 227, 2608, 1928, 284, 9, False, CLR_MUTED, "cboDocType", 0)
+    Set c = AddText("txtDocNumber", "", 2268, 2920, 1928, 454)
+    Set c = AddLabel("lblDocNumber", "رقم الوثيقة *", 2268, 2608, 1928, 284, 9, False, CLR_MUTED, "txtDocNumber", 0)
+    Set c = AddText("txtIssueDate", "", 4309, 2920, 1474, 454)
+    SetCtlProp c, "Format", "yyyy/mm/dd"
+    Set c = AddLabel("lblIssueDate", "تاريخ الإصدار", 4309, 2608, 1474, 284, 9, False, CLR_MUTED, "txtIssueDate", 0)
+    Set c = AddText("txtExpiryDate", "", 5897, 2920, 1474, 454)
+    SetCtlProp c, "Format", "yyyy/mm/dd"
+    Set c = AddLabel("lblExpiryDate", "تاريخ الانتهاء", 5897, 2608, 1474, 284, 9, False, CLR_MUTED, "txtExpiryDate", 0)
+    Set c = AddText("txtIssuePlace", "", 7484, 2920, 1701, 454)
+    Set c = AddLabel("lblIssuePlace", "جهة الإصدار", 7484, 2608, 1701, 284, 9, False, CLR_MUTED, "txtIssuePlace", 0)
+    Set c = AddText("txtDocNotes", "", 9299, 2920, 2608, 454)
+    Set c = AddLabel("lblDocNotes", "ملاحظات", 9299, 2608, 2608, 284, 9, False, CLR_MUTED, "txtDocNotes", 0)
+    Set c = AddButton("btnDocNew", "جديدة", 12020, 2920, 1134, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnDocSave", "حفظ الوثيقة", 13268, 2920, 1361, 454, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnDocDelete", "حذف", 14742, 2920, 1247, 454, "danger")
+    c.OnClick = EP
+    Set c = AddList("lstDocs", 227, 3487, 15762, 1701, 8, "0;1588;1814;1361;1361;1247;1361;4536", True)
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblContractsCap", "عقود العمل", 227, 5330, 6804, 312, 10, True, CLR_TEXT, "", 0)
+    Set c = AddCombo("cboContractType", "", 227, 5954, 1928, 454, "FIXED;محدد المدة;OPEN;غير محدد المدة", 2, "0;2268")
+    SetCtlProp c, "LimitToList", True
+    Set c = AddLabel("lblContractType", "نوع العقد *", 227, 5642, 1928, 284, 9, False, CLR_MUTED, "cboContractType", 0)
+    Set c = AddText("txtStartDate", "", 2268, 5954, 1474, 454)
+    SetCtlProp c, "Format", "yyyy/mm/dd"
+    Set c = AddLabel("lblStartDate", "بداية العقد *", 2268, 5642, 1474, 284, 9, False, CLR_MUTED, "txtStartDate", 0)
+    Set c = AddText("txtEndDate", "", 3856, 5954, 1474, 454)
+    SetCtlProp c, "Format", "yyyy/mm/dd"
+    Set c = AddLabel("lblEndDate", "نهاية العقد", 3856, 5642, 1474, 284, 9, False, CLR_MUTED, "txtEndDate", 0)
+    Set c = AddText("txtProbation", "", 5443, 5954, 1247, 454)
+    SetCtlProp c, "Format", "#,##0"
+    Set c = AddLabel("lblProbation", "التجربة (يوم)", 5443, 5642, 1247, 284, 9, False, CLR_MUTED, "txtProbation", 0)
+    Set c = AddText("txtJobTitle", "", 6804, 5954, 2381, 454)
+    Set c = AddLabel("lblJobTitle", "المسمى الوظيفي", 6804, 5642, 2381, 284, 9, False, CLR_MUTED, "txtJobTitle", 0)
+    Set c = AddText("txtBasic", "", 9299, 5954, 1588, 454)
+    SetCtlProp c, "Format", "#,##0.00"
+    Set c = AddLabel("lblBasic", "الراتب الأساسي", 9299, 5642, 1588, 284, 9, False, CLR_MUTED, "txtBasic", 0)
+    Set c = AddText("txtHousing", "", 11000, 5954, 1588, 454)
+    SetCtlProp c, "Format", "#,##0.00"
+    Set c = AddLabel("lblHousing", "بدل السكن", 11000, 5642, 1588, 284, 9, False, CLR_MUTED, "txtHousing", 0)
+    Set c = AddText("txtTransport", "", 12701, 5954, 1588, 454)
+    SetCtlProp c, "Format", "#,##0.00"
+    Set c = AddLabel("lblTransport", "بدل النقل", 12701, 5642, 1588, 284, 9, False, CLR_MUTED, "txtTransport", 0)
+    Set c = AddText("txtOther", "", 14402, 5954, 1588, 454)
+    SetCtlProp c, "Format", "#,##0.00"
+    Set c = AddLabel("lblOther", "بدلات أخرى", 14402, 5642, 1588, 284, 9, False, CLR_MUTED, "txtOther", 0)
+    Set c = AddText("txtContractNotes", "", 227, 6747, 4196, 454)
+    Set c = AddLabel("lblContractNotes", "ملاحظات العقد", 227, 6435, 4196, 284, 9, False, CLR_MUTED, "txtContractNotes", 0)
+    Set c = AddText("txtEndedOn", "", 4536, 6747, 1474, 454)
+    SetCtlProp c, "Format", "yyyy/mm/dd"
+    Set c = AddLabel("lblEndedOn", "تاريخ الإنهاء", 4536, 6435, 1474, 284, 9, False, CLR_MUTED, "txtEndedOn", 0)
+    Set c = AddText("txtEndReason", "", 6124, 6747, 2835, 454)
+    Set c = AddLabel("lblEndReason", "سبب الإنهاء", 6124, 6435, 2835, 284, 9, False, CLR_MUTED, "txtEndReason", 0)
+    Set c = AddButton("btnContractNew", "عقد جديد", 9072, 6747, 1134, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnContractSave", "حفظ المسودة", 10319, 6747, 1361, 454, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnActivate", "تفعيل العقد", 11794, 6747, 1361, 454, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnEndContract", "إنهاء العقد", 13268, 6747, 1361, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnContractDelete", "حذف", 14742, 6747, 1247, 454, "danger")
+    c.OnClick = EP
+    Set c = AddList("lstContracts", 227, 7371, 15762, 2608, 10, "0;1361;1588;1247;1247;907;2041;1474;1134;3402", True)
+    c.AfterUpdate = EP
+    Set c = AddButton("btnClose", "إغلاق", 14515, 10149, 1474, 510, "secondary")
+    c.OnClick = EP
+    m_frm.OnLoad = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    HrLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboEmployee_AfterUpdate()" & vbCrLf
+    s = s & "    HrEmployeeChanged Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstDocs_AfterUpdate()" & vbCrLf
+    s = s & "    HrDocPick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstContracts_AfterUpdate()" & vbCrLf
+    s = s & "    HrContractPick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnAttendance_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmAttendance"", 0, Nz(Me!cboEmployee.Value, 0)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnExpiringReport_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmReportCenter"", 0, ""HR_EXPIRING""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDocNew_Click()" & vbCrLf
+    s = s & "    HrDocNew Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDocSave_Click()" & vbCrLf
+    s = s & "    HrDocSave Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDocDelete_Click()" & vbCrLf
+    s = s & "    HrDocDelete Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnContractNew_Click()" & vbCrLf
+    s = s & "    HrContractNew Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnContractSave_Click()" & vbCrLf
+    s = s & "    HrContractSave Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnActivate_Click()" & vbCrLf
+    s = s & "    HrContractActivate Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnEndContract_Click()" & vbCrLf
+    s = s & "    HrContractEnd Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnContractDelete_Click()" & vbCrLf
+    s = s & "    HrContractDelete Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmHR", s
+    Exit Sub
+EH:
+    AbortForm "frmHR", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmAttendance()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmAttendance", "الحضور والانصراف", "", 15309, 10886, True, False, True, _
+              ""
+    Set c = AddRect("boxTitle", 0, 0, 15309, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE8D7), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "الحضور والانصراف", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "يوم كل موظف: حاضر بوقتي الحضور والانصراف، أو غائب، أو إجازة", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddCombo("cboEmployee", "", 227, 1304, 3402, 454, "", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblEmployee", "الموظف (فارغ = الكل في القائمة)", 227, 992, 3402, 284, 9, False, CLR_MUTED, "cboEmployee", 0)
+    Set c = AddText("txtFrom", "", 3742, 1304, 1474, 454)
+    SetCtlProp c, "Format", "yyyy/mm/dd"
+    Set c = AddLabel("lblFrom", "من", 3742, 992, 1474, 284, 9, False, CLR_MUTED, "txtFrom", 0)
+    Set c = AddText("txtTo", "", 5330, 1304, 1474, 454)
+    SetCtlProp c, "Format", "yyyy/mm/dd"
+    Set c = AddLabel("lblTo", "إلى", 5330, 992, 1474, 284, 9, False, CLR_MUTED, "txtTo", 0)
+    Set c = AddButton("btnShow", "عرض", 6917, 1304, 1247, 454, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnSummaryReport", "تقرير الحضور", 8278, 1304, 1701, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddLabel("lblSummary", " ", 227, 1871, 14855, 340, 10, True, CLR_PRIMARY, "", 0)
+    Set c = AddText("txtWorkDate", "", 227, 2552, 1474, 454)
+    SetCtlProp c, "Format", "yyyy/mm/dd"
+    Set c = AddLabel("lblWorkDate", "اليوم *", 227, 2240, 1474, 284, 9, False, CLR_MUTED, "txtWorkDate", 0)
+    Set c = AddCombo("cboStatus", "", 1814, 2552, 1474, 454, "PRESENT;حاضر;ABSENT;غائب;LEAVE;إجازة", 2, "0;2268")
+    SetCtlProp c, "LimitToList", True
+    Set c = AddLabel("lblStatus", "الحالة *", 1814, 2240, 1474, 284, 9, False, CLR_MUTED, "cboStatus", 0)
+    Set c = AddText("txtCheckIn", "", 3402, 2552, 1247, 454)
+    Set c = AddLabel("lblCheckIn", "الحضور (08:00)", 3402, 2240, 1247, 284, 9, False, CLR_MUTED, "txtCheckIn", 0)
+    Set c = AddText("txtCheckOut", "", 4763, 2552, 1247, 454)
+    Set c = AddLabel("lblCheckOut", "الانصراف (17:00)", 4763, 2240, 1247, 284, 9, False, CLR_MUTED, "txtCheckOut", 0)
+    Set c = AddText("txtNotes", "", 6124, 2552, 3402, 454)
+    Set c = AddLabel("lblNotes", "ملاحظات", 6124, 2240, 3402, 284, 9, False, CLR_MUTED, "txtNotes", 0)
+    Set c = AddButton("btnSave", "حفظ اليوم", 9639, 2552, 1474, 454, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnDelete", "حذف", 11227, 2552, 1247, 454, "danger")
+    c.OnClick = EP
+    Set c = AddButton("btnNew", "جديد", 12587, 2552, 1247, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddList("lstDays", 227, 3175, 14855, 6350, 11, "0;2835;1361;1021;1021;1021;1134;1134;1134;1134;1361", True)
+    c.AfterUpdate = EP
+    Set c = AddText("txtWorkStart", "", 227, 10149, 1247, 454)
+    Set c = AddLabel("lblWorkStart", "بداية الدوام", 227, 9837, 1247, 284, 9, False, CLR_MUTED, "txtWorkStart", 0)
+    Set c = AddText("txtWorkEnd", "", 1588, 10149, 1247, 454)
+    Set c = AddLabel("lblWorkEnd", "نهاية الدوام", 1588, 9837, 1247, 284, 9, False, CLR_MUTED, "txtWorkEnd", 0)
+    Set c = AddText("txtGrace", "", 2948, 10149, 1247, 454)
+    SetCtlProp c, "Format", "#,##0"
+    Set c = AddLabel("lblGrace", "سماح التأخير", 2948, 9837, 1247, 284, 9, False, CLR_MUTED, "txtGrace", 0)
+    Set c = AddText("txtAlertDays", "", 4309, 10149, 1247, 454)
+    SetCtlProp c, "Format", "#,##0"
+    Set c = AddLabel("lblAlertDays", "أيام التنبيه", 4309, 9837, 1247, 284, 9, False, CLR_MUTED, "txtAlertDays", 0)
+    Set c = AddCheck("chkSelf", "", 5670, 10234)
+    Set c = AddLabel("lblSelf", "يسجّل الموظف حضوره بنفسه", 6039, 10149, 2579, 454, 10, False, CLR_TEXT, "chkSelf", 0)
+    Set c = AddButton("btnSaveSettings", "حفظ الإعدادات", 8732, 10149, 1814, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnClose", "إغلاق", 13608, 10149, 1474, 454, "secondary")
+    c.OnClick = EP
+    m_frm.OnLoad = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    AttendanceLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboEmployee_AfterUpdate()" & vbCrLf
+    s = s & "    AttendanceRefresh Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstDays_AfterUpdate()" & vbCrLf
+    s = s & "    AttendancePick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnShow_Click()" & vbCrLf
+    s = s & "    AttendanceRefresh Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSummaryReport_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmReportCenter"", 0, ""HR_ATTENDANCE""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSave_Click()" & vbCrLf
+    s = s & "    AttendanceSave Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDelete_Click()" & vbCrLf
+    s = s & "    AttendanceDelete Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnNew_Click()" & vbCrLf
+    s = s & "    AttendanceNew Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSaveSettings_Click()" & vbCrLf
+    s = s & "    AttendanceSaveSettings Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmAttendance", s
+    Exit Sub
+EH:
+    AbortForm "frmAttendance", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmMyAttendance()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmMyAttendance", "حضوري", "", 9072, 6577, True, False, True, _
+              ""
+    Set c = AddRect("boxTitle", 0, 0, 9072, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE8D7), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "حضوري", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "سجّل حضورك وانصرافك اليوم", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddLabel("lblToday", " ", 227, 1077, 8618, 397, 12, True, CLR_PRIMARY, "", 0)
+    Set c = AddButton("btnCheckIn", "تسجيل الحضور", 227, 1588, 4196, 624, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnCheckOut", "تسجيل الانصراف", 4649, 1588, 4196, 624, "secondary")
+    c.OnClick = EP
+    Set c = AddList("lstMyDays", 227, 2381, 8618, 3289, 6, "1361;1021;1021;1021;1134;1134", True)
+    Set c = AddButton("btnClose", "إغلاق", 7371, 5840, 1474, 510, "secondary")
+    c.OnClick = EP
+    m_frm.OnLoad = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    MyAttendanceLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnCheckIn_Click()" & vbCrLf
+    s = s & "    MyAttendanceIn Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnCheckOut_Click()" & vbCrLf
+    s = s & "    MyAttendanceOut Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmMyAttendance", s
+    Exit Sub
+EH:
+    AbortForm "frmMyAttendance", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildForm_frmProductVariants()

@@ -194,6 +194,7 @@ public static class ApiEndpoints
         BatchesApi.Map(secured);        // module 5 of docs/69 (docs/121)
         LandedCostsApi.Map(secured);    // module 6 of docs/69 (docs/122)
         AssemblyApi.Map(secured);       // module 13 of docs/69 (docs/123)
+        HrApi.Map(secured);             // module 14 of docs/69 (docs/124)
         VariantsApi.Map(secured);       // module 11 of docs/69 (docs/120)
         FiscalApi.Map(secured);
         VatApi.Map(secured);

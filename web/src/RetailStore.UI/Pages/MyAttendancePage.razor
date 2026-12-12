@@ -1,0 +1,106 @@
+@page "/my-attendance"
+@attribute [Authorize]
+@inject HrService Hr
+@inject UiLanguage L
+
+@* Template D (module 14 of docs/69, docs/124) for frmMyAttendance: every user checks himself in and out (HrService.CheckInAsync /
+   CheckOutAsync = modHR.CheckInNow / CheckOutNow, while Settings.HrSelfAttendance is on) and sees his last 31 days. *@
+<PageHeader Title="@L.T("حضوري وانصرافي")" Description="@L.T("سجّل حضورك عند بدء العمل وانصرافك عند انتهائه")"
+            Icon="@NavGroups.IconOf("my-attendance")" />
+
+@if (message.Length > 0)
+{
+    <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+              CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+}
+
+<MudPaper Outlined="true" Class="pa-4 mb-4">
+    <MudText Typo="Typo.h6" Class="mb-3">@TodayText</MudText>
+    <div class="d-flex gap-3 flex-wrap">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" StartIcon="@Icons.Material.Outlined.Login"
+                   OnClick="CheckIn" Disabled="busy">@L.T("تسجيل الحضور")</MudButton>
+        <MudButton Variant="Variant.Outlined" Size="Size.Large" StartIcon="@Icons.Material.Outlined.Logout"
+                   OnClick="CheckOut" Disabled="busy">@L.T("تسجيل الانصراف")</MudButton>
+    </div>
+</MudPaper>
+
+<EntityGrid T="AttendanceRow" Items="rows" Title="@L.T("أيامي الأخيرة")" Filterable="false" ShowPager="false" RowsPerPage="31"
+            EmptyText="@L.T("لا توجد سجلات")">
+    <Columns>
+        <TemplateColumn T="AttendanceRow" Title="@L.T("اليوم")" SortBy="r => r.WorkDate">
+            <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@context.Item.WorkDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</bdi></CellTemplate>
+        </TemplateColumn>
+        <TemplateColumn T="AttendanceRow" Title="@L.T("حالة اليوم")" SortBy="r => r.Status">
+            <CellTemplate><StatusChip Status="@context.Item.Status" /></CellTemplate>
+        </TemplateColumn>
+        <TemplateColumn T="AttendanceRow" Title="@L.T("الحضور")" SortBy="r => r.CheckIn">
+            <CellTemplate><bdi class="erp-num" dir="ltr">@Clock(context.Item.CheckIn)</bdi></CellTemplate>
+        </TemplateColumn>
+        <TemplateColumn T="AttendanceRow" Title="@L.T("الانصراف")" SortBy="r => r.CheckOut">
+            <CellTemplate><bdi class="erp-num" dir="ltr">@Clock(context.Item.CheckOut)</bdi></CellTemplate>
+        </TemplateColumn>
+        <PropertyColumn T="AttendanceRow" TProperty="int" Property="r => r.LateMinutes" Title="@L.T("دقائق التأخير")" HeaderClass="erp-num" CellClass="erp-num" />
+        <PropertyColumn T="AttendanceRow" TProperty="int" Property="r => r.OvertimeMinutes" Title="@L.T("دقائق الإضافي")" HeaderClass="erp-num" CellClass="erp-num" />
+    </Columns>
+</EntityGrid>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool busy;
+    private string message = "";
+    private Severity severity = Severity.Info;
+    private Attendance? today;
+    private List<AttendanceRow> rows = [];
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    /// <summary>The line of MyAttendanceLoad.</summary>
+    private string TodayText => today switch
+    {
+        null => L.T("لم تسجّل حضورك اليوم"),
+        { CheckIn: null } => L.T("يومك مسجل بلا حضور"),
+        { CheckOut: null } t => L.T("حضورك اليوم") + " " + Clock(t.CheckIn),
+        var t => L.T("حضورك اليوم") + " " + Clock(t.CheckIn) + "   " + L.T("انصرافك") + " " + Clock(t.CheckOut),
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        await Load();
+    }
+
+    private static string Clock(DateTime? d) => d is null ? "" : d.Value.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    private async Task Load()
+    {
+        today = await Hr.TodayAsync(EmployeeId);
+        rows = (await Hr.AttendanceAsync(EmployeeId, null, null)).Take(31).ToList();
+    }
+
+    private async Task Act(Func<ActingUser, Task<StockResult>> action)
+    {
+        busy = true;
+        message = "";
+        try
+        {
+            var r = await action(UserInfo.Acting(user));
+            if (r.Status != SaveStatus.Saved)
+            {
+                message = r.Message;
+                severity = Severity.Error;
+                return;
+            }
+            await Load();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private Task CheckIn() => Act(Hr.CheckInAsync);
+
+    private Task CheckOut() => Act(Hr.CheckOutAsync);
+}

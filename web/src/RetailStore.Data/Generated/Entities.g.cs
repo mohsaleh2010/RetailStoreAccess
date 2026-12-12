@@ -172,6 +172,16 @@ public partial class Settings
     public DateTime? OfficeSyncLastAt { get; set; }
     /// <summary>نتيجة آخر تشغيل لمهام المكتب</summary>
     public string? OfficeSyncLastResult { get; set; }
+    /// <summary>بداية الدوام</summary>
+    public string HrWorkStart { get; set; } = "08:00";
+    /// <summary>نهاية الدوام</summary>
+    public string HrWorkEnd { get; set; } = "17:00";
+    /// <summary>سماح التأخير (دقيقة)</summary>
+    public short HrGraceMinutes { get; set; } = (short)15;
+    /// <summary>التنبيه قبل انتهاء الوثائق والعقود (أيام)</summary>
+    public short HrAlertDays { get; set; } = (short)30;
+    /// <summary>يسجّل الموظف حضوره وانصرافه بنفسه</summary>
+    public bool HrSelfAttendance { get; set; } = true;
 }
 
 /// <summary>عدّادات الترقيم: يولّد أرقامًا تسلسلية بدون فجوات للفواتير والسندات (يُزاد داخل نفس معاملة الحفظ).</summary>
@@ -2233,6 +2243,105 @@ public partial class AssemblyLines
     public decimal UnitCost { get; set; } = 0m;
     /// <summary>تكلفة السطر</summary>
     public decimal LineCost { get; set; } = 0m;
+}
+
+/// <summary>وثائق الموظفين: هوية الموظف أو إقامته أو جوازه أو رخصه (docs/124): الرقم وتاريخ الإصدار والانتهاء، وينبّه البرنامج قبل انتهائها بأيام التنبيه في الإعدادات.</summary>
+public partial class EmployeeDocuments
+{
+    /// <summary>رقم داخلي</summary>
+    public int DocumentID { get; set; }
+    /// <summary>الموظف</summary>
+    public int EmployeeID { get; set; }
+    /// <summary>نوع الوثيقة</summary>
+    public string DocType { get; set; } = "";
+    /// <summary>رقم الوثيقة</summary>
+    public string DocNumber { get; set; } = "";
+    /// <summary>تاريخ الإصدار</summary>
+    public DateTime? IssueDate { get; set; }
+    /// <summary>تاريخ الانتهاء</summary>
+    public DateTime? ExpiryDate { get; set; }
+    /// <summary>جهة الإصدار</summary>
+    public string? IssuePlace { get; set; }
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>عقود الموظفين: عقد عمل الموظف (docs/124): محدد المدة أو غير محدد، بدايته ونهايته وفترة التجربة والمسمى والراتب والبدلات. المسودة تُفعَّل فيصبح العقد ساريًا، ويُنقل راتبه وبدلاته إلى بيانات الموظف (مسير الرواتب)، وينتهي العقد الساري قبله (تجديد)؛ ثم يُنهى العقد بتاريخ وسبب.</summary>
+public partial class EmployeeContracts
+{
+    /// <summary>رقم داخلي</summary>
+    public int ContractID { get; set; }
+    /// <summary>رقم العقد</summary>
+    public string ContractNumber { get; set; } = "";
+    /// <summary>الموظف</summary>
+    public int EmployeeID { get; set; }
+    /// <summary>نوع العقد</summary>
+    public string ContractType { get; set; } = "FIXED";
+    /// <summary>بداية العقد</summary>
+    public DateTime StartDate { get; set; } = DateTime.Today;
+    /// <summary>نهاية العقد</summary>
+    public DateTime? EndDate { get; set; }
+    /// <summary>فترة التجربة (أيام)</summary>
+    public short ProbationDays { get; set; } = (short)90;
+    /// <summary>المسمى الوظيفي</summary>
+    public string? JobTitle { get; set; }
+    /// <summary>الراتب الأساسي</summary>
+    public decimal BasicSalary { get; set; } = 0m;
+    /// <summary>بدل السكن</summary>
+    public decimal HousingAllowance { get; set; } = 0m;
+    /// <summary>بدل النقل</summary>
+    public decimal TransportAllowance { get; set; } = 0m;
+    /// <summary>بدلات أخرى</summary>
+    public decimal OtherAllowance { get; set; } = 0m;
+    /// <summary>الحالة</summary>
+    public string Status { get; set; } = "DRAFT";
+    /// <summary>تاريخ التفعيل</summary>
+    public DateTime? ActivatedAt { get; set; }
+    /// <summary>تاريخ إنهاء العقد</summary>
+    public DateTime? EndedOn { get; set; }
+    /// <summary>سبب الإنهاء</summary>
+    public string? EndReason { get; set; }
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>سجّله</summary>
+    public int? RecordedBy { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>الحضور والانصراف: يوم عمل الموظف (docs/124): حاضر بوقتي الحضور والانصراف، أو غائب، أو إجازة. دقائق العمل والتأخير والانصراف المبكر والعمل الإضافي تُحسب عند الحفظ من الدوام وسماح التأخير في الإعدادات. سجل واحد للموظف في اليوم.</summary>
+public partial class Attendance
+{
+    /// <summary>رقم داخلي</summary>
+    public int AttendanceID { get; set; }
+    /// <summary>الموظف</summary>
+    public int EmployeeID { get; set; }
+    /// <summary>اليوم</summary>
+    public DateTime WorkDate { get; set; } = DateTime.Today;
+    /// <summary>حالة اليوم</summary>
+    public string Status { get; set; } = "PRESENT";
+    /// <summary>وقت الحضور</summary>
+    public DateTime? CheckIn { get; set; }
+    /// <summary>وقت الانصراف</summary>
+    public DateTime? CheckOut { get; set; }
+    /// <summary>دقائق العمل</summary>
+    public short WorkedMinutes { get; set; } = (short)0;
+    /// <summary>دقائق التأخير</summary>
+    public short LateMinutes { get; set; } = (short)0;
+    /// <summary>دقائق الانصراف المبكر</summary>
+    public short EarlyMinutes { get; set; } = (short)0;
+    /// <summary>دقائق العمل الإضافي</summary>
+    public short OvertimeMinutes { get; set; } = (short)0;
+    /// <summary>طريقة التسجيل</summary>
+    public string Source { get; set; } = "MANUAL";
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>سجّله</summary>
+    public int? RecordedBy { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
 /// <summary>طلبات الصيانة: قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.</summary>

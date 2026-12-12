@@ -1661,6 +1661,69 @@ FROM AssemblyListQuery AS q
 WHERE q.Status = 'POSTED' AND {period("q.AssemblyDate")}
 ORDER BY q.AssemblyDate, q.AssemblyNumber""", P),
 
+    # ============================================================= HUMAN RESOURCES (docs/124)
+    Query("qryEmployeeDocState", "وثائق الموظفين بنوعها والأيام الباقية حتى الانتهاء وحالتها بأيام التنبيه في الإعدادات (docs/124)", """
+SELECT d.DocumentID, d.EmployeeID, d.DocType,
+       IIf(d.DocType = 'IQAMA', 'إقامة', IIf(d.DocType = 'NATIONAL_ID', 'هوية وطنية', IIf(d.DocType = 'PASSPORT', 'جواز سفر',
+       IIf(d.DocType = 'WORK_PERMIT', 'رخصة عمل', IIf(d.DocType = 'HEALTH_CARD', 'شهادة صحية',
+       IIf(d.DocType = 'DRIVING', 'رخصة قيادة', 'وثيقة أخرى')))))) AS DocTypeName,
+       d.DocNumber, d.IssueDate, d.ExpiryDate, d.IssuePlace, d.Notes, DateDiff('d', Date(), d.ExpiryDate) AS DaysLeft,
+       IIf(d.ExpiryDate Is Null, 'NONE', IIf(DateDiff('d', Date(), d.ExpiryDate) < 0, 'EXPIRED',
+           IIf(DateDiff('d', Date(), d.ExpiryDate) <= st.HrAlertDays, 'NEAR', 'OK'))) AS ExpiryState,
+       IIf(d.ExpiryDate Is Null, 'بلا انتهاء', IIf(DateDiff('d', Date(), d.ExpiryDate) < 0, 'منتهية',
+           IIf(DateDiff('d', Date(), d.ExpiryDate) <= st.HrAlertDays, 'قرب الانتهاء', 'سارية'))) AS StateName
+FROM EmployeeDocuments AS d, Settings AS st
+WHERE st.SettingID = 1"""),
+    Query("EmployeeDocQuery", "وثائق الموظفين: الموظف والنوع والرقم والإصدار والانتهاء وحالتها (docs/124)", """
+SELECT s.DocumentID, s.EmployeeID, e.EmployeeName, e.IsActive, s.DocType, s.DocTypeName, s.DocNumber, s.IssueDate,
+       s.ExpiryDate, s.IssuePlace, s.DaysLeft, s.ExpiryState, s.StateName, s.Notes
+FROM qryEmployeeDocState AS s INNER JOIN Employees AS e ON s.EmployeeID = e.EmployeeID
+ORDER BY e.EmployeeName, s.ExpiryDate"""),
+    Query("ContractListQuery", "عقود الموظفين: النوع والمدة وفترة التجربة والراتب والحالة والأيام الباقية (docs/124)", """
+SELECT c.ContractID, c.ContractNumber, c.EmployeeID, e.EmployeeName, e.IsActive, c.ContractType,
+       IIf(c.ContractType = 'FIXED', 'محدد المدة', 'غير محدد المدة') AS ContractTypeName, c.StartDate, c.EndDate,
+       c.ProbationDays, DateAdd('d', c.ProbationDays, c.StartDate) AS ProbationEnd, c.JobTitle, c.BasicSalary,
+       c.HousingAllowance, c.TransportAllowance, c.OtherAllowance,
+       c.BasicSalary + c.HousingAllowance + c.TransportAllowance + c.OtherAllowance AS TotalSalary, c.Status,
+       IIf(c.Status = 'ACTIVE', 'ساري', IIf(c.Status = 'ENDED', 'منتهٍ', 'مسودة')) AS StatusName,
+       DateDiff('d', Date(), c.EndDate) AS DaysLeft, c.ActivatedAt, c.EndedOn, c.EndReason, c.Notes
+FROM EmployeeContracts AS c INNER JOIN Employees AS e ON c.EmployeeID = e.EmployeeID
+ORDER BY c.ContractID DESC"""),
+    Query("HrExpiringQuery", "الوثائق والعقود المنتهية أو التي تنتهي خلال أيام التنبيه، ونهاية فترة التجربة، للموظفين النشطين (docs/124)", """
+SELECT d.EmployeeID, e.EmployeeName, 'DOC' AS ItemKind, 'وثيقة' AS KindName, d.DocTypeName AS ItemName,
+       d.DocNumber AS ItemNumber, d.ExpiryDate AS DueDate, d.DaysLeft,
+       IIf(d.DaysLeft < 0, 'منتهية', 'قرب الانتهاء') AS DueState
+FROM qryEmployeeDocState AS d INNER JOIN Employees AS e ON d.EmployeeID = e.EmployeeID
+WHERE e.IsActive <> 0 AND d.ExpiryState In ('EXPIRED', 'NEAR')
+UNION ALL
+SELECT c.EmployeeID, c.EmployeeName, 'CONTRACT', 'عقد', c.ContractTypeName, c.ContractNumber, c.EndDate, c.DaysLeft,
+       IIf(c.DaysLeft < 0, 'منتهية', 'قرب الانتهاء')
+FROM ContractListQuery AS c, Settings AS st
+WHERE st.SettingID = 1 AND c.IsActive <> 0 AND c.Status = 'ACTIVE' AND c.EndDate Is Not Null AND c.DaysLeft <= st.HrAlertDays
+UNION ALL
+SELECT c.EmployeeID, c.EmployeeName, 'PROBATION', 'نهاية فترة التجربة', c.ContractTypeName, c.ContractNumber, c.ProbationEnd,
+       DateDiff('d', Date(), c.ProbationEnd), 'قرب الانتهاء'
+FROM ContractListQuery AS c, Settings AS st
+WHERE st.SettingID = 1 AND c.IsActive <> 0 AND c.Status = 'ACTIVE' AND c.ProbationDays > 0
+  AND DateDiff('d', Date(), c.ProbationEnd) >= 0 AND DateDiff('d', Date(), c.ProbationEnd) <= st.HrAlertDays
+ORDER BY DueDate, EmployeeName"""),
+    Query("AttendanceListQuery", "الحضور والانصراف: يوم كل موظف وحالته ووقتاه ودقائق العمل والتأخير والانصراف المبكر والإضافي (docs/124)", """
+SELECT a.AttendanceID, a.EmployeeID, e.EmployeeName, a.WorkDate, a.Status,
+       IIf(a.Status = 'PRESENT', 'حاضر', IIf(a.Status = 'ABSENT', 'غائب', 'إجازة')) AS StatusName, a.CheckIn, a.CheckOut,
+       a.WorkedMinutes, a.LateMinutes, a.EarlyMinutes, a.OvertimeMinutes, a.Source,
+       IIf(a.Source = 'SELF', 'الموظف', 'الموارد البشرية') AS SourceName, a.Notes
+FROM Attendance AS a INNER JOIN Employees AS e ON a.EmployeeID = e.EmployeeID
+ORDER BY a.WorkDate DESC, e.EmployeeName"""),
+    Query("AttendanceSummaryQuery", "ملخص الحضور لكل موظف خلال فترة: أيام الحضور والغياب والإجازة ودقائق التأخير والإضافي وساعات العمل (docs/124)", f"""
+SELECT a.EmployeeID, e.EmployeeName, Sum(IIf(a.Status = 'PRESENT', 1, 0)) AS DaysPresent,
+       Sum(IIf(a.Status = 'ABSENT', 1, 0)) AS DaysAbsent, Sum(IIf(a.Status = 'LEAVE', 1, 0)) AS DaysLeave,
+       Sum(a.LateMinutes) AS TotalLate, Sum(a.EarlyMinutes) AS TotalEarly, Sum(a.OvertimeMinutes) AS TotalOvertime,
+       Round(Sum(a.WorkedMinutes) / 60, 2) AS WorkedHours
+FROM Attendance AS a INNER JOIN Employees AS e ON a.EmployeeID = e.EmployeeID
+WHERE {period("a.WorkDate")}
+GROUP BY a.EmployeeID, e.EmployeeName
+ORDER BY e.EmployeeName""", P),
+
     # ============================================================= EXPENSES
     Query("ExpensesQuery", "المصروفات خلال فترة", f"""
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,

@@ -127,7 +127,8 @@ class ReplayTests(unittest.TestCase):
                 if rep.key in ("INSTALLMENTS", "INSTALLMENTS_LATE", "LOYALTY_POINTS", "GIFT_CARDS",
                                "SERIALS", "SERIALS_MISSING", "SERIAL_REPAIRS", "VARIANT_STOCK",
                                "BATCH_STOCK", "NEAR_EXPIRY", "BATCHES_MISSING", "LANDED_COSTS", "LANDED_COST_ITEMS",
-                               "ASSEMBLY_ORDERS", "PRODUCT_COMPONENTS"):
+                               "ASSEMBLY_ORDERS", "PRODUCT_COMPONENTS",
+                               "HR_EXPIRING", "HR_ATTENDANCE"):
                     continue                          # instalments, loyalty, serials: not demo data (tests/test_installments.py, test_loyalty.py, test_serials.py, test_variants.py, test_batches.py, test_landed_costs.py, test_assembly.py)
                 if rep.key == "AUDIT_TRAIL":
                     continue                          # written by the screens in Access, not by the replay

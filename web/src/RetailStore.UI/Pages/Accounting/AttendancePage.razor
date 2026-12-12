@@ -1,0 +1,346 @@
+@page "/attendance"
+@attribute [Authorize]
+@inject HrService Hr
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template C with a form (module 14 of docs/69, docs/124) for frmAttendance: FilterPanel (employee, period) -> the day typed by
+   HR (employee, day, status, check-in and check-out hh:mm, notes; one row per employee and day, its minutes counted on saving)
+   -> EntityGrid of the days with the totals of the period -> the working day and the alert (Settings). The logic is HrService
+   (modHR): SaveAttendanceAsync / DeleteAttendanceAsync / SaveSettingsAsync with the messages of Access. *@
+<PageHeader Title="@L.T("الحضور والانصراف")" Description="@L.T("يوم كل موظف: حاضر بوقتي الحضور والانصراف، أو غائب، أو إجازة، ودقائق التأخير والإضافي")"
+            Icon="@NavGroups.IconOf("attendance")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Summarize" Href="reports?report=HR_ATTENDANCE">
+                @L.T("ملخص الحضور")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnSave="SaveKey" OnNew="New" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+    }
+
+    <FilterPanel ShowDates="false" OnShow="Load" OnClear="Reset" Busy="listBusy" Title="@L.T("الحضور والانصراف")" Class="mb-4">
+        <MudItem xs="12" sm="6" md="4">
+            <MudSelect T="int" @bind-Value="filterEmployee" Label="@L.T("الموظف")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                <MudSelectItem T="int" Value="0">@L.T("الكل")</MudSelectItem>
+                @foreach (var e in employees)
+                {
+                    <MudSelectItem T="int" Value="@e.EmployeeID">@e.EmployeeName</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="6" sm="3" md="2">
+            <MudDatePicker @bind-Date="from" Label="@L.T("من")" Variant="Variant.Outlined" Margin="Margin.Dense" DateFormat="yyyy-MM-dd"
+                           Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" Clearable="true" />
+        </MudItem>
+        <MudItem xs="6" sm="3" md="2">
+            <MudDatePicker @bind-Date="to" Label="@L.T("إلى")" Variant="Variant.Outlined" Margin="Margin.Dense" DateFormat="yyyy-MM-dd"
+                           Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" Clearable="true" />
+        </MudItem>
+    </FilterPanel>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.h6" Class="mb-3">@L.T("تسجيل يوم")</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect T="int" @bind-Value="employeeId" Label="@L.T("الموظف")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true"
+                           data-erp-first="true">
+                    <MudSelectItem T="int" Value="0">&nbsp;</MudSelectItem>
+                    @foreach (var e in employees)
+                    {
+                        <MudSelectItem T="int" Value="@e.EmployeeID">@e.EmployeeName</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="6" sm="3" md="2">
+                <MudDatePicker @bind-Date="workDate" Label="@L.T("اليوم")" Variant="Variant.Outlined" Margin="Margin.Dense" DateFormat="yyyy-MM-dd"
+                               Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" />
+            </MudItem>
+            <MudItem xs="6" sm="3" md="2">
+                <MudSelect T="string" @bind-Value="status" Label="@L.T("حالة اليوم")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                    <MudSelectItem T="string" Value="@("PRESENT")">@L.T("حاضر")</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("ABSENT")">@L.T("غائب")</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("LEAVE")">@L.T("إجازة")</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="6" sm="3" md="1">
+                <MudTextField T="string" @bind-Value="checkIn" Label="@L.T("الحضور")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              MaxLength="5" Placeholder="08:00" Class="erp-cell-num" Disabled="@(status != "PRESENT")" />
+            </MudItem>
+            <MudItem xs="6" sm="3" md="1">
+                <MudTextField T="string" @bind-Value="checkOut" Label="@L.T("الانصراف")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              MaxLength="5" Placeholder="17:00" Class="erp-cell-num" Disabled="@(status != "PRESENT")" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudTextField T="string" @bind-Value="notes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="100" />
+            </MudItem>
+            <MudItem xs="12" Class="d-flex gap-2 flex-wrap">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NoteAdd" OnClick="New" Disabled="busy">
+                    @L.T("جديد")<kbd class="erp-kbd">F4</kbd>
+                </MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="Save" Disabled="busy">
+                    @L.T("حفظ اليوم")<kbd class="erp-kbd">F2</kbd>
+                </MudButton>
+                @if (attendanceId > 0)
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="Delete" Disabled="busy">
+                        @L.T("حذف")
+                    </MudButton>
+                }
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudGrid Spacing="3" Class="mb-4">
+        <MudItem xs="6" sm="4" md="2"><StatCard Title="@L.T("أيام الحضور")" Value="@totals.Present.ToString()" Icon="@Icons.Material.Outlined.HowToReg" /></MudItem>
+        <MudItem xs="6" sm="4" md="2"><StatCard Title="@L.T("الغياب")" Value="@totals.Absent.ToString()" Icon="@Icons.Material.Outlined.PersonOff" /></MudItem>
+        <MudItem xs="6" sm="4" md="2"><StatCard Title="@L.T("الإجازات")" Value="@totals.Leave.ToString()" Icon="@Icons.Material.Outlined.BeachAccess" /></MudItem>
+        <MudItem xs="6" sm="4" md="3"><StatCard Title="@L.T("دقائق التأخير")" Value="@totals.Late.ToString()" Icon="@Icons.Material.Outlined.Schedule" /></MudItem>
+        <MudItem xs="6" sm="4" md="3"><StatCard Title="@L.T("دقائق الإضافي")" Value="@totals.Overtime.ToString()" Icon="@Icons.Material.Outlined.MoreTime" /></MudItem>
+    </MudGrid>
+
+    <EntityGrid T="AttendanceRow" Items="rows" Title="@L.T("الحضور والانصراف")" Loading="listBusy" Filterable="false"
+                RowClick="r => Pick(r)" RowClass="RowClassOf" EmptyText="@L.T("لا توجد سجلات")" Class="mb-4">
+        <Columns>
+            <PropertyColumn T="AttendanceRow" TProperty="string" Property="r => r.EmployeeName" Title="@L.T("الموظف")" />
+            <TemplateColumn T="AttendanceRow" Title="@L.T("اليوم")" SortBy="r => r.WorkDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Day(context.Item.WorkDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AttendanceRow" Title="@L.T("حالة اليوم")" SortBy="r => r.Status">
+                <CellTemplate><StatusChip Status="@context.Item.Status" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AttendanceRow" Title="@L.T("الحضور")" SortBy="r => r.CheckIn">
+                <CellTemplate><bdi class="erp-num" dir="ltr">@Clock(context.Item.CheckIn)</bdi></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="AttendanceRow" Title="@L.T("الانصراف")" SortBy="r => r.CheckOut">
+                <CellTemplate><bdi class="erp-num" dir="ltr">@Clock(context.Item.CheckOut)</bdi></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="AttendanceRow" TProperty="int" Property="r => r.WorkedMinutes" Title="@L.T("دقائق العمل")" HeaderClass="erp-num" CellClass="erp-num" />
+            <PropertyColumn T="AttendanceRow" TProperty="int" Property="r => r.LateMinutes" Title="@L.T("دقائق التأخير")" HeaderClass="erp-num" CellClass="erp-num" />
+            <PropertyColumn T="AttendanceRow" TProperty="int" Property="r => r.EarlyMinutes" Title="@L.T("دقائق المبكر")" HeaderClass="erp-num" CellClass="erp-num" />
+            <PropertyColumn T="AttendanceRow" TProperty="int" Property="r => r.OvertimeMinutes" Title="@L.T("دقائق الإضافي")" HeaderClass="erp-num" CellClass="erp-num" />
+            <TemplateColumn T="AttendanceRow" Title="@L.T("سجّله")" SortBy="r => r.Source">
+                <CellTemplate>@(context.Item.Source == "SELF" ? L.T("الموظف") : L.T("الموارد البشرية"))</CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+
+    <MudPaper Outlined="true" Class="pa-4">
+        <MudText Typo="Typo.h6" Class="mb-3">@L.T("إعدادات الدوام والتنبيه")</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="6" sm="3" md="2">
+                <MudTextField T="string" @bind-Value="workStart" Label="@L.T("بداية الدوام")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              MaxLength="5" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="6" sm="3" md="2">
+                <MudTextField T="string" @bind-Value="workEnd" Label="@L.T("نهاية الدوام")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              MaxLength="5" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="6" sm="3" md="2">
+                <MudNumericField T="int" @bind-Value="grace" Label="@L.T("سماح التأخير (دقيقة)")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="6" sm="3" md="2">
+                <MudNumericField T="int" @bind-Value="alertDays" Label="@L.T("التنبيه قبل الانتهاء (يوم)")" Variant="Variant.Outlined"
+                                 Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="2">
+                <MudCheckBox T="bool" @bind-Value="selfOn" Label="@L.T("يسجّل الموظف حضوره بنفسه")" Color="Color.Primary" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="2">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveSettings" Disabled="busy">
+                    @L.T("حفظ الإعدادات")
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "employee")] public int? EmployeeArg { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, listBusy, selfOn;
+    private string denied = "", message = "", status = "PRESENT", workStart = "08:00", workEnd = "17:00";
+    private string? checkIn, checkOut, notes;
+    private Severity severity = Severity.Info;
+    private int employeeId, filterEmployee, attendanceId, grace, alertDays;
+    private DateTime? from, to, workDate = DateTime.Today;
+    private List<HrEmployeeRow> employees = [];
+    private List<AttendanceRow> rows = [];
+    private AttendanceTotals totals = new(0, 0, 0, 0, 0);
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Hr.OpenProblemAsync(EmployeeId, HrService.AttendanceForm);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            employees = await Hr.EmployeesAsync();
+            if (EmployeeArg is int e && e > 0)
+            {
+                filterEmployee = e;
+                employeeId = e;
+            }
+            from = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+            to = DateTime.Today;
+            var s = await Hr.SettingsAsync();
+            workStart = s.HrWorkStart;
+            workEnd = s.HrWorkEnd;
+            grace = s.HrGraceMinutes;
+            alertDays = s.HrAlertDays;
+            selfOn = s.HrSelfAttendance;
+            await Load();
+        }
+    }
+
+    private static string Day(DateTime d) => d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Clock(DateTime? d) => d is null ? "" : d.Value.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    private string RowClassOf(AttendanceRow r, int _) => r.AttendanceID == attendanceId ? "erp-row-selected" : "";
+
+    /// <summary>AttendanceRefresh.</summary>
+    private async Task Load()
+    {
+        listBusy = true;
+        try
+        {
+            rows = await Hr.AttendanceAsync(filterEmployee, from, to);
+            totals = HrService.Totals(rows);
+        }
+        finally
+        {
+            listBusy = false;
+        }
+    }
+
+    private async Task Reset()
+    {
+        filterEmployee = 0;
+        from = null;
+        to = null;
+        await Load();
+    }
+
+    private Task New()
+    {
+        attendanceId = 0;
+        workDate = DateTime.Today;
+        status = "PRESENT";
+        checkIn = null;
+        checkOut = null;
+        notes = null;
+        return Task.CompletedTask;
+    }
+
+    private void Pick(AttendanceRow r)
+    {
+        attendanceId = r.AttendanceID;
+        employeeId = r.EmployeeID;
+        workDate = r.WorkDate;
+        status = r.Status;
+        checkIn = r.CheckIn is null ? null : Clock(r.CheckIn);
+        checkOut = r.CheckOut is null ? null : Clock(r.CheckOut);
+        notes = r.Notes;
+    }
+
+    private async Task SaveKey()
+    {
+        if (!busy)
+        {
+            await Save();
+        }
+    }
+
+    /// <summary>AttendanceSave: the times hh:mm on the day; a check-out before the check-in is the next day (a night shift).</summary>
+    private async Task Save()
+    {
+        message = "";
+        DateTime? timeIn = null, timeOut = null;
+        bool inBad = !string.IsNullOrWhiteSpace(checkIn) && !HrService.TimeOk(checkIn);
+        bool outBad = !string.IsNullOrWhiteSpace(checkOut) && !HrService.TimeOk(checkOut);
+        if (inBad || outBad)
+        {
+            message = L.T("الوقت بالصيغة ساعة:دقيقة، مثل 08:30.");
+            severity = Severity.Error;
+            return;
+        }
+        if (workDate is DateTime d)
+        {
+            timeIn = string.IsNullOrWhiteSpace(checkIn) ? null : HrService.TimeOn(d, checkIn!);
+            timeOut = string.IsNullOrWhiteSpace(checkOut) ? null : HrService.TimeOn(d, checkOut!);
+            if (timeIn is not null && timeOut is not null && timeOut <= timeIn)
+            {
+                timeOut = timeOut.Value.AddDays(1);
+            }
+        }
+        busy = true;
+        StockResult r;
+        try
+        {
+            r = await Hr.SaveAttendanceAsync(UserInfo.Acting(user), new AttendanceRequest(employeeId, workDate, status, timeIn, timeOut, notes));
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            message = r.Message;
+            severity = Severity.Error;
+            return;
+        }
+        await Load();
+        await New();
+        message = L.T("تم الحفظ.");
+        severity = Severity.Success;
+    }
+
+    private async Task Delete()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف اليوم المختار من الحضور؟"), Day(workDate ?? DateTime.Today), L.T("حذف")))
+        {
+            return;
+        }
+        var r = await Hr.DeleteAttendanceAsync(UserInfo.Acting(user), attendanceId);
+        if (r.Status != SaveStatus.Saved)
+        {
+            message = r.Message;
+            severity = Severity.Error;
+            return;
+        }
+        await Load();
+        await New();
+    }
+
+    /// <summary>AttendanceSaveSettings.</summary>
+    private async Task SaveSettings()
+    {
+        var r = await Hr.SaveSettingsAsync(UserInfo.Acting(user), new HrSettingsRequest(workStart, workEnd, grace, alertDays, selfOn));
+        message = r.Status == SaveStatus.Saved ? L.T("حُفظت إعدادات الدوام والتنبيه.") : r.Message;
+        severity = r.Status == SaveStatus.Saved ? Severity.Success : Severity.Error;
+    }
+}

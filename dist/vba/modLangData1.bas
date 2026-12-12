@@ -97,6 +97,7 @@ Private Sub D1_1()
     LangAdd "áã íõäÔÃ ŞíÏ ÇáíæãíÉ áåĞÇ ÇáŞíÏ ÈÚÏ. ÇÖÛØ «ÊÍÏíË ÇáŞíæÏ» İí ÔÇÔÉ ŞíæÏ ÇáíæãíÉ", "The journal entry of this entry is not created yet. Click Refresh entries in the Journal entries screen"
     LangAdd "ÇÎÊÑ ÇáÓäÏ Ëã ÇáİÇÊæÑÉ ÇáÊí íÓÏÏåÇ. ãÇ áÇ íõÑÈØ íÓÏÏ ÃŞÏã ÇáİæÇÊíÑ ÇÓÊÍŞÇŞğÇ", "Choose the voucher, then the invoice it pays. What is not linked pays the oldest due invoices"
     LangAdd "ÇáãáÕŞ æÇáæÑŞ (ÈÇáãáíãÊÑ). ãŞÇÓ æÑŞ ÇáØÇÈÚÉ äİÓå íõÖÈØ ãä ÅÚÏÇÏÇÊ ÇáØÇÈÚÉ İí", "The label and the paper (in millimetres). The paper size of the printer itself is set in the printer settings of"
+    LangAdd "ÊİÚíá ÇáÚŞÏ: íäÊåí ÇáÚŞÏ ÇáÓÇÑí ŞÈáå¡ æíõäŞá ÑÇÊÈå æÈÏáÇÊå Åáì ÈíÇäÇÊ ÇáãæÙİ", "Activate the contract. The active contract before it ends, and its salary and allowances go to the employee record"
     LangAdd "ßá ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ ÈåĞÇ ÇáÊÇÑíÎ. áÇ íßæä ÈÚÏ Ãæá ãÓÊäÏ¡ æáÇ İí İÊÑÉ ãŞİáÉ", "Every opening balance is on this date. It cannot be after the first document or in a closed period"
     LangAdd "ááÓíÇÑÉ ÊÍæíáÇÊ áã ÊßÊãá (ãÓæÏÉ Ãæ ÈÇáØÑíŞ). ÃÑÓáåÇ æÇÓÊáãåÇ Ãæ ÇÍĞİåÇ ÃæáğÇ", "The van has transfers not complete (draft or in transit). Send and receive them or delete them first"
     LangAdd "ÅíÏÇÚ æÓÍÈ¡ ÊÓæíÉ ÊÍÕíáÇÊ ãÏì ÈÚãæáÊåÇ¡ ÇáÊÍæíá Èíä ÇáÈäæß¡ æÇáÍÑßÇÊ ÇáÃÎÑì", "Deposit and withdrawal, settlement of Mada collections with their fee, transfer between banks, and other moves"
@@ -132,10 +133,10 @@ Private Sub D1_1()
     LangAdd "ÅáÛÇÁ ÊİÚíá ÇáÌåÇÒ ÇáãÍÏÏ¿ áä íÚãá Úáíå ÇáÈÑäÇãÌ ÍÊì íõİÚóøá ÈßæÏ ÌÏíÏ", "Deactivate the selected computer? The program will not run on it until it is activated with a new code"
     LangAdd "ÇßÊÈ ÇáÊÇÑíÎ æÇáÈíÇä¡ Ëã ÓØÑğÇ áßá ÍÓÇÈ: ÇáãÈáÛ İí ÇáãÏíä Ãæ İí ÇáÏÇÆä", "Type the date and the description, then a line for each account: the amount in debit or in credit"
     LangAdd "ÇáÈíÇäÇÊ ÏÇÎá åĞÇ Çáãáİ äİÓå (ÛíÑ ãŞÓãÉ)¡ İáÇ íãßä ÇÓÊÚÇÏÊåÇ æåæ ãİÊæÍ", "The data is inside this same file (not split), so it cannot be restored while it is open"
-    LangAdd "ÊÑÍíá ÃãÑ ÇáÊÌãíÚ: ÕÑİ ÇáãßæäÇÊ ãä ÇáãÎÒä æÇÓÊáÇã ÇáÕäİ ÈãÌãæÚ ÊßáİÊåÇ", "Post the assembly order: issue the components from the warehouse and receive the product at their total cost"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "ÊÑÍíá ÃãÑ ÇáÊÌãíÚ: ÕÑİ ÇáãßæäÇÊ ãä ÇáãÎÒä æÇÓÊáÇã ÇáÕäİ ÈãÌãæÚ ÊßáİÊåÇ", "Post the assembly order: issue the components from the warehouse and receive the product at their total cost"
     LangAdd "ÓÌøá ÇáÏÎæá Ëã: «äÓÎÉ ÇÍÊíÇØíÉ» Ëã «SQL Server» Ëã «ÇáÊÔÛíá Úáì ÇáÎÇÏã", "Log in, then Backup, then SQL Server, then Run on the server"
     LangAdd "ÅĞÇ ÒÇÏ ÇáÏÎá ÇáÓäæí Úáíå ÍõÓÈÊ ÇáÖÑíÈÉ ãä Ãæá Ìäíå ÈäÓÈÉ åĞå ÇáÔÑíÍÉ", "When the yearly income is above it, the tax is taken from the first pound at the rate of this bracket"
     LangAdd "ÇÎÊÑ äÊíÌÉ ÇáÒíÇÑÉ: áÇ İÇÊæÑÉ æáÇ ØáÈíÉ æáÇ ÊÍÕíá ááÚãíá İí åĞÇ Çáíæã", "Choose the result of the visit: the customer has no invoice, order or payment on this day"
@@ -229,6 +230,7 @@ Private Sub D1_2()
     LangAdd "ááÅíÏÇÚ æÇáÓÍÈ æÇáÊÍæíá æÊÓæíÉ ãÏì ÇÎÊÑ äæÚ ÇáÍÑßÉ ÇáÎÇÕ ÈåÇ", "For deposit, withdrawal, transfer and Mada settlement choose their own move type"
     LangAdd "ááÊÕÍíÍ ÇÍĞİåÇ ãä ÔÇÔÉ ÅÚÇÏÉ ÇáÊŞííã æÇáäŞá ÈÏÁğÇ ãä ÇáÃÎíÑÉ", "To correct, delete them in the revaluation and transfer screen, the last one first"
     LangAdd "ãØÇÈŞÉ ßÔİ ÇáÈäß ãÚ ÇáÏİÇÊÑ: Úáöøã ÇáÚãáíÇÊ ÇáÙÇåÑÉ İí ÇáßÔİ", "Match the bank statement with the books: mark the transactions shown on the statement"
+    LangAdd "æËÇÆŞ ÇáãæÙİ æÊæÇÑíÎ ÇäÊåÇÆåÇ¡ æÚŞæÏ ÇáÚãá æÊİÚíáåÇ æÅäåÇÄåÇ", "Employee documents and their expiry, and employment contracts activated and ended"
     LangAdd "íæÌÏ ãÓíÑ ãÑÍóøá ÈÚÏå: ÎÕæãÇÊ ÇáÓáİ İíå ÊÚÊãÏ Úáì åĞÇ ÇáãÓíÑ", "There is a posted run after it: its advance deductions depend on this run"
     LangAdd "ÃÛáŞ ÇáÈÑäÇãÌ Úáì ÇáÃÌåÒÉ ÇáÃÎÑì Ëã ÇÍİÙ ÇáÅÚÏÇÏÇÊ ãÑÉ ÃÎÑì", "Close the program on the other computers, then save the settings again"
     LangAdd "ÅáÛÇÁ ÇÚÊãÇÏ ÇáÅŞÑÇÑ¿ íõÍĞİ ŞíÏ ÇáÊÓæíÉ æíÚæÏ ÇáÅŞÑÇÑ ãÓæÏÉ", "Cancel the approval of the return? The settlement entry is deleted and the return becomes a draft"
@@ -238,6 +240,7 @@ Private Sub D1_2()
     LangAdd "ÇáãÕÑæİ ÇáäŞÏí íõÎÕã ãä åĞÇ ÇáÕäÏæŞ (íõÎÊÇÑ ÕäÏæŞß ÊáŞÇÆíğÇ", "A cash expense is taken from this box (your box is chosen automatically"
     LangAdd "Çáíæã ÇáÊÇáí áäåÇíÉ ÂÎÑ İÊÑÉ: áÇ ÊÏÇÎá æáÇ İÌæÉ Èíä ÇáİÊÑÇÊ", "the day after the end of the last period: no overlap and no gap between periods"
     LangAdd "ÊÃßÏ Ãä ÇáÈÑäÇãÌ ãÛáŞ Úáì ßá ÇáÃÌåÒÉ ÇáÃÎÑì Ëã ÃÚÏ ÇáãÍÇæáÉ", "Make sure the program is closed on all other computers, then try again"
+    LangAdd "ÊÓÌíá ÇáÍÖæÑ ÇáĞÇÊí ÛíÑ ãİÚøáº íÓÌøáå ãÓÄæá ÇáãæÇÑÏ ÇáÈÔÑíÉ", "Self attendance is off. Human resources records it"
     LangAdd "ÍÇáÉ ÅÑÓÇá İæÇÊíÑ ÇáÈíÚ æÇáãÑÊÌÚÇÊ ááãäÙæãÉ¡ æÅÚÇÏÉ ÇáÅÑÓÇá", "Sending status of sales invoices and returns, and resending"
     LangAdd "ÍÓÇÈ ÑÆíÓí Ãæ ãÚØøá: ÇáŞíæÏ Úáì ÇáÍÓÇÈÇÊ ÇáİÑÚíÉ ÇáäÔØÉ İŞØ", "A main or inactive account: entries go to active sub-accounts only"
     LangAdd "ÕæÑÉ ÇáÒÑ İí ÔÇÔÉ ÇááãÓ: ãÓÇÑ ßÇãá Ãæ ÇÓã ãáİ İí ãÌáÏ ÇáÕæÑ", "Button picture on the touch screen: a full path or a file name in the pictures folder"
@@ -246,10 +249,6 @@ Private Sub D1_2()
     LangAdd "áÇ íæÌÏ ÈÑäÇãÌ ÊÔÛíá SQL Server (ODBC) Úáì åĞÇ ÇáÌåÇÒ: ËÈøÊ", "There is no SQL Server ODBC driver on this PC: install"
     LangAdd "áÇ íæÌÏ ÌÑÏ. ÇÎÊÑ ÇáÊÕäíİ (Ãæ ÇÊÑßå ááßá) Ëã ÇÖÛØ «ÌÑÏ ÌÏíÏ", "No count. Choose the category (or leave it for all), then click New count"
     LangAdd "äÓÎÉ ãä ãáİ ÇáÈíÇäÇÊ ÈÇáÊÇÑíÎ æÇáæŞÊ¡ æÇáÇÓÊÚÇÏÉ ÚäÏ ÇáÍÇÌÉ", "A copy of the data file with the date and time, and restoring it when needed"
+    LangAdd "íæã ßá ãæÙİ: ÍÇÖÑ ÈæŞÊí ÇáÍÖæÑ æÇáÇäÕÑÇİ¡ Ãæ ÛÇÆÈ¡ Ãæ ÅÌÇÒÉ", "The day of each employee. Present with check-in and check-out, absent or on leave"
     LangAdd "ÃõáÛí ÇáãÓÊäÏ áÏì ÇáãÕáÍÉ. ÓÌøá ãÑÊÌÚğÇ İí ÇáÈÑäÇãÌ Åä áÒã", "The document was cancelled at the Tax Authority. Record a return in the program if needed"
-    LangAdd "ÇÈÍË ÈÇáÇÓã Ãæ ÇáßæÏ Ãæ ÇáÈÇÑßæÏ Ãæ ÑŞã ÇáİÇÊæÑÉ Ãæ ÇáÌæÇá", "Search by name, code, barcode, invoice number or mobile"
-    LangAdd "ÇÑÈØ åĞÇ ÇáÌåÇÒ ÈÇáÎÇÏã ÈÒÑ «ÇáÊÔÛíá Úáì ÇáÎÇÏã» ÈÏá ÇáäŞá", "Link this PC to the server with Run on the server instead of a transfer"
-    LangAdd "ÇáÍÓÇÈ ÇáÑÆíÓí íÌÈ Ãä íßæä ÍÓÇÈğÇ ÊÌãíÚíğÇ (áÇ íŞÈá ÇáŞíæÏ", "The main account must be a summary account (it takes no entries"
-    LangAdd "ÈÚÏåÇ ÊõÖÇİ ÇáİÊÑÇÊ ÈÇáÊÑÊíÈ¡ æáÇ ÊÒíÏ ÇáİÊÑÉ Úáì 24 ÔåÑğÇ", "Then the periods are added in order, each one at most 24 months"
-    LangAdd "ÚÏø ÇáäŞÏíÉ æÊÑÍíáåÇ ááÎÒíäÉ ÇáÑÆíÓíÉ Ãæ ÊÓæíÊåÇ ãÚ ÇáãÇáß", "Count the cash and transfer it to the main treasury or settle it with the owner"
 End Sub

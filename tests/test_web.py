@@ -329,7 +329,8 @@ class ApiTests(unittest.TestCase):
 
     def test_every_operation_has_its_permission(self):
         """Each mapped operation of the secured group names its permission (.Needs), except the user's own ones."""
-        own = {"/auth/token", "/auth/password", "/me", "/profile", "/dashboard"}
+        own = {"/auth/token", "/auth/password", "/me", "/profile", "/dashboard", "/my-attendance", "/my-attendance/check-in",
+               "/my-attendance/check-out"}
         names = sorted(f for f in os.listdir(os.path.join(ROOT, self.API)) if f.endswith("Api.cs") or f == "ApiEndpoints.cs")
         self.assertTrue({"ApiEndpoints.cs", "RepApi.cs", "SalesApi.cs", "PurchaseApi.cs", "StockApi.cs",
                 "TreasuryApi.cs"} <= set(names))

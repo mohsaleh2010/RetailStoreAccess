@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (115 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (118 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -80,6 +80,9 @@ public partial class RetailDbContext : DbContext
     public DbSet<ProductComponents> ProductComponents => Set<ProductComponents>();
     public DbSet<AssemblyOrders> AssemblyOrders => Set<AssemblyOrders>();
     public DbSet<AssemblyLines> AssemblyLines => Set<AssemblyLines>();
+    public DbSet<EmployeeDocuments> EmployeeDocuments => Set<EmployeeDocuments>();
+    public DbSet<EmployeeContracts> EmployeeContracts => Set<EmployeeContracts>();
+    public DbSet<Attendance> Attendance => Set<Attendance>();
     public DbSet<SerialRepairs> SerialRepairs => Set<SerialRepairs>();
     public DbSet<GiftCards> GiftCards => Set<GiftCards>();
     public DbSet<SupplierAllocations> SupplierAllocations => Set<SupplierAllocations>();
@@ -193,6 +196,8 @@ public partial class RetailDbContext : DbContext
             e.Property(x => x.EInvoiceEnvironment).HasMaxLength(12).IsRequired();
             e.Property(x => x.OfficeSyncComputer).HasMaxLength(64);
             e.Property(x => x.OfficeSyncLastResult).HasMaxLength(255);
+            e.Property(x => x.HrWorkStart).HasMaxLength(5).IsRequired();
+            e.Property(x => x.HrWorkEnd).HasMaxLength(5).IsRequired();
             e.HasOne<Customers>().WithMany().HasForeignKey(x => x.DefaultCustomerID).HasConstraintName("FK_Settings_DefaultCustomerID").OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Banks>().WithMany().HasForeignKey(x => x.DefaultBankID).HasConstraintName("FK_Settings_DefaultBankID").OnDelete(DeleteBehavior.ClientSetNull);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
@@ -1365,6 +1370,50 @@ public partial class RetailDbContext : DbContext
             if (sqlServer) e.Property(x => x.LineCost).HasColumnType("money"); else e.Property(x => x.LineCost).HasColumnType("NUMERIC");
             if (!sqlServer) e.HasIndex(x => x.AssemblyID).HasDatabaseName("AssemblyLines_IX_AssemblyID");
             e.HasOne<AssemblyOrders>().WithMany().HasForeignKey(x => x.AssemblyID).HasConstraintName("FK_AssemblyLines_AssemblyID").OnDelete(DeleteBehavior.Cascade);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<EmployeeDocuments>(e =>
+        {
+            e.ToTable("EmployeeDocuments");
+            e.HasKey(x => x.DocumentID);
+            e.Property(x => x.DocumentID).ValueGeneratedOnAdd();
+            e.Property(x => x.DocType).HasMaxLength(15).IsRequired();
+            e.Property(x => x.DocNumber).HasMaxLength(30).IsRequired();
+            e.Property(x => x.IssuePlace).HasMaxLength(50);
+            e.Property(x => x.Notes).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => new { x.EmployeeID, x.DocType, x.DocNumber }).HasDatabaseName("EmployeeDocuments_UX_EmployeeID_DocType_DocNumber").IsUnique();
+            if (!sqlServer) e.HasIndex(x => x.ExpiryDate).HasDatabaseName("EmployeeDocuments_IX_ExpiryDate");
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<EmployeeContracts>(e =>
+        {
+            e.ToTable("EmployeeContracts");
+            e.HasKey(x => x.ContractID);
+            e.Property(x => x.ContractID).ValueGeneratedOnAdd();
+            e.Property(x => x.ContractNumber).HasMaxLength(20).IsRequired();
+            e.Property(x => x.ContractType).HasMaxLength(10).IsRequired();
+            e.Property(x => x.JobTitle).HasMaxLength(50);
+            if (sqlServer) e.Property(x => x.BasicSalary).HasColumnType("money"); else e.Property(x => x.BasicSalary).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.HousingAllowance).HasColumnType("money"); else e.Property(x => x.HousingAllowance).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.TransportAllowance).HasColumnType("money"); else e.Property(x => x.TransportAllowance).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.OtherAllowance).HasColumnType("money"); else e.Property(x => x.OtherAllowance).HasColumnType("NUMERIC");
+            e.Property(x => x.Status).HasMaxLength(10).IsRequired();
+            e.Property(x => x.EndReason).HasMaxLength(100);
+            e.Property(x => x.Notes).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => x.ContractNumber).HasDatabaseName("EmployeeContracts_UX_ContractNumber").IsUnique();
+            if (!sqlServer) e.HasIndex(x => x.EmployeeID).HasDatabaseName("EmployeeContracts_IX_EmployeeID");
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<Attendance>(e =>
+        {
+            e.ToTable("Attendance");
+            e.HasKey(x => x.AttendanceID);
+            e.Property(x => x.AttendanceID).ValueGeneratedOnAdd();
+            e.Property(x => x.Status).HasMaxLength(10).IsRequired();
+            e.Property(x => x.Source).HasMaxLength(10).IsRequired();
+            e.Property(x => x.Notes).HasMaxLength(100);
+            if (!sqlServer) e.HasIndex(x => new { x.EmployeeID, x.WorkDate }).HasDatabaseName("Attendance_UX_EmployeeID_WorkDate").IsUnique();
+            if (!sqlServer) e.HasIndex(x => x.WorkDate).HasDatabaseName("Attendance_IX_WorkDate");
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<SerialRepairs>(e =>

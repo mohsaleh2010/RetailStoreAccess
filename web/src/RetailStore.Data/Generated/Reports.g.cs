@@ -490,6 +490,29 @@ public static partial class ReportCatalog
                 new("رصيد المكوّن", "qty", false, false, r => r.Value("ComponentStock"))],
             [("ProductName", false), ("ComponentLineID", false)], [],
             []),
+        new("HR_EXPIRING", "الوثائق والعقود المنتهية وقريبة الانتهاء", "HrExpiringQuery", "", "", "", "لا توجد وثائق ولا عقود منتهية أو قريبة الانتهاء.", "",
+            [
+                new("الموظف", "", false, false, r => r.Value("EmployeeName")),
+                new("البند", "", false, false, r => r.Value("KindName")),
+                new("النوع", "", false, false, r => r.Value("ItemName")),
+                new("الرقم", "", false, false, r => r.Value("ItemNumber")),
+                new("تاريخ الانتهاء", "", false, false, r => (object)ReportRow.GDate(r.Value("DueDate"), false)),
+                new("الأيام الباقية", "int", false, false, r => r.Value("DaysLeft")),
+                new("الحالة", "", false, false, r => r.Value("DueState"))],
+            [("DueDate", false), ("EmployeeName", false)], [],
+            []),
+        new("HR_ATTENDANCE", "ملخص الحضور والانصراف لكل موظف", "AttendanceSummaryQuery", "P", "", "", "لا يوجد حضور مسجل في الفترة.", "",
+            [
+                new("الموظف", "", false, false, r => r.Value("EmployeeName")),
+                new("أيام الحضور", "int", true, false, r => r.Value("DaysPresent")),
+                new("أيام الغياب", "int", true, false, r => r.Value("DaysAbsent")),
+                new("أيام الإجازة", "int", true, false, r => r.Value("DaysLeave")),
+                new("دقائق التأخير", "int", true, false, r => r.Value("TotalLate")),
+                new("دقائق الانصراف المبكر", "int", true, false, r => r.Value("TotalEarly")),
+                new("دقائق العمل الإضافي", "int", true, false, r => r.Value("TotalOvertime")),
+                new("ساعات العمل", "qty", true, false, r => r.Value("WorkedHours"))],
+            [("EmployeeName", false)], [],
+            []),
         new("STOCK_COUNT_DIFF", "فروقات الجرد المرحّلة لكل مخزن", "StockCountDiffQuery", "Dw", "CountDate", "", "لا توجد فروقات جرد مرحّلة في هذه الفترة.", "",
             [
                 new("رقم الجرد", "", false, false, r => r.Value("CountNumber")),
@@ -938,7 +961,7 @@ public static partial class ReportCatalog
         ("المخزون", ["STOCK", "STOCK_WAREHOUSE", "STOCK_VALUE_WAREHOUSE", "TRANSFERS_IN_TRANSIT", "NOTES_NOT_INVOICED", "RESERVED_STOCK", "SERIALS", "SERIALS_MISSING", "SERIAL_REPAIRS", "BATCH_STOCK", "NEAR_EXPIRY", "BATCHES_MISSING", "VARIANT_STOCK", "ASSEMBLY_ORDERS", "PRODUCT_COMPONENTS", "STOCK_COUNT_DIFF", "LOW_STOCK", "ITEM_CARD", "PRODUCT_MOVEMENT", "SLOW_MOVING", "STOCK_BY_CATEGORY"]),
         ("المندوبون", ["REP_DAYS", "ROUTE_EXECUTION", "REP_VISITS", "REP_VAN_STOCK", "REP_PERFORMANCE", "REP_CUSTOMERS", "REP_COMMISSION_BALANCE"]),
         ("الخزينة والمصروفات", ["EXPENSES", "EXPENSES_BY_TYPE", "CASH_STATEMENT", "CASH_DAILY", "CASH_DAYBOOK", "CASH_BALANCES", "CASH_CLOSINGS"]),
-        ("الحسابات", ["PROFIT", "JOURNAL", "TRIAL_BALANCE", "TRIAL_BALANCE_TREE", "ACCOUNT_TREE", "GENERAL_LEDGER", "INCOME_STATEMENT", "BALANCE_SHEET", "OPENING_BALANCES", "COST_CENTER_PROFIT", "COST_CENTER_ACCOUNTS", "BUDGET_VS_ACTUAL", "FIXED_ASSETS", "INSURANCE", "SALARY_TAX"]),
+        ("الحسابات", ["HR_EXPIRING", "HR_ATTENDANCE", "PROFIT", "JOURNAL", "TRIAL_BALANCE", "TRIAL_BALANCE_TREE", "ACCOUNT_TREE", "GENERAL_LEDGER", "INCOME_STATEMENT", "BALANCE_SHEET", "OPENING_BALANCES", "COST_CENTER_PROFIT", "COST_CENTER_ACCOUNTS", "BUDGET_VS_ACTUAL", "FIXED_ASSETS", "INSURANCE", "SALARY_TAX"]),
         ("الضريبة والفاتورة الإلكترونية", ["VAT_SUMMARY", "EINVOICE_DOCS"]),
         ("الرقابة", ["AUDIT_TRAIL", "INTEGRITY"])
     ];

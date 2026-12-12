@@ -30,6 +30,12 @@ public static class StatusStyles
         ["EXPIRED"] = new("منتهي", Color.Warning, Icons.Material.Outlined.EventBusy),
         ["REJECTED"] = new("مرفوض", Color.Error, Icons.Material.Outlined.Block),
         ["CANCELLED"] = new("ملغى", Color.Error, Icons.Material.Outlined.Cancel),
+        ["ACTIVE"] = new("ساري", Color.Success, Icons.Material.Outlined.Verified),
+        ["ENDED"] = new("منتهٍ", Color.Default, Icons.Material.Outlined.EventBusy),
+        ["NEAR"] = new("قرب الانتهاء", Color.Warning, Icons.Material.Outlined.Schedule),
+        ["PRESENT"] = new("حاضر", Color.Success, Icons.Material.Outlined.HowToReg),
+        ["ABSENT"] = new("غائب", Color.Error, Icons.Material.Outlined.PersonOff),
+        ["LEAVE"] = new("إجازة", Color.Info, Icons.Material.Outlined.BeachAccess),
     };
 
     /// <summary>The style of a status code (DRAFT, POSTED, CANCELLED, PARTIAL_PAID ...); an unknown code shows itself.</summary>

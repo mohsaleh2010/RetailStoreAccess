@@ -1,0 +1,563 @@
+@page "/hr"
+@attribute [Authorize]
+@inject HrService Hr
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template G (module 14 of docs/69, docs/124) for frmHR: PageHeader (the employee) -> the alert of the documents and contracts
+   expired or near (HrExpiringQuery) -> the documents of the employee (type, number, issue, expiry, place; the state of each) ->
+   the contracts (a draft changed, then activated: the contract active before ends and the pay goes to the employee; ended on a
+   date with a reason; a draft deleted). The logic is HrService (modHR), each action with the messages of Access. *@
+<PageHeader Title="@L.T("الموارد البشرية: الوثائق والعقود")" Description="@L.T("وثائق الموظف وتواريخ انتهائها، وعقود العمل وتجديدها")"
+            Icon="@NavGroups.IconOf("hr")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.HowToReg" Href="@AttendanceLink">
+                @L.T("الحضور والانصراف")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Summarize" Href="reports?report=HR_EXPIRING">
+                @L.T("تقرير الانتهاء")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnSave="SaveKey" OnNew="NewAll" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="4">
+                <MudSelect T="int" Value="employeeId" ValueChanged="EmployeeChanged" Label="@L.T("الموظف")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" data-erp-first="true">
+                    <MudSelectItem T="int" Value="0">&nbsp;</MudSelectItem>
+                    @foreach (var e in employees)
+                    {
+                        <MudSelectItem T="int" Value="@e.EmployeeID">@e.EmployeeName</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="8">
+                @if (employees.FirstOrDefault(e => e.EmployeeID == employeeId) is { } emp)
+                {
+                    <dl class="erp-info-list">
+                        <dt>@L.T("المسمى الوظيفي")</dt><dd>@emp.JobTitle</dd>
+                        <dt>@L.T("تاريخ التعيين")</dt><dd><bdi class="erp-num" dir="ltr">@Day(emp.HireDate)</bdi></dd>
+                        <dt>@L.T("الراتب الأساسي")</dt><dd><MoneyText Value="emp.BasicSalary" ShowCurrency="true" /></dd>
+                    </dl>
+                }
+                else
+                {
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary">@L.T("اختر الموظف لعرض وثائقه وعقوده")</MudText>
+                }
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (expiring.Count > 0)
+    {
+        <EntityGrid T="HrExpiringRow" Items="expiring" Title="@L.T("الوثائق والعقود المنتهية وقريبة الانتهاء")" Filterable="false"
+                    RowsPerPage="10" RowClick="r => EmployeeChanged(r.EmployeeID)" Class="mb-4">
+            <Columns>
+                <PropertyColumn T="HrExpiringRow" TProperty="string" Property="r => r.EmployeeName" Title="@L.T("الموظف")" />
+                <TemplateColumn T="HrExpiringRow" Title="@L.T("البند")" SortBy="r => r.ItemKind">
+                    <CellTemplate>@KindName(context.Item)</CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="HrExpiringRow" TProperty="string" Property="r => r.ItemNumber" Title="@L.T("الرقم")" />
+                <TemplateColumn T="HrExpiringRow" Title="@L.T("تاريخ الاستحقاق")" SortBy="r => r.DueDate">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Day(context.Item.DueDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="HrExpiringRow" Title="@L.T("الأيام الباقية")" SortBy="r => r.DaysLeft" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate>@context.Item.DaysLeft</CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="HrExpiringRow" Title="@L.T("الحالة")" SortBy="r => r.DueState">
+                    <CellTemplate><StatusChip Status="@context.Item.DueState" /></CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+    }
+
+    @if (employeeId > 0)
+    {
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudText Typo="Typo.h6" Class="mb-3">@L.T("وثائق الموظف")</MudText>
+            <MudGrid Spacing="3">
+                <MudItem xs="12" sm="6" md="3">
+                    <MudSelect T="string" @bind-Value="docType" Label="@L.T("نوع الوثيقة")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                        @foreach (var t in HrService.DocTypes)
+                        {
+                            <MudSelectItem T="string" Value="@t">@DocTypeName(t)</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6" md="3">
+                    <MudTextField T="string" @bind-Value="docNumber" Label="@L.T("رقم الوثيقة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  MaxLength="30" />
+                </MudItem>
+                <MudItem xs="6" sm="3" md="2">
+                    <MudDatePicker @bind-Date="issueDate" Label="@L.T("تاريخ الإصدار")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" Clearable="true" />
+                </MudItem>
+                <MudItem xs="6" sm="3" md="2">
+                    <MudDatePicker @bind-Date="expiryDate" Label="@L.T("تاريخ الانتهاء")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" Clearable="true" />
+                </MudItem>
+                <MudItem xs="12" sm="6" md="2">
+                    <MudTextField T="string" @bind-Value="issuePlace" Label="@L.T("جهة الإصدار")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  MaxLength="50" />
+                </MudItem>
+                <MudItem xs="12" md="8">
+                    <MudTextField T="string" @bind-Value="docNotes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  MaxLength="255" />
+                </MudItem>
+                <MudItem xs="12" md="4" Class="d-flex gap-2 align-start flex-wrap">
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NoteAdd" OnClick="NewDoc" Disabled="busy">@L.T("جديد")</MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveDoc" Disabled="busy">
+                        @L.T("حفظ الوثيقة")
+                    </MudButton>
+                    @if (documentId > 0)
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="DeleteDoc" Disabled="busy">
+                            @L.T("حذف")
+                        </MudButton>
+                    }
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+        <EntityGrid T="EmployeeDocRow" Items="documents" Title="@L.T("وثائق الموظف")" Filterable="false" ShowPager="false" RowsPerPage="200"
+                    RowClick="r => PickDoc(r)" RowClass="DocRowClass" EmptyText="@L.T("لا توجد سجلات")" Class="mb-4">
+            <Columns>
+                <TemplateColumn T="EmployeeDocRow" Title="@L.T("نوع الوثيقة")" SortBy="r => r.DocType">
+                    <CellTemplate>@DocTypeName(context.Item.DocType)</CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="EmployeeDocRow" TProperty="string" Property="r => r.DocNumber" Title="@L.T("رقم الوثيقة")" />
+                <TemplateColumn T="EmployeeDocRow" Title="@L.T("تاريخ الإصدار")" SortBy="r => r.IssueDate">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Day(context.Item.IssueDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="EmployeeDocRow" Title="@L.T("تاريخ الانتهاء")" SortBy="r => r.ExpiryDate">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Day(context.Item.ExpiryDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="EmployeeDocRow" Title="@L.T("الأيام الباقية")" SortBy="r => r.DaysLeft" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate>@context.Item.DaysLeft</CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="EmployeeDocRow" Title="@L.T("حالة الوثيقة")" SortBy="r => r.ExpiryState">
+                    <CellTemplate>@StateName(context.Item.ExpiryState)</CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="EmployeeDocRow" TProperty="string" Property="r => r.IssuePlace ?? string.Empty" Title="@L.T("جهة الإصدار")" />
+            </Columns>
+        </EntityGrid>
+
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <div class="d-flex align-center gap-2 mb-3">
+                <MudText Typo="Typo.h6">@L.T("عقود الموظف")</MudText>
+                @if (contract is { } cur)
+                {
+                    <bdi class="erp-num">@cur.ContractNumber</bdi>
+                    <StatusChip Status="@cur.Status" />
+                }
+            </div>
+            <MudGrid Spacing="3">
+                <MudItem xs="12" sm="6" md="3">
+                    <MudSelect T="string" @bind-Value="contractType" Label="@L.T("نوع العقد")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Dense="true" Disabled="!ContractEditable">
+                        <MudSelectItem T="string" Value="@("FIXED")">@L.T("محدد المدة")</MudSelectItem>
+                        <MudSelectItem T="string" Value="@("OPEN")">@L.T("غير محدد المدة")</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="6" sm="3" md="2">
+                    <MudDatePicker @bind-Date="startDate" Label="@L.T("بداية العقد")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" Disabled="!ContractEditable" />
+                </MudItem>
+                <MudItem xs="6" sm="3" md="2">
+                    <MudDatePicker @bind-Date="endDate" Label="@L.T("نهاية العقد")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" Clearable="true"
+                                   Disabled="@(!ContractEditable || contractType != "FIXED")" />
+                </MudItem>
+                <MudItem xs="6" sm="3" md="2">
+                    <MudNumericField T="int" @bind-Value="probation" Label="@L.T("فترة التجربة (أيام)")" Variant="Variant.Outlined"
+                                     Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num" Disabled="!ContractEditable" />
+                </MudItem>
+                <MudItem xs="12" sm="6" md="3">
+                    <MudTextField T="string" @bind-Value="jobTitle" Label="@L.T("المسمى الوظيفي")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  MaxLength="50" Disabled="!ContractEditable" />
+                </MudItem>
+                <MudItem xs="6" sm="3" md="3">
+                    <MudNumericField T="decimal" @bind-Value="basic" Label="@L.T("الراتب الأساسي")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" Disabled="!ContractEditable"
+                                     Culture="System.Globalization.CultureInfo.InvariantCulture" />
+                </MudItem>
+                <MudItem xs="6" sm="3" md="3">
+                    <MudNumericField T="decimal" @bind-Value="housing" Label="@L.T("بدل السكن")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" Disabled="!ContractEditable"
+                                     Culture="System.Globalization.CultureInfo.InvariantCulture" />
+                </MudItem>
+                <MudItem xs="6" sm="3" md="3">
+                    <MudNumericField T="decimal" @bind-Value="transport" Label="@L.T("بدل النقل")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" Disabled="!ContractEditable"
+                                     Culture="System.Globalization.CultureInfo.InvariantCulture" />
+                </MudItem>
+                <MudItem xs="6" sm="3" md="3">
+                    <MudNumericField T="decimal" @bind-Value="other" Label="@L.T("بدلات أخرى")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Class="erp-cell-num" Disabled="!ContractEditable"
+                                     Culture="System.Globalization.CultureInfo.InvariantCulture" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField T="string" @bind-Value="contractNotes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  MaxLength="255" Disabled="!ContractEditable" />
+                </MudItem>
+                @if (contract?.Status == "ACTIVE")
+                {
+                    <MudItem xs="6" sm="3" md="3">
+                        <MudDatePicker @bind-Date="endedOn" Label="@L.T("تاريخ إنهاء العقد")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       DateFormat="yyyy-MM-dd" Culture="@ErpFormat.DateCulture(L.English)" AutoClose="true" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField T="string" @bind-Value="endReason" Label="@L.T("سبب الإنهاء")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                      MaxLength="100" />
+                    </MudItem>
+                }
+                <MudItem xs="12" Class="d-flex gap-2 flex-wrap">
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NoteAdd" OnClick="NewContract" Disabled="busy">
+                        @L.T("عقد جديد")
+                    </MudButton>
+                    @if (ContractEditable)
+                    {
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveContract" Disabled="busy">
+                            @L.T("حفظ المسودة")
+                        </MudButton>
+                    }
+                    @if (contract?.Status == "DRAFT")
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Verified" OnClick="Activate" Disabled="busy">
+                            @L.T("تفعيل العقد")
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="DeleteContract" Disabled="busy">
+                            @L.T("حذف")
+                        </MudButton>
+                    }
+                    else if (contract?.Status == "ACTIVE")
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.EventBusy" OnClick="EndContract" Disabled="busy">
+                            @L.T("إنهاء العقد")
+                        </MudButton>
+                    }
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+        <EntityGrid T="ContractRow" Items="contracts" Title="@L.T("عقود الموظف")" Filterable="false" ShowPager="false" RowsPerPage="200"
+                    RowClick="r => PickContract(r)" RowClass="ContractRowClass" EmptyText="@L.T("لا توجد سجلات")">
+            <Columns>
+                <PropertyColumn T="ContractRow" TProperty="string" Property="r => r.ContractNumber" Title="@L.T("رقم العقد")" />
+                <TemplateColumn T="ContractRow" Title="@L.T("نوع العقد")" SortBy="r => r.ContractType">
+                    <CellTemplate>@(context.Item.ContractType == "FIXED" ? L.T("محدد المدة") : L.T("غير محدد المدة"))</CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="ContractRow" Title="@L.T("بداية العقد")" SortBy="r => r.StartDate">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Day(context.Item.StartDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="ContractRow" Title="@L.T("نهاية العقد")" SortBy="r => r.EndDate">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Day(context.Item.EndDate)</bdi></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="ContractRow" Title="@L.T("نهاية التجربة")" SortBy="r => r.ProbationEnd">
+                    <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Day(context.Item.ProbationEnd)</bdi></CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="ContractRow" TProperty="string" Property="r => r.JobTitle ?? string.Empty" Title="@L.T("المسمى الوظيفي")" />
+                <TemplateColumn T="ContractRow" Title="@L.T("إجمالي الراتب")" SortBy="r => r.TotalSalary" HeaderClass="erp-num" CellClass="erp-num">
+                    <CellTemplate><MoneyText Value="context.Item.TotalSalary" /></CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="ContractRow" Title="@L.T("الحالة")" SortBy="r => r.Status">
+                    <CellTemplate><StatusChip Status="@context.Item.Status" /></CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="ContractRow" TProperty="string" Property="r => r.EndReason ?? string.Empty" Title="@L.T("سبب الإنهاء")" />
+            </Columns>
+        </EntityGrid>
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "employee")] public int? EmployeeArg { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy;
+    private string denied = "", message = "";
+    private Severity severity = Severity.Info;
+    private int employeeId, documentId;
+    private List<HrEmployeeRow> employees = [];
+    private List<HrExpiringRow> expiring = [];
+    private List<EmployeeDocRow> documents = [];
+    private List<ContractRow> contracts = [];
+    private string? docType, docNumber, issuePlace, docNotes;
+    private DateTime? issueDate, expiryDate;
+    private ContractRow? contract;
+    private string contractType = "FIXED";
+    private string? jobTitle, contractNotes, endReason;
+    private DateTime? startDate = DateTime.Today, endDate, endedOn;
+    private int probation = 90;
+    private decimal basic, housing, transport, other;
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    private bool ContractEditable => contract is null || contract.Status == "DRAFT";
+
+    private string AttendanceLink => employeeId > 0 ? "attendance?employee=" + employeeId : "attendance";
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Hr.OpenProblemAsync(EmployeeId);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            employees = await Hr.EmployeesAsync();
+            expiring = await Hr.ExpiringAsync();
+            if (EmployeeArg is int e && e > 0)
+            {
+                await EmployeeChanged(e);
+            }
+        }
+    }
+
+    private static string Day(DateTime? d) => d is null ? "" : d.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The names of qryEmployeeDocState.</summary>
+    private string DocTypeName(string? t) => t switch
+    {
+        "IQAMA" => L.T("إقامة"),
+        "NATIONAL_ID" => L.T("هوية وطنية"),
+        "PASSPORT" => L.T("جواز سفر"),
+        "WORK_PERMIT" => L.T("رخصة عمل"),
+        "HEALTH_CARD" => L.T("شهادة صحية"),
+        "DRIVING" => L.T("رخصة قيادة"),
+        _ => L.T("وثيقة أخرى"),
+    };
+
+    private string StateName(string s) => s switch
+    {
+        "EXPIRED" => L.T("منتهية"),
+        "NEAR" => L.T("قرب الانتهاء"),
+        "OK" => L.T("سارية"),
+        _ => L.T("بلا انتهاء"),
+    };
+
+    private string KindName(HrExpiringRow r) => r.ItemKind switch
+    {
+        "DOC" => DocTypeName(r.ItemName),
+        "CONTRACT" => L.T("انتهاء العقد"),
+        _ => L.T("نهاية فترة التجربة"),
+    };
+
+    private string DocRowClass(EmployeeDocRow r, int _) => r.DocumentID == documentId ? "erp-row-selected" : "";
+
+    private string ContractRowClass(ContractRow r, int _) => r.ContractID == contract?.ContractID ? "erp-row-selected" : "";
+
+    /// <summary>HrEmployeeChanged.</summary>
+    private async Task EmployeeChanged(int id)
+    {
+        employeeId = id;
+        await Refresh();
+        NewDoc();
+        NewContract();
+    }
+
+    private async Task Refresh()
+    {
+        documents = employeeId > 0 ? await Hr.DocumentsAsync(employeeId) : [];
+        contracts = employeeId > 0 ? await Hr.ContractsAsync(employeeId) : [];
+        expiring = await Hr.ExpiringAsync();
+        employees = await Hr.EmployeesAsync();
+    }
+
+    private Task NewAll()
+    {
+        NewDoc();
+        NewContract();
+        return Task.CompletedTask;
+    }
+
+    private async Task SaveKey()
+    {
+        if (!busy && employeeId > 0)
+        {
+            await SaveDoc();
+        }
+    }
+
+    private void NewDoc()
+    {
+        documentId = 0;
+        docType = null;
+        docNumber = null;
+        issueDate = null;
+        expiryDate = null;
+        issuePlace = null;
+        docNotes = null;
+    }
+
+    private void PickDoc(EmployeeDocRow r)
+    {
+        documentId = r.DocumentID;
+        docType = r.DocType;
+        docNumber = r.DocNumber;
+        issueDate = r.IssueDate;
+        expiryDate = r.ExpiryDate;
+        issuePlace = r.IssuePlace;
+        docNotes = r.Notes;
+    }
+
+    private void NewContract()
+    {
+        contract = null;
+        contractType = "FIXED";
+        startDate = DateTime.Today;
+        endDate = null;
+        probation = 90;
+        jobTitle = null;
+        basic = housing = transport = other = 0;
+        contractNotes = null;
+        endedOn = null;
+        endReason = null;
+    }
+
+    private void PickContract(ContractRow r)
+    {
+        contract = r;
+        contractType = r.ContractType;
+        startDate = r.StartDate;
+        endDate = r.EndDate;
+        probation = r.ProbationDays;
+        jobTitle = r.JobTitle;
+        basic = r.BasicSalary;
+        housing = r.HousingAllowance;
+        transport = r.TransportAllowance;
+        other = r.OtherAllowance;
+        contractNotes = r.Notes;
+        endedOn = r.EndedOn ?? DateTime.Today;
+        endReason = r.EndReason;
+    }
+
+    /// <summary>Runs an action of the service; its message shown, the lists read again.</summary>
+    private async Task<StockResult?> Run(Func<Task<StockResult>> action, string done)
+    {
+        busy = true;
+        message = "";
+        StockResult r;
+        try
+        {
+            r = await action();
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            message = r.Message;
+            severity = Severity.Error;
+            return null;
+        }
+        await Refresh();
+        message = done;
+        severity = Severity.Success;
+        return r;
+    }
+
+    private async Task SaveDoc()
+    {
+        var r = await Run(() => Hr.SaveDocumentAsync(UserInfo.Acting(user), documentId,
+                                                     new EmployeeDocRequest(employeeId, docType, docNumber, issueDate, expiryDate, issuePlace, docNotes)),
+                          L.T("تم الحفظ."));
+        if (r is not null)
+        {
+            NewDoc();
+        }
+    }
+
+    private async Task DeleteDoc()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("حذف الوثيقة المختارة؟"), docNumber ?? "", L.T("حذف")))
+        {
+            if (await Run(() => Hr.DeleteDocumentAsync(UserInfo.Acting(user), documentId), L.T("تم الحذف.")) is not null)
+            {
+                NewDoc();
+            }
+        }
+    }
+
+    private void Reopen(int id)
+    {
+        if (contracts.FirstOrDefault(c => c.ContractID == id) is { } c)
+        {
+            PickContract(c);
+        }
+        else
+        {
+            NewContract();
+        }
+    }
+
+    private async Task SaveContract()
+    {
+        var r = await Run(() => Hr.SaveContractAsync(UserInfo.Acting(user), contract?.ContractID ?? 0,
+                                                     new ContractRequest(employeeId, contractType, startDate, endDate, probation, jobTitle, basic,
+                                                                         housing, transport, other, contractNotes)),
+                          L.T("تم الحفظ."));
+        if (r is not null)
+        {
+            Reopen(r.Id);
+        }
+    }
+
+    private async Task Activate()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("تفعيل العقد"),
+                L.T("تفعيل العقد: ينتهي العقد الساري قبله، ويُنقل راتبه وبدلاته إلى بيانات الموظف؟"), L.T("تفعيل العقد"), Color.Primary))
+        {
+            return;
+        }
+        int id = contract!.ContractID;
+        if (await Run(() => Hr.ActivateAsync(UserInfo.Acting(user), id), L.T("فُعِّل العقد ونُقل راتبه إلى بيانات الموظف.")) is not null)
+        {
+            Reopen(id);
+        }
+    }
+
+    private async Task EndContract()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إنهاء العقد"), contract!.ContractNumber, L.T("إنهاء العقد")))
+        {
+            return;
+        }
+        int id = contract.ContractID;
+        if (await Run(() => Hr.EndAsync(UserInfo.Acting(user), id, endedOn, endReason), L.T("تم الحفظ.")) is not null)
+        {
+            Reopen(id);
+        }
+    }
+
+    private async Task DeleteContract()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("حذف مسودة العقد المختار؟"), contract!.ContractNumber, L.T("حذف")))
+        {
+            int id = contract.ContractID;
+            if (await Run(() => Hr.DeleteContractAsync(UserInfo.Acting(user), id), L.T("تم الحذف.")) is not null)
+            {
+                NewContract();
+            }
+        }
+    }
+}

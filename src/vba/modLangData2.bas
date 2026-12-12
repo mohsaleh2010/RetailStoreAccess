@@ -14,7 +14,13 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "ابحث بالاسم أو الكود أو الباركود أو رقم الفاتورة أو الجوال", "Search by name, code, barcode, invoice number or mobile"
+    LangAdd "اربط هذا الجهاز بالخادم بزر «التشغيل على الخادم» بدل النقل", "Link this PC to the server with Run on the server instead of a transfer"
+    LangAdd "الحساب الرئيسي يجب أن يكون حسابًا تجميعيًا (لا يقبل القيود", "The main account must be a summary account (it takes no entries"
+    LangAdd "بعدها تُضاف الفترات بالترتيب، ولا تزيد الفترة على 24 شهرًا", "Then the periods are added in order, each one at most 24 months"
+    LangAdd "عدّ النقدية وترحيلها للخزينة الرئيسية أو تسويتها مع المالك", "Count the cash and transfer it to the main treasury or settle it with the owner"
     LangAdd "من أضاف أو عدّل أو حذف، ومتى، ومن أي جهاز، والقيم قبل وبعد", "Who added, edited or deleted, when, from which computer, and the values before and after"
+    LangAdd "هل تريد عرض تقرير الوثائق والعقود المنتهية وقريبة الانتهاء", "Show the report of documents and contracts expired or expiring soon"
     LangAdd "أحد الأصناف في الفاتورة لم يعد موجودًا. احذفه من الفاتورة", "An item of the invoice no longer exists. Remove it from the invoice"
     LangAdd "أضف أصناف الفاتورة أو احفظ فاتورة أولًا، ثم اطبع الباركود", "Add the invoice items or save an invoice first, then print the barcodes"
     LangAdd "أمر الشراء لهذا الإذن ليس مفتوحًا للاستلام (مستلم أو ملغى", "The purchase order of this note is not open for receiving (received or cancelled"
@@ -128,15 +134,15 @@ Private Sub D2_1()
     LangAdd "لم تُعمل نسخة احتياطية اليوم. هل تريد عمل نسخة الآن", "No backup was made today. Do you want to make a backup now"
     LangAdd "منصة فاتورة ترد عند الإرسال، فلا حاجة لتحديث الحالة", "Fatoora answers when a document is sent, there is no status to refresh"
     LangAdd "هذا الصنف مقاس أو لون لموديل آخر: اختر الموديل نفسه", "This product is a size or colour of another model: choose the model itself"
+End Sub
+
+Private Sub D2_2()
     LangAdd "هل تريد إلغاء الفاتورة الحالية والبدء بفاتورة جديدة", "Do you want to cancel the current invoice and start a new one"
     LangAdd "اختر فاتورة الشراء ثم حدد الكميات التي تعود للمورد", "Choose the purchase invoice, then set the quantities going back to the supplier"
     LangAdd "اشتراكات التأمينات الاجتماعية (حصة الموظف والمنشأة", "Social insurance contributions (employee and employer shares"
     LangAdd "البيع الآجل يحتاج عميلًا مسجلًا. اختر العميل أولًا", "A credit sale needs a registered customer. Choose the customer first"
     LangAdd "التحويلات البنكية في الفواتير والسندات تُقيَّد فيه", "Bank transfers in invoices and vouchers are recorded in it"
     LangAdd "المبالغ لا تكون سالبة: اكتب المبلغ في الجانب الآخر", "Amounts are never negative: type the amount on the other side"
-End Sub
-
-Private Sub D2_2()
     LangAdd "بعد ترحيل تكاليف الاستيراد عليه، فلا يُلغى ترحيلها", "moved after the landed costs were posted on it, so they cannot be unposted"
     LangAdd "تأكد أن المبرمج أصدره لرقم الجهاز الظاهر في الشاشة", "Make sure the developer issued it for the computer number shown on the screen"
     LangAdd "تمت الاستعادة. سيُغلق البرنامج الآن، افتحه من جديد", "Restored. The program will close now, open it again"
@@ -204,6 +210,7 @@ Private Sub D2_2()
     LangAdd "حسابات لا يمكن وضعها في الشجرة (حلقة أو أكثر من", "Accounts that cannot be placed in the tree (a loop or more than"
     LangAdd "صنفًا بكمية صفر. اكتب الكميات، ثم «ترحيل الرصيد", "items with a zero quantity. Write the quantities, then Post the stock"
     LangAdd "قاعدة الخادم فيها البيانات الفعلية للبرنامج منذ", "The server database holds the real data of the program since"
+    LangAdd "لا توجد وثائق ولا عقود منتهية أو قريبة الانتهاء", "No documents or contracts expired or expiring soon"
     LangAdd "لطابعة الملصقات، وأكثر لورق A4 فيه أعمدة ملصقات", "for a label printer, and more for A4 paper with columns of labels"
     LangAdd "أولًا: رصيده المرحَّل قد يعتمد على هذا الإقرار", "first: its carried balance may depend on this return"
     LangAdd "أُنشئت الموازنة بسطر لكل حساب إيرادات ومصروفات", "The budget was created with a line for each revenue and expense account"
@@ -213,6 +220,7 @@ Private Sub D2_2()
     LangAdd "اكتب الرصيد الظاهر في كشف البنك في هذا التاريخ", "Type the balance shown on the bank statement on this date"
     LangAdd "الخصم...) تبقى من دور المستخدم في شاشة الأدوار", "discount...) come from the role of the user in the Roles screen"
     LangAdd "الصرف مطابق في تسوية بنكية: ألغِ مطابقته أولًا", "The payment is matched in a bank reconciliation: unmatch it first"
+    LangAdd "العقد محدد المدة: اكتب تاريخ نهايته بعد بدايته", "A fixed-term contract: enter its end date after its start"
     LangAdd "الكمية المرتجعة للمورد أكبر من الكمية المشتراة", "The quantity returned to the supplier is more than the quantity bought"
     LangAdd "الكمية تتغير فقط من المشتريات والمبيعات والجرد", "The quantity changes only through purchases, sales and stock counts"
     LangAdd "تأكيد كلمة المرور لا يطابق كلمة المرور الجديدة", "The password confirmation does not match the new password"
@@ -229,6 +237,7 @@ Private Sub D2_2()
     LangAdd "مفتاح الجهاز وشهادته وبرنامج التوقيع (السعودية", "Key and certificate of the device and the signing program (Saudi Arabia"
     LangAdd "نقر مزدوج على حساب يفتح كشف حسابه للفترة نفسها", "Double-click an account to open its statement for the same period"
     LangAdd "هل يصير ملف Access هو البيانات الفعلية من جديد", "Does the Access file hold the real data again"
+    LangAdd "وقت الانصراف بعد وقت الحضور، وخلال 24 ساعة منه", "The check-out comes after the check-in, within 24 hours of it"
     LangAdd "احفظ تاريخ بدء التشغيل أولًا، ثم أدخل الأرصدة", "Save the start-up date first, then enter the balances"
     LangAdd "اختر العمليات الظاهرة في كشف البنك ثم «مطابقة", "Choose the transactions shown on the bank statement, then Match"
     LangAdd "اختر الفاتورة الأصلية ثم حدد الكميات المرتجعة", "Choose the original invoice, then set the returned quantities"
@@ -248,6 +257,9 @@ Private Sub D2_2()
     LangAdd "كل مبيعات الأصناف المتتبعة أُخذت من تشغيلاتها", "Every sale of the tracked products was taken from its batches"
     LangAdd "لا تملك صلاحية الإضافة في شاشة البيع بالتقسيط", "You may not add in the instalment sales screen"
     LangAdd "لا تملك صلاحية الفترات المالية (إقفال الفترات", "You do not have the permission for the fiscal periods (period closing"
+End Sub
+
+Private Sub D2_3()
     LangAdd "لا تملك هذه الصلاحية في شاشة عمولات المندوبين", "You do not have this permission in the sales rep commissions screen"
     LangAdd "لا توجد تشغيلات منتهية لها رصيد في هذا المخزن", "No expired batch has a quantity in this warehouse"
     LangAdd "لا توجد حركة لهذا الصنف في الاختيارات المحددة", "No movement of this item for the selected choices"
@@ -257,9 +269,6 @@ Private Sub D2_2()
     LangAdd "أضف صنفًا واحدًا على الأقل إلى قائمة الطباعة", "Add at least one item to the print list"
     LangAdd "احذف قيود الإهلاك من شهر إعادة التقييم أولًا", "delete the depreciation entries from the month of the revaluation first"
     LangAdd "الأرقام التسلسلية: رقم في كل سطر (أو بالماسح", "Serial numbers: one per line (or by scanner"
-End Sub
-
-Private Sub D2_3()
     LangAdd "الأقساط الباقية: المتأخرة والمستحقة والقادمة", "Instalments left: late, due and coming"
     LangAdd "البيانات الفعلية للبرنامج على SQL Server منذ", "The real data of the program is on SQL Server since"
     LangAdd "الفاتورة الإلكترونية غير مفعّلة في الإعدادات", "E-invoicing is not enabled in the settings"
@@ -319,6 +328,7 @@ Private Sub D2_3()
     LangAdd "فاتورة أو مرتجع في الفترة لم تقبلها منظومة", "invoices or returns of the period not accepted by the"
     LangAdd "فاتورة إذن الاستلام بالوحدة الصغرى للأصناف", "The invoice of a receipt note is in the smallest unit of the products"
     LangAdd "في الأرباح المحتجزة، وتُقفل السنة كلها حتى", "to retained earnings, and the whole year is closed through"
+    LangAdd "فُعِّل العقد ونُقل راتبه إلى بيانات الموظف", "The contract is active and its salary went to the employee record"
     LangAdd "قيمة أصناف فاتورة الشراء صفر: وزّع بالكمية", "The value of the purchase invoice items is zero: allocate by quantity"
     LangAdd "كل الأصناف. اشترِ واحصل: الصنف الذي يُشترى", "all products. Buy and get: the product bought"
     LangAdd "كلمة مرور مؤقتة: سيُطلب تغييرها عند الدخول", "Temporary password: the user is asked to change it at login"
@@ -354,16 +364,4 @@ Private Sub D2_3()
     LangAdd "سطر في الإذن لا يطابق صنف سطره في الطلبية", "A note line does not match the product of its order line"
     LangAdd "شجرة الحسابات: الحسابات الرئيسية والفرعية", "Account tree: main and sub-accounts"
     LangAdd "طلبيات العملاء المفتوحة: الباقي بلا تسليم", "Open customer orders: what is left to deliver"
-    LangAdd "فاتورة إذن التسليم بالوحدة الصغرى للأصناف", "The invoice of a delivery note is in the smallest unit of the products"
-    LangAdd "فعّل الإرسال من شاشة الفاتورة الإلكترونية", "Enable sending in the e-invoicing screen"
-    LangAdd "لا تملك هذه الصلاحية في شاشة مسير الرواتب", "You do not have this permission in the payroll screen"
-    LangAdd "لا توجد مبالغ غير مربوطة أو فواتير مفتوحة", "There are no unlinked amounts or open invoices"
-    LangAdd "لا توجد منتجات نشطة للجرد في هذا الاختيار", "There are no active products to count in this choice"
-    LangAdd "للأصل إعادة تقييم بعد النقل: احذفها أولًا", "The asset has a revaluation after the transfer: delete it first"
-    LangAdd "للتصحيح احذف قيود الإهلاك بدءًا من الأخير", "To correct, delete the depreciation entries starting from the last"
-    LangAdd "لم يتم العثور على منتج بالباركود أو الكود", "No product was found with the barcode or the code"
-    LangAdd "ليست لديك صلاحية أذونات التسليم والاستلام", "You do not have the delivery and receipt notes permission"
-    LangAdd "ملف المفتاح الخاص غير محدد في إعداد الربط", "The private key file is not set in the connection setup"
-    LangAdd "منتج وصلت كميته إلى حد إعادة الطلب أو أقل", "products have reached the reorder level or less"
-    LangAdd "نسبة القسط المتناقص للطريقة المتناقصة فقط", "A declining balance rate is for the declining balance method only"
 End Sub

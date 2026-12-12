@@ -798,7 +798,7 @@ SCREEN_PERMISSIONS = {
     "frmPeriodClosing": "PERIOD_CLOSE", "frmFiscalPeriods": "PERIOD_CLOSE", "frmVatReturn": "VAT_RETURN", "frmOpeningBalances": "OPENING_BALANCES",
     "frmOpeningCustomers": "OPENING_BALANCES", "frmOpeningSuppliers": "OPENING_BALANCES",
     "frmOpeningBoxes": "OPENING_BALANCES", "frmOpeningBanks": "OPENING_BALANCES", "frmOpeningStock": "OPENING_BALANCES",
-    "frmAging": "REPORTS", "frmAllocation": "CUSTOMER_PAYMENTS", "frmInstallments": "INSTALLMENTS", "frmLoyalty": "LOYALTY", "frmSerials": "SERIALS", "frmBatches": "BATCHES", "frmLandedCosts": "LANDED_COSTS", "frmAssembly": "ASSEMBLY", "frmProductVariants": "PRODUCTS",
+    "frmAging": "REPORTS", "frmAllocation": "CUSTOMER_PAYMENTS", "frmInstallments": "INSTALLMENTS", "frmLoyalty": "LOYALTY", "frmSerials": "SERIALS", "frmBatches": "BATCHES", "frmLandedCosts": "LANDED_COSTS", "frmAssembly": "ASSEMBLY", "frmHR": "HR", "frmAttendance": "HR", "frmMyAttendance": "", "frmProductVariants": "PRODUCTS",
     "frmBanks": "BANKS", "frmBankTx": "BANKS", "frmBankRecon": "BANKS", "frmCheques": "CHEQUES",
     "frmAssets": "FIXED_ASSETS", "frmDepreciation": "FIXED_ASSETS", "frmAssetChanges": "FIXED_ASSETS",
     "frmPayroll": "PAYROLL", "frmEmployeePay": "PAYROLL", "frmSalaryTaxBrackets": "PAYROLL", "frmCostCenters": "JOURNAL", "frmBudget": "BUDGET",
@@ -926,6 +926,8 @@ REPORTS: List[ReportEntry] = [
     ReportEntry("VARIANT_STOCK", "أرصدة المقاسات والألوان", "VariantStockQuery", "rptVariantStock"),
     ReportEntry("ASSEMBLY_ORDERS", "أوامر التجميع المرحَّلة وتكلفتها", "AssemblyReportQuery", "rptAssemblyOrders", "Prw$"),
     ReportEntry("PRODUCT_COMPONENTS", "مكونات الأصناف وتكلفتها التقديرية", "ProductComponentQuery", "rptProductComponents", "r$"),
+    ReportEntry("HR_EXPIRING", "الوثائق والعقود المنتهية وقريبة الانتهاء", "HrExpiringQuery", "rptHrExpiring"),
+    ReportEntry("HR_ATTENDANCE", "ملخص الحضور والانصراف لكل موظف", "AttendanceSummaryQuery", "rptAttendanceSummary", "P"),
     ReportEntry("STOCK_COUNT_DIFF", "فروقات الجرد المرحّلة لكل مخزن", "StockCountDiffQuery", "rptStockCountDiff",
                 "Dw", "CountDate"),
     ReportEntry("LOW_STOCK", "المنتجات منخفضة المخزون", "LowStockQuery", "rptLowStock"),
@@ -996,7 +998,7 @@ REPORT_GROUPS: List[Tuple[str, List[str]]] = [
                             "CASH_BALANCES", "CASH_CLOSINGS"]),
     ("الحسابات", ["PROFIT", "JOURNAL", "TRIAL_BALANCE", "TRIAL_BALANCE_TREE", "ACCOUNT_TREE", "GENERAL_LEDGER",
                   "INCOME_STATEMENT", "BALANCE_SHEET", "OPENING_BALANCES", "COST_CENTER_PROFIT", "COST_CENTER_ACCOUNTS",
-                  "BUDGET_VS_ACTUAL", "FIXED_ASSETS", "INSURANCE", "SALARY_TAX"]),
+                  "BUDGET_VS_ACTUAL", "FIXED_ASSETS", "INSURANCE", "SALARY_TAX", "HR_EXPIRING", "HR_ATTENDANCE"]),
     ("الضريبة والفاتورة الإلكترونية", ["VAT_SUMMARY", "EINVOICE_DOCS"]),
     ("الرقابة", ["AUDIT_TRAIL", "INTEGRITY"]),
 ]
@@ -1356,7 +1358,10 @@ def layout_main() -> FormModel:
     # the dashboard shows the screen tiles or the sales chart in their place (docs/113, modDashboard.DashboardToggleView)
     button(m, "btnSalesChart", "الشاشات", cx + cm(5.5), cm(0.6), "secondary", w=cm(2.9), h=cm(0.8),
            call="DashboardToggleView Me")
-    m.add(Control("label", "lblUpdated", cx + cm(8.6), cm(0.75), cm(5.0), cm(0.55),
+    # every user records his own attendance (docs/124, modHR; the setting HrSelfAttendance)
+    button(m, "btnMyAttendance", "حضوري", cx + cm(8.6), cm(0.6), "secondary", w=cm(2.2), h=cm(0.8),
+           call='OpenScreen "frmMyAttendance"')
+    m.add(Control("label", "lblUpdated", cx + cm(11.0), cm(0.75), cm(2.6), cm(0.55),
                   {"Caption": " ", "FontSize": 9, "ForeColor": Sym("CLR_MUTED"), "TextAlign": 1}))
     m.add(Control("label", "lblUser", cx, cm(1.55), cm(11.5), cm(0.6),
                   {"Caption": " ", "FontSize": 11, "ForeColor": Sym("CLR_MUTED"), "TextAlign": 1}))
@@ -1657,6 +1662,7 @@ def all_forms() -> List[FormModel]:
     from forms_batches import batch_forms
     from forms_landed import landed_forms
     from forms_assembly import assembly_forms
+    from forms_hr import hr_forms
     from forms_variants import variant_forms
     return ([layout_main()] + [layout_data_screen(s) for s in DATA_SCREENS]
             + [layout_search(), layout_report_center()] + sales_forms() + purchase_forms()
@@ -1664,4 +1670,4 @@ def all_forms() -> List[FormModel]:
             + bank_forms() + asset_forms() + payroll_forms() + budget_forms() + accounting_forms()
             + audit_forms() + sales_rep_forms() + names_forms() + einvoice_forms() + [layout_zatca_setup(), layout_eta_setup()]
             + opening_forms() + order_forms() + sql_forms() + office_forms() + installment_forms() + loyalty_forms()
-            + serial_forms() + batch_forms() + landed_forms() + assembly_forms() + variant_forms())
+            + serial_forms() + batch_forms() + landed_forms() + assembly_forms() + hr_forms() + variant_forms())

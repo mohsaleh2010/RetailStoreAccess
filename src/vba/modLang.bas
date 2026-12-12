@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 4057
+Private Const ENTRY_COUNT As Long = 4187
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean
@@ -239,13 +239,13 @@ Public Function TestLang() As Boolean
     CheckLang MSG_RTL = 0 And UiAlign(1) = 3 And UiAlign(3) = 1 And UiAlign(2) = 2, "English: left to right", _
               passed, failed, report
     CheckLang Tr(12) = 12 And Tr("ABC") = "ABC", "Tr leaves numbers and Latin text", passed, failed, report
-    CheckLang Tr("DocNumber AS [المستند], PartyName AS [الجهة / البيان], ") = "DocNumber AS [Document], PartyName AS [Party / description], ", "Tr sample 1", passed, failed, report
-    CheckLang Tr("إذن التسليم ") = "Delivery note ", "Tr sample 2", passed, failed, report
-    CheckLang Tr("الباركود المطبوع") = "Printed barcode", "Tr sample 3", passed, failed, report
-    CheckLang Tr("المبيعات اليومية") = "Daily sales", "Tr sample 4", passed, failed, report
-    CheckLang Tr("تعذّر تحديث الحالة: ") = "Could not refresh the status: ", "Tr sample 5", passed, failed, report
-    CheckLang Tr("سطر في الإذن لا يطابق صنف سطره في أمر الشراء.") = "A note line does not match the product of its purchase order line.", "Tr sample 6", passed, failed, report
-    CheckLang Tr("لا يمكن إلغاء جرد مُرحّل أو ملغى.") = "A posted or cancelled count cannot be cancelled.", "Tr sample 7", passed, failed, report
+    CheckLang Tr("EXPENSE;مصروف (يُسجل في المصروفات);OWNER;تسوية / مسحوبات المالك;") = "EXPENSE;Expense (recorded in the expenses);OWNER;Settlement / owner drawings;", "Tr sample 1", passed, failed, report
+    CheckLang Tr("إجمالي ضريبة المدخلات") = "Total input VAT", "Tr sample 2", passed, failed, report
+    CheckLang Tr("الانصراف (17:00)") = "Check-out (17:00)", "Tr sample 3", passed, failed, report
+    CheckLang Tr("المبيعات حسب فترة") = "Sales by period", "Tr sample 4", passed, failed, report
+    CheckLang Tr("تعذّر تسليم الطلب: ") = "Could not deliver the request: ", "Tr sample 5", passed, failed, report
+    CheckLang Tr("سجّل حضورك وانصرافك اليوم") = "Record your check-in and check-out today", "Tr sample 6", passed, failed, report
+    CheckLang Tr("لا يمكن الحفظ: توجد قيمة مكررة في حقل يجب أن يكون فريدًا (مثل الكود أو الباركود).") = "Cannot save: a value is repeated in a field that must be unique (such as the code or the barcode).", "Tr sample 7", passed, failed, report
     CheckLang Tr("TEST و 12.50: وية") = "TEST and 12.50: وية", "Tr sample 8", passed, failed, report
     UseLanguage "AR"
     CheckLang MSG_RTL = &H180000 And UiAlign(1) = 1 And Tr("رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA بجانب البرنامج. بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية. للتجربة بلا هيئة: «شهادة تجريبية» ثم «ملف XML لفاتورة") = "رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA بجانب البرنامج. بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية. للتجربة بلا هيئة: «شهادة تجريبية» ثم «ملف XML لفاتورة", "العربية: من اليمين ولا ترجمة", _

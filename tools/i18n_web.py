@@ -585,7 +585,6 @@ WEB_EN = {
     "شيكات العملاء تحت التحصيل وشيكات الموردين حتى يصرفها البنك أو ترتد":
         "Customer cheques under collection and supplier cheques until the bank pays them or they bounce",
     "لا توجد شيكات": "No cheques",
-    "تاريخ الإصدار": "Issue date",
     "تاريخ التحصيل / الارتداد": "Collected / bounced on",
     # plan 8, batch 8F-2 (docs/99): the aging and the links between payments and invoices
     "فواتير الطرف": "Documents of the party",
@@ -845,6 +844,22 @@ WEB_EN = {
     'الكمية للقطعة': 'Qty for one piece',
     'حذف أمر التجميع': 'Delete the assembly order',
 
+    'أيامي الأخيرة': 'My recent days',
+    'إعدادات الدوام والتنبيه': 'Working day and alert settings',
+    'التنبيه قبل الانتهاء (يوم': 'Alert before expiry (days',
+    'الموارد البشرية: الوثائق والعقود': 'Human resources. Documents and contracts',
+    'انتهاء العقد': 'Contract end',
+    'تاريخ إنهاء العقد': 'Contract end date',
+    'تسجيل يوم': 'Record a day',
+    'حضوري وانصرافي': 'My attendance',
+    'سجّل حضورك عند بدء العمل وانصرافك عند انتهائه': 'Check in when you start work and check out when you finish',
+    'سماح التأخير (دقيقة': 'Late grace (minutes',
+    'عقود الموظف': 'Employee contracts',
+    'فترة التجربة (أيام': 'Probation (days',
+    'ملخص الحضور': 'Attendance summary',
+    'نهاية التجربة': 'Probation ends',
+    'وثائق الموظف وتواريخ انتهائها، وعقود العمل وتجديدها': 'Employee documents and their expiry, and employment contracts and their renewal',
+    'يوم كل موظف: حاضر بوقتي الحضور والانصراف، أو غائب، أو إجازة، ودقائق التأخير والإضافي': 'The day of each employee. Present with check-in and check-out, absent or on leave, with late and overtime minutes',
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

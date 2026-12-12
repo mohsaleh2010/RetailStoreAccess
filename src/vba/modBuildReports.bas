@@ -30,9 +30,9 @@ Private m_failed As Long
 Private m_report As String
 Private m_passed As Long
 Private Const REPORT_NAMES As String = "rptSalesReceipt,rptSalesInvoiceA4,rptPurchaseDocument,rptQuotation,rptVoucher,rptStockCount,rptBarcodeLabels,rptStatistics,rptCashVoucher,rptCashClosing,rptCashDayBook,rptJournalEntry,rptAccountStatement,rptGeneralLedger,rptIncomeStatement,rptBalanceSheet,rptVatReturn,rptVatReturnEG,rptAging,rptPayroll,rptCommissionRun,rptDailySales,rptMonthlySales,rptSalesByPeriod,rptSalesByProduct,rptBestSelling," & _
-    "rptLeastSelling,rptPurchases,rptStockBalance,rptStockByWarehouse,rptStockValueByWarehouse,rptTransfersInTransit,rptNotesNotInvoiced,rptPendingOrders,rptInstallments,rptInstallmentsLate,rptLoyaltyPoints,rptGiftCards,rptSerials,rptSerialsMissing,rptSerialRepairs,rptBatchStock,rptNearExpiry,rptBatchesMissing,rptLandedCosts,rptLandedCostItems,rptAssemblyOrders,rptProductComponents,rptVariantStock," & _
-    "rptReservedStock,rptRepDays,rptRouteExecution,rptRepVisits,rptRepVanStock,rptPurchaseSuggest,rptPendingPurchaseOrders,rptQuotations,rptPriceLists,rptStockCountDiff,rptLowStock,rptItemCard,rptProductMovement,rptCustomerStatement,rptSupplierStatement,rptExpenses,rptInsurance,rptSalaryTax,rptExpensesByType,rptCashStatement,rptCashDaily,rptCostCenterProfit,rptCostCenterAccounts,rptBudgetVsActual," & _
-    "rptEInvoiceDocs,rptAuditTrail,rptFixedAssets,rptCashBalances,rptCashClosings,rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving,rptStockByCategory,rptCustomerBalances,rptSupplierBalances,rptSupplierFx,rptRepPerformance,rptRepCustomers,rptRepCommissionBalance,rptIntegrityCheck,rptProfit,rptVatSummary"
+    "rptLeastSelling,rptPurchases,rptStockBalance,rptStockByWarehouse,rptStockValueByWarehouse,rptTransfersInTransit,rptNotesNotInvoiced,rptPendingOrders,rptInstallments,rptInstallmentsLate,rptLoyaltyPoints,rptGiftCards,rptSerials,rptSerialsMissing,rptSerialRepairs,rptBatchStock,rptNearExpiry,rptBatchesMissing,rptLandedCosts,rptLandedCostItems,rptAssemblyOrders,rptProductComponents,rptHrExpiring," & _
+    "rptAttendanceSummary,rptVariantStock,rptReservedStock,rptRepDays,rptRouteExecution,rptRepVisits,rptRepVanStock,rptPurchaseSuggest,rptPendingPurchaseOrders,rptQuotations,rptPriceLists,rptStockCountDiff,rptLowStock,rptItemCard,rptProductMovement,rptCustomerStatement,rptSupplierStatement,rptExpenses,rptInsurance,rptSalaryTax,rptExpensesByType,rptCashStatement,rptCashDaily,rptCostCenterProfit," & _
+    "rptCostCenterAccounts,rptBudgetVsActual,rptEInvoiceDocs,rptAuditTrail,rptFixedAssets,rptCashBalances,rptCashClosings,rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving,rptStockByCategory,rptCustomerBalances,rptSupplierBalances,rptSupplierFx,rptRepPerformance,rptRepCustomers,rptRepCommissionBalance,rptIntegrityCheck,rptProfit,rptVatSummary"
 
 Public Function BuildReports() As Boolean
     Dim i As Long
@@ -90,6 +90,8 @@ Public Function BuildReports() As Boolean
     BuildReport_rptLandedCostItems
     BuildReport_rptAssemblyOrders
     BuildReport_rptProductComponents
+    BuildReport_rptHrExpiring
+    BuildReport_rptAttendanceSummary
     BuildReport_rptVariantStock
     BuildReport_rptReservedStock
     BuildReport_rptRepDays
@@ -3452,6 +3454,124 @@ Private Sub BuildReport_rptProductComponents()
     Exit Sub
 EH:
     AbortReport "rptProductComponents", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildReport_rptHrExpiring()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartReport "rptHrExpiring", "الوثائق والعقود المنتهية وقريبة الانتهاء", "HrExpiringQuery", 15536, "", "DueDate,EmployeeName", True, True
+    SetSection 3, 1673
+    SetSection 4, 340
+    SetSection 2, 454
+    SetSection 0, 318
+    HideSection 1
+    Set c = RText(3, "txtStoreName", "=Nz(SettingValue(""StoreName""),"""")", 0, 28, 7768, 340, 11, True, 0)
+    Set c = RText(3, "txtStoreVat", "=IIf(Len(Nz(SettingValue(""VATNumber""),""""))>0,""الرقم الضريبي: "" & SettingValue(""VATNumber""),"""")", 7768, 28, 7768, 340, 9, False, 1)
+    Set c = RLabel(3, "lblTitle", "الوثائق والعقود المنتهية وقريبة الانتهاء", 0, 397, 15536, 482, 16, True, 2)
+    Set c = RText(3, "txtCriteria", "=ReportCriteria()", 0, 907, 15536, 284, 10, False, 2)
+    Set c = RBox(3, "boxColumns", 0, 1247, 15536, 369)
+    SetCtl c, "BackStyle", 1
+    SetCtl c, "BackColor", CLR_SECONDARY
+    Set c = RLabel(3, "lblCol1", "الموظف", 0, 1292, 2835, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol2", "البند", 2835, 1292, 1701, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol3", "النوع", 4536, 1292, 1928, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol4", "الرقم", 6464, 1292, 1928, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol5", "تاريخ الانتهاء", 8392, 1292, 1474, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol6", "الأيام الباقية", 9866, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol7", "الحالة", 11113, 1292, 4423, 284, 8, True, 2)
+    Set c = RText(4, "txtPrinted", "=ReportPrintedAt()", 0, 57, 9321, 255, 8, False, 0)
+    Set c = RText(4, "txtPage", "=""صفحة "" & [Page] & "" من "" & [Pages]", 9321, 57, 6215, 255, 8, False, 1)
+    Set c = RLine(2, "lnTotals", 28, 15536)
+    Set c = RText(2, "txtCount", "=""الإجمالي ("" & Count(*) & "" سجل)""", 0, 85, 15536, 284, 8, True, 0)
+    Set c = RText(0, "txtCol1", "EmployeeName", 0, 17, 2835, 284, 8, False, 0)
+    SetCtl c, "CanGrow", True
+    Set c = RText(0, "txtCol2", "KindName", 2835, 17, 1701, 284, 8, False, 0)
+    Set c = RText(0, "txtCol3", "ItemName", 4536, 17, 1928, 284, 8, False, 0)
+    Set c = RText(0, "txtCol4", "ItemNumber", 6464, 17, 1928, 284, 8, False, 0)
+    Set c = RText(0, "txtCol5", "=GDate([DueDate])", 8392, 17, 1474, 284, 8, False, 0)
+    Set c = RText(0, "txtCol6", "DaysLeft", 9866, 17, 1247, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol7", "DueState", 11113, 17, 4423, 284, 8, False, 0)
+    m_rpt.OnNoData = EP
+    SetSecProp 0, "AlternateBackColor", 15921906
+    s = ""
+    s = s & "Private Sub Report_NoData(Cancel As Integer)" & vbCrLf
+    s = s & "    ReportNoData Cancel, ""لا توجد وثائق ولا عقود منتهية أو قريبة الانتهاء.""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishReport "rptHrExpiring", s
+    Exit Sub
+EH:
+    AbortReport "rptHrExpiring", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildReport_rptAttendanceSummary()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartReport "rptAttendanceSummary", "ملخص الحضور والانصراف لكل موظف", "AttendanceSummaryQuery", 15536, "", "EmployeeName", True, True
+    SetSection 3, 1673
+    SetSection 4, 340
+    SetSection 2, 454
+    SetSection 0, 318
+    HideSection 1
+    Set c = RText(3, "txtStoreName", "=Nz(SettingValue(""StoreName""),"""")", 0, 28, 7768, 340, 11, True, 0)
+    Set c = RText(3, "txtStoreVat", "=IIf(Len(Nz(SettingValue(""VATNumber""),""""))>0,""الرقم الضريبي: "" & SettingValue(""VATNumber""),"""")", 7768, 28, 7768, 340, 9, False, 1)
+    Set c = RLabel(3, "lblTitle", "ملخص الحضور والانصراف لكل موظف", 0, 397, 15536, 482, 16, True, 2)
+    Set c = RText(3, "txtCriteria", "=ReportCriteria()", 0, 907, 15536, 284, 10, False, 2)
+    Set c = RBox(3, "boxColumns", 0, 1247, 15536, 369)
+    SetCtl c, "BackStyle", 1
+    SetCtl c, "BackColor", CLR_SECONDARY
+    Set c = RLabel(3, "lblCol1", "الموظف", 0, 1292, 3175, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol2", "أيام الحضور", 3175, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol3", "أيام الغياب", 4422, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol4", "أيام الإجازة", 5669, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol5", "دقائق التأخير", 6916, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol6", "دقائق الانصراف المبكر", 8277, 1292, 1588, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol7", "دقائق العمل الإضافي", 9865, 1292, 1588, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol8", "ساعات العمل", 11453, 1292, 4083, 284, 8, True, 2)
+    Set c = RText(4, "txtPrinted", "=ReportPrintedAt()", 0, 57, 9321, 255, 8, False, 0)
+    Set c = RText(4, "txtPage", "=""صفحة "" & [Page] & "" من "" & [Pages]", 9321, 57, 6215, 255, 8, False, 1)
+    Set c = RText(2, "txtTotal2", "=Sum([DaysPresent])", 3175, 85, 1247, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(2, "txtTotal3", "=Sum([DaysAbsent])", 4422, 85, 1247, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(2, "txtTotal4", "=Sum([DaysLeave])", 5669, 85, 1247, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(2, "txtTotal5", "=Sum([TotalLate])", 6916, 85, 1361, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(2, "txtTotal6", "=Sum([TotalEarly])", 8277, 85, 1588, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(2, "txtTotal7", "=Sum([TotalOvertime])", 9865, 85, 1588, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(2, "txtTotal8", "=Sum([WorkedHours])", 11453, 85, 4083, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.###"
+    Set c = RLine(2, "lnTotals", 28, 15536)
+    Set c = RText(2, "txtCount", "=""الإجمالي ("" & Count(*) & "" سجل)""", 0, 85, 3175, 284, 8, True, 0)
+    Set c = RText(0, "txtCol1", "EmployeeName", 0, 17, 3175, 284, 8, False, 0)
+    SetCtl c, "CanGrow", True
+    Set c = RText(0, "txtCol2", "DaysPresent", 3175, 17, 1247, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol3", "DaysAbsent", 4422, 17, 1247, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol4", "DaysLeave", 5669, 17, 1247, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol5", "TotalLate", 6916, 17, 1361, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol6", "TotalEarly", 8277, 17, 1588, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol7", "TotalOvertime", 9865, 17, 1588, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0"
+    Set c = RText(0, "txtCol8", "WorkedHours", 11453, 17, 4083, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.###"
+    m_rpt.OnNoData = EP
+    SetSecProp 0, "AlternateBackColor", 15921906
+    s = ""
+    s = s & "Private Sub Report_NoData(Cancel As Integer)" & vbCrLf
+    s = s & "    ReportNoData Cancel, ""لا يوجد حضور مسجل في الفترة.""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishReport "rptAttendanceSummary", s
+    Exit Sub
+EH:
+    AbortReport "rptAttendanceSummary", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildReport_rptVariantStock()

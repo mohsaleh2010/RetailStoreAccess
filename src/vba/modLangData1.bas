@@ -97,6 +97,7 @@ Private Sub D1_1()
     LangAdd "لم يُنشأ قيد اليومية لهذا القيد بعد. اضغط «تحديث القيود» في شاشة قيود اليومية", "The journal entry of this entry is not created yet. Click Refresh entries in the Journal entries screen"
     LangAdd "اختر السند ثم الفاتورة التي يسددها. ما لا يُربط يسدد أقدم الفواتير استحقاقًا", "Choose the voucher, then the invoice it pays. What is not linked pays the oldest due invoices"
     LangAdd "الملصق والورق (بالمليمتر). مقاس ورق الطابعة نفسه يُضبط من إعدادات الطابعة في", "The label and the paper (in millimetres). The paper size of the printer itself is set in the printer settings of"
+    LangAdd "تفعيل العقد: ينتهي العقد الساري قبله، ويُنقل راتبه وبدلاته إلى بيانات الموظف", "Activate the contract. The active contract before it ends, and its salary and allowances go to the employee record"
     LangAdd "كل الأرصدة الافتتاحية بهذا التاريخ. لا يكون بعد أول مستند، ولا في فترة مقفلة", "Every opening balance is on this date. It cannot be after the first document or in a closed period"
     LangAdd "للسيارة تحويلات لم تكتمل (مسودة أو بالطريق). أرسلها واستلمها أو احذفها أولًا", "The van has transfers not complete (draft or in transit). Send and receive them or delete them first"
     LangAdd "إيداع وسحب، تسوية تحصيلات مدى بعمولتها، التحويل بين البنوك، والحركات الأخرى", "Deposit and withdrawal, settlement of Mada collections with their fee, transfer between banks, and other moves"
@@ -132,10 +133,10 @@ Private Sub D1_1()
     LangAdd "إلغاء تفعيل الجهاز المحدد؟ لن يعمل عليه البرنامج حتى يُفعَّل بكود جديد", "Deactivate the selected computer? The program will not run on it until it is activated with a new code"
     LangAdd "اكتب التاريخ والبيان، ثم سطرًا لكل حساب: المبلغ في المدين أو في الدائن", "Type the date and the description, then a line for each account: the amount in debit or in credit"
     LangAdd "البيانات داخل هذا الملف نفسه (غير مقسمة)، فلا يمكن استعادتها وهو مفتوح", "The data is inside this same file (not split), so it cannot be restored while it is open"
-    LangAdd "ترحيل أمر التجميع: صرف المكونات من المخزن واستلام الصنف بمجموع تكلفتها", "Post the assembly order: issue the components from the warehouse and receive the product at their total cost"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "ترحيل أمر التجميع: صرف المكونات من المخزن واستلام الصنف بمجموع تكلفتها", "Post the assembly order: issue the components from the warehouse and receive the product at their total cost"
     LangAdd "سجّل الدخول ثم: «نسخة احتياطية» ثم «SQL Server» ثم «التشغيل على الخادم", "Log in, then Backup, then SQL Server, then Run on the server"
     LangAdd "إذا زاد الدخل السنوي عليه حُسبت الضريبة من أول جنيه بنسبة هذه الشريحة", "When the yearly income is above it, the tax is taken from the first pound at the rate of this bracket"
     LangAdd "اختر نتيجة الزيارة: لا فاتورة ولا طلبية ولا تحصيل للعميل في هذا اليوم", "Choose the result of the visit: the customer has no invoice, order or payment on this day"
@@ -229,6 +230,7 @@ Private Sub D1_2()
     LangAdd "للإيداع والسحب والتحويل وتسوية مدى اختر نوع الحركة الخاص بها", "For deposit, withdrawal, transfer and Mada settlement choose their own move type"
     LangAdd "للتصحيح احذفها من شاشة إعادة التقييم والنقل بدءًا من الأخيرة", "To correct, delete them in the revaluation and transfer screen, the last one first"
     LangAdd "مطابقة كشف البنك مع الدفاتر: علِّم العمليات الظاهرة في الكشف", "Match the bank statement with the books: mark the transactions shown on the statement"
+    LangAdd "وثائق الموظف وتواريخ انتهائها، وعقود العمل وتفعيلها وإنهاؤها", "Employee documents and their expiry, and employment contracts activated and ended"
     LangAdd "يوجد مسير مرحَّل بعده: خصومات السلف فيه تعتمد على هذا المسير", "There is a posted run after it: its advance deductions depend on this run"
     LangAdd "أغلق البرنامج على الأجهزة الأخرى ثم احفظ الإعدادات مرة أخرى", "Close the program on the other computers, then save the settings again"
     LangAdd "إلغاء اعتماد الإقرار؟ يُحذف قيد التسوية ويعود الإقرار مسودة", "Cancel the approval of the return? The settlement entry is deleted and the return becomes a draft"
@@ -238,6 +240,7 @@ Private Sub D1_2()
     LangAdd "المصروف النقدي يُخصم من هذا الصندوق (يُختار صندوقك تلقائيًا", "A cash expense is taken from this box (your box is chosen automatically"
     LangAdd "اليوم التالي لنهاية آخر فترة: لا تداخل ولا فجوة بين الفترات", "the day after the end of the last period: no overlap and no gap between periods"
     LangAdd "تأكد أن البرنامج مغلق على كل الأجهزة الأخرى ثم أعد المحاولة", "Make sure the program is closed on all other computers, then try again"
+    LangAdd "تسجيل الحضور الذاتي غير مفعّل؛ يسجّله مسؤول الموارد البشرية", "Self attendance is off. Human resources records it"
     LangAdd "حالة إرسال فواتير البيع والمرتجعات للمنظومة، وإعادة الإرسال", "Sending status of sales invoices and returns, and resending"
     LangAdd "حساب رئيسي أو معطّل: القيود على الحسابات الفرعية النشطة فقط", "A main or inactive account: entries go to active sub-accounts only"
     LangAdd "صورة الزر في شاشة اللمس: مسار كامل أو اسم ملف في مجلد الصور", "Button picture on the touch screen: a full path or a file name in the pictures folder"
@@ -246,10 +249,6 @@ Private Sub D1_2()
     LangAdd "لا يوجد برنامج تشغيل SQL Server (ODBC) على هذا الجهاز: ثبّت", "There is no SQL Server ODBC driver on this PC: install"
     LangAdd "لا يوجد جرد. اختر التصنيف (أو اتركه للكل) ثم اضغط «جرد جديد", "No count. Choose the category (or leave it for all), then click New count"
     LangAdd "نسخة من ملف البيانات بالتاريخ والوقت، والاستعادة عند الحاجة", "A copy of the data file with the date and time, and restoring it when needed"
+    LangAdd "يوم كل موظف: حاضر بوقتي الحضور والانصراف، أو غائب، أو إجازة", "The day of each employee. Present with check-in and check-out, absent or on leave"
     LangAdd "أُلغي المستند لدى المصلحة. سجّل مرتجعًا في البرنامج إن لزم", "The document was cancelled at the Tax Authority. Record a return in the program if needed"
-    LangAdd "ابحث بالاسم أو الكود أو الباركود أو رقم الفاتورة أو الجوال", "Search by name, code, barcode, invoice number or mobile"
-    LangAdd "اربط هذا الجهاز بالخادم بزر «التشغيل على الخادم» بدل النقل", "Link this PC to the server with Run on the server instead of a transfer"
-    LangAdd "الحساب الرئيسي يجب أن يكون حسابًا تجميعيًا (لا يقبل القيود", "The main account must be a summary account (it takes no entries"
-    LangAdd "بعدها تُضاف الفترات بالترتيب، ولا تزيد الفترة على 24 شهرًا", "Then the periods are added in order, each one at most 24 months"
-    LangAdd "عدّ النقدية وترحيلها للخزينة الرئيسية أو تسويتها مع المالك", "Count the cash and transfer it to the main treasury or settle it with the owner"
 End Sub

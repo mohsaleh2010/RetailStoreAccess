@@ -28,15 +28,15 @@ Private Const MSG_RTL As Long = &H180000        ' vbMsgBoxRight + vbMsgBoxRtlRea
 
 Private Const SCHEMA_TABLES As String = "Settings,Sequences,Roles,Permissions,RolePermissions,Employees,Screens,UserScreens,Activations,Categories,Units,PaymentMethods,Currencies,CurrencyRates,CashBoxes,CashBoxUsers,Warehouses,Suppliers,PriceLists,Customers,Products,ProductUnits,PriceListItems,Promotions,Coupons,SalesInvoices,SalesInvoiceDetails,SalesReturns,SalesReturnDetails,PurchaseInvoices,PurchaseInvoiceDetails,PurchaseReturns," & _
     "PurchaseReturnDetails,CustomerPayments,SupplierPayments,Banks,BankTransactions,Cheques,FixedAssets,DepreciationRuns,AssetDepreciations,AssetRevaluations,AssetTransfers,CostCenters,SalesReps,SalesRepTargets,CommissionRuns,CommissionLines,Budgets,BudgetLines,PayrollRuns,PayrollLines,SalaryTaxBrackets,BankReconciliations,BankClearings,CustomerAllocations,InstallmentPlans,InstallmentLines,LoyaltyMoves," & _
-    "ProductSerials,ProductBatches,BatchMoves,LandedCosts,LandedCostCharges,LandedCostLines,ProductComponents,AssemblyOrders,AssemblyLines,SerialRepairs,GiftCards,SupplierAllocations,ExpenseTypes,Expenses,RecurringExpenses,CashVouchers,CashClosings,Accounts,JournalSourceTypes,JournalEntries,JournalLines,PeriodClosings,FiscalPeriods,FiscalYearClosings,FiscalYearClosingLines,VatReturns,ManualEntries," & _
-    "ManualEntryLines,OpeningBalances,OpeningStock,TransactionTypes,InventoryTransactions,StockTransfers,StockTransferLines,StockParties,StockDocuments,StockDocumentLines,StockNotes,StockNoteLines,SalesOrders,Quotations,QuotationLines,PurchaseOrders,PurchaseOrderLines,RepDays,RouteStops,RepVisits,RepPrices,SalesOrderLines,StockCounts,StockCountDetails,AuditLog,AuditChanges,LabelSettings,EInvoiceLog," & _
-    "OfficeSyncLog"
-Private Const EXPECTED_FIELD_COUNTS As String = "Settings=83;Sequences=5;Roles=5;Permissions=6;RolePermissions=2;Employees=33;Screens=10;UserScreens=6;Activations=6;Categories=9;Units=6;PaymentMethods=6;Currencies=7;CurrencyRates=6;CashBoxes=11;CashBoxUsers=4;Warehouses=12;Suppliers=18;PriceLists=7;Customers=26;Products=34;ProductUnits=9;PriceListItems=8;Promotions=16;Coupons=12;SalesInvoices=49;SalesInvoiceDetails=17;SalesReturns=41;" & _
+    "ProductSerials,ProductBatches,BatchMoves,LandedCosts,LandedCostCharges,LandedCostLines,ProductComponents,AssemblyOrders,AssemblyLines,EmployeeDocuments,EmployeeContracts,Attendance,SerialRepairs,GiftCards,SupplierAllocations,ExpenseTypes,Expenses,RecurringExpenses,CashVouchers,CashClosings,Accounts,JournalSourceTypes,JournalEntries,JournalLines,PeriodClosings,FiscalPeriods,FiscalYearClosings," & _
+    "FiscalYearClosingLines,VatReturns,ManualEntries,ManualEntryLines,OpeningBalances,OpeningStock,TransactionTypes,InventoryTransactions,StockTransfers,StockTransferLines,StockParties,StockDocuments,StockDocumentLines,StockNotes,StockNoteLines,SalesOrders,Quotations,QuotationLines,PurchaseOrders,PurchaseOrderLines,RepDays,RouteStops,RepVisits,RepPrices,SalesOrderLines,StockCounts,StockCountDetails," & _
+    "AuditLog,AuditChanges,LabelSettings,EInvoiceLog,OfficeSyncLog"
+Private Const EXPECTED_FIELD_COUNTS As String = "Settings=88;Sequences=5;Roles=5;Permissions=6;RolePermissions=2;Employees=33;Screens=10;UserScreens=6;Activations=6;Categories=9;Units=6;PaymentMethods=6;Currencies=7;CurrencyRates=6;CashBoxes=11;CashBoxUsers=4;Warehouses=12;Suppliers=18;PriceLists=7;Customers=26;Products=34;ProductUnits=9;PriceListItems=8;Promotions=16;Coupons=12;SalesInvoices=49;SalesInvoiceDetails=17;SalesReturns=41;" & _
     "SalesReturnDetails=16;PurchaseInvoices=24;PurchaseInvoiceDetails=13;PurchaseReturns=23;PurchaseReturnDetails=13;CustomerPayments=17;SupplierPayments=15;Banks=10;BankTransactions=15;Cheques=16;FixedAssets=29;DepreciationRuns=6;AssetDepreciations=6;AssetRevaluations=14;AssetTransfers=11;CostCenters=8;SalesReps=15;SalesRepTargets=5;CommissionRuns=9;CommissionLines=13;Budgets=6;BudgetLines=17;" & _
-    "PayrollRuns=12;PayrollLines=22;SalaryTaxBrackets=5;BankReconciliations=12;BankClearings=7;CustomerAllocations=6;InstallmentPlans=12;InstallmentLines=5;LoyaltyMoves=12;ProductSerials=13;ProductBatches=11;BatchMoves=11;LandedCosts=18;LandedCostCharges=6;LandedCostLines=13;ProductComponents=5;AssemblyOrders=13;AssemblyLines=8;SerialRepairs=13;GiftCards=9;SupplierAllocations=6;ExpenseTypes=4;" & _
-    "Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;Accounts=15;JournalSourceTypes=4;JournalEntries=16;JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;VatReturns=28;ManualEntries=13;ManualEntryLines=10;OpeningBalances=6;OpeningStock=7;TransactionTypes=6;InventoryTransactions=14;StockTransfers=12;StockTransferLines=6;StockParties=10;" & _
-    "StockDocuments=10;StockDocumentLines=6;StockNotes=15;StockNoteLines=9;SalesOrders=14;Quotations=16;QuotationLines=9;PurchaseOrders=11;PurchaseOrderLines=6;RepDays=17;RouteStops=8;RepVisits=11;RepPrices=5;SalesOrderLines=6;StockCounts=10;StockCountDetails=9;AuditLog=9;AuditChanges=7;LabelSettings=22;EInvoiceLog=15;OfficeSyncLog=12"
-Private Const EXPECTED_SEED_COUNTS As String = "Settings=1;Sequences=41;Roles=3;Permissions=55;RolePermissions=107;Employees=1;Screens=94;Categories=1;Units=8;PaymentMethods=4;Currencies=11;CurrencyRates=5;CashBoxes=2;Warehouses=1;Customers=1;SalaryTaxBrackets=7;ExpenseTypes=9;Accounts=90;JournalSourceTypes=39;TransactionTypes=17;StockParties=1;LabelSettings=1"
+    "PayrollRuns=12;PayrollLines=22;SalaryTaxBrackets=5;BankReconciliations=12;BankClearings=7;CustomerAllocations=6;InstallmentPlans=12;InstallmentLines=5;LoyaltyMoves=12;ProductSerials=13;ProductBatches=11;BatchMoves=11;LandedCosts=18;LandedCostCharges=6;LandedCostLines=13;ProductComponents=5;AssemblyOrders=13;AssemblyLines=8;EmployeeDocuments=9;EmployeeContracts=19;Attendance=14;SerialRepairs=13;" & _
+    "GiftCards=9;SupplierAllocations=6;ExpenseTypes=4;Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;Accounts=15;JournalSourceTypes=4;JournalEntries=16;JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;VatReturns=28;ManualEntries=13;ManualEntryLines=10;OpeningBalances=6;OpeningStock=7;TransactionTypes=6;InventoryTransactions=14;" & _
+    "StockTransfers=12;StockTransferLines=6;StockParties=10;StockDocuments=10;StockDocumentLines=6;StockNotes=15;StockNoteLines=9;SalesOrders=14;Quotations=16;QuotationLines=9;PurchaseOrders=11;PurchaseOrderLines=6;RepDays=17;RouteStops=8;RepVisits=11;RepPrices=5;SalesOrderLines=6;StockCounts=10;StockCountDetails=9;AuditLog=9;AuditChanges=7;LabelSettings=22;EInvoiceLog=15;OfficeSyncLog=12"
+Private Const EXPECTED_SEED_COUNTS As String = "Settings=1;Sequences=42;Roles=3;Permissions=56;RolePermissions=109;Employees=1;Screens=96;Categories=1;Units=8;PaymentMethods=4;Currencies=11;CurrencyRates=5;CashBoxes=2;Warehouses=1;Customers=1;SalaryTaxBrackets=7;ExpenseTypes=9;Accounts=90;JournalSourceTypes=39;TransactionTypes=17;StockParties=1;LabelSettings=1"
 
 Private m_db As DAO.Database
 Private m_pending As Collection
@@ -699,6 +699,9 @@ Private Sub CreateAllTables()
     CreateTable_ProductComponents
     CreateTable_AssemblyOrders
     CreateTable_AssemblyLines
+    CreateTable_EmployeeDocuments
+    CreateTable_EmployeeContracts
+    CreateTable_Attendance
     CreateTable_SerialRepairs
     CreateTable_GiftCards
     CreateTable_SupplierAllocations
@@ -917,6 +920,16 @@ Private Sub CreateTable_Settings()
              "", "", "¬Œ—  ‘€Ì· ·„Â«„ «·„ﬂ »", ""
     AddField tdf, "OfficeSyncLastResult", "TEXT", 255, False, "", _
              "", "", "‰ ÌÃ… ¬Œ—  ‘€Ì· ·„Â«„ «·„ﬂ »", "›«—€ = »·« „‘ﬂ·…"
+    AddField tdf, "HrWorkStart", "TEXT", 5, True, """08:00""", _
+             "", "", "»œ«Ì… «·œÊ«„", "”«⁄…:œﬁÌﬁ…° „À· 08:30∫ «· √ŒÌ— ÌıÕ”» „‰Â° Ê ›Õ’ ’Ì€ Â «·‘«‘… (docs/124)"
+    AddField tdf, "HrWorkEnd", "TEXT", 5, True, """17:00""", _
+             "", "", "‰Â«Ì… «·œÊ«„", "«·«‰’—«› «·„»ﬂ— Ê«·⁄„· «·≈÷«›Ì ÌıÕ”»«‰ „‰Â"
+    AddField tdf, "HrGraceMinutes", "INT", 0, True, "15", _
+             ">=0 And <=240", "„‰ 0 ≈·Ï 240 œﬁÌﬁ…", "”„«Õ «· √ŒÌ— (œﬁÌﬁ…)", ""
+    AddField tdf, "HrAlertDays", "INT", 0, True, "30", _
+             ">=0 And <=365", "„‰ 0 ≈·Ï 365 ÌÊ„«", "«· ‰»ÌÂ ﬁ»· «‰ Â«¡ «·ÊÀ«∆ﬁ Ê«·⁄ﬁÊœ (√Ì«„)", ""
+    AddField tdf, "HrSelfAttendance", "BOOL", 0, False, "True", _
+             "", "", "Ì”Ã¯· «·„ÊŸ› Õ÷Ê—Â Ê«‰’—«›Â »‰›”Â", ""
     AddIndex tdf, "PrimaryKey", "SettingID", True, True, False
     EndTable tdf, "≈⁄œ«œ«  «·„Õ·: ”Ã· Ê«Õœ ›ﬁÿ ÌÕ ÊÌ »Ì«‰«  «·„Õ· «·÷—Ì»Ì… Ê≈⁄œ«œ«  «· ‘€Ì·.", "", ""
 End Sub
@@ -3223,6 +3236,117 @@ Private Sub CreateTable_AssemblyLines()
     EndTable tdf, "„ﬂÊ‰«  √„— «· Ã„Ì⁄: «·„ﬂÊ‰«  «· Ì Ì’—›Â« √„— «· Ã„Ì⁄ (docs/123):  ı»‰Ï „‰ ﬁ«∆„… „ﬂÊ‰«  «·’‰› „« œ«„ «·√„— „”Êœ…° Ê ıÀ»  ⁄‰œ «· —ÕÌ· »„ Ê”ÿ  ﬂ·›… ﬂ· „ﬂÊ¯‰ ÌÊ„Â«.", "", ""
 End Sub
 
+Private Sub CreateTable_EmployeeDocuments()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "EmployeeDocuments") Then Exit Sub
+    AddField tdf, "DocumentID", "AUTO", 0, False, "", _
+             "", "", "—ﬁ„ œ«Œ·Ì", ""
+    AddField tdf, "EmployeeID", "LONG", 0, True, "", _
+             "", "", "«·„ÊŸ›", "»œÊ‰ ⁄·«ﬁ…: Ìı»ﬁÌ ›Â«—” ÃœÊ· «·„ÊŸ›Ì‰ (28 „‰ 32) ··ÊÕœ«  «· «·Ì…"
+    AddField tdf, "DocType", "TEXT", 15, True, "", _
+             "In (""IQAMA"",""NATIONAL_ID"",""PASSPORT"",""WORK_PERMIT"",""HEALTH_CARD"",""DRIVING"",""OTHER"")", "«·‰Ê⁄: ≈ﬁ«„…° ÂÊÌ… Êÿ‰Ì…° ÃÊ«“ ”›—° —Œ’… ⁄„·° ‘Â«œ… ’ÕÌ…° —Œ’… ﬁÌ«œ…° √Œ—Ï", "‰Ê⁄ «·ÊÀÌﬁ…", ""
+    AddField tdf, "DocNumber", "TEXT", 30, True, "", _
+             "", "", "—ﬁ„ «·ÊÀÌﬁ…", ""
+    AddField tdf, "IssueDate", "DATE", 0, False, "", _
+             "", "", " «—ÌŒ «·≈’œ«—", ""
+    AddField tdf, "ExpiryDate", "DATE", 0, False, "", _
+             "", "", " «—ÌŒ «·«‰ Â«¡", "›«—€ = ·«  ‰ ÂÌ"
+    AddField tdf, "IssuePlace", "TEXT", 50, False, "", _
+             "", "", "ÃÂ… «·≈’œ«—", ""
+    AddField tdf, "Notes", "TEXT", 255, False, "", _
+             "", "", "„·«ÕŸ« ", ""
+    AddField tdf, "CreatedAt", "DATETIME", 0, True, "Now()", _
+             "", "", " «—ÌŒ «·≈‰‘«¡", ""
+    AddIndex tdf, "PrimaryKey", "DocumentID", True, True, False
+    AddIndex tdf, "UX_EmployeeID_DocType_DocNumber", "EmployeeID,DocType,DocNumber", False, True, False
+    AddIndex tdf, "IX_ExpiryDate", "ExpiryDate", False, False, False
+    EndTable tdf, "ÊÀ«∆ﬁ «·„ÊŸ›Ì‰: ÂÊÌ… «·„ÊŸ› √Ê ≈ﬁ«„ Â √Ê ÃÊ«“Â √Ê —Œ’Â (docs/124): «·—ﬁ„ Ê «—ÌŒ «·≈’œ«— Ê«·«‰ Â«¡° ÊÌ‰»¯Â «·»—‰«„Ã ﬁ»· «‰ Â«∆Â« »√Ì«„ «· ‰»ÌÂ ›Ì «·≈⁄œ«œ« .", "", ""
+End Sub
+
+Private Sub CreateTable_EmployeeContracts()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "EmployeeContracts") Then Exit Sub
+    AddField tdf, "ContractID", "AUTO", 0, False, "", _
+             "", "", "—ﬁ„ œ«Œ·Ì", ""
+    AddField tdf, "ContractNumber", "TEXT", 20, True, "", _
+             "", "", "—ﬁ„ «·⁄ﬁœ", ""
+    AddField tdf, "EmployeeID", "LONG", 0, True, "", _
+             "", "", "«·„ÊŸ›", "»œÊ‰ ⁄·«ﬁ…: Ìı»ﬁÌ ›Â«—” ÃœÊ· «·„ÊŸ›Ì‰ (28 „‰ 32) ··ÊÕœ«  «· «·Ì…"
+    AddField tdf, "ContractType", "TEXT", 10, True, """FIXED""", _
+             "In (""FIXED"",""OPEN"")", "FIXED = „Õœœ «·„œ…° OPEN = €Ì— „Õœœ «·„œ…", "‰Ê⁄ «·⁄ﬁœ", ""
+    AddField tdf, "StartDate", "DATE", 0, True, "Date()", _
+             "", "", "»œ«Ì… «·⁄ﬁœ", ""
+    AddField tdf, "EndDate", "DATE", 0, False, "", _
+             "", "", "‰Â«Ì… «·⁄ﬁœ", "·«“„… ··⁄ﬁœ „Õœœ «·„œ…"
+    AddField tdf, "ProbationDays", "INT", 0, True, "90", _
+             ">=0 And <=365", "„‰ 0 ≈·Ï 365 ÌÊ„«", "› —… «· Ã—»… (√Ì«„)", ""
+    AddField tdf, "JobTitle", "TEXT", 50, False, "", _
+             "", "", "«·„”„Ï «·ÊŸÌ›Ì", ""
+    AddField tdf, "BasicSalary", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "«·—« » «·√”«”Ì", ""
+    AddField tdf, "HousingAllowance", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "»œ· «·”ﬂ‰", ""
+    AddField tdf, "TransportAllowance", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "»œ· «·‰ﬁ·", ""
+    AddField tdf, "OtherAllowance", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "»œ·«  √Œ—Ï", ""
+    AddField tdf, "Status", "TEXT", 10, True, """DRAFT""", _
+             "In (""DRAFT"",""ACTIVE"",""ENDED"")", "«·Õ«·…: „”Êœ… √Ê ”«—Ì √Ê „‰ ÂÚ", "«·Õ«·…", ""
+    AddField tdf, "ActivatedAt", "DATETIME", 0, False, "", _
+             "", "", " «—ÌŒ «· ›⁄Ì·", ""
+    AddField tdf, "EndedOn", "DATE", 0, False, "", _
+             "", "", " «—ÌŒ ≈‰Â«¡ «·⁄ﬁœ", ""
+    AddField tdf, "EndReason", "TEXT", 100, False, "", _
+             "", "", "”»» «·≈‰Â«¡", ""
+    AddField tdf, "Notes", "TEXT", 255, False, "", _
+             "", "", "„·«ÕŸ« ", ""
+    AddField tdf, "RecordedBy", "LONG", 0, False, "", _
+             "", "", "”Ã¯·Â", "»œÊ‰ ⁄·«ﬁ…"
+    AddField tdf, "CreatedAt", "DATETIME", 0, True, "Now()", _
+             "", "", " «—ÌŒ «·≈‰‘«¡", ""
+    AddIndex tdf, "PrimaryKey", "ContractID", True, True, False
+    AddIndex tdf, "UX_ContractNumber", "ContractNumber", False, True, False
+    AddIndex tdf, "IX_EmployeeID", "EmployeeID", False, False, False
+    EndTable tdf, "⁄ﬁÊœ «·„ÊŸ›Ì‰: ⁄ﬁœ ⁄„· «·„ÊŸ› (docs/124): „Õœœ «·„œ… √Ê €Ì— „Õœœ° »œ«Ì Â Ê‰Â«Ì Â Ê› —… «· Ã—»… Ê«·„”„Ï Ê«·—« » Ê«·»œ·« . «·„”Êœ…  ı›⁄Û¯· ›Ì’»Õ «·⁄ﬁœ ”«—Ì«° ÊÌı‰ﬁ· —« »Â Ê»œ·« Â ≈·Ï »Ì«‰«  «·„ÊŸ› („”Ì— «·—Ê« »)° ÊÌ‰ ÂÌ «·⁄ﬁœ «·”«—Ì ﬁ»·Â ( ÃœÌœ)∫ À„ Ìı‰ÂÏ «·⁄ﬁœ » «—ÌŒ Ê”»».", "", ""
+End Sub
+
+Private Sub CreateTable_Attendance()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "Attendance") Then Exit Sub
+    AddField tdf, "AttendanceID", "AUTO", 0, False, "", _
+             "", "", "—ﬁ„ œ«Œ·Ì", ""
+    AddField tdf, "EmployeeID", "LONG", 0, True, "", _
+             "", "", "«·„ÊŸ›", "»œÊ‰ ⁄·«ﬁ…: Ìı»ﬁÌ ›Â«—” ÃœÊ· «·„ÊŸ›Ì‰ (28 „‰ 32) ··ÊÕœ«  «· «·Ì…"
+    AddField tdf, "WorkDate", "DATE", 0, True, "Date()", _
+             "", "", "«·ÌÊ„", ""
+    AddField tdf, "Status", "TEXT", 10, True, """PRESENT""", _
+             "In (""PRESENT"",""ABSENT"",""LEAVE"")", "«·Õ«·…: Õ«÷— √Ê €«∆» √Ê ≈Ã«“…", "Õ«·… «·ÌÊ„", ""
+    AddField tdf, "CheckIn", "DATETIME", 0, False, "", _
+             "", "", "Êﬁ  «·Õ÷Ê—", ""
+    AddField tdf, "CheckOut", "DATETIME", 0, False, "", _
+             "", "", "Êﬁ  «·«‰’—«›", ""
+    AddField tdf, "WorkedMinutes", "INT", 0, True, "0", _
+             "", "", "œﬁ«∆ﬁ «·⁄„·", ""
+    AddField tdf, "LateMinutes", "INT", 0, True, "0", _
+             "", "", "œﬁ«∆ﬁ «· √ŒÌ—", ""
+    AddField tdf, "EarlyMinutes", "INT", 0, True, "0", _
+             "", "", "œﬁ«∆ﬁ «·«‰’—«› «·„»ﬂ—", ""
+    AddField tdf, "OvertimeMinutes", "INT", 0, True, "0", _
+             "", "", "œﬁ«∆ﬁ «·⁄„· «·≈÷«›Ì", ""
+    AddField tdf, "Source", "TEXT", 10, True, """MANUAL""", _
+             "In (""SELF"",""MANUAL"")", "SELF = «·„ÊŸ› »‰›”Â° MANUAL = „”ƒÊ· «·„Ê«—œ «·»‘—Ì…", "ÿ—Ìﬁ… «· ”ÃÌ·", ""
+    AddField tdf, "Notes", "TEXT", 100, False, "", _
+             "", "", "„·«ÕŸ« ", ""
+    AddField tdf, "RecordedBy", "LONG", 0, False, "", _
+             "", "", "”Ã¯·Â", "»œÊ‰ ⁄·«ﬁ…"
+    AddField tdf, "CreatedAt", "DATETIME", 0, True, "Now()", _
+             "", "", " «—ÌŒ «·≈‰‘«¡", ""
+    AddIndex tdf, "PrimaryKey", "AttendanceID", True, True, False
+    AddIndex tdf, "UX_EmployeeID_WorkDate", "EmployeeID,WorkDate", False, True, False
+    AddIndex tdf, "IX_WorkDate", "WorkDate", False, False, False
+    EndTable tdf, "«·Õ÷Ê— Ê«·«‰’—«›: ÌÊ„ ⁄„· «·„ÊŸ› (docs/124): Õ«÷— »Êﬁ Ì «·Õ÷Ê— Ê«·«‰’—«›° √Ê €«∆»° √Ê ≈Ã«“…. œﬁ«∆ﬁ «·⁄„· Ê«· √ŒÌ— Ê«·«‰’—«› «·„»ﬂ— Ê«·⁄„· «·≈÷«›Ì  ıÕ”» ⁄‰œ «·Õ›Ÿ „‰ «·œÊ«„ Ê”„«Õ «· √ŒÌ— ›Ì «·≈⁄œ«œ« . ”Ã· Ê«Õœ ··„ÊŸ› ›Ì «·ÌÊ„.", "", ""
+End Sub
+
 Private Sub CreateTable_SerialRepairs()
     Dim tdf As DAO.TableDef
     If Not BeginTable(tdf, "SerialRepairs") Then Exit Sub
@@ -4731,6 +4855,7 @@ Private Sub Seed_Sequences()
     SeedRow "[SequenceName] = 'GIFT_CARD'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('GIFT_CARD', 'GC-', 1, 6, '»ÿ«ﬁ«  «·Âœ«Ì«')"
     SeedRow "[SequenceName] = 'LANDED_COST'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('LANDED_COST', 'LC-', 1, 6, ' ﬂ«·Ì› «·«” Ì—«œ ⁄·Ï ›Ê« Ì— «·‘—«¡')"
     SeedRow "[SequenceName] = 'ASSEMBLY'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ASSEMBLY', 'ASM-', 1, 6, '√Ê«„— «· Ã„Ì⁄ Ê«· ’‰Ì⁄')"
+    SeedRow "[SequenceName] = 'HR_CONTRACT'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('HR_CONTRACT', 'HRC-', 1, 6, '⁄ﬁÊœ «·„ÊŸ›Ì‰')"
     SeedRow "[SequenceName] = 'REP_DAY'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('REP_DAY', 'RD-', 1, 6, '√Ì«„ «·„‰œÊ»Ì‰ («·»Ì⁄ „‰ «·”Ì«—…)')"
     SeedRow "[SequenceName] = 'PRODUCT_CODE'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('PRODUCT_CODE', 'P', 1, 5, '√ﬂÊ«œ «·„‰ Ã« ')"
     SeedRow "[SequenceName] = 'ZATCA_ICV'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ZATCA_ICV', Null, 1, 0, '⁄œ¯«œ ICV ·„” ‰œ«  ›« Ê—…')"
@@ -4748,7 +4873,7 @@ Private Sub Seed_Sequences()
     SeedRow "[SequenceName] = 'DEPRECIATION'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('DEPRECIATION', 'DEP-', 1, 6, 'ﬁÌÊœ «·≈Â·«ﬂ «·‘Â—Ì…')"
     SeedRow "[SequenceName] = 'ASSET_REVAL'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ASSET_REVAL', 'AR-', 1, 5, '≈⁄«œ…  ﬁÌÌ„ «·√’Ê· «·À«» …')"
     SeedRow "[SequenceName] = 'ASSET_TRANSFER'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ASSET_TRANSFER', 'AT-', 1, 5, '‰ﬁ· «·√’Ê· «·À«» … »Ì‰ „—«ﬂ“ «· ﬂ·›…')"
-    EndSeed "Sequences", 41
+    EndSeed "Sequences", 42
 End Sub
 
 Private Sub Seed_Roles()
@@ -4803,6 +4928,7 @@ Private Sub Seed_Permissions()
     If SeedRow("[PermissionKey] = 'FIXED_ASSETS'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('FIXED_ASSETS', '«·√’Ê· «·À«» … Ê«·≈Â·«ﬂ', '«·Õ”«»« ', 79)") Then GrantNewPermission "FIXED_ASSETS", "1,2"
     If SeedRow("[PermissionKey] = 'PAYROLL'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('PAYROLL', '„”Ì— «·—Ê« »: «·≈⁄œ«œ Ê«· —ÕÌ· Ê«·’—›', '«·Õ”«»« ', 80)") Then GrantNewPermission "PAYROLL", "1,2"
     If SeedRow("[PermissionKey] = 'BUDGET'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('BUDGET', '«·„Ê«“‰… «· ﬁœÌ—Ì…: «·≈⁄œ«œ Ê«·„ﬁ«—‰… »«·›⁄·Ì', '«·Õ”«»« ', 81)") Then GrantNewPermission "BUDGET", "1,2"
+    If SeedRow("[PermissionKey] = 'HR'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('HR', '«·„Ê«—œ «·»‘—Ì…: ÊÀ«∆ﬁ «·„ÊŸ›Ì‰ Ê⁄ﬁÊœÂ„ Ê«·Õ÷Ê— Ê«·«‰’—«›', '«·Õ”«»« ', 82)") Then GrantNewPermission "HR", "1,2"
     If SeedRow("[PermissionKey] = 'CURRENCIES'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('CURRENCIES', '«·⁄„·«  Ê√”⁄«—Â«', '«·Õ”«»« ', 84)") Then GrantNewPermission "CURRENCIES", "1,2"
     If SeedRow("[PermissionKey] = 'OPENING_BALANCES'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('OPENING_BALANCES', '√—’œ… »œ«Ì… «· ‘€Ì·:  «—ÌŒÂ« Ê√—’œ… «·Õ”«»«  Ê«·⁄„·«¡ Ê«·„Ê—œÌ‰ Ê«·’‰«œÌﬁ Ê«·»‰Êﬂ Ê«·„Œ“Ê‰', '«·Õ”«»« ', 85)") Then GrantNewPermission "OPENING_BALANCES", "1,2"
     If SeedRow("[PermissionKey] = 'SALES_REPS'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('SALES_REPS', '«·„‰œÊ»Ì‰: «·»Ì«‰«  Ê«·√Âœ«› Ê«·⁄„Ê·«  Ê ﬁ«—Ì—Â„', '«·„»Ì⁄« ', 15)") Then GrantNewPermission "SALES_REPS", "1,2"
@@ -4816,7 +4942,7 @@ Private Sub Seed_Permissions()
     If SeedRow("[PermissionKey] = 'OFFICE_SYNC'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('OFFICE_SYNC', '„Â«„ «·„ﬂ »:  ÕœÌÀ «·ﬁÌÊœ Ê≈—”«· «·›Ê« Ì— «·≈·ﬂ —Ê‰Ì… ·„” ‰œ«  «·ÊÌ» Ê‰ﬁ«ÿ «·»Ì⁄', '«·‰Ÿ«„', 85)") Then GrantNewPermission "OFFICE_SYNC", "1"
     If SeedRow("[PermissionKey] = 'AUDIT_LOG'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('AUDIT_LOG', '”Ã· «· œﬁÌﬁ: „‰ √÷«› √Ê ⁄œ¯· √Ê Õ–›° Ê«·ﬁÌ„ ﬁ»· Ê»⁄œ', '«·‰Ÿ«„', 83)") Then GrantNewPermission "AUDIT_LOG", "1"
     If SeedRow("[PermissionKey] = 'EINVOICE'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('EINVOICE', '«·›« Ê—… «·≈·ﬂ —Ê‰Ì…: «·„ «»⁄… Ê≈⁄«œ… «·≈—”«·', '«·„»Ì⁄« ', 16)") Then GrantNewPermission "EINVOICE", "1,2"
-    EndSeed "Permissions", 55
+    EndSeed "Permissions", 56
 End Sub
 
 Private Sub Seed_RolePermissions()
@@ -4863,6 +4989,7 @@ Private Sub Seed_RolePermissions()
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'FIXED_ASSETS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'PAYROLL')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'BUDGET')"
+    ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'HR')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'CURRENCIES')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'OPENING_BALANCES')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'SALES_REPS')"
@@ -4916,6 +5043,7 @@ Private Sub Seed_RolePermissions()
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'FIXED_ASSETS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'PAYROLL')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'BUDGET')"
+    ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'HR')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'CURRENCIES')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'OPENING_BALANCES')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'SALES_REPS')"
@@ -4928,7 +5056,7 @@ Private Sub Seed_RolePermissions()
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CUSTOMERS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CUSTOMER_PAYMENTS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CASH_CLOSING')"
-    EndSeed "RolePermissions", 107
+    EndSeed "RolePermissions", 109
 End Sub
 
 Private Sub Seed_Employees()
@@ -5032,8 +5160,10 @@ Private Sub Seed_Screens()
     SeedRow "[ScreenName] = 'frmBatches'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmBatches', '«· ‘€Ì·«  Ê Ê«—ÌŒ «·«‰ Â«¡', '«·„Œ“Ê‰', 910, 'BATCHES', True, True, True)"
     SeedRow "[ScreenName] = 'frmLandedCosts'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmLandedCosts', ' ﬂ«·Ì› «·«” Ì—«œ', '«·„‘ —Ì« ', 920, 'LANDED_COSTS', True, True, True)"
     SeedRow "[ScreenName] = 'frmAssembly'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmAssembly', '«· Ã„Ì⁄ Ê«· ’‰Ì⁄', '«·„Œ“Ê‰', 930, 'ASSEMBLY', True, True, True)"
-    SeedRow "[ScreenName] = 'frmProductVariants'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmProductVariants', '«·„ﬁ«”«  Ê«·√·Ê«‰', '«·„Œ“Ê‰', 940, 'PRODUCTS', True, True, False)"
-    EndSeed "Screens", 94
+    SeedRow "[ScreenName] = 'frmHR'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmHR', '«·„Ê«—œ «·»‘—Ì…: «·ÊÀ«∆ﬁ Ê«·⁄ﬁÊœ', '«·Õ”«»« ', 940, 'HR', True, True, True)"
+    SeedRow "[ScreenName] = 'frmAttendance'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmAttendance', '«·Õ÷Ê— Ê«·«‰’—«›', '«·Õ”«»« ', 950, 'HR', True, True, True)"
+    SeedRow "[ScreenName] = 'frmProductVariants'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmProductVariants', '«·„ﬁ«”«  Ê«·√·Ê«‰', '«·„Œ“Ê‰', 960, 'PRODUCTS', True, True, False)"
+    EndSeed "Screens", 96
 End Sub
 
 Private Sub Seed_Categories()
@@ -5568,6 +5698,7 @@ Private Sub SeedEnglishNames()
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Batches, expiry dates and write-offs' WHERE [PermissionKey] = 'BATCHES' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Landed costs: spread over the purchase lines and posted' WHERE [PermissionKey] = 'LANDED_COSTS' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Assembly and manufacturing: bills of materials and assembly orders' WHERE [PermissionKey] = 'ASSEMBLY' AND [PermissionNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Human resources: employee documents, contracts and attendance' WHERE [PermissionKey] = 'HR' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase invoices' WHERE [PermissionKey] = 'PURCHASES' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase returns' WHERE [PermissionKey] = 'PURCHASE_RETURN' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = 'PURCHASE_ORDERS' AND [PermissionNameEn] Is Null", dbFailOnError
@@ -5647,6 +5778,8 @@ Private Sub SeedEnglishNames()
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Batches and expiry dates' WHERE [ScreenName] = 'frmBatches' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Landed costs' WHERE [ScreenName] = 'frmLandedCosts' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Assembly and manufacturing' WHERE [ScreenName] = 'frmAssembly' AND [ScreenTitleEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Human resources: documents and contracts' WHERE [ScreenName] = 'frmHR' AND [ScreenTitleEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Attendance' WHERE [ScreenName] = 'frmAttendance' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Sizes and colours' WHERE [ScreenName] = 'frmProductVariants' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Stock and manual moves' WHERE [ScreenName] = 'frmInventory' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Stock count' WHERE [ScreenName] = 'frmStockCount' AND [ScreenTitleEn] Is Null", dbFailOnError

@@ -126,8 +126,8 @@ def rate(name, caption, default=None, rule=">=0 And <1",
                  rule_text=rule_text)
 
 
-def date_(name, caption, required=True, default="Date()"):
-    return Field(name, "DATE", caption, required=required, default=default)
+def date_(name, caption, required=True, default="Date()", note=""):
+    return Field(name, "DATE", caption, required=required, default=default, note=note)
 
 
 def datetime_(name, caption, required=False, default=None, note=""):
@@ -358,6 +358,16 @@ TABLES: List[Table] = [
                  rule=">=0 And <=1440", rule_text="من 0 إلى 1440 دقيقة؛ 0 = يدويًا فقط"),
             datetime_("OfficeSyncLastAt", "آخر تشغيل لمهام المكتب"),
             text("OfficeSyncLastResult", 255, "نتيجة آخر تشغيل لمهام المكتب", note="فارغ = بلا مشكلة"),
+            # human resources (docs/124): the working day and the expiry alert
+            text("HrWorkStart", 5, "بداية الدوام", required=True, default='"08:00"',
+                 note="ساعة:دقيقة، مثل 08:30؛ التأخير يُحسب منه، وتفحص صيغته الشاشة (docs/124)"),
+            text("HrWorkEnd", 5, "نهاية الدوام", required=True, default='"17:00"',
+                 note="الانصراف المبكر والعمل الإضافي يُحسبان منه"),
+            int_("HrGraceMinutes", "سماح التأخير (دقيقة)", required=True, default="15", rule=">=0 And <=240",
+                 rule_text="من 0 إلى 240 دقيقة"),
+            int_("HrAlertDays", "التنبيه قبل انتهاء الوثائق والعقود (أيام)", required=True, default="30", rule=">=0 And <=365",
+                 rule_text="من 0 إلى 365 يومًا"),
+            bool_("HrSelfAttendance", "يسجّل الموظف حضوره وانصرافه بنفسه", "True"),
         ],
         pk=["SettingID"],
         seed_columns=["SettingID", "StoreName", "CountryCode", "VATRate", "PricesIncludeVAT",
@@ -406,6 +416,7 @@ TABLES: List[Table] = [
             ("GIFT_CARD", "GC-", 1, 6, "بطاقات الهدايا"),
             ("LANDED_COST", "LC-", 1, 6, "تكاليف الاستيراد على فواتير الشراء"),
             ("ASSEMBLY", "ASM-", 1, 6, "أوامر التجميع والتصنيع"),
+            ("HR_CONTRACT", "HRC-", 1, 6, "عقود الموظفين"),
             ("REP_DAY", "RD-", 1, 6, "أيام المندوبين (البيع من السيارة)"),
             ("PRODUCT_CODE", "P", 1, 5, "أكواد المنتجات"),
             ("ZATCA_ICV", None, 1, 0, "عدّاد ICV لمستندات فاتورة"),
@@ -503,6 +514,7 @@ TABLES: List[Table] = [
             ("FIXED_ASSETS", "الأصول الثابتة والإهلاك", "الحسابات", 79),
             ("PAYROLL", "مسير الرواتب: الإعداد والترحيل والصرف", "الحسابات", 80),
             ("BUDGET", "الموازنة التقديرية: الإعداد والمقارنة بالفعلي", "الحسابات", 81),
+            ("HR", "الموارد البشرية: وثائق الموظفين وعقودهم والحضور والانصراف", "الحسابات", 82),
             ("CURRENCIES", "العملات وأسعارها", "الحسابات", 84),
             ("OPENING_BALANCES", "أرصدة بداية التشغيل: تاريخها وأرصدة الحسابات والعملاء والموردين والصناديق والبنوك والمخزون",
              "الحسابات", 85),
@@ -2102,6 +2114,89 @@ TABLES: List[Table] = [
     ),
 
     Table(
+        "EmployeeDocuments", "وثائق الموظفين",
+        "هوية الموظف أو إقامته أو جوازه أو رخصه (docs/124): الرقم وتاريخ الإصدار والانتهاء، وينبّه البرنامج قبل انتهائها "
+        "بأيام التنبيه في الإعدادات.",
+        [
+            auto("DocumentID", "رقم داخلي"),
+            long_("EmployeeID", "الموظف", required=True,
+                  note="بدون علاقة: يُبقي فهارس جدول الموظفين (28 من 32) للوحدات التالية"),
+            text("DocType", 15, "نوع الوثيقة", required=True,
+                 rule='In ("IQAMA","NATIONAL_ID","PASSPORT","WORK_PERMIT","HEALTH_CARD","DRIVING","OTHER")',
+                 rule_text="النوع: إقامة، هوية وطنية، جواز سفر، رخصة عمل، شهادة صحية، رخصة قيادة، أخرى"),
+            text("DocNumber", 30, "رقم الوثيقة", required=True),
+            date_("IssueDate", "تاريخ الإصدار", required=False, default=None),
+            date_("ExpiryDate", "تاريخ الانتهاء", required=False, default=None, note="فارغ = لا تنتهي"),
+            text("IssuePlace", 50, "جهة الإصدار"),
+            text("Notes", 255, "ملاحظات"),
+            created_at(),
+        ],
+        pk=["DocumentID"],
+        indexes=[ux("EmployeeID", "DocType", "DocNumber"), ix("ExpiryDate")],
+    ),
+
+    Table(
+        "EmployeeContracts", "عقود الموظفين",
+        "عقد عمل الموظف (docs/124): محدد المدة أو غير محدد، بدايته ونهايته وفترة التجربة والمسمى والراتب والبدلات. "
+        "المسودة تُفعَّل فيصبح العقد ساريًا، ويُنقل راتبه وبدلاته إلى بيانات الموظف (مسير الرواتب)، وينتهي العقد الساري قبله "
+        "(تجديد)؛ ثم يُنهى العقد بتاريخ وسبب.",
+        [
+            auto("ContractID", "رقم داخلي"),
+            text("ContractNumber", 20, "رقم العقد", required=True),
+            long_("EmployeeID", "الموظف", required=True,
+                  note="بدون علاقة: يُبقي فهارس جدول الموظفين (28 من 32) للوحدات التالية"),
+            text("ContractType", 10, "نوع العقد", required=True, default='"FIXED"', rule='In ("FIXED","OPEN")',
+                 rule_text="FIXED = محدد المدة، OPEN = غير محدد المدة"),
+            date_("StartDate", "بداية العقد"),
+            date_("EndDate", "نهاية العقد", required=False, default=None, note="لازمة للعقد محدد المدة"),
+            int_("ProbationDays", "فترة التجربة (أيام)", required=True, default="90", rule=">=0 And <=365",
+                 rule_text="من 0 إلى 365 يومًا"),
+            text("JobTitle", 50, "المسمى الوظيفي"),
+            money("BasicSalary", "الراتب الأساسي"),
+            money("HousingAllowance", "بدل السكن"),
+            money("TransportAllowance", "بدل النقل"),
+            money("OtherAllowance", "بدلات أخرى"),
+            text("Status", 10, "الحالة", required=True, default='"DRAFT"', rule='In ("DRAFT","ACTIVE","ENDED")',
+                 rule_text="الحالة: مسودة أو ساري أو منتهٍ"),
+            datetime_("ActivatedAt", "تاريخ التفعيل"),
+            date_("EndedOn", "تاريخ إنهاء العقد", required=False, default=None),
+            text("EndReason", 100, "سبب الإنهاء"),
+            text("Notes", 255, "ملاحظات"),
+            long_("RecordedBy", "سجّله", note="بدون علاقة"),
+            created_at(),
+        ],
+        pk=["ContractID"],
+        indexes=[ux("ContractNumber"), ix("EmployeeID")],
+    ),
+
+    Table(
+        "Attendance", "الحضور والانصراف",
+        "يوم عمل الموظف (docs/124): حاضر بوقتي الحضور والانصراف، أو غائب، أو إجازة. دقائق العمل والتأخير والانصراف المبكر "
+        "والعمل الإضافي تُحسب عند الحفظ من الدوام وسماح التأخير في الإعدادات. سجل واحد للموظف في اليوم.",
+        [
+            auto("AttendanceID", "رقم داخلي"),
+            long_("EmployeeID", "الموظف", required=True,
+                  note="بدون علاقة: يُبقي فهارس جدول الموظفين (28 من 32) للوحدات التالية"),
+            date_("WorkDate", "اليوم"),
+            text("Status", 10, "حالة اليوم", required=True, default='"PRESENT"', rule='In ("PRESENT","ABSENT","LEAVE")',
+                 rule_text="الحالة: حاضر أو غائب أو إجازة"),
+            datetime_("CheckIn", "وقت الحضور"),
+            datetime_("CheckOut", "وقت الانصراف"),
+            int_("WorkedMinutes", "دقائق العمل", required=True, default="0"),
+            int_("LateMinutes", "دقائق التأخير", required=True, default="0"),
+            int_("EarlyMinutes", "دقائق الانصراف المبكر", required=True, default="0"),
+            int_("OvertimeMinutes", "دقائق العمل الإضافي", required=True, default="0"),
+            text("Source", 10, "طريقة التسجيل", required=True, default='"MANUAL"', rule='In ("SELF","MANUAL")',
+                 rule_text="SELF = الموظف بنفسه، MANUAL = مسؤول الموارد البشرية"),
+            text("Notes", 100, "ملاحظات"),
+            long_("RecordedBy", "سجّله", note="بدون علاقة"),
+            created_at(),
+        ],
+        pk=["AttendanceID"],
+        indexes=[ux("EmployeeID", "WorkDate"), ix("WorkDate")],
+    ),
+
+    Table(
         "SerialRepairs", "طلبات الصيانة",
         "قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة "
         "عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.",
@@ -3343,6 +3438,8 @@ SCREEN_LIST = [
     ("frmBatches", "التشغيلات وتواريخ الانتهاء", "المخزون", "BATCHES", True, True, True),
     ("frmLandedCosts", "تكاليف الاستيراد", "المشتريات", "LANDED_COSTS", True, True, True),
     ("frmAssembly", "التجميع والتصنيع", "المخزون", "ASSEMBLY", True, True, True),
+    ("frmHR", "الموارد البشرية: الوثائق والعقود", "الحسابات", "HR", True, True, True),
+    ("frmAttendance", "الحضور والانصراف", "الحسابات", "HR", True, True, True),
     ("frmProductVariants", "المقاسات والألوان", "المخزون", "PRODUCTS", True, True, False),
 ]
 

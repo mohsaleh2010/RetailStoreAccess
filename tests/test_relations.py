@@ -95,7 +95,8 @@ class RelationDefinitionTests(unittest.TestCase):
         # which has no index left for a relationship (docs/123)
         self.assertEqual({t.name for t in TABLES} - connected,
                          {"Sequences", "LabelSettings", "PeriodClosings", "EInvoiceLog", "FiscalPeriods", "OfficeSyncLog",
-                          "SalaryTaxBrackets", "ProductComponents"})
+                          "SalaryTaxBrackets", "ProductComponents",
+                          "EmployeeDocuments", "EmployeeContracts", "Attendance"})
 
     def test_attribute_values(self):
         by_name = {r.name: r for r in self.rels}

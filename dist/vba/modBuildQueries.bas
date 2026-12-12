@@ -26,15 +26,15 @@ Private Const QUERY_NAMES As String = "qryLocAccounts1,qryLocAccounts,qryLocPaym
     "ductsQuery,StockByCategoryQuery,StockCountQuery,qryCustomerOpening,qrySupplierOpening,qryOpeningAccountLines,qryOpeningTotals,qryCustomerLedger,qryCustomerLedgerTotals,CustomerBalanceQuery,CustomersWithDebtQuery,CustomerStatementQuery,qrySupplierLedger,qrySupplierLedgerTotals,SupplierBalanceQuery,qrySupplierFxMoves,qryLatestRateDates,qryLatestRates,qrySupplierFxTotals,SupplierFxBalanceQuery,Suppli" & _
     "erStatementQuery,qryCustomerAllocSums,qryCustomerPaymentFree,qryCustomerInvoiceAlloc,qryCustomerInvoiceReturns,qryCustomerInvoiceFree,qrySupplierAllocSums,qrySupplierPaymentFree,qrySupplierInvoiceAlloc,qrySupplierInvoiceReturns,qrySupplierInvoiceFree,qryAgingDebits,qryAgingCredits,qryAgingAllocations,qryInstallmentUpTo,qryInstallmentPlanPaid,qryInstallmentStatus,qryInstallmentPlanDue,InstallmentPl" & _
     "anQuery,InstallmentScheduleQuery,InstallmentLateQuery,qryLoyaltyReturns,qryLoyaltyBalance,LoyaltyBalanceQuery,GiftCardQuery,qrySerialSaleLines,qrySerialSoldCount,SerialsMissingQuery,SerialListQuery,SerialRepairQuery,VariantStockQuery,qryBatchBalance,qryBatchState,BatchListQuery,BatchStockQuery,NearExpiryQuery,qryBatchFirstReceived,qryBatchSaleTaken,qryBatchSaleLines,qryBatchReturnBack,BatchMoveQue" & _
-    "ry,BatchesMissingQuery,qryLandedCostStock,qryLandedCostStockTotal,LandedCostListQuery,LandedCostChargeQuery,LandedCostLineQuery,LandedCostReportQuery,LandedCostItemsQuery,ProductComponentQuery,AssemblyListQuery,AssemblyLineQuery,AssemblyReportQuery,ExpensesQuery,ExpensesByTypeQuery,qryProfitSales,qryProfitAdjustments,qryProfitExpenses,ProfitQuery,qryVatOutput,qryVatInputPurchases,qryVatInputExpens" & _
-    "es,VatSummaryQuery,qryVatReturnLines,qryVatReturnTotals,qryVatReturnHead,VatReturnQuery,VatReturnQueryEG,DashboardQuery,qryRepDocs,qryRepPeriodTotals,qryRepTargetTotals,qryRepCommissionPaid,qryRepCommissionPosted,RepPerformanceQuery,RepCustomersQuery,RepCommissionBalanceQuery,CommissionSheetQuery,qryIndicatorLines,FinancialIndicatorsQuery,qryDashboardTopProducts,qryEInvoiceDocs,EInvoiceReportQuery" & _
-    ",qrySalesDocPrint,qryPurchaseDocPrint,qryVoucherPrint,qryCashMovements,qryCashBoxTotals,CashBoxBalanceQuery,CashStatementQuery,qryCashDays,qryCashDayOpening,CashDailyQuery,qryCashBoxMoves,qryCashBoxDays,qryCashBoxDayOpening,qryCashBoxDayClosings,CashDayBookQuery,CashClosingsQuery,qryCashClosingPrint,qryCashVoucherPrint,qrySaleCost,qryReturnCost,qryStockCountValue,qryStockTransferValue,qryStockNote" & _
-    "Value,qryInvoicedNotes,NotesNotInvoicedQuery,qryOrderLineNotes,qrySalesOrderLineStatus,qryReservedStock,ReservedStockQuery,PendingOrdersQuery,qryPurchaseOrderLineNotes,qryPurchaseOrderLineStatus,qryOnOrderStock,PurchaseSuggestQuery,PendingPurchaseOrdersQuery,QuotationListQuery,qryQuotationPrint,qryRepDayStock,qryRepDaySales,qryRepDayReturns,qryRepDayCollections,RepDaySummaryQuery,RepVisitListQuery" & _
-    ",RouteExecutionQuery,PriceListQuery,RepVanStockQuery,qryJournalStockTransfer,qryJournalStockNote,TransfersInTransitQuery,qryStockPartyAccounts,qryStockDocumentValue,qryJournalStockDocument,qryJournalSale,qryJournalSalesReturn,qryJournalPurchase,qryJournalPurchaseReturn,qryJournalPayments,qryJournalExpense,qryJournalCashVoucher,qryJournalStock,qryJournalOpening,qryManualEntryLines,qryJournalManual," & _
-    "qryYearCloseLines,qryJournalYearClose,qryJournalVatReturn,qryJournalCheque,qryAssetRevalTotals,qryAssetLastReval,qryAssetFirstCenter,qryJournalAsset,qryJournalAssetReval,qryJournalAssetTransfer,qryJournalRepShortage,qryJournalLandedCost,qryDepreciationLines,qryJournalDepreciation,qryPayrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBank" & _
-    "Tx,qryBankItemSums,qryBankItems,qryBankTotals,BankBalanceQuery,qryAssetDepTotals,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals,AdvanceBalanceQuery,PayrollSheetQuery,InsuranceContributionsQuery,SalaryTaxQuery,ChequesQuery,JournalLinesQuery,qryJournalEntryPrint,qryTrialBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollu" & _
-    "p,TrialBalanceTreeQuery,qryIncomeMoves,qryCompareMoves,qryIncomeAccounts,IncomeStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCenterProfitQuery,CostCenterAccountsQuery,qryBudgetMonths,qryBudgetPlanned,qryBudgetActual,BudgetVsActualQuery,qryBalanceAt,qryBalanceCompare,qryBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,Account" & _
-    "TreeQuery,qrySalesInvoiceLineTotals,qryPurchaseInvoiceLineTotals,qrySalesReturnedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
+    "ry,BatchesMissingQuery,qryLandedCostStock,qryLandedCostStockTotal,LandedCostListQuery,LandedCostChargeQuery,LandedCostLineQuery,LandedCostReportQuery,LandedCostItemsQuery,ProductComponentQuery,AssemblyListQuery,AssemblyLineQuery,AssemblyReportQuery,qryEmployeeDocState,EmployeeDocQuery,ContractListQuery,HrExpiringQuery,AttendanceListQuery,AttendanceSummaryQuery,ExpensesQuery,ExpensesByTypeQuery,qry" & _
+    "ProfitSales,qryProfitAdjustments,qryProfitExpenses,ProfitQuery,qryVatOutput,qryVatInputPurchases,qryVatInputExpenses,VatSummaryQuery,qryVatReturnLines,qryVatReturnTotals,qryVatReturnHead,VatReturnQuery,VatReturnQueryEG,DashboardQuery,qryRepDocs,qryRepPeriodTotals,qryRepTargetTotals,qryRepCommissionPaid,qryRepCommissionPosted,RepPerformanceQuery,RepCustomersQuery,RepCommissionBalanceQuery,Commissio" & _
+    "nSheetQuery,qryIndicatorLines,FinancialIndicatorsQuery,qryDashboardTopProducts,qryEInvoiceDocs,EInvoiceReportQuery,qrySalesDocPrint,qryPurchaseDocPrint,qryVoucherPrint,qryCashMovements,qryCashBoxTotals,CashBoxBalanceQuery,CashStatementQuery,qryCashDays,qryCashDayOpening,CashDailyQuery,qryCashBoxMoves,qryCashBoxDays,qryCashBoxDayOpening,qryCashBoxDayClosings,CashDayBookQuery,CashClosingsQuery,qryCa" & _
+    "shClosingPrint,qryCashVoucherPrint,qrySaleCost,qryReturnCost,qryStockCountValue,qryStockTransferValue,qryStockNoteValue,qryInvoicedNotes,NotesNotInvoicedQuery,qryOrderLineNotes,qrySalesOrderLineStatus,qryReservedStock,ReservedStockQuery,PendingOrdersQuery,qryPurchaseOrderLineNotes,qryPurchaseOrderLineStatus,qryOnOrderStock,PurchaseSuggestQuery,PendingPurchaseOrdersQuery,QuotationListQuery,qryQuota" & _
+    "tionPrint,qryRepDayStock,qryRepDaySales,qryRepDayReturns,qryRepDayCollections,RepDaySummaryQuery,RepVisitListQuery,RouteExecutionQuery,PriceListQuery,RepVanStockQuery,qryJournalStockTransfer,qryJournalStockNote,TransfersInTransitQuery,qryStockPartyAccounts,qryStockDocumentValue,qryJournalStockDocument,qryJournalSale,qryJournalSalesReturn,qryJournalPurchase,qryJournalPurchaseReturn,qryJournalPaymen" & _
+    "ts,qryJournalExpense,qryJournalCashVoucher,qryJournalStock,qryJournalOpening,qryManualEntryLines,qryJournalManual,qryYearCloseLines,qryJournalYearClose,qryJournalVatReturn,qryJournalCheque,qryAssetRevalTotals,qryAssetLastReval,qryAssetFirstCenter,qryJournalAsset,qryJournalAssetReval,qryJournalAssetTransfer,qryJournalRepShortage,qryJournalLandedCost,qryDepreciationLines,qryJournalDepreciation,qryPa" & _
+    "yrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBankTx,qryBankItemSums,qryBankItems,qryBankTotals,BankBalanceQuery,qryAssetDepTotals,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals,AdvanceBalanceQuery,PayrollSheetQuery,InsuranceContributionsQuery,SalaryTaxQuery,ChequesQuery,JournalLinesQuery,qryJournalEntryPrint,qryTri" & _
+    "alBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollup,TrialBalanceTreeQuery,qryIncomeMoves,qryCompareMoves,qryIncomeAccounts,IncomeStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCenterProfitQuery,CostCenterAccountsQuery,qryBudgetMonths,qryBudgetPlanned,qryBudgetActual,BudgetVsActualQuery,qryBalanceAt,qryBalanceCompare,qr" & _
+    "yBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,AccountTreeQuery,qrySalesInvoiceLineTotals,qryPurchaseInvoiceLineTotals,qrySalesReturnedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
 
 Private m_db As DAO.Database
 Private m_created As Long
@@ -811,6 +811,12 @@ Private Sub CreateAllQueries()
     Q_AssemblyListQuery
     Q_AssemblyLineQuery
     Q_AssemblyReportQuery
+    Q_qryEmployeeDocState
+    Q_EmployeeDocQuery
+    Q_ContractListQuery
+    Q_HrExpiringQuery
+    Q_AttendanceListQuery
+    Q_AttendanceSummaryQuery
     Q_ExpensesQuery
     Q_ExpensesByTypeQuery
     Q_qryProfitSales
@@ -2445,6 +2451,91 @@ Private Sub Q_AssemblyReportQuery()
     s = s & "WHERE q.Status = 'POSTED' AND q.AssemblyDate >= QDate('PeriodStart') AND q.AssemblyDate < QDate('PeriodEnd')" & vbCrLf
     s = s & "ORDER BY q.AssemblyDate, q.AssemblyNumber" & vbCrLf
     SaveQuery "AssemblyReportQuery", "ÃæÇãÑ ÇáÊÌãíÚ ÇáãÑÍóøáÉ ÎáÇá ÝÊÑÉ: ÇáÕäÝ æÇáßãíÉ æÊßáÝÉ ÇáãßæäÇÊ æÊßáÝÉ ÇáÞØÚÉ (docs/123)", s
+End Sub
+
+Private Sub Q_qryEmployeeDocState()
+    Dim s As String
+    s = "SELECT d.DocumentID, d.EmployeeID, d.DocType," & vbCrLf
+    s = s & "       IIf(d.DocType = 'IQAMA', 'ÅÞÇãÉ', IIf(d.DocType = 'NATIONAL_ID', 'åæíÉ æØäíÉ', IIf(d.DocType = 'PASSPORT', 'ÌæÇÒ ÓÝÑ'," & vbCrLf
+    s = s & "       IIf(d.DocType = 'WORK_PERMIT', 'ÑÎÕÉ Úãá', IIf(d.DocType = 'HEALTH_CARD', 'ÔåÇÏÉ ÕÍíÉ'," & vbCrLf
+    s = s & "       IIf(d.DocType = 'DRIVING', 'ÑÎÕÉ ÞíÇÏÉ', 'æËíÞÉ ÃÎÑì')))))) AS DocTypeName," & vbCrLf
+    s = s & "       d.DocNumber, d.IssueDate, d.ExpiryDate, d.IssuePlace, d.Notes, DateDiff('d', Date(), d.ExpiryDate) AS DaysLeft," & vbCrLf
+    s = s & "       IIf(d.ExpiryDate Is Null, 'NONE', IIf(DateDiff('d', Date(), d.ExpiryDate) < 0, 'EXPIRED'," & vbCrLf
+    s = s & "           IIf(DateDiff('d', Date(), d.ExpiryDate) <= st.HrAlertDays, 'NEAR', 'OK'))) AS ExpiryState," & vbCrLf
+    s = s & "       IIf(d.ExpiryDate Is Null, 'ÈáÇ ÇäÊåÇÁ', IIf(DateDiff('d', Date(), d.ExpiryDate) < 0, 'ãäÊåíÉ'," & vbCrLf
+    s = s & "           IIf(DateDiff('d', Date(), d.ExpiryDate) <= st.HrAlertDays, 'ÞÑÈ ÇáÇäÊåÇÁ', 'ÓÇÑíÉ'))) AS StateName" & vbCrLf
+    s = s & "FROM EmployeeDocuments AS d, Settings AS st" & vbCrLf
+    s = s & "WHERE st.SettingID = 1" & vbCrLf
+    SaveQuery "qryEmployeeDocState", "æËÇÆÞ ÇáãæÙÝíä ÈäæÚåÇ æÇáÃíÇã ÇáÈÇÞíÉ ÍÊì ÇáÇäÊåÇÁ æÍÇáÊåÇ ÈÃíÇã ÇáÊäÈíå Ýí ÇáÅÚÏÇÏÇÊ (docs/124)", s
+End Sub
+
+Private Sub Q_EmployeeDocQuery()
+    Dim s As String
+    s = "SELECT s.DocumentID, s.EmployeeID, e.EmployeeName, e.IsActive, s.DocType, s.DocTypeName, s.DocNumber, s.IssueDate," & vbCrLf
+    s = s & "       s.ExpiryDate, s.IssuePlace, s.DaysLeft, s.ExpiryState, s.StateName, s.Notes" & vbCrLf
+    s = s & "FROM qryEmployeeDocState AS s INNER JOIN Employees AS e ON s.EmployeeID = e.EmployeeID" & vbCrLf
+    s = s & "ORDER BY e.EmployeeName, s.ExpiryDate" & vbCrLf
+    SaveQuery "EmployeeDocQuery", "æËÇÆÞ ÇáãæÙÝíä: ÇáãæÙÝ æÇáäæÚ æÇáÑÞã æÇáÅÕÏÇÑ æÇáÇäÊåÇÁ æÍÇáÊåÇ (docs/124)", s
+End Sub
+
+Private Sub Q_ContractListQuery()
+    Dim s As String
+    s = "SELECT c.ContractID, c.ContractNumber, c.EmployeeID, e.EmployeeName, e.IsActive, c.ContractType," & vbCrLf
+    s = s & "       IIf(c.ContractType = 'FIXED', 'ãÍÏÏ ÇáãÏÉ', 'ÛíÑ ãÍÏÏ ÇáãÏÉ') AS ContractTypeName, c.StartDate, c.EndDate," & vbCrLf
+    s = s & "       c.ProbationDays, DateAdd('d', c.ProbationDays, c.StartDate) AS ProbationEnd, c.JobTitle, c.BasicSalary," & vbCrLf
+    s = s & "       c.HousingAllowance, c.TransportAllowance, c.OtherAllowance," & vbCrLf
+    s = s & "       c.BasicSalary + c.HousingAllowance + c.TransportAllowance + c.OtherAllowance AS TotalSalary, c.Status," & vbCrLf
+    s = s & "       IIf(c.Status = 'ACTIVE', 'ÓÇÑí', IIf(c.Status = 'ENDED', 'ãäÊåò', 'ãÓæÏÉ')) AS StatusName," & vbCrLf
+    s = s & "       DateDiff('d', Date(), c.EndDate) AS DaysLeft, c.ActivatedAt, c.EndedOn, c.EndReason, c.Notes" & vbCrLf
+    s = s & "FROM EmployeeContracts AS c INNER JOIN Employees AS e ON c.EmployeeID = e.EmployeeID" & vbCrLf
+    s = s & "ORDER BY c.ContractID DESC" & vbCrLf
+    SaveQuery "ContractListQuery", "ÚÞæÏ ÇáãæÙÝíä: ÇáäæÚ æÇáãÏÉ æÝÊÑÉ ÇáÊÌÑÈÉ æÇáÑÇÊÈ æÇáÍÇáÉ æÇáÃíÇã ÇáÈÇÞíÉ (docs/124)", s
+End Sub
+
+Private Sub Q_HrExpiringQuery()
+    Dim s As String
+    s = "SELECT d.EmployeeID, e.EmployeeName, 'DOC' AS ItemKind, 'æËíÞÉ' AS KindName, d.DocTypeName AS ItemName," & vbCrLf
+    s = s & "       d.DocNumber AS ItemNumber, d.ExpiryDate AS DueDate, d.DaysLeft," & vbCrLf
+    s = s & "       IIf(d.DaysLeft < 0, 'ãäÊåíÉ', 'ÞÑÈ ÇáÇäÊåÇÁ') AS DueState" & vbCrLf
+    s = s & "FROM qryEmployeeDocState AS d INNER JOIN Employees AS e ON d.EmployeeID = e.EmployeeID" & vbCrLf
+    s = s & "WHERE e.IsActive <> 0 AND d.ExpiryState In ('EXPIRED', 'NEAR')" & vbCrLf
+    s = s & "UNION ALL" & vbCrLf
+    s = s & "SELECT c.EmployeeID, c.EmployeeName, 'CONTRACT', 'ÚÞÏ', c.ContractTypeName, c.ContractNumber, c.EndDate, c.DaysLeft," & vbCrLf
+    s = s & "       IIf(c.DaysLeft < 0, 'ãäÊåíÉ', 'ÞÑÈ ÇáÇäÊåÇÁ')" & vbCrLf
+    s = s & "FROM ContractListQuery AS c, Settings AS st" & vbCrLf
+    s = s & "WHERE st.SettingID = 1 AND c.IsActive <> 0 AND c.Status = 'ACTIVE' AND c.EndDate Is Not Null AND c.DaysLeft <= st.HrAlertDays" & vbCrLf
+    s = s & "UNION ALL" & vbCrLf
+    s = s & "SELECT c.EmployeeID, c.EmployeeName, 'PROBATION', 'äåÇíÉ ÝÊÑÉ ÇáÊÌÑÈÉ', c.ContractTypeName, c.ContractNumber, c.ProbationEnd," & vbCrLf
+    s = s & "       DateDiff('d', Date(), c.ProbationEnd), 'ÞÑÈ ÇáÇäÊåÇÁ'" & vbCrLf
+    s = s & "FROM ContractListQuery AS c, Settings AS st" & vbCrLf
+    s = s & "WHERE st.SettingID = 1 AND c.IsActive <> 0 AND c.Status = 'ACTIVE' AND c.ProbationDays > 0" & vbCrLf
+    s = s & "  AND DateDiff('d', Date(), c.ProbationEnd) >= 0 AND DateDiff('d', Date(), c.ProbationEnd) <= st.HrAlertDays" & vbCrLf
+    s = s & "ORDER BY DueDate, EmployeeName" & vbCrLf
+    SaveQuery "HrExpiringQuery", "ÇáæËÇÆÞ æÇáÚÞæÏ ÇáãäÊåíÉ Ãæ ÇáÊí ÊäÊåí ÎáÇá ÃíÇã ÇáÊäÈíå¡ æäåÇíÉ ÝÊÑÉ ÇáÊÌÑÈÉ¡ ááãæÙÝíä ÇáäÔØíä (docs/124)", s
+End Sub
+
+Private Sub Q_AttendanceListQuery()
+    Dim s As String
+    s = "SELECT a.AttendanceID, a.EmployeeID, e.EmployeeName, a.WorkDate, a.Status," & vbCrLf
+    s = s & "       IIf(a.Status = 'PRESENT', 'ÍÇÖÑ', IIf(a.Status = 'ABSENT', 'ÛÇÆÈ', 'ÅÌÇÒÉ')) AS StatusName, a.CheckIn, a.CheckOut," & vbCrLf
+    s = s & "       a.WorkedMinutes, a.LateMinutes, a.EarlyMinutes, a.OvertimeMinutes, a.Source," & vbCrLf
+    s = s & "       IIf(a.Source = 'SELF', 'ÇáãæÙÝ', 'ÇáãæÇÑÏ ÇáÈÔÑíÉ') AS SourceName, a.Notes" & vbCrLf
+    s = s & "FROM Attendance AS a INNER JOIN Employees AS e ON a.EmployeeID = e.EmployeeID" & vbCrLf
+    s = s & "ORDER BY a.WorkDate DESC, e.EmployeeName" & vbCrLf
+    SaveQuery "AttendanceListQuery", "ÇáÍÖæÑ æÇáÇäÕÑÇÝ: íæã ßá ãæÙÝ æÍÇáÊå ææÞÊÇå æÏÞÇÆÞ ÇáÚãá æÇáÊÃÎíÑ æÇáÇäÕÑÇÝ ÇáãÈßÑ æÇáÅÖÇÝí (docs/124)", s
+End Sub
+
+Private Sub Q_AttendanceSummaryQuery()
+    Dim s As String
+    s = "SELECT a.EmployeeID, e.EmployeeName, Sum(IIf(a.Status = 'PRESENT', 1, 0)) AS DaysPresent," & vbCrLf
+    s = s & "       Sum(IIf(a.Status = 'ABSENT', 1, 0)) AS DaysAbsent, Sum(IIf(a.Status = 'LEAVE', 1, 0)) AS DaysLeave," & vbCrLf
+    s = s & "       Sum(a.LateMinutes) AS TotalLate, Sum(a.EarlyMinutes) AS TotalEarly, Sum(a.OvertimeMinutes) AS TotalOvertime," & vbCrLf
+    s = s & "       Round(Sum(a.WorkedMinutes) / 60, 2) AS WorkedHours" & vbCrLf
+    s = s & "FROM Attendance AS a INNER JOIN Employees AS e ON a.EmployeeID = e.EmployeeID" & vbCrLf
+    s = s & "WHERE a.WorkDate >= QDate('PeriodStart') AND a.WorkDate < QDate('PeriodEnd')" & vbCrLf
+    s = s & "GROUP BY a.EmployeeID, e.EmployeeName" & vbCrLf
+    s = s & "ORDER BY e.EmployeeName" & vbCrLf
+    SaveQuery "AttendanceSummaryQuery", "ãáÎÕ ÇáÍÖæÑ áßá ãæÙÝ ÎáÇá ÝÊÑÉ: ÃíÇã ÇáÍÖæÑ æÇáÛíÇÈ æÇáÅÌÇÒÉ æÏÞÇÆÞ ÇáÊÃÎíÑ æÇáÅÖÇÝí æÓÇÚÇÊ ÇáÚãá (docs/124)", s
 End Sub
 
 Private Sub Q_ExpensesQuery()

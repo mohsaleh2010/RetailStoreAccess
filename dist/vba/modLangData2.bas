@@ -14,7 +14,13 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "ÇÈÍË ÈÇáÇÓã Ãæ ÇáßæÏ Ãæ ÇáÈÇÑßæÏ Ãæ ÑŞã ÇáİÇÊæÑÉ Ãæ ÇáÌæÇá", "Search by name, code, barcode, invoice number or mobile"
+    LangAdd "ÇÑÈØ åĞÇ ÇáÌåÇÒ ÈÇáÎÇÏã ÈÒÑ «ÇáÊÔÛíá Úáì ÇáÎÇÏã» ÈÏá ÇáäŞá", "Link this PC to the server with Run on the server instead of a transfer"
+    LangAdd "ÇáÍÓÇÈ ÇáÑÆíÓí íÌÈ Ãä íßæä ÍÓÇÈğÇ ÊÌãíÚíğÇ (áÇ íŞÈá ÇáŞíæÏ", "The main account must be a summary account (it takes no entries"
+    LangAdd "ÈÚÏåÇ ÊõÖÇİ ÇáİÊÑÇÊ ÈÇáÊÑÊíÈ¡ æáÇ ÊÒíÏ ÇáİÊÑÉ Úáì 24 ÔåÑğÇ", "Then the periods are added in order, each one at most 24 months"
+    LangAdd "ÚÏø ÇáäŞÏíÉ æÊÑÍíáåÇ ááÎÒíäÉ ÇáÑÆíÓíÉ Ãæ ÊÓæíÊåÇ ãÚ ÇáãÇáß", "Count the cash and transfer it to the main treasury or settle it with the owner"
     LangAdd "ãä ÃÖÇİ Ãæ ÚÏøá Ãæ ÍĞİ¡ æãÊì¡ æãä Ãí ÌåÇÒ¡ æÇáŞíã ŞÈá æÈÚÏ", "Who added, edited or deleted, when, from which computer, and the values before and after"
+    LangAdd "åá ÊÑíÏ ÚÑÖ ÊŞÑíÑ ÇáæËÇÆŞ æÇáÚŞæÏ ÇáãäÊåíÉ æŞÑíÈÉ ÇáÇäÊåÇÁ", "Show the report of documents and contracts expired or expiring soon"
     LangAdd "ÃÍÏ ÇáÃÕäÇİ İí ÇáİÇÊæÑÉ áã íÚÏ ãæÌæÏğÇ. ÇÍĞİå ãä ÇáİÇÊæÑÉ", "An item of the invoice no longer exists. Remove it from the invoice"
     LangAdd "ÃÖİ ÃÕäÇİ ÇáİÇÊæÑÉ Ãæ ÇÍİÙ İÇÊæÑÉ ÃæáğÇ¡ Ëã ÇØÈÚ ÇáÈÇÑßæÏ", "Add the invoice items or save an invoice first, then print the barcodes"
     LangAdd "ÃãÑ ÇáÔÑÇÁ áåĞÇ ÇáÅĞä áíÓ ãİÊæÍğÇ ááÇÓÊáÇã (ãÓÊáã Ãæ ãáÛì", "The purchase order of this note is not open for receiving (received or cancelled"
@@ -128,15 +134,15 @@ Private Sub D2_1()
     LangAdd "áã ÊõÚãá äÓÎÉ ÇÍÊíÇØíÉ Çáíæã. åá ÊÑíÏ Úãá äÓÎÉ ÇáÂä", "No backup was made today. Do you want to make a backup now"
     LangAdd "ãäÕÉ İÇÊæÑÉ ÊÑÏ ÚäÏ ÇáÅÑÓÇá¡ İáÇ ÍÇÌÉ áÊÍÏíË ÇáÍÇáÉ", "Fatoora answers when a document is sent, there is no status to refresh"
     LangAdd "åĞÇ ÇáÕäİ ãŞÇÓ Ãæ áæä áãæÏíá ÂÎÑ: ÇÎÊÑ ÇáãæÏíá äİÓå", "This product is a size or colour of another model: choose the model itself"
+End Sub
+
+Private Sub D2_2()
     LangAdd "åá ÊÑíÏ ÅáÛÇÁ ÇáİÇÊæÑÉ ÇáÍÇáíÉ æÇáÈÏÁ ÈİÇÊæÑÉ ÌÏíÏÉ", "Do you want to cancel the current invoice and start a new one"
     LangAdd "ÇÎÊÑ İÇÊæÑÉ ÇáÔÑÇÁ Ëã ÍÏÏ ÇáßãíÇÊ ÇáÊí ÊÚæÏ ááãæÑÏ", "Choose the purchase invoice, then set the quantities going back to the supplier"
     LangAdd "ÇÔÊÑÇßÇÊ ÇáÊÃãíäÇÊ ÇáÇÌÊãÇÚíÉ (ÍÕÉ ÇáãæÙİ æÇáãäÔÃÉ", "Social insurance contributions (employee and employer shares"
     LangAdd "ÇáÈíÚ ÇáÂÌá íÍÊÇÌ ÚãíáğÇ ãÓÌáğÇ. ÇÎÊÑ ÇáÚãíá ÃæáğÇ", "A credit sale needs a registered customer. Choose the customer first"
     LangAdd "ÇáÊÍæíáÇÊ ÇáÈäßíÉ İí ÇáİæÇÊíÑ æÇáÓäÏÇÊ ÊõŞíóøÏ İíå", "Bank transfers in invoices and vouchers are recorded in it"
     LangAdd "ÇáãÈÇáÛ áÇ Êßæä ÓÇáÈÉ: ÇßÊÈ ÇáãÈáÛ İí ÇáÌÇäÈ ÇáÂÎÑ", "Amounts are never negative: type the amount on the other side"
-End Sub
-
-Private Sub D2_2()
     LangAdd "ÈÚÏ ÊÑÍíá ÊßÇáíİ ÇáÇÓÊíÑÇÏ Úáíå¡ İáÇ íõáÛì ÊÑÍíáåÇ", "moved after the landed costs were posted on it, so they cannot be unposted"
     LangAdd "ÊÃßÏ Ãä ÇáãÈÑãÌ ÃÕÏÑå áÑŞã ÇáÌåÇÒ ÇáÙÇåÑ İí ÇáÔÇÔÉ", "Make sure the developer issued it for the computer number shown on the screen"
     LangAdd "ÊãÊ ÇáÇÓÊÚÇÏÉ. ÓíõÛáŞ ÇáÈÑäÇãÌ ÇáÂä¡ ÇİÊÍå ãä ÌÏíÏ", "Restored. The program will close now, open it again"
@@ -204,6 +210,7 @@ Private Sub D2_2()
     LangAdd "ÍÓÇÈÇÊ áÇ íãßä æÖÚåÇ İí ÇáÔÌÑÉ (ÍáŞÉ Ãæ ÃßËÑ ãä", "Accounts that cannot be placed in the tree (a loop or more than"
     LangAdd "ÕäİğÇ ÈßãíÉ ÕİÑ. ÇßÊÈ ÇáßãíÇÊ¡ Ëã «ÊÑÍíá ÇáÑÕíÏ", "items with a zero quantity. Write the quantities, then Post the stock"
     LangAdd "ŞÇÚÏÉ ÇáÎÇÏã İíåÇ ÇáÈíÇäÇÊ ÇáİÚáíÉ ááÈÑäÇãÌ ãäĞ", "The server database holds the real data of the program since"
+    LangAdd "áÇ ÊæÌÏ æËÇÆŞ æáÇ ÚŞæÏ ãäÊåíÉ Ãæ ŞÑíÈÉ ÇáÇäÊåÇÁ", "No documents or contracts expired or expiring soon"
     LangAdd "áØÇÈÚÉ ÇáãáÕŞÇÊ¡ æÃßËÑ áæÑŞ A4 İíå ÃÚãÏÉ ãáÕŞÇÊ", "for a label printer, and more for A4 paper with columns of labels"
     LangAdd "ÃæáğÇ: ÑÕíÏå ÇáãÑÍóøá ŞÏ íÚÊãÏ Úáì åĞÇ ÇáÅŞÑÇÑ", "first: its carried balance may depend on this return"
     LangAdd "ÃõäÔÆÊ ÇáãæÇÒäÉ ÈÓØÑ áßá ÍÓÇÈ ÅíÑÇÏÇÊ æãÕÑæİÇÊ", "The budget was created with a line for each revenue and expense account"
@@ -213,6 +220,7 @@ Private Sub D2_2()
     LangAdd "ÇßÊÈ ÇáÑÕíÏ ÇáÙÇåÑ İí ßÔİ ÇáÈäß İí åĞÇ ÇáÊÇÑíÎ", "Type the balance shown on the bank statement on this date"
     LangAdd "ÇáÎÕã...) ÊÈŞì ãä ÏæÑ ÇáãÓÊÎÏã İí ÔÇÔÉ ÇáÃÏæÇÑ", "discount...) come from the role of the user in the Roles screen"
     LangAdd "ÇáÕÑİ ãØÇÈŞ İí ÊÓæíÉ ÈäßíÉ: ÃáÛö ãØÇÈŞÊå ÃæáğÇ", "The payment is matched in a bank reconciliation: unmatch it first"
+    LangAdd "ÇáÚŞÏ ãÍÏÏ ÇáãÏÉ: ÇßÊÈ ÊÇÑíÎ äåÇíÊå ÈÚÏ ÈÏÇíÊå", "A fixed-term contract: enter its end date after its start"
     LangAdd "ÇáßãíÉ ÇáãÑÊÌÚÉ ááãæÑÏ ÃßÈÑ ãä ÇáßãíÉ ÇáãÔÊÑÇÉ", "The quantity returned to the supplier is more than the quantity bought"
     LangAdd "ÇáßãíÉ ÊÊÛíÑ İŞØ ãä ÇáãÔÊÑíÇÊ æÇáãÈíÚÇÊ æÇáÌÑÏ", "The quantity changes only through purchases, sales and stock counts"
     LangAdd "ÊÃßíÏ ßáãÉ ÇáãÑæÑ áÇ íØÇÈŞ ßáãÉ ÇáãÑæÑ ÇáÌÏíÏÉ", "The password confirmation does not match the new password"
@@ -229,6 +237,7 @@ Private Sub D2_2()
     LangAdd "ãİÊÇÍ ÇáÌåÇÒ æÔåÇÏÊå æÈÑäÇãÌ ÇáÊæŞíÚ (ÇáÓÚæÏíÉ", "Key and certificate of the device and the signing program (Saudi Arabia"
     LangAdd "äŞÑ ãÒÏæÌ Úáì ÍÓÇÈ íİÊÍ ßÔİ ÍÓÇÈå ááİÊÑÉ äİÓåÇ", "Double-click an account to open its statement for the same period"
     LangAdd "åá íÕíÑ ãáİ Access åæ ÇáÈíÇäÇÊ ÇáİÚáíÉ ãä ÌÏíÏ", "Does the Access file hold the real data again"
+    LangAdd "æŞÊ ÇáÇäÕÑÇİ ÈÚÏ æŞÊ ÇáÍÖæÑ¡ æÎáÇá 24 ÓÇÚÉ ãäå", "The check-out comes after the check-in, within 24 hours of it"
     LangAdd "ÇÍİÙ ÊÇÑíÎ ÈÏÁ ÇáÊÔÛíá ÃæáğÇ¡ Ëã ÃÏÎá ÇáÃÑÕÏÉ", "Save the start-up date first, then enter the balances"
     LangAdd "ÇÎÊÑ ÇáÚãáíÇÊ ÇáÙÇåÑÉ İí ßÔİ ÇáÈäß Ëã «ãØÇÈŞÉ", "Choose the transactions shown on the bank statement, then Match"
     LangAdd "ÇÎÊÑ ÇáİÇÊæÑÉ ÇáÃÕáíÉ Ëã ÍÏÏ ÇáßãíÇÊ ÇáãÑÊÌÚÉ", "Choose the original invoice, then set the returned quantities"
@@ -248,6 +257,9 @@ Private Sub D2_2()
     LangAdd "ßá ãÈíÚÇÊ ÇáÃÕäÇİ ÇáãÊÊÈÚÉ ÃõÎĞÊ ãä ÊÔÛíáÇÊåÇ", "Every sale of the tracked products was taken from its batches"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÅÖÇİÉ İí ÔÇÔÉ ÇáÈíÚ ÈÇáÊŞÓíØ", "You may not add in the instalment sales screen"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáİÊÑÇÊ ÇáãÇáíÉ (ÅŞİÇá ÇáİÊÑÇÊ", "You do not have the permission for the fiscal periods (period closing"
+End Sub
+
+Private Sub D2_3()
     LangAdd "áÇ Êãáß åĞå ÇáÕáÇÍíÉ İí ÔÇÔÉ ÚãæáÇÊ ÇáãäÏæÈíä", "You do not have this permission in the sales rep commissions screen"
     LangAdd "áÇ ÊæÌÏ ÊÔÛíáÇÊ ãäÊåíÉ áåÇ ÑÕíÏ İí åĞÇ ÇáãÎÒä", "No expired batch has a quantity in this warehouse"
     LangAdd "áÇ ÊæÌÏ ÍÑßÉ áåĞÇ ÇáÕäİ İí ÇáÇÎÊíÇÑÇÊ ÇáãÍÏÏÉ", "No movement of this item for the selected choices"
@@ -257,9 +269,6 @@ Private Sub D2_2()
     LangAdd "ÃÖİ ÕäİğÇ æÇÍÏğÇ Úáì ÇáÃŞá Åáì ŞÇÆãÉ ÇáØÈÇÚÉ", "Add at least one item to the print list"
     LangAdd "ÇÍĞİ ŞíæÏ ÇáÅåáÇß ãä ÔåÑ ÅÚÇÏÉ ÇáÊŞííã ÃæáğÇ", "delete the depreciation entries from the month of the revaluation first"
     LangAdd "ÇáÃÑŞÇã ÇáÊÓáÓáíÉ: ÑŞã İí ßá ÓØÑ (Ãæ ÈÇáãÇÓÍ", "Serial numbers: one per line (or by scanner"
-End Sub
-
-Private Sub D2_3()
     LangAdd "ÇáÃŞÓÇØ ÇáÈÇŞíÉ: ÇáãÊÃÎÑÉ æÇáãÓÊÍŞÉ æÇáŞÇÏãÉ", "Instalments left: late, due and coming"
     LangAdd "ÇáÈíÇäÇÊ ÇáİÚáíÉ ááÈÑäÇãÌ Úáì SQL Server ãäĞ", "The real data of the program is on SQL Server since"
     LangAdd "ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ ÛíÑ ãİÚøáÉ İí ÇáÅÚÏÇÏÇÊ", "E-invoicing is not enabled in the settings"
@@ -319,6 +328,7 @@ Private Sub D2_3()
     LangAdd "İÇÊæÑÉ Ãæ ãÑÊÌÚ İí ÇáİÊÑÉ áã ÊŞÈáåÇ ãäÙæãÉ", "invoices or returns of the period not accepted by the"
     LangAdd "İÇÊæÑÉ ÅĞä ÇáÇÓÊáÇã ÈÇáæÍÏÉ ÇáÕÛÑì ááÃÕäÇİ", "The invoice of a receipt note is in the smallest unit of the products"
     LangAdd "İí ÇáÃÑÈÇÍ ÇáãÍÊÌÒÉ¡ æÊõŞİá ÇáÓäÉ ßáåÇ ÍÊì", "to retained earnings, and the whole year is closed through"
+    LangAdd "İõÚöøá ÇáÚŞÏ æäõŞá ÑÇÊÈå Åáì ÈíÇäÇÊ ÇáãæÙİ", "The contract is active and its salary went to the employee record"
     LangAdd "ŞíãÉ ÃÕäÇİ İÇÊæÑÉ ÇáÔÑÇÁ ÕİÑ: æÒøÚ ÈÇáßãíÉ", "The value of the purchase invoice items is zero: allocate by quantity"
     LangAdd "ßá ÇáÃÕäÇİ. ÇÔÊÑö æÇÍÕá: ÇáÕäİ ÇáĞí íõÔÊÑì", "all products. Buy and get: the product bought"
     LangAdd "ßáãÉ ãÑæÑ ãÄŞÊÉ: ÓíõØáÈ ÊÛííÑåÇ ÚäÏ ÇáÏÎæá", "Temporary password: the user is asked to change it at login"
@@ -354,16 +364,4 @@ Private Sub D2_3()
     LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ Õäİ ÓØÑå İí ÇáØáÈíÉ", "A note line does not match the product of its order line"
     LangAdd "ÔÌÑÉ ÇáÍÓÇÈÇÊ: ÇáÍÓÇÈÇÊ ÇáÑÆíÓíÉ æÇáİÑÚíÉ", "Account tree: main and sub-accounts"
     LangAdd "ØáÈíÇÊ ÇáÚãáÇÁ ÇáãİÊæÍÉ: ÇáÈÇŞí ÈáÇ ÊÓáíã", "Open customer orders: what is left to deliver"
-    LangAdd "İÇÊæÑÉ ÅĞä ÇáÊÓáíã ÈÇáæÍÏÉ ÇáÕÛÑì ááÃÕäÇİ", "The invoice of a delivery note is in the smallest unit of the products"
-    LangAdd "İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ", "Enable sending in the e-invoicing screen"
-    LangAdd "áÇ Êãáß åĞå ÇáÕáÇÍíÉ İí ÔÇÔÉ ãÓíÑ ÇáÑæÇÊÈ", "You do not have this permission in the payroll screen"
-    LangAdd "áÇ ÊæÌÏ ãÈÇáÛ ÛíÑ ãÑÈæØÉ Ãæ İæÇÊíÑ ãİÊæÍÉ", "There are no unlinked amounts or open invoices"
-    LangAdd "áÇ ÊæÌÏ ãäÊÌÇÊ äÔØÉ ááÌÑÏ İí åĞÇ ÇáÇÎÊíÇÑ", "There are no active products to count in this choice"
-    LangAdd "ááÃÕá ÅÚÇÏÉ ÊŞííã ÈÚÏ ÇáäŞá: ÇÍĞİåÇ ÃæáğÇ", "The asset has a revaluation after the transfer: delete it first"
-    LangAdd "ááÊÕÍíÍ ÇÍĞİ ŞíæÏ ÇáÅåáÇß ÈÏÁğÇ ãä ÇáÃÎíÑ", "To correct, delete the depreciation entries starting from the last"
-    LangAdd "áã íÊã ÇáÚËæÑ Úáì ãäÊÌ ÈÇáÈÇÑßæÏ Ãæ ÇáßæÏ", "No product was found with the barcode or the code"
-    LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÃĞæäÇÊ ÇáÊÓáíã æÇáÇÓÊáÇã", "You do not have the delivery and receipt notes permission"
-    LangAdd "ãáİ ÇáãİÊÇÍ ÇáÎÇÕ ÛíÑ ãÍÏÏ İí ÅÚÏÇÏ ÇáÑÈØ", "The private key file is not set in the connection setup"
-    LangAdd "ãäÊÌ æÕáÊ ßãíÊå Åáì ÍÏ ÅÚÇÏÉ ÇáØáÈ Ãæ ÃŞá", "products have reached the reorder level or less"
-    LangAdd "äÓÈÉ ÇáŞÓØ ÇáãÊäÇŞÕ ááØÑíŞÉ ÇáãÊäÇŞÕÉ İŞØ", "A declining balance rate is for the declining balance method only"
 End Sub

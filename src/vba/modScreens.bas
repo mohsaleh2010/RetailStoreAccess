@@ -30,6 +30,7 @@ Public Sub MainLoad(ByVal frm As Access.Form)
         LowStockAlert                         ' once per session
         RecurringAlert                        ' the recurring expenses that are due (modRecurring)
         InstallmentsLateAlert                 ' the late instalments (modInstallments)
+        HrExpiryAlert                         ' the documents and contracts expired or near (modHR)
     End If
 End Sub
 

@@ -1202,6 +1202,70 @@ SELECT q.AssemblyID, q.AssemblyNumber, q.AssemblyDate, q.ProductID, q.ProductCod
 FROM [dbo].[AssemblyListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE q.Status = N'POSTED' AND q.AssemblyDate >= qp.[qp_PeriodStart] AND q.AssemblyDate < qp.[qp_PeriodEnd];
 GO
+CREATE OR ALTER VIEW [dbo].[qryEmployeeDocState] AS
+-- وثائق الموظفين بنوعها والأيام الباقية حتى الانتهاء وحالتها بأيام التنبيه في الإعدادات (docs/124)
+SELECT d.DocumentID, d.EmployeeID, d.DocType,
+       IIF(d.DocType = N'IQAMA', N'إقامة', IIF(d.DocType = N'NATIONAL_ID', N'هوية وطنية', IIF(d.DocType = N'PASSPORT', N'جواز سفر', IIF(d.DocType = N'WORK_PERMIT', N'رخصة عمل', IIF(d.DocType = N'HEALTH_CARD', N'شهادة صحية', IIF(d.DocType = N'DRIVING', N'رخصة قيادة', N'وثيقة أخرى')))))) AS DocTypeName,
+       d.DocNumber, d.IssueDate, d.ExpiryDate, d.IssuePlace, d.Notes, DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), d.ExpiryDate) AS DaysLeft,
+       IIF(d.ExpiryDate Is Null, N'NONE', IIF(DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), d.ExpiryDate) < 0, N'EXPIRED', IIF(DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), d.ExpiryDate) <= st.HrAlertDays, N'NEAR', N'OK'))) AS ExpiryState,
+       IIF(d.ExpiryDate Is Null, N'بلا انتهاء', IIF(DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), d.ExpiryDate) < 0, N'منتهية', IIF(DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), d.ExpiryDate) <= st.HrAlertDays, N'قرب الانتهاء', N'سارية'))) AS StateName
+FROM [dbo].[EmployeeDocuments] AS d, [dbo].[Settings] AS st
+WHERE st.SettingID = 1;
+GO
+CREATE OR ALTER VIEW [dbo].[EmployeeDocQuery] AS
+-- وثائق الموظفين: الموظف والنوع والرقم والإصدار والانتهاء وحالتها (docs/124)
+SELECT s.DocumentID, s.EmployeeID, e.EmployeeName, e.IsActive, s.DocType, s.DocTypeName, s.DocNumber, s.IssueDate,
+       s.ExpiryDate, s.IssuePlace, s.DaysLeft, s.ExpiryState, s.StateName, s.Notes
+FROM [dbo].[qryEmployeeDocState] AS s INNER JOIN [dbo].[Employees] AS e ON s.EmployeeID = e.EmployeeID;
+GO
+CREATE OR ALTER VIEW [dbo].[ContractListQuery] AS
+-- عقود الموظفين: النوع والمدة وفترة التجربة والراتب والحالة والأيام الباقية (docs/124)
+SELECT c.ContractID, c.ContractNumber, c.EmployeeID, e.EmployeeName, e.IsActive, c.ContractType,
+       IIF(c.ContractType = N'FIXED', N'محدد المدة', N'غير محدد المدة') AS ContractTypeName, c.StartDate, c.EndDate,
+       c.ProbationDays, DATEADD(day, c.ProbationDays, c.StartDate) AS ProbationEnd, c.JobTitle, c.BasicSalary,
+       c.HousingAllowance, c.TransportAllowance, c.OtherAllowance,
+       c.BasicSalary + c.HousingAllowance + c.TransportAllowance + c.OtherAllowance AS TotalSalary, c.Status,
+       IIF(c.Status = N'ACTIVE', N'ساري', IIF(c.Status = N'ENDED', N'منتهٍ', N'مسودة')) AS StatusName,
+       DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), c.EndDate) AS DaysLeft, c.ActivatedAt, c.EndedOn, c.EndReason, c.Notes
+FROM [dbo].[EmployeeContracts] AS c INNER JOIN [dbo].[Employees] AS e ON c.EmployeeID = e.EmployeeID;
+GO
+CREATE OR ALTER VIEW [dbo].[HrExpiringQuery] AS
+-- الوثائق والعقود المنتهية أو التي تنتهي خلال أيام التنبيه، ونهاية فترة التجربة، للموظفين النشطين (docs/124)
+SELECT d.EmployeeID, e.EmployeeName, N'DOC' AS ItemKind, N'وثيقة' AS KindName, d.DocTypeName AS ItemName,
+       d.DocNumber AS ItemNumber, d.ExpiryDate AS DueDate, d.DaysLeft,
+       IIF(d.DaysLeft < 0, N'منتهية', N'قرب الانتهاء') AS DueState
+FROM [dbo].[qryEmployeeDocState] AS d INNER JOIN [dbo].[Employees] AS e ON d.EmployeeID = e.EmployeeID
+WHERE e.IsActive <> 0 AND d.ExpiryState In (N'EXPIRED', N'NEAR')
+UNION ALL
+SELECT c.EmployeeID, c.EmployeeName, N'CONTRACT', N'عقد', c.ContractTypeName, c.ContractNumber, c.EndDate, c.DaysLeft,
+       IIF(c.DaysLeft < 0, N'منتهية', N'قرب الانتهاء')
+FROM [dbo].[ContractListQuery] AS c, [dbo].[Settings] AS st
+WHERE st.SettingID = 1 AND c.IsActive <> 0 AND c.Status = N'ACTIVE' AND c.EndDate Is Not Null AND c.DaysLeft <= st.HrAlertDays
+UNION ALL
+SELECT c.EmployeeID, c.EmployeeName, N'PROBATION', N'نهاية فترة التجربة', c.ContractTypeName, c.ContractNumber, c.ProbationEnd,
+       DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), c.ProbationEnd), N'قرب الانتهاء'
+FROM [dbo].[ContractListQuery] AS c, [dbo].[Settings] AS st
+WHERE st.SettingID = 1 AND c.IsActive <> 0 AND c.Status = N'ACTIVE' AND c.ProbationDays > 0
+  AND DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), c.ProbationEnd) >= 0 AND DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), c.ProbationEnd) <= st.HrAlertDays;
+GO
+CREATE OR ALTER VIEW [dbo].[AttendanceListQuery] AS
+-- الحضور والانصراف: يوم كل موظف وحالته ووقتاه ودقائق العمل والتأخير والانصراف المبكر والإضافي (docs/124)
+SELECT a.AttendanceID, a.EmployeeID, e.EmployeeName, a.WorkDate, a.Status,
+       IIF(a.Status = N'PRESENT', N'حاضر', IIF(a.Status = N'ABSENT', N'غائب', N'إجازة')) AS StatusName, a.CheckIn, a.CheckOut,
+       a.WorkedMinutes, a.LateMinutes, a.EarlyMinutes, a.OvertimeMinutes, a.Source,
+       IIF(a.Source = N'SELF', N'الموظف', N'الموارد البشرية') AS SourceName, a.Notes
+FROM [dbo].[Attendance] AS a INNER JOIN [dbo].[Employees] AS e ON a.EmployeeID = e.EmployeeID;
+GO
+CREATE OR ALTER VIEW [dbo].[AttendanceSummaryQuery] AS
+-- ملخص الحضور لكل موظف خلال فترة: أيام الحضور والغياب والإجازة ودقائق التأخير والإضافي وساعات العمل (docs/124)
+SELECT a.EmployeeID, e.EmployeeName, Sum(IIF(a.Status = N'PRESENT', 1, 0)) AS DaysPresent,
+       Sum(IIF(a.Status = N'ABSENT', 1, 0)) AS DaysAbsent, Sum(IIF(a.Status = N'LEAVE', 1, 0)) AS DaysLeave,
+       Sum(a.LateMinutes) AS TotalLate, Sum(a.EarlyMinutes) AS TotalEarly, Sum(a.OvertimeMinutes) AS TotalOvertime,
+       ROUND(Sum(a.WorkedMinutes) * 1e0 / 60, 2) AS WorkedHours
+FROM [dbo].[Attendance] AS a INNER JOIN [dbo].[Employees] AS e ON a.EmployeeID = e.EmployeeID CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE a.WorkDate >= qp.[qp_PeriodStart] AND a.WorkDate < qp.[qp_PeriodEnd]
+GROUP BY a.EmployeeID, e.EmployeeName;
+GO
 CREATE OR ALTER VIEW [dbo].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -4577,6 +4641,70 @@ SELECT q.AssemblyID, q.AssemblyNumber, q.AssemblyDate, q.ProductID, q.ProductCod
 FROM [en].[AssemblyListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE q.Status = N'POSTED' AND q.AssemblyDate >= qp.[qp_PeriodStart] AND q.AssemblyDate < qp.[qp_PeriodEnd];
 GO
+CREATE OR ALTER VIEW [en].[qryEmployeeDocState] AS
+-- وثائق الموظفين بنوعها والأيام الباقية حتى الانتهاء وحالتها بأيام التنبيه في الإعدادات (docs/124)
+SELECT d.DocumentID, d.EmployeeID, d.DocType,
+       IIF(d.DocType = N'IQAMA', N'Residence permit', IIF(d.DocType = N'NATIONAL_ID', N'National ID', IIF(d.DocType = N'PASSPORT', N'Passport', IIF(d.DocType = N'WORK_PERMIT', N'Work permit', IIF(d.DocType = N'HEALTH_CARD', N'Health certificate', IIF(d.DocType = N'DRIVING', N'Driving licence', N'Other document')))))) AS DocTypeName,
+       d.DocNumber, d.IssueDate, d.ExpiryDate, d.IssuePlace, d.Notes, DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), d.ExpiryDate) AS DaysLeft,
+       IIF(d.ExpiryDate Is Null, N'NONE', IIF(DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), d.ExpiryDate) < 0, N'EXPIRED', IIF(DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), d.ExpiryDate) <= st.HrAlertDays, N'NEAR', N'OK'))) AS ExpiryState,
+       IIF(d.ExpiryDate Is Null, N'No expiry', IIF(DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), d.ExpiryDate) < 0, N'Expired', IIF(DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), d.ExpiryDate) <= st.HrAlertDays, N'Near expiry', N'Valid'))) AS StateName
+FROM [dbo].[EmployeeDocuments] AS d, [dbo].[Settings] AS st
+WHERE st.SettingID = 1;
+GO
+CREATE OR ALTER VIEW [en].[EmployeeDocQuery] AS
+-- وثائق الموظفين: الموظف والنوع والرقم والإصدار والانتهاء وحالتها (docs/124)
+SELECT s.DocumentID, s.EmployeeID, e.EmployeeName, e.IsActive, s.DocType, s.DocTypeName, s.DocNumber, s.IssueDate,
+       s.ExpiryDate, s.IssuePlace, s.DaysLeft, s.ExpiryState, s.StateName, s.Notes
+FROM [en].[qryEmployeeDocState] AS s INNER JOIN [dbo].[Employees] AS e ON s.EmployeeID = e.EmployeeID;
+GO
+CREATE OR ALTER VIEW [en].[ContractListQuery] AS
+-- عقود الموظفين: النوع والمدة وفترة التجربة والراتب والحالة والأيام الباقية (docs/124)
+SELECT c.ContractID, c.ContractNumber, c.EmployeeID, e.EmployeeName, e.IsActive, c.ContractType,
+       IIF(c.ContractType = N'FIXED', N'Fixed term', N'Open-ended') AS ContractTypeName, c.StartDate, c.EndDate,
+       c.ProbationDays, DATEADD(day, c.ProbationDays, c.StartDate) AS ProbationEnd, c.JobTitle, c.BasicSalary,
+       c.HousingAllowance, c.TransportAllowance, c.OtherAllowance,
+       c.BasicSalary + c.HousingAllowance + c.TransportAllowance + c.OtherAllowance AS TotalSalary, c.Status,
+       IIF(c.Status = N'ACTIVE', N'Valid', IIF(c.Status = N'ENDED', N'Expired', N'Draft')) AS StatusName,
+       DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), c.EndDate) AS DaysLeft, c.ActivatedAt, c.EndedOn, c.EndReason, c.Notes
+FROM [dbo].[EmployeeContracts] AS c INNER JOIN [dbo].[Employees] AS e ON c.EmployeeID = e.EmployeeID;
+GO
+CREATE OR ALTER VIEW [en].[HrExpiringQuery] AS
+-- الوثائق والعقود المنتهية أو التي تنتهي خلال أيام التنبيه، ونهاية فترة التجربة، للموظفين النشطين (docs/124)
+SELECT d.EmployeeID, e.EmployeeName, N'DOC' AS ItemKind, N'Document' AS KindName, d.DocTypeName AS ItemName,
+       d.DocNumber AS ItemNumber, d.ExpiryDate AS DueDate, d.DaysLeft,
+       IIF(d.DaysLeft < 0, N'Expired', N'Near expiry') AS DueState
+FROM [en].[qryEmployeeDocState] AS d INNER JOIN [dbo].[Employees] AS e ON d.EmployeeID = e.EmployeeID
+WHERE e.IsActive <> 0 AND d.ExpiryState In (N'EXPIRED', N'NEAR')
+UNION ALL
+SELECT c.EmployeeID, c.EmployeeName, N'CONTRACT', N'Contract', c.ContractTypeName, c.ContractNumber, c.EndDate, c.DaysLeft,
+       IIF(c.DaysLeft < 0, N'Expired', N'Near expiry')
+FROM [en].[ContractListQuery] AS c, [dbo].[Settings] AS st
+WHERE st.SettingID = 1 AND c.IsActive <> 0 AND c.Status = N'ACTIVE' AND c.EndDate Is Not Null AND c.DaysLeft <= st.HrAlertDays
+UNION ALL
+SELECT c.EmployeeID, c.EmployeeName, N'PROBATION', N'End of probation', c.ContractTypeName, c.ContractNumber, c.ProbationEnd,
+       DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), c.ProbationEnd), N'Near expiry'
+FROM [en].[ContractListQuery] AS c, [dbo].[Settings] AS st
+WHERE st.SettingID = 1 AND c.IsActive <> 0 AND c.Status = N'ACTIVE' AND c.ProbationDays > 0
+  AND DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), c.ProbationEnd) >= 0 AND DATEDIFF(day, DATEADD(day, DATEDIFF(day, 0, GETDATE()), 0), c.ProbationEnd) <= st.HrAlertDays;
+GO
+CREATE OR ALTER VIEW [en].[AttendanceListQuery] AS
+-- الحضور والانصراف: يوم كل موظف وحالته ووقتاه ودقائق العمل والتأخير والانصراف المبكر والإضافي (docs/124)
+SELECT a.AttendanceID, a.EmployeeID, e.EmployeeName, a.WorkDate, a.Status,
+       IIF(a.Status = N'PRESENT', N'Present', IIF(a.Status = N'ABSENT', N'Absent', N'Leave')) AS StatusName, a.CheckIn, a.CheckOut,
+       a.WorkedMinutes, a.LateMinutes, a.EarlyMinutes, a.OvertimeMinutes, a.Source,
+       IIF(a.Source = N'SELF', N'Employee', N'Human resources') AS SourceName, a.Notes
+FROM [dbo].[Attendance] AS a INNER JOIN [dbo].[Employees] AS e ON a.EmployeeID = e.EmployeeID;
+GO
+CREATE OR ALTER VIEW [en].[AttendanceSummaryQuery] AS
+-- ملخص الحضور لكل موظف خلال فترة: أيام الحضور والغياب والإجازة ودقائق التأخير والإضافي وساعات العمل (docs/124)
+SELECT a.EmployeeID, e.EmployeeName, Sum(IIF(a.Status = N'PRESENT', 1, 0)) AS DaysPresent,
+       Sum(IIF(a.Status = N'ABSENT', 1, 0)) AS DaysAbsent, Sum(IIF(a.Status = N'LEAVE', 1, 0)) AS DaysLeave,
+       Sum(a.LateMinutes) AS TotalLate, Sum(a.EarlyMinutes) AS TotalEarly, Sum(a.OvertimeMinutes) AS TotalOvertime,
+       ROUND(Sum(a.WorkedMinutes) * 1e0 / 60, 2) AS WorkedHours
+FROM [dbo].[Attendance] AS a INNER JOIN [dbo].[Employees] AS e ON a.EmployeeID = e.EmployeeID CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE a.WorkDate >= qp.[qp_PeriodStart] AND a.WorkDate < qp.[qp_PeriodEnd]
+GROUP BY a.EmployeeID, e.EmployeeName;
+GO
 CREATE OR ALTER VIEW [en].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -6812,5 +6940,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'0d4e53ec3a7a' AS Version;
+SELECT N'0026cba75012' AS Version;
 GO

@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  115 tables, 1466 fields, 186 indexes, 260 relationships, 499 seed rows
+  118 tables, 1513 fields, 192 indexes, 260 relationships, 505 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -108,6 +108,11 @@ IF OBJECT_ID(N'dbo.Settings', N'U') IS NULL
         [OfficeSyncMinutes] SMALLINT NULL CONSTRAINT [DF_Settings_OfficeSyncMinutes] DEFAULT (15),
         [OfficeSyncLastAt] DATETIME NULL,
         [OfficeSyncLastResult] NVARCHAR(255) NULL,
+        [HrWorkStart] NVARCHAR(5) NOT NULL CONSTRAINT [DF_Settings_HrWorkStart] DEFAULT (N'08:00'),
+        [HrWorkEnd] NVARCHAR(5) NOT NULL CONSTRAINT [DF_Settings_HrWorkEnd] DEFAULT (N'17:00'),
+        [HrGraceMinutes] SMALLINT NOT NULL CONSTRAINT [DF_Settings_HrGraceMinutes] DEFAULT (15),
+        [HrAlertDays] SMALLINT NOT NULL CONSTRAINT [DF_Settings_HrAlertDays] DEFAULT (30),
+        [HrSelfAttendance] BIT NOT NULL CONSTRAINT [DF_Settings_HrSelfAttendance] DEFAULT (1),
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_Settings] PRIMARY KEY ([SettingID])
     );
@@ -1309,6 +1314,63 @@ IF OBJECT_ID(N'dbo.AssemblyLines', N'U') IS NULL
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_AssemblyLines] PRIMARY KEY ([LineID])
     );
+IF OBJECT_ID(N'dbo.EmployeeDocuments', N'U') IS NULL
+    CREATE TABLE [dbo].[EmployeeDocuments] (
+        [DocumentID] INT IDENTITY(1,1) NOT NULL,
+        [EmployeeID] INT NOT NULL,
+        [DocType] NVARCHAR(15) NOT NULL,
+        [DocNumber] NVARCHAR(30) NOT NULL,
+        [IssueDate] DATETIME NULL,
+        [ExpiryDate] DATETIME NULL,
+        [IssuePlace] NVARCHAR(50) NULL,
+        [Notes] NVARCHAR(255) NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_EmployeeDocuments_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_EmployeeDocuments] PRIMARY KEY ([DocumentID])
+    );
+IF OBJECT_ID(N'dbo.EmployeeContracts', N'U') IS NULL
+    CREATE TABLE [dbo].[EmployeeContracts] (
+        [ContractID] INT IDENTITY(1,1) NOT NULL,
+        [ContractNumber] NVARCHAR(20) NOT NULL,
+        [EmployeeID] INT NOT NULL,
+        [ContractType] NVARCHAR(10) NOT NULL CONSTRAINT [DF_EmployeeContracts_ContractType] DEFAULT (N'FIXED'),
+        [StartDate] DATETIME NOT NULL CONSTRAINT [DF_EmployeeContracts_StartDate] DEFAULT (CONVERT(DATETIME, CONVERT(DATE, GETDATE()))),
+        [EndDate] DATETIME NULL,
+        [ProbationDays] SMALLINT NOT NULL CONSTRAINT [DF_EmployeeContracts_ProbationDays] DEFAULT (90),
+        [JobTitle] NVARCHAR(50) NULL,
+        [BasicSalary] MONEY NOT NULL CONSTRAINT [DF_EmployeeContracts_BasicSalary] DEFAULT (0),
+        [HousingAllowance] MONEY NOT NULL CONSTRAINT [DF_EmployeeContracts_HousingAllowance] DEFAULT (0),
+        [TransportAllowance] MONEY NOT NULL CONSTRAINT [DF_EmployeeContracts_TransportAllowance] DEFAULT (0),
+        [OtherAllowance] MONEY NOT NULL CONSTRAINT [DF_EmployeeContracts_OtherAllowance] DEFAULT (0),
+        [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_EmployeeContracts_Status] DEFAULT (N'DRAFT'),
+        [ActivatedAt] DATETIME NULL,
+        [EndedOn] DATETIME NULL,
+        [EndReason] NVARCHAR(100) NULL,
+        [Notes] NVARCHAR(255) NULL,
+        [RecordedBy] INT NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_EmployeeContracts_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_EmployeeContracts] PRIMARY KEY ([ContractID])
+    );
+IF OBJECT_ID(N'dbo.Attendance', N'U') IS NULL
+    CREATE TABLE [dbo].[Attendance] (
+        [AttendanceID] INT IDENTITY(1,1) NOT NULL,
+        [EmployeeID] INT NOT NULL,
+        [WorkDate] DATETIME NOT NULL CONSTRAINT [DF_Attendance_WorkDate] DEFAULT (CONVERT(DATETIME, CONVERT(DATE, GETDATE()))),
+        [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_Attendance_Status] DEFAULT (N'PRESENT'),
+        [CheckIn] DATETIME NULL,
+        [CheckOut] DATETIME NULL,
+        [WorkedMinutes] SMALLINT NOT NULL CONSTRAINT [DF_Attendance_WorkedMinutes] DEFAULT (0),
+        [LateMinutes] SMALLINT NOT NULL CONSTRAINT [DF_Attendance_LateMinutes] DEFAULT (0),
+        [EarlyMinutes] SMALLINT NOT NULL CONSTRAINT [DF_Attendance_EarlyMinutes] DEFAULT (0),
+        [OvertimeMinutes] SMALLINT NOT NULL CONSTRAINT [DF_Attendance_OvertimeMinutes] DEFAULT (0),
+        [Source] NVARCHAR(10) NOT NULL CONSTRAINT [DF_Attendance_Source] DEFAULT (N'MANUAL'),
+        [Notes] NVARCHAR(100) NULL,
+        [RecordedBy] INT NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_Attendance_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_Attendance] PRIMARY KEY ([AttendanceID])
+    );
 IF OBJECT_ID(N'dbo.SerialRepairs', N'U') IS NULL
     CREATE TABLE [dbo].[SerialRepairs] (
         [RepairID] INT IDENTITY(1,1) NOT NULL,
@@ -2235,6 +2297,16 @@ IF COL_LENGTH(N'dbo.Settings', N'OfficeSyncLastAt') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [OfficeSyncLastAt] DATETIME NULL;
 IF COL_LENGTH(N'dbo.Settings', N'OfficeSyncLastResult') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [OfficeSyncLastResult] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.Settings', N'HrWorkStart') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [HrWorkStart] NVARCHAR(5) NOT NULL CONSTRAINT [DF_Settings_HrWorkStart] DEFAULT (N'08:00');
+IF COL_LENGTH(N'dbo.Settings', N'HrWorkEnd') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [HrWorkEnd] NVARCHAR(5) NOT NULL CONSTRAINT [DF_Settings_HrWorkEnd] DEFAULT (N'17:00');
+IF COL_LENGTH(N'dbo.Settings', N'HrGraceMinutes') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [HrGraceMinutes] SMALLINT NOT NULL CONSTRAINT [DF_Settings_HrGraceMinutes] DEFAULT (15);
+IF COL_LENGTH(N'dbo.Settings', N'HrAlertDays') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [HrAlertDays] SMALLINT NOT NULL CONSTRAINT [DF_Settings_HrAlertDays] DEFAULT (30);
+IF COL_LENGTH(N'dbo.Settings', N'HrSelfAttendance') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [HrSelfAttendance] BIT NOT NULL CONSTRAINT [DF_Settings_HrSelfAttendance] DEFAULT (1);
 IF COL_LENGTH(N'dbo.Settings', N'RowVer') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.Sequences', N'SequenceName') IS NULL
@@ -4097,6 +4169,96 @@ IF COL_LENGTH(N'dbo.AssemblyLines', N'LineCost') IS NULL
     ALTER TABLE [dbo].[AssemblyLines] ADD [LineCost] MONEY NOT NULL CONSTRAINT [DF_AssemblyLines_LineCost] DEFAULT (0);
 IF COL_LENGTH(N'dbo.AssemblyLines', N'RowVer') IS NULL
     ALTER TABLE [dbo].[AssemblyLines] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.EmployeeDocuments', N'DocumentID') IS NULL
+    ALTER TABLE [dbo].[EmployeeDocuments] ADD [DocumentID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.EmployeeDocuments', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[EmployeeDocuments] ADD [EmployeeID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.EmployeeDocuments', N'DocType') IS NULL
+    ALTER TABLE [dbo].[EmployeeDocuments] ADD [DocType] NVARCHAR(15) NOT NULL;
+IF COL_LENGTH(N'dbo.EmployeeDocuments', N'DocNumber') IS NULL
+    ALTER TABLE [dbo].[EmployeeDocuments] ADD [DocNumber] NVARCHAR(30) NOT NULL;
+IF COL_LENGTH(N'dbo.EmployeeDocuments', N'IssueDate') IS NULL
+    ALTER TABLE [dbo].[EmployeeDocuments] ADD [IssueDate] DATETIME NULL;
+IF COL_LENGTH(N'dbo.EmployeeDocuments', N'ExpiryDate') IS NULL
+    ALTER TABLE [dbo].[EmployeeDocuments] ADD [ExpiryDate] DATETIME NULL;
+IF COL_LENGTH(N'dbo.EmployeeDocuments', N'IssuePlace') IS NULL
+    ALTER TABLE [dbo].[EmployeeDocuments] ADD [IssuePlace] NVARCHAR(50) NULL;
+IF COL_LENGTH(N'dbo.EmployeeDocuments', N'Notes') IS NULL
+    ALTER TABLE [dbo].[EmployeeDocuments] ADD [Notes] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.EmployeeDocuments', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[EmployeeDocuments] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_EmployeeDocuments_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.EmployeeDocuments', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[EmployeeDocuments] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'ContractID') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [ContractID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'ContractNumber') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [ContractNumber] NVARCHAR(20) NOT NULL;
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [EmployeeID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'ContractType') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [ContractType] NVARCHAR(10) NOT NULL CONSTRAINT [DF_EmployeeContracts_ContractType] DEFAULT (N'FIXED');
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'StartDate') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [StartDate] DATETIME NOT NULL CONSTRAINT [DF_EmployeeContracts_StartDate] DEFAULT (CONVERT(DATETIME, CONVERT(DATE, GETDATE())));
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'EndDate') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [EndDate] DATETIME NULL;
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'ProbationDays') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [ProbationDays] SMALLINT NOT NULL CONSTRAINT [DF_EmployeeContracts_ProbationDays] DEFAULT (90);
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'JobTitle') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [JobTitle] NVARCHAR(50) NULL;
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'BasicSalary') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [BasicSalary] MONEY NOT NULL CONSTRAINT [DF_EmployeeContracts_BasicSalary] DEFAULT (0);
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'HousingAllowance') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [HousingAllowance] MONEY NOT NULL CONSTRAINT [DF_EmployeeContracts_HousingAllowance] DEFAULT (0);
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'TransportAllowance') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [TransportAllowance] MONEY NOT NULL CONSTRAINT [DF_EmployeeContracts_TransportAllowance] DEFAULT (0);
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'OtherAllowance') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [OtherAllowance] MONEY NOT NULL CONSTRAINT [DF_EmployeeContracts_OtherAllowance] DEFAULT (0);
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'Status') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_EmployeeContracts_Status] DEFAULT (N'DRAFT');
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'ActivatedAt') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [ActivatedAt] DATETIME NULL;
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'EndedOn') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [EndedOn] DATETIME NULL;
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'EndReason') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [EndReason] NVARCHAR(100) NULL;
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'Notes') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [Notes] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'RecordedBy') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [RecordedBy] INT NULL;
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_EmployeeContracts_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.EmployeeContracts', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[EmployeeContracts] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.Attendance', N'AttendanceID') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [AttendanceID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.Attendance', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [EmployeeID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.Attendance', N'WorkDate') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [WorkDate] DATETIME NOT NULL CONSTRAINT [DF_Attendance_WorkDate] DEFAULT (CONVERT(DATETIME, CONVERT(DATE, GETDATE())));
+IF COL_LENGTH(N'dbo.Attendance', N'Status') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_Attendance_Status] DEFAULT (N'PRESENT');
+IF COL_LENGTH(N'dbo.Attendance', N'CheckIn') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [CheckIn] DATETIME NULL;
+IF COL_LENGTH(N'dbo.Attendance', N'CheckOut') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [CheckOut] DATETIME NULL;
+IF COL_LENGTH(N'dbo.Attendance', N'WorkedMinutes') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [WorkedMinutes] SMALLINT NOT NULL CONSTRAINT [DF_Attendance_WorkedMinutes] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Attendance', N'LateMinutes') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [LateMinutes] SMALLINT NOT NULL CONSTRAINT [DF_Attendance_LateMinutes] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Attendance', N'EarlyMinutes') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [EarlyMinutes] SMALLINT NOT NULL CONSTRAINT [DF_Attendance_EarlyMinutes] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Attendance', N'OvertimeMinutes') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [OvertimeMinutes] SMALLINT NOT NULL CONSTRAINT [DF_Attendance_OvertimeMinutes] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Attendance', N'Source') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [Source] NVARCHAR(10) NOT NULL CONSTRAINT [DF_Attendance_Source] DEFAULT (N'MANUAL');
+IF COL_LENGTH(N'dbo.Attendance', N'Notes') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [Notes] NVARCHAR(100) NULL;
+IF COL_LENGTH(N'dbo.Attendance', N'RecordedBy') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [RecordedBy] INT NULL;
+IF COL_LENGTH(N'dbo.Attendance', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_Attendance_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.Attendance', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[Attendance] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairID') IS NULL
     ALTER TABLE [dbo].[SerialRepairs] ADD [RepairID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairNumber') IS NULL
@@ -5302,6 +5464,12 @@ ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_EInvoiceEnvi
 IF OBJECT_ID(N'dbo.CK_Settings_OfficeSyncMinutes', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_OfficeSyncMinutes];
 ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_OfficeSyncMinutes] CHECK (([OfficeSyncMinutes] >=0 AND [OfficeSyncMinutes] <=1440));
+IF OBJECT_ID(N'dbo.CK_Settings_HrGraceMinutes', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_HrGraceMinutes];
+ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_HrGraceMinutes] CHECK (([HrGraceMinutes] >=0 AND [HrGraceMinutes] <=240));
+IF OBJECT_ID(N'dbo.CK_Settings_HrAlertDays', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_HrAlertDays];
+ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_HrAlertDays] CHECK (([HrAlertDays] >=0 AND [HrAlertDays] <=365));
 IF OBJECT_ID(N'dbo.CK_Sequences_NextValue', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Sequences] DROP CONSTRAINT [CK_Sequences_NextValue];
 ALTER TABLE [dbo].[Sequences] WITH CHECK ADD CONSTRAINT [CK_Sequences_NextValue] CHECK ([NextValue] >=1);
@@ -6031,6 +6199,36 @@ ALTER TABLE [dbo].[AssemblyLines] WITH CHECK ADD CONSTRAINT [CK_AssemblyLines_Un
 IF OBJECT_ID(N'dbo.CK_AssemblyLines_LineCost', N'C') IS NOT NULL
     ALTER TABLE [dbo].[AssemblyLines] DROP CONSTRAINT [CK_AssemblyLines_LineCost];
 ALTER TABLE [dbo].[AssemblyLines] WITH CHECK ADD CONSTRAINT [CK_AssemblyLines_LineCost] CHECK ([LineCost] >=0);
+IF OBJECT_ID(N'dbo.CK_EmployeeDocuments_DocType', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[EmployeeDocuments] DROP CONSTRAINT [CK_EmployeeDocuments_DocType];
+ALTER TABLE [dbo].[EmployeeDocuments] WITH CHECK ADD CONSTRAINT [CK_EmployeeDocuments_DocType] CHECK ([DocType] IN (N'IQAMA',N'NATIONAL_ID',N'PASSPORT',N'WORK_PERMIT',N'HEALTH_CARD',N'DRIVING',N'OTHER'));
+IF OBJECT_ID(N'dbo.CK_EmployeeContracts_ContractType', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[EmployeeContracts] DROP CONSTRAINT [CK_EmployeeContracts_ContractType];
+ALTER TABLE [dbo].[EmployeeContracts] WITH CHECK ADD CONSTRAINT [CK_EmployeeContracts_ContractType] CHECK ([ContractType] IN (N'FIXED',N'OPEN'));
+IF OBJECT_ID(N'dbo.CK_EmployeeContracts_ProbationDays', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[EmployeeContracts] DROP CONSTRAINT [CK_EmployeeContracts_ProbationDays];
+ALTER TABLE [dbo].[EmployeeContracts] WITH CHECK ADD CONSTRAINT [CK_EmployeeContracts_ProbationDays] CHECK (([ProbationDays] >=0 AND [ProbationDays] <=365));
+IF OBJECT_ID(N'dbo.CK_EmployeeContracts_BasicSalary', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[EmployeeContracts] DROP CONSTRAINT [CK_EmployeeContracts_BasicSalary];
+ALTER TABLE [dbo].[EmployeeContracts] WITH CHECK ADD CONSTRAINT [CK_EmployeeContracts_BasicSalary] CHECK ([BasicSalary] >=0);
+IF OBJECT_ID(N'dbo.CK_EmployeeContracts_HousingAllowance', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[EmployeeContracts] DROP CONSTRAINT [CK_EmployeeContracts_HousingAllowance];
+ALTER TABLE [dbo].[EmployeeContracts] WITH CHECK ADD CONSTRAINT [CK_EmployeeContracts_HousingAllowance] CHECK ([HousingAllowance] >=0);
+IF OBJECT_ID(N'dbo.CK_EmployeeContracts_TransportAllowance', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[EmployeeContracts] DROP CONSTRAINT [CK_EmployeeContracts_TransportAllowance];
+ALTER TABLE [dbo].[EmployeeContracts] WITH CHECK ADD CONSTRAINT [CK_EmployeeContracts_TransportAllowance] CHECK ([TransportAllowance] >=0);
+IF OBJECT_ID(N'dbo.CK_EmployeeContracts_OtherAllowance', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[EmployeeContracts] DROP CONSTRAINT [CK_EmployeeContracts_OtherAllowance];
+ALTER TABLE [dbo].[EmployeeContracts] WITH CHECK ADD CONSTRAINT [CK_EmployeeContracts_OtherAllowance] CHECK ([OtherAllowance] >=0);
+IF OBJECT_ID(N'dbo.CK_EmployeeContracts_Status', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[EmployeeContracts] DROP CONSTRAINT [CK_EmployeeContracts_Status];
+ALTER TABLE [dbo].[EmployeeContracts] WITH CHECK ADD CONSTRAINT [CK_EmployeeContracts_Status] CHECK ([Status] IN (N'DRAFT',N'ACTIVE',N'ENDED'));
+IF OBJECT_ID(N'dbo.CK_Attendance_Status', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Attendance] DROP CONSTRAINT [CK_Attendance_Status];
+ALTER TABLE [dbo].[Attendance] WITH CHECK ADD CONSTRAINT [CK_Attendance_Status] CHECK ([Status] IN (N'PRESENT',N'ABSENT',N'LEAVE'));
+IF OBJECT_ID(N'dbo.CK_Attendance_Source', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Attendance] DROP CONSTRAINT [CK_Attendance_Source];
+ALTER TABLE [dbo].[Attendance] WITH CHECK ADD CONSTRAINT [CK_Attendance_Source] CHECK ([Source] IN (N'SELF',N'MANUAL'));
 IF OBJECT_ID(N'dbo.CK_SerialRepairs_Status', N'C') IS NOT NULL
     ALTER TABLE [dbo].[SerialRepairs] DROP CONSTRAINT [CK_SerialRepairs_Status];
 ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [CK_SerialRepairs_Status] CHECK ([Status] IN (N'OPEN',N'DONE',N'DELIVERED'));
@@ -6619,6 +6817,18 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_AssemblyDate' AND obj
     CREATE INDEX [IX_AssemblyDate] ON [dbo].[AssemblyOrders] ([AssemblyDate]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_AssemblyID' AND object_id = OBJECT_ID(N'dbo.AssemblyLines'))
     CREATE INDEX [IX_AssemblyID] ON [dbo].[AssemblyLines] ([AssemblyID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_EmployeeID_DocType_DocNumber' AND object_id = OBJECT_ID(N'dbo.EmployeeDocuments'))
+    CREATE UNIQUE INDEX [UX_EmployeeID_DocType_DocNumber] ON [dbo].[EmployeeDocuments] ([EmployeeID], [DocType], [DocNumber]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ExpiryDate' AND object_id = OBJECT_ID(N'dbo.EmployeeDocuments'))
+    CREATE INDEX [IX_ExpiryDate] ON [dbo].[EmployeeDocuments] ([ExpiryDate]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_ContractNumber' AND object_id = OBJECT_ID(N'dbo.EmployeeContracts'))
+    CREATE UNIQUE INDEX [UX_ContractNumber] ON [dbo].[EmployeeContracts] ([ContractNumber]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_EmployeeID' AND object_id = OBJECT_ID(N'dbo.EmployeeContracts'))
+    CREATE INDEX [IX_EmployeeID] ON [dbo].[EmployeeContracts] ([EmployeeID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_EmployeeID_WorkDate' AND object_id = OBJECT_ID(N'dbo.Attendance'))
+    CREATE UNIQUE INDEX [UX_EmployeeID_WorkDate] ON [dbo].[Attendance] ([EmployeeID], [WorkDate]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_WorkDate' AND object_id = OBJECT_ID(N'dbo.Attendance'))
+    CREATE INDEX [IX_WorkDate] ON [dbo].[Attendance] ([WorkDate]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_RepairNumber' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
     CREATE UNIQUE INDEX [UX_RepairNumber] ON [dbo].[SerialRepairs] ([RepairNumber]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SerialID' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
@@ -6789,7 +6999,7 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[Settings])
 BEGIN
     INSERT INTO [dbo].[Settings] ([SettingID], [StoreName], [CountryCode], [VATRate], [PricesIncludeVAT], [AllowNegativeStock], [CurrencyCode], [DefaultCustomerID], [ZatcaPhase], [LastInvoiceHash], [BackupKeepCount], [SlowMovingDays], [ReceiptFooter]) VALUES (1, N'اسم المحل', N'SA', 0.15, 1, 0, N'SAR', 1, 1, N'NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==', 30, 90, N'شكرًا لزيارتكم');
 END;
--- Sequences: 41 rows (the missing ones)
+-- Sequences: 42 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'SALES_INVOICE')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'SALES_INVOICE', N'INV-', 1, 6, N'فواتير المبيعات');
@@ -6839,6 +7049,8 @@ BEGIN
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'LANDED_COST', N'LC-', 1, 6, N'تكاليف الاستيراد على فواتير الشراء');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'ASSEMBLY')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'ASSEMBLY', N'ASM-', 1, 6, N'أوامر التجميع والتصنيع');
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'HR_CONTRACT')
+        INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'HR_CONTRACT', N'HRC-', 1, 6, N'عقود الموظفين');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'REP_DAY')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'REP_DAY', N'RD-', 1, 6, N'أيام المندوبين (البيع من السيارة)');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'PRODUCT_CODE')
@@ -6881,7 +7093,7 @@ BEGIN
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (2, N'MANAGER', N'مدير', N'المبيعات والمشتريات والمخزون والتقارير');
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (3, N'CASHIER', N'كاشير', N'المبيعات والعملاء فقط');
 END;
--- Permissions: 55 rows (the missing ones)
+-- Permissions: 56 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SALES_POS')
     BEGIN
@@ -7264,6 +7476,15 @@ BEGIN
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'BUDGET');
         END
     END
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'HR')
+    BEGIN
+        INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'HR', N'الموارد البشرية: وثائق الموظفين وعقودهم والحضور والانصراف', N'الحسابات', 82);
+        IF EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
+        BEGIN
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'HR');
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'HR');
+        END
+    END
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'CURRENCIES')
     BEGIN
         INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'CURRENCIES', N'العملات وأسعارها', N'الحسابات', 84);
@@ -7376,7 +7597,7 @@ BEGIN
         END
     END
 END;
--- RolePermissions: 107 rows (an empty table)
+-- RolePermissions: 109 rows (an empty table)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
 BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SALES_POS');
@@ -7421,6 +7642,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'FIXED_ASSETS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PAYROLL');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'BUDGET');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'HR');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'CURRENCIES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'OPENING_BALANCES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SALES_REPS');
@@ -7474,6 +7696,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'FIXED_ASSETS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PAYROLL');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'BUDGET');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'HR');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'CURRENCIES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'OPENING_BALANCES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'SALES_REPS');
@@ -7494,7 +7717,7 @@ BEGIN
     INSERT INTO [dbo].[Employees] ([EmployeeID], [EmployeeName], [JobTitle], [Username], [RoleID], [MaxDiscountPercent], [MustChangePassword], [IsActive]) VALUES (1, N'مدير النظام', N'مدير النظام', N'admin', 1, 1, 1, 1);
 END;
 SET IDENTITY_INSERT [dbo].[Employees] OFF;
--- Screens: 94 rows (the missing ones)
+-- Screens: 96 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPOS')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPOS', N'نقطة البيع (المحلات)', N'المبيعات', 10, N'SALES_POS', 1, 0, 0);
@@ -7682,8 +7905,12 @@ BEGIN
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmLandedCosts', N'تكاليف الاستيراد', N'المشتريات', 920, N'LANDED_COSTS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmAssembly')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAssembly', N'التجميع والتصنيع', N'المخزون', 930, N'ASSEMBLY', 1, 1, 1);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmHR')
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmHR', N'الموارد البشرية: الوثائق والعقود', N'الحسابات', 940, N'HR', 1, 1, 1);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmAttendance')
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAttendance', N'الحضور والانصراف', N'الحسابات', 950, N'HR', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmProductVariants')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmProductVariants', N'المقاسات والألوان', N'المخزون', 940, N'PRODUCTS', 1, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmProductVariants', N'المقاسات والألوان', N'المخزون', 960, N'PRODUCTS', 1, 1, 0);
 END;
 -- Categories: 1 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[Categories] ON;
@@ -8289,6 +8516,7 @@ UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Serial numbers, warranty a
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Batches, expiry dates and write-offs' WHERE [PermissionKey] = N'BATCHES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Landed costs: spread over the purchase lines and posted' WHERE [PermissionKey] = N'LANDED_COSTS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Assembly and manufacturing: bills of materials and assembly orders' WHERE [PermissionKey] = N'ASSEMBLY' AND [PermissionNameEn] IS NULL;
+UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Human resources: employee documents, contracts and attendance' WHERE [PermissionKey] = N'HR' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase invoices' WHERE [PermissionKey] = N'PURCHASES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase returns' WHERE [PermissionKey] = N'PURCHASE_RETURN' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = N'PURCHASE_ORDERS' AND [PermissionNameEn] IS NULL;
@@ -8368,6 +8596,8 @@ UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Serial numbers and warranty' WHER
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Batches and expiry dates' WHERE [ScreenName] = N'frmBatches' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Landed costs' WHERE [ScreenName] = N'frmLandedCosts' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Assembly and manufacturing' WHERE [ScreenName] = N'frmAssembly' AND [ScreenTitleEn] IS NULL;
+UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Human resources: documents and contracts' WHERE [ScreenName] = N'frmHR' AND [ScreenTitleEn] IS NULL;
+UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Attendance' WHERE [ScreenName] = N'frmAttendance' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Sizes and colours' WHERE [ScreenName] = N'frmProductVariants' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock and manual moves' WHERE [ScreenName] = N'frmInventory' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock count' WHERE [ScreenName] = N'frmStockCount' AND [ScreenTitleEn] IS NULL;
@@ -9076,5 +9306,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (115 tables, 1466 fields, 186 indexes, 260 relationships, 499 seed rows).';
+PRINT N'RetailStore schema: done (118 tables, 1513 fields, 192 indexes, 260 relationships, 505 seed rows).';
 GO

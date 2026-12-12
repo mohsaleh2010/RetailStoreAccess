@@ -2,7 +2,7 @@
 
 > ملف مُولَّد تلقائيًا من `tools/schema.py` بواسطة `tools/generate.py` – لا تعدّله يدويًا.
 
-عدد الجداول: **115** | عدد الحقول: **1466**
+عدد الجداول: **118** | عدد الحقول: **1513**
 
 ## الفهرس
 
@@ -74,53 +74,56 @@
 66. [`ProductComponents`](#productcomponents) – مكونات الأصناف
 67. [`AssemblyOrders`](#assemblyorders) – أوامر التجميع
 68. [`AssemblyLines`](#assemblylines) – مكونات أمر التجميع
-69. [`SerialRepairs`](#serialrepairs) – طلبات الصيانة
-70. [`GiftCards`](#giftcards) – بطاقات الهدايا
-71. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
-72. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
-73. [`Expenses`](#expenses) – المصروفات
-74. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
-75. [`CashVouchers`](#cashvouchers) – سندات النقدية
-76. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
-77. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
-78. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
-79. [`JournalEntries`](#journalentries) – قيود اليومية
-80. [`JournalLines`](#journallines) – أسطر القيود
-81. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
-82. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
-83. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
-84. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
-85. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
-86. [`ManualEntries`](#manualentries) – القيود اليدوية
-87. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
-88. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
-89. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
-90. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
-91. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
-92. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
-93. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
-94. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
-95. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
-96. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
-97. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
-98. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
-99. [`SalesOrders`](#salesorders) – طلبيات العملاء
-100. [`Quotations`](#quotations) – عروض الأسعار للعملاء
-101. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
-102. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
-103. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
-104. [`RepDays`](#repdays) – أيام المندوبين
-105. [`RouteStops`](#routestops) – خط سير المندوبين
-106. [`RepVisits`](#repvisits) – زيارات المندوبين
-107. [`RepPrices`](#repprices) – أسعار المندوبين
-108. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
-109. [`StockCounts`](#stockcounts) – جلسات الجرد
-110. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
-111. [`AuditLog`](#auditlog) – سجل العمليات
-112. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
-113. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
-114. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
-115. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
+69. [`EmployeeDocuments`](#employeedocuments) – وثائق الموظفين
+70. [`EmployeeContracts`](#employeecontracts) – عقود الموظفين
+71. [`Attendance`](#attendance) – الحضور والانصراف
+72. [`SerialRepairs`](#serialrepairs) – طلبات الصيانة
+73. [`GiftCards`](#giftcards) – بطاقات الهدايا
+74. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
+75. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
+76. [`Expenses`](#expenses) – المصروفات
+77. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
+78. [`CashVouchers`](#cashvouchers) – سندات النقدية
+79. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
+80. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
+81. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
+82. [`JournalEntries`](#journalentries) – قيود اليومية
+83. [`JournalLines`](#journallines) – أسطر القيود
+84. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
+85. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
+86. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
+87. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
+88. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
+89. [`ManualEntries`](#manualentries) – القيود اليدوية
+90. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
+91. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
+92. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
+93. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
+94. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
+95. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
+96. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
+97. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
+98. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
+99. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
+100. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
+101. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
+102. [`SalesOrders`](#salesorders) – طلبيات العملاء
+103. [`Quotations`](#quotations) – عروض الأسعار للعملاء
+104. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
+105. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
+106. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
+107. [`RepDays`](#repdays) – أيام المندوبين
+108. [`RouteStops`](#routestops) – خط سير المندوبين
+109. [`RepVisits`](#repvisits) – زيارات المندوبين
+110. [`RepPrices`](#repprices) – أسعار المندوبين
+111. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
+112. [`StockCounts`](#stockcounts) – جلسات الجرد
+113. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
+114. [`AuditLog`](#auditlog) – سجل العمليات
+115. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
+116. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
+117. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
+118. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
 
 ## Settings
 
@@ -211,6 +214,11 @@
 | 81 | OfficeSyncMinutes | Number (Integer) |  |  | `15` | `>=0 And <=1440` |  | تشغيل مهام المكتب كل (دقيقة) |
 | 82 | OfficeSyncLastAt | Date/Time |  |  |  |  |  | آخر تشغيل لمهام المكتب |
 | 83 | OfficeSyncLastResult | Short Text | 255 |  |  |  |  | نتيجة آخر تشغيل لمهام المكتب – فارغ = بلا مشكلة |
+| 84 | HrWorkStart | Short Text | 5 | ✔ | `"08:00"` |  |  | بداية الدوام – ساعة:دقيقة، مثل 08:30؛ التأخير يُحسب منه، وتفحص صيغته الشاشة (docs/124) |
+| 85 | HrWorkEnd | Short Text | 5 | ✔ | `"17:00"` |  |  | نهاية الدوام – الانصراف المبكر والعمل الإضافي يُحسبان منه |
+| 86 | HrGraceMinutes | Number (Integer) |  | ✔ | `15` | `>=0 And <=240` |  | سماح التأخير (دقيقة) |
+| 87 | HrAlertDays | Number (Integer) |  | ✔ | `30` | `>=0 And <=365` |  | التنبيه قبل انتهاء الوثائق والعقود (أيام) |
+| 88 | HrSelfAttendance | Yes/No |  |  | `True` |  |  | يسجّل الموظف حضوره وانصرافه بنفسه |
 
 - المفتاح الأساسي: `SettingID`
 - بيانات أساسية: 1 سجل
@@ -228,7 +236,7 @@
 | 5 | Description | Short Text | 100 |  |  |  |  | الوصف |
 
 - المفتاح الأساسي: `SequenceName`
-- بيانات أساسية: 41 سجل
+- بيانات أساسية: 42 سجل
 
 ## Roles
 
@@ -260,7 +268,7 @@
 | 6 | SortOrder | Number (Integer) |  | ✔ | `0` |  |  | الترتيب |
 
 - المفتاح الأساسي: `PermissionKey`
-- بيانات أساسية: 55 سجل
+- بيانات أساسية: 56 سجل
 
 ## RolePermissions
 
@@ -272,7 +280,7 @@
 | 2 | **PermissionKey** 🔑 | Short Text | 50 | ✔ |  |  | `Permissions.PermissionKey` | الصلاحية |
 
 - المفتاح الأساسي: `RoleID, PermissionKey`
-- بيانات أساسية: 107 سجل
+- بيانات أساسية: 109 سجل
 
 ## Employees
 
@@ -336,7 +344,7 @@
 | 10 | HasDelete | Yes/No |  |  | `False` |  |  | فيها حذف |
 
 - المفتاح الأساسي: `ScreenName`
-- بيانات أساسية: 94 سجل
+- بيانات أساسية: 96 سجل
 
 ## UserScreens
 
@@ -1810,6 +1818,81 @@
 
 - المفتاح الأساسي: `LineID`
 - فهرس عادي: `AssemblyID`
+
+## EmployeeDocuments
+
+**وثائق الموظفين** – هوية الموظف أو إقامته أو جوازه أو رخصه (docs/124): الرقم وتاريخ الإصدار والانتهاء، وينبّه البرنامج قبل انتهائها بأيام التنبيه في الإعدادات.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **DocumentID** 🔑 | AutoNumber |  |  |  |  |  | رقم داخلي |
+| 2 | EmployeeID | Number (Long) |  | ✔ |  |  |  | الموظف – بدون علاقة: يُبقي فهارس جدول الموظفين (28 من 32) للوحدات التالية |
+| 3 | DocType | Short Text | 15 | ✔ |  | `In ("IQAMA","NATIONAL_ID","PASSPORT","WORK_PERMIT","HEALTH_CARD","DRIVING","OTHER")` |  | نوع الوثيقة |
+| 4 | DocNumber | Short Text | 30 | ✔ |  |  |  | رقم الوثيقة |
+| 5 | IssueDate | Date/Time (تاريخ) |  |  |  |  |  | تاريخ الإصدار |
+| 6 | ExpiryDate | Date/Time (تاريخ) |  |  |  |  |  | تاريخ الانتهاء – فارغ = لا تنتهي |
+| 7 | IssuePlace | Short Text | 50 |  |  |  |  | جهة الإصدار |
+| 8 | Notes | Short Text | 255 |  |  |  |  | ملاحظات |
+| 9 | CreatedAt | Date/Time |  | ✔ | `Now()` |  |  | تاريخ الإنشاء |
+
+- المفتاح الأساسي: `DocumentID`
+- فهرس فريد: `EmployeeID, DocType, DocNumber`
+- فهرس عادي: `ExpiryDate`
+
+## EmployeeContracts
+
+**عقود الموظفين** – عقد عمل الموظف (docs/124): محدد المدة أو غير محدد، بدايته ونهايته وفترة التجربة والمسمى والراتب والبدلات. المسودة تُفعَّل فيصبح العقد ساريًا، ويُنقل راتبه وبدلاته إلى بيانات الموظف (مسير الرواتب)، وينتهي العقد الساري قبله (تجديد)؛ ثم يُنهى العقد بتاريخ وسبب.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **ContractID** 🔑 | AutoNumber |  |  |  |  |  | رقم داخلي |
+| 2 | ContractNumber | Short Text | 20 | ✔ |  |  |  | رقم العقد |
+| 3 | EmployeeID | Number (Long) |  | ✔ |  |  |  | الموظف – بدون علاقة: يُبقي فهارس جدول الموظفين (28 من 32) للوحدات التالية |
+| 4 | ContractType | Short Text | 10 | ✔ | `"FIXED"` | `In ("FIXED","OPEN")` |  | نوع العقد |
+| 5 | StartDate | Date/Time (تاريخ) |  | ✔ | `Date()` |  |  | بداية العقد |
+| 6 | EndDate | Date/Time (تاريخ) |  |  |  |  |  | نهاية العقد – لازمة للعقد محدد المدة |
+| 7 | ProbationDays | Number (Integer) |  | ✔ | `90` | `>=0 And <=365` |  | فترة التجربة (أيام) |
+| 8 | JobTitle | Short Text | 50 |  |  |  |  | المسمى الوظيفي |
+| 9 | BasicSalary | Currency |  | ✔ | `0` | `>=0` |  | الراتب الأساسي |
+| 10 | HousingAllowance | Currency |  | ✔ | `0` | `>=0` |  | بدل السكن |
+| 11 | TransportAllowance | Currency |  | ✔ | `0` | `>=0` |  | بدل النقل |
+| 12 | OtherAllowance | Currency |  | ✔ | `0` | `>=0` |  | بدلات أخرى |
+| 13 | Status | Short Text | 10 | ✔ | `"DRAFT"` | `In ("DRAFT","ACTIVE","ENDED")` |  | الحالة |
+| 14 | ActivatedAt | Date/Time |  |  |  |  |  | تاريخ التفعيل |
+| 15 | EndedOn | Date/Time (تاريخ) |  |  |  |  |  | تاريخ إنهاء العقد |
+| 16 | EndReason | Short Text | 100 |  |  |  |  | سبب الإنهاء |
+| 17 | Notes | Short Text | 255 |  |  |  |  | ملاحظات |
+| 18 | RecordedBy | Number (Long) |  |  |  |  |  | سجّله – بدون علاقة |
+| 19 | CreatedAt | Date/Time |  | ✔ | `Now()` |  |  | تاريخ الإنشاء |
+
+- المفتاح الأساسي: `ContractID`
+- فهرس فريد: `ContractNumber`
+- فهرس عادي: `EmployeeID`
+
+## Attendance
+
+**الحضور والانصراف** – يوم عمل الموظف (docs/124): حاضر بوقتي الحضور والانصراف، أو غائب، أو إجازة. دقائق العمل والتأخير والانصراف المبكر والعمل الإضافي تُحسب عند الحفظ من الدوام وسماح التأخير في الإعدادات. سجل واحد للموظف في اليوم.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **AttendanceID** 🔑 | AutoNumber |  |  |  |  |  | رقم داخلي |
+| 2 | EmployeeID | Number (Long) |  | ✔ |  |  |  | الموظف – بدون علاقة: يُبقي فهارس جدول الموظفين (28 من 32) للوحدات التالية |
+| 3 | WorkDate | Date/Time (تاريخ) |  | ✔ | `Date()` |  |  | اليوم |
+| 4 | Status | Short Text | 10 | ✔ | `"PRESENT"` | `In ("PRESENT","ABSENT","LEAVE")` |  | حالة اليوم |
+| 5 | CheckIn | Date/Time |  |  |  |  |  | وقت الحضور |
+| 6 | CheckOut | Date/Time |  |  |  |  |  | وقت الانصراف |
+| 7 | WorkedMinutes | Number (Integer) |  | ✔ | `0` |  |  | دقائق العمل |
+| 8 | LateMinutes | Number (Integer) |  | ✔ | `0` |  |  | دقائق التأخير |
+| 9 | EarlyMinutes | Number (Integer) |  | ✔ | `0` |  |  | دقائق الانصراف المبكر |
+| 10 | OvertimeMinutes | Number (Integer) |  | ✔ | `0` |  |  | دقائق العمل الإضافي |
+| 11 | Source | Short Text | 10 | ✔ | `"MANUAL"` | `In ("SELF","MANUAL")` |  | طريقة التسجيل |
+| 12 | Notes | Short Text | 100 |  |  |  |  | ملاحظات |
+| 13 | RecordedBy | Number (Long) |  |  |  |  |  | سجّله – بدون علاقة |
+| 14 | CreatedAt | Date/Time |  | ✔ | `Now()` |  |  | تاريخ الإنشاء |
+
+- المفتاح الأساسي: `AttendanceID`
+- فهرس فريد: `EmployeeID, WorkDate`
+- فهرس عادي: `WorkDate`
 
 ## SerialRepairs
 

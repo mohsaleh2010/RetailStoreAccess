@@ -245,6 +245,18 @@ LIST_SPECS: List[ListSpec] = [
         Col("متوسط التكلفة", "AverageCost", 2.2, MONEY), Col("التكلفة التقديرية", "EstCost", 2.4, MONEY, True),
         Col("رصيد المكوّن", "ComponentStock", 2.2, QTY)],
         [("ProductName", False), ("ComponentLineID", False)], landscape=True, no_data="لم تُعرَّف مكونات لأي صنف."),
+    ListSpec("HR_EXPIRING", [
+        Col("الموظف", "EmployeeName", 5.0, grow=True), Col("البند", "KindName", 3.0), Col("النوع", "ItemName", 3.4),
+        Col("الرقم", "ItemNumber", 3.4), Col("تاريخ الانتهاء", "=GDate([DueDate])", 2.6), Col("الأيام الباقية", "DaysLeft", 2.2, INT),
+        Col("الحالة", "DueState", 2.6)],
+        [("DueDate", False), ("EmployeeName", False)], landscape=True,
+        no_data="لا توجد وثائق ولا عقود منتهية أو قريبة الانتهاء."),
+    ListSpec("HR_ATTENDANCE", [
+        Col("الموظف", "EmployeeName", 5.6, grow=True), Col("أيام الحضور", "DaysPresent", 2.2, INT, True),
+        Col("أيام الغياب", "DaysAbsent", 2.2, INT, True), Col("أيام الإجازة", "DaysLeave", 2.2, INT, True),
+        Col("دقائق التأخير", "TotalLate", 2.4, INT, True), Col("دقائق الانصراف المبكر", "TotalEarly", 2.8, INT, True),
+        Col("دقائق العمل الإضافي", "TotalOvertime", 2.8, INT, True), Col("ساعات العمل", "WorkedHours", 2.4, QTY, True)],
+        [("EmployeeName", False)], landscape=True, no_data="لا يوجد حضور مسجل في الفترة."),
     ListSpec("VARIANT_STOCK", [
         Col("الموديل", "ModelName", 5.0, grow=True), Col("المقاس", "VariantSize", 2.2), Col("اللون", "VariantColor", 2.6),
         Col("الكود", "ProductCode", 2.8), Col("الرصيد", "CurrentQuantity", 2.2, QTY, True),
