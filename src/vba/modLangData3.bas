@@ -15,6 +15,20 @@ Public Sub LangData3()
 End Sub
 
 Private Sub D3_1()
+    LangAdd "دور مدير النظام يملك كل الصلاحيات دائمًا", "The system administrator role always has all the permissions"
+    LangAdd "رفضت المصلحة بيانات جهاز نقطة البيع (رمز", "The Tax Authority refused the POS device data (code"
+    LangAdd "سطر المرتجع من فاتورة غير فاتورة المرتجع", "A return line from an invoice other than the invoice of the return"
+    LangAdd "سعر الصنف صفر، فلا تُحسب الكمية من السعر", "the price of the product is zero, so the quantity cannot come from the price"
+    LangAdd "على هذا الحساب قيود، فيبقى حسابًا فرعيًا", "This account has entries, so it stays a sub-account"
+    LangAdd "فواتير بيع لم تُربط قطعها بأرقام تسلسلية", "Sales invoices whose pieces have no serial numbers"
+    LangAdd "قوائم الأسعار: أسعار الأصناف في كل قائمة", "Price lists: the product prices in each list"
+    LangAdd "كلمتا المرور غير متطابقتين. لم يتغير شيء", "The two passwords do not match. Nothing changed"
+    LangAdd "لا تملك صلاحية الإضافة في شاشة التشغيلات", "You may not add on the batches screen"
+    LangAdd "لا تملك صلاحية التعديل في شاشة التشغيلات", "You may not edit on the batches screen"
+    LangAdd "لا تملك صلاحية الحذف في شاشة نقاط الولاء", "You may not delete in the loyalty points screen"
+    LangAdd "لا توجد تشغيلات منتهية أو قريبة الانتهاء", "No batch is expired or near expiry"
+    LangAdd "لا توجد تكاليف استيراد مرحَّلة في الفترة", "No landed costs were posted in the period"
+    LangAdd "لا يمكنك تعطيل حسابك وأنت مسجل الدخول به", "You cannot deactivate your own account while logged in with it"
     LangAdd "لم يُنشئ برنامج التوقيع ملف التوقيع (رمز", "The signing program did not create the signature file (code"
     LangAdd "مبلغ القسط أقل من 0.01: قلّل عدد الأقساط", "The instalment amount is below 0.01: lower the number of instalments"
     LangAdd "مبلغ مستحق للمورد (بعملة البرنامج دائمًا", "an amount due to the supplier (always in the program currency"
@@ -55,11 +69,13 @@ Private Sub D3_1()
     LangAdd "مصر: كود الصنف المسجّل في بوابة المصلحة", "Egypt: product code registered on the Tax Authority portal"
     LangAdd "هذا الصنف لا يتابع المخزون، فلا يُحوَّل", "This product does not track stock, so it is not transferred"
     LangAdd "يجب أن يفعّله مدير النظام قبل الاستخدام", "The system administrator must activate it before use"
+    LangAdd "أثر تكاليف الاستيراد على تكلفة الأصناف", "Effect of landed costs on item costs"
     LangAdd "أحرف على الأقل، ولا تساوي اسم المستخدم", "characters at least, and not equal to the user name"
     LangAdd "أدخل النقدية الموجودة فعلًا في الصندوق", "Enter the cash actually in the box"
     LangAdd "أو اترك التاريخ فارغًا لفتح كل الفترات", "or leave the date empty to open all periods"
     LangAdd "إعداد الربط يحتاج صلاحية إعدادات المحل", "The connection setup needs the store settings permission"
     LangAdd "إغلاق يوم المندوب؟ لا يُفتح بعد إغلاقه", "Close the rep day? It cannot be opened again"
+    LangAdd "اختر طريقة التوزيع: بالقيمة أو بالكمية", "Choose the allocation method: by value or by quantity"
     LangAdd "اكتب المبلغ في المدين أو في الدائن فقط", "Enter the amount as a debit or as a credit only"
     LangAdd "اكتب نسبة الخصم أو مبلغه، واحدًا منهما", "Enter the discount percent or its amount, one of them"
     LangAdd "الإقرارات المحفوظة (اختر إقرارًا لعرضه", "Saved returns (choose a return to show it"
@@ -119,6 +135,9 @@ Private Sub D3_1()
     LangAdd "لا توجد أسعار في قوائم الأسعار النشطة", "No prices in the active price lists"
     LangAdd "لا توجد حركة نقدية للاختيارات المحددة", "There is no cash move for the choices made"
     LangAdd "لا يوجد يوم. اختر المندوب ثم «فتح يوم", "No day. Choose the rep, then Open day"
+End Sub
+
+Private Sub D3_2()
     LangAdd "لم تعد من وحداته. اختر الوحدة من جديد", "is no longer one of its units. Choose the unit again"
     LangAdd "مقفلة بقيد إقفال. أعد فتح السنة أولًا", "closed with a closing entry. Reopen the year first"
     LangAdd "من بداية الصندوق (لا توجد تصفية سابقة", "since the box started (no previous closing"
@@ -135,9 +154,6 @@ Private Sub D3_1()
     LangAdd "العمولة وضريبتها أقل من مبلغ التسوية", "The fee and its VAT are less than the settled amount"
     LangAdd "الفترة بين الأقساط من 1 إلى 12 شهرًا", "The period between instalments is 1 to 12 months"
     LangAdd "القيمة الجديدة تساوي القيمة الدفترية", "The new value equals the book value"
-End Sub
-
-Private Sub D3_2()
     LangAdd "الكمية الفعلية لا يمكن أن تكون سالبة", "The actual quantity cannot be negative"
     LangAdd "بالفعل. لإرجاعها استخدم «إعادة الفتح", "already. To undo it use Reopen"
     LangAdd "بيانات الخادم لا تطابق ملف Access في", "The server data does not match the Access file in"
@@ -182,6 +198,7 @@ Private Sub D3_2()
     LangAdd "تغيير اسم المحل يتم عن طريق المبرمج", "The store name is changed by the developer"
     LangAdd "تمت النسخة على الخادم لكن فحصها فشل", "The server made the backup but its check failed"
     LangAdd "جدول: انقل البيانات ثم طابقها أولًا", "tables: transfer the data then compare it first"
+    LangAdd "حذف مسودة تكاليف الاستيراد المختارة", "Delete the selected landed cost draft"
     LangAdd "حساب رئيسي: يشمل كل حساباته التابعة", "Main account: includes all its sub-accounts"
     LangAdd "ربط البرنامج على هذا الجهاز بالخادم", "Link the program on this PC to the server"
     LangAdd "رصيد الصندوق يُدخل في قسم «الصناديق", "The balance of a cash box is entered in the Cash boxes part"
@@ -241,6 +258,9 @@ Private Sub D3_2()
     LangAdd "اختر الصنف أو التصنيف، لا الاثنين", "Choose the product or the category, not both"
     LangAdd "اختر حركة استبدال من حركات العميل", "Pick a redemption from the moves of the customer"
     LangAdd "اطلب شهادة الامتثال أولًا (الخطوة", "Request the compliance certificate first (step"
+End Sub
+
+Private Sub D3_3()
     LangAdd "اكتب كلمة المرور مرة أخرى للتأكيد", "Type the password again to confirm"
     LangAdd "الإذن غير مُرحَّل أو صدرت فاتورته", "The note is not posted or is already invoiced"
     LangAdd "الإذن ليس لمورد أمر الشراء ومخزنه", "The note is not for the supplier and warehouse of the purchase order"
@@ -258,9 +278,6 @@ Private Sub D3_2()
     LangAdd "حذف التسوية الجارية وكل مطابقاتها", "Delete the open reconciliation and all its matches"
     LangAdd "حذف الحركة البنكية المحددة وقيدها", "Delete the selected bank transaction and its entry"
     LangAdd "حسب صافي الكمية خلال فترة التقرير", "By net quantity during the report period"
-End Sub
-
-Private Sub D3_3()
     LangAdd "حوّل العرض إلى فاتورة بدل الطلبية", "Turn the quotation into an invoice instead of an order"
     LangAdd "خصم الغياب أكبر من الأساسي والسكن", "The absence deduction is more than the basic and housing"
     LangAdd "رحّله أو ألغه قبل بدء جرد جديد له", "Post or cancel it before starting a new count for it"
@@ -274,6 +291,7 @@ Private Sub D3_3()
     LangAdd "لا تملك صلاحية تعيين كلمات المرور", "You do not have the permission to set passwords"
     LangAdd "لا توجد بضاعة في سيارات المندوبين", "There are no goods in the rep vans"
     LangAdd "لا يتوقف البيع الآجل بسبب التأخير", "Credit sales are not stopped for delays"
+    LangAdd "ليست لديك صلاحية تكاليف الاستيراد", "You do not have the landed costs permission"
     LangAdd "مجموع أرصدة عملائه في البيع الآجل", "The total balance of his customers in credit sales"
     LangAdd "مركز المستخدم أو المركز الافتراضي", "The center of the user or the default center"
     LangAdd "هذا الشيك مسجل من قبل لنفس العميل", "This cheque is already recorded for the same customer"
@@ -363,6 +381,9 @@ Private Sub D3_3()
     LangAdd "إيرادات ومصروفات كل مركز تكلفة", "Revenue and expenses of each cost center"
     LangAdd "اختر الحساب في كل سطر فيه مبلغ", "Choose the account in every line with an amount"
     LangAdd "اختر الخزينة التي تستلم المبلغ", "Choose the treasury that receives the amount"
+End Sub
+
+Private Sub D3_4()
     LangAdd "اختر دفع الفاتورة: نقدي أو آجل", "Choose the invoice payment: cash or credit"
     LangAdd "اختر رقمًا تسلسليًا من القائمة", "Choose a serial number from the list"
     LangAdd "اكتب الحد الأدنى لأجر الاشتراك", "Type the minimum insured wage"
@@ -380,10 +401,8 @@ Private Sub D3_3()
     LangAdd "المبيعات الشهرية (آخر 12 شهرًا", "Monthly sales (last 12 months"
     LangAdd "المبيعات الشهرية: آخر 12 شهرًا", "Monthly sales: last 12 months"
     LangAdd "المبيعات اليومية: آخر 30 يومًا", "Daily sales: last 30 days"
+    LangAdd "المستند غير موجود أو تم ترحيله", "The document does not exist or is already posted"
     LangAdd "المسير مصروف: ألغِ الصرف أولًا", "The run is paid: cancel the payment first"
-End Sub
-
-Private Sub D3_4()
     LangAdd "المشتريات المعفاة وغير الخاضعة", "Exempt and non-taxable purchases"
     LangAdd "تاريخ نهاية الكوبون قبل بدايته", "The coupon end date is before its start"
     LangAdd "تقرير الملصقات غير موجود. شغّل", "The labels report does not exist. Run"
@@ -465,28 +484,4 @@ Private Sub D3_4()
     LangAdd "لا توجد أرصدة قبل هذا التاريخ", "There are no balances before this date"
     LangAdd "لا توجد أسطر بكمية لم تُرحَّل", "There is no line with a quantity waiting to be posted"
     LangAdd "لا توجد منتجات منخفضة المخزون", "There are no low-stock products"
-    LangAdd "لا يمكنك الصرف أو التحويل منه", "you cannot pay or transfer from it"
-    LangAdd "لا يمكنك تغيير صلاحياتك بنفسك", "You cannot change your own permissions"
-    LangAdd "لا يوجد رقم تسلسلي بهذا الرقم", "No serial number like this"
-    LangAdd "لا يوجد عملاء مسندون لمندوبين", "No customers are assigned to sales reps"
-    LangAdd "ليست لديك صلاحية أوامر الشراء", "You do not have the purchase orders permission"
-    LangAdd "ليست لديك صلاحية عروض الأسعار", "You do not have the quotations permission"
-    LangAdd "مستخدم باركودًا أو كودًا لصنف", "is used as the barcode or code of a product"
-    LangAdd "مستخدم لوحدة من وحدات الأصناف", "is used by a product unit"
-    LangAdd "موجود في الموازنة لنفس المركز", "already in the budget for the same center"
-    LangAdd "مُسلَّمة كلها، لم تُفوتر كلها", "Fully delivered, not fully invoiced"
-    LangAdd "نسبة الخصم فقط: أصناف التصنيف", "Discount percent only: the products of the category"
-    LangAdd "نسخة البيانات ناقصة في الجدول", "the data copy is incomplete in the table"
-    LangAdd "هذا الإجراء غير موجود في شاشة", "This action does not exist in the screen"
-    LangAdd "هل تريد حذف هذا السجل نهائيًا", "Do you want to delete this record for good"
-    LangAdd "وتحديث المخزون ومتوسط التكلفة", "and the stock and average cost are updated"
-    LangAdd "وتخضع لتوفر الكميات عند الطلب", "subject to the quantities available when ordered"
-    LangAdd "يبقى في الصندوق (عهدة الكاشير", "Stays in the box (cashier float"
-    LangAdd "يكتبه الكاشير في خانة الكوبون", "the cashier types it in the coupon box"
-    LangAdd "يوم المندوب والبيع من السيارة", "Rep day and van sales"
-    LangAdd "أسطر إذن التسليم أو الاستلام", "Lines of the delivery or receipt note"
-    LangAdd "أقل عدد للاستبدال نقطة واحدة", "The least redemption is one point"
-    LangAdd "إتلاف التشغيلات المنتهية حتى", "Write off the batches expired by"
-    LangAdd "إقفال الفترات والسنة المالية", "Period and fiscal year closing"
-    LangAdd "إلغاء ترحيل المسير وحذف قيده", "Unpost the run and delete its entry"
 End Sub

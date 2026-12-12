@@ -5,7 +5,7 @@ public static partial class AppData
 {
     /// <summary>The journal source queries (queries.JOURNAL_SOURCE_QUERIES = modJournal.SOURCE_QUERIES), in order;
     /// on SQL Server each one is a view of the same name (docs/71).</summary>
-    public static readonly string[] JournalSourceViews = ["qryJournalSale", "qryJournalSalesReturn", "qryJournalPurchase", "qryJournalPurchaseReturn", "qryJournalPayments", "qryJournalExpense", "qryJournalCashVoucher", "qryJournalStock", "qryJournalOpening", "qryJournalManual", "qryJournalYearClose", "qryJournalVatReturn", "qryJournalBankTx", "qryJournalCheque", "qryJournalAsset", "qryJournalDepreciation", "qryJournalPayroll", "qryJournalCommission", "qryJournalStockTransfer", "qryJournalStockDocument", "qryJournalStockNote", "qryJournalAssetReval", "qryJournalAssetTransfer", "qryJournalRepShortage"];
+    public static readonly string[] JournalSourceViews = ["qryJournalSale", "qryJournalSalesReturn", "qryJournalPurchase", "qryJournalPurchaseReturn", "qryJournalPayments", "qryJournalExpense", "qryJournalCashVoucher", "qryJournalStock", "qryJournalOpening", "qryJournalManual", "qryJournalYearClose", "qryJournalVatReturn", "qryJournalBankTx", "qryJournalCheque", "qryJournalAsset", "qryJournalDepreciation", "qryJournalPayroll", "qryJournalCommission", "qryJournalStockTransfer", "qryJournalStockDocument", "qryJournalStockNote", "qryJournalAssetReval", "qryJournalAssetTransfer", "qryJournalRepShortage", "qryJournalLandedCost"];
 
     /// <summary>The permission that opens a screen (forms.SCREEN_PERMISSIONS = modAppData.ScreenPermission).</summary>
     public static readonly IReadOnlyDictionary<string, string> ScreenPermissions = new Dictionary<string, string>
@@ -56,6 +56,7 @@ public static partial class AppData
         ["frmJournal"] = "JOURNAL",
         ["frmJournalEntry"] = "JOURNAL",
         ["frmLabelSettings"] = "PRODUCTS",
+        ["frmLandedCosts"] = "LANDED_COSTS",
         ["frmLedger"] = "JOURNAL",
         ["frmLogin"] = "",
         ["frmLoyalty"] = "LOYALTY",

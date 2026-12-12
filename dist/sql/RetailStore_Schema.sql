@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  109 tables, 1403 fields, 176 indexes, 253 relationships, 485 seed rows
+  112 tables, 1440 fields, 181 indexes, 258 relationships, 492 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -1215,6 +1215,58 @@ IF OBJECT_ID(N'dbo.BatchMoves', N'U') IS NULL
         [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_BatchMoves_CreatedAt] DEFAULT (GETDATE()),
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_BatchMoves] PRIMARY KEY ([MoveID])
+    );
+IF OBJECT_ID(N'dbo.LandedCosts', N'U') IS NULL
+    CREATE TABLE [dbo].[LandedCosts] (
+        [LandedCostID] INT IDENTITY(1,1) NOT NULL,
+        [CostNumber] NVARCHAR(20) NOT NULL,
+        [CostDate] DATETIME NOT NULL CONSTRAINT [DF_LandedCosts_CostDate] DEFAULT (GETDATE()),
+        [PurchaseInvoiceID] INT NOT NULL,
+        [SupplierID] INT NOT NULL,
+        [SupplierInvoiceNo] NVARCHAR(30) NULL,
+        [Method] NVARCHAR(10) NOT NULL CONSTRAINT [DF_LandedCosts_Method] DEFAULT (N'VALUE'),
+        [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_LandedCosts_Status] DEFAULT (N'DRAFT'),
+        [ChargesAmount] MONEY NOT NULL CONSTRAINT [DF_LandedCosts_ChargesAmount] DEFAULT (0),
+        [Tax] MONEY NOT NULL CONSTRAINT [DF_LandedCosts_Tax] DEFAULT (0),
+        [TotalAmount] MONEY NOT NULL CONSTRAINT [DF_LandedCosts_TotalAmount] DEFAULT (0),
+        [Notes] NVARCHAR(255) NULL,
+        [EmployeeID] INT NULL,
+        [PostedAt] DATETIME NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_LandedCosts_CreatedAt] DEFAULT (GETDATE()),
+        [CurrencyCode] NVARCHAR(3) NULL CONSTRAINT [DF_LandedCosts_CurrencyCode] DEFAULT (N'SAR'),
+        [ExchangeRate] MONEY NOT NULL CONSTRAINT [DF_LandedCosts_ExchangeRate] DEFAULT (1),
+        [ForeignAmount] MONEY NOT NULL CONSTRAINT [DF_LandedCosts_ForeignAmount] DEFAULT (0),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_LandedCosts] PRIMARY KEY ([LandedCostID])
+    );
+IF OBJECT_ID(N'dbo.LandedCostCharges', N'U') IS NULL
+    CREATE TABLE [dbo].[LandedCostCharges] (
+        [ChargeID] INT IDENTITY(1,1) NOT NULL,
+        [LandedCostID] INT NOT NULL,
+        [ChargeType] NVARCHAR(10) NOT NULL,
+        [Description] NVARCHAR(100) NULL,
+        [ForeignAmount] MONEY NOT NULL CONSTRAINT [DF_LandedCostCharges_ForeignAmount] DEFAULT (0),
+        [Amount] MONEY NOT NULL CONSTRAINT [DF_LandedCostCharges_Amount] DEFAULT (0),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_LandedCostCharges] PRIMARY KEY ([ChargeID])
+    );
+IF OBJECT_ID(N'dbo.LandedCostLines', N'U') IS NULL
+    CREATE TABLE [dbo].[LandedCostLines] (
+        [LineID] INT IDENTITY(1,1) NOT NULL,
+        [LandedCostID] INT NOT NULL,
+        [LineNumber] SMALLINT NOT NULL,
+        [PurchaseDetailID] INT NULL,
+        [ProductID] INT NOT NULL,
+        [Pieces] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_Pieces] DEFAULT (0),
+        [LineValue] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_LineValue] DEFAULT (0),
+        [Allocated] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_Allocated] DEFAULT (0),
+        [OnHandQty] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_OnHandQty] DEFAULT (0),
+        [StockPart] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_StockPart] DEFAULT (0),
+        [CostPart] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_CostPart] DEFAULT (0),
+        [AvgBefore] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_AvgBefore] DEFAULT (0),
+        [AvgAfter] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_AvgAfter] DEFAULT (0),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_LandedCostLines] PRIMARY KEY ([LineID])
     );
 IF OBJECT_ID(N'dbo.SerialRepairs', N'U') IS NULL
     CREATE TABLE [dbo].[SerialRepairs] (
@@ -3866,6 +3918,86 @@ IF COL_LENGTH(N'dbo.BatchMoves', N'CreatedAt') IS NULL
     ALTER TABLE [dbo].[BatchMoves] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_BatchMoves_CreatedAt] DEFAULT (GETDATE());
 IF COL_LENGTH(N'dbo.BatchMoves', N'RowVer') IS NULL
     ALTER TABLE [dbo].[BatchMoves] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCosts', N'LandedCostID') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [LandedCostID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCosts', N'CostNumber') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [CostNumber] NVARCHAR(20) NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCosts', N'CostDate') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [CostDate] DATETIME NOT NULL CONSTRAINT [DF_LandedCosts_CostDate] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.LandedCosts', N'PurchaseInvoiceID') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [PurchaseInvoiceID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCosts', N'SupplierID') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [SupplierID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCosts', N'SupplierInvoiceNo') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [SupplierInvoiceNo] NVARCHAR(30) NULL;
+IF COL_LENGTH(N'dbo.LandedCosts', N'Method') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [Method] NVARCHAR(10) NOT NULL CONSTRAINT [DF_LandedCosts_Method] DEFAULT (N'VALUE');
+IF COL_LENGTH(N'dbo.LandedCosts', N'Status') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_LandedCosts_Status] DEFAULT (N'DRAFT');
+IF COL_LENGTH(N'dbo.LandedCosts', N'ChargesAmount') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [ChargesAmount] MONEY NOT NULL CONSTRAINT [DF_LandedCosts_ChargesAmount] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCosts', N'Tax') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [Tax] MONEY NOT NULL CONSTRAINT [DF_LandedCosts_Tax] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCosts', N'TotalAmount') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [TotalAmount] MONEY NOT NULL CONSTRAINT [DF_LandedCosts_TotalAmount] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCosts', N'Notes') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [Notes] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.LandedCosts', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [EmployeeID] INT NULL;
+IF COL_LENGTH(N'dbo.LandedCosts', N'PostedAt') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [PostedAt] DATETIME NULL;
+IF COL_LENGTH(N'dbo.LandedCosts', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_LandedCosts_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.LandedCosts', N'CurrencyCode') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [CurrencyCode] NVARCHAR(3) NULL CONSTRAINT [DF_LandedCosts_CurrencyCode] DEFAULT (N'SAR');
+IF COL_LENGTH(N'dbo.LandedCosts', N'ExchangeRate') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [ExchangeRate] MONEY NOT NULL CONSTRAINT [DF_LandedCosts_ExchangeRate] DEFAULT (1);
+IF COL_LENGTH(N'dbo.LandedCosts', N'ForeignAmount') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [ForeignAmount] MONEY NOT NULL CONSTRAINT [DF_LandedCosts_ForeignAmount] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCosts', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCostCharges', N'ChargeID') IS NULL
+    ALTER TABLE [dbo].[LandedCostCharges] ADD [ChargeID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCostCharges', N'LandedCostID') IS NULL
+    ALTER TABLE [dbo].[LandedCostCharges] ADD [LandedCostID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCostCharges', N'ChargeType') IS NULL
+    ALTER TABLE [dbo].[LandedCostCharges] ADD [ChargeType] NVARCHAR(10) NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCostCharges', N'Description') IS NULL
+    ALTER TABLE [dbo].[LandedCostCharges] ADD [Description] NVARCHAR(100) NULL;
+IF COL_LENGTH(N'dbo.LandedCostCharges', N'ForeignAmount') IS NULL
+    ALTER TABLE [dbo].[LandedCostCharges] ADD [ForeignAmount] MONEY NOT NULL CONSTRAINT [DF_LandedCostCharges_ForeignAmount] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCostCharges', N'Amount') IS NULL
+    ALTER TABLE [dbo].[LandedCostCharges] ADD [Amount] MONEY NOT NULL CONSTRAINT [DF_LandedCostCharges_Amount] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCostCharges', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[LandedCostCharges] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCostLines', N'LineID') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [LineID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCostLines', N'LandedCostID') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [LandedCostID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCostLines', N'LineNumber') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [LineNumber] SMALLINT NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCostLines', N'PurchaseDetailID') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [PurchaseDetailID] INT NULL;
+IF COL_LENGTH(N'dbo.LandedCostLines', N'ProductID') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [ProductID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.LandedCostLines', N'Pieces') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [Pieces] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_Pieces] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCostLines', N'LineValue') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [LineValue] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_LineValue] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCostLines', N'Allocated') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [Allocated] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_Allocated] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCostLines', N'OnHandQty') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [OnHandQty] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_OnHandQty] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCostLines', N'StockPart') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [StockPart] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_StockPart] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCostLines', N'CostPart') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [CostPart] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_CostPart] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCostLines', N'AvgBefore') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [AvgBefore] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_AvgBefore] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCostLines', N'AvgAfter') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [AvgAfter] MONEY NOT NULL CONSTRAINT [DF_LandedCostLines_AvgAfter] DEFAULT (0);
+IF COL_LENGTH(N'dbo.LandedCostLines', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairID') IS NULL
     ALTER TABLE [dbo].[SerialRepairs] ADD [RepairID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairNumber') IS NULL
@@ -5731,6 +5863,54 @@ ALTER TABLE [dbo].[BatchMoves] WITH CHECK ADD CONSTRAINT [CK_BatchMoves_MoveType
 IF OBJECT_ID(N'dbo.CK_BatchMoves_Quantity', N'C') IS NOT NULL
     ALTER TABLE [dbo].[BatchMoves] DROP CONSTRAINT [CK_BatchMoves_Quantity];
 ALTER TABLE [dbo].[BatchMoves] WITH CHECK ADD CONSTRAINT [CK_BatchMoves_Quantity] CHECK ([Quantity] <>0);
+IF OBJECT_ID(N'dbo.CK_LandedCosts_Method', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCosts] DROP CONSTRAINT [CK_LandedCosts_Method];
+ALTER TABLE [dbo].[LandedCosts] WITH CHECK ADD CONSTRAINT [CK_LandedCosts_Method] CHECK ([Method] IN (N'VALUE',N'QTY'));
+IF OBJECT_ID(N'dbo.CK_LandedCosts_Status', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCosts] DROP CONSTRAINT [CK_LandedCosts_Status];
+ALTER TABLE [dbo].[LandedCosts] WITH CHECK ADD CONSTRAINT [CK_LandedCosts_Status] CHECK ([Status] IN (N'DRAFT',N'POSTED'));
+IF OBJECT_ID(N'dbo.CK_LandedCosts_ChargesAmount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCosts] DROP CONSTRAINT [CK_LandedCosts_ChargesAmount];
+ALTER TABLE [dbo].[LandedCosts] WITH CHECK ADD CONSTRAINT [CK_LandedCosts_ChargesAmount] CHECK ([ChargesAmount] >=0);
+IF OBJECT_ID(N'dbo.CK_LandedCosts_Tax', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCosts] DROP CONSTRAINT [CK_LandedCosts_Tax];
+ALTER TABLE [dbo].[LandedCosts] WITH CHECK ADD CONSTRAINT [CK_LandedCosts_Tax] CHECK ([Tax] >=0);
+IF OBJECT_ID(N'dbo.CK_LandedCosts_TotalAmount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCosts] DROP CONSTRAINT [CK_LandedCosts_TotalAmount];
+ALTER TABLE [dbo].[LandedCosts] WITH CHECK ADD CONSTRAINT [CK_LandedCosts_TotalAmount] CHECK ([TotalAmount] >=0);
+IF OBJECT_ID(N'dbo.CK_LandedCosts_ExchangeRate', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCosts] DROP CONSTRAINT [CK_LandedCosts_ExchangeRate];
+ALTER TABLE [dbo].[LandedCosts] WITH CHECK ADD CONSTRAINT [CK_LandedCosts_ExchangeRate] CHECK ([ExchangeRate] >0);
+IF OBJECT_ID(N'dbo.CK_LandedCosts_ForeignAmount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCosts] DROP CONSTRAINT [CK_LandedCosts_ForeignAmount];
+ALTER TABLE [dbo].[LandedCosts] WITH CHECK ADD CONSTRAINT [CK_LandedCosts_ForeignAmount] CHECK ([ForeignAmount] >=0);
+IF OBJECT_ID(N'dbo.CK_LandedCosts', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCosts] DROP CONSTRAINT [CK_LandedCosts];
+ALTER TABLE [dbo].[LandedCosts] WITH CHECK ADD CONSTRAINT [CK_LandedCosts] CHECK ([TotalAmount]=[ChargesAmount]+[Tax]);
+IF OBJECT_ID(N'dbo.CK_LandedCostCharges_ChargeType', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCostCharges] DROP CONSTRAINT [CK_LandedCostCharges_ChargeType];
+ALTER TABLE [dbo].[LandedCostCharges] WITH CHECK ADD CONSTRAINT [CK_LandedCostCharges_ChargeType] CHECK ([ChargeType] IN (N'FREIGHT',N'CUSTOMS',N'CLEARANCE',N'INSURANCE',N'OTHER'));
+IF OBJECT_ID(N'dbo.CK_LandedCostCharges_ForeignAmount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCostCharges] DROP CONSTRAINT [CK_LandedCostCharges_ForeignAmount];
+ALTER TABLE [dbo].[LandedCostCharges] WITH CHECK ADD CONSTRAINT [CK_LandedCostCharges_ForeignAmount] CHECK ([ForeignAmount] >=0);
+IF OBJECT_ID(N'dbo.CK_LandedCostCharges_Amount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCostCharges] DROP CONSTRAINT [CK_LandedCostCharges_Amount];
+ALTER TABLE [dbo].[LandedCostCharges] WITH CHECK ADD CONSTRAINT [CK_LandedCostCharges_Amount] CHECK ([Amount] >0);
+IF OBJECT_ID(N'dbo.CK_LandedCostLines_LineValue', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCostLines] DROP CONSTRAINT [CK_LandedCostLines_LineValue];
+ALTER TABLE [dbo].[LandedCostLines] WITH CHECK ADD CONSTRAINT [CK_LandedCostLines_LineValue] CHECK ([LineValue] >=0);
+IF OBJECT_ID(N'dbo.CK_LandedCostLines_Allocated', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCostLines] DROP CONSTRAINT [CK_LandedCostLines_Allocated];
+ALTER TABLE [dbo].[LandedCostLines] WITH CHECK ADD CONSTRAINT [CK_LandedCostLines_Allocated] CHECK ([Allocated] >=0);
+IF OBJECT_ID(N'dbo.CK_LandedCostLines_StockPart', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCostLines] DROP CONSTRAINT [CK_LandedCostLines_StockPart];
+ALTER TABLE [dbo].[LandedCostLines] WITH CHECK ADD CONSTRAINT [CK_LandedCostLines_StockPart] CHECK ([StockPart] >=0);
+IF OBJECT_ID(N'dbo.CK_LandedCostLines_AvgBefore', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCostLines] DROP CONSTRAINT [CK_LandedCostLines_AvgBefore];
+ALTER TABLE [dbo].[LandedCostLines] WITH CHECK ADD CONSTRAINT [CK_LandedCostLines_AvgBefore] CHECK ([AvgBefore] >=0);
+IF OBJECT_ID(N'dbo.CK_LandedCostLines_AvgAfter', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[LandedCostLines] DROP CONSTRAINT [CK_LandedCostLines_AvgAfter];
+ALTER TABLE [dbo].[LandedCostLines] WITH CHECK ADD CONSTRAINT [CK_LandedCostLines_AvgAfter] CHECK ([AvgAfter] >=0);
 IF OBJECT_ID(N'dbo.CK_SerialRepairs_Status', N'C') IS NOT NULL
     ALTER TABLE [dbo].[SerialRepairs] DROP CONSTRAINT [CK_SerialRepairs_Status];
 ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [CK_SerialRepairs_Status] CHECK ([Status] IN (N'OPEN',N'DONE',N'DELIVERED'));
@@ -6299,6 +6479,16 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SalesDetailID' AND ob
     CREATE INDEX [IX_SalesDetailID] ON [dbo].[BatchMoves] ([SalesDetailID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ReturnDetailID' AND object_id = OBJECT_ID(N'dbo.BatchMoves'))
     CREATE INDEX [IX_ReturnDetailID] ON [dbo].[BatchMoves] ([ReturnDetailID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_CostNumber' AND object_id = OBJECT_ID(N'dbo.LandedCosts'))
+    CREATE UNIQUE INDEX [UX_CostNumber] ON [dbo].[LandedCosts] ([CostNumber]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_PurchaseInvoiceID' AND object_id = OBJECT_ID(N'dbo.LandedCosts'))
+    CREATE INDEX [IX_PurchaseInvoiceID] ON [dbo].[LandedCosts] ([PurchaseInvoiceID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_CostDate' AND object_id = OBJECT_ID(N'dbo.LandedCosts'))
+    CREATE INDEX [IX_CostDate] ON [dbo].[LandedCosts] ([CostDate]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_LandedCostID' AND object_id = OBJECT_ID(N'dbo.LandedCostCharges'))
+    CREATE INDEX [IX_LandedCostID] ON [dbo].[LandedCostCharges] ([LandedCostID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_LandedCostID' AND object_id = OBJECT_ID(N'dbo.LandedCostLines'))
+    CREATE INDEX [IX_LandedCostID] ON [dbo].[LandedCostLines] ([LandedCostID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_RepairNumber' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
     CREATE UNIQUE INDEX [UX_RepairNumber] ON [dbo].[SerialRepairs] ([RepairNumber]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SerialID' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
@@ -6469,7 +6659,7 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[Settings])
 BEGIN
     INSERT INTO [dbo].[Settings] ([SettingID], [StoreName], [CountryCode], [VATRate], [PricesIncludeVAT], [AllowNegativeStock], [CurrencyCode], [DefaultCustomerID], [ZatcaPhase], [LastInvoiceHash], [BackupKeepCount], [SlowMovingDays], [ReceiptFooter]) VALUES (1, N'اسم المحل', N'SA', 0.15, 1, 0, N'SAR', 1, 1, N'NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==', 30, 90, N'شكرًا لزيارتكم');
 END;
--- Sequences: 39 rows (the missing ones)
+-- Sequences: 40 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'SALES_INVOICE')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'SALES_INVOICE', N'INV-', 1, 6, N'فواتير المبيعات');
@@ -6515,6 +6705,8 @@ BEGIN
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'LOYALTY_COUPON', N'LP-', 1, 6, N'كوبونات استبدال نقاط الولاء');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'GIFT_CARD')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'GIFT_CARD', N'GC-', 1, 6, N'بطاقات الهدايا');
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'LANDED_COST')
+        INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'LANDED_COST', N'LC-', 1, 6, N'تكاليف الاستيراد على فواتير الشراء');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'REP_DAY')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'REP_DAY', N'RD-', 1, 6, N'أيام المندوبين (البيع من السيارة)');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'PRODUCT_CODE')
@@ -6557,7 +6749,7 @@ BEGIN
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (2, N'MANAGER', N'مدير', N'المبيعات والمشتريات والمخزون والتقارير');
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (3, N'CASHIER', N'كاشير', N'المبيعات والعملاء فقط');
 END;
--- Permissions: 53 rows (the missing ones)
+-- Permissions: 54 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SALES_POS')
     BEGIN
@@ -6713,6 +6905,15 @@ BEGIN
         BEGIN
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PURCHASE_ORDERS');
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PURCHASE_ORDERS');
+        END
+    END
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'LANDED_COSTS')
+    BEGIN
+        INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'LANDED_COSTS', N'تكاليف الاستيراد: توزيعها على أصناف فاتورة الشراء وترحيلها', N'المشتريات', 33);
+        IF EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
+        BEGIN
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'LANDED_COSTS');
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'LANDED_COSTS');
         END
     END
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SUPPLIERS')
@@ -7034,7 +7235,7 @@ BEGIN
         END
     END
 END;
--- RolePermissions: 103 rows (an empty table)
+-- RolePermissions: 105 rows (an empty table)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
 BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SALES_POS');
@@ -7054,6 +7255,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PURCHASES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PURCHASE_RETURN');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PURCHASE_ORDERS');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'LANDED_COSTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SUPPLIERS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SUPPLIER_PAYMENTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'PRODUCTS');
@@ -7106,6 +7308,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PURCHASES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PURCHASE_RETURN');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PURCHASE_ORDERS');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'LANDED_COSTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'SUPPLIERS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'SUPPLIER_PAYMENTS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'PRODUCTS');
@@ -7148,7 +7351,7 @@ BEGIN
     INSERT INTO [dbo].[Employees] ([EmployeeID], [EmployeeName], [JobTitle], [Username], [RoleID], [MaxDiscountPercent], [MustChangePassword], [IsActive]) VALUES (1, N'مدير النظام', N'مدير النظام', N'admin', 1, 1, 1, 1);
 END;
 SET IDENTITY_INSERT [dbo].[Employees] OFF;
--- Screens: 92 rows (the missing ones)
+-- Screens: 93 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPOS')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPOS', N'نقطة البيع (المحلات)', N'المبيعات', 10, N'SALES_POS', 1, 0, 0);
@@ -7332,8 +7535,10 @@ BEGIN
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmSerials', N'الأرقام التسلسلية والضمان', N'المخزون', 900, N'SERIALS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmBatches')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmBatches', N'التشغيلات وتواريخ الانتهاء', N'المخزون', 910, N'BATCHES', 1, 1, 1);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmLandedCosts')
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmLandedCosts', N'تكاليف الاستيراد', N'المشتريات', 920, N'LANDED_COSTS', 1, 1, 1);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmProductVariants')
-        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmProductVariants', N'المقاسات والألوان', N'المخزون', 920, N'PRODUCTS', 1, 1, 0);
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmProductVariants', N'المقاسات والألوان', N'المخزون', 930, N'PRODUCTS', 1, 1, 0);
 END;
 -- Categories: 1 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[Categories] ON;
@@ -7637,7 +7842,7 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Accounts] WHERE [AccountCode] = 5900)
         INSERT INTO [dbo].[Accounts] ([AccountCode], [AccountName], [AccountType], [ParentCode], [IsPosting], [IsSystem]) VALUES (5900, N'مصروفات متنوعة', N'EXPENSE', 53, 1, 1);
 END;
--- JournalSourceTypes: 38 rows (the missing ones)
+-- JournalSourceTypes: 39 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[JournalSourceTypes] WHERE [SourceType] = N'SALE')
         INSERT INTO [dbo].[JournalSourceTypes] ([SourceType], [TypeName], [SortOrder]) VALUES (N'SALE', N'فاتورة بيع', 1);
@@ -7715,8 +7920,10 @@ BEGIN
         INSERT INTO [dbo].[JournalSourceTypes] ([SourceType], [TypeName], [SortOrder]) VALUES (N'ASSET_TRANSFER', N'نقل أصل ثابت بين مراكز التكلفة', 37);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[JournalSourceTypes] WHERE [SourceType] = N'REP_SHORTAGE')
         INSERT INTO [dbo].[JournalSourceTypes] ([SourceType], [TypeName], [SortOrder]) VALUES (N'REP_SHORTAGE', N'عجز بضاعة المندوب سلفة عليه', 38);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[JournalSourceTypes] WHERE [SourceType] = N'LANDED_COST')
+        INSERT INTO [dbo].[JournalSourceTypes] ([SourceType], [TypeName], [SortOrder]) VALUES (N'LANDED_COST', N'تكاليف استيراد على فاتورة شراء', 39);
 END;
--- TransactionTypes: 14 rows (the missing ones)
+-- TransactionTypes: 15 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[TransactionTypes] WHERE [TransactionTypeID] = 1)
         INSERT INTO [dbo].[TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (1, N'PURCHASE', N'شراء', 1, 0);
@@ -7746,6 +7953,8 @@ BEGIN
         INSERT INTO [dbo].[TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (13, N'DELIVERY_NOTE', N'تسليم لعميل (إذن تسليم)', -1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[TransactionTypes] WHERE [TransactionTypeID] = 14)
         INSERT INTO [dbo].[TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (14, N'RECEIPT_NOTE', N'استلام من مورد (إذن استلام)', 1, 0);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[TransactionTypes] WHERE [TransactionTypeID] = 15)
+        INSERT INTO [dbo].[TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (15, N'LANDED_COST', N'تحميل تكاليف استيراد على التكلفة', 0, 0);
 END;
 -- StockParties: 1 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[StockParties] ON;
@@ -7896,6 +8105,7 @@ UPDATE [dbo].[JournalSourceTypes] SET [TypeNameEn] = N'Goods receipt note from a
 UPDATE [dbo].[JournalSourceTypes] SET [TypeNameEn] = N'Fixed asset revaluation' WHERE [SourceType] = N'ASSET_REVAL' AND [TypeNameEn] IS NULL;
 UPDATE [dbo].[JournalSourceTypes] SET [TypeNameEn] = N'Fixed asset transfer between cost centres' WHERE [SourceType] = N'ASSET_TRANSFER' AND [TypeNameEn] IS NULL;
 UPDATE [dbo].[JournalSourceTypes] SET [TypeNameEn] = N'Rep goods shortage charged as an advance' WHERE [SourceType] = N'REP_SHORTAGE' AND [TypeNameEn] IS NULL;
+UPDATE [dbo].[JournalSourceTypes] SET [TypeNameEn] = N'Landed costs on a purchase invoice' WHERE [SourceType] = N'LANDED_COST' AND [TypeNameEn] IS NULL;
 UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Purchase' WHERE [TypeCode] = N'PURCHASE' AND [TypeNameEn] IS NULL;
 UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Sale' WHERE [TypeCode] = N'SALE' AND [TypeNameEn] IS NULL;
 UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Purchase return' WHERE [TypeCode] = N'PURCHASE_RETURN' AND [TypeNameEn] IS NULL;
@@ -7910,6 +8120,7 @@ UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Issue to a party (issue vou
 UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Receipt from a party (receipt voucher)' WHERE [TypeCode] = N'PARTY_RECEIPT' AND [TypeNameEn] IS NULL;
 UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Delivery to a customer (delivery note)' WHERE [TypeCode] = N'DELIVERY_NOTE' AND [TypeNameEn] IS NULL;
 UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Receipt from a supplier (receipt note)' WHERE [TypeCode] = N'RECEIPT_NOTE' AND [TypeNameEn] IS NULL;
+UPDATE [dbo].[TransactionTypes] SET [TypeNameEn] = N'Landed costs added to the cost' WHERE [TypeCode] = N'LANDED_COST' AND [TypeNameEn] IS NULL;
 UPDATE [dbo].[Roles] SET [RoleNameEn] = N'System administrator' WHERE [RoleID] = 1 AND [RoleNameEn] IS NULL;
 UPDATE [dbo].[Roles] SET [RoleNameEn] = N'Manager' WHERE [RoleID] = 2 AND [RoleNameEn] IS NULL;
 UPDATE [dbo].[Roles] SET [RoleNameEn] = N'Cashier' WHERE [RoleID] = 3 AND [RoleNameEn] IS NULL;
@@ -7925,6 +8136,7 @@ UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Instalment sales: plans an
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Loyalty points and gift cards' WHERE [PermissionKey] = N'LOYALTY' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Serial numbers, warranty and repairs' WHERE [PermissionKey] = N'SERIALS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Batches, expiry dates and write-offs' WHERE [PermissionKey] = N'BATCHES' AND [PermissionNameEn] IS NULL;
+UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Landed costs: spread over the purchase lines and posted' WHERE [PermissionKey] = N'LANDED_COSTS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase invoices' WHERE [PermissionKey] = N'PURCHASES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase returns' WHERE [PermissionKey] = N'PURCHASE_RETURN' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = N'PURCHASE_ORDERS' AND [PermissionNameEn] IS NULL;
@@ -8002,6 +8214,7 @@ UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Instalment sales' WHERE [ScreenNa
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Loyalty points and gift cards' WHERE [ScreenName] = N'frmLoyalty' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Serial numbers and warranty' WHERE [ScreenName] = N'frmSerials' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Batches and expiry dates' WHERE [ScreenName] = N'frmBatches' AND [ScreenTitleEn] IS NULL;
+UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Landed costs' WHERE [ScreenName] = N'frmLandedCosts' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Sizes and colours' WHERE [ScreenName] = N'frmProductVariants' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock and manual moves' WHERE [ScreenName] = N'frmInventory' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock count' WHERE [ScreenName] = N'frmStockCount' AND [ScreenTitleEn] IS NULL;
@@ -8419,6 +8632,16 @@ IF OBJECT_ID(N'dbo.FK_ProductBatches_PurchaseInvoiceID', N'F') IS NULL
     ALTER TABLE [dbo].[ProductBatches] WITH CHECK ADD CONSTRAINT [FK_ProductBatches_PurchaseInvoiceID] FOREIGN KEY ([PurchaseInvoiceID]) REFERENCES [dbo].[PurchaseInvoices] ([PurchaseInvoiceID]);
 IF OBJECT_ID(N'dbo.FK_BatchMoves_BatchID', N'F') IS NULL
     ALTER TABLE [dbo].[BatchMoves] WITH CHECK ADD CONSTRAINT [FK_BatchMoves_BatchID] FOREIGN KEY ([BatchID]) REFERENCES [dbo].[ProductBatches] ([BatchID]) ON DELETE CASCADE;
+IF OBJECT_ID(N'dbo.FK_LandedCosts_PurchaseInvoiceID', N'F') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] WITH CHECK ADD CONSTRAINT [FK_LandedCosts_PurchaseInvoiceID] FOREIGN KEY ([PurchaseInvoiceID]) REFERENCES [dbo].[PurchaseInvoices] ([PurchaseInvoiceID]);
+IF OBJECT_ID(N'dbo.FK_LandedCosts_SupplierID', N'F') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] WITH CHECK ADD CONSTRAINT [FK_LandedCosts_SupplierID] FOREIGN KEY ([SupplierID]) REFERENCES [dbo].[Suppliers] ([SupplierID]);
+IF OBJECT_ID(N'dbo.FK_LandedCosts_CurrencyCode', N'F') IS NULL
+    ALTER TABLE [dbo].[LandedCosts] WITH CHECK ADD CONSTRAINT [FK_LandedCosts_CurrencyCode] FOREIGN KEY ([CurrencyCode]) REFERENCES [dbo].[Currencies] ([CurrencyCode]) ON UPDATE CASCADE;
+IF OBJECT_ID(N'dbo.FK_LandedCostCharges_LandedCostID', N'F') IS NULL
+    ALTER TABLE [dbo].[LandedCostCharges] WITH CHECK ADD CONSTRAINT [FK_LandedCostCharges_LandedCostID] FOREIGN KEY ([LandedCostID]) REFERENCES [dbo].[LandedCosts] ([LandedCostID]) ON DELETE CASCADE;
+IF OBJECT_ID(N'dbo.FK_LandedCostLines_LandedCostID', N'F') IS NULL
+    ALTER TABLE [dbo].[LandedCostLines] WITH CHECK ADD CONSTRAINT [FK_LandedCostLines_LandedCostID] FOREIGN KEY ([LandedCostID]) REFERENCES [dbo].[LandedCosts] ([LandedCostID]) ON DELETE CASCADE;
 IF OBJECT_ID(N'dbo.FK_SerialRepairs_SerialID', N'F') IS NULL
     ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [FK_SerialRepairs_SerialID] FOREIGN KEY ([SerialID]) REFERENCES [dbo].[ProductSerials] ([SerialID]);
 IF OBJECT_ID(N'dbo.FK_GiftCards_CustomerID', N'F') IS NULL
@@ -8696,5 +8919,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (109 tables, 1403 fields, 176 indexes, 253 relationships, 485 seed rows).';
+PRINT N'RetailStore schema: done (112 tables, 1440 fields, 181 indexes, 258 relationships, 492 seed rows).';
 GO

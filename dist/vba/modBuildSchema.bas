@@ -28,14 +28,14 @@ Private Const MSG_RTL As Long = &H180000        ' vbMsgBoxRight + vbMsgBoxRtlRea
 
 Private Const SCHEMA_TABLES As String = "Settings,Sequences,Roles,Permissions,RolePermissions,Employees,Screens,UserScreens,Activations,Categories,Units,PaymentMethods,Currencies,CurrencyRates,CashBoxes,CashBoxUsers,Warehouses,Suppliers,PriceLists,Customers,Products,ProductUnits,PriceListItems,Promotions,Coupons,SalesInvoices,SalesInvoiceDetails,SalesReturns,SalesReturnDetails,PurchaseInvoices,PurchaseInvoiceDetails,PurchaseReturns," & _
     "PurchaseReturnDetails,CustomerPayments,SupplierPayments,Banks,BankTransactions,Cheques,FixedAssets,DepreciationRuns,AssetDepreciations,AssetRevaluations,AssetTransfers,CostCenters,SalesReps,SalesRepTargets,CommissionRuns,CommissionLines,Budgets,BudgetLines,PayrollRuns,PayrollLines,SalaryTaxBrackets,BankReconciliations,BankClearings,CustomerAllocations,InstallmentPlans,InstallmentLines,LoyaltyMoves," & _
-    "ProductSerials,ProductBatches,BatchMoves,SerialRepairs,GiftCards,SupplierAllocations,ExpenseTypes,Expenses,RecurringExpenses,CashVouchers,CashClosings,Accounts,JournalSourceTypes,JournalEntries,JournalLines,PeriodClosings,FiscalPeriods,FiscalYearClosings,FiscalYearClosingLines,VatReturns,ManualEntries,ManualEntryLines,OpeningBalances,OpeningStock,TransactionTypes,InventoryTransactions," & _
-    "StockTransfers,StockTransferLines,StockParties,StockDocuments,StockDocumentLines,StockNotes,StockNoteLines,SalesOrders,Quotations,QuotationLines,PurchaseOrders,PurchaseOrderLines,RepDays,RouteStops,RepVisits,RepPrices,SalesOrderLines,StockCounts,StockCountDetails,AuditLog,AuditChanges,LabelSettings,EInvoiceLog,OfficeSyncLog"
+    "ProductSerials,ProductBatches,BatchMoves,LandedCosts,LandedCostCharges,LandedCostLines,SerialRepairs,GiftCards,SupplierAllocations,ExpenseTypes,Expenses,RecurringExpenses,CashVouchers,CashClosings,Accounts,JournalSourceTypes,JournalEntries,JournalLines,PeriodClosings,FiscalPeriods,FiscalYearClosings,FiscalYearClosingLines,VatReturns,ManualEntries,ManualEntryLines,OpeningBalances,OpeningStock," & _
+    "TransactionTypes,InventoryTransactions,StockTransfers,StockTransferLines,StockParties,StockDocuments,StockDocumentLines,StockNotes,StockNoteLines,SalesOrders,Quotations,QuotationLines,PurchaseOrders,PurchaseOrderLines,RepDays,RouteStops,RepVisits,RepPrices,SalesOrderLines,StockCounts,StockCountDetails,AuditLog,AuditChanges,LabelSettings,EInvoiceLog,OfficeSyncLog"
 Private Const EXPECTED_FIELD_COUNTS As String = "Settings=83;Sequences=5;Roles=5;Permissions=6;RolePermissions=2;Employees=33;Screens=10;UserScreens=6;Activations=6;Categories=9;Units=6;PaymentMethods=6;Currencies=7;CurrencyRates=6;CashBoxes=11;CashBoxUsers=4;Warehouses=12;Suppliers=18;PriceLists=7;Customers=26;Products=34;ProductUnits=9;PriceListItems=8;Promotions=16;Coupons=12;SalesInvoices=49;SalesInvoiceDetails=17;SalesReturns=41;" & _
     "SalesReturnDetails=16;PurchaseInvoices=24;PurchaseInvoiceDetails=13;PurchaseReturns=23;PurchaseReturnDetails=13;CustomerPayments=17;SupplierPayments=15;Banks=10;BankTransactions=15;Cheques=16;FixedAssets=29;DepreciationRuns=6;AssetDepreciations=6;AssetRevaluations=14;AssetTransfers=11;CostCenters=8;SalesReps=15;SalesRepTargets=5;CommissionRuns=9;CommissionLines=13;Budgets=6;BudgetLines=17;" & _
-    "PayrollRuns=12;PayrollLines=22;SalaryTaxBrackets=5;BankReconciliations=12;BankClearings=7;CustomerAllocations=6;InstallmentPlans=12;InstallmentLines=5;LoyaltyMoves=12;ProductSerials=13;ProductBatches=11;BatchMoves=11;SerialRepairs=13;GiftCards=9;SupplierAllocations=6;ExpenseTypes=4;Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;Accounts=15;JournalSourceTypes=4;JournalEntries=16;" & _
-    "JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;VatReturns=28;ManualEntries=13;ManualEntryLines=10;OpeningBalances=6;OpeningStock=7;TransactionTypes=6;InventoryTransactions=14;StockTransfers=12;StockTransferLines=6;StockParties=10;StockDocuments=10;StockDocumentLines=6;StockNotes=15;StockNoteLines=9;SalesOrders=14;Quotations=16;QuotationLines=9;" & _
-    "PurchaseOrders=11;PurchaseOrderLines=6;RepDays=17;RouteStops=8;RepVisits=11;RepPrices=5;SalesOrderLines=6;StockCounts=10;StockCountDetails=9;AuditLog=9;AuditChanges=7;LabelSettings=22;EInvoiceLog=15;OfficeSyncLog=12"
-Private Const EXPECTED_SEED_COUNTS As String = "Settings=1;Sequences=39;Roles=3;Permissions=53;RolePermissions=103;Employees=1;Screens=92;Categories=1;Units=8;PaymentMethods=4;Currencies=11;CurrencyRates=5;CashBoxes=2;Warehouses=1;Customers=1;SalaryTaxBrackets=7;ExpenseTypes=9;Accounts=90;JournalSourceTypes=38;TransactionTypes=14;StockParties=1;LabelSettings=1"
+    "PayrollRuns=12;PayrollLines=22;SalaryTaxBrackets=5;BankReconciliations=12;BankClearings=7;CustomerAllocations=6;InstallmentPlans=12;InstallmentLines=5;LoyaltyMoves=12;ProductSerials=13;ProductBatches=11;BatchMoves=11;LandedCosts=18;LandedCostCharges=6;LandedCostLines=13;SerialRepairs=13;GiftCards=9;SupplierAllocations=6;ExpenseTypes=4;Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;" & _
+    "Accounts=15;JournalSourceTypes=4;JournalEntries=16;JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;VatReturns=28;ManualEntries=13;ManualEntryLines=10;OpeningBalances=6;OpeningStock=7;TransactionTypes=6;InventoryTransactions=14;StockTransfers=12;StockTransferLines=6;StockParties=10;StockDocuments=10;StockDocumentLines=6;StockNotes=15;StockNoteLines=9;" & _
+    "SalesOrders=14;Quotations=16;QuotationLines=9;PurchaseOrders=11;PurchaseOrderLines=6;RepDays=17;RouteStops=8;RepVisits=11;RepPrices=5;SalesOrderLines=6;StockCounts=10;StockCountDetails=9;AuditLog=9;AuditChanges=7;LabelSettings=22;EInvoiceLog=15;OfficeSyncLog=12"
+Private Const EXPECTED_SEED_COUNTS As String = "Settings=1;Sequences=40;Roles=3;Permissions=54;RolePermissions=105;Employees=1;Screens=93;Categories=1;Units=8;PaymentMethods=4;Currencies=11;CurrencyRates=5;CashBoxes=2;Warehouses=1;Customers=1;SalaryTaxBrackets=7;ExpenseTypes=9;Accounts=90;JournalSourceTypes=39;TransactionTypes=15;StockParties=1;LabelSettings=1"
 
 Private m_db As DAO.Database
 Private m_pending As Collection
@@ -692,6 +692,9 @@ Private Sub CreateAllTables()
     CreateTable_ProductSerials
     CreateTable_ProductBatches
     CreateTable_BatchMoves
+    CreateTable_LandedCosts
+    CreateTable_LandedCostCharges
+    CreateTable_LandedCostLines
     CreateTable_SerialRepairs
     CreateTable_GiftCards
     CreateTable_SupplierAllocations
@@ -3038,6 +3041,106 @@ Private Sub CreateTable_BatchMoves()
     EndTable tdf, "Õ—ﬂ«  «· ‘€Ì·« : Õ—ﬂ… ﬂ„Ì… ⁄·Ï  ‘€Ì·… (docs/121): RECEIVE «” ·«„ (+)° SALE »Ì⁄ »«·√ﬁ—» «‰ Â«¡ (-° ”ÿ— ›« Ê—… «·»Ì⁄)° RETURN „— Ã⁄ »Ì⁄ (+° Ì⁄Êœ · ‘€Ì·… «·»Ì⁄)° WRITE_OFF ≈ ·«› (-° ”‰œ «·’—› ·ÃÂ… «·Â«·ﬂ)° ADJUST  ”ÊÌ… »”»» (±)° TRANSFER ‰ﬁ· ·„Œ“‰ ¬Œ— (- À„ +). Õ—ﬂ«  «·»Ì⁄ Ê«·„— Ã⁄  ﬂ »Â« SyncBatches »⁄œ «·„” ‰œ° ·«  —ÕÌ· «·»Ì⁄.", "", ""
 End Sub
 
+Private Sub CreateTable_LandedCosts()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "LandedCosts") Then Exit Sub
+    AddField tdf, "LandedCostID", "AUTO", 0, False, "", _
+             "", "", "—ﬁ„ œ«Œ·Ì", ""
+    AddField tdf, "CostNumber", "TEXT", 20, True, "", _
+             "", "", "—ﬁ„ «·„” ‰œ", ""
+    AddField tdf, "CostDate", "DATETIME", 0, True, "Now()", _
+             "", "", " «—ÌŒ «·„” ‰œ («· —ÕÌ·)", ""
+    AddField tdf, "PurchaseInvoiceID", "LONG", 0, True, "", _
+             "", "", "›« Ê—… «·‘—«¡", ""
+    AddField tdf, "SupplierID", "LONG", 0, True, "", _
+             "", "", "„Ê—œ «·Œœ„…", "«·‘«Õ‰ √Ê «·„Œ·¯’ √Ê «·Ã„«—ﬂ: Ìı÷«› «·≈Ã„«·Ì ·—’ÌœÂ"
+    AddField tdf, "SupplierInvoiceNo", "TEXT", 30, False, "", _
+             "", "", "—ﬁ„ ›« Ê—… „Ê—œ «·Œœ„…", ""
+    AddField tdf, "Method", "TEXT", 10, True, """VALUE""", _
+             "In (""VALUE"",""QTY"")", "ÿ—Ìﬁ… «· Ê“Ì⁄: »«·ﬁÌ„… √Ê »«·ﬂ„Ì…", "ÿ—Ìﬁ… «· Ê“Ì⁄", ""
+    AddField tdf, "Status", "TEXT", 10, True, """DRAFT""", _
+             "In (""DRAFT"",""POSTED"")", "«·Õ«·…: „”Êœ… √Ê „ı—ÕÛ¯·", "«·Õ«·…", ""
+    AddField tdf, "ChargesAmount", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "«· ﬂ«·Ì› «·„Ê“Û¯⁄…", "„Ã„Ê⁄ «· ﬂ«·Ì› »⁄„·… «·»—‰«„Ã"
+    AddField tdf, "Tax", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "÷—Ì»… «·„œŒ·« ", "÷—Ì»… «·ﬁÌ„… «·„÷«›… ⁄·Ï «·Œœ„… √Ê «·«” Ì—«œ∫ ·«  œŒ· ›Ì «· ﬂ·›…"
+    AddField tdf, "TotalAmount", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "«·≈Ã„«·Ì «·„” Õﬁ ··„Ê—œ", "«· ﬂ«·Ì› + «·÷—Ì»…"
+    AddField tdf, "Notes", "TEXT", 255, False, "", _
+             "", "", "„·«ÕŸ« ", ""
+    AddField tdf, "EmployeeID", "LONG", 0, False, "", _
+             "", "", "«·„ÊŸ›", "»œÊ‰ ⁄·«ﬁ…"
+    AddField tdf, "PostedAt", "DATETIME", 0, False, "", _
+             "", "", " «—ÌŒ «· —ÕÌ·", ""
+    AddField tdf, "CreatedAt", "DATETIME", 0, True, "Now()", _
+             "", "", " «—ÌŒ «·≈‰‘«¡", ""
+    AddField tdf, "CurrencyCode", "TEXT", 3, False, """SAR""", _
+             "", "", "«·⁄„·…", "›«—€ = ⁄„·… «·»—‰«„Ã (Settings.CurrencyCode)"
+    AddField tdf, "ExchangeRate", "RATE", 0, True, "1", _
+             ">0", "«·„⁄«„· ÌÃ» √‰ ÌﬂÊ‰ √ﬂ»— „‰ ’›—", "„⁄«„· «· ÕÊÌ·", "ﬁÌ„… ÊÕœ… Ê«Õœ… „‰ «·⁄„·… »⁄„·… «·»—‰«„Ã"
+    AddField tdf, "ForeignAmount", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "«·„»·€ »«·⁄„·…", "«·≈Ã„«·Ì »⁄„·… «·„” ‰œ (0 ··„” ‰œ«  «·ﬁœÌ„…)"
+    AddIndex tdf, "PrimaryKey", "LandedCostID", True, True, False
+    AddIndex tdf, "UX_CostNumber", "CostNumber", False, True, False
+    AddIndex tdf, "IX_PurchaseInvoiceID", "PurchaseInvoiceID", False, False, False
+    AddIndex tdf, "IX_CostDate", "CostDate", False, False, False
+    EndTable tdf, " ﬂ«·Ì› «·«” Ì—«œ: ›« Ê—… „Ê—œ Œœ„… («·‘Õ‰ √Ê «·Ã„«—ﬂ √Ê «· Œ·Ì’) ⁄·Ï ›« Ê—… ‘—«¡ (docs/122): „”Êœ…  ı÷«› ≈·ÌÂ« «· ﬂ«·Ì›° À„ ´ —ÕÌ·ª ÌÊ“¯⁄Â« ⁄·Ï √’‰«› «·›« Ê—… »«·ﬁÌ„… √Ê »«·ﬂ„Ì…° ›Ì—›⁄ „ Ê”ÿ  ﬂ·›… „« »ﬁÌ „‰Â« ›Ì «·„Œ“Ê‰ ÊÌÕ„¯· ‰’Ì» „« »Ì⁄ ⁄·Ï  ﬂ·›… «·„»Ì⁄« ° ÊÌ÷Ì› «·≈Ã„«·Ì ·—’Ìœ „Ê—œ «·Œœ„…. «·ﬁÌœ LANDED_COST.", "[TotalAmount]=[ChargesAmount]+[Tax]", "«·≈Ã„«·Ì = «· ﬂ«·Ì› + «·÷—Ì»…"
+End Sub
+
+Private Sub CreateTable_LandedCostCharges()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "LandedCostCharges") Then Exit Sub
+    AddField tdf, "ChargeID", "AUTO", 0, False, "", _
+             "", "", "—ﬁ„ œ«Œ·Ì", ""
+    AddField tdf, "LandedCostID", "LONG", 0, True, "", _
+             "", "", "«·„” ‰œ", ""
+    AddField tdf, "ChargeType", "TEXT", 10, True, "", _
+             "In (""FREIGHT"",""CUSTOMS"",""CLEARANCE"",""INSURANCE"",""OTHER"")", "«·‰Ê⁄: ‘Õ‰ √Ê Ã„«—ﬂ √Ê  Œ·Ì’ √Ê  √„Ì‰ √Ê √Œ—Ï", "‰Ê⁄ «· ﬂ·›…", ""
+    AddField tdf, "Description", "TEXT", 100, False, "", _
+             "", "", "«·»Ì«‰", ""
+    AddField tdf, "ForeignAmount", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "«·„»·€ »⁄„·… «·„” ‰œ", ""
+    AddField tdf, "Amount", "MONEY", 0, True, "0", _
+             ">0", "„»·€ «· ﬂ·›… √ﬂ»— „‰ ’›—", "«·„»·€", ""
+    AddIndex tdf, "PrimaryKey", "ChargeID", True, True, False
+    AddIndex tdf, "IX_LandedCostID", "LandedCostID", False, False, False
+    EndTable tdf, "»‰Êœ  ﬂ«·Ì› «·«” Ì—«œ: »‰œ  ﬂ·›… ›Ì „” ‰œ  ﬂ«·Ì› «·«” Ì—«œ (docs/122): ‘Õ‰ √Ê Ã„«—ﬂ √Ê  Œ·Ì’ √Ê  √„Ì‰ √Ê €Ì—Â«° »⁄„·… «·„” ‰œ Ê»⁄„·… «·»—‰«„Ã.", "", ""
+End Sub
+
+Private Sub CreateTable_LandedCostLines()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "LandedCostLines") Then Exit Sub
+    AddField tdf, "LineID", "AUTO", 0, False, "", _
+             "", "", "—ﬁ„ œ«Œ·Ì", ""
+    AddField tdf, "LandedCostID", "LONG", 0, True, "", _
+             "", "", "«·„” ‰œ", ""
+    AddField tdf, "LineNumber", "INT", 0, True, "", _
+             "", "", "—ﬁ„ «·”ÿ—", ""
+    AddField tdf, "PurchaseDetailID", "LONG", 0, False, "", _
+             "", "", "”ÿ— ›« Ê—… «·‘—«¡", "»œÊ‰ ⁄·«ﬁ…"
+    AddField tdf, "ProductID", "LONG", 0, True, "", _
+             "", "", "«·’‰›", "»œÊ‰ ⁄·«ﬁ…: Õœ «·›Â«—” ›Ì ÃœÊ· «·√’‰«›"
+    AddField tdf, "Pieces", "QTY", 0, True, "0", _
+             "", "", "«·ﬁÿ⁄ «·„‘ —«…", ""
+    AddField tdf, "LineValue", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "ﬁÌ„… «·”ÿ—", ""
+    AddField tdf, "Allocated", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "‰’Ì» «·”ÿ—", ""
+    AddField tdf, "OnHandQty", "QTY", 0, True, "0", _
+             "", "", "«·—’Ìœ ÌÊ„ «· —ÕÌ·", ""
+    AddField tdf, "StockPart", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "‰’Ì» «·„Œ“Ê‰", ""
+    AddField tdf, "CostPart", "MONEY", 0, True, "0", _
+             "", "", "‰’Ì»  ﬂ·›… «·„»Ì⁄« ", ""
+    AddField tdf, "AvgBefore", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "„ Ê”ÿ «· ﬂ·›… ﬁ»·", ""
+    AddField tdf, "AvgAfter", "MONEY", 0, True, "0", _
+             ">=0", "«·„»·€ ·« Ì„ﬂ‰ √‰ ÌﬂÊ‰ ”«·»«", "„ Ê”ÿ «· ﬂ·›… »⁄œ", ""
+    AddIndex tdf, "PrimaryKey", "LineID", True, True, False
+    AddIndex tdf, "IX_LandedCostID", "LandedCostID", False, False, False
+    EndTable tdf, " Ê“Ì⁄  ﬂ«·Ì› «·«” Ì—«œ: ‰’Ì» ﬂ· ”ÿ— „‰ √”ÿ— ›« Ê—… «·‘—«¡ (√’‰«›   «»⁄ «·„Œ“Ê‰) „‰ «· ﬂ«·Ì› (docs/122): ÌıÕ”» ›Ì «·„”Êœ… ··⁄—÷ ÊÌıÀ»  ⁄‰œ «· —ÕÌ· „⁄ «·—’Ìœ ÌÊ„Â« Ê„ Ê”ÿ «· ﬂ·›… ﬁ»·Â Ê»⁄œÂ∫ ‰’Ì» «·—’Ìœ ÌœŒ· «·„Œ“Ê‰ Ê‰’Ì» „« »Ì⁄ ÌœŒ·  ﬂ·›… «·„»Ì⁄« .", "", ""
+End Sub
+
 Private Sub CreateTable_SerialRepairs()
     Dim tdf As DAO.TableDef
     If Not BeginTable(tdf, "SerialRepairs") Then Exit Sub
@@ -4544,6 +4647,7 @@ Private Sub Seed_Sequences()
     SeedRow "[SequenceName] = 'SERIAL_REPAIR'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('SERIAL_REPAIR', 'RPR-', 1, 6, 'ÿ·»«  «·’Ì«‰… Ê«·÷„«‰')"
     SeedRow "[SequenceName] = 'LOYALTY_COUPON'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('LOYALTY_COUPON', 'LP-', 1, 6, 'ﬂÊ»Ê‰«  «” »œ«· ‰ﬁ«ÿ «·Ê·«¡')"
     SeedRow "[SequenceName] = 'GIFT_CARD'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('GIFT_CARD', 'GC-', 1, 6, '»ÿ«ﬁ«  «·Âœ«Ì«')"
+    SeedRow "[SequenceName] = 'LANDED_COST'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('LANDED_COST', 'LC-', 1, 6, ' ﬂ«·Ì› «·«” Ì—«œ ⁄·Ï ›Ê« Ì— «·‘—«¡')"
     SeedRow "[SequenceName] = 'REP_DAY'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('REP_DAY', 'RD-', 1, 6, '√Ì«„ «·„‰œÊ»Ì‰ («·»Ì⁄ „‰ «·”Ì«—…)')"
     SeedRow "[SequenceName] = 'PRODUCT_CODE'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('PRODUCT_CODE', 'P', 1, 5, '√ﬂÊ«œ «·„‰ Ã« ')"
     SeedRow "[SequenceName] = 'ZATCA_ICV'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ZATCA_ICV', Null, 1, 0, '⁄œ¯«œ ICV ·„” ‰œ«  ›« Ê—…')"
@@ -4561,7 +4665,7 @@ Private Sub Seed_Sequences()
     SeedRow "[SequenceName] = 'DEPRECIATION'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('DEPRECIATION', 'DEP-', 1, 6, 'ﬁÌÊœ «·≈Â·«ﬂ «·‘Â—Ì…')"
     SeedRow "[SequenceName] = 'ASSET_REVAL'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ASSET_REVAL', 'AR-', 1, 5, '≈⁄«œ…  ﬁÌÌ„ «·√’Ê· «·À«» …')"
     SeedRow "[SequenceName] = 'ASSET_TRANSFER'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ASSET_TRANSFER', 'AT-', 1, 5, '‰ﬁ· «·√’Ê· «·À«» … »Ì‰ „—«ﬂ“ «· ﬂ·›…')"
-    EndSeed "Sequences", 39
+    EndSeed "Sequences", 40
 End Sub
 
 Private Sub Seed_Roles()
@@ -4591,6 +4695,7 @@ Private Sub Seed_Permissions()
     If SeedRow("[PermissionKey] = 'PURCHASES'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('PURCHASES', '›Ê« Ì— «·„‘ —Ì« ', '«·„‘ —Ì« ', 30)") Then GrantNewPermission "PURCHASES", "1,2"
     If SeedRow("[PermissionKey] = 'PURCHASE_RETURN'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('PURCHASE_RETURN', '„— Ã⁄«  «·„‘ —Ì« ', '«·„‘ —Ì« ', 31)") Then GrantNewPermission "PURCHASE_RETURN", "1,2"
     If SeedRow("[PermissionKey] = 'PURCHASE_ORDERS'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('PURCHASE_ORDERS', '√Ê«„— «·‘—«¡ Ê«ﬁ —«Õ «·‘—«¡', '«·„‘ —Ì« ', 32)") Then GrantNewPermission "PURCHASE_ORDERS", "1,2"
+    If SeedRow("[PermissionKey] = 'LANDED_COSTS'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('LANDED_COSTS', ' ﬂ«·Ì› «·«” Ì—«œ:  Ê“Ì⁄Â« ⁄·Ï √’‰«› ›« Ê—… «·‘—«¡ Ê —ÕÌ·Â«', '«·„‘ —Ì« ', 33)") Then GrantNewPermission "LANDED_COSTS", "1,2"
     If SeedRow("[PermissionKey] = 'SUPPLIERS'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('SUPPLIERS', '≈œ«—… «·„Ê—œÌ‰', '«·„Ê—œÊ‰', 40)") Then GrantNewPermission "SUPPLIERS", "1,2"
     If SeedRow("[PermissionKey] = 'SUPPLIER_PAYMENTS'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('SUPPLIER_PAYMENTS', '”‰œ«  «·’—›', '«·„Ê—œÊ‰', 41)") Then GrantNewPermission "SUPPLIER_PAYMENTS", "1,2"
     If SeedRow("[PermissionKey] = 'PRODUCTS'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('PRODUCTS', '≈œ«—… «·„‰ Ã«  Ê«·√”⁄«—', '«·„Œ“Ê‰', 50)") Then GrantNewPermission "PRODUCTS", "1,2"
@@ -4627,7 +4732,7 @@ Private Sub Seed_Permissions()
     If SeedRow("[PermissionKey] = 'OFFICE_SYNC'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('OFFICE_SYNC', '„Â«„ «·„ﬂ »:  ÕœÌÀ «·ﬁÌÊœ Ê≈—”«· «·›Ê« Ì— «·≈·ﬂ —Ê‰Ì… ·„” ‰œ«  «·ÊÌ» Ê‰ﬁ«ÿ «·»Ì⁄', '«·‰Ÿ«„', 85)") Then GrantNewPermission "OFFICE_SYNC", "1"
     If SeedRow("[PermissionKey] = 'AUDIT_LOG'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('AUDIT_LOG', '”Ã· «· œﬁÌﬁ: „‰ √÷«› √Ê ⁄œ¯· √Ê Õ–›° Ê«·ﬁÌ„ ﬁ»· Ê»⁄œ', '«·‰Ÿ«„', 83)") Then GrantNewPermission "AUDIT_LOG", "1"
     If SeedRow("[PermissionKey] = 'EINVOICE'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('EINVOICE', '«·›« Ê—… «·≈·ﬂ —Ê‰Ì…: «·„ «»⁄… Ê≈⁄«œ… «·≈—”«·', '«·„»Ì⁄« ', 16)") Then GrantNewPermission "EINVOICE", "1,2"
-    EndSeed "Permissions", 53
+    EndSeed "Permissions", 54
 End Sub
 
 Private Sub Seed_RolePermissions()
@@ -4649,6 +4754,7 @@ Private Sub Seed_RolePermissions()
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'PURCHASES')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'PURCHASE_RETURN')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'PURCHASE_ORDERS')"
+    ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'LANDED_COSTS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'SUPPLIERS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'SUPPLIER_PAYMENTS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'PRODUCTS')"
@@ -4701,6 +4807,7 @@ Private Sub Seed_RolePermissions()
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'PURCHASES')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'PURCHASE_RETURN')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'PURCHASE_ORDERS')"
+    ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'LANDED_COSTS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'SUPPLIERS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'SUPPLIER_PAYMENTS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'PRODUCTS')"
@@ -4735,7 +4842,7 @@ Private Sub Seed_RolePermissions()
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CUSTOMERS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CUSTOMER_PAYMENTS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CASH_CLOSING')"
-    EndSeed "RolePermissions", 103
+    EndSeed "RolePermissions", 105
 End Sub
 
 Private Sub Seed_Employees()
@@ -4837,8 +4944,9 @@ Private Sub Seed_Screens()
     SeedRow "[ScreenName] = 'frmLoyalty'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmLoyalty', '‰ﬁ«ÿ «·Ê·«¡ Ê»ÿ«ﬁ«  «·Âœ«Ì«', '«·⁄„·«¡', 890, 'LOYALTY', True, True, True)"
     SeedRow "[ScreenName] = 'frmSerials'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmSerials', '«·√—ﬁ«„ «· ”·”·Ì… Ê«·÷„«‰', '«·„Œ“Ê‰', 900, 'SERIALS', True, True, True)"
     SeedRow "[ScreenName] = 'frmBatches'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmBatches', '«· ‘€Ì·«  Ê Ê«—ÌŒ «·«‰ Â«¡', '«·„Œ“Ê‰', 910, 'BATCHES', True, True, True)"
-    SeedRow "[ScreenName] = 'frmProductVariants'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmProductVariants', '«·„ﬁ«”«  Ê«·√·Ê«‰', '«·„Œ“Ê‰', 920, 'PRODUCTS', True, True, False)"
-    EndSeed "Screens", 92
+    SeedRow "[ScreenName] = 'frmLandedCosts'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmLandedCosts', ' ﬂ«·Ì› «·«” Ì—«œ', '«·„‘ —Ì« ', 920, 'LANDED_COSTS', True, True, True)"
+    SeedRow "[ScreenName] = 'frmProductVariants'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmProductVariants', '«·„ﬁ«”«  Ê«·√·Ê«‰', '«·„Œ“Ê‰', 930, 'PRODUCTS', True, True, False)"
+    EndSeed "Screens", 93
 End Sub
 
 Private Sub Seed_Categories()
@@ -5075,7 +5183,8 @@ Private Sub Seed_JournalSourceTypes()
     SeedRow "[SourceType] = 'ASSET_REVAL'", "INSERT INTO [JournalSourceTypes] ([SourceType], [TypeName], [SortOrder]) VALUES ('ASSET_REVAL', '≈⁄«œ…  ﬁÌÌ„ √’· À«» ', 36)"
     SeedRow "[SourceType] = 'ASSET_TRANSFER'", "INSERT INTO [JournalSourceTypes] ([SourceType], [TypeName], [SortOrder]) VALUES ('ASSET_TRANSFER', '‰ﬁ· √’· À«»  »Ì‰ „—«ﬂ“ «· ﬂ·›…', 37)"
     SeedRow "[SourceType] = 'REP_SHORTAGE'", "INSERT INTO [JournalSourceTypes] ([SourceType], [TypeName], [SortOrder]) VALUES ('REP_SHORTAGE', '⁄Ã“ »÷«⁄… «·„‰œÊ» ”·›… ⁄·ÌÂ', 38)"
-    EndSeed "JournalSourceTypes", 38
+    SeedRow "[SourceType] = 'LANDED_COST'", "INSERT INTO [JournalSourceTypes] ([SourceType], [TypeName], [SortOrder]) VALUES ('LANDED_COST', ' ﬂ«·Ì› «” Ì—«œ ⁄·Ï ›« Ê—… ‘—«¡', 39)"
+    EndSeed "JournalSourceTypes", 39
 End Sub
 
 Private Sub Seed_TransactionTypes()
@@ -5094,7 +5203,8 @@ Private Sub Seed_TransactionTypes()
     SeedRow "[TransactionTypeID] = 12", "INSERT INTO [TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (12, 'PARTY_RECEIPT', '«” ·«„ „‰ ÃÂ… (”‰œ «” ·«„)', 1, False)"
     SeedRow "[TransactionTypeID] = 13", "INSERT INTO [TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (13, 'DELIVERY_NOTE', ' ”·Ì„ ·⁄„Ì· (≈–‰  ”·Ì„)', -1, False)"
     SeedRow "[TransactionTypeID] = 14", "INSERT INTO [TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (14, 'RECEIPT_NOTE', '«” ·«„ „‰ „Ê—œ (≈–‰ «” ·«„)', 1, False)"
-    EndSeed "TransactionTypes", 14
+    SeedRow "[TransactionTypeID] = 15", "INSERT INTO [TransactionTypes] ([TransactionTypeID], [TypeCode], [TypeName], [Direction], [IsManual]) VALUES (15, 'LANDED_COST', ' Õ„Ì·  ﬂ«·Ì› «” Ì—«œ ⁄·Ï «· ﬂ·›…', 0, False)"
+    EndSeed "TransactionTypes", 15
 End Sub
 
 Private Sub Seed_StockParties()
@@ -5334,6 +5444,7 @@ Private Sub SeedEnglishNames()
     m_db.Execute "UPDATE [JournalSourceTypes] SET [TypeNameEn] = 'Fixed asset revaluation' WHERE [SourceType] = 'ASSET_REVAL' AND [TypeNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [JournalSourceTypes] SET [TypeNameEn] = 'Fixed asset transfer between cost centres' WHERE [SourceType] = 'ASSET_TRANSFER' AND [TypeNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [JournalSourceTypes] SET [TypeNameEn] = 'Rep goods shortage charged as an advance' WHERE [SourceType] = 'REP_SHORTAGE' AND [TypeNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [JournalSourceTypes] SET [TypeNameEn] = 'Landed costs on a purchase invoice' WHERE [SourceType] = 'LANDED_COST' AND [TypeNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [TransactionTypes] SET [TypeNameEn] = 'Purchase' WHERE [TypeCode] = 'PURCHASE' AND [TypeNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [TransactionTypes] SET [TypeNameEn] = 'Sale' WHERE [TypeCode] = 'SALE' AND [TypeNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [TransactionTypes] SET [TypeNameEn] = 'Purchase return' WHERE [TypeCode] = 'PURCHASE_RETURN' AND [TypeNameEn] Is Null", dbFailOnError
@@ -5348,6 +5459,7 @@ Private Sub SeedEnglishNames()
     m_db.Execute "UPDATE [TransactionTypes] SET [TypeNameEn] = 'Receipt from a party (receipt voucher)' WHERE [TypeCode] = 'PARTY_RECEIPT' AND [TypeNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [TransactionTypes] SET [TypeNameEn] = 'Delivery to a customer (delivery note)' WHERE [TypeCode] = 'DELIVERY_NOTE' AND [TypeNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [TransactionTypes] SET [TypeNameEn] = 'Receipt from a supplier (receipt note)' WHERE [TypeCode] = 'RECEIPT_NOTE' AND [TypeNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [TransactionTypes] SET [TypeNameEn] = 'Landed costs added to the cost' WHERE [TypeCode] = 'LANDED_COST' AND [TypeNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Roles] SET [RoleNameEn] = 'System administrator' WHERE [RoleID] = 1 AND [RoleNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Roles] SET [RoleNameEn] = 'Manager' WHERE [RoleID] = 2 AND [RoleNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Roles] SET [RoleNameEn] = 'Cashier' WHERE [RoleID] = 3 AND [RoleNameEn] Is Null", dbFailOnError
@@ -5363,6 +5475,7 @@ Private Sub SeedEnglishNames()
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Loyalty points and gift cards' WHERE [PermissionKey] = 'LOYALTY' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Serial numbers, warranty and repairs' WHERE [PermissionKey] = 'SERIALS' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Batches, expiry dates and write-offs' WHERE [PermissionKey] = 'BATCHES' AND [PermissionNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Landed costs: spread over the purchase lines and posted' WHERE [PermissionKey] = 'LANDED_COSTS' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase invoices' WHERE [PermissionKey] = 'PURCHASES' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase returns' WHERE [PermissionKey] = 'PURCHASE_RETURN' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = 'PURCHASE_ORDERS' AND [PermissionNameEn] Is Null", dbFailOnError
@@ -5440,6 +5553,7 @@ Private Sub SeedEnglishNames()
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Loyalty points and gift cards' WHERE [ScreenName] = 'frmLoyalty' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Serial numbers and warranty' WHERE [ScreenName] = 'frmSerials' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Batches and expiry dates' WHERE [ScreenName] = 'frmBatches' AND [ScreenTitleEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Landed costs' WHERE [ScreenName] = 'frmLandedCosts' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Sizes and colours' WHERE [ScreenName] = 'frmProductVariants' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Stock and manual moves' WHERE [ScreenName] = 'frmInventory' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Stock count' WHERE [ScreenName] = 'frmStockCount' AND [ScreenTitleEn] Is Null", dbFailOnError

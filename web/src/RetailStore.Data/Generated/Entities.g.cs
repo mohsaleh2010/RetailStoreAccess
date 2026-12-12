@@ -2079,6 +2079,95 @@ public partial class BatchMoves
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
+/// <summary>تكاليف الاستيراد: فاتورة مورد خدمة (الشحن أو الجمارك أو التخليص) على فاتورة شراء (docs/122): مسودة تُضاف إليها التكاليف، ثم «ترحيل» يوزّعها على أصناف الفاتورة بالقيمة أو بالكمية، فيرفع متوسط تكلفة ما بقي منها في المخزون ويحمّل نصيب ما بيع على تكلفة المبيعات، ويضيف الإجمالي لرصيد مورد الخدمة. القيد LANDED_COST.</summary>
+public partial class LandedCosts
+{
+    /// <summary>رقم داخلي</summary>
+    public int LandedCostID { get; set; }
+    /// <summary>رقم المستند</summary>
+    public string CostNumber { get; set; } = "";
+    /// <summary>تاريخ المستند (الترحيل)</summary>
+    public DateTime CostDate { get; set; } = DateTime.Now;
+    /// <summary>فاتورة الشراء</summary>
+    public int PurchaseInvoiceID { get; set; }
+    /// <summary>مورد الخدمة</summary>
+    public int SupplierID { get; set; }
+    /// <summary>رقم فاتورة مورد الخدمة</summary>
+    public string? SupplierInvoiceNo { get; set; }
+    /// <summary>طريقة التوزيع</summary>
+    public string Method { get; set; } = "VALUE";
+    /// <summary>الحالة</summary>
+    public string Status { get; set; } = "DRAFT";
+    /// <summary>التكاليف الموزَّعة</summary>
+    public decimal ChargesAmount { get; set; } = 0m;
+    /// <summary>ضريبة المدخلات</summary>
+    public decimal Tax { get; set; } = 0m;
+    /// <summary>الإجمالي المستحق للمورد</summary>
+    public decimal TotalAmount { get; set; } = 0m;
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>الموظف</summary>
+    public int? EmployeeID { get; set; }
+    /// <summary>تاريخ الترحيل</summary>
+    public DateTime? PostedAt { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    /// <summary>العملة</summary>
+    public string? CurrencyCode { get; set; } = "SAR";
+    /// <summary>معامل التحويل</summary>
+    public decimal ExchangeRate { get; set; } = 1m;
+    /// <summary>المبلغ بالعملة</summary>
+    public decimal ForeignAmount { get; set; } = 0m;
+}
+
+/// <summary>بنود تكاليف الاستيراد: بند تكلفة في مستند تكاليف الاستيراد (docs/122): شحن أو جمارك أو تخليص أو تأمين أو غيرها، بعملة المستند وبعملة البرنامج.</summary>
+public partial class LandedCostCharges
+{
+    /// <summary>رقم داخلي</summary>
+    public int ChargeID { get; set; }
+    /// <summary>المستند</summary>
+    public int LandedCostID { get; set; }
+    /// <summary>نوع التكلفة</summary>
+    public string ChargeType { get; set; } = "";
+    /// <summary>البيان</summary>
+    public string? Description { get; set; }
+    /// <summary>المبلغ بعملة المستند</summary>
+    public decimal ForeignAmount { get; set; } = 0m;
+    /// <summary>المبلغ</summary>
+    public decimal Amount { get; set; } = 0m;
+}
+
+/// <summary>توزيع تكاليف الاستيراد: نصيب كل سطر من أسطر فاتورة الشراء (أصناف تتابع المخزون) من التكاليف (docs/122): يُحسب في المسودة للعرض ويُثبت عند الترحيل مع الرصيد يومها ومتوسط التكلفة قبله وبعده؛ نصيب الرصيد يدخل المخزون ونصيب ما بيع يدخل تكلفة المبيعات.</summary>
+public partial class LandedCostLines
+{
+    /// <summary>رقم داخلي</summary>
+    public int LineID { get; set; }
+    /// <summary>المستند</summary>
+    public int LandedCostID { get; set; }
+    /// <summary>رقم السطر</summary>
+    public short LineNumber { get; set; }
+    /// <summary>سطر فاتورة الشراء</summary>
+    public int? PurchaseDetailID { get; set; }
+    /// <summary>الصنف</summary>
+    public int ProductID { get; set; }
+    /// <summary>القطع المشتراة</summary>
+    public decimal Pieces { get; set; } = 0m;
+    /// <summary>قيمة السطر</summary>
+    public decimal LineValue { get; set; } = 0m;
+    /// <summary>نصيب السطر</summary>
+    public decimal Allocated { get; set; } = 0m;
+    /// <summary>الرصيد يوم الترحيل</summary>
+    public decimal OnHandQty { get; set; } = 0m;
+    /// <summary>نصيب المخزون</summary>
+    public decimal StockPart { get; set; } = 0m;
+    /// <summary>نصيب تكلفة المبيعات</summary>
+    public decimal CostPart { get; set; } = 0m;
+    /// <summary>متوسط التكلفة قبل</summary>
+    public decimal AvgBefore { get; set; } = 0m;
+    /// <summary>متوسط التكلفة بعد</summary>
+    public decimal AvgAfter { get; set; } = 0m;
+}
+
 /// <summary>طلبات الصيانة: قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.</summary>
 public partial class SerialRepairs
 {

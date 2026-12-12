@@ -14,7 +14,7 @@ Option Explicit
 ' a row in one of these tables means the data file is in use: the country cannot change any more
 Private Const OPERATION_TABLES As String = "SalesInvoices,SalesReturns,PurchaseInvoices,PurchaseReturns," & _
     "CustomerPayments,SupplierPayments,Expenses,CashVouchers,ManualEntries,JournalEntries,BankTransactions," & _
-    "Cheques,FixedAssets,PayrollRuns,InventoryTransactions,StockCounts,CashClosings,CommissionRuns"
+    "Cheques,FixedAssets,PayrollRuns,InventoryTransactions,StockCounts,CashClosings,CommissionRuns,LandedCosts"
 
 Private m_newCountry As String          ' set by ValidateSettings when the country changes, applied after the save
 

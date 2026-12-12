@@ -13,10 +13,33 @@ Public Sub LangData4()
     D4_3
     D4_4
     D4_5
-    D4_6
 End Sub
 
 Private Sub D4_1()
+    LangAdd "áÇ íãßäß ÇáÕÑİ Ãæ ÇáÊÍæíá ãäå", "you cannot pay or transfer from it"
+    LangAdd "áÇ íãßäß ÊÛííÑ ÕáÇÍíÇÊß ÈäİÓß", "You cannot change your own permissions"
+    LangAdd "áÇ íæÌÏ ÑŞã ÊÓáÓáí ÈåĞÇ ÇáÑŞã", "No serial number like this"
+    LangAdd "áÇ íæÌÏ ÚãáÇÁ ãÓäÏæä áãäÏæÈíä", "No customers are assigned to sales reps"
+    LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÃæÇãÑ ÇáÔÑÇÁ", "You do not have the purchase orders permission"
+    LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÚÑæÖ ÇáÃÓÚÇÑ", "You do not have the quotations permission"
+    LangAdd "ãÓÊÎÏã ÈÇÑßæÏğÇ Ãæ ßæÏğÇ áÕäİ", "is used as the barcode or code of a product"
+    LangAdd "ãÓÊÎÏã áæÍÏÉ ãä æÍÏÇÊ ÇáÃÕäÇİ", "is used by a product unit"
+    LangAdd "ãæÌæÏ İí ÇáãæÇÒäÉ áäİÓ ÇáãÑßÒ", "already in the budget for the same center"
+    LangAdd "ãõÓáóøãÉ ßáåÇ¡ áã ÊõİæÊÑ ßáåÇ", "Fully delivered, not fully invoiced"
+    LangAdd "äÓÈÉ ÇáÎÕã İŞØ: ÃÕäÇİ ÇáÊÕäíİ", "Discount percent only: the products of the category"
+    LangAdd "äÓÎÉ ÇáÈíÇäÇÊ äÇŞÕÉ İí ÇáÌÏæá", "the data copy is incomplete in the table"
+    LangAdd "åĞÇ ÇáÅÌÑÇÁ ÛíÑ ãæÌæÏ İí ÔÇÔÉ", "This action does not exist in the screen"
+    LangAdd "åá ÊÑíÏ ÍĞİ åĞÇ ÇáÓÌá äåÇÆíğÇ", "Do you want to delete this record for good"
+    LangAdd "æÊÍÏíË ÇáãÎÒæä æãÊæÓØ ÇáÊßáİÉ", "and the stock and average cost are updated"
+    LangAdd "æÊÎÖÚ áÊæİÑ ÇáßãíÇÊ ÚäÏ ÇáØáÈ", "subject to the quantities available when ordered"
+    LangAdd "íÈŞì İí ÇáÕäÏæŞ (ÚåÏÉ ÇáßÇÔíÑ", "Stays in the box (cashier float"
+    LangAdd "íßÊÈå ÇáßÇÔíÑ İí ÎÇäÉ ÇáßæÈæä", "the cashier types it in the coupon box"
+    LangAdd "íæã ÇáãäÏæÈ æÇáÈíÚ ãä ÇáÓíÇÑÉ", "Rep day and van sales"
+    LangAdd "ÃÓØÑ ÅĞä ÇáÊÓáíã Ãæ ÇáÇÓÊáÇã", "Lines of the delivery or receipt note"
+    LangAdd "ÃŞá ÚÏÏ ááÇÓÊÈÏÇá äŞØÉ æÇÍÏÉ", "The least redemption is one point"
+    LangAdd "ÅÊáÇİ ÇáÊÔÛíáÇÊ ÇáãäÊåíÉ ÍÊì", "Write off the batches expired by"
+    LangAdd "ÅŞİÇá ÇáİÊÑÇÊ æÇáÓäÉ ÇáãÇáíÉ", "Period and fiscal year closing"
+    LangAdd "ÅáÛÇÁ ÊÑÍíá ÇáãÓíÑ æÍĞİ ŞíÏå", "Unpost the run and delete its entry"
     LangAdd "ÇÍİÙ ÊÇÑíÎ ÈÏÁ ÇáÊÔÛíá ÃæáğÇ", "Save the start-up date first"
     LangAdd "ÇÎÊÑ ÇáÓäÉ Ãæ ÇáİÊÑÉ ÇáãÇáíÉ", "Choose the fiscal year or period"
     LangAdd "ÇÎÊÑ ÇáãäÊÌ ãä ÇáŞÇÆãÉ ÃæáğÇ", "Choose the product from the list first"
@@ -102,6 +125,7 @@ Private Sub D4_1()
     LangAdd "ÈÇáßÇãá (áÇ ÊÈŞì İÊÑÉ ãŞİáÉ", "fully (no period stays closed"
     LangAdd "ÈäßäÇ (ÇáÕÇÏÑ: ÇáãÓÍæÈ Úáíå", "Our bank (issued: drawn on"
     LangAdd "ÊÓÌíá ÇáÅåáÇß ÍÊì åĞÇ ÇáÔåÑ", "Record depreciation up to this month"
+    LangAdd "ÊÚĞÑ ÊÑÍíá ÊßÇáíİ ÇáÇÓÊíÑÇÏ", "The landed costs could not be posted"
     LangAdd "ÊÚĞøÑ ÅäÔÇÁ ÇáãİÊÇÍ ÈÈÑäÇãÌ", "Could not create the key with"
     LangAdd "ÊÚĞøÑ ÍİÙ ÇáÃÑŞÇã ÇáÊÓáÓáíÉ", "Could not save the serial numbers"
     LangAdd "ÊÚĞøÑ ÑÈØ ÇáÃÑŞÇã ÈÇáİÇÊæÑÉ", "Could not link the serials to the invoice"
@@ -112,6 +136,9 @@ Private Sub D4_1()
     LangAdd "ÎÕã ÇáİÇÊæÑÉ ÃßÈÑ ãä ŞíãÊåÇ", "The invoice discount is more than its value"
     LangAdd "ÑÏ ÛíÑ ãÊæŞÚ ãä ÇáåíÆÉ (ÑãÒ", "Unexpected reply from ZATCA (code"
     LangAdd "ÒíÇÑÇÊ ÇáãäÏæÈíä æÎØÉ Çáíæã", "Rep visits and the day plan"
+End Sub
+
+Private Sub D4_2()
     LangAdd "ÕÇÏÑ ÂÎÑ (ÑÓæã ÈäßíÉ æÛíÑåÇ", "Other outgoing (bank fees and others"
     LangAdd "ÕÇİí ÇáÖÑíÈÉ ÇáãÓÊÍŞÉ (ÓÇáÈ", "Net VAT due (negative"
     LangAdd "ÕÇİí ÇáãÈíÚÇÊ (ÈÏæä ÇáÖÑíÈÉ", "Net sales (without VAT"
@@ -137,9 +164,6 @@ Private Sub D4_1()
     LangAdd "ÃŞÕì ÎÕã ÈÏæä ãæÇİŞÉ (ãËÇá", "Maximum discount without approval (example"
     LangAdd "ÃáÛö ÇÚÊãÇÏ ÇáÅŞÑÇÑ ÇááÇÍŞ", "Cancel the approval of the later return"
     LangAdd "ÃíÇã ÇáÊäÈíå áÇ Êßæä ÓÇáÈÉ", "The alert days cannot be negative"
-End Sub
-
-Private Sub D4_2()
     LangAdd "ÅÚÇÏÉ İÊÍ ÇáÊÓæíÉ ÇáãÚÊãÏÉ", "Reopen the approved reconciliation"
     LangAdd "ÅŞÑÇÑ ÖÑíÈÉ ÇáŞíãÉ ÇáãÖÇİÉ", "VAT return"
     LangAdd "ÇÎÊÑ ÇáÕÑİ ãä Èäß Ãæ ÕäÏæŞ", "Choose to pay from a bank or a box"
@@ -173,6 +197,7 @@ Private Sub D4_2()
     LangAdd "ÊÚĞøÑ ÊÔÛíá ÈÑäÇãÌ ÇáÊæŞíÚ", "Could not run the signing program"
     LangAdd "ÊÚãá ÊáŞÇÆíğÇ Úáì ÌåÇÒ ÂÎÑ", "run automatically on another computer"
     LangAdd "ÊÛííÑ Ãæ ÊÚííä ßáãÉ ÇáãÑæÑ", "Change or set the password"
+    LangAdd "ÊßÇáíİ ÇáÇÓÊíÑÇÏ ÇáãÑÍóøáÉ", "Posted landed costs"
     LangAdd "ÊßáİÉ ÇáæÍÏÉ áÇ Êßæä ÓÇáÈÉ", "The unit cost cannot be negative"
     LangAdd "ÍĞİ ÇáÑŞã ÇáÊÓáÓáí ÇáãÎÊÇÑ", "Delete the chosen serial number"
     LangAdd "Ííä íÈíÚ åæ Ãæ íõÈÇÚ ÈÇÓãå", "When he sells or a sale is made in his name"
@@ -234,6 +259,9 @@ Private Sub D4_2()
     LangAdd "ÊÓæíÉ¡ ÕÇİí ŞíãÉ ÇáİÑæŞÇÊ", "Adjustment, net value of the differences"
     LangAdd "ÊÚĞøÑ ÅÑÌÇÚ ÇáÑŞã ááãÎÒæä", "Could not put the serial back in stock"
     LangAdd "Êã ÇÚÊãÇÏ ÇáÊÓæíÉ ÇáÈäßíÉ", "The bank reconciliation was approved"
+End Sub
+
+Private Sub D4_3()
     LangAdd "Êã ÍİÙ ÇáÃÓãÇÁ ÇáÅäÌáíÒíÉ", "English names saved"
     LangAdd "ÊäÈíå: ÇáßãíÉ ÇáãÊæİÑÉ ãä", "Warning: the available quantity of"
     LangAdd "ÊõÕÑİ ÈÈíÚ ÂÌá Úáì ÚãíáåÇ", "spent by a credit sale to its customer"
@@ -260,9 +288,6 @@ Private Sub D4_2()
     LangAdd "áÇ ÊæÌÏ ÅÚÇÏÉ ÊŞííã ááÃÕá", "The asset has no revaluation"
     LangAdd "áÇ ÊæÌÏ İÇÊæÑÉ ÈåĞÇ ÇáÑŞã", "There is no invoice with this number"
     LangAdd "áÇ ÊæÌÏ İÇÊæÑÉ ÈíÚ ÈÇáÑŞã", "No sales invoice has the number"
-End Sub
-
-Private Sub D4_3()
     LangAdd "áÇ ÊæÌÏ İÇÊæÑÉ ÔÑÇÁ ÓÇÈŞÉ", "There is no previous purchase invoice"
     LangAdd "áÇ íãßäß ÊÛííÑ ÏæÑß ÈäİÓß", "You cannot change your own role"
     LangAdd "ãÓÇÑ ÈÑäÇãÌ OpenSSL (İÇÑÛ", "OpenSSL program path (empty"
@@ -335,6 +360,7 @@ Private Sub D4_3()
     LangAdd "ãÓÌáÉ ãÓÈŞğÇ áäİÓ ÇáãæÑÏ", "already recorded for the same supplier"
     LangAdd "ãÛáŞÉ ÈÚÏ ÊÓáíã ÌÒÁ ãäåÇ", "Closed after a partial delivery"
     LangAdd "ãæÚÏ ÇáÊÓáíã áíÓ ÊÇÑíÎğÇ", "The delivery date is not a date"
+    LangAdd "äÕíÈ ÃÕäÇİ İÇÊæÑÉ ÇáÔÑÇÁ", "Share of the purchase invoice items"
     LangAdd "äåÇíÉ ÇáİÊÑÉ ŞÈá ÈÏÇíÊåÇ", "The end of the period is before its start"
     LangAdd "åĞÇ ÇáÔåÑ: ÕÇİí ÇáãÈíÚÇÊ", "This month: net sales"
     LangAdd "åá ÊÑíÏ ÇáÍİÙ Úáì Ãí ÍÇá", "Do you want to save anyway"
@@ -356,6 +382,9 @@ Private Sub D4_3()
     LangAdd "ÇÎÊÑ ÇáÊÍæíá ãä ÇáŞÇÆãÉ", "Choose the transfer from the list"
     LangAdd "ÇÎÊÑ ÇáÒíÇÑÉ ãä ÇáŞÇÆãÉ", "Choose the visit from the list"
     LangAdd "ÇÎÊÑ ÇáãæÙİ ÕÇÍÈ ÇáÓáİÉ", "Choose the employee who takes the advance"
+End Sub
+
+Private Sub D4_4()
     LangAdd "ÇÎÊÑ ÊŞÑíÑğÇ ãä ÇáŞÇÆãÉ", "Choose a report from the list"
     LangAdd "ÇÎÊÑ ãÓÊäÏğÇ ãä ÇáŞÇÆãÉ", "Choose a document from the list"
     LangAdd "ÇÓÊÍŞÇŞ ÇáİÇÊæÑÉ ÇáÂÌáÉ", "Due date of a credit invoice"
@@ -383,9 +412,6 @@ Private Sub D4_3()
     LangAdd "ÈÂÎÑ ÓÚÑ (ÚãáÉ ÇáÈÑäÇãÌ", "At the last rate (program currency"
     LangAdd "ÈÇáÏİÇÊÑ (ÚãáÉ ÇáÈÑäÇãÌ", "In the books (program currency"
     LangAdd "ÈØÇŞÇÊ ÇáåÏÇíÇ æÃÑÕÏÊåÇ", "Gift cards and their balances"
-End Sub
-
-Private Sub D4_4()
     LangAdd "ÈíÇäÇÊ ÇáÚãáÇÁ æÃÑÕÏÊåã", "Customer data and balances"
     LangAdd "ÈíÚ Ãæ ÇÓÊÈÚÇÏ ÇáÃÕá İí", "Sale or disposal of the asset on"
     LangAdd "ÊÇÑíÎ ÇáİÇÊæÑÉ ÛíÑ ÕÍíÍ", "The invoice date is not valid"
@@ -479,6 +505,10 @@ Private Sub D4_4()
     LangAdd "ÇáÍÓÇÈÇÊ: ãÌãæÚ ÇáãÏíä", "Accounts: total debit"
     LangAdd "ÇáÓäÉ / ÇáİÊÑÉ ÇáãÇáíÉ", "Fiscal year / period"
     LangAdd "ÇáÔÑæØ (ÇáÏİÚ æÇáÊÓáíã", "Terms (payment and delivery"
+End Sub
+
+Private Sub D4_5()
+    LangAdd "ÇáÖÑíÈÉ (ÈÚãáÉ ÇáãÓÊäÏ", "VAT (in the document currency"
     LangAdd "ÇáÚãáÇÊ æÃÓÚÇÑ ÇáÊÍæíá", "Currencies and exchange rates"
     LangAdd "Çááæä ÃØæá ãä 30 ÍÑİğÇ", "A colour is longer than 30 characters"
     LangAdd "ÇáãÓÇİÉ Èíä ÇáÕİæİ (ãã", "Space between rows (mm"
@@ -506,9 +536,6 @@ Private Sub D4_4()
     LangAdd "Êã ÊÑÍíá ãÓíÑ ÇáÚãæáÇÊ", "The commission run was posted"
     LangAdd "Êã ÍİÙ ãÑÊÌÚ ÇáãÔÊÑíÇÊ", "The purchase return was saved"
     LangAdd "ÊãÊ ÅÚÇÏÉ ÅäÔÇÁ ÇáÃÓØÑ", "The lines were rebuilt"
-End Sub
-
-Private Sub D4_5()
     LangAdd "ÌåÇÒ ãåÇã ÇáãßÊÈ (İÇÑÛ", "Office tasks computer (empty"
     LangAdd "ÍĞİ ÇáÔíß ÇáãÍÏÏ æŞíÏå", "Delete the selected cheque and its entry"
     LangAdd "ÍÓÇÈ İÑÚí (íŞÈá ÇáŞíæÏ", "Sub-account (takes entries"
@@ -553,6 +580,7 @@ Private Sub D4_5()
     LangAdd "ÇÎÊÑ ÇáÑÈØ ãä ÇáŞÇÆãÉ", "Choose the link from the list"
     LangAdd "ÇÎÊÑ ÇáÔíß ãä ÇáŞÇÆãÉ", "Choose the cheque from the list"
     LangAdd "ÇÎÊÑ ÇáãÎÒä (ãÎÒä äÔØ", "Choose the warehouse (an active warehouse"
+    LangAdd "ÇÎÊÑ ÈäÏğÇ ãä ÇáŞÇÆãÉ", "Choose a charge from the list"
     LangAdd "ÇÎÊÑ ÌáÓÉ ÇáÌÑÏ ÃæáğÇ", "Choose the count session first"
     LangAdd "ÇÓã ÇáãÍá ÈÇáÅäÌáíÒíÉ", "Store name in English"
     LangAdd "ÇáÃÓÚÇÑ ÔÇãáÉ ÇáÖÑíÈÉ", "Prices include VAT"
@@ -568,10 +596,13 @@ Private Sub D4_5()
     LangAdd "ÇáÑŞã ãßÑÑ İí ÇáŞÇÆãÉ", "The serial is repeated in the list"
     LangAdd "ÇáÓãÇÍ ÈÇáÈíÚ ÈÇáÓÇáÈ", "Allow selling below zero stock"
     LangAdd "ÇáÔíß áíÓ ÊÍÊ ÇáÊÍÕíá", "The cheque is not under collection"
+    LangAdd "ÇáÖÑíÈÉ áÇ Êßæä ÓÇáÈÉ", "The VAT cannot be negative"
     LangAdd "ÇáØáÈíÉ (ÇáÃÍÏË ÃæáğÇ", "Order (newest first"
     LangAdd "ÇáŞíãÉ ÇáÏİÊÑíÉ ŞÈáåÇ", "Book value before"
     LangAdd "ÇáãÈÇáÛ áÇ Êßæä ÓÇáÈÉ", "Amounts are never negative"
+    LangAdd "ÇáãÈáÛ (ÈÚãáÉ ÇáãÓÊäÏ", "Amount (in the document currency"
     LangAdd "ÇáãÈáÛ áÇ íßæä ÓÇáÈğÇ", "The amount is never negative"
+    LangAdd "ÇáãÓÊäÏ áíÓ ãõÑÍóøáğÇ", "The document is not posted"
     LangAdd "ÇáãäÊÌÇÊ ÛíÑ ÇáãÊÍÑßÉ", "Slow-moving products"
     LangAdd "ÇáãæÇÒäÉ ãŞÇÈá ÇáİÚáí", "Budget vs actual"
     LangAdd "ÈÇÏÆÇÊ ÈÇÑßæÏ ÇáãíÒÇä", "Scale barcode prefixes"
@@ -592,47 +623,4 @@ Private Sub D4_5()
     LangAdd "ÊãÊ ÇáäÓÎÉ ÇáÇÍÊíÇØíÉ", "Backup done"
     LangAdd "ÊæŞİ ÇáÓßÑÈÊ İí ÇáÌÒÁ", "The script stopped at part"
     LangAdd "ÌáÓÉ ÇáÌÑÏ ÛíÑ ãæÌæÏÉ", "The count session does not exist"
-    LangAdd "ÎØÉ Çáíæã ãä ÎØ ÇáÓíÑ", "Day plan from the route"
-    LangAdd "ÑÕíÏ ÇáÈäß İí ÇáÏİÇÊÑ", "Bank balance in the books"
-    LangAdd "ÑÕíÏ ÓíÇÑÇÊ ÇáãäÏæÈíä", "Stock in the rep vans"
-    LangAdd "ÑŞã ÊÓáÓáí İí ÇáãÎÒæä", "serial numbers recorded in stock"
-    LangAdd "ÓÇÑí ÍÊì» áíÓ ÊÇÑíÎğÇ", "Valid until is not a date"
-    LangAdd "ÓäÏÇÊ ÇáÕÑİ æÇáÇÓÊáÇã", "Issue and receipt vouchers"
-    LangAdd "ÔÑÇÆÍ ÖÑíÈÉ ßÓÈ ÇáÚãá", "Salary tax brackets"
-    LangAdd "ÔíßÇÊ ÕÇÏÑÉ (ááãæÑÏíä", "Issued cheques (to suppliers"
-    LangAdd "ÕÇİí ÇáÖÑíÈÉ ÇáãÓÊÍŞÉ", "Net VAT due"
-    LangAdd "ÖÑíÈÉ ÇáãÎÑÌÇÊ ááİÊÑÉ", "Output VAT of the period"
-    LangAdd "ÖÑíÈÉ ÇáãÏÎáÇÊ ááİÊÑÉ", "Input VAT of the period"
-    LangAdd "ØÈÇÚÉ ãáÕŞÇÊ ÇáÈÇÑßæÏ", "Print barcode labels"
-    LangAdd "ØáÈÇÊ ÇáÕíÇäÉ æÇáÖãÇä", "Repair and warranty requests"
-    LangAdd "ÚÇÏ ÇáÔíß ÊÍÊ ÇáÊÍÕíá", "The cheque is back under collection"
-    LangAdd "ÚÏÏ ÇáäÓÎ ÇáãÍÊİÙ ÈåÇ", "Number of backups kept"
-    LangAdd "ÛíÑ äÔØ æáÇ íãßä ÈíÚå", "is not active and cannot be sold"
-    LangAdd "ŞÇÆãÉ ÃäæÇÚ ÇáãÕÑæİÇÊ", "List of expense types"
-    LangAdd "ŞíãÉ ÇáãÎÒæä ÈÇáÊßáİÉ", "Stock value at cost"
-    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÈäæß", "You do not have the permission for banks"
-    LangAdd "áÇ ÊæÌÏ ÃÑŞÇã ÊÓáÓáíÉ", "No serial numbers"
-    LangAdd "áÇ ÊæÌÏ ÊÚÏíáÇÊ ááÍİÙ", "There are no changes to save"
-    LangAdd "áÇ ãÈíÚÇÊ ÂÌáÉ İí ÂÎÑ", "No credit sales in the last"
-    LangAdd "ãÈáÛ ãÓÊÍŞ Úáì ÇáÚãíá", "an amount due from the customer"
-    LangAdd "ãÌáÏ ÇáäÓÎ Úáì ÇáÎÇÏã", "Backup folder on the server"
-    LangAdd "ãÑÇßÒ ÇáÊßáİÉ æÇáİÑæÚ", "Cost centers and branches"
-    LangAdd "ãÑßÒ ãä íõäÔÆ ÇáãÕÑæİ", "Center of the user who creates the expense"
-    LangAdd "ãÓíÑ ÚãæáÇÊ ÇáãäÏæÈíä", "Sales rep commission run"
-    LangAdd "ãÕÑ İŞØ: ÇáÏÎá ÇáÓäæí", "Egypt only: the yearly income"
-    LangAdd "ãÕÑ: EGS Ãæ GS1 (İÇÑÛ", "Egypt: EGS or GS1 (empty"
-    LangAdd "ãáİ ÇáÊæŞíÚ İÇÑÛ (ÑãÒ", "The signature file is empty (code"
-    LangAdd "ãáİ ÇáÓßÑÈÊ ÛíÑ ãæÌæÏ", "The script file does not exist"
-    LangAdd "ãäÊÌÇÊ ãäÎİÖÉ ÇáãÎÒæä", "Low-stock products"
-    LangAdd "ãäÏæÈ   ÕÇİí ÇáãÈíÚÇÊ", "sales reps   Net sales"
-    LangAdd "ãåÇã ÇáãßÊÈ ÊÚãá ÇáÂä", "The office tasks are running now"
-    LangAdd "äÓÈÉ ÇáÓíæáÉ (ÇáÊÏÇæá", "Liquidity (current) ratio"
-    LangAdd "äÓÈÉ ÇáÚãæáÉ Èíä 0% æ", "The commission rate is between 0% and"
-    LangAdd "íÌÈ ÊÛííÑ ßáãÉ ÇáãÑæÑ", "The password must be changed"
-End Sub
-
-Private Sub D4_6()
-    LangAdd "íæÌÏ ãÓíÑ ÚãæáÇÊ áÔåÑ", "A commission run for the month"
-    LangAdd "íæã ÇáãäÏæÈ ÛíÑ ãİÊæÍ", "The rep day is not open"
-    LangAdd "íõÕÏÑ ÇáÚÑÖ æåæ ãÓæÏÉ", "A quotation is issued while a draft"
 End Sub

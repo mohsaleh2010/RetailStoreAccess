@@ -219,6 +219,20 @@ LIST_SPECS: List[ListSpec] = [
         Col("الناقص", "MissingQty", 1.8, QTY, True)],
         [("InvoiceDate", True), ("InvoiceNumber", False)], landscape=True,
         no_data="كل مبيعات الأصناف المتتبعة أُخذت من تشغيلاتها."),
+    ListSpec("LANDED_COSTS", [
+        Col("رقم المستند", "CostNumber", 2.6), Col("التاريخ", "=GDate([CostDate])", 2.2),
+        Col("فاتورة الشراء", "PurchaseNumber", 2.6), Col("مورد الخدمة", "SupplierName", 4.4, grow=True),
+        Col("فاتورة المورد", "SupplierInvoiceNo", 2.6), Col("التوزيع", "MethodName", 1.8),
+        Col("التكاليف", "ChargesAmount", 2.4, MONEY, True), Col("الضريبة", "Tax", 2.0, MONEY, True),
+        Col("الإجمالي", "TotalAmount", 2.4, MONEY, True)],
+        [("CostDate", False), ("CostNumber", False)], landscape=True, no_data="لا توجد تكاليف استيراد مرحَّلة في الفترة."),
+    ListSpec("LANDED_COST_ITEMS", [
+        Col("رقم المستند", "CostNumber", 2.4), Col("فاتورة الشراء", "PurchaseNumber", 2.4),
+        Col("الصنف", "ProductName", 4.6, grow=True), Col("القطع", "Pieces", 1.6, QTY), Col("النصيب", "Allocated", 2.2, MONEY, True),
+        Col("للقطعة", "PerPiece", 1.8, MONEY), Col("على المخزون", "StockPart", 2.2, MONEY, True),
+        Col("على تكلفة المبيعات", "CostPart", 2.4, MONEY, True), Col("المتوسط قبل", "AvgBefore", 2.0, MONEY),
+        Col("المتوسط بعد", "AvgAfter", 2.0, MONEY)],
+        [("CostDate", False), ("CostNumber", False)], landscape=True, no_data="لا توجد تكاليف استيراد مرحَّلة في الفترة."),
     ListSpec("VARIANT_STOCK", [
         Col("الموديل", "ModelName", 5.0, grow=True), Col("المقاس", "VariantSize", 2.2), Col("اللون", "VariantColor", 2.6),
         Col("الكود", "ProductCode", 2.8), Col("الرصيد", "CurrentQuantity", 2.2, QTY, True),

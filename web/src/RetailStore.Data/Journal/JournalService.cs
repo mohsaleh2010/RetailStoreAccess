@@ -238,12 +238,15 @@ public sealed class JournalService(IDbContextFactory<RetailDbContext> factory, I
         docs.AddRange((await db.ManualEntries.AsNoTracking().Where(d => d.CurrencyCode != null)
             .Select(d => new { d.ManualEntryID, d.CurrencyCode, d.ExchangeRate, d.ForeignAmount }).ToListAsync())
             .Select(d => ("MANUAL", d.ManualEntryID, d.CurrencyCode, d.ExchangeRate, d.ForeignAmount)));
+        docs.AddRange((await db.LandedCosts.AsNoTracking().Where(d => d.CurrencyCode != null)
+            .Select(d => new { d.LandedCostID, d.CurrencyCode, d.ExchangeRate, d.ForeignAmount }).ToListAsync())
+            .Select(d => ("LANDED_COST", d.LandedCostID, d.CurrencyCode, d.ExchangeRate, d.ForeignAmount)));
         if (docs.Count == 0)
         {
             return;
         }
         var byKey = docs.ToDictionary(d => (d.Type, d.Id));
-        string[] types = ["PURCHASE", "PURCHASE_RETURN", "SUPPLIER_PAYMENT", "CUSTOMER_PAYMENT", "EXPENSE", "MANUAL"];
+        string[] types = ["PURCHASE", "PURCHASE_RETURN", "SUPPLIER_PAYMENT", "CUSTOMER_PAYMENT", "EXPENSE", "MANUAL", "LANDED_COST"];
         foreach (var e in await db.JournalEntries.Where(e => types.Contains(e.SourceType)).ToListAsync())
         {
             if (byKey.TryGetValue((e.SourceType, e.SourceID), out var d) &&

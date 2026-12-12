@@ -138,7 +138,7 @@ class CurrencyCodeTests(unittest.TestCase):
             self.assertIn(kind, sources)
             self.assertIn(key, {f.name for f in table(tbl).fields})
             self.assertIn("ForeignAmount", {f.name for f in table(tbl).fields})
-        self.assertEqual(len(re.findall(r'"(\w+)\|(\w+)\|(\w+)"', stamp)), 6)
+        self.assertEqual(len(re.findall(r'"(\w+)\|(\w+)\|(\w+)"', stamp)), 7)   # + LANDED_COST, docs/122
 
     def test_screens(self):
         for form, save, module in [("frmPurchaseInvoice", "SavePurchase", "modPurchaseScreens"),

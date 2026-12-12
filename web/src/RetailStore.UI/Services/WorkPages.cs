@@ -27,6 +27,7 @@ public static class WorkPages
         new("purchase", "frmPurchaseInvoice", "فاتورة شراء", "الأصناف بسعر الشراء ووحدتها، والمورد، والدفع، والمخزن"),
         new("purchase-orders", "frmPurchaseOrder", "أوامر الشراء", "أمر شراء للمورد يدويًا أو من اقتراح الشراء، ثم الاستلام بأذونات الاستلام"),
         new("purchases", "frmPurchaseView", "فواتير المشتريات", "فواتير الموردين بتاريخها وأسطرها"),
+        new("landed-costs", "frmLandedCosts", "تكاليف الاستيراد", "توزيع الشحن والجمارك والتخليص على أصناف فاتورة الشراء وتحميلها على التكلفة"),
         new("supplier-payments", "frmSupplierPayment", "سندات الصرف", "الدفع للموردين نقدًا أو بالتحويل"),
         new("stock", "frmInventory", "المخزون", "رصيد كل صنف في كل مخزن، وكارت الصنف"),
         new("transfers", "frmStockTransfer", "التحويل بين المخازن", "إرسال الأصناف من مخزن إلى آخر واستلامها"),

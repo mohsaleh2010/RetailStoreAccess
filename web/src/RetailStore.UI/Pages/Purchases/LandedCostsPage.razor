@@ -1,0 +1,565 @@
+@page "/landed-costs"
+@attribute [Authorize]
+@inject LandedCostService LandedCosts
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template G (module 6 of docs/69, docs/122) for frmLandedCosts: the DocLifecycle bar (draft -> posted) under PageHeader (the
+   number and StatusChip, new F4, save F2, post, unpost, delete) -> the head (purchase invoice, service supplier, his invoice,
+   method, currency, VAT, notes) -> the charges (type, description, amount) -> the share of each line of the purchase invoice ->
+   the summary card beside them -> FilterPanel (purchase invoice) and EntityGrid of the documents.
+   The logic is LandedCostService (modLandedCost): SaveAsync / AddChargeAsync / RemoveChargeAsync / PostAsync / UnpostAsync /
+   DeleteAsync, each with the messages of Access. ?purchase= opens the documents of a purchase invoice (OpenArgs "P" & id). *@
+<PageHeader Title="@L.T("تكاليف الاستيراد")" Description="@L.T("توزيع الشحن والجمارك والتخليص على أصناف فاتورة الشراء وتحميلها على التكلفة")"
+            Icon="@NavGroups.IconOf("landed-costs")" Group="@L.T("المشتريات")">
+    <Status>
+        @if (allowed)
+        {
+            @if (current is { } h)
+            {
+                <MudChip T="string" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.DirectionsBoat" Class="erp-status-chip">
+                    <bdi class="erp-num">@h.Header.CostNumber</bdi>
+                </MudChip>
+                <StatusChip Status="@h.Header.Status" />
+            }
+            else
+            {
+                <StatusChip Status="DRAFT" />
+            }
+        }
+    </Status>
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NoteAdd" OnClick="New" Disabled="busy">
+                @L.T("مستند جديد")<kbd class="erp-kbd">F4</kbd>
+            </MudButton>
+            @if (Editable)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="Save" Disabled="busy">
+                    @L.T("حفظ المسودة")<kbd class="erp-kbd">F2</kbd>
+                </MudButton>
+            }
+            @if (current?.Header.Status == "DRAFT")
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="Delete" Disabled="busy">
+                    @L.T("حذف")
+                </MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.TaskAlt" OnClick="Post" Disabled="busy">
+                    @L.T("ترحيل")
+                </MudButton>
+            }
+            else if (current?.Header.Status == "POSTED")
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Undo" OnClick="Unpost" Disabled="busy">
+                    @L.T("إلغاء الترحيل")
+                </MudButton>
+            }
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    <KeyboardShortcuts OnSave="SaveKey" OnNew="New" />
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+    }
+
+    <DocLifecycle Steps="LifecycleSteps" />
+    <div class="erp-doc mb-4">
+        <div class="erp-doc-main">
+            <MudPaper Outlined="true" Class="pa-4 mb-4">
+                @if (Editable)
+                {
+                    <MudGrid Spacing="3">
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudSelect T="int" @bind-Value="purchaseId" Label="@L.T("فاتورة الشراء")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Dense="true" data-erp-first="true">
+                                <MudSelectItem T="int" Value="0">&nbsp;</MudSelectItem>
+                                @foreach (var p in purchases)
+                                {
+                                    <MudSelectItem T="int" Value="@p.Id"><bdi class="erp-num">@p.Number</bdi></MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudSelect T="int" @bind-Value="supplierId" Label="@L.T("مورد الخدمة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Dense="true">
+                                <MudSelectItem T="int" Value="0">&nbsp;</MudSelectItem>
+                                @foreach (var s in suppliers)
+                                {
+                                    <MudSelectItem T="int" Value="@s.Id">@s.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudTextField T="string" @bind-Value="supplierInv" Label="@L.T("رقم فاتورة المورد")" Variant="Variant.Outlined"
+                                          Margin="Margin.Dense" MaxLength="30" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudSelect T="string" @bind-Value="method" Label="@L.T("طريقة التوزيع")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Dense="true">
+                                <MudSelectItem T="string" Value="@("VALUE")">@L.T("بالقيمة")</MudSelectItem>
+                                <MudSelectItem T="string" Value="@("QTY")">@L.T("بالكمية")</MudSelectItem>
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="2">
+                            <MudTextField T="string" @bind-Value="currency" Label="@L.T("العملة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                          MaxLength="3" HelperText="@L.T("فارغ = عملة البرنامج")" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="2">
+                            <MudNumericField T="decimal" @bind-Value="rate" Label="@L.T("سعر الصرف")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                             HideSpinButtons="true" Min="0" Culture="System.Globalization.CultureInfo.InvariantCulture" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="2">
+                            <MudNumericField T="decimal" @bind-Value="tax" Label="@L.T("الضريبة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                             HideSpinButtons="true" Min="0" Culture="System.Globalization.CultureInfo.InvariantCulture" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudTextField T="string" @bind-Value="notes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined"
+                                          Margin="Margin.Dense" MaxLength="255" />
+                        </MudItem>
+                    </MudGrid>
+                }
+                else if (current is { } d)
+                {
+                    <dl class="erp-info-list">
+                        <dt>@L.T("فاتورة الشراء")</dt><dd><bdi class="erp-num">@d.Header.PurchaseNumber</bdi></dd>
+                        <dt>@L.T("مورد الخدمة")</dt><dd>@d.Header.SupplierName</dd>
+                        <dt>@L.T("رقم فاتورة المورد")</dt><dd>@d.Header.SupplierInvoiceNo</dd>
+                        <dt>@L.T("طريقة التوزيع")</dt><dd>@MethodName(d.Header.Method)</dd>
+                        <dt>@L.T("التاريخ")</dt><dd><bdi class="erp-num erp-nowrap" dir="ltr">@Stamp(d.Header.CostDate)</bdi></dd>
+                        @if (!string.IsNullOrEmpty(d.Header.Notes))
+                        {
+                            <dt>@L.T("ملاحظات")</dt><dd>@d.Header.Notes</dd>
+                        }
+                    </dl>
+                }
+            </MudPaper>
+
+            @if (current is { } cv)
+            {
+                @if (cv.Header.Status == "DRAFT")
+                {
+                    <MudPaper Outlined="true" Class="pa-4 mb-4">
+                        <MudGrid Spacing="3">
+                            <MudItem xs="12" sm="6" md="3">
+                                <MudSelect T="string" @bind-Value="chargeType" Label="@L.T("نوع التكلفة")" Variant="Variant.Outlined"
+                                           Margin="Margin.Dense" Dense="true">
+                                    @foreach (var t in ChargeTypes)
+                                    {
+                                        <MudSelectItem T="string" Value="@t">@ChargeName(t)</MudSelectItem>
+                                    }
+                                </MudSelect>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="4">
+                                <MudTextField T="string" @bind-Value="chargeDesc" Label="@L.T("بيان التكلفة")" Variant="Variant.Outlined"
+                                              Margin="Margin.Dense" MaxLength="100" />
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="3">
+                                <MudNumericField T="decimal" @bind-Value="chargeAmount" Label="@L.T("المبلغ بعملة المستند")" Variant="Variant.Outlined"
+                                                 Margin="Margin.Dense" HideSpinButtons="true" Min="0"
+                                                 Culture="System.Globalization.CultureInfo.InvariantCulture" />
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="2" Class="d-flex align-start">
+                                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Add" OnClick="AddCharge" Disabled="busy">
+                                    @L.T("إضافة")
+                                </MudButton>
+                            </MudItem>
+                        </MudGrid>
+                    </MudPaper>
+                }
+                <EntityGrid T="LandedChargeRow" Items="cv.Charges" Title="@L.T("التكاليف")" Filterable="false" ShowPager="false" RowsPerPage="200"
+                            EmptyText="@L.T("أضف تكاليف الشحن أو الجمارك أو التخليص أولًا.")" Class="mb-4">
+                    <Columns>
+                        <TemplateColumn T="LandedChargeRow" Title="@L.T("نوع التكلفة")" SortBy="c => c.ChargeType">
+                            <CellTemplate>@ChargeName(context.Item.ChargeType)</CellTemplate>
+                        </TemplateColumn>
+                        <PropertyColumn T="LandedChargeRow" TProperty="string" Property="c => c.Description ?? string.Empty" Title="@L.T("بيان التكلفة")" />
+                        <TemplateColumn T="LandedChargeRow" Title="@L.T("المبلغ بعملة المستند")" SortBy="c => c.ForeignAmount" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><bdi class="erp-num">@context.Item.ForeignAmount.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</bdi></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="LandedChargeRow" Title="@L.T("المبلغ")" SortBy="c => c.Amount" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.Amount" /></CellTemplate>
+                        </TemplateColumn>
+                        @if (cv.Header.Status == "DRAFT")
+                        {
+                            <TemplateColumn T="LandedChargeRow" Title="" Sortable="false" CellClass="erp-actions-col" HeaderClass="erp-actions-col">
+                                <CellTemplate>
+                                    <MudTooltip Text="@L.T("حذف")">
+                                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" Size="Size.Small"
+                                                       OnClick="() => RemoveCharge(context.Item)" aria-label="@L.T("حذف")" />
+                                    </MudTooltip>
+                                </CellTemplate>
+                            </TemplateColumn>
+                        }
+                    </Columns>
+                </EntityGrid>
+
+                <EntityGrid T="LandedLineRow" Items="cv.Lines" Title="@L.T("توزيع التكاليف على الأصناف")" Filterable="false" ShowPager="false"
+                            RowsPerPage="500" EmptyText="@L.T("لا توجد في فاتورة الشراء أصناف تتابع المخزون.")">
+                    <Columns>
+                        <PropertyColumn T="LandedLineRow" TProperty="string" Property="l => l.ProductName" Title="@L.T("الصنف")" />
+                        <TemplateColumn T="LandedLineRow" Title="@L.T("القطع")" SortBy="l => l.Pieces" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><QtyText Value="context.Item.Pieces" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="LandedLineRow" Title="@L.T("القيمة")" SortBy="l => l.LineValue" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.LineValue" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="LandedLineRow" Title="@L.T("النصيب")" SortBy="l => l.Allocated" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.Allocated" /></CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn T="LandedLineRow" Title="@L.T("للقطعة")" SortBy="l => l.PerPiece" HeaderClass="erp-num" CellClass="erp-num">
+                            <CellTemplate><MoneyText Value="context.Item.PerPiece" Decimals="4" /></CellTemplate>
+                        </TemplateColumn>
+                        @if (cv.Header.Status == "POSTED")
+                        {
+                            <TemplateColumn T="LandedLineRow" Title="@L.T("الرصيد")" SortBy="l => l.OnHandQty" HeaderClass="erp-num" CellClass="erp-num">
+                                <CellTemplate><QtyText Value="context.Item.OnHandQty" /></CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn T="LandedLineRow" Title="@L.T("على المخزون")" SortBy="l => l.StockPart" HeaderClass="erp-num" CellClass="erp-num">
+                                <CellTemplate><MoneyText Value="context.Item.StockPart" /></CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn T="LandedLineRow" Title="@L.T("على تكلفة المبيعات")" SortBy="l => l.CostPart" HeaderClass="erp-num" CellClass="erp-num">
+                                <CellTemplate><MoneyText Value="context.Item.CostPart" /></CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn T="LandedLineRow" Title="@L.T("المتوسط قبل")" SortBy="l => l.AvgBefore" HeaderClass="erp-num" CellClass="erp-num">
+                                <CellTemplate><MoneyText Value="context.Item.AvgBefore" Decimals="4" /></CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn T="LandedLineRow" Title="@L.T("المتوسط بعد")" SortBy="l => l.AvgAfter" HeaderClass="erp-num" CellClass="erp-num">
+                                <CellTemplate><MoneyText Value="context.Item.AvgAfter" Decimals="4" /></CellTemplate>
+                            </TemplateColumn>
+                        }
+                    </Columns>
+                </EntityGrid>
+                <MudText Typo="Typo.caption" Class="mud-text-secondary mt-2 d-block">
+                    @L.T("نصيب الكمية الباقية في المخزون يرفع متوسط التكلفة، ونصيب ما بيع منها يذهب إلى تكلفة المبيعات")
+                </MudText>
+            }
+            else
+            {
+                <EmptyState Icon="@Icons.Material.Outlined.DirectionsBoat"
+                            Title="@L.T("مستند جديد: اختر فاتورة الشراء ومورد الخدمة ثم احفظ المسودة وأضف التكاليف")" />
+            }
+        </div>
+
+        <aside class="erp-doc-side">
+            <MudPaper Outlined="true" Class="pa-4 erp-summary">
+                <MudText Typo="Typo.h6" Class="mb-3">@L.T("ملخص المستند")</MudText>
+                <dl class="erp-summary-list">
+                    <dt>@L.T("طريقة التوزيع")</dt><dd>@MethodName(current?.Header.Method ?? method)</dd>
+                    <dt>@L.T("التكاليف")</dt><dd><MoneyText Value="current?.Header.ChargesAmount ?? 0" /></dd>
+                    <dt>@L.T("الضريبة")</dt><dd><MoneyText Value="current?.Header.Tax ?? 0" /></dd>
+                    <dt class="erp-summary-grand">@L.T("المستحق للمورد")</dt>
+                    <dd class="erp-summary-grand"><MoneyText Value="current?.Header.TotalAmount ?? 0" ShowCurrency="true" Bold="true" /></dd>
+                </dl>
+                @if (current?.Header.Status == "DRAFT")
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large" Class="mt-3"
+                               StartIcon="@Icons.Material.Outlined.TaskAlt" OnClick="Post" Disabled="busy">
+                        @L.T("ترحيل")
+                    </MudButton>
+                }
+                else if (current is null)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large" Class="mt-3"
+                               StartIcon="@Icons.Material.Outlined.Save" OnClick="Save" Disabled="busy">
+                        @L.T("حفظ المسودة")
+                    </MudButton>
+                }
+            </MudPaper>
+        </aside>
+    </div>
+
+    <FilterPanel ShowDates="false" OnShow="Load" OnClear="Reset" Busy="listBusy" Title="@L.T("المستندات")" Class="no-print">
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="int" @bind-Value="filterPurchase" Label="@L.T("فاتورة الشراء")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                <MudSelectItem T="int" Value="0">@L.T("الكل")</MudSelectItem>
+                @foreach (var p in purchases)
+                {
+                    <MudSelectItem T="int" Value="@p.Id"><bdi class="erp-num">@p.Number</bdi></MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </FilterPanel>
+    <EntityGrid T="LandedCostRow" Items="rows" Title="@L.T("المستندات")" Export="export" ExportName="@L.T("تكاليف الاستيراد")"
+                Loading="listBusy" Filterable="false" RowClick="r => Open(r.LandedCostID)" RowClass="RowClassOf"
+                EmptyText="@L.T("لا توجد سجلات")">
+        <Columns>
+            <PropertyColumn T="LandedCostRow" TProperty="string" Property="r => r.CostNumber" Title="@L.T("رقم المستند")" />
+            <TemplateColumn T="LandedCostRow" Title="@L.T("التاريخ")" SortBy="r => r.CostDate">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Stamp(context.Item.CostDate)</bdi></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="LandedCostRow" TProperty="string" Property="r => r.PurchaseNumber" Title="@L.T("فاتورة الشراء")" />
+            <PropertyColumn T="LandedCostRow" TProperty="string" Property="r => r.SupplierName" Title="@L.T("مورد الخدمة")" />
+            <TemplateColumn T="LandedCostRow" Title="@L.T("طريقة التوزيع")" SortBy="r => r.Method">
+                <CellTemplate>@MethodName(context.Item.Method)</CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="LandedCostRow" Title="@L.T("الحالة")" SortBy="r => r.Status">
+                <CellTemplate><StatusChip Status="@context.Item.Status" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="LandedCostRow" Title="@L.T("التكاليف")" SortBy="r => r.ChargesAmount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.ChargesAmount" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn T="LandedCostRow" Title="@L.T("المستحق للمورد")" SortBy="r => r.TotalAmount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.TotalAmount" /></CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+}
+
+@code {
+    private static readonly string[] ChargeTypes = ["FREIGHT", "CUSTOMS", "CLEARANCE", "INSURANCE", "OTHER"];
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "purchase")] public int? PurchaseArg { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, listBusy;
+    private string denied = "", message = "", supplierInv = "", method = "VALUE", currency = "", notes = "", chargeType = "FREIGHT", chargeDesc = "";
+    private Severity severity = Severity.Info;
+    private int purchaseId, supplierId, filterPurchase;
+    private decimal rate = 1, tax, chargeAmount;
+    private LandedCostView? current;
+    private List<LandedCostRow> rows = [];
+    private List<(int Id, string Number)> purchases = [];
+    private List<(int Id, string Name)> suppliers = [];
+    private List<GridExport<LandedCostRow>> export = [];
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    private bool Editable => current is null || current.Header.Status == "DRAFT";
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await LandedCosts.OpenProblemAsync(EmployeeId);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            export =
+            [
+                new(L.T("رقم المستند"), r => r.CostNumber),
+                new(L.T("التاريخ"), r => Stamp(r.CostDate)),
+                new(L.T("فاتورة الشراء"), r => r.PurchaseNumber),
+                new(L.T("مورد الخدمة"), r => r.SupplierName),
+                new(L.T("طريقة التوزيع"), r => MethodName(r.Method)),
+                new(L.T("الحالة"), r => L.T(StatusStyles.For(r.Status).Caption)),
+                new(L.T("التكاليف"), r => r.ChargesAmount),
+                new(L.T("الضريبة"), r => r.Tax),
+                new(L.T("المستحق للمورد"), r => r.TotalAmount),
+            ];
+            purchases = await LandedCosts.PurchasesAsync();
+            suppliers = await LandedCosts.SuppliersAsync(L.English);
+            if (PurchaseArg is int p && p > 0)
+            {
+                filterPurchase = p;
+                purchaseId = p;
+            }
+            await Load();
+        }
+    }
+
+    /// <summary>The cycle of a document (modLandedCost): DRAFT, then POSTED.</summary>
+    private IReadOnlyList<LifecycleStep> LifecycleSteps
+    {
+        get
+        {
+            var cycle = new (string, string, string)[]
+            {
+                ("DRAFT", L.T("مسودة"), Icons.Material.Outlined.EditNote),
+                ("POSTED", L.T("مُرحَّل"), Icons.Material.Outlined.TaskAlt),
+            };
+            if (current is not { } d)
+            {
+                return Lifecycle.Steps(cycle, "DRAFT");
+            }
+            return Lifecycle.Steps(cycle, d.Header.Status, c => c == d.Header.Status ? Stamp(d.Header.CostDate) : null);
+        }
+    }
+
+    private static string Stamp(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The captions of LandedCostListQuery.MethodName.</summary>
+    private string MethodName(string m) => m == "QTY" ? L.T("بالكمية") : L.T("بالقيمة");
+
+    /// <summary>The captions of LandedCostChargeQuery.ChargeTypeName.</summary>
+    private string ChargeName(string t) => t switch
+    {
+        "FREIGHT" => L.T("شحن"),
+        "CUSTOMS" => L.T("جمارك"),
+        "CLEARANCE" => L.T("تخليص"),
+        "INSURANCE" => L.T("تأمين"),
+        _ => L.T("أخرى"),
+    };
+
+    private string RowClassOf(LandedCostRow r, int _) => current?.Header.LandedCostID == r.LandedCostID ? "erp-row-selected" : "";
+
+    private async Task Load()
+    {
+        listBusy = true;
+        try
+        {
+            rows = await LandedCosts.ListAsync(filterPurchase > 0 ? filterPurchase : null, L.English);
+        }
+        finally
+        {
+            listBusy = false;
+        }
+    }
+
+    private async Task Reset()
+    {
+        filterPurchase = 0;
+        await Load();
+    }
+
+    private async Task Open(int id)
+    {
+        message = "";
+        current = await LandedCosts.GetAsync(id, L.English);
+        if (current is { } d)
+        {
+            purchaseId = d.Header.PurchaseInvoiceID;
+            supplierId = d.Header.SupplierID;
+            supplierInv = d.Header.SupplierInvoiceNo ?? "";
+            method = d.Header.Method;
+            currency = d.Header.CurrencyCode ?? "";
+            rate = d.Header.ExchangeRate;
+            tax = d.Header.ForeignTax;
+            notes = d.Header.Notes ?? "";
+        }
+    }
+
+    private Task New()
+    {
+        current = null;
+        supplierId = 0;
+        supplierInv = "";
+        method = "VALUE";
+        currency = "";
+        rate = 1;
+        tax = 0;
+        notes = "";
+        message = "";
+        return Task.CompletedTask;
+    }
+
+    private async Task SaveKey()
+    {
+        if (Editable && !busy)
+        {
+            await Save();
+        }
+    }
+
+    private async Task Run(Func<Task<StockResult>> action, string done)
+    {
+        busy = true;
+        message = "";
+        StockResult r;
+        try
+        {
+            r = await action();
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            message = r.Message;
+            severity = Severity.Error;
+            return;
+        }
+        int id = r.Id > 0 ? r.Id : current?.Header.LandedCostID ?? 0;
+        await Load();
+        if (done == "DELETE")
+        {
+            await New();
+            return;
+        }
+        await Open(id);
+        message = done;
+        severity = Severity.Success;
+    }
+
+    /// <summary>LandedSave: a new draft or the head of a draft.</summary>
+    private Task Save() =>
+        Run(() => LandedCosts.SaveAsync(UserInfo.Acting(user), current?.Header.LandedCostID ?? 0,
+                                        new LandedCostRequest(purchaseId, supplierId, supplierInv, method, currency, rate, tax, notes)),
+            L.T("تم الحفظ."));
+
+    /// <summary>LandedAddCharge: the head is saved first, then the charge.</summary>
+    private async Task AddCharge()
+    {
+        if (current is null)
+        {
+            return;
+        }
+        int id = current.Header.LandedCostID;
+        var saved = await LandedCosts.SaveAsync(UserInfo.Acting(user), id,
+                                                new LandedCostRequest(purchaseId, supplierId, supplierInv, method, currency, rate, tax, notes));
+        if (saved.Status != SaveStatus.Saved)
+        {
+            message = saved.Message;
+            severity = Severity.Error;
+            return;
+        }
+        await Run(async () =>
+        {
+            var r = await LandedCosts.AddChargeAsync(UserInfo.Acting(user), id, new LandedChargeRequest(chargeType, chargeAmount, chargeDesc));
+            return r.Status == SaveStatus.Saved ? new StockResult(SaveStatus.Saved, "", id) : r;
+        }, L.T("تم الحفظ."));
+        if (severity == Severity.Success)
+        {
+            chargeAmount = 0;
+            chargeDesc = "";
+        }
+    }
+
+    private Task RemoveCharge(LandedChargeRow c) =>
+        Run(async () =>
+        {
+            var r = await LandedCosts.RemoveChargeAsync(UserInfo.Acting(user), c.ChargeID);
+            return r.Status == SaveStatus.Saved ? new StockResult(SaveStatus.Saved, "", current!.Header.LandedCostID) : r;
+        }, L.T("تم الحفظ."));
+
+    private async Task Post()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("ترحيل"),
+                L.T("ترحيل تكاليف الاستيراد وتحميلها على تكلفة الأصناف؟ يُضاف المستحق إلى رصيد المورد."), L.T("ترحيل"), Color.Primary))
+        {
+            await Run(() => LandedCosts.PostAsync(UserInfo.Acting(user), current!.Header.LandedCostID),
+                      L.T("رُحِّلت تكاليف الاستيراد ووُزِّعت على الأصناف."));
+        }
+    }
+
+    private async Task Unpost()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الترحيل"),
+                L.T("إلغاء ترحيل تكاليف الاستيراد وإعادة متوسط التكلفة ورصيد المورد كما كانا؟"), L.T("إلغاء الترحيل"), Color.Primary))
+        {
+            await Run(() => LandedCosts.UnpostAsync(UserInfo.Acting(user), current!.Header.LandedCostID), L.T("تم إلغاء الترحيل."));
+        }
+    }
+
+    private async Task Delete()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("حذف المستند؟"), current!.Header.CostNumber, L.T("حذف")))
+        {
+            await Run(() => LandedCosts.DeleteAsync(UserInfo.Acting(user), current!.Header.LandedCostID), "DELETE");
+        }
+    }
+}

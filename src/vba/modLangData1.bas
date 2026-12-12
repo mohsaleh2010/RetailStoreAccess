@@ -107,6 +107,7 @@ Private Sub D1_1()
     LangAdd "اختر مجلد النسخ الاحتياطي (يفضل قرص آخر أو فلاشة أو مجلد متزامن مع السحابة", "Choose the backup folder (preferably another disk, a USB drive or a folder synced with the cloud"
     LangAdd "الإهلاك السابق للأصول الموجودة قبل البرنامج فقط (مصدر الشراء: رصيد افتتاحي", "Previous depreciation, only for assets owned before the program (purchase source: opening balance"
     LangAdd "ترحيل الجرد يحوّل الفروقات إلى حركات تسوية في المخزون ولا يمكن التراجع عنه", "Posting the count turns the differences into stock adjustment moves and cannot be undone"
+    LangAdd "توزيع الشحن والجمارك والتخليص على أصناف فاتورة الشراء وتحميلها على التكلفة", "Spread freight, customs and clearance over the purchase invoice items and add them to the cost"
     LangAdd "خانات نموذج الإقرار الضريبي من المستندات، ثم الاعتماد وقيد التسوية والسداد", "The boxes of the tax return form from the documents, then the approval, the settlement entry and the payment"
     LangAdd "لا يوجد أمر شراء. اختر المورد والمخزن ثم «أمر جديد»، أو «أوامر من الاقتراح", "No purchase order. Choose the supplier and warehouse then New order, or Orders from suggestion"
     LangAdd "مجمل الربح ± فروقات المخزون - المصروفات. الرصيد الافتتاحي لا يدخل في الربح", "Gross profit +/- stock differences - expenses. The opening balance is not part of the profit"
@@ -115,6 +116,7 @@ Private Sub D1_1()
     LangAdd "اسم إنجليزي لكل عميل ومورد ومنتج وصندوق وحساب: يظهر في الواجهة الإنجليزية", "An English name for each customer, supplier, product, box and account: shown in the English interface"
     LangAdd "سيُعاد إظهار أدوات Access ويُسمح بمفتاح Shift عند الفتح. هل تريد المتابعة", "The Access tools will be shown again and the Shift key allowed on opening. Do you want to continue"
     LangAdd "قاعدة الخادم ليس فيها استعلامات البرنامج: شغّل «تجهيز القاعدة» أولًا (ملف", "The server database lacks the queries of the program: run Set up the database first (file"
+    LangAdd "مستند جديد: اختر فاتورة الشراء ومورد الخدمة ثم احفظ المسودة وأضف التكاليف", "New document: choose the purchase invoice and the service supplier, save the draft, then add the charges"
     LangAdd "يزور المندوب العميل في هذا اليوم من كل أسبوع؛ لعدة أيام أضف سطرًا لكل يوم", "The rep visits the customer on this day of every week. For several days add a line for each day"
     LangAdd "الإقرار معتمد: لا تتغير قيمه. ألغِ الاعتماد أولًا إن كان التغيير مقصودًا", "The return is approved: its values do not change. Cancel the approval first if the change is intended"
     LangAdd "تُسند القائمة للعميل من شاشة العملاء؛ أسعار الأصناف من زر «أسعار القائمة", "Give the list to a customer on the customers screen, the product prices from the List prices button"
@@ -131,11 +133,11 @@ Private Sub D1_1()
     LangAdd "اكتب التاريخ والبيان، ثم سطرًا لكل حساب: المبلغ في المدين أو في الدائن", "Type the date and the description, then a line for each account: the amount in debit or in credit"
     LangAdd "البيانات داخل هذا الملف نفسه (غير مقسمة)، فلا يمكن استعادتها وهو مفتوح", "The data is inside this same file (not split), so it cannot be restored while it is open"
     LangAdd "سجّل الدخول ثم: «نسخة احتياطية» ثم «SQL Server» ثم «التشغيل على الخادم", "Log in, then Backup, then SQL Server, then Run on the server"
-    LangAdd "إذا زاد الدخل السنوي عليه حُسبت الضريبة من أول جنيه بنسبة هذه الشريحة", "When the yearly income is above it, the tax is taken from the first pound at the rate of this bracket"
-    LangAdd "اختر نتيجة الزيارة: لا فاتورة ولا طلبية ولا تحصيل للعميل في هذا اليوم", "Choose the result of the visit: the customer has no invoice, order or payment on this day"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "إذا زاد الدخل السنوي عليه حُسبت الضريبة من أول جنيه بنسبة هذه الشريحة", "When the yearly income is above it, the tax is taken from the first pound at the rate of this bracket"
+    LangAdd "اختر نتيجة الزيارة: لا فاتورة ولا طلبية ولا تحصيل للعميل في هذا اليوم", "Choose the result of the visit: the customer has no invoice, order or payment on this day"
     LangAdd "الفترة الأولى تبدأ في 1 يناير (والسنوات قبلها ميلادية) أو قبل أول قيد", "The first period starts on 1 January (the years before it are calendar years) or before the first entry"
     LangAdd "حساب إجمالي الأرصدة الافتتاحية هو مقابل كل الأرصدة، ولا يُدخل له رصيد", "The total opening balances account is the other side of every balance and takes no balance of its own"
     LangAdd "صافي الراتب الخاضع بعد التأمينات × 12) - الإعفاء الشخصي، مقربًا لأدنى", "taxable pay after the insurance x 12) - the personal exemption, rounded down to"
@@ -206,6 +208,7 @@ Private Sub D1_2()
     LangAdd "الرصيد لا يُكتب يدويًا: يُحسب من المبيعات والسندات والمصروفات", "The balance is not typed by hand: it is calculated from sales, vouchers and expenses"
     LangAdd "المجلد يجب أن يكون على جهاز الخادم أو مجلدًا مشتركًا يكتب فيه", "The folder must be on the server computer or a shared folder writable by"
     LangAdd "ترحيل التحويل؟ تُخصم الأصناف من المخزن المرسِل بمتوسط تكلفتها", "Post the transfer? The products leave the sending warehouse at their average cost"
+    LangAdd "ترحيل تكاليف الاستيراد وتحميلها على تكلفة أصناف فاتورة الشراء", "Post the landed costs and add them to the cost of the purchase invoice items"
     LangAdd "تغيير إعدادات الفاتورة الإلكترونية يحتاج صلاحية إعدادات المحل", "Changing the e-invoicing settings needs the store settings permission"
     LangAdd "تُحذف المسودة فقط. لإقرار معتمد استخدم «إلغاء الاعتماد» أولًا", "Only the draft is deleted. For an approved return use Cancel approval first"
     LangAdd "حذف جدول الأقساط؟ سندات القبض المحصَّلة تبقى مربوطة بالفاتورة", "Delete the instalment plan? The receipt vouchers collected stay linked to the invoice"
@@ -250,7 +253,4 @@ Private Sub D1_2()
     LangAdd "أمر الشراء لهذا الإذن ليس مفتوحًا للاستلام (مستلم أو ملغى", "The purchase order of this note is not open for receiving (received or cancelled"
     LangAdd "أيام زيارة كل عميل لكل مندوب: منها تُنشأ خطة زيارات اليوم", "The visit days of each customer for each rep: the plan of the day is made from them"
     LangAdd "إلغاء ترحيل رصيد هذا الصنف؟ تُحذف حركته ويعود رصيده صفرًا", "Unpost the opening stock of this item? Its move is deleted and its quantity goes back to zero"
-    LangAdd "اجرد السيارة ورحّل الجرد قبل إغلاق اليوم (زر «جرد السيارة", "Count the van and post the count before closing the day (button Van count"
-    LangAdd "اختر البنك، واكتب تاريخ كشف البنك ورصيده، ثم «بدء التسوية", "Choose the bank, type the date and balance of the bank statement, then Start reconciliation"
-    LangAdd "المنتج موجود لكنه ليس ضمن هذا الجرد (تصنيف آخر أو غير نشط", "The product exists but is not part of this count (another category or inactive"
 End Sub

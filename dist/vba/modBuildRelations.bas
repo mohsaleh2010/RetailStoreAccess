@@ -25,7 +25,7 @@ Private Const REL_CASCADE_DELETE As Long = 4096    ' dbRelationDeleteCascade
 Private Const REL_DONT_ENFORCE As Long = 2         ' dbRelationDontEnforce
 Private Const ERR_HAS_RELATED_RECORDS As Long = 3200
 Private Const ERR_RELATED_RECORD_REQUIRED As Long = 3201
-Private Const EXPECTED_RELATION_COUNT As Long = 253
+Private Const EXPECTED_RELATION_COUNT As Long = 258
 
 Private m_db As DAO.Database
 Private m_created As Long
@@ -537,6 +537,11 @@ Private Function RelationSpecs() As Collection
     c.Add Array("FK_ProductBatches_WarehouseID", "Warehouses", "WarehouseID", "ProductBatches", "WarehouseID", 0&)
     c.Add Array("FK_ProductBatches_PurchaseInvoiceID", "PurchaseInvoices", "PurchaseInvoiceID", "ProductBatches", "PurchaseInvoiceID", 0&)
     c.Add Array("FK_BatchMoves_BatchID", "ProductBatches", "BatchID", "BatchMoves", "BatchID", 4096&)
+    c.Add Array("FK_LandedCosts_PurchaseInvoiceID", "PurchaseInvoices", "PurchaseInvoiceID", "LandedCosts", "PurchaseInvoiceID", 0&)
+    c.Add Array("FK_LandedCosts_SupplierID", "Suppliers", "SupplierID", "LandedCosts", "SupplierID", 0&)
+    c.Add Array("FK_LandedCosts_CurrencyCode", "Currencies", "CurrencyCode", "LandedCosts", "CurrencyCode", 256&)
+    c.Add Array("FK_LandedCostCharges_LandedCostID", "LandedCosts", "LandedCostID", "LandedCostCharges", "LandedCostID", 4096&)
+    c.Add Array("FK_LandedCostLines_LandedCostID", "LandedCosts", "LandedCostID", "LandedCostLines", "LandedCostID", 4096&)
     c.Add Array("FK_SerialRepairs_SerialID", "ProductSerials", "SerialID", "SerialRepairs", "SerialID", 0&)
     c.Add Array("FK_GiftCards_CustomerID", "Customers", "CustomerID", "GiftCards", "CustomerID", 0&)
     c.Add Array("FK_GiftCards_PaymentID", "CustomerPayments", "PaymentID", "GiftCards", "PaymentID", 0&)

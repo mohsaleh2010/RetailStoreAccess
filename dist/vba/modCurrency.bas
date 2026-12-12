@@ -204,7 +204,8 @@ Public Sub StampJournalCurrencies()
     Dim specs As Variant, spec As Variant, parts As Variant
     specs = Array("PURCHASE|PurchaseInvoices|PurchaseInvoiceID", "PURCHASE_RETURN|PurchaseReturns|PurchaseReturnID", _
                   "SUPPLIER_PAYMENT|SupplierPayments|PaymentID", "CUSTOMER_PAYMENT|CustomerPayments|PaymentID", _
-                  "EXPENSE|Expenses|ExpenseID", "MANUAL|ManualEntries|ManualEntryID")
+                  "EXPENSE|Expenses|ExpenseID", "MANUAL|ManualEntries|ManualEntryID", _
+                  "LANDED_COST|LandedCosts|LandedCostID")
     For Each spec In specs
         parts = Split(spec, "|")
         CurrentDb.Execute "UPDATE JournalEntries AS e INNER JOIN [" & parts(1) & "] AS d ON e.SourceID = d.[" & parts(2) & _

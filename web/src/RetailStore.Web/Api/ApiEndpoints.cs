@@ -192,6 +192,7 @@ public static class ApiEndpoints
         LoyaltyApi.Map(secured);        // module 9 of docs/69 (docs/118)
         SerialsApi.Map(secured);        // module 10 of docs/69 (docs/119)
         BatchesApi.Map(secured);        // module 5 of docs/69 (docs/121)
+        LandedCostsApi.Map(secured);    // module 6 of docs/69 (docs/122)
         VariantsApi.Map(secured);       // module 11 of docs/69 (docs/120)
         FiscalApi.Map(secured);
         VatApi.Map(secured);

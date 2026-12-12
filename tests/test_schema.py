@@ -167,7 +167,9 @@ class SchemaStructureTests(unittest.TestCase):
                             # a commission line: returns may exceed the sales of the month, adjustments go both ways
                             "NetSales", "Collections", "BaseAmount", "Adjustment",
                             # a fixed asset revaluation goes up or down (docs/65)
-                            "ValueChange", "SurplusPart", "LossPart"}
+                            "ValueChange", "SurplusPart", "LossPart",
+                            # a landed cost line: the average rounded to 4 decimals may take a cent more than the share (docs/122)
+                            "CostPart"}
         for t in TABLES:
             for f in t.fields:
                 if f.kind == "MONEY" and f.name not in allowed_negative:
@@ -236,7 +238,8 @@ class SeedDataTests(unittest.TestCase):
                                 "SALES_RETURN": 1, "STOCK_IN": 1, "STOCK_OUT": -1,
                                 "ADJUSTMENT": 0, "OPENING": 1, "TRANSFER_OUT": -1, "TRANSFER_IN": 1,
                                 "PARTY_ISSUE": -1, "PARTY_RECEIPT": 1,
-                                "DELIVERY_NOTE": -1, "RECEIPT_NOTE": 1})
+                                "DELIVERY_NOTE": -1, "RECEIPT_NOTE": 1,
+                                "LANDED_COST": 0})   # a value move out and in at the new average, docs/122
 
     def test_seed_loads_into_relational_db_with_foreign_keys(self):
         con = build_sqlite()

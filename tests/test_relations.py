@@ -20,11 +20,11 @@ class RelationDefinitionTests(unittest.TestCase):
         self.rels = R.relations()
 
     def test_count_and_names(self):
-        self.assertEqual(len(self.rels), 253)   # + ProductUnits (2) and the line units (4), docs/72; price lists (4), docs/73;
+        self.assertEqual(len(self.rels), 258)   # + ProductUnits (2) and the line units (4), docs/72; price lists (4), docs/73;
         # purchase orders (6, the recorder unenforced), docs/74; quotations (5, the recorder unenforced), docs/75;
         # promotions and coupons (5), docs/114; instalment plans (3, the recorder unenforced), docs/115;
         # loyalty moves (3) and gift cards (2), docs/118; product serials (4) and repairs (1), docs/119;
-        # product batches (3) and their moves (1), docs/121
+        # product batches (3) and their moves (1), docs/121; landed costs (5, the product of a line unenforced), docs/122
         names = [r.name for r in self.rels]
         self.assertEqual(len(names), len(set(names)))
         for n in names:
@@ -51,6 +51,7 @@ class RelationDefinitionTests(unittest.TestCase):
             ("StockDocuments", "StockDocumentLines"), ("StockNotes", "StockNoteLines"), ("SalesOrders", "SalesOrderLines"),
             ("PriceLists", "PriceListItems"), ("PurchaseOrders", "PurchaseOrderLines"),
             ("InstallmentPlans", "InstallmentLines"), ("ProductBatches", "BatchMoves"),
+            ("LandedCosts", "LandedCostCharges"), ("LandedCosts", "LandedCostLines"),
             ("Quotations", "QuotationLines"),
             ("Roles", "RolePermissions"),
             ("Permissions", "RolePermissions"),
@@ -72,7 +73,7 @@ class RelationDefinitionTests(unittest.TestCase):
         # a renamed currency code follows into its rates and documents
         currency = {f"FK_{t}_CurrencyCode" for t in ("Suppliers", "CurrencyRates", "PurchaseInvoices", "PurchaseReturns",
                                                      "CustomerPayments", "SupplierPayments", "Expenses",
-                                                     "ManualEntries", "JournalEntries")}
+                                                     "ManualEntries", "JournalEntries", "LandedCosts")}
         self.assertEqual({r.name for r in self.rels if r.cascade_update},
                          {"FK_RolePermissions_PermissionKey", "FK_UserScreens_ScreenName",
                           "FK_JournalEntries_SourceType"} | currency)

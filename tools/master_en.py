@@ -117,7 +117,7 @@ SOURCE_TYPES_EN = {
     "STOCK_ISSUE": "Stock issue to a party", "STOCK_RECEIPT": "Stock receipt from a party",
     "DELIVERY_NOTE": "Delivery note to a customer", "RECEIPT_NOTE": "Goods receipt note from a supplier",
     "ASSET_REVAL": "Fixed asset revaluation", "ASSET_TRANSFER": "Fixed asset transfer between cost centres",
-    "REP_SHORTAGE": "Rep goods shortage charged as an advance",
+    "REP_SHORTAGE": "Rep goods shortage charged as an advance", "LANDED_COST": "Landed costs on a purchase invoice",
 }
 
 TRANSACTION_TYPES_EN = {
@@ -126,7 +126,7 @@ TRANSACTION_TYPES_EN = {
     "OPENING": "Opening balance", "TRANSFER_OUT": "Transfer out to another warehouse",
     "TRANSFER_IN": "Transfer in from another warehouse", "PARTY_ISSUE": "Issue to a party (issue voucher)",
     "PARTY_RECEIPT": "Receipt from a party (receipt voucher)",
-    "DELIVERY_NOTE": "Delivery to a customer (delivery note)", "RECEIPT_NOTE": "Receipt from a supplier (receipt note)",
+    "DELIVERY_NOTE": "Delivery to a customer (delivery note)", "RECEIPT_NOTE": "Receipt from a supplier (receipt note)", "LANDED_COST": "Landed costs added to the cost",
 }
 
 ROLE_NAMES_EN = {1: "System administrator", 2: "Manager", 3: "Cashier"}
@@ -135,7 +135,7 @@ PERMISSION_NAMES_EN = {
     "SALES_POS": "Point of sale", "SALES_VIEW": "View and reprint invoices", "SALES_RETURN": "Sales returns",
     "PRICE_OVERRIDE": "Change the sale price in the invoice", "DISCOUNT_OVERRIDE": "Discount above the allowed limit",
     "ALLOW_NEGATIVE_STOCK": "Sell more than the available quantity", "CUSTOMERS": "Manage customers",
-    "CUSTOMER_PAYMENTS": "Receipt vouchers", "INSTALLMENTS": "Instalment sales: plans and collection", "LOYALTY": "Loyalty points and gift cards", "SERIALS": "Serial numbers, warranty and repairs", "BATCHES": "Batches, expiry dates and write-offs", "PURCHASES": "Purchase invoices", "PURCHASE_RETURN": "Purchase returns",
+    "CUSTOMER_PAYMENTS": "Receipt vouchers", "INSTALLMENTS": "Instalment sales: plans and collection", "LOYALTY": "Loyalty points and gift cards", "SERIALS": "Serial numbers, warranty and repairs", "BATCHES": "Batches, expiry dates and write-offs", "LANDED_COSTS": "Landed costs: spread over the purchase lines and posted", "PURCHASES": "Purchase invoices", "PURCHASE_RETURN": "Purchase returns",
     "PURCHASE_ORDERS": "Purchase orders and the purchase suggestion",
     "SUPPLIERS": "Manage suppliers", "SUPPLIER_PAYMENTS": "Payment vouchers", "PRODUCTS": "Manage products and prices",
     "INVENTORY_ADJUST": "Manual stock addition and deduction", "STOCK_COUNT": "Stock count", "EXPENSES": "Expenses",
@@ -174,7 +174,7 @@ SCREEN_TITLES_EN = {
     "frmPurchaseReturn": "Purchase returns", "frmSuppliers": "Suppliers", "frmSupplierPayment": "Supplier payment vouchers",
     "frmProducts": "Products and prices", "frmCategories": "Categories", "frmUnits": "Units", "frmProductUnits": "Product units",
     "frmPriceLists": "Price lists", "frmPurchaseOrder": "Purchase orders", "frmQuotation": "Customer quotations", "frmPriceListItems": "Price list prices",
-    "frmPromotions": "Promotions and discounts", "frmCoupons": "Discount coupons", "frmInstallments": "Instalment sales", "frmLoyalty": "Loyalty points and gift cards", "frmSerials": "Serial numbers and warranty", "frmBatches": "Batches and expiry dates", "frmProductVariants": "Sizes and colours",
+    "frmPromotions": "Promotions and discounts", "frmCoupons": "Discount coupons", "frmInstallments": "Instalment sales", "frmLoyalty": "Loyalty points and gift cards", "frmSerials": "Serial numbers and warranty", "frmBatches": "Batches and expiry dates", "frmLandedCosts": "Landed costs", "frmProductVariants": "Sizes and colours",
     "frmInventory": "Stock and manual moves", "frmStockCount": "Stock count", "frmBarcodeLabels": "Barcode labels",
     "frmLabelSettings": "Label settings", "frmExpenses": "Expenses", "frmExpenseTypes": "Expense types",
     "frmRecurring": "Recurring expenses", "frmTreasury": "Treasury", "frmCashVoucher": "Cash and transfer vouchers",

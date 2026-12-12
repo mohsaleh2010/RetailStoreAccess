@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 3939
+Private Const ENTRY_COUNT As Long = 4001
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean
@@ -239,13 +239,13 @@ Public Function TestLang() As Boolean
     CheckLang MSG_RTL = 0 And UiAlign(1) = 3 And UiAlign(3) = 1 And UiAlign(2) = 2, "English: left to right", _
               passed, failed, report
     CheckLang Tr(12) = 12 And Tr("ABC") = "ABC", "Tr leaves numbers and Latin text", passed, failed, report
-    CheckLang Tr("DELIVERY;ÅĞä ÊÓáíã áÚãíá;RECEIPT;ÅĞä ÇÓÊáÇã ãä ãæÑÏ") = "DELIVERY;Delivery note to a customer;RECEIPT;Goods receipt note from a supplier", "Tr sample 1", passed, failed, report
-    CheckLang Tr("ÅÑÌÇÚ ááãÎÒæä") = "Back to stock", "Tr sample 2", passed, failed, report
-    CheckLang Tr("ÇáÈÇŞí İí ÇáÓíÇÑÉ ÇáÂä") = "Left in the van now", "Tr sample 3", passed, failed, report
-    CheckLang Tr("ÇáãÈíÚÇÊ ÍÓÈ ÇáãäÊÌ") = "Sales by product", "Tr sample 4", passed, failed, report
+    CheckLang Tr("DIRECT;ØÈÇÚÉ ãÈÇÔÑÉ ÈÏæä ãÚÇíäÉ;PREVIEW;ÚÑÖ ãÚÇíäÉ ÇáØÈÇÚÉ;NONE;ÈÏæä ØÈÇÚÉ") = "DIRECT;Print directly without preview;PREVIEW;Show print preview;NONE;No printing", "Tr sample 1", passed, failed, report
+    CheckLang Tr("ÅÑÌÇÚ ÇáÔíß Åáì «ÊÍÊ ÇáÊÍÕíá» æÍĞİ ŞíÏ ÊÍÕíáå Ãæ ÇÑÊÏÇÏå¿") = "Return the cheque to Under collection and delete the entry of its collection or bounce?", "Tr sample 2", passed, failed, report
+    CheckLang Tr("ÇáÈÇŞí ÛíÑ ÇáãÑÈæØ ãä ÇáÓäÏ ") = "The unlinked remainder of the voucher ", "Tr sample 3", passed, failed, report
+    CheckLang Tr("ÇáãÈíÚÇÊ ÍÓÈ İÊÑÉ") = "Sales by period", "Tr sample 4", passed, failed, report
     CheckLang Tr("ÊÚĞøÑ ÊØÈíŞ ÇáÓÚÑ: ") = "Could not apply the price: ", "Tr sample 5", passed, failed, report
-    CheckLang Tr("ÓÚÑ ÇáÈíÚ ááãäÏæÈ") = "Selling price for the rep", "Tr sample 6", passed, failed, report
-    CheckLang Tr("áÇ íãßä ÇáÊÑÍíá Åáì äİÓ ÇáÕäÏæŞ.") = "Cannot transfer to the same box.", "Tr sample 7", passed, failed, report
+    CheckLang Tr("ÓÚÑ ÇáÈíÚ ÇáÌÏíÏ áÇ íãßä Ãä íßæä ÓÇáÈğÇ («") = "The new sale price cannot be negative (", "Tr sample 6", passed, failed, report
+    CheckLang Tr("áÇ íãßä ÇáÍĞİ Ãæ ÇáÊÚÏíá áæÌæÏ ÚãáíÇÊ ãÑÊÈØÉ ÈåĞÇ ÇáÓÌá.") = "Cannot delete or edit because there are transactions linked to this record.", "Tr sample 7", passed, failed, report
     CheckLang Tr("TEST æ 12.50: æíÉ") = "TEST and 12.50: æíÉ", "Tr sample 8", passed, failed, report
     UseLanguage "AR"
     CheckLang MSG_RTL = &H180000 And UiAlign(1) = 1 And Tr("ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ") = "ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ", "ÇáÚÑÈíÉ: ãä Çáíãíä æáÇ ÊÑÌãÉ", _

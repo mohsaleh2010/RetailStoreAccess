@@ -26,14 +26,15 @@ Private Const QUERY_NAMES As String = "qryLocAccounts1,qryLocAccounts,qryLocPaym
     "ductsQuery,StockByCategoryQuery,StockCountQuery,qryCustomerOpening,qrySupplierOpening,qryOpeningAccountLines,qryOpeningTotals,qryCustomerLedger,qryCustomerLedgerTotals,CustomerBalanceQuery,CustomersWithDebtQuery,CustomerStatementQuery,qrySupplierLedger,qrySupplierLedgerTotals,SupplierBalanceQuery,qrySupplierFxMoves,qryLatestRateDates,qryLatestRates,qrySupplierFxTotals,SupplierFxBalanceQuery,Suppli" & _
     "erStatementQuery,qryCustomerAllocSums,qryCustomerPaymentFree,qryCustomerInvoiceAlloc,qryCustomerInvoiceReturns,qryCustomerInvoiceFree,qrySupplierAllocSums,qrySupplierPaymentFree,qrySupplierInvoiceAlloc,qrySupplierInvoiceReturns,qrySupplierInvoiceFree,qryAgingDebits,qryAgingCredits,qryAgingAllocations,qryInstallmentUpTo,qryInstallmentPlanPaid,qryInstallmentStatus,qryInstallmentPlanDue,InstallmentPl" & _
     "anQuery,InstallmentScheduleQuery,InstallmentLateQuery,qryLoyaltyReturns,qryLoyaltyBalance,LoyaltyBalanceQuery,GiftCardQuery,qrySerialSaleLines,qrySerialSoldCount,SerialsMissingQuery,SerialListQuery,SerialRepairQuery,VariantStockQuery,qryBatchBalance,qryBatchState,BatchListQuery,BatchStockQuery,NearExpiryQuery,qryBatchFirstReceived,qryBatchSaleTaken,qryBatchSaleLines,qryBatchReturnBack,BatchMoveQue" & _
-    "ry,BatchesMissingQuery,ExpensesQuery,ExpensesByTypeQuery,qryProfitSales,qryProfitAdjustments,qryProfitExpenses,ProfitQuery,qryVatOutput,qryVatInputPurchases,qryVatInputExpenses,VatSummaryQuery,qryVatReturnLines,qryVatReturnTotals,qryVatReturnHead,VatReturnQuery,VatReturnQueryEG,DashboardQuery,qryRepDocs,qryRepPeriodTotals,qryRepTargetTotals,qryRepCommissionPaid,qryRepCommissionPosted,RepPerformanc" & _
-    "eQuery,RepCustomersQuery,RepCommissionBalanceQuery,CommissionSheetQuery,qryIndicatorLines,FinancialIndicatorsQuery,qryDashboardTopProducts,qryEInvoiceDocs,EInvoiceReportQuery,qrySalesDocPrint,qryPurchaseDocPrint,qryVoucherPrint,qryCashMovements,qryCashBoxTotals,CashBoxBalanceQuery,CashStatementQuery,qryCashDays,qryCashDayOpening,CashDailyQuery,qryCashBoxMoves,qryCashBoxDays,qryCashBoxDayOpening,qr" & _
-    "yCashBoxDayClosings,CashDayBookQuery,CashClosingsQuery,qryCashClosingPrint,qryCashVoucherPrint,qrySaleCost,qryReturnCost,qryStockCountValue,qryStockTransferValue,qryStockNoteValue,qryInvoicedNotes,NotesNotInvoicedQuery,qryOrderLineNotes,qrySalesOrderLineStatus,qryReservedStock,ReservedStockQuery,PendingOrdersQuery,qryPurchaseOrderLineNotes,qryPurchaseOrderLineStatus,qryOnOrderStock,PurchaseSuggest" & _
-    "Query,PendingPurchaseOrdersQuery,QuotationListQuery,qryQuotationPrint,qryRepDayStock,qryRepDaySales,qryRepDayReturns,qryRepDayCollections,RepDaySummaryQuery,RepVisitListQuery,RouteExecutionQuery,PriceListQuery,RepVanStockQuery,qryJournalStockTransfer,qryJournalStockNote,TransfersInTransitQuery,qryStockPartyAccounts,qryStockDocumentValue,qryJournalStockDocument,qryJournalSale,qryJournalSalesReturn," & _
-    "qryJournalPurchase,qryJournalPurchaseReturn,qryJournalPayments,qryJournalExpense,qryJournalCashVoucher,qryJournalStock,qryJournalOpening,qryManualEntryLines,qryJournalManual,qryYearCloseLines,qryJournalYearClose,qryJournalVatReturn,qryJournalCheque,qryAssetRevalTotals,qryAssetLastReval,qryAssetFirstCenter,qryJournalAsset,qryJournalAssetReval,qryJournalAssetTransfer,qryJournalRepShortage,qryDepreci" & _
-    "ationLines,qryJournalDepreciation,qryPayrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBankTx,qryBankItemSums,qryBankItems,qryBankTotals,BankBalanceQuery,qryAssetDepTotals,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals,AdvanceBalanceQuery,PayrollSheetQuery,InsuranceContributionsQuery,SalaryTaxQuery,ChequesQuery,Journa" & _
-    "lLinesQuery,qryJournalEntryPrint,qryTrialBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollup,TrialBalanceTreeQuery,qryIncomeMoves,qryCompareMoves,qryIncomeAccounts,IncomeStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCenterProfitQuery,CostCenterAccountsQuery,qryBudgetMonths,qryBudgetPlanned,qryBudgetActual,BudgetVsActual" & _
-    "Query,qryBalanceAt,qryBalanceCompare,qryBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,AccountTreeQuery,qrySalesInvoiceLineTotals,qryPurchaseInvoiceLineTotals,qrySalesReturnedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
+    "ry,BatchesMissingQuery,qryLandedCostStock,qryLandedCostStockTotal,LandedCostListQuery,LandedCostChargeQuery,LandedCostLineQuery,LandedCostReportQuery,LandedCostItemsQuery,ExpensesQuery,ExpensesByTypeQuery,qryProfitSales,qryProfitAdjustments,qryProfitExpenses,ProfitQuery,qryVatOutput,qryVatInputPurchases,qryVatInputExpenses,VatSummaryQuery,qryVatReturnLines,qryVatReturnTotals,qryVatReturnHead,VatRe" & _
+    "turnQuery,VatReturnQueryEG,DashboardQuery,qryRepDocs,qryRepPeriodTotals,qryRepTargetTotals,qryRepCommissionPaid,qryRepCommissionPosted,RepPerformanceQuery,RepCustomersQuery,RepCommissionBalanceQuery,CommissionSheetQuery,qryIndicatorLines,FinancialIndicatorsQuery,qryDashboardTopProducts,qryEInvoiceDocs,EInvoiceReportQuery,qrySalesDocPrint,qryPurchaseDocPrint,qryVoucherPrint,qryCashMovements,qryCash" & _
+    "BoxTotals,CashBoxBalanceQuery,CashStatementQuery,qryCashDays,qryCashDayOpening,CashDailyQuery,qryCashBoxMoves,qryCashBoxDays,qryCashBoxDayOpening,qryCashBoxDayClosings,CashDayBookQuery,CashClosingsQuery,qryCashClosingPrint,qryCashVoucherPrint,qrySaleCost,qryReturnCost,qryStockCountValue,qryStockTransferValue,qryStockNoteValue,qryInvoicedNotes,NotesNotInvoicedQuery,qryOrderLineNotes,qrySalesOrderLi" & _
+    "neStatus,qryReservedStock,ReservedStockQuery,PendingOrdersQuery,qryPurchaseOrderLineNotes,qryPurchaseOrderLineStatus,qryOnOrderStock,PurchaseSuggestQuery,PendingPurchaseOrdersQuery,QuotationListQuery,qryQuotationPrint,qryRepDayStock,qryRepDaySales,qryRepDayReturns,qryRepDayCollections,RepDaySummaryQuery,RepVisitListQuery,RouteExecutionQuery,PriceListQuery,RepVanStockQuery,qryJournalStockTransfer,q" & _
+    "ryJournalStockNote,TransfersInTransitQuery,qryStockPartyAccounts,qryStockDocumentValue,qryJournalStockDocument,qryJournalSale,qryJournalSalesReturn,qryJournalPurchase,qryJournalPurchaseReturn,qryJournalPayments,qryJournalExpense,qryJournalCashVoucher,qryJournalStock,qryJournalOpening,qryManualEntryLines,qryJournalManual,qryYearCloseLines,qryJournalYearClose,qryJournalVatReturn,qryJournalCheque,qry" & _
+    "AssetRevalTotals,qryAssetLastReval,qryAssetFirstCenter,qryJournalAsset,qryJournalAssetReval,qryJournalAssetTransfer,qryJournalRepShortage,qryJournalLandedCost,qryDepreciationLines,qryJournalDepreciation,qryPayrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBankTx,qryBankItemSums,qryBankItems,qryBankTotals,BankBalanceQuery,qryAssetDepTota" & _
+    "ls,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals,AdvanceBalanceQuery,PayrollSheetQuery,InsuranceContributionsQuery,SalaryTaxQuery,ChequesQuery,JournalLinesQuery,qryJournalEntryPrint,qryTrialBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollup,TrialBalanceTreeQuery,qryIncomeMoves,qryCompareMoves,qryIncomeAccounts,Incom" & _
+    "eStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCenterProfitQuery,CostCenterAccountsQuery,qryBudgetMonths,qryBudgetPlanned,qryBudgetActual,BudgetVsActualQuery,qryBalanceAt,qryBalanceCompare,qryBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,AccountTreeQuery,qrySalesInvoiceLineTotals,qryPurchaseInvoiceLineTotals,qrySalesRetur" & _
+    "nedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
 
 Private m_db As DAO.Database
 Private m_created As Long
@@ -799,6 +800,13 @@ Private Sub CreateAllQueries()
     Q_qryBatchReturnBack
     Q_BatchMoveQuery
     Q_BatchesMissingQuery
+    Q_qryLandedCostStock
+    Q_qryLandedCostStockTotal
+    Q_LandedCostListQuery
+    Q_LandedCostChargeQuery
+    Q_LandedCostLineQuery
+    Q_LandedCostReportQuery
+    Q_LandedCostItemsQuery
     Q_ExpensesQuery
     Q_ExpensesByTypeQuery
     Q_qryProfitSales
@@ -903,6 +911,7 @@ Private Sub CreateAllQueries()
     Q_qryJournalAssetReval
     Q_qryJournalAssetTransfer
     Q_qryJournalRepShortage
+    Q_qryJournalLandedCost
     Q_qryDepreciationLines
     Q_qryJournalDepreciation
     Q_qryPayrollTotals
@@ -1503,6 +1512,11 @@ Private Sub Q_qryStockMoveParty()
     s = s & "FROM (InventoryTransactions AS t INNER JOIN StockTransfers AS x ON t.ReferenceID = x.StockTransferID)" & vbCrLf
     s = s & "     INNER JOIN [@Warehouses] AS w ON x.FromWarehouseID = w.WarehouseID" & vbCrLf
     s = s & "WHERE t.ReferenceType = 'TRANSFER' AND t.Quantity > 0" & vbCrLf
+    s = s & "UNION ALL" & vbCrLf
+    s = s & "SELECT t.TransactionID, s.SupplierName" & vbCrLf
+    s = s & "FROM (InventoryTransactions AS t INNER JOIN LandedCosts AS l ON t.ReferenceID = l.LandedCostID)" & vbCrLf
+    s = s & "     INNER JOIN [@Suppliers] AS s ON l.SupplierID = s.SupplierID" & vbCrLf
+    s = s & "WHERE t.ReferenceType = 'LANDED_COST'" & vbCrLf
     SaveQuery "qryStockMoveParty", "الجهة الأخرى لكل حركة مخزون: العميل، أو المورد، أو جهة السند، أو المخزن الآخر في التحويل", s
 End Sub
 
@@ -1739,6 +1753,10 @@ Private Sub Q_qrySupplierLedger()
     s = s & "SELECT q.SupplierID, q.StatusDate, 'CHEQUE_BOUNCE', 'شيك مرتد', q.ChequeID, q.ChequeNo, CCur(0), q.Amount" & vbCrLf
     s = s & "FROM Cheques AS q" & vbCrLf
     s = s & "WHERE q.Direction = 'OUT' AND q.Status = 'BOUNCED'" & vbCrLf
+    s = s & "UNION ALL" & vbCrLf
+    s = s & "SELECT l.SupplierID, l.CostDate, 'LANDED_COST', 'تكاليف استيراد', l.LandedCostID, l.CostNumber, CCur(0), l.TotalAmount" & vbCrLf
+    s = s & "FROM LandedCosts AS l" & vbCrLf
+    s = s & "WHERE l.Status = 'POSTED'" & vbCrLf
     SaveQuery "qrySupplierLedger", "دفتر حساب الموردين: دائن (للمورد) / مدين (سُدِّد له)", s
 End Sub
 
@@ -1781,6 +1799,10 @@ Private Sub Q_qrySupplierFxMoves()
     s = s & "SELECT q.SupplierID, z.CurrencyCode, IIf(q.Status = 'BOUNCED', 0, -q.Amount), IIf(q.Status = 'BOUNCED', 0, -q.Amount)" & vbCrLf
     s = s & "FROM Cheques AS q, Settings AS z" & vbCrLf
     s = s & "WHERE z.SettingID = 1 AND q.Direction = 'OUT'" & vbCrLf
+    s = s & "UNION ALL" & vbCrLf
+    s = s & "SELECT l.SupplierID, l.CurrencyCode, l.TotalAmount, Round(l.TotalAmount / l.ExchangeRate, 2)" & vbCrLf
+    s = s & "FROM LandedCosts AS l" & vbCrLf
+    s = s & "WHERE l.Status = 'POSTED'" & vbCrLf
     SaveQuery "qrySupplierFxMoves", "حركات أرصدة الموردين بعملة كل مستند (الرصيد الافتتاحي والشيكات بعملة البرنامج)", s
 End Sub
 
@@ -2304,6 +2326,76 @@ Private Sub Q_BatchesMissingQuery()
     SaveQuery "BatchesMissingQuery", "مبيعات أصناف متتبعة بالتشغيلة لم تؤخذ كل قطعها من تشغيلة سارية (docs/121)", s
 End Sub
 
+Private Sub Q_qryLandedCostStock()
+    Dim s As String
+    s = "SELECT t.ReferenceID AS LandedCostID, t.WarehouseID, Round(Sum(t.Quantity * t.UnitCost), 2) AS StockValue" & vbCrLf
+    s = s & "FROM InventoryTransactions AS t" & vbCrLf
+    s = s & "WHERE t.ReferenceType = 'LANDED_COST'" & vbCrLf
+    s = s & "GROUP BY t.ReferenceID, t.WarehouseID" & vbCrLf
+    SaveQuery "qryLandedCostStock", "ما أضافته تكاليف الاستيراد لقيمة المخزون في كل مخزن: حركتا تعديل التكلفة (docs/122)", s
+End Sub
+
+Private Sub Q_qryLandedCostStockTotal()
+    Dim s As String
+    s = "SELECT LandedCostID, Sum(StockValue) AS StockTotal" & vbCrLf
+    s = s & "FROM qryLandedCostStock" & vbCrLf
+    s = s & "GROUP BY LandedCostID" & vbCrLf
+    SaveQuery "qryLandedCostStockTotal", "ما أضافه كل مستند تكاليف استيراد لقيمة المخزون (docs/122)", s
+End Sub
+
+Private Sub Q_LandedCostListQuery()
+    Dim s As String
+    s = "SELECT l.LandedCostID, l.CostNumber, l.CostDate, l.PurchaseInvoiceID, h.InvoiceNumber AS PurchaseNumber, l.SupplierID," & vbCrLf
+    s = s & "       s.SupplierName, l.SupplierInvoiceNo, l.Method, IIf(l.Method = 'QTY', 'بالكمية', 'بالقيمة') AS MethodName, l.Status," & vbCrLf
+    s = s & "       IIf(l.Status = 'POSTED', 'مُرحَّل', 'مسودة') AS StatusName, l.ChargesAmount, l.Tax, l.TotalAmount, l.CurrencyCode," & vbCrLf
+    s = s & "       l.ExchangeRate, l.ForeignAmount, l.PostedAt, l.Notes" & vbCrLf
+    s = s & "FROM (LandedCosts AS l INNER JOIN PurchaseInvoices AS h ON l.PurchaseInvoiceID = h.PurchaseInvoiceID)" & vbCrLf
+    s = s & "     INNER JOIN [@Suppliers] AS s ON l.SupplierID = s.SupplierID" & vbCrLf
+    s = s & "ORDER BY l.LandedCostID DESC" & vbCrLf
+    SaveQuery "LandedCostListQuery", "مستندات تكاليف الاستيراد: فاتورة الشراء ومورد الخدمة والطريقة والحالة والمبالغ (docs/122)", s
+End Sub
+
+Private Sub Q_LandedCostChargeQuery()
+    Dim s As String
+    s = "SELECT c.ChargeID, c.LandedCostID, c.ChargeType," & vbCrLf
+    s = s & "       IIf(c.ChargeType = 'FREIGHT', 'شحن', IIf(c.ChargeType = 'CUSTOMS', 'جمارك', IIf(c.ChargeType = 'CLEARANCE', 'تخليص'," & vbCrLf
+    s = s & "       IIf(c.ChargeType = 'INSURANCE', 'تأمين', 'أخرى')))) AS ChargeTypeName, c.Description, c.ForeignAmount, c.Amount" & vbCrLf
+    s = s & "FROM LandedCostCharges AS c" & vbCrLf
+    s = s & "ORDER BY c.ChargeID" & vbCrLf
+    SaveQuery "LandedCostChargeQuery", "بنود تكاليف الاستيراد بنوعها (docs/122)", s
+End Sub
+
+Private Sub Q_LandedCostLineQuery()
+    Dim s As String
+    s = "SELECT x.LineID, x.LandedCostID, x.LineNumber, p.ProductCode, p.ProductName, x.Pieces, x.LineValue, x.Allocated," & vbCrLf
+    s = s & "       IIf(x.Pieces > 0, Round(x.Allocated / x.Pieces, 4), 0) AS PerPiece, x.OnHandQty, x.StockPart, x.CostPart," & vbCrLf
+    s = s & "       x.AvgBefore, x.AvgAfter" & vbCrLf
+    s = s & "FROM LandedCostLines AS x INNER JOIN Products AS p ON x.ProductID = p.ProductID" & vbCrLf
+    s = s & "ORDER BY x.LandedCostID, x.LineNumber" & vbCrLf
+    SaveQuery "LandedCostLineQuery", "توزيع تكاليف الاستيراد على أصناف فاتورة الشراء: النصيب ونصيب القطعة وأثره على متوسط التكلفة (docs/122)", s
+End Sub
+
+Private Sub Q_LandedCostReportQuery()
+    Dim s As String
+    s = "SELECT q.LandedCostID, q.CostNumber, q.CostDate, q.PurchaseNumber, q.SupplierID, q.SupplierName, q.SupplierInvoiceNo," & vbCrLf
+    s = s & "       q.MethodName, q.ChargesAmount, q.Tax, q.TotalAmount, q.CurrencyCode" & vbCrLf
+    s = s & "FROM LandedCostListQuery AS q" & vbCrLf
+    s = s & "WHERE q.Status = 'POSTED' AND q.CostDate >= QDate('PeriodStart') AND q.CostDate < QDate('PeriodEnd')" & vbCrLf
+    s = s & "ORDER BY q.CostDate, q.CostNumber" & vbCrLf
+    SaveQuery "LandedCostReportQuery", "تكاليف الاستيراد المرحَّلة خلال فترة مع فاتورة الشراء ومورد الخدمة (docs/122)", s
+End Sub
+
+Private Sub Q_LandedCostItemsQuery()
+    Dim s As String
+    s = "SELECT l.LandedCostID, l.CostNumber, l.CostDate, l.SupplierID, h.InvoiceNumber AS PurchaseNumber, x.LineNumber, x.ProductCode," & vbCrLf
+    s = s & "       x.ProductName, x.Pieces, x.Allocated, x.PerPiece, x.StockPart, x.CostPart, x.AvgBefore, x.AvgAfter" & vbCrLf
+    s = s & "FROM (LandedCosts AS l INNER JOIN PurchaseInvoices AS h ON l.PurchaseInvoiceID = h.PurchaseInvoiceID)" & vbCrLf
+    s = s & "     INNER JOIN LandedCostLineQuery AS x ON l.LandedCostID = x.LandedCostID" & vbCrLf
+    s = s & "WHERE l.Status = 'POSTED' AND l.CostDate >= QDate('PeriodStart') AND l.CostDate < QDate('PeriodEnd')" & vbCrLf
+    s = s & "ORDER BY l.CostDate, l.CostNumber, x.LineNumber" & vbCrLf
+    SaveQuery "LandedCostItemsQuery", "أثر تكاليف الاستيراد المرحَّلة على تكلفة كل صنف خلال فترة (docs/122)", s
+End Sub
+
 Private Sub Q_ExpensesQuery()
     Dim s As String
     s = "SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax," & vbCrLf
@@ -2421,6 +2513,10 @@ Private Sub Q_qryVatReturnLines()
     s = s & "SELECT 'S', 'S', a.DisposalDate, a.DisposalProceeds, CCur(0), a.DisposalVAT" & vbCrLf
     s = s & "FROM FixedAssets AS a" & vbCrLf
     s = s & "WHERE a.Status = 'DISPOSED' AND a.DisposalVAT <> 0" & vbCrLf
+    s = s & "UNION ALL" & vbCrLf
+    s = s & "SELECT 'P', 'S', l.CostDate, l.ChargesAmount, CCur(0), l.Tax" & vbCrLf
+    s = s & "FROM LandedCosts AS l" & vbCrLf
+    s = s & "WHERE l.Status = 'POSTED' AND l.Tax <> 0" & vbCrLf
     SaveQuery "qryVatReturnLines", "أسطر الإقرار الضريبي: المبيعات والمشتريات والمصروفات بفئتها الضريبية", s
 End Sub
 
@@ -3980,6 +4076,26 @@ Private Sub Q_qryJournalRepShortage()
     s = s & "FROM RepDays AS d INNER JOIN [@SalesReps] AS r ON d.SalesRepID = r.SalesRepID" & vbCrLf
     s = s & "WHERE d.Status = 'SETTLED' AND d.GoodsShortage <> 0 AND d.AdvanceEmployeeID Is Not Null" & vbCrLf
     SaveQuery "qryJournalRepShortage", "أسطر قيود عجز بضاعة المندوب المحمَّل عليه سلفة", s
+End Sub
+
+Private Sub Q_qryJournalLandedCost()
+    Dim s As String
+    s = "SELECT 'LANDED_COST' AS SourceType, h.LandedCostID AS SourceID, h.CostNumber AS SourceNumber, h.CostDate AS SourceDate, s.SupplierName AS Party, 1 AS LineOrder, IIf(k.WarehouseID = 1, 1400, 140000 + k.WarehouseID) AS AccountCode, IIf(k.StockValue > 0, k.StockValue, 0) AS Debit, IIf(k.StockValue < 0, -k.StockValue, 0) AS Credit, 'المخزون' AS LineText, 0 AS CostCenter" & vbCrLf
+    s = s & "FROM (LandedCosts AS h INNER JOIN [@Suppliers] AS s ON h.SupplierID = s.SupplierID) INNER JOIN qryLandedCostStock AS k ON h.LandedCostID = k.LandedCostID" & vbCrLf
+    s = s & "WHERE h.Status = 'POSTED' AND k.StockValue <> 0" & vbCrLf
+    s = s & "UNION ALL" & vbCrLf
+    s = s & "SELECT 'LANDED_COST' AS SourceType, h.LandedCostID AS SourceID, h.CostNumber AS SourceNumber, h.CostDate AS SourceDate, s.SupplierName AS Party, 2 AS LineOrder, 5100 AS AccountCode, IIf(h.ChargesAmount - CCur(Nz(t.StockTotal, 0)) > 0, h.ChargesAmount - CCur(Nz(t.StockTotal, 0)), 0) AS Debit, IIf(h.ChargesAmount - CCur(Nz(t.StockTotal, 0)) < 0, -(h.ChargesAmount - CCur(Nz(t.StockTotal, 0))), 0) AS Credit, 'تكلفة البضاعة المباعة' AS LineText, 0 AS CostCenter" & vbCrLf
+    s = s & "FROM (LandedCosts AS h INNER JOIN [@Suppliers] AS s ON h.SupplierID = s.SupplierID) LEFT JOIN qryLandedCostStockTotal AS t ON h.LandedCostID = t.LandedCostID" & vbCrLf
+    s = s & "WHERE h.Status = 'POSTED' AND h.ChargesAmount - CCur(Nz(t.StockTotal, 0)) <> 0" & vbCrLf
+    s = s & "UNION ALL" & vbCrLf
+    s = s & "SELECT 'LANDED_COST' AS SourceType, h.LandedCostID AS SourceID, h.CostNumber AS SourceNumber, h.CostDate AS SourceDate, s.SupplierName AS Party, 3 AS LineOrder, 1500 AS AccountCode, h.Tax AS Debit, CCur(0) AS Credit, 'ضريبة المدخلات' AS LineText, 0 AS CostCenter" & vbCrLf
+    s = s & "FROM LandedCosts AS h INNER JOIN [@Suppliers] AS s ON h.SupplierID = s.SupplierID" & vbCrLf
+    s = s & "WHERE h.Status = 'POSTED' AND h.Tax <> 0" & vbCrLf
+    s = s & "UNION ALL" & vbCrLf
+    s = s & "SELECT 'LANDED_COST' AS SourceType, h.LandedCostID AS SourceID, h.CostNumber AS SourceNumber, h.CostDate AS SourceDate, s.SupplierName AS Party, 4 AS LineOrder, 2100 AS AccountCode, CCur(0) AS Debit, h.TotalAmount AS Credit, s.SupplierName AS LineText, 0 AS CostCenter" & vbCrLf
+    s = s & "FROM LandedCosts AS h INNER JOIN [@Suppliers] AS s ON h.SupplierID = s.SupplierID" & vbCrLf
+    s = s & "WHERE h.Status = 'POSTED' AND h.TotalAmount <> 0" & vbCrLf
+    SaveQuery "qryJournalLandedCost", "أسطر قيود تكاليف الاستيراد على فواتير الشراء (docs/122)", s
 End Sub
 
 Private Sub Q_qryDepreciationLines()

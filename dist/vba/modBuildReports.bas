@@ -30,9 +30,9 @@ Private m_failed As Long
 Private m_report As String
 Private m_passed As Long
 Private Const REPORT_NAMES As String = "rptSalesReceipt,rptSalesInvoiceA4,rptPurchaseDocument,rptQuotation,rptVoucher,rptStockCount,rptBarcodeLabels,rptStatistics,rptCashVoucher,rptCashClosing,rptCashDayBook,rptJournalEntry,rptAccountStatement,rptGeneralLedger,rptIncomeStatement,rptBalanceSheet,rptVatReturn,rptVatReturnEG,rptAging,rptPayroll,rptCommissionRun,rptDailySales,rptMonthlySales,rptSalesByPeriod,rptSalesByProduct,rptBestSelling," & _
-    "rptLeastSelling,rptPurchases,rptStockBalance,rptStockByWarehouse,rptStockValueByWarehouse,rptTransfersInTransit,rptNotesNotInvoiced,rptPendingOrders,rptInstallments,rptInstallmentsLate,rptLoyaltyPoints,rptGiftCards,rptSerials,rptSerialsMissing,rptSerialRepairs,rptBatchStock,rptNearExpiry,rptBatchesMissing,rptVariantStock,rptReservedStock,rptRepDays,rptRouteExecution,rptRepVisits,rptRepVanStock," & _
-    "rptPurchaseSuggest,rptPendingPurchaseOrders,rptQuotations,rptPriceLists,rptStockCountDiff,rptLowStock,rptItemCard,rptProductMovement,rptCustomerStatement,rptSupplierStatement,rptExpenses,rptInsurance,rptSalaryTax,rptExpensesByType,rptCashStatement,rptCashDaily,rptCostCenterProfit,rptCostCenterAccounts,rptBudgetVsActual,rptEInvoiceDocs,rptAuditTrail,rptFixedAssets,rptCashBalances,rptCashClosings," & _
-    "rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving,rptStockByCategory,rptCustomerBalances,rptSupplierBalances,rptSupplierFx,rptRepPerformance,rptRepCustomers,rptRepCommissionBalance,rptIntegrityCheck,rptProfit,rptVatSummary"
+    "rptLeastSelling,rptPurchases,rptStockBalance,rptStockByWarehouse,rptStockValueByWarehouse,rptTransfersInTransit,rptNotesNotInvoiced,rptPendingOrders,rptInstallments,rptInstallmentsLate,rptLoyaltyPoints,rptGiftCards,rptSerials,rptSerialsMissing,rptSerialRepairs,rptBatchStock,rptNearExpiry,rptBatchesMissing,rptLandedCosts,rptLandedCostItems,rptVariantStock,rptReservedStock,rptRepDays," & _
+    "rptRouteExecution,rptRepVisits,rptRepVanStock,rptPurchaseSuggest,rptPendingPurchaseOrders,rptQuotations,rptPriceLists,rptStockCountDiff,rptLowStock,rptItemCard,rptProductMovement,rptCustomerStatement,rptSupplierStatement,rptExpenses,rptInsurance,rptSalaryTax,rptExpensesByType,rptCashStatement,rptCashDaily,rptCostCenterProfit,rptCostCenterAccounts,rptBudgetVsActual,rptEInvoiceDocs,rptAuditTrail," & _
+    "rptFixedAssets,rptCashBalances,rptCashClosings,rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving,rptStockByCategory,rptCustomerBalances,rptSupplierBalances,rptSupplierFx,rptRepPerformance,rptRepCustomers,rptRepCommissionBalance,rptIntegrityCheck,rptProfit,rptVatSummary"
 
 Public Function BuildReports() As Boolean
     Dim i As Long
@@ -86,6 +86,8 @@ Public Function BuildReports() As Boolean
     BuildReport_rptBatchStock
     BuildReport_rptNearExpiry
     BuildReport_rptBatchesMissing
+    BuildReport_rptLandedCosts
+    BuildReport_rptLandedCostItems
     BuildReport_rptVariantStock
     BuildReport_rptReservedStock
     BuildReport_rptRepDays
@@ -3212,6 +3214,132 @@ Private Sub BuildReport_rptBatchesMissing()
     Exit Sub
 EH:
     AbortReport "rptBatchesMissing", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildReport_rptLandedCosts()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartReport "rptLandedCosts", " ﬂ«·Ì› «·«” Ì—«œ «·„—ÕÛ¯·…", "LandedCostReportQuery", 15536, "", "CostDate,CostNumber", True, True
+    SetSection 3, 1673
+    SetSection 4, 340
+    SetSection 2, 454
+    SetSection 0, 318
+    HideSection 1
+    Set c = RText(3, "txtStoreName", "=Nz(SettingValue(""StoreName""),"""")", 0, 28, 7768, 340, 11, True, 0)
+    Set c = RText(3, "txtStoreVat", "=IIf(Len(Nz(SettingValue(""VATNumber""),""""))>0,""«·—ﬁ„ «·÷—Ì»Ì: "" & SettingValue(""VATNumber""),"""")", 7768, 28, 7768, 340, 9, False, 1)
+    Set c = RLabel(3, "lblTitle", " ﬂ«·Ì› «·«” Ì—«œ «·„—ÕÛ¯·…", 0, 397, 15536, 482, 16, True, 2)
+    Set c = RText(3, "txtCriteria", "=ReportCriteria()", 0, 907, 15536, 284, 10, False, 2)
+    Set c = RBox(3, "boxColumns", 0, 1247, 15536, 369)
+    SetCtl c, "BackStyle", 1
+    SetCtl c, "BackColor", CLR_SECONDARY
+    Set c = RLabel(3, "lblCol1", "—ﬁ„ «·„” ‰œ", 0, 1292, 1474, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol2", "«· «—ÌŒ", 1474, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol3", "›« Ê—… «·‘—«¡", 2721, 1292, 1474, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol4", "„Ê—œ «·Œœ„…", 4195, 1292, 2495, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol5", "›« Ê—… «·„Ê—œ", 6690, 1292, 1474, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol6", "«· Ê“Ì⁄", 8164, 1292, 1021, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol7", "«· ﬂ«·Ì›", 9185, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol8", "«·÷—Ì»…", 10546, 1292, 1134, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol9", "«·≈Ã„«·Ì", 11680, 1292, 3856, 284, 8, True, 2)
+    Set c = RText(4, "txtPrinted", "=ReportPrintedAt()", 0, 57, 9321, 255, 8, False, 0)
+    Set c = RText(4, "txtPage", "=""’›Õ… "" & [Page] & "" „‰ "" & [Pages]", 9321, 57, 6215, 255, 8, False, 1)
+    Set c = RText(2, "txtTotal7", "=Sum([ChargesAmount])", 9185, 85, 1361, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtTotal8", "=Sum([Tax])", 10546, 85, 1134, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtTotal9", "=Sum([TotalAmount])", 11680, 85, 3856, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RLine(2, "lnTotals", 28, 15536)
+    Set c = RText(2, "txtCount", "=""«·≈Ã„«·Ì ("" & Count(*) & "" ”Ã·)""", 0, 85, 9185, 284, 8, True, 0)
+    Set c = RText(0, "txtCol1", "CostNumber", 0, 17, 1474, 284, 8, False, 0)
+    Set c = RText(0, "txtCol2", "=GDate([CostDate])", 1474, 17, 1247, 284, 8, False, 0)
+    Set c = RText(0, "txtCol3", "PurchaseNumber", 2721, 17, 1474, 284, 8, False, 0)
+    Set c = RText(0, "txtCol4", "SupplierName", 4195, 17, 2495, 284, 8, False, 0)
+    SetCtl c, "CanGrow", True
+    Set c = RText(0, "txtCol5", "SupplierInvoiceNo", 6690, 17, 1474, 284, 8, False, 0)
+    Set c = RText(0, "txtCol6", "MethodName", 8164, 17, 1021, 284, 8, False, 0)
+    Set c = RText(0, "txtCol7", "ChargesAmount", 9185, 17, 1361, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol8", "Tax", 10546, 17, 1134, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol9", "TotalAmount", 11680, 17, 3856, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    m_rpt.OnNoData = EP
+    SetSecProp 0, "AlternateBackColor", 15921906
+    s = ""
+    s = s & "Private Sub Report_NoData(Cancel As Integer)" & vbCrLf
+    s = s & "    ReportNoData Cancel, ""·«  ÊÃœ  ﬂ«·Ì› «” Ì—«œ „—ÕÛ¯·… ›Ì «·› —….""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishReport "rptLandedCosts", s
+    Exit Sub
+EH:
+    AbortReport "rptLandedCosts", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildReport_rptLandedCostItems()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartReport "rptLandedCostItems", "√À—  ﬂ«·Ì› «·«” Ì—«œ ⁄·Ï  ﬂ·›… «·√’‰«›", "LandedCostItemsQuery", 15536, "", "CostDate,CostNumber", True, True
+    SetSection 3, 1673
+    SetSection 4, 340
+    SetSection 2, 454
+    SetSection 0, 318
+    HideSection 1
+    Set c = RText(3, "txtStoreName", "=Nz(SettingValue(""StoreName""),"""")", 0, 28, 7768, 340, 11, True, 0)
+    Set c = RText(3, "txtStoreVat", "=IIf(Len(Nz(SettingValue(""VATNumber""),""""))>0,""«·—ﬁ„ «·÷—Ì»Ì: "" & SettingValue(""VATNumber""),"""")", 7768, 28, 7768, 340, 9, False, 1)
+    Set c = RLabel(3, "lblTitle", "√À—  ﬂ«·Ì› «·«” Ì—«œ ⁄·Ï  ﬂ·›… «·√’‰«›", 0, 397, 15536, 482, 16, True, 2)
+    Set c = RText(3, "txtCriteria", "=ReportCriteria()", 0, 907, 15536, 284, 10, False, 2)
+    Set c = RBox(3, "boxColumns", 0, 1247, 15536, 369)
+    SetCtl c, "BackStyle", 1
+    SetCtl c, "BackColor", CLR_SECONDARY
+    Set c = RLabel(3, "lblCol1", "—ﬁ„ «·„” ‰œ", 0, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol2", "›« Ê—… «·‘—«¡", 1361, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol3", "«·’‰›", 2722, 1292, 2608, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol4", "«·ﬁÿ⁄", 5330, 1292, 907, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol5", "«·‰’Ì»", 6237, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol6", "··ﬁÿ⁄…", 7484, 1292, 1021, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol7", "⁄·Ï «·„Œ“Ê‰", 8505, 1292, 1247, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol8", "⁄·Ï  ﬂ·›… «·„»Ì⁄« ", 9752, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol9", "«·„ Ê”ÿ ﬁ»·", 11113, 1292, 1134, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol10", "«·„ Ê”ÿ »⁄œ", 12247, 1292, 3289, 284, 8, True, 2)
+    Set c = RText(4, "txtPrinted", "=ReportPrintedAt()", 0, 57, 9321, 255, 8, False, 0)
+    Set c = RText(4, "txtPage", "=""’›Õ… "" & [Page] & "" „‰ "" & [Pages]", 9321, 57, 6215, 255, 8, False, 1)
+    Set c = RText(2, "txtTotal5", "=Sum([Allocated])", 6237, 85, 1247, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtTotal7", "=Sum([StockPart])", 8505, 85, 1247, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(2, "txtTotal8", "=Sum([CostPart])", 9752, 85, 1361, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RLine(2, "lnTotals", 28, 15536)
+    Set c = RText(2, "txtCount", "=""«·≈Ã„«·Ì ("" & Count(*) & "" ”Ã·)""", 0, 85, 6237, 284, 8, True, 0)
+    Set c = RText(0, "txtCol1", "CostNumber", 0, 17, 1361, 284, 8, False, 0)
+    Set c = RText(0, "txtCol2", "PurchaseNumber", 1361, 17, 1361, 284, 8, False, 0)
+    Set c = RText(0, "txtCol3", "ProductName", 2722, 17, 2608, 284, 8, False, 0)
+    SetCtl c, "CanGrow", True
+    Set c = RText(0, "txtCol4", "Pieces", 5330, 17, 907, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.###"
+    Set c = RText(0, "txtCol5", "Allocated", 6237, 17, 1247, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol6", "PerPiece", 7484, 17, 1021, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol7", "StockPart", 8505, 17, 1247, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol8", "CostPart", 9752, 17, 1361, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol9", "AvgBefore", 11113, 17, 1134, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    Set c = RText(0, "txtCol10", "AvgAfter", 12247, 17, 3289, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.00"
+    m_rpt.OnNoData = EP
+    SetSecProp 0, "AlternateBackColor", 15921906
+    s = ""
+    s = s & "Private Sub Report_NoData(Cancel As Integer)" & vbCrLf
+    s = s & "    ReportNoData Cancel, ""·«  ÊÃœ  ﬂ«·Ì› «” Ì—«œ „—ÕÛ¯·… ›Ì «·› —….""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishReport "rptLandedCostItems", s
+    Exit Sub
+EH:
+    AbortReport "rptLandedCostItems", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildReport_rptVariantStock()

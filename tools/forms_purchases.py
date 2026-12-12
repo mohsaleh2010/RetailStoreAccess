@@ -306,7 +306,9 @@ def layout_purchase_view() -> FormModel:
              'OpenScreen "frmPurchaseReturn", 7, Me!txtInvoiceID.Value'),
             ("btnPayment", "سند صرف", "secondary", 2.8,
              'OpenScreen "frmSupplierPayment", 7, Me!txtSupplierID.Value'),
-            ("btnLabels", "طباعة الباركود", "secondary", 3.4, "LabelsForPurchase Me!txtInvoiceID.Value, Me")]:
+            ("btnLabels", "طباعة الباركود", "secondary", 3.4, "LabelsForPurchase Me!txtInvoiceID.Value, Me"),
+            ("btnLandedCosts", "تكاليف الاستيراد", "secondary", 3.4,
+             'OpenScreen "frmLandedCosts", 0, "P" & Me!txtInvoiceID.Value')]:
         button(m, name, caption, bx, cm(13.9), style, w=cm(w), h=cm(1.0), call=call)
         bx += cm(w) + cm(0.2)
     button(m, "btnClose", "إغلاق", width - cm(0.4) - cm(2.6), cm(13.9), "secondary", w=cm(2.6),

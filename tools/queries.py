@@ -94,7 +94,7 @@ JOURNAL_SOURCE_QUERIES = ["qryJournalSale", "qryJournalSalesReturn", "qryJournal
                           "qryJournalBankTx", "qryJournalCheque", "qryJournalAsset", "qryJournalDepreciation",
                           "qryJournalPayroll", "qryJournalCommission", "qryJournalStockTransfer",
                           "qryJournalStockDocument", "qryJournalStockNote", "qryJournalAssetReval",
-                          "qryJournalAssetTransfer", "qryJournalRepShortage"]
+                          "qryJournalAssetTransfer", "qryJournalRepShortage", "qryJournalLandedCost"]
 
 
 def _sale():
@@ -141,6 +141,24 @@ def _purchase():
         jline(*k, 2, 1500, "h.Tax", ZERO, "'ضريبة المدخلات'", src, "h.Tax <> 0"),
         jline(*k, 3, cash_account("h"), ZERO, "h.PaidAmount", "s.SupplierName", src, "h.PaidAmount <> 0"),
         jline(*k, 4, 2100, ZERO, "h.RemainingAmount", "s.SupplierName", src, "h.RemainingAmount <> 0")])
+
+
+def _landed_cost():
+    """Landed costs (docs/122): the stock of each warehouse takes what its moves added (the remaining pieces at the new average),
+    cost of sales takes the rest of the charges (the pieces already sold), input VAT, and the service supplier is credited."""
+    src = "LandedCosts AS h INNER JOIN [@Suppliers] AS s ON h.SupplierID = s.SupplierID"
+    stock = f"({src}) INNER JOIN qryLandedCostStock AS k ON h.LandedCostID = k.LandedCostID"
+    rest = f"({src}) LEFT JOIN qryLandedCostStockTotal AS t ON h.LandedCostID = t.LandedCostID"
+    sold = f"h.ChargesAmount - {nz('t.StockTotal')}"
+    posted = "h.Status = 'POSTED'"
+    k = ("'LANDED_COST'", "h.LandedCostID", "h.CostNumber", "h.CostDate", "s.SupplierName")
+    return jquery([
+        jline(*k, 1, stock_account("k.WarehouseID"), "IIf(k.StockValue > 0, k.StockValue, 0)",
+              "IIf(k.StockValue < 0, -k.StockValue, 0)", "'المخزون'", stock, f"{posted} AND k.StockValue <> 0"),
+        jline(*k, 2, 5100, f"IIf({sold} > 0, {sold}, 0)", f"IIf({sold} < 0, -({sold}), 0)", "'تكلفة البضاعة المباعة'", rest,
+              f"{posted} AND {sold} <> 0"),
+        jline(*k, 3, 1500, "h.Tax", ZERO, "'ضريبة المدخلات'", src, f"{posted} AND h.Tax <> 0"),
+        jline(*k, 4, 2100, ZERO, "h.TotalAmount", "s.SupplierName", src, f"{posted} AND h.TotalAmount <> 0")])
 
 
 def _purchase_return():
@@ -589,7 +607,11 @@ WHERE a.InputVAT <> 0 AND a.SourceType <> 'OPENING'
 UNION ALL
 SELECT 'S', 'S', a.DisposalDate, a.DisposalProceeds, {ZERO}, a.DisposalVAT
 FROM FixedAssets AS a
-WHERE a.Status = 'DISPOSED' AND a.DisposalVAT <> 0"""
+WHERE a.Status = 'DISPOSED' AND a.DisposalVAT <> 0
+UNION ALL
+SELECT 'P', 'S', l.CostDate, l.ChargesAmount, {ZERO}, l.Tax
+FROM LandedCosts AS l
+WHERE l.Status = 'POSTED' AND l.Tax <> 0"""
 
 
 def _vat_totals():
@@ -976,7 +998,12 @@ UNION ALL
 SELECT t.TransactionID, w.WarehouseName
 FROM (InventoryTransactions AS t INNER JOIN StockTransfers AS x ON t.ReferenceID = x.StockTransferID)
      INNER JOIN [@Warehouses] AS w ON x.FromWarehouseID = w.WarehouseID
-WHERE t.ReferenceType = 'TRANSFER' AND t.Quantity > 0"""),
+WHERE t.ReferenceType = 'TRANSFER' AND t.Quantity > 0
+UNION ALL
+SELECT t.TransactionID, s.SupplierName
+FROM (InventoryTransactions AS t INNER JOIN LandedCosts AS l ON t.ReferenceID = l.LandedCostID)
+     INNER JOIN [@Suppliers] AS s ON l.SupplierID = s.SupplierID
+WHERE t.ReferenceType = 'LANDED_COST'"""),
 
     Query("ItemCardQuery", "كارت الصنف: رصيد أول المدة بالكمية والقيمة، ثم كل حركة في مخزن (أو كل المخازن) خلال فترة", f"""
 SELECT 1 AS SortKey, t.TransactionID AS MoveID, t.TransactionDate AS MovementDate, tt.TypeName AS MovementType,
@@ -1166,7 +1193,11 @@ WHERE q.Direction = 'OUT'
 UNION ALL
 SELECT q.SupplierID, q.StatusDate, 'CHEQUE_BOUNCE', 'شيك مرتد', q.ChequeID, q.ChequeNo, CCur(0), q.Amount
 FROM Cheques AS q
-WHERE q.Direction = 'OUT' AND q.Status = 'BOUNCED'"""),
+WHERE q.Direction = 'OUT' AND q.Status = 'BOUNCED'
+UNION ALL
+SELECT l.SupplierID, l.CostDate, 'LANDED_COST', 'تكاليف استيراد', l.LandedCostID, l.CostNumber, CCur(0), l.TotalAmount
+FROM LandedCosts AS l
+WHERE l.Status = 'POSTED'"""),
 
     Query("qrySupplierLedgerTotals", "مجاميع حساب كل مورد", """
 SELECT SupplierID, Sum(Debit) AS TotalDebit, Sum(Credit) AS TotalCredit,
@@ -1201,7 +1232,11 @@ WHERE z.SettingID = 1 AND s.OpeningBalance <> 0
 UNION ALL
 SELECT q.SupplierID, z.CurrencyCode, IIf(q.Status = 'BOUNCED', 0, -q.Amount), IIf(q.Status = 'BOUNCED', 0, -q.Amount)
 FROM Cheques AS q, Settings AS z
-WHERE z.SettingID = 1 AND q.Direction = 'OUT'"""),
+WHERE z.SettingID = 1 AND q.Direction = 'OUT'
+UNION ALL
+SELECT l.SupplierID, l.CurrencyCode, l.TotalAmount, Round(l.TotalAmount / l.ExchangeRate, 2)
+FROM LandedCosts AS l
+WHERE l.Status = 'POSTED'"""),
     Query("qryLatestRateDates", "تاريخ آخر سعر لكل عملة", """
 SELECT CurrencyCode, Max(RateDate) AS LastRateDate
 FROM CurrencyRates
@@ -1548,6 +1583,50 @@ FROM ((qryBatchSaleLines AS l INNER JOIN SalesInvoices AS h ON l.SalesInvoiceID 
      INNER JOIN [@Warehouses] AS w ON l.WarehouseID = w.WarehouseID
 WHERE l.Pieces > l.TakenQty
 ORDER BY h.InvoiceDate DESC, h.InvoiceNumber"""),
+
+    # ============================================================= LANDED COSTS (docs/122)
+    Query("qryLandedCostStock", "ما أضافته تكاليف الاستيراد لقيمة المخزون في كل مخزن: حركتا تعديل التكلفة (docs/122)", """
+SELECT t.ReferenceID AS LandedCostID, t.WarehouseID, Round(Sum(t.Quantity * t.UnitCost), 2) AS StockValue
+FROM InventoryTransactions AS t
+WHERE t.ReferenceType = 'LANDED_COST'
+GROUP BY t.ReferenceID, t.WarehouseID"""),
+    Query("qryLandedCostStockTotal", "ما أضافه كل مستند تكاليف استيراد لقيمة المخزون (docs/122)", """
+SELECT LandedCostID, Sum(StockValue) AS StockTotal
+FROM qryLandedCostStock
+GROUP BY LandedCostID"""),
+    Query("LandedCostListQuery", "مستندات تكاليف الاستيراد: فاتورة الشراء ومورد الخدمة والطريقة والحالة والمبالغ (docs/122)", """
+SELECT l.LandedCostID, l.CostNumber, l.CostDate, l.PurchaseInvoiceID, h.InvoiceNumber AS PurchaseNumber, l.SupplierID,
+       s.SupplierName, l.SupplierInvoiceNo, l.Method, IIf(l.Method = 'QTY', 'بالكمية', 'بالقيمة') AS MethodName, l.Status,
+       IIf(l.Status = 'POSTED', 'مُرحَّل', 'مسودة') AS StatusName, l.ChargesAmount, l.Tax, l.TotalAmount, l.CurrencyCode,
+       l.ExchangeRate, l.ForeignAmount, l.PostedAt, l.Notes
+FROM (LandedCosts AS l INNER JOIN PurchaseInvoices AS h ON l.PurchaseInvoiceID = h.PurchaseInvoiceID)
+     INNER JOIN [@Suppliers] AS s ON l.SupplierID = s.SupplierID
+ORDER BY l.LandedCostID DESC"""),
+    Query("LandedCostChargeQuery", "بنود تكاليف الاستيراد بنوعها (docs/122)", """
+SELECT c.ChargeID, c.LandedCostID, c.ChargeType,
+       IIf(c.ChargeType = 'FREIGHT', 'شحن', IIf(c.ChargeType = 'CUSTOMS', 'جمارك', IIf(c.ChargeType = 'CLEARANCE', 'تخليص',
+       IIf(c.ChargeType = 'INSURANCE', 'تأمين', 'أخرى')))) AS ChargeTypeName, c.Description, c.ForeignAmount, c.Amount
+FROM LandedCostCharges AS c
+ORDER BY c.ChargeID"""),
+    Query("LandedCostLineQuery", "توزيع تكاليف الاستيراد على أصناف فاتورة الشراء: النصيب ونصيب القطعة وأثره على متوسط التكلفة (docs/122)", """
+SELECT x.LineID, x.LandedCostID, x.LineNumber, p.ProductCode, p.ProductName, x.Pieces, x.LineValue, x.Allocated,
+       IIf(x.Pieces > 0, Round(x.Allocated / x.Pieces, 4), 0) AS PerPiece, x.OnHandQty, x.StockPart, x.CostPart,
+       x.AvgBefore, x.AvgAfter
+FROM LandedCostLines AS x INNER JOIN Products AS p ON x.ProductID = p.ProductID
+ORDER BY x.LandedCostID, x.LineNumber"""),
+    Query("LandedCostReportQuery", "تكاليف الاستيراد المرحَّلة خلال فترة مع فاتورة الشراء ومورد الخدمة (docs/122)", f"""
+SELECT q.LandedCostID, q.CostNumber, q.CostDate, q.PurchaseNumber, q.SupplierID, q.SupplierName, q.SupplierInvoiceNo,
+       q.MethodName, q.ChargesAmount, q.Tax, q.TotalAmount, q.CurrencyCode
+FROM LandedCostListQuery AS q
+WHERE q.Status = 'POSTED' AND {period("q.CostDate")}
+ORDER BY q.CostDate, q.CostNumber""", P),
+    Query("LandedCostItemsQuery", "أثر تكاليف الاستيراد المرحَّلة على تكلفة كل صنف خلال فترة (docs/122)", f"""
+SELECT l.LandedCostID, l.CostNumber, l.CostDate, l.SupplierID, h.InvoiceNumber AS PurchaseNumber, x.LineNumber, x.ProductCode,
+       x.ProductName, x.Pieces, x.Allocated, x.PerPiece, x.StockPart, x.CostPart, x.AvgBefore, x.AvgAfter
+FROM (LandedCosts AS l INNER JOIN PurchaseInvoices AS h ON l.PurchaseInvoiceID = h.PurchaseInvoiceID)
+     INNER JOIN LandedCostLineQuery AS x ON l.LandedCostID = x.LandedCostID
+WHERE l.Status = 'POSTED' AND {period("l.CostDate")}
+ORDER BY l.CostDate, l.CostNumber, x.LineNumber""", P),
 
     # ============================================================= EXPENSES
     Query("ExpensesQuery", "المصروفات خلال فترة", f"""
@@ -2357,6 +2436,7 @@ WHERE t.TransferID IN (SELECT Min(x.TransferID) FROM AssetTransfers AS x GROUP B
     Query("qryJournalAssetReval", "أسطر قيود إعادة تقييم الأصول الثابتة", _asset_reval()),
     Query("qryJournalAssetTransfer", "أسطر قيود نقل الأصول الثابتة بين مراكز التكلفة", _asset_transfer()),
     Query("qryJournalRepShortage", "أسطر قيود عجز بضاعة المندوب المحمَّل عليه سلفة", _rep_shortage()),
+    Query("qryJournalLandedCost", "أسطر قيود تكاليف الاستيراد على فواتير الشراء (docs/122)", _landed_cost()),
     Query("qryDepreciationLines", "أسطر قيود الإهلاك الشهرية مع اسم الأصل", """
 SELECT r.RunID, r.RunNumber, r.RunMonth, d.LineNo, d.AssetID, d.Amount, a.AssetName,
        IIf(d.DepCenter Is Null, IIf(a.CostCenterID Is Null, 0, a.CostCenterID), d.DepCenter) AS LineCenter

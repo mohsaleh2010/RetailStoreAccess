@@ -823,6 +823,15 @@ WEB_EN = {
     'لا توجد تشغيلات': 'No batches',
     'لا يُلغى الإتلاف': 'A write-off cannot be undone',
     'نقل لمخزن': 'Move to a warehouse',
+    'إلغاء ترحيل تكاليف الاستيراد وإعادة متوسط التكلفة ورصيد المورد كما كانا': 'Unpost the landed costs and put the average cost and the supplier balance back as they were',
+    'ترحيل تكاليف الاستيراد وتحميلها على تكلفة الأصناف؟ يُضاف المستحق إلى رصيد المورد': 'Post the landed costs and add them to the item costs? The amount due is added to the supplier balance',
+    'تم إلغاء الترحيل': 'Unposted',
+    'توزيع التكاليف على الأصناف': 'Charges spread over the items',
+    'حذف المستند': 'Delete the document',
+    'سعر الصرف': 'Exchange rate',
+    'طريقة التوزيع': 'Allocation method',
+    'ملخص المستند': 'Document summary',
+    'نصيب الكمية الباقية في المخزون يرفع متوسط التكلفة، ونصيب ما بيع منها يذهب إلى تكلفة المبيعات': 'The share of the quantity still in stock raises the average cost, the share of what was sold goes to the cost of sales',
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

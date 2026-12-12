@@ -464,7 +464,12 @@ UNION ALL
 SELECT t.TransactionID, w.WarehouseName
 FROM ([dbo].[InventoryTransactions] AS t INNER JOIN [dbo].[StockTransfers] AS x ON t.ReferenceID = x.StockTransferID)
      INNER JOIN [dbo].[Warehouses] AS w ON x.FromWarehouseID = w.WarehouseID
-WHERE t.ReferenceType = N'TRANSFER' AND t.Quantity > 0;
+WHERE t.ReferenceType = N'TRANSFER' AND t.Quantity > 0
+UNION ALL
+SELECT t.TransactionID, s.SupplierName
+FROM ([dbo].[InventoryTransactions] AS t INNER JOIN [dbo].[LandedCosts] AS l ON t.ReferenceID = l.LandedCostID)
+     INNER JOIN [dbo].[Suppliers] AS s ON l.SupplierID = s.SupplierID
+WHERE t.ReferenceType = N'LANDED_COST';
 GO
 CREATE OR ALTER VIEW [dbo].[ItemCardQuery] AS
 -- كارت الصنف: رصيد أول المدة بالكمية والقيمة، ثم كل حركة في مخزن (أو كل المخازن) خلال فترة
@@ -659,7 +664,11 @@ WHERE q.Direction = N'OUT'
 UNION ALL
 SELECT q.SupplierID, q.StatusDate, N'CHEQUE_BOUNCE', N'شيك مرتد', q.ChequeID, q.ChequeNo, CAST(0 AS MONEY), q.Amount
 FROM [dbo].[Cheques] AS q
-WHERE q.Direction = N'OUT' AND q.Status = N'BOUNCED';
+WHERE q.Direction = N'OUT' AND q.Status = N'BOUNCED'
+UNION ALL
+SELECT l.SupplierID, l.CostDate, N'LANDED_COST', N'تكاليف استيراد', l.LandedCostID, l.CostNumber, CAST(0 AS MONEY), l.TotalAmount
+FROM [dbo].[LandedCosts] AS l
+WHERE l.Status = N'POSTED';
 GO
 CREATE OR ALTER VIEW [dbo].[qrySupplierLedgerTotals] AS
 -- مجاميع حساب كل مورد
@@ -694,7 +703,11 @@ WHERE z.SettingID = 1 AND s.OpeningBalance <> 0
 UNION ALL
 SELECT q.SupplierID, z.CurrencyCode, IIF(q.Status = N'BOUNCED', 0, -q.Amount), IIF(q.Status = N'BOUNCED', 0, -q.Amount)
 FROM [dbo].[Cheques] AS q, [dbo].[Settings] AS z
-WHERE z.SettingID = 1 AND q.Direction = N'OUT';
+WHERE z.SettingID = 1 AND q.Direction = N'OUT'
+UNION ALL
+SELECT l.SupplierID, l.CurrencyCode, l.TotalAmount, ROUND(l.TotalAmount * 1e0 / l.ExchangeRate, 2)
+FROM [dbo].[LandedCosts] AS l
+WHERE l.Status = N'POSTED';
 GO
 CREATE OR ALTER VIEW [dbo].[qryLatestRateDates] AS
 -- تاريخ آخر سعر لكل عملة
@@ -1104,6 +1117,56 @@ FROM (([dbo].[qryBatchSaleLines] AS l INNER JOIN [dbo].[SalesInvoices] AS h ON l
      INNER JOIN [dbo].[Warehouses] AS w ON l.WarehouseID = w.WarehouseID
 WHERE l.Pieces > l.TakenQty;
 GO
+CREATE OR ALTER VIEW [dbo].[qryLandedCostStock] AS
+-- ما أضافته تكاليف الاستيراد لقيمة المخزون في كل مخزن: حركتا تعديل التكلفة (docs/122)
+SELECT t.ReferenceID AS LandedCostID, t.WarehouseID, ROUND(Sum(t.Quantity * t.UnitCost), 2) AS StockValue
+FROM [dbo].[InventoryTransactions] AS t
+WHERE t.ReferenceType = N'LANDED_COST'
+GROUP BY t.ReferenceID, t.WarehouseID;
+GO
+CREATE OR ALTER VIEW [dbo].[qryLandedCostStockTotal] AS
+-- ما أضافه كل مستند تكاليف استيراد لقيمة المخزون (docs/122)
+SELECT LandedCostID, Sum(StockValue) AS StockTotal
+FROM [dbo].[qryLandedCostStock]
+GROUP BY LandedCostID;
+GO
+CREATE OR ALTER VIEW [dbo].[LandedCostListQuery] AS
+-- مستندات تكاليف الاستيراد: فاتورة الشراء ومورد الخدمة والطريقة والحالة والمبالغ (docs/122)
+SELECT l.LandedCostID, l.CostNumber, l.CostDate, l.PurchaseInvoiceID, h.InvoiceNumber AS PurchaseNumber, l.SupplierID,
+       s.SupplierName, l.SupplierInvoiceNo, l.Method, IIF(l.Method = N'QTY', N'بالكمية', N'بالقيمة') AS MethodName, l.Status,
+       IIF(l.Status = N'POSTED', N'مُرحَّل', N'مسودة') AS StatusName, l.ChargesAmount, l.Tax, l.TotalAmount, l.CurrencyCode,
+       l.ExchangeRate, l.ForeignAmount, l.PostedAt, l.Notes
+FROM ([dbo].[LandedCosts] AS l INNER JOIN [dbo].[PurchaseInvoices] AS h ON l.PurchaseInvoiceID = h.PurchaseInvoiceID)
+     INNER JOIN [dbo].[Suppliers] AS s ON l.SupplierID = s.SupplierID;
+GO
+CREATE OR ALTER VIEW [dbo].[LandedCostChargeQuery] AS
+-- بنود تكاليف الاستيراد بنوعها (docs/122)
+SELECT c.ChargeID, c.LandedCostID, c.ChargeType,
+       IIF(c.ChargeType = N'FREIGHT', N'شحن', IIF(c.ChargeType = N'CUSTOMS', N'جمارك', IIF(c.ChargeType = N'CLEARANCE', N'تخليص', IIF(c.ChargeType = N'INSURANCE', N'تأمين', N'أخرى')))) AS ChargeTypeName, c.Description, c.ForeignAmount, c.Amount
+FROM [dbo].[LandedCostCharges] AS c;
+GO
+CREATE OR ALTER VIEW [dbo].[LandedCostLineQuery] AS
+-- توزيع تكاليف الاستيراد على أصناف فاتورة الشراء: النصيب ونصيب القطعة وأثره على متوسط التكلفة (docs/122)
+SELECT x.LineID, x.LandedCostID, x.LineNumber, p.ProductCode, p.ProductName, x.Pieces, x.LineValue, x.Allocated,
+       IIF(x.Pieces > 0, ROUND(x.Allocated * 1e0 / x.Pieces, 4), 0) AS PerPiece, x.OnHandQty, x.StockPart, x.CostPart,
+       x.AvgBefore, x.AvgAfter
+FROM [dbo].[LandedCostLines] AS x INNER JOIN [dbo].[Products] AS p ON x.ProductID = p.ProductID;
+GO
+CREATE OR ALTER VIEW [dbo].[LandedCostReportQuery] AS
+-- تكاليف الاستيراد المرحَّلة خلال فترة مع فاتورة الشراء ومورد الخدمة (docs/122)
+SELECT q.LandedCostID, q.CostNumber, q.CostDate, q.PurchaseNumber, q.SupplierID, q.SupplierName, q.SupplierInvoiceNo,
+       q.MethodName, q.ChargesAmount, q.Tax, q.TotalAmount, q.CurrencyCode
+FROM [dbo].[LandedCostListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE q.Status = N'POSTED' AND q.CostDate >= qp.[qp_PeriodStart] AND q.CostDate < qp.[qp_PeriodEnd];
+GO
+CREATE OR ALTER VIEW [dbo].[LandedCostItemsQuery] AS
+-- أثر تكاليف الاستيراد المرحَّلة على تكلفة كل صنف خلال فترة (docs/122)
+SELECT l.LandedCostID, l.CostNumber, l.CostDate, l.SupplierID, h.InvoiceNumber AS PurchaseNumber, x.LineNumber, x.ProductCode,
+       x.ProductName, x.Pieces, x.Allocated, x.PerPiece, x.StockPart, x.CostPart, x.AvgBefore, x.AvgAfter
+FROM ([dbo].[LandedCosts] AS l INNER JOIN [dbo].[PurchaseInvoices] AS h ON l.PurchaseInvoiceID = h.PurchaseInvoiceID)
+     INNER JOIN [dbo].[LandedCostLineQuery] AS x ON l.LandedCostID = x.LandedCostID CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE l.Status = N'POSTED' AND l.CostDate >= qp.[qp_PeriodStart] AND l.CostDate < qp.[qp_PeriodEnd];
+GO
 CREATE OR ALTER VIEW [dbo].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -1198,7 +1261,11 @@ WHERE a.InputVAT <> 0 AND a.SourceType <> N'OPENING'
 UNION ALL
 SELECT N'S', N'S', a.DisposalDate, a.DisposalProceeds, CAST(0 AS MONEY), a.DisposalVAT
 FROM [dbo].[FixedAssets] AS a
-WHERE a.Status = N'DISPOSED' AND a.DisposalVAT <> 0;
+WHERE a.Status = N'DISPOSED' AND a.DisposalVAT <> 0
+UNION ALL
+SELECT N'P', N'S', l.CostDate, l.ChargesAmount, CAST(0 AS MONEY), l.Tax
+FROM [dbo].[LandedCosts] AS l
+WHERE l.Status = N'POSTED' AND l.Tax <> 0;
 GO
 CREATE OR ALTER VIEW [dbo].[qryVatReturnTotals] AS
 -- خانات الإقرار الضريبي للفترة محسوبة من المستندات (صف واحد)
@@ -2540,6 +2607,24 @@ SELECT N'REP_SHORTAGE' AS SourceType, d.RepDayID AS SourceID, d.DayNumber AS Sou
 FROM [dbo].[RepDays] AS d INNER JOIN [dbo].[SalesReps] AS r ON d.SalesRepID = r.SalesRepID
 WHERE d.Status = N'SETTLED' AND d.GoodsShortage <> 0 AND d.AdvanceEmployeeID Is Not Null;
 GO
+CREATE OR ALTER VIEW [dbo].[qryJournalLandedCost] AS
+-- أسطر قيود تكاليف الاستيراد على فواتير الشراء (docs/122)
+SELECT N'LANDED_COST' AS SourceType, h.LandedCostID AS SourceID, h.CostNumber AS SourceNumber, h.CostDate AS SourceDate, s.SupplierName AS Party, 1 AS LineOrder, IIF(k.WarehouseID = 1, 1400, 140000 + k.WarehouseID) AS AccountCode, IIF(k.StockValue > 0, k.StockValue, 0) AS Debit, IIF(k.StockValue < 0, -k.StockValue, 0) AS Credit, N'المخزون' AS LineText, 0 AS CostCenter
+FROM ([dbo].[LandedCosts] AS h INNER JOIN [dbo].[Suppliers] AS s ON h.SupplierID = s.SupplierID) INNER JOIN [dbo].[qryLandedCostStock] AS k ON h.LandedCostID = k.LandedCostID
+WHERE h.Status = N'POSTED' AND k.StockValue <> 0
+UNION ALL
+SELECT N'LANDED_COST' AS SourceType, h.LandedCostID AS SourceID, h.CostNumber AS SourceNumber, h.CostDate AS SourceDate, s.SupplierName AS Party, 2 AS LineOrder, 5100 AS AccountCode, IIF(h.ChargesAmount - CAST(COALESCE(t.StockTotal, 0) AS MONEY) > 0, h.ChargesAmount - CAST(COALESCE(t.StockTotal, 0) AS MONEY), 0) AS Debit, IIF(h.ChargesAmount - CAST(COALESCE(t.StockTotal, 0) AS MONEY) < 0, -(h.ChargesAmount - CAST(COALESCE(t.StockTotal, 0) AS MONEY)), 0) AS Credit, N'تكلفة البضاعة المباعة' AS LineText, 0 AS CostCenter
+FROM ([dbo].[LandedCosts] AS h INNER JOIN [dbo].[Suppliers] AS s ON h.SupplierID = s.SupplierID) LEFT JOIN [dbo].[qryLandedCostStockTotal] AS t ON h.LandedCostID = t.LandedCostID
+WHERE h.Status = N'POSTED' AND h.ChargesAmount - CAST(COALESCE(t.StockTotal, 0) AS MONEY) <> 0
+UNION ALL
+SELECT N'LANDED_COST' AS SourceType, h.LandedCostID AS SourceID, h.CostNumber AS SourceNumber, h.CostDate AS SourceDate, s.SupplierName AS Party, 3 AS LineOrder, 1500 AS AccountCode, h.Tax AS Debit, CAST(0 AS MONEY) AS Credit, N'ضريبة المدخلات' AS LineText, 0 AS CostCenter
+FROM [dbo].[LandedCosts] AS h INNER JOIN [dbo].[Suppliers] AS s ON h.SupplierID = s.SupplierID
+WHERE h.Status = N'POSTED' AND h.Tax <> 0
+UNION ALL
+SELECT N'LANDED_COST' AS SourceType, h.LandedCostID AS SourceID, h.CostNumber AS SourceNumber, h.CostDate AS SourceDate, s.SupplierName AS Party, 4 AS LineOrder, 2100 AS AccountCode, CAST(0 AS MONEY) AS Debit, h.TotalAmount AS Credit, s.SupplierName AS LineText, 0 AS CostCenter
+FROM [dbo].[LandedCosts] AS h INNER JOIN [dbo].[Suppliers] AS s ON h.SupplierID = s.SupplierID
+WHERE h.Status = N'POSTED' AND h.TotalAmount <> 0;
+GO
 CREATE OR ALTER VIEW [dbo].[qryDepreciationLines] AS
 -- أسطر قيود الإهلاك الشهرية مع اسم الأصل
 SELECT r.RunID, r.RunNumber, r.RunMonth, d.[LineNo], d.AssetID, d.Amount, a.AssetName,
@@ -3719,7 +3804,12 @@ UNION ALL
 SELECT t.TransactionID, w.WarehouseName
 FROM ([dbo].[InventoryTransactions] AS t INNER JOIN [dbo].[StockTransfers] AS x ON t.ReferenceID = x.StockTransferID)
      INNER JOIN [en].[qryLocWarehouses] AS w ON x.FromWarehouseID = w.WarehouseID
-WHERE t.ReferenceType = N'TRANSFER' AND t.Quantity > 0;
+WHERE t.ReferenceType = N'TRANSFER' AND t.Quantity > 0
+UNION ALL
+SELECT t.TransactionID, s.SupplierName
+FROM ([dbo].[InventoryTransactions] AS t INNER JOIN [dbo].[LandedCosts] AS l ON t.ReferenceID = l.LandedCostID)
+     INNER JOIN [en].[qryLocSuppliers] AS s ON l.SupplierID = s.SupplierID
+WHERE t.ReferenceType = N'LANDED_COST';
 GO
 CREATE OR ALTER VIEW [en].[ItemCardQuery] AS
 -- كارت الصنف: رصيد أول المدة بالكمية والقيمة، ثم كل حركة في مخزن (أو كل المخازن) خلال فترة
@@ -3914,7 +4004,11 @@ WHERE q.Direction = N'OUT'
 UNION ALL
 SELECT q.SupplierID, q.StatusDate, N'CHEQUE_BOUNCE', N'Bounced cheque', q.ChequeID, q.ChequeNo, CAST(0 AS MONEY), q.Amount
 FROM [dbo].[Cheques] AS q
-WHERE q.Direction = N'OUT' AND q.Status = N'BOUNCED';
+WHERE q.Direction = N'OUT' AND q.Status = N'BOUNCED'
+UNION ALL
+SELECT l.SupplierID, l.CostDate, N'LANDED_COST', N'Landed costs', l.LandedCostID, l.CostNumber, CAST(0 AS MONEY), l.TotalAmount
+FROM [dbo].[LandedCosts] AS l
+WHERE l.Status = N'POSTED';
 GO
 CREATE OR ALTER VIEW [en].[qrySupplierLedgerTotals] AS
 -- مجاميع حساب كل مورد
@@ -3949,7 +4043,11 @@ WHERE z.SettingID = 1 AND s.OpeningBalance <> 0
 UNION ALL
 SELECT q.SupplierID, z.CurrencyCode, IIF(q.Status = N'BOUNCED', 0, -q.Amount), IIF(q.Status = N'BOUNCED', 0, -q.Amount)
 FROM [dbo].[Cheques] AS q, [dbo].[Settings] AS z
-WHERE z.SettingID = 1 AND q.Direction = N'OUT';
+WHERE z.SettingID = 1 AND q.Direction = N'OUT'
+UNION ALL
+SELECT l.SupplierID, l.CurrencyCode, l.TotalAmount, ROUND(l.TotalAmount * 1e0 / l.ExchangeRate, 2)
+FROM [dbo].[LandedCosts] AS l
+WHERE l.Status = N'POSTED';
 GO
 CREATE OR ALTER VIEW [en].[qryLatestRateDates] AS
 -- تاريخ آخر سعر لكل عملة
@@ -4359,6 +4457,56 @@ FROM (([en].[qryBatchSaleLines] AS l INNER JOIN [dbo].[SalesInvoices] AS h ON l.
      INNER JOIN [en].[qryLocWarehouses] AS w ON l.WarehouseID = w.WarehouseID
 WHERE l.Pieces > l.TakenQty;
 GO
+CREATE OR ALTER VIEW [en].[qryLandedCostStock] AS
+-- ما أضافته تكاليف الاستيراد لقيمة المخزون في كل مخزن: حركتا تعديل التكلفة (docs/122)
+SELECT t.ReferenceID AS LandedCostID, t.WarehouseID, ROUND(Sum(t.Quantity * t.UnitCost), 2) AS StockValue
+FROM [dbo].[InventoryTransactions] AS t
+WHERE t.ReferenceType = N'LANDED_COST'
+GROUP BY t.ReferenceID, t.WarehouseID;
+GO
+CREATE OR ALTER VIEW [en].[qryLandedCostStockTotal] AS
+-- ما أضافه كل مستند تكاليف استيراد لقيمة المخزون (docs/122)
+SELECT LandedCostID, Sum(StockValue) AS StockTotal
+FROM [en].[qryLandedCostStock]
+GROUP BY LandedCostID;
+GO
+CREATE OR ALTER VIEW [en].[LandedCostListQuery] AS
+-- مستندات تكاليف الاستيراد: فاتورة الشراء ومورد الخدمة والطريقة والحالة والمبالغ (docs/122)
+SELECT l.LandedCostID, l.CostNumber, l.CostDate, l.PurchaseInvoiceID, h.InvoiceNumber AS PurchaseNumber, l.SupplierID,
+       s.SupplierName, l.SupplierInvoiceNo, l.Method, IIF(l.Method = N'QTY', N'By quantity', N'By value') AS MethodName, l.Status,
+       IIF(l.Status = N'POSTED', N'Posted', N'Draft') AS StatusName, l.ChargesAmount, l.Tax, l.TotalAmount, l.CurrencyCode,
+       l.ExchangeRate, l.ForeignAmount, l.PostedAt, l.Notes
+FROM ([dbo].[LandedCosts] AS l INNER JOIN [dbo].[PurchaseInvoices] AS h ON l.PurchaseInvoiceID = h.PurchaseInvoiceID)
+     INNER JOIN [en].[qryLocSuppliers] AS s ON l.SupplierID = s.SupplierID;
+GO
+CREATE OR ALTER VIEW [en].[LandedCostChargeQuery] AS
+-- بنود تكاليف الاستيراد بنوعها (docs/122)
+SELECT c.ChargeID, c.LandedCostID, c.ChargeType,
+       IIF(c.ChargeType = N'FREIGHT', N'Freight', IIF(c.ChargeType = N'CUSTOMS', N'Customs', IIF(c.ChargeType = N'CLEARANCE', N'Clearance', IIF(c.ChargeType = N'INSURANCE', N'Insurance', N'Other')))) AS ChargeTypeName, c.Description, c.ForeignAmount, c.Amount
+FROM [dbo].[LandedCostCharges] AS c;
+GO
+CREATE OR ALTER VIEW [en].[LandedCostLineQuery] AS
+-- توزيع تكاليف الاستيراد على أصناف فاتورة الشراء: النصيب ونصيب القطعة وأثره على متوسط التكلفة (docs/122)
+SELECT x.LineID, x.LandedCostID, x.LineNumber, p.ProductCode, p.ProductName, x.Pieces, x.LineValue, x.Allocated,
+       IIF(x.Pieces > 0, ROUND(x.Allocated * 1e0 / x.Pieces, 4), 0) AS PerPiece, x.OnHandQty, x.StockPart, x.CostPart,
+       x.AvgBefore, x.AvgAfter
+FROM [dbo].[LandedCostLines] AS x INNER JOIN [dbo].[Products] AS p ON x.ProductID = p.ProductID;
+GO
+CREATE OR ALTER VIEW [en].[LandedCostReportQuery] AS
+-- تكاليف الاستيراد المرحَّلة خلال فترة مع فاتورة الشراء ومورد الخدمة (docs/122)
+SELECT q.LandedCostID, q.CostNumber, q.CostDate, q.PurchaseNumber, q.SupplierID, q.SupplierName, q.SupplierInvoiceNo,
+       q.MethodName, q.ChargesAmount, q.Tax, q.TotalAmount, q.CurrencyCode
+FROM [en].[LandedCostListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE q.Status = N'POSTED' AND q.CostDate >= qp.[qp_PeriodStart] AND q.CostDate < qp.[qp_PeriodEnd];
+GO
+CREATE OR ALTER VIEW [en].[LandedCostItemsQuery] AS
+-- أثر تكاليف الاستيراد المرحَّلة على تكلفة كل صنف خلال فترة (docs/122)
+SELECT l.LandedCostID, l.CostNumber, l.CostDate, l.SupplierID, h.InvoiceNumber AS PurchaseNumber, x.LineNumber, x.ProductCode,
+       x.ProductName, x.Pieces, x.Allocated, x.PerPiece, x.StockPart, x.CostPart, x.AvgBefore, x.AvgAfter
+FROM ([dbo].[LandedCosts] AS l INNER JOIN [dbo].[PurchaseInvoices] AS h ON l.PurchaseInvoiceID = h.PurchaseInvoiceID)
+     INNER JOIN [en].[LandedCostLineQuery] AS x ON l.LandedCostID = x.LandedCostID CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE l.Status = N'POSTED' AND l.CostDate >= qp.[qp_PeriodStart] AND l.CostDate < qp.[qp_PeriodEnd];
+GO
 CREATE OR ALTER VIEW [en].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -4453,7 +4601,11 @@ WHERE a.InputVAT <> 0 AND a.SourceType <> N'OPENING'
 UNION ALL
 SELECT N'S', N'S', a.DisposalDate, a.DisposalProceeds, CAST(0 AS MONEY), a.DisposalVAT
 FROM [dbo].[FixedAssets] AS a
-WHERE a.Status = N'DISPOSED' AND a.DisposalVAT <> 0;
+WHERE a.Status = N'DISPOSED' AND a.DisposalVAT <> 0
+UNION ALL
+SELECT N'P', N'S', l.CostDate, l.ChargesAmount, CAST(0 AS MONEY), l.Tax
+FROM [dbo].[LandedCosts] AS l
+WHERE l.Status = N'POSTED' AND l.Tax <> 0;
 GO
 CREATE OR ALTER VIEW [en].[qryVatReturnTotals] AS
 -- خانات الإقرار الضريبي للفترة محسوبة من المستندات (صف واحد)
@@ -5795,6 +5947,24 @@ SELECT N'REP_SHORTAGE' AS SourceType, d.RepDayID AS SourceID, d.DayNumber AS Sou
 FROM [dbo].[RepDays] AS d INNER JOIN [en].[qryLocSalesReps] AS r ON d.SalesRepID = r.SalesRepID
 WHERE d.Status = N'SETTLED' AND d.GoodsShortage <> 0 AND d.AdvanceEmployeeID Is Not Null;
 GO
+CREATE OR ALTER VIEW [en].[qryJournalLandedCost] AS
+-- أسطر قيود تكاليف الاستيراد على فواتير الشراء (docs/122)
+SELECT N'LANDED_COST' AS SourceType, h.LandedCostID AS SourceID, h.CostNumber AS SourceNumber, h.CostDate AS SourceDate, s.SupplierName AS Party, 1 AS LineOrder, IIF(k.WarehouseID = 1, 1400, 140000 + k.WarehouseID) AS AccountCode, IIF(k.StockValue > 0, k.StockValue, 0) AS Debit, IIF(k.StockValue < 0, -k.StockValue, 0) AS Credit, N'Stock' AS LineText, 0 AS CostCenter
+FROM ([dbo].[LandedCosts] AS h INNER JOIN [en].[qryLocSuppliers] AS s ON h.SupplierID = s.SupplierID) INNER JOIN [en].[qryLandedCostStock] AS k ON h.LandedCostID = k.LandedCostID
+WHERE h.Status = N'POSTED' AND k.StockValue <> 0
+UNION ALL
+SELECT N'LANDED_COST' AS SourceType, h.LandedCostID AS SourceID, h.CostNumber AS SourceNumber, h.CostDate AS SourceDate, s.SupplierName AS Party, 2 AS LineOrder, 5100 AS AccountCode, IIF(h.ChargesAmount - CAST(COALESCE(t.StockTotal, 0) AS MONEY) > 0, h.ChargesAmount - CAST(COALESCE(t.StockTotal, 0) AS MONEY), 0) AS Debit, IIF(h.ChargesAmount - CAST(COALESCE(t.StockTotal, 0) AS MONEY) < 0, -(h.ChargesAmount - CAST(COALESCE(t.StockTotal, 0) AS MONEY)), 0) AS Credit, N'Cost of goods sold' AS LineText, 0 AS CostCenter
+FROM ([dbo].[LandedCosts] AS h INNER JOIN [en].[qryLocSuppliers] AS s ON h.SupplierID = s.SupplierID) LEFT JOIN [en].[qryLandedCostStockTotal] AS t ON h.LandedCostID = t.LandedCostID
+WHERE h.Status = N'POSTED' AND h.ChargesAmount - CAST(COALESCE(t.StockTotal, 0) AS MONEY) <> 0
+UNION ALL
+SELECT N'LANDED_COST' AS SourceType, h.LandedCostID AS SourceID, h.CostNumber AS SourceNumber, h.CostDate AS SourceDate, s.SupplierName AS Party, 3 AS LineOrder, 1500 AS AccountCode, h.Tax AS Debit, CAST(0 AS MONEY) AS Credit, N'Input VAT' AS LineText, 0 AS CostCenter
+FROM [dbo].[LandedCosts] AS h INNER JOIN [en].[qryLocSuppliers] AS s ON h.SupplierID = s.SupplierID
+WHERE h.Status = N'POSTED' AND h.Tax <> 0
+UNION ALL
+SELECT N'LANDED_COST' AS SourceType, h.LandedCostID AS SourceID, h.CostNumber AS SourceNumber, h.CostDate AS SourceDate, s.SupplierName AS Party, 4 AS LineOrder, 2100 AS AccountCode, CAST(0 AS MONEY) AS Debit, h.TotalAmount AS Credit, s.SupplierName AS LineText, 0 AS CostCenter
+FROM [dbo].[LandedCosts] AS h INNER JOIN [en].[qryLocSuppliers] AS s ON h.SupplierID = s.SupplierID
+WHERE h.Status = N'POSTED' AND h.TotalAmount <> 0;
+GO
 CREATE OR ALTER VIEW [en].[qryDepreciationLines] AS
 -- أسطر قيود الإهلاك الشهرية مع اسم الأصل
 SELECT r.RunID, r.RunNumber, r.RunMonth, d.[LineNo], d.AssetID, d.Amount, a.AssetName,
@@ -6572,5 +6742,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'2b4419e2e2dc' AS Version;
+SELECT N'dbb68d48ca33' AS Version;
 GO

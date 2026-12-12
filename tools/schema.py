@@ -404,6 +404,7 @@ TABLES: List[Table] = [
             ("SERIAL_REPAIR", "RPR-", 1, 6, "طلبات الصيانة والضمان"),
             ("LOYALTY_COUPON", "LP-", 1, 6, "كوبونات استبدال نقاط الولاء"),
             ("GIFT_CARD", "GC-", 1, 6, "بطاقات الهدايا"),
+            ("LANDED_COST", "LC-", 1, 6, "تكاليف الاستيراد على فواتير الشراء"),
             ("REP_DAY", "RD-", 1, 6, "أيام المندوبين (البيع من السيارة)"),
             ("PRODUCT_CODE", "P", 1, 5, "أكواد المنتجات"),
             ("ZATCA_ICV", None, 1, 0, "عدّاد ICV لمستندات فاتورة"),
@@ -476,6 +477,7 @@ TABLES: List[Table] = [
             ("PURCHASES", "فواتير المشتريات", "المشتريات", 30),
             ("PURCHASE_RETURN", "مرتجعات المشتريات", "المشتريات", 31),
             ("PURCHASE_ORDERS", "أوامر الشراء واقتراح الشراء", "المشتريات", 32),
+            ("LANDED_COSTS", "تكاليف الاستيراد: توزيعها على أصناف فاتورة الشراء وترحيلها", "المشتريات", 33),
             ("SUPPLIERS", "إدارة الموردين", "الموردون", 40),
             ("SUPPLIER_PAYMENTS", "سندات الصرف", "الموردون", 41),
             ("PRODUCTS", "إدارة المنتجات والأسعار", "المخزون", 50),
@@ -1966,6 +1968,78 @@ TABLES: List[Table] = [
     ),
 
     Table(
+        "LandedCosts", "تكاليف الاستيراد",
+        "فاتورة مورد خدمة (الشحن أو الجمارك أو التخليص) على فاتورة شراء (docs/122): مسودة تُضاف إليها التكاليف، ثم «ترحيل» "
+        "يوزّعها على أصناف الفاتورة بالقيمة أو بالكمية، فيرفع متوسط تكلفة ما بقي منها في المخزون ويحمّل نصيب ما بيع على "
+        "تكلفة المبيعات، ويضيف الإجمالي لرصيد مورد الخدمة. القيد LANDED_COST.",
+        [
+            auto("LandedCostID", "رقم داخلي"),
+            text("CostNumber", 20, "رقم المستند", required=True),
+            datetime_("CostDate", "تاريخ المستند (الترحيل)", required=True, default="Now()"),
+            long_("PurchaseInvoiceID", "فاتورة الشراء", required=True, fk="PurchaseInvoices.PurchaseInvoiceID"),
+            long_("SupplierID", "مورد الخدمة", required=True, fk="Suppliers.SupplierID",
+                  note="الشاحن أو المخلّص أو الجمارك: يُضاف الإجمالي لرصيده"),
+            text("SupplierInvoiceNo", 30, "رقم فاتورة مورد الخدمة"),
+            text("Method", 10, "طريقة التوزيع", required=True, default='"VALUE"', rule='In ("VALUE","QTY")',
+                 rule_text="طريقة التوزيع: بالقيمة أو بالكمية"),
+            text("Status", 10, "الحالة", required=True, default='"DRAFT"', rule='In ("DRAFT","POSTED")',
+                 rule_text="الحالة: مسودة أو مُرحَّل"),
+            money("ChargesAmount", "التكاليف الموزَّعة", note="مجموع التكاليف بعملة البرنامج"),
+            money("Tax", "ضريبة المدخلات", note="ضريبة القيمة المضافة على الخدمة أو الاستيراد؛ لا تدخل في التكلفة"),
+            money("TotalAmount", "الإجمالي المستحق للمورد", note="التكاليف + الضريبة"),
+            text("Notes", 255, "ملاحظات"),
+            long_("EmployeeID", "الموظف", note="بدون علاقة"),
+            datetime_("PostedAt", "تاريخ الترحيل"),
+            created_at(),
+            *fx_fields(),
+        ],
+        pk=["LandedCostID"],
+        indexes=[ux("CostNumber"), ix("PurchaseInvoiceID"), ix("CostDate")],
+        rule="[TotalAmount]=[ChargesAmount]+[Tax]",
+        rule_text="الإجمالي = التكاليف + الضريبة",
+    ),
+
+    Table(
+        "LandedCostCharges", "بنود تكاليف الاستيراد",
+        "بند تكلفة في مستند تكاليف الاستيراد (docs/122): شحن أو جمارك أو تخليص أو تأمين أو غيرها، بعملة المستند وبعملة البرنامج.",
+        [
+            auto("ChargeID", "رقم داخلي"),
+            long_("LandedCostID", "المستند", required=True, fk="LandedCosts.LandedCostID", cascade=True),
+            text("ChargeType", 10, "نوع التكلفة", required=True,
+                 rule='In ("FREIGHT","CUSTOMS","CLEARANCE","INSURANCE","OTHER")',
+                 rule_text="النوع: شحن أو جمارك أو تخليص أو تأمين أو أخرى"),
+            text("Description", 100, "البيان"),
+            money("ForeignAmount", "المبلغ بعملة المستند"),
+            money("Amount", "المبلغ", rule=">0", rule_text="مبلغ التكلفة أكبر من صفر"),
+        ],
+        pk=["ChargeID"],
+        indexes=[ix("LandedCostID")],
+    ),
+
+    Table(
+        "LandedCostLines", "توزيع تكاليف الاستيراد",
+        "نصيب كل سطر من أسطر فاتورة الشراء (أصناف تتابع المخزون) من التكاليف (docs/122): يُحسب في المسودة للعرض ويُثبت عند "
+        "الترحيل مع الرصيد يومها ومتوسط التكلفة قبله وبعده؛ نصيب الرصيد يدخل المخزون ونصيب ما بيع يدخل تكلفة المبيعات.",
+        [
+            auto("LineID", "رقم داخلي"),
+            long_("LandedCostID", "المستند", required=True, fk="LandedCosts.LandedCostID", cascade=True),
+            int_("LineNumber", "رقم السطر", required=True),
+            long_("PurchaseDetailID", "سطر فاتورة الشراء", note="بدون علاقة"),
+            long_("ProductID", "الصنف", required=True, note="بدون علاقة: حد الفهارس في جدول الأصناف"),
+            qty("Pieces", "القطع المشتراة"),
+            money("LineValue", "قيمة السطر"),
+            money("Allocated", "نصيب السطر"),
+            qty("OnHandQty", "الرصيد يوم الترحيل"),
+            money("StockPart", "نصيب المخزون"),
+            money("CostPart", "نصيب تكلفة المبيعات", rule=None),
+            money("AvgBefore", "متوسط التكلفة قبل"),
+            money("AvgAfter", "متوسط التكلفة بعد"),
+        ],
+        pk=["LineID"],
+        indexes=[ix("LandedCostID")],
+    ),
+
+    Table(
         "SerialRepairs", "طلبات الصيانة",
         "قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة "
         "عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.",
@@ -2243,6 +2317,7 @@ TABLES: List[Table] = [
             ("DELIVERY_NOTE", "إذن تسليم لعميل", 34), ("RECEIPT_NOTE", "إذن استلام من مورد", 35),
             ("ASSET_REVAL", "إعادة تقييم أصل ثابت", 36), ("ASSET_TRANSFER", "نقل أصل ثابت بين مراكز التكلفة", 37),
             ("REP_SHORTAGE", "عجز بضاعة المندوب سلفة عليه", 38),
+            ("LANDED_COST", "تكاليف استيراد على فاتورة شراء", 39),
         ],
         seed_missing=True,
     ),
@@ -2513,6 +2588,7 @@ TABLES: List[Table] = [
             (12, "PARTY_RECEIPT", "استلام من جهة (سند استلام)", 1, False),
             (13, "DELIVERY_NOTE", "تسليم لعميل (إذن تسليم)", -1, False),
             (14, "RECEIPT_NOTE", "استلام من مورد (إذن استلام)", 1, False),
+            (15, "LANDED_COST", "تحميل تكاليف استيراد على التكلفة", 0, False),
         ],
         seed_missing=True,
     ),
@@ -3201,6 +3277,7 @@ SCREEN_LIST = [
     ("frmLoyalty", "نقاط الولاء وبطاقات الهدايا", "العملاء", "LOYALTY", True, True, True),
     ("frmSerials", "الأرقام التسلسلية والضمان", "المخزون", "SERIALS", True, True, True),
     ("frmBatches", "التشغيلات وتواريخ الانتهاء", "المخزون", "BATCHES", True, True, True),
+    ("frmLandedCosts", "تكاليف الاستيراد", "المشتريات", "LANDED_COSTS", True, True, True),
     ("frmProductVariants", "المقاسات والألوان", "المخزون", "PRODUCTS", True, True, False),
 ]
 

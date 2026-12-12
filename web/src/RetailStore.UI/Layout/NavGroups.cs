@@ -51,6 +51,7 @@ public static class NavGroups
             ("purchase-orders", Icons.Material.Outlined.PlaylistAddCheck),
             ("supplier-payments", Icons.Material.Outlined.RequestQuote),
             ("purchase-returns", Icons.Material.Outlined.KeyboardReturn),
+            ("landed-costs", Icons.Material.Outlined.DirectionsBoat),
             ("suppliers", Icons.Material.Outlined.Storefront),
         ]),
         ("stock", "المخازن", Icons.Material.Outlined.Warehouse,

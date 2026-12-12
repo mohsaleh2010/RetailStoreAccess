@@ -107,6 +107,7 @@ Private Sub D1_1()
     LangAdd "ÇÎÊÑ ãÌáÏ ÇáäÓÎ ÇáÇÍÊíÇØí (íİÖá ŞÑÕ ÂÎÑ Ãæ İáÇÔÉ Ãæ ãÌáÏ ãÊÒÇãä ãÚ ÇáÓÍÇÈÉ", "Choose the backup folder (preferably another disk, a USB drive or a folder synced with the cloud"
     LangAdd "ÇáÅåáÇß ÇáÓÇÈŞ ááÃÕæá ÇáãæÌæÏÉ ŞÈá ÇáÈÑäÇãÌ İŞØ (ãÕÏÑ ÇáÔÑÇÁ: ÑÕíÏ ÇİÊÊÇÍí", "Previous depreciation, only for assets owned before the program (purchase source: opening balance"
     LangAdd "ÊÑÍíá ÇáÌÑÏ íÍæøá ÇáİÑæŞÇÊ Åáì ÍÑßÇÊ ÊÓæíÉ İí ÇáãÎÒæä æáÇ íãßä ÇáÊÑÇÌÚ Úäå", "Posting the count turns the differences into stock adjustment moves and cannot be undone"
+    LangAdd "ÊæÒíÚ ÇáÔÍä æÇáÌãÇÑß æÇáÊÎáíÕ Úáì ÃÕäÇİ İÇÊæÑÉ ÇáÔÑÇÁ æÊÍãíáåÇ Úáì ÇáÊßáİÉ", "Spread freight, customs and clearance over the purchase invoice items and add them to the cost"
     LangAdd "ÎÇäÇÊ äãæĞÌ ÇáÅŞÑÇÑ ÇáÖÑíÈí ãä ÇáãÓÊäÏÇÊ¡ Ëã ÇáÇÚÊãÇÏ æŞíÏ ÇáÊÓæíÉ æÇáÓÏÇÏ", "The boxes of the tax return form from the documents, then the approval, the settlement entry and the payment"
     LangAdd "áÇ íæÌÏ ÃãÑ ÔÑÇÁ. ÇÎÊÑ ÇáãæÑÏ æÇáãÎÒä Ëã «ÃãÑ ÌÏíÏ»¡ Ãæ «ÃæÇãÑ ãä ÇáÇŞÊÑÇÍ", "No purchase order. Choose the supplier and warehouse then New order, or Orders from suggestion"
     LangAdd "ãÌãá ÇáÑÈÍ ± İÑæŞÇÊ ÇáãÎÒæä - ÇáãÕÑæİÇÊ. ÇáÑÕíÏ ÇáÇİÊÊÇÍí áÇ íÏÎá İí ÇáÑÈÍ", "Gross profit +/- stock differences - expenses. The opening balance is not part of the profit"
@@ -115,6 +116,7 @@ Private Sub D1_1()
     LangAdd "ÇÓã ÅäÌáíÒí áßá Úãíá æãæÑÏ æãäÊÌ æÕäÏæŞ æÍÓÇÈ: íÙåÑ İí ÇáæÇÌåÉ ÇáÅäÌáíÒíÉ", "An English name for each customer, supplier, product, box and account: shown in the English interface"
     LangAdd "ÓíõÚÇÏ ÅÙåÇÑ ÃÏæÇÊ Access æíõÓãÍ ÈãİÊÇÍ Shift ÚäÏ ÇáİÊÍ. åá ÊÑíÏ ÇáãÊÇÈÚÉ", "The Access tools will be shown again and the Shift key allowed on opening. Do you want to continue"
     LangAdd "ŞÇÚÏÉ ÇáÎÇÏã áíÓ İíåÇ ÇÓÊÚáÇãÇÊ ÇáÈÑäÇãÌ: ÔÛøá «ÊÌåíÒ ÇáŞÇÚÏÉ» ÃæáğÇ (ãáİ", "The server database lacks the queries of the program: run Set up the database first (file"
+    LangAdd "ãÓÊäÏ ÌÏíÏ: ÇÎÊÑ İÇÊæÑÉ ÇáÔÑÇÁ æãæÑÏ ÇáÎÏãÉ Ëã ÇÍİÙ ÇáãÓæÏÉ æÃÖİ ÇáÊßÇáíİ", "New document: choose the purchase invoice and the service supplier, save the draft, then add the charges"
     LangAdd "íÒæÑ ÇáãäÏæÈ ÇáÚãíá İí åĞÇ Çáíæã ãä ßá ÃÓÈæÚº áÚÏÉ ÃíÇã ÃÖİ ÓØÑğÇ áßá íæã", "The rep visits the customer on this day of every week. For several days add a line for each day"
     LangAdd "ÇáÅŞÑÇÑ ãÚÊãÏ: áÇ ÊÊÛíÑ Şíãå. ÃáÛö ÇáÇÚÊãÇÏ ÃæáğÇ Åä ßÇä ÇáÊÛííÑ ãŞÕæÏğÇ", "The return is approved: its values do not change. Cancel the approval first if the change is intended"
     LangAdd "ÊõÓäÏ ÇáŞÇÆãÉ ááÚãíá ãä ÔÇÔÉ ÇáÚãáÇÁº ÃÓÚÇÑ ÇáÃÕäÇİ ãä ÒÑ «ÃÓÚÇÑ ÇáŞÇÆãÉ", "Give the list to a customer on the customers screen, the product prices from the List prices button"
@@ -131,11 +133,11 @@ Private Sub D1_1()
     LangAdd "ÇßÊÈ ÇáÊÇÑíÎ æÇáÈíÇä¡ Ëã ÓØÑğÇ áßá ÍÓÇÈ: ÇáãÈáÛ İí ÇáãÏíä Ãæ İí ÇáÏÇÆä", "Type the date and the description, then a line for each account: the amount in debit or in credit"
     LangAdd "ÇáÈíÇäÇÊ ÏÇÎá åĞÇ Çáãáİ äİÓå (ÛíÑ ãŞÓãÉ)¡ İáÇ íãßä ÇÓÊÚÇÏÊåÇ æåæ ãİÊæÍ", "The data is inside this same file (not split), so it cannot be restored while it is open"
     LangAdd "ÓÌøá ÇáÏÎæá Ëã: «äÓÎÉ ÇÍÊíÇØíÉ» Ëã «SQL Server» Ëã «ÇáÊÔÛíá Úáì ÇáÎÇÏã", "Log in, then Backup, then SQL Server, then Run on the server"
-    LangAdd "ÅĞÇ ÒÇÏ ÇáÏÎá ÇáÓäæí Úáíå ÍõÓÈÊ ÇáÖÑíÈÉ ãä Ãæá Ìäíå ÈäÓÈÉ åĞå ÇáÔÑíÍÉ", "When the yearly income is above it, the tax is taken from the first pound at the rate of this bracket"
-    LangAdd "ÇÎÊÑ äÊíÌÉ ÇáÒíÇÑÉ: áÇ İÇÊæÑÉ æáÇ ØáÈíÉ æáÇ ÊÍÕíá ááÚãíá İí åĞÇ Çáíæã", "Choose the result of the visit: the customer has no invoice, order or payment on this day"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "ÅĞÇ ÒÇÏ ÇáÏÎá ÇáÓäæí Úáíå ÍõÓÈÊ ÇáÖÑíÈÉ ãä Ãæá Ìäíå ÈäÓÈÉ åĞå ÇáÔÑíÍÉ", "When the yearly income is above it, the tax is taken from the first pound at the rate of this bracket"
+    LangAdd "ÇÎÊÑ äÊíÌÉ ÇáÒíÇÑÉ: áÇ İÇÊæÑÉ æáÇ ØáÈíÉ æáÇ ÊÍÕíá ááÚãíá İí åĞÇ Çáíæã", "Choose the result of the visit: the customer has no invoice, order or payment on this day"
     LangAdd "ÇáİÊÑÉ ÇáÃæáì ÊÈÏÃ İí 1 íäÇíÑ (æÇáÓäæÇÊ ŞÈáåÇ ãíáÇÏíÉ) Ãæ ŞÈá Ãæá ŞíÏ", "The first period starts on 1 January (the years before it are calendar years) or before the first entry"
     LangAdd "ÍÓÇÈ ÅÌãÇáí ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ åæ ãŞÇÈá ßá ÇáÃÑÕÏÉ¡ æáÇ íõÏÎá áå ÑÕíÏ", "The total opening balances account is the other side of every balance and takes no balance of its own"
     LangAdd "ÕÇİí ÇáÑÇÊÈ ÇáÎÇÖÚ ÈÚÏ ÇáÊÃãíäÇÊ × 12) - ÇáÅÚİÇÁ ÇáÔÎÕí¡ ãŞÑÈğÇ áÃÏäì", "taxable pay after the insurance x 12) - the personal exemption, rounded down to"
@@ -206,6 +208,7 @@ Private Sub D1_2()
     LangAdd "ÇáÑÕíÏ áÇ íõßÊÈ íÏæíğÇ: íõÍÓÈ ãä ÇáãÈíÚÇÊ æÇáÓäÏÇÊ æÇáãÕÑæİÇÊ", "The balance is not typed by hand: it is calculated from sales, vouchers and expenses"
     LangAdd "ÇáãÌáÏ íÌÈ Ãä íßæä Úáì ÌåÇÒ ÇáÎÇÏã Ãæ ãÌáÏğÇ ãÔÊÑßğÇ íßÊÈ İíå", "The folder must be on the server computer or a shared folder writable by"
     LangAdd "ÊÑÍíá ÇáÊÍæíá¿ ÊõÎÕã ÇáÃÕäÇİ ãä ÇáãÎÒä ÇáãÑÓöá ÈãÊæÓØ ÊßáİÊåÇ", "Post the transfer? The products leave the sending warehouse at their average cost"
+    LangAdd "ÊÑÍíá ÊßÇáíİ ÇáÇÓÊíÑÇÏ æÊÍãíáåÇ Úáì ÊßáİÉ ÃÕäÇİ İÇÊæÑÉ ÇáÔÑÇÁ", "Post the landed costs and add them to the cost of the purchase invoice items"
     LangAdd "ÊÛííÑ ÅÚÏÇÏÇÊ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ íÍÊÇÌ ÕáÇÍíÉ ÅÚÏÇÏÇÊ ÇáãÍá", "Changing the e-invoicing settings needs the store settings permission"
     LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ. áÅŞÑÇÑ ãÚÊãÏ ÇÓÊÎÏã «ÅáÛÇÁ ÇáÇÚÊãÇÏ» ÃæáğÇ", "Only the draft is deleted. For an approved return use Cancel approval first"
     LangAdd "ÍĞİ ÌÏæá ÇáÃŞÓÇØ¿ ÓäÏÇÊ ÇáŞÈÖ ÇáãÍÕóøáÉ ÊÈŞì ãÑÈæØÉ ÈÇáİÇÊæÑÉ", "Delete the instalment plan? The receipt vouchers collected stay linked to the invoice"
@@ -250,7 +253,4 @@ Private Sub D1_2()
     LangAdd "ÃãÑ ÇáÔÑÇÁ áåĞÇ ÇáÅĞä áíÓ ãİÊæÍğÇ ááÇÓÊáÇã (ãÓÊáã Ãæ ãáÛì", "The purchase order of this note is not open for receiving (received or cancelled"
     LangAdd "ÃíÇã ÒíÇÑÉ ßá Úãíá áßá ãäÏæÈ: ãäåÇ ÊõäÔÃ ÎØÉ ÒíÇÑÇÊ Çáíæã", "The visit days of each customer for each rep: the plan of the day is made from them"
     LangAdd "ÅáÛÇÁ ÊÑÍíá ÑÕíÏ åĞÇ ÇáÕäİ¿ ÊõÍĞİ ÍÑßÊå æíÚæÏ ÑÕíÏå ÕİÑğÇ", "Unpost the opening stock of this item? Its move is deleted and its quantity goes back to zero"
-    LangAdd "ÇÌÑÏ ÇáÓíÇÑÉ æÑÍøá ÇáÌÑÏ ŞÈá ÅÛáÇŞ Çáíæã (ÒÑ «ÌÑÏ ÇáÓíÇÑÉ", "Count the van and post the count before closing the day (button Van count"
-    LangAdd "ÇÎÊÑ ÇáÈäß¡ æÇßÊÈ ÊÇÑíÎ ßÔİ ÇáÈäß æÑÕíÏå¡ Ëã «ÈÏÁ ÇáÊÓæíÉ", "Choose the bank, type the date and balance of the bank statement, then Start reconciliation"
-    LangAdd "ÇáãäÊÌ ãæÌæÏ áßäå áíÓ Öãä åĞÇ ÇáÌÑÏ (ÊÕäíİ ÂÎÑ Ãæ ÛíÑ äÔØ", "The product exists but is not part of this count (another category or inactive"
 End Sub

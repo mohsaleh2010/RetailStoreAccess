@@ -29,7 +29,7 @@ Private Const FORM_NAMES As String = "frmMain,frmProducts,frmCustomers,frmSuppli
     "frmAccounts,frmSettings,frmLabelSettings,frmSearch,frmReportCenter,frmPOSLines,frmPOS,frmReturnLines,frmSalesReturn,frmCustomerPayment,frmSalesInvoice,frmPurchaseLines,frmPurchaseInvoice,frmPurchaseReturnLines,frmPurchaseReturn,frmSupplierPayment,frmPurchaseView,frmInventory,frmStockCountLines,frmStockCount,frmStockTransferLines,frmStockTransfer,frmStockDocumentLines,frmStockDocument," & _
     "frmStockNoteLines,frmStockNote,frmLogin,frmChangePassword,frmRolePermLines,frmRoles,frmUserScreenLines,frmUserScreens,frmActivation,frmBackup,frmLabelLines,frmBarcodeLabels,frmTouchLines,frmTouchPOS,frmTouchPay,frmCafePOS,frmCafeItem,frmTreasury,frmCashVoucher,frmCashClosing,frmCashTransfers,frmJournal,frmJournalEntry,frmManualLines,frmManualEntry,frmLedger,frmFinancials,frmPeriodClosing," & _
     "frmFiscalPeriods,frmVatReturn,frmAging,frmAllocation,frmBankTx,frmBankRecon,frmCheques,frmAssets,frmDepreciation,frmAssetChanges,frmPayrollLines,frmPayroll,frmBudgetLines,frmBudget,frmAccounting,frmAuditLog,frmCommissionLines,frmCommissions,frmEnglishNameLines,frmEnglishNames,frmEInvoices,frmZatcaSetup,frmEtaSetup,frmOpeningAccountLines,frmOpeningCustomers,frmOpeningSuppliers,frmOpeningBoxes," & _
-    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials,frmBatches,frmProductVariants"
+    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials,frmBatches,frmLandedCosts,frmProductVariants"
 
 Private m_frm As Access.Form
 Private m_tmpName As String
@@ -701,6 +701,7 @@ Private Sub BuildAllForms()
     BuildForm_frmLoyalty
     BuildForm_frmSerials
     BuildForm_frmBatches
+    BuildForm_frmLandedCosts
     BuildForm_frmProductVariants
 End Sub
 
@@ -6365,6 +6366,8 @@ Private Sub BuildForm_frmPurchaseView()
     c.OnClick = EP
     Set c = AddButton("btnLabels", "ÿ»«⁄… «·»«—ﬂÊœ", 5102, 7881, 1928, 567, "secondary")
     c.OnClick = EP
+    Set c = AddButton("btnLandedCosts", " ﬂ«·Ì› «·«” Ì—«œ", 7143, 7881, 1928, 567, "secondary")
+    c.OnClick = EP
     Set c = AddButton("btnClose", "≈€·«ﬁ", 13608, 7881, 1474, 567, "secondary")
     c.OnClick = EP
     m_frm.OnLoad = EP
@@ -6386,6 +6389,9 @@ Private Sub BuildForm_frmPurchaseView()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnLabels_Click()" & vbCrLf
     s = s & "    LabelsForPurchase Me!txtInvoiceID.Value, Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnLandedCosts_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmLandedCosts"", 0, ""P"" & Me!txtInvoiceID.Value" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnClose_Click()" & vbCrLf
     s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
@@ -13549,6 +13555,123 @@ Private Sub BuildForm_frmBatches()
     Exit Sub
 EH:
     AbortForm "frmBatches", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmLandedCosts()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmLandedCosts", " ﬂ«·Ì› «·«” Ì—«œ", "", 15309, 11000, True, False, True, _
+              ""
+    Set c = AddRect("boxTitle", 0, 0, 15309, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE7B8), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", " ﬂ«·Ì› «·«” Ì—«œ", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", " Ê“Ì⁄ «·‘Õ‰ Ê«·Ã„«—ﬂ Ê«· Œ·Ì’ ⁄·Ï √’‰«› ›« Ê—… «·‘—«¡ Ê Õ„Ì·Â« ⁄·Ï «· ﬂ·›…", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddCombo("cboPurchase", "", 227, 1304, 2041, 454, "SELECT h.PurchaseInvoiceID, h.InvoiceNumber FROM PurchaseInvoices AS h ORDER BY h.PurchaseInvoiceID DESC", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    Set c = AddLabel("lblPurchase", "›« Ê—… «·‘—«¡ *", 227, 992, 2041, 284, 9, False, CLR_MUTED, "cboPurchase", 0)
+    Set c = AddCombo("cboSupplier", "", 2381, 1304, 2835, 454, "", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    Set c = AddLabel("lblSupplier", "„Ê—œ «·Œœ„… *", 2381, 992, 2835, 284, 9, False, CLR_MUTED, "cboSupplier", 0)
+    Set c = AddText("txtSupplierInv", "", 5330, 1304, 1588, 454)
+    Set c = AddLabel("lblSupplierInv", "—ﬁ„ ›« Ê— Â", 5330, 992, 1588, 284, 9, False, CLR_MUTED, "txtSupplierInv", 0)
+    Set c = AddCombo("cboMethod", "", 7031, 1304, 1361, 454, "VALUE;»«·ﬁÌ„…;QTY;»«·ﬂ„Ì…", 2, "0;1701")
+    SetCtlProp c, "LimitToList", True
+    SetCtlProp c, "DefaultValue", """VALUE"""
+    Set c = AddLabel("lblMethod", "«· Ê“Ì⁄", 7031, 992, 1361, 284, 9, False, CLR_MUTED, "cboMethod", 0)
+    Set c = AddCombo("cboCurrency", "", 8505, 1304, 1361, 454, "SELECT c.CurrencyCode, c.CurrencyCode & '  ' & c.CurrencyName AS CurrencyLabel FROM [@Currencies] AS c WHERE c.IsActive <> 0 ORDER BY c.SortOrder, c.CurrencyCode", 2, "680;2268")
+    SetCtlProp c, "ListWidth", "5.5cm"
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblCurrency", "«·⁄„·… *", 8505, 992, 1361, 284, 9, False, CLR_MUTED, "cboCurrency", 0)
+    Set c = AddText("txtRate", "", 9979, 1304, 1134, 454)
+    SetCtlProp c, "Format", "0.0000"
+    Set c = AddLabel("lblRate", "«·„⁄«„·", 9979, 992, 1134, 284, 9, False, CLR_MUTED, "txtRate", 0)
+    Set c = AddText("txtTax", "", 11227, 1304, 1361, 454)
+    SetCtlProp c, "Format", "#,##0.00"
+    Set c = AddLabel("lblTax", "«·÷—Ì»… (»⁄„·… «·„” ‰œ)", 11227, 992, 1361, 284, 9, False, CLR_MUTED, "txtTax", 0)
+    Set c = AddText("txtNotes", "", 12701, 1304, 2381, 454)
+    Set c = AddLabel("lblNotes", "„·«ÕŸ« ", 12701, 992, 2381, 284, 9, False, CLR_MUTED, "txtNotes", 0)
+    Set c = AddButton("btnNew", "„” ‰œ ÃœÌœ", 227, 1928, 1588, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnSave", "Õ›Ÿ «·„”Êœ…", 1928, 1928, 1588, 454, "primary")
+    c.OnClick = EP
+    Set c = AddLabel("lblDocInfo", " ", 3629, 1928, 11453, 454, 10, True, CLR_PRIMARY, "", 0)
+    Set c = AddList("lstDocs", 227, 2552, 14855, 2041, 8, "0;1474;1361;1474;2835;1134;1474;1588", True)
+    c.AfterUpdate = EP
+    Set c = AddCombo("cboChargeType", "", 227, 5046, 1588, 454, "FREIGHT;‘Õ‰;CUSTOMS;Ã„«—ﬂ;CLEARANCE; Œ·Ì’;INSURANCE; √„Ì‰;OTHER;√Œ—Ï", 2, "0;1701")
+    SetCtlProp c, "LimitToList", True
+    SetCtlProp c, "DefaultValue", """FREIGHT"""
+    Set c = AddLabel("lblChargeType", "‰Ê⁄ «· ﬂ·›…", 227, 4734, 1588, 284, 9, False, CLR_MUTED, "cboChargeType", 0)
+    Set c = AddText("txtChargeDesc", "", 1928, 5046, 3175, 454)
+    Set c = AddLabel("lblChargeDesc", "«·»Ì«‰", 1928, 4734, 3175, 284, 9, False, CLR_MUTED, "txtChargeDesc", 0)
+    Set c = AddText("txtChargeAmount", "", 5216, 5046, 1474, 454)
+    SetCtlProp c, "Format", "#,##0.00"
+    Set c = AddLabel("lblChargeAmount", "«·„»·€ (»⁄„·… «·„” ‰œ)", 5216, 4734, 1474, 284, 9, False, CLR_MUTED, "txtChargeAmount", 0)
+    Set c = AddButton("btnAddCharge", "≈÷«›…", 6804, 5046, 1134, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnRemoveCharge", "Õ–› «·»‰œ", 8051, 5046, 1361, 454, "danger")
+    c.OnClick = EP
+    Set c = AddLabel("lblChargesCap", "»‰Êœ «· ﬂ«·Ì›", 227, 5613, 5103, 312, 10, True, CLR_TEXT, "", 0)
+    Set c = AddList("lstCharges", 227, 5954, 5103, 4082, 4, "0;1134;2268;1474", True)
+    Set c = AddLabel("lblLinesCap", "‰’Ì» √’‰«› ›« Ê—… «·‘—«¡", 5443, 5613, 9639, 312, 10, True, CLR_TEXT, "", 0)
+    Set c = AddList("lstLines", 5443, 5954, 9639, 4082, 8, "0;2381;907;1134;1021;1021;1134;1134", True)
+    Set c = AddButton("btnPost", " —ÕÌ·", 227, 10319, 1361, 510, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnUnpost", "≈·€«¡ «· —ÕÌ·", 1701, 10319, 1588, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnDelete", "Õ–› «·„”Êœ…", 3402, 10319, 1474, 510, "danger")
+    c.OnClick = EP
+    Set c = AddButton("btnDocsReport", " ﬁ—Ì— «· ﬂ«·Ì›", 4989, 10319, 1701, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnItemsReport", "√À—Â« ⁄·Ï «·√’‰«›", 6803, 10319, 1928, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnClose", "≈€·«ﬁ", 13608, 10319, 1474, 510, "secondary")
+    c.OnClick = EP
+    m_frm.OnLoad = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    LandedLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstDocs_AfterUpdate()" & vbCrLf
+    s = s & "    LandedShow Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboCurrency_AfterUpdate()" & vbCrLf
+    s = s & "    CurrencyPicked Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnNew_Click()" & vbCrLf
+    s = s & "    LandedNew Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSave_Click()" & vbCrLf
+    s = s & "    LandedSave Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnAddCharge_Click()" & vbCrLf
+    s = s & "    LandedAddCharge Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnRemoveCharge_Click()" & vbCrLf
+    s = s & "    LandedRemoveCharge Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnPost_Click()" & vbCrLf
+    s = s & "    LandedPost Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnUnpost_Click()" & vbCrLf
+    s = s & "    LandedUnpost Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDelete_Click()" & vbCrLf
+    s = s & "    LandedDelete Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDocsReport_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmReportCenter"", 0, ""LANDED_COSTS""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnItemsReport_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmReportCenter"", 0, ""LANDED_COST_ITEMS""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmLandedCosts", s
+    Exit Sub
+EH:
+    AbortForm "frmLandedCosts", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildForm_frmProductVariants()
