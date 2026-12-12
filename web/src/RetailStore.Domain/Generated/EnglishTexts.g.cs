@@ -4634,7 +4634,7 @@ public static partial class EnglishTexts
         ["يُنشأ إذن الاستلام من أمر شراء معتمد لم يُستلم كله"] = "A receipt note is made from an approved purchase order not fully received",
         ["يُنشأ إذن التسليم من طلبية معتمدة لم تُسلَّم كلها"] = "A delivery note is made from an approved order not fully delivered",
         ["يُنشأ المصروف في يوم الاستحقاق من كل فترة، بدءًا من تاريخ البداية"] = "The expense is created on the due day of each period, starting from the start date",
-        ["يُنشأ صنف لكل مقاس ولون باسم «الموديل - المقاس - اللون» وكود الموديل -01، -02 ... بسعره وتصنيفه ووحدته؛ الموجود من قبل لا يتكرر، والموديل يصير غير نشط"] = "A product is made for each size and colour named model - size - colour with the model code -01, -02 ... and its price, category and unit; one that exists is not repeated, and the model becomes inactive",
+        ["يُنشأ صنف لكل مقاس ولون باسم «الموديل - المقاس - اللون» وكود الموديل -01، -02 ... بسعره وتصنيفه ووحدته؛ الموجود من قبل لا يتكرر، والموديل يصير غير نشط"] = "A product is made for each size and colour named model - size - colour with the model code -01, -02 ... and its price, category and unit, one that exists is not repeated, and the model becomes inactive",
         ["يُولَّد تلقائيًا إذا تُرك فارغًا"] = "Generated automatically if left empty",
         ["يُولَّد عند الحفظ"] = "Generated when saved",
     };

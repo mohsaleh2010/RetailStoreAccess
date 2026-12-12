@@ -69,7 +69,7 @@
 
 ## 3. التثبيت
 1. **Access:**
-   - استورد من `dist/vba/` الوحدة الجديدة `modSerials`، واستبدل `modTestAll` والوحدات المولَّدة (`modBuildSchema`، `modBuildRelations`، `modBuildQueries`، `modBuildForms`، `modBuildReports`، `modAppData`، `modServerQueryData`، `modLang`، `modLangData1` إلى `modLangData6`).
+   - استورد من `dist/vba/` الوحدة الجديدة `modSerials`، واستبدل `modTestAll` والوحدات المولَّدة (`modBuildSchema`، `modBuildRelations`، `modBuildQueries`، `modBuildForms`، `modBuildReports`، `modAppData`، `modServerQueryData`، `modLang`، `modLangData1` إلى `modLangData7`).
    - **Debug ← Compile**، ثم في Immediate بالترتيب:
      ```
      BuildSchema

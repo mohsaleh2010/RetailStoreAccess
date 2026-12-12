@@ -3880,7 +3880,7 @@ EN = {
     'للصنف رصيد في المخزون: تُعمل المقاسات والألوان لصنف بلا رصيد، فالموديل لا يُباع': 'The product has stock: sizes and colours are made for a product without stock, since the model is not sold',
     'صنف بمقاسات وألوان: كل مقاس ولون صنف له كوده وباركوده ورصيده، والموديل لا يُباع': 'A product with sizes and colours: each size and colour is a product with its own code, barcode and stock, and the model is not sold',
     'الموديل (الصنف الأب': 'Model (the parent product',
-    'يُنشأ صنف لكل مقاس ولون باسم «الموديل - المقاس - اللون» وكود الموديل -01، -02 ... بسعره وتصنيفه ووحدته؛ الموجود من قبل لا يتكرر، والموديل يصير غير نشط': 'A product is made for each size and colour named model - size - colour with the model code -01, -02 ... and its price, category and unit; one that exists is not repeated, and the model becomes inactive',
+    'يُنشأ صنف لكل مقاس ولون باسم «الموديل - المقاس - اللون» وكود الموديل -01، -02 ... بسعره وتصنيفه ووحدته؛ الموجود من قبل لا يتكرر، والموديل يصير غير نشط': 'A product is made for each size and colour named model - size - colour with the model code -01, -02 ... and its price, category and unit, one that exists is not repeated, and the model becomes inactive',
     'هذا الصنف مقاس أو لون لموديل آخر: اختر الموديل نفسه': 'This product is a size or colour of another model: choose the model itself',
     'لا تملك صلاحية الإضافة في شاشة المقاسات والألوان': 'You may not add in the sizes and colours screen',
     'كل هذه المقاسات والألوان موجودة للموديل': 'The model already has all these sizes and colours',
