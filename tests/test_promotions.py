@@ -128,7 +128,7 @@ class CodeTests(unittest.TestCase):
         self.assertIn("Optional ByVal CouponCode As String", sale)
         self.assertIn("If StockNoteID = 0 And QuotationID = 0 Then promoN = CartPromotions(", sale)
         self.assertLess(sale.index("CouponProblem(CouponCode"), sale.index("CalcRun(InvoiceDiscount + couponDisc"))
-        self.assertIn("CheckDiscountAllowed(InvoiceDiscount, promoTotal)", sale)
+        self.assertIn("CheckDiscountAllowed(InvoiceDiscount, promoTotal, CustomerID)", sale)
         self.assertIn("rs!CouponID = couponID", sale)
         limit = proc(vba("modSales"), "CheckDiscountAllowed")
         self.assertIn("lineDisc - PromoDiscount + InvoiceDiscount", limit)

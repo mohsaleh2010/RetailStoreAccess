@@ -128,14 +128,15 @@ Private Sub D1_1()
     LangAdd "ÇáÅíÌÇÑ æÇáßåÑÈÇÁ æÇáÇÔÊÑÇßÇÊ: íõäÔÃ ÇáãÕÑæİ ÊáŞÇÆíğÇ İí ÊÇÑíÎ ÇÓÊÍŞÇŞå", "Rent, electricity and subscriptions: the expense is created automatically on its due date"
     LangAdd "ÇáÑÕíÏ æÇáÊßáİÉ ÈÇáæÍÏÉ ÇáÕÛÑìº ÇáİÇÊæÑÉ ÊÍİÙ ßãíÉ ÇáæÍÏÉ æÓÚÑåÇ æÚÏÏåÇ", "Stock and cost stay in the smallest unit, an invoice keeps the quantity, price and count of the unit"
     LangAdd "ÇáãÈíÚÇÊ ááãæÇØäíä (ÇáÎÏãÇÊ ÇáÕÍíÉ ÇáÎÇÕÉ æÇáÊÚáíã ÇáÃåáí æÇáãÓßä ÇáÃæá", "Sales to citizens (private health care, private education and first home"
+    LangAdd "ØáÈÇÊ ÇÚÊãÇÏ ÃæÇãÑ ÇáÔÑÇÁ æÇáÎÕã æÇáãÕÑæİÇÊ ÈãÓÊæíÇÊåÇ¡ æãÓÊæíÇÊ ßá äæÚ", "Approval requests of purchase orders, discounts and expenses with their levels, and the levels of each type"
     LangAdd "áßá ãäÏæÈ åÏİ æÇÍÏ İí ÇáÔåÑº ÊŞÑíÑ «ÃÏÇÁ ÇáãäÏæÈíä» íŞÇÑä ÇáİÚáí ÈÇáåÏİ", "Each sales rep has one target a month, the report Sales rep performance compares the actual with the target"
     LangAdd "ÃáÛö ÇáÚáÇãÉ ááæÌÈÇÊ æÇáãÔÑæÈÇÊ ÇáÊí ÊõÍÖóøÑ ÚäÏ ÇáØáÈ: ÊõÈÇÚ ÈáÇ ÑÕíÏ", "Clear the mark for meals and drinks prepared on order: they are sold without stock"
     LangAdd "ÅáÛÇÁ ÊİÚíá ÇáÌåÇÒ ÇáãÍÏÏ¿ áä íÚãá Úáíå ÇáÈÑäÇãÌ ÍÊì íõİÚóøá ÈßæÏ ÌÏíÏ", "Deactivate the selected computer? The program will not run on it until it is activated with a new code"
     LangAdd "ÇßÊÈ ÇáÊÇÑíÎ æÇáÈíÇä¡ Ëã ÓØÑğÇ áßá ÍÓÇÈ: ÇáãÈáÛ İí ÇáãÏíä Ãæ İí ÇáÏÇÆä", "Type the date and the description, then a line for each account: the amount in debit or in credit"
-    LangAdd "ÇáÈíÇäÇÊ ÏÇÎá åĞÇ Çáãáİ äİÓå (ÛíÑ ãŞÓãÉ)¡ İáÇ íãßä ÇÓÊÚÇÏÊåÇ æåæ ãİÊæÍ", "The data is inside this same file (not split), so it cannot be restored while it is open"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "ÇáÈíÇäÇÊ ÏÇÎá åĞÇ Çáãáİ äİÓå (ÛíÑ ãŞÓãÉ)¡ İáÇ íãßä ÇÓÊÚÇÏÊåÇ æåæ ãİÊæÍ", "The data is inside this same file (not split), so it cannot be restored while it is open"
     LangAdd "ÊÑÍíá ÃãÑ ÇáÊÌãíÚ: ÕÑİ ÇáãßæäÇÊ ãä ÇáãÎÒä æÇÓÊáÇã ÇáÕäİ ÈãÌãæÚ ÊßáİÊåÇ", "Post the assembly order: issue the components from the warehouse and receive the product at their total cost"
     LangAdd "ÓÌøá ÇáÏÎæá Ëã: «äÓÎÉ ÇÍÊíÇØíÉ» Ëã «SQL Server» Ëã «ÇáÊÔÛíá Úáì ÇáÎÇÏã", "Log in, then Backup, then SQL Server, then Run on the server"
     LangAdd "ÅĞÇ ÒÇÏ ÇáÏÎá ÇáÓäæí Úáíå ÍõÓÈÊ ÇáÖÑíÈÉ ãä Ãæá Ìäíå ÈäÓÈÉ åĞå ÇáÔÑíÍÉ", "When the yearly income is above it, the tax is taken from the first pound at the rate of this bracket"
@@ -242,6 +243,7 @@ Private Sub D1_2()
     LangAdd "ÊÃßÏ Ãä ÇáÈÑäÇãÌ ãÛáŞ Úáì ßá ÇáÃÌåÒÉ ÇáÃÎÑì Ëã ÃÚÏ ÇáãÍÇæáÉ", "Make sure the program is closed on all other computers, then try again"
     LangAdd "ÊÓÌíá ÇáÍÖæÑ ÇáĞÇÊí ÛíÑ ãİÚøáº íÓÌøáå ãÓÄæá ÇáãæÇÑÏ ÇáÈÔÑíÉ", "Self attendance is off. Human resources records it"
     LangAdd "ÍÇáÉ ÅÑÓÇá İæÇÊíÑ ÇáÈíÚ æÇáãÑÊÌÚÇÊ ááãäÙæãÉ¡ æÅÚÇÏÉ ÇáÅÑÓÇá", "Sending status of sales invoices and returns, and resending"
+    LangAdd "ÍĞİ ãÓÊæì ÇáÇÚÊãÇÏ ÇáãÎÊÇÑ¿ ÇáØáÈÇÊ ÇáÓÇÈŞÉ ÊÈŞì ÈãÓÊæíÇÊåÇ", "Delete the chosen approval level? Earlier requests keep their levels"
     LangAdd "ÍÓÇÈ ÑÆíÓí Ãæ ãÚØøá: ÇáŞíæÏ Úáì ÇáÍÓÇÈÇÊ ÇáİÑÚíÉ ÇáäÔØÉ İŞØ", "A main or inactive account: entries go to active sub-accounts only"
     LangAdd "ÕæÑÉ ÇáÒÑ İí ÔÇÔÉ ÇááãÓ: ãÓÇÑ ßÇãá Ãæ ÇÓã ãáİ İí ãÌáÏ ÇáÕæÑ", "Button picture on the touch screen: a full path or a file name in the pictures folder"
     LangAdd "ÚÏÏ ÇáÃÑŞÇã ÃßÈÑ ãä ŞØÚ ÇáÕäİ ÇáÈÇŞíÉ ÈáÇ ÃÑŞÇã İí ÇáİÇÊæÑÉ", "More serials than the pieces of the product left without serials on the invoice"
@@ -249,6 +251,4 @@ Private Sub D1_2()
     LangAdd "áÇ íæÌÏ ÈÑäÇãÌ ÊÔÛíá SQL Server (ODBC) Úáì åĞÇ ÇáÌåÇÒ: ËÈøÊ", "There is no SQL Server ODBC driver on this PC: install"
     LangAdd "áÇ íæÌÏ ÌÑÏ. ÇÎÊÑ ÇáÊÕäíİ (Ãæ ÇÊÑßå ááßá) Ëã ÇÖÛØ «ÌÑÏ ÌÏíÏ", "No count. Choose the category (or leave it for all), then click New count"
     LangAdd "äÓÎÉ ãä ãáİ ÇáÈíÇäÇÊ ÈÇáÊÇÑíÎ æÇáæŞÊ¡ æÇáÇÓÊÚÇÏÉ ÚäÏ ÇáÍÇÌÉ", "A copy of the data file with the date and time, and restoring it when needed"
-    LangAdd "íæã ßá ãæÙİ: ÍÇÖÑ ÈæŞÊí ÇáÍÖæÑ æÇáÇäÕÑÇİ¡ Ãæ ÛÇÆÈ¡ Ãæ ÅÌÇÒÉ", "The day of each employee. Present with check-in and check-out, absent or on leave"
-    LangAdd "ÃõáÛí ÇáãÓÊäÏ áÏì ÇáãÕáÍÉ. ÓÌøá ãÑÊÌÚğÇ İí ÇáÈÑäÇãÌ Åä áÒã", "The document was cancelled at the Tax Authority. Record a return in the program if needed"
 End Sub

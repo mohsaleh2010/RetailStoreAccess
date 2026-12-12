@@ -156,6 +156,7 @@ Public Sub LogoutUser(Optional ByVal Ask As Boolean = True)
     TempVars.Remove "RecurringAlertShown"
     TempVars.Remove "InstallmentsAlertShown"
     TempVars.Remove "HrAlertShown"
+    TempVars.Remove "ApprovalAlertShown"
     On Error GoTo 0
     DoCmd.OpenForm "frmLogin"
 End Sub

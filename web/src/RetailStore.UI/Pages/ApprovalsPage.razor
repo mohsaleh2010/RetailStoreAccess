@@ -1,0 +1,356 @@
+@page "/approvals"
+@attribute [Authorize]
+@inject ApprovalService Approvals
+@inject IDialogService Dialogs
+@inject UiLanguage L
+
+@* Template G (module 18 of docs/69, docs/125) for frmApprovals, open to every user: PageHeader (the report) -> the view (waiting for
+   my decision, my requests, all with APPROVALS) -> the requests -> the levels of the chosen request with their decisions, approve /
+   reject with a comment, cancel -> the levels of each kind (APPROVALS). The logic is ApprovalService (modApprovals), each action
+   with the messages of Access. The requests are made by the documents that need them (purchase order, discount, expense). *@
+<PageHeader Title="@L.T("الاعتمادات")" Description="@L.T("طلبات اعتماد أوامر الشراء والخصم والمصروفات بمستوياتها، ومستويات كل نوع")"
+            Icon="@NavGroups.IconOf("approvals")" Group="@L.T("الحسابات")">
+    <Actions>
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Summarize" Href="reports?report=APPROVAL_REQUESTS">
+            @L.T("تقرير الطلبات")
+        </MudButton>
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@L.T(message)</MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <div class="d-flex gap-3 flex-wrap align-center">
+            <MudToggleGroup T="string" Value="view" ValueChanged="ViewChanged" Color="Color.Primary" Size="Size.Small">
+                <MudToggleItem Value="@("TODO")" Text="@L.T("بانتظار قراري")" />
+                <MudToggleItem Value="@("MINE")" Text="@L.T("طلباتي")" />
+                @if (canManage)
+                {
+                    <MudToggleItem Value="@("ALL")" Text="@L.T("كل الطلبات")" />
+                }
+            </MudToggleGroup>
+            <MudText Typo="Typo.body1"><b>@L.T("بانتظار قرارك:")</b> <bdi class="erp-num">@waitingCount</bdi></MudText>
+        </div>
+    </MudPaper>
+
+    <EntityGrid T="ApprovalRow" Items="requests" Title="@L.T("طلبات الاعتماد")" RowsPerPage="10" RowClick="r => Pick(r)"
+                RowClass="RequestRowClass" SearchText="r => r.RequestNumber + ' ' + r.DocNumber + ' ' + r.RequesterName + ' ' + r.Description"
+                EmptyText="@L.T("لا توجد طلبات")" Class="mb-4">
+        <Columns>
+            <PropertyColumn T="ApprovalRow" TProperty="string" Property="r => r.RequestNumber" Title="@L.T("رقم الطلب")" />
+            <TemplateColumn T="ApprovalRow" Title="@L.T("نوع الاعتماد")" SortBy="r => r.DocType">
+                <CellTemplate>@TypeName(context.Item.DocType)</CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="ApprovalRow" TProperty="string" Property="r => r.DocNumber ?? string.Empty" Title="@L.T("المستند")" />
+            <TemplateColumn T="ApprovalRow" Title="@L.T("مبلغ الطلب")" SortBy="r => r.Amount" HeaderClass="erp-num" CellClass="erp-num">
+                <CellTemplate><MoneyText Value="context.Item.Amount" /></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="ApprovalRow" TProperty="string" Property="r => r.RequesterName" Title="@L.T("صاحب الطلب")" />
+            <TemplateColumn T="ApprovalRow" Title="@L.T("حالة الطلب")" SortBy="r => r.Status">
+                <CellTemplate><StatusChip Status="@context.Item.Status" Text="@StatusName(context.Item.Status)" Color="@StatusColor(context.Item.Status)" /></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="ApprovalRow" TProperty="string" Property="r => r.WaitingRoleName ?? string.Empty" Title="@L.T("ينتظر دور")" />
+            <TemplateColumn T="ApprovalRow" Title="@L.T("وقت الطلب")" SortBy="r => r.RequestedAt">
+                <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Time(context.Item.RequestedAt)</bdi></CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="ApprovalRow" TProperty="string" Property="r => r.Description ?? string.Empty" Title="@L.T("بيان الطلب")" />
+        </Columns>
+    </EntityGrid>
+
+    @if (picked is not null)
+    {
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudText Typo="Typo.h6" Class="mb-2">@picked.RequestNumber — @TypeName(picked.DocType)</MudText>
+            <dl class="erp-info-list mb-3">
+                <dt>@L.T("مبلغ الطلب")</dt><dd><MoneyText Value="picked.Amount" ShowCurrency="true" /></dd>
+                @if (picked.DocType == "DISCOUNT")
+                {
+                    <dt>@L.T("نسبة الخصم")</dt><dd><bdi class="erp-num" dir="ltr">@picked.DiscountPercent.ToString("0.0%", System.Globalization.CultureInfo.InvariantCulture)</bdi></dd>
+                }
+                @if (!string.IsNullOrEmpty(picked.UsedDocNumber))
+                {
+                    <dt>@L.T("استُعمل في")</dt><dd>@picked.UsedDocNumber</dd>
+                }
+            </dl>
+            <EntityGrid T="ApprovalStepRow" Items="steps" Title="@L.T("مستويات الطلب")" Filterable="false" ShowPager="false" Class="mb-3">
+                <Columns>
+                    <PropertyColumn T="ApprovalStepRow" TProperty="int" Property="s => s.LevelNo" Title="@L.T("المستوى")" />
+                    <PropertyColumn T="ApprovalStepRow" TProperty="string" Property="s => s.RoleName" Title="@L.T("دور المعتمِد")" />
+                    <TemplateColumn T="ApprovalStepRow" Title="@L.T("القرار")">
+                        <CellTemplate><StatusChip Status="@context.Item.Decision" Text="@StatusName(context.Item.Decision)" Color="@StatusColor(context.Item.Decision)" /></CellTemplate>
+                    </TemplateColumn>
+                    <PropertyColumn T="ApprovalStepRow" TProperty="string" Property="s => s.DeciderName ?? string.Empty" Title="@L.T("قرره")" />
+                    <TemplateColumn T="ApprovalStepRow" Title="@L.T("وقت القرار")">
+                        <CellTemplate><bdi class="erp-num erp-nowrap" dir="ltr">@Time(context.Item.DecidedAt)</bdi></CellTemplate>
+                    </TemplateColumn>
+                    <PropertyColumn T="ApprovalStepRow" TProperty="string" Property="s => s.Comment ?? string.Empty" Title="@L.T("تعليق المعتمِد")" />
+                </Columns>
+            </EntityGrid>
+            <MudTextField T="string" @bind-Value="comment" Label="@L.T("التعليق (سبب الرفض لازم)")" Variant="Variant.Outlined"
+                          Margin="Margin.Dense" Class="mb-3" MaxLength="255" />
+            <div class="d-flex gap-3 flex-wrap">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Verified" Disabled="busy"
+                           OnClick="() => Decide(true)">@L.T("اعتماد")</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Block" Disabled="busy"
+                           OnClick="() => Decide(false)">@L.T("رفض")</MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Cancel" Disabled="busy"
+                           OnClick="Cancel">@L.T("إلغاء الطلب")</MudButton>
+            </div>
+        </MudPaper>
+    }
+
+    @if (canManage)
+    {
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudText Typo="Typo.h6" Class="mb-3">@L.T("مستويات الاعتماد")</MudText>
+            <MudGrid Spacing="3">
+                <MudItem xs="12" sm="6" md="2">
+                    <MudSelect T="string" @bind-Value="ruleType" Label="@L.T("النوع *")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                        @foreach (var t in ApprovalService.DocTypes)
+                        {
+                            <MudSelectItem T="string" Value="@t">@TypeName(t)</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="6" sm="3" md="1">
+                    <MudNumericField T="int" @bind-Value="level" Label="@L.T("المستوى *")" Variant="Variant.Outlined" Margin="Margin.Dense" Min="1" Max="9" />
+                </MudItem>
+                <MudItem xs="6" sm="3" md="2">
+                    <MudNumericField T="decimal" @bind-Value="minAmount" Label="@L.T("يلزم من مبلغ")" Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" />
+                </MudItem>
+                <MudItem xs="12" sm="6" md="2">
+                    <MudSelect T="int" @bind-Value="roleId" Label="@L.T("دور المعتمِد *")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                        <MudSelectItem T="int" Value="0">&nbsp;</MudSelectItem>
+                        @foreach (var r in roles)
+                        {
+                            <MudSelectItem T="int" Value="@r.Id">@r.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="6" sm="3" md="1">
+                    <MudCheckBox T="bool" @bind-Value="ruleActive" Label="@L.T("نشط")" />
+                </MudItem>
+                <MudItem xs="12" sm="9" md="4">
+                    <MudTextField T="string" @bind-Value="ruleNotes" Label="@L.T("ملاحظات")" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="100" />
+                </MudItem>
+            </MudGrid>
+            <div class="d-flex gap-3 flex-wrap mt-3 mb-3">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Add" OnClick="NewRule">@L.T("جديد")</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" Disabled="busy"
+                           OnClick="SaveRule">@L.T("حفظ المستوى")</MudButton>
+                @if (ruleId > 0)
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" Disabled="busy"
+                               OnClick="DeleteRule">@L.T("حذف")</MudButton>
+                }
+            </div>
+            <EntityGrid T="ApprovalRuleRow" Items="rules" Filterable="false" ShowPager="false" RowClick="r => PickRule(r)"
+                        RowClass="RuleRowClass" EmptyText="@L.T("لا توجد مستويات: لا يحتاج شيء اعتمادًا")">
+                <Columns>
+                    <TemplateColumn T="ApprovalRuleRow" Title="@L.T("نوع الاعتماد")">
+                        <CellTemplate>@TypeName(context.Item.DocType)</CellTemplate>
+                    </TemplateColumn>
+                    <PropertyColumn T="ApprovalRuleRow" TProperty="int" Property="r => r.LevelNo" Title="@L.T("المستوى")" />
+                    <TemplateColumn T="ApprovalRuleRow" Title="@L.T("يلزم من مبلغ")" HeaderClass="erp-num" CellClass="erp-num">
+                        <CellTemplate><MoneyText Value="context.Item.MinAmount" /></CellTemplate>
+                    </TemplateColumn>
+                    <PropertyColumn T="ApprovalRuleRow" TProperty="string" Property="r => r.RoleName" Title="@L.T("دور المعتمِد")" />
+                    <TemplateColumn T="ApprovalRuleRow" Title="@L.T("نشط")">
+                        <CellTemplate>@(context.Item.IsActive ? L.T("نعم") : L.T("لا"))</CellTemplate>
+                    </TemplateColumn>
+                    <PropertyColumn T="ApprovalRuleRow" TProperty="string" Property="r => r.Notes ?? string.Empty" Title="@L.T("ملاحظات المستوى")" />
+                </Columns>
+            </EntityGrid>
+        </MudPaper>
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, canManage;
+    private string denied = "", message = "", view = "TODO";
+    private Severity severity = Severity.Info;
+    private int waitingCount;
+    private List<ApprovalRow> requests = [];
+    private List<ApprovalStepRow> steps = [];
+    private List<ApprovalRuleRow> rules = [];
+    private List<(int Id, string Name)> roles = [];
+    private ApprovalRow? picked;
+    private string? comment, ruleNotes;
+    private string? ruleType;
+    private int ruleId, level = 1, roleId;
+    private decimal minAmount;
+    private bool ruleActive = true;
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Approvals.OpenProblemAsync(EmployeeId);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (allowed)
+        {
+            canManage = await Approvals.CanManageAsync(EmployeeId);
+            waitingCount = await Approvals.WaitingCountAsync(EmployeeId);
+            view = waitingCount > 0 ? "TODO" : "MINE";
+            roles = await Approvals.RolesAsync(L.English);
+            await Load();
+        }
+    }
+
+    private async Task Load()
+    {
+        requests = await Approvals.RequestsAsync(EmployeeId, view, L.English);
+        waitingCount = await Approvals.WaitingCountAsync(EmployeeId);
+        if (picked is not null)
+        {
+            picked = requests.FirstOrDefault(r => r.RequestID == picked.RequestID);
+            steps = picked is null ? [] : await Approvals.StepsAsync(picked.RequestID, L.English);
+        }
+        if (canManage)
+        {
+            rules = await Approvals.RulesAsync(L.English);
+        }
+    }
+
+    private async Task ViewChanged(string v)
+    {
+        view = v;
+        picked = null;
+        await Load();
+    }
+
+    private static string Time(DateTime? d) => d is null ? "" : d.Value.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The names of ApprovalListQuery / ApprovalRuleQuery.</summary>
+    private string TypeName(string t) => t switch
+    {
+        "PURCHASE_ORDER" => L.T("أمر شراء"),
+        "DISCOUNT" => L.T("خصم"),
+        _ => L.T("مصروف"),
+    };
+
+    private string StatusName(string s) => s switch
+    {
+        "PENDING" => L.T("معلّق"),
+        "APPROVED" => L.T("معتمد"),
+        "REJECTED" => L.T("مرفوض"),
+        "CANCELLED" => L.T("ملغى"),
+        _ => L.T("مستعمل"),
+    };
+
+    private static Color StatusColor(string s) => s switch
+    {
+        "PENDING" => Color.Warning,
+        "APPROVED" => Color.Success,
+        "REJECTED" or "CANCELLED" => Color.Error,
+        _ => Color.Info,
+    };
+
+    private string RequestRowClass(ApprovalRow r, int _) => r.RequestID == picked?.RequestID ? "erp-row-selected" : "";
+
+    private string RuleRowClass(ApprovalRuleRow r, int _) => r.RuleID == ruleId ? "erp-row-selected" : "";
+
+    private async Task Pick(ApprovalRow r)
+    {
+        picked = r;
+        comment = null;
+        steps = await Approvals.StepsAsync(r.RequestID, L.English);
+    }
+
+    private void Show(StockResult r, string done)
+    {
+        message = r.Status == SaveStatus.Saved ? done : r.Message;
+        severity = r.Status == SaveStatus.Saved ? Severity.Success : Severity.Error;
+    }
+
+    private async Task Act(Func<ActingUser, Task<StockResult>> action, string done)
+    {
+        busy = true;
+        message = "";
+        try
+        {
+            var r = await action(UserInfo.Acting(user));
+            Show(r, done);
+            if (r.Status == SaveStatus.Saved)
+            {
+                await Load();
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private Task Decide(bool approve) =>
+        Act(u => Approvals.DecideAsync(u, picked!.RequestID, approve, comment), approve ? L.T("اعتُمد المستوى.") : L.T("رُفض الطلب."));
+
+    private async Task Cancel()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الطلب"), L.T("إلغاء طلب الاعتماد المختار؟"), L.T("إلغاء الطلب")))
+        {
+            await Act(u => Approvals.CancelAsync(u, picked!.RequestID), L.T("أُلغي الطلب."));
+        }
+    }
+
+    private void NewRule()
+    {
+        ruleId = 0;
+        ruleType = null;
+        level = 1;
+        minAmount = 0;
+        roleId = 0;
+        ruleActive = true;
+        ruleNotes = null;
+    }
+
+    private void PickRule(ApprovalRuleRow r)
+    {
+        ruleId = r.RuleID;
+        ruleType = r.DocType;
+        level = r.LevelNo;
+        minAmount = r.MinAmount;
+        roleId = r.RoleID;
+        ruleActive = r.IsActive;
+        ruleNotes = r.Notes;
+    }
+
+    private async Task SaveRule()
+    {
+        int id = ruleId;
+        await Act(u => Approvals.SaveRuleAsync(u, id, new ApprovalRuleRequest(ruleType, level, minAmount, roleId, ruleActive, ruleNotes)),
+                  L.T("حُفظ المستوى."));
+        if (severity == Severity.Success)
+        {
+            NewRule();
+        }
+    }
+
+    private async Task DeleteRule()
+    {
+        if (await ConfirmDialog.AskAsync(Dialogs, L.T("حذف"), L.T("حذف مستوى الاعتماد المختار؟ الطلبات السابقة تبقى بمستوياتها."), L.T("حذف")))
+        {
+            int id = ruleId;
+            await Act(u => Approvals.DeleteRuleAsync(u, id), L.T("حُذف المستوى."));
+            NewRule();
+        }
+    }
+}

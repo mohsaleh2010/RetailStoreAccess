@@ -14,6 +14,8 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "يوم كل موظف: حاضر بوقتي الحضور والانصراف، أو غائب، أو إجازة", "The day of each employee. Present with check-in and check-out, absent or on leave"
+    LangAdd "أُلغي المستند لدى المصلحة. سجّل مرتجعًا في البرنامج إن لزم", "The document was cancelled at the Tax Authority. Record a return in the program if needed"
     LangAdd "ابحث بالاسم أو الكود أو الباركود أو رقم الفاتورة أو الجوال", "Search by name, code, barcode, invoice number or mobile"
     LangAdd "اربط هذا الجهاز بالخادم بزر «التشغيل على الخادم» بدل النقل", "Link this PC to the server with Run on the server instead of a transfer"
     LangAdd "الحساب الرئيسي يجب أن يكون حسابًا تجميعيًا (لا يقبل القيود", "The main account must be a summary account (it takes no entries"
@@ -132,11 +134,11 @@ Private Sub D2_1()
     LangAdd "للأمر إذن استلام لم يُرحَّل. افتحه من «أذونات الأمر", "The order has a receipt note not posted. Open it from Order notes"
     LangAdd "للسيارة تحويل مسودة لم يُرسَل. أرسله أو احذفه أولًا", "The van has a draft transfer not sent. Send it or delete it first"
     LangAdd "لم تُعمل نسخة احتياطية اليوم. هل تريد عمل نسخة الآن", "No backup was made today. Do you want to make a backup now"
-    LangAdd "منصة فاتورة ترد عند الإرسال، فلا حاجة لتحديث الحالة", "Fatoora answers when a document is sent, there is no status to refresh"
-    LangAdd "هذا الصنف مقاس أو لون لموديل آخر: اختر الموديل نفسه", "This product is a size or colour of another model: choose the model itself"
 End Sub
 
 Private Sub D2_2()
+    LangAdd "منصة فاتورة ترد عند الإرسال، فلا حاجة لتحديث الحالة", "Fatoora answers when a document is sent, there is no status to refresh"
+    LangAdd "هذا الصنف مقاس أو لون لموديل آخر: اختر الموديل نفسه", "This product is a size or colour of another model: choose the model itself"
     LangAdd "هل تريد إلغاء الفاتورة الحالية والبدء بفاتورة جديدة", "Do you want to cancel the current invoice and start a new one"
     LangAdd "اختر فاتورة الشراء ثم حدد الكميات التي تعود للمورد", "Choose the purchase invoice, then set the quantities going back to the supplier"
     LangAdd "اشتراكات التأمينات الاجتماعية (حصة الموظف والمنشأة", "Social insurance contributions (employee and employer shares"
@@ -212,6 +214,7 @@ Private Sub D2_2()
     LangAdd "قاعدة الخادم فيها البيانات الفعلية للبرنامج منذ", "The server database holds the real data of the program since"
     LangAdd "لا توجد وثائق ولا عقود منتهية أو قريبة الانتهاء", "No documents or contracts expired or expiring soon"
     LangAdd "لطابعة الملصقات، وأكثر لورق A4 فيه أعمدة ملصقات", "for a label printer, and more for A4 paper with columns of labels"
+    LangAdd "يلغي الطلب صاحبه أو من يملك صلاحية سير الاعتماد", "A request is cancelled by its requester or by a user with the approval workflow permission"
     LangAdd "أولًا: رصيده المرحَّل قد يعتمد على هذا الإقرار", "first: its carried balance may depend on this return"
     LangAdd "أُنشئت الموازنة بسطر لكل حساب إيرادات ومصروفات", "The budget was created with a line for each revenue and expense account"
     LangAdd "إنشاء كل المصروفات المتكررة المستحقة حتى اليوم", "Create all recurring expenses due up to today"
@@ -254,12 +257,12 @@ Private Sub D2_2()
     LangAdd "بعد الحفظ عيّن كلمة المرور من زر «كلمة المرور", "After saving, set the password with the button Password"
     LangAdd "رصيد الحساب في البنك عند بدء استخدام البرنامج", "The account balance in the bank when the program is first used"
     LangAdd "رُحِّلت تكاليف الاستيراد ووُزِّعت على الأصناف", "The landed costs were posted and spread over the items"
-    LangAdd "كل مبيعات الأصناف المتتبعة أُخذت من تشغيلاتها", "Every sale of the tracked products was taken from its batches"
-    LangAdd "لا تملك صلاحية الإضافة في شاشة البيع بالتقسيط", "You may not add in the instalment sales screen"
-    LangAdd "لا تملك صلاحية الفترات المالية (إقفال الفترات", "You do not have the permission for the fiscal periods (period closing"
 End Sub
 
 Private Sub D2_3()
+    LangAdd "كل مبيعات الأصناف المتتبعة أُخذت من تشغيلاتها", "Every sale of the tracked products was taken from its batches"
+    LangAdd "لا تملك صلاحية الإضافة في شاشة البيع بالتقسيط", "You may not add in the instalment sales screen"
+    LangAdd "لا تملك صلاحية الفترات المالية (إقفال الفترات", "You do not have the permission for the fiscal periods (period closing"
     LangAdd "لا تملك هذه الصلاحية في شاشة عمولات المندوبين", "You do not have this permission in the sales rep commissions screen"
     LangAdd "لا توجد تشغيلات منتهية لها رصيد في هذا المخزن", "No expired batch has a quantity in this warehouse"
     LangAdd "لا توجد حركة لهذا الصنف في الاختيارات المحددة", "No movement of this item for the selected choices"
@@ -288,6 +291,7 @@ Private Sub D2_3()
     LangAdd "مسودة أمر شراء. راجع الكميات ثم اعتمد كل أمر", "draft purchase orders. Check the quantities then approve each order"
     LangAdd "نسبة الخصم: أقل كمية في السطر بالوحدة الصغرى", "Discount percent: the minimum line quantity in the smallest unit"
     LangAdd "يومية الصندوق التفصيلية (صفحة لكل صندوق ويوم", "Detailed cash box day book (a page per box and day"
+    LangAdd "يُلغى الطلب المعلّق، أو المعتمد قبل استعماله", "Only a pending request, or an approved one before it is used, can be cancelled"
     LangAdd "إلغاء التحويل وإعادة المبلغ للصندوق المرسِل", "Cancel the transfer and return the amount to the sending box"
     LangAdd "إلغاء الطلبية؟ يُلغى حجز ما لم يُسلَّم منها", "Cancel the order? What was not delivered is no longer reserved"
     LangAdd "اتركه فارغًا للطباعة على الطابعة الافتراضية", "Leave it empty to print on the default printer"
@@ -359,9 +363,4 @@ Private Sub D2_3()
     LangAdd "تم ضبط وضع التطوير: كل أدوات Access ظاهرة", "Developer mode is set: all the Access tools are shown"
     LangAdd "تُحذف الزيارة التي لم تُسجَّل نتيجتها فقط", "Only a visit without a recorded result can be deleted"
     LangAdd "تُحذف المسودة فقط. ألغِ ترحيل الإذن أولًا", "Only a draft can be deleted. Unpost the note first"
-    LangAdd "تُحذف المسودة فقط. ألغِ ترحيل السند أولًا", "Only a draft is deleted. Unpost the voucher first"
-    LangAdd "سطر في الإذن لا يطابق سطرًا في أمر الشراء", "A note line does not match a line of the purchase order"
-    LangAdd "سطر في الإذن لا يطابق صنف سطره في الطلبية", "A note line does not match the product of its order line"
-    LangAdd "شجرة الحسابات: الحسابات الرئيسية والفرعية", "Account tree: main and sub-accounts"
-    LangAdd "طلبيات العملاء المفتوحة: الباقي بلا تسليم", "Open customer orders: what is left to deliver"
 End Sub

@@ -18,6 +18,36 @@ Public Sub LangData5()
 End Sub
 
 Private Sub D5_1()
+    LangAdd "ÇÎÊÑ İÇÊæÑÉ ÔÑÇÁ ÃæáğÇ", "Choose a purchase invoice first"
+    LangAdd "ÇÎÊÑ İÊÑÉ áÇ ÅŞÑÇÑ áåÇ", "Choose a period without a return"
+    LangAdd "ÇÎÊÑ ãáİ ÇáãİÊÇÍ ÇáÎÇÕ", "Choose the private key file"
+    LangAdd "ÇÎÊÑ ãäÊÌğÇ ãä ÇáŞÇÆãÉ", "Choose a product from the list"
+    LangAdd "ÇÓÊÑÏÇÏ äŞÏí ãä ÇáãæÑÏ", "Cash refund from the supplier"
+    LangAdd "ÇÓÊÚÇÏÉ ÇáäÓÎÉ ÇáãÍÏÏÉ", "Restore the selected backup"
+    LangAdd "ÇÓÊõáãÊ ßá ÃÕäÇİ ÇáÃãÑ", "All products of the order were received"
+    LangAdd "ÇÓã ÇáÚãáÉ ÈÇáÅäÌáíÒíÉ", "Currency name in English"
+    LangAdd "ÇÓã ÇáãÍá ãä ÇáÅÚÏÇÏÇÊ", "Store name from the settings"
+    LangAdd "ÇÓã äæÚ ÇáãÕÑæİ ÇáÌÏíÏ", "Name of the new expense type"
+    LangAdd "ÇßÊÈ ÊÇÑíÎ ÅäåÇÁ ÇáÚŞÏ", "Enter the end date of the contract"
+    LangAdd "ÇßÊÈ ÊÇÑíÎ ÈÏÇíÉ ÇáÚŞÏ", "Enter the start date of the contract"
+    LangAdd "ÇáÅĞä áã íÚÏ ãõÑÍóøáğÇ", "The note is no longer posted"
+    LangAdd "ÇáÈÇÑßæÏ Ãæ ßæÏ ÇáãäÊÌ", "Barcode or product code"
+    LangAdd "ÇáÈÇŞí İí ÇáÓíÇÑÉ ÇáÂä", "Left in the van now"
+    LangAdd "ÇáÈÇŞí ãä ÃŞÓÇØ ÇáÌÏæá", "What is left of the plan instalments is"
+    LangAdd "ÇáÈäß (ÇáÊÍÕíá / ÇáÕÑİ", "Bank (collection / payment"
+    LangAdd "ÇáÊÔÛíá ÇáÊáŞÇÆí ãÊæŞİ", "automatic run off"
+    LangAdd "ÇáÍÓÇÈÇÊ: ãÌãæÚ ÇáÏÇÆä", "Accounts: total credit"
+    LangAdd "ÇáÍÓÇÈÇÊ: ãÌãæÚ ÇáãÏíä", "Accounts: total debit"
+    LangAdd "ÇáÓäÉ / ÇáİÊÑÉ ÇáãÇáíÉ", "Fiscal year / period"
+    LangAdd "ÇáÔÑæØ (ÇáÏİÚ æÇáÊÓáíã", "Terms (payment and delivery"
+    LangAdd "ÇáÖÑíÈÉ (ÈÚãáÉ ÇáãÓÊäÏ", "VAT (in the document currency"
+    LangAdd "ÇáÚãáÇÊ æÃÓÚÇÑ ÇáÊÍæíá", "Currencies and exchange rates"
+    LangAdd "ÇáßãíÉ ÇáãØáæÈ ÊÌãíÚåÇ", "Quantity to assemble"
+    LangAdd "Çááæä ÃØæá ãä 30 ÍÑİğÇ", "A colour is longer than 30 characters"
+    LangAdd "ÇáãÓÇİÉ Èíä ÇáÕİæİ (ãã", "Space between rows (mm"
+    LangAdd "ÇáäŞÏíÉ ÇáİÚáíÉ ÈÇáÚÏø", "Actual cash counted"
+    LangAdd "ÈÖÇÚÉ ãÓÊáãÉ áã ÊõİæÊÑ", "Goods received not invoiced"
+    LangAdd "ÈáÇ ÊæŞíÚ¡ ááÊÌÑÈÉ İŞØ", "unsigned, for testing only"
     LangAdd "Èíä ßÔİ ÇáÈäß æÇáÏİÇÊÑ", "between the bank statement and the books"
     LangAdd "ÊÇÑíÎ ÇáÅäÊÇÌ (ÇÎÊíÇÑí", "Production date (optional"
     LangAdd "ÊÇÑíÎ ÇáÍÑßÉ ÈÚÏ Çáíæã", "The date of the move is after today"
@@ -29,6 +59,7 @@ Private Sub D5_1()
     LangAdd "ÊÓæíÉ / ãÓÍæÈÇÊ ÇáãÇáß", "Settlement / owner drawings"
     LangAdd "ÊÚĞÑ ÅäÔÇÁ ÅĞä ÇáÊÓáíã", "Could not create the delivery note"
     LangAdd "ÊÚĞÑ ÅäÔÇÁ ŞíÏ ÇáÊÓæíÉ", "The settlement entry could not be created"
+    LangAdd "ÊÚĞÑ ÇÚÊãÇÏ ÃãÑ ÇáÔÑÇÁ", "The purchase order could not be approved"
     LangAdd "ÊÚĞÑ ÊÑÍíá ÃãÑ ÇáÊÌãíÚ", "Could not post the assembly order"
     LangAdd "ÊÚĞÑ ÍİÙ İÇÊæÑÉ ÇáÔÑÇÁ", "Could not save the purchase invoice"
     LangAdd "ÊÚĞøÑ ÍĞİ ÌÏæá ÇáÃŞÓÇØ", "Could not delete the instalment plan"
@@ -107,6 +138,9 @@ Private Sub D5_1()
     LangAdd "ÇáÔíß áíÓ ÊÍÊ ÇáÊÍÕíá", "The cheque is not under collection"
     LangAdd "ÇáÖÑíÈÉ áÇ Êßæä ÓÇáÈÉ", "The VAT cannot be negative"
     LangAdd "ÇáØáÈíÉ (ÇáÃÍÏË ÃæáğÇ", "Order (newest first"
+End Sub
+
+Private Sub D5_2()
     LangAdd "ÇáŞíãÉ ÇáÏİÊÑíÉ ŞÈáåÇ", "Book value before"
     LangAdd "ÇáãÈÇáÛ áÇ Êßæä ÓÇáÈÉ", "Amounts are never negative"
     LangAdd "ÇáãÈáÛ (ÈÚãáÉ ÇáãÓÊäÏ", "Amount (in the document currency"
@@ -138,9 +172,6 @@ Private Sub D5_1()
     LangAdd "ÑÕíÏ ÓíÇÑÇÊ ÇáãäÏæÈíä", "Stock in the rep vans"
     LangAdd "ÑŞã ÊÓáÓáí İí ÇáãÎÒæä", "serial numbers recorded in stock"
     LangAdd "ÓÇÑí ÍÊì» áíÓ ÊÇÑíÎğÇ", "Valid until is not a date"
-End Sub
-
-Private Sub D5_2()
     LangAdd "ÓäÏÇÊ ÇáÕÑİ æÇáÇÓÊáÇã", "Issue and receipt vouchers"
     LangAdd "ÔÑÇÆÍ ÖÑíÈÉ ßÓÈ ÇáÚãá", "Salary tax brackets"
     LangAdd "ÔíßÇÊ ÕÇÏÑÉ (ááãæÑÏíä", "Issued cheques (to suppliers"
@@ -230,6 +261,9 @@ Private Sub D5_2()
     LangAdd "ÊæÌÏ İÊÑÉ ÈåĞÇ ÇáÇÓã", "A period with this name exists"
     LangAdd "ÍÊì ÊõÛáŞ åĞå ÇáÔÇÔÉ", "until this screen is closed"
     LangAdd "ÍĞİ ÇáÃÕá æŞíÏ ÔÑÇÆå", "Delete the asset and its purchase entry"
+End Sub
+
+Private Sub D5_3()
     LangAdd "ÍĞİ ÇáæËíŞÉ ÇáãÎÊÇÑÉ", "Delete the chosen document"
     LangAdd "ÍĞİ ãÓæÏÉ ÃãÑ ÇáÔÑÇÁ", "Delete the purchase order draft"
     LangAdd "ÍÓÇÈ ÃÓÇÓí İí ÇáäÙÇã", "A system account"
@@ -261,9 +295,6 @@ Private Sub D5_2()
     LangAdd "áÇ ÊæÌÏ İÇÊæÑÉ ÓÇÈŞÉ", "There is no previous invoice"
     LangAdd "áÇ ÊæÌÏ ãäÊÌÇÊ ÑÇßÏÉ", "There are no slow-moving products"
     LangAdd "áÇ íÑÏ ÎÇÏã ÇáÈíÇäÇÊ", "The data server does not answer"
-End Sub
-
-Private Sub D5_3()
     LangAdd "ááÃÕá ÅåáÇß ãÓÌá ÍÊì", "The asset has depreciation recorded up to"
     LangAdd "ááÊÍæíá ÇáÈäßíº İÇÑÛ", "for a bank transfer, empty"
     LangAdd "áã ÊÓÌøá ÍÖæÑß Çáíæã", "You have not checked in today"
@@ -353,6 +384,9 @@ Private Sub D5_3()
     LangAdd "ÚÏÏ ÇáÎÇäÇÊ ÇáÚÔÑíÉ", "Decimal places"
     LangAdd "İÇÊæÑÉ ÖÑíÈíÉ ãÈÓØÉ", "Simplified tax invoice"
     LangAdd "ŞØÚÉ ãä ÑÕíÏ ÇáãÎÒä", "pieces from the warehouse stock"
+End Sub
+
+Private Sub D5_4()
     LangAdd "ŞíÏ ÚßÓí ÌÏíÏ ááŞíÏ", "New reversing entry for the entry"
     LangAdd "ßáãÉ ÇáãÑæÑ ÇáÌÏíÏÉ", "New password"
     LangAdd "ßáãÉ ÇáãÑæÑ ÇáÍÇáíÉ", "Current password"
@@ -384,9 +418,6 @@ Private Sub D5_3()
     LangAdd "ÇÎÊÑ ÇáÕäİ æÇáæÍÏÉ", "Choose the product and the unit"
     LangAdd "ÇÎÊÑ ØÑíŞÉ ÇáÅåáÇß", "Choose the depreciation method"
     LangAdd "ÇÎÊÑ İÇÊæÑÉ ÇáÔÑÇÁ", "Choose the purchase invoice"
-End Sub
-
-Private Sub D5_4()
     LangAdd "ÇÎÊÑ ãäÏæÈğÇ äÔØğÇ", "Choose an active rep"
     LangAdd "ÇÓÊáÇã ÊÍæíá ãÎÒäí", "Stock transfer received"
     LangAdd "ÇÓã ÇáÈäß / ÇáÍÓÇÈ", "Bank / account name"
@@ -476,6 +507,9 @@ Private Sub D5_4()
     LangAdd "áäÇ İí ÇáÈäß¡ ÓÇáÈ", "money in the bank, negative"
     LangAdd "ãÊæÓØ İÊÑÉ ÇáÊÍÕíá", "Average collection period"
     LangAdd "ãËÇá: ÇáäÎÈÉ. İÇÑÛ", "Example: Elite. Empty"
+End Sub
+
+Private Sub D5_5()
     LangAdd "ãÌãæÚ ÇáÃÑÕÏÉ (ÕİÑ", "Total of the balances (zero"
     LangAdd "ãÑÊÌÚ ÈíÚ (ÑÏ äŞÏí", "Sales return (cash refund"
     LangAdd "ãÓÊÍŞÉ ÎáÇá 7 ÃíÇã", "Due within 7 days"
@@ -501,15 +535,13 @@ Private Sub D5_4()
     LangAdd "ÅÖÇİÉ ßá ÇáÍÓÇÈÇÊ", "Add all accounts"
     LangAdd "ÇÎÊÑ ÊÇÑíÎğÇ ÈÚÏå", "Choose a date after it"
     LangAdd "ÇÎÊÑ ÌÏæá ÇáÃŞÓÇØ", "Choose the instalment plan"
+    LangAdd "ÇÎÊÑ ÏæÑ ÇáãÚÊãöÏ", "Choose the approver role"
     LangAdd "ÇÎÊÑ İÇÊæÑÉ ÇáÈíÚ", "Choose the sales invoice"
     LangAdd "ÇÑÊİÇÚ ÇáãáÕŞ (ãã", "Label height (mm"
     LangAdd "ÇÖÛØ áÚÑÖ ÇáÊŞÑíÑ", "Click to show the report"
     LangAdd "ÇßÊÈ ÇÓã ÇáãÓÊÎÏã", "Type the user name"
     LangAdd "ÇßÊÈ ÇáäÓÈ ÇáËáÇË", "Type the three rates"
     LangAdd "ÇßÊÈ ÊÇÑíÎ ÇáÍÑßÉ", "Type the date of the move"
-End Sub
-
-Private Sub D5_5()
     LangAdd "ÇßÊÈ ÑŞã ÇáÊÔÛíáÉ", "Enter the batch number"
     LangAdd "ÇßÊÈ ŞíãÉ ÇáÈØÇŞÉ", "Type the value of the card"
     LangAdd "ÇáÃÑŞÇã ÇáÊÓáÓáíÉ", "Serial numbers"
@@ -598,6 +630,9 @@ Private Sub D5_5()
     LangAdd "ÕÏÑÊ İÇÊæÑÉ ÇáÈíÚ", "Sales invoice issued"
     LangAdd "ÛíÑ ãÓÌá ÈÇáÖÑíÈÉ", "Not registered for VAT"
     LangAdd "İÇÊæÑÉ ÇáãæÑÏ ÑŞã", "Supplier invoice number"
+End Sub
+
+Private Sub D5_6()
     LangAdd "ŞÓØ ÇáÓáİÉ ÇáÔåÑí", "Monthly advance installment"
     LangAdd "ßá ÇáÌÏÇæá ãØÇÈŞÉ", "All the tables match"
     LangAdd "áÇ ÊæÌÏ ÔåÇÏÉ ÈÚÏ", "No certificate yet"
@@ -630,9 +665,6 @@ Private Sub D5_5()
     LangAdd "ÅŞİÇá ÇáİÊÑÉ ÍÊì", "Close the period up to"
     LangAdd "Åáì Èäß (ÇáÊÍæíá", "To bank (transfer"
     LangAdd "Åáì ãÑßÒ ÇáÊßáİÉ", "To cost centre"
-End Sub
-
-Private Sub D5_6()
     LangAdd "ÅäÔÇÁ ãÓíÑ ÇáÔåÑ", "Create the run of the month"
     LangAdd "ÇÍİÙ ÇáÓÌá ÃæáğÇ", "Save the record first"
     LangAdd "ÇÍİÙ ÇáÕäİ ÃæáğÇ", "Save the product first"
@@ -655,6 +687,7 @@ Private Sub D5_6()
     LangAdd "ÇáÃÕá ÛíÑ ãÓÊÈÚÏ", "The asset is not disposed"
     LangAdd "ÇáÃŞÓÇØ ÇáãÊÃÎÑÉ", "Late instalments"
     LangAdd "ÇáÇÓÊÍŞÇŞ ÇáÊÇáí", "Next due date"
+    LangAdd "ÇáÇÚÊãÇÏÇÊ: íæÌÏ", "Approvals. There are"
     LangAdd "ÇáÈÇÑßæÏ ÇáãØÈæÚ", "Printed barcode"
     LangAdd "ÇáÈÇÑßæÏ æÇáäÕæÕ", "Barcode and texts"
     LangAdd "ÇáÈÏáÇÊ æÇáÅÖÇİí", "Allowances and overtime"
@@ -684,6 +717,7 @@ Private Sub D5_6()
     LangAdd "ÇáãÍãóøá ááÓíÇÑÉ", "Loaded into the van"
     LangAdd "ÇáãÎÒæä íßİí äÍæ", "The stock is enough for about"
     LangAdd "ÇáãÑßÒ ÇáÇİÊÑÇÖí", "Default center"
+    LangAdd "ÇáãÓÊæì ãä 1 Åáì", "The level is from 1 to"
     LangAdd "ÇáãÓáóøã ááÎÒíäÉ", "Handed to the treasury"
     LangAdd "ÇáãÓíÑ ÛíÑ ãÕÑæİ", "The run is not paid"
     LangAdd "ÇáãÓíÑ áíÓ ãÓæÏÉ", "The run is not a draft"
@@ -719,6 +753,9 @@ Private Sub D5_6()
     LangAdd "ÊæÌÏ ãæÇÒäÉ áÓäÉ", "A budget for the year"
     LangAdd "ÊæÒíÚ Úáì ÇáÃÔåÑ", "Spread over the months"
     LangAdd "ÌÒÁğÇ ãä ÇáÓßÑÈÊ", "parts of the script"
+End Sub
+
+Private Sub D5_7()
     LangAdd "ÍĞİ ãÓæÏÉ ÇáãÓíÑ", "Delete the draft of the run"
     LangAdd "ÍÑßÉ ÈäßíÉ ÌÏíÏÉ", "New bank transaction"
     LangAdd "ÎÕã Úáì ÇáİÇÊæÑÉ", "Invoice discount"
@@ -727,48 +764,4 @@ Private Sub D5_6()
     LangAdd "ÑÕíÏ ÇáãäÊÌ ÓÇáÈ", "The product balance is negative"
     LangAdd "ÑÕíÏ ÏÇÆä ãÑÍóøá", "Carried credit balance"
     LangAdd "ÑŞã Ãæ ÇÓã ÇáÓÌá", "Number or name of the record"
-    LangAdd "ÑŞã İÇÊæÑÉ ÇáÈíÚ", "Sales invoice number"
-    LangAdd "ÒíÇÏÉ İí ÇáÕäÏæŞ", "Overage in the box"
-    LangAdd "ÒíÇÑÇÊ ÇáãäÏæÈíä", "Rep visits"
-    LangAdd "ÓÚÑ ÇáÍÌã ÇáßÈíÑ", "Large size price"
-    LangAdd "ÓáİÉ Úáì ÇáãäÏæÈ", "advance on the rep"
-    LangAdd "ÓõÌöøáÊ ÇáÊÔÛíáÉ", "The batch was recorded"
-    LangAdd "ÕÇİí ÎÓÇÑÉ ÇáÓäÉ", "Net loss of the year"
-    LangAdd "ØÈÇÚÉ ßÔİ ÇáÍÓÇÈ", "Print the statement"
-    LangAdd "ÚÇÏ ÇáãÓíÑ ãÓæÏÉ", "The run is a draft again"
-    LangAdd "ÚãáíÇÊ ÇáãÓÊäÏÇÊ", "Document transactions"
-    LangAdd "ÚãæáÇÊ ÇáãäÏæÈíä", "Sales rep commissions"
-    LangAdd "Úä İÇÊæÑÉ ÇáÔÑÇÁ", "for the purchase invoice"
-    LangAdd "ÛíÑ ãÓãæÍ ÈÇáÂÌá", "Credit not allowed"
-    LangAdd "ßãíÉ ÅÚÇÏÉ ÇáØáÈ", "Reorder quantity"
-    LangAdd "áÌåÇÒ äŞØÉ ÇáÈíÚ", "of the POS device"
-    LangAdd "áã íõŞÈá ÇáãÓÊäÏ", "The document was not accepted"
-    LangAdd "áã íõáÛó ÇáãÓÊäÏ", "The document was not cancelled"
-    LangAdd "ãÌãÚ ÅåáÇß ÇáÃÕá", "Accumulated depreciation of the asset"
-    LangAdd "ãÍÇßÇÉ (ÇáÓÚæÏíÉ", "Simulation (Saudi Arabia"
-    LangAdd "ãÑÏæÏÇÊ ÇáãÈíÚÇÊ", "Sales returns"
-    LangAdd "ãÓÊÍŞÇÊ ÇáãæÑÏíä", "Supplier payables"
-    LangAdd "ãÓÊÎÏãÉ áÓÌá ÂÎÑ", "is used by another record"
-    LangAdd "ãÓæÏÉ (ÛíÑ ãÚÊãÏ", "Draft (not approved"
-    LangAdd "ãÚÊãÏ¡ ÊÍÊ ÇáØáÈ", "Approved, on order"
-    LangAdd "ãä ÈÏÇíÉ ÇáÕäÏæŞ", "since the box started"
-    LangAdd "ãä ÕáÇÍíÇÊ ÇáÏæÑ", "From the role permissions"
-End Sub
-
-Private Sub D5_7()
-    LangAdd "ãõÓáóøãÉ æãİæÊÑÉ", "Delivered and invoiced"
-    LangAdd "äÙÇã ÅÏÇÑÉ ÇáãÍá", "Store management system"
-    LangAdd "äŞØÉ ÈíÚ ÇáßÇİíå", "Cafe point of sale"
-    LangAdd "äæÚ ÇáÅĞä ÇáÌÏíÏ", "New note type"
-    LangAdd "äæÚ ÇáÓäÏ ÇáÌÏíÏ", "New voucher type"
-    LangAdd "åá ÊÑíÏ ÇáãÊÇÈÚÉ", "Do you want to continue"
-    LangAdd "æÊÇÑíÎ ÇáÇÓÊÍŞÇŞ", "and the due date"
-    LangAdd "íÙåÑ ááãÈÑãÌ İŞØ", "Shown to the developer only"
-    LangAdd "ÂÎÑ ãÕÑæİ ÃõäÔÆ", "Last expense created"
-    LangAdd "ÃÑÕÏÉ Ãæá ÇáãÏÉ", "Opening balances"
-    LangAdd "ÃÓØÑ ÃãÑ ÇáÔÑÇÁ", "Purchase order lines"
-    LangAdd "ÃÓÚÇÑ ÇáãäÏæÈíä", "Rep price lists"
-    LangAdd "ÃŞá ÚÏÏ íõÓÊÈÏá", "The least number redeemed is"
-    LangAdd "ÃßÈÑ ãä ÇáãÊÈŞí", "more than the remaining"
-    LangAdd "ÃäæÇÚ ÇáãÕÑæİÇÊ", "Expense types"
 End Sub

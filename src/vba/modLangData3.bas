@@ -15,6 +15,11 @@ Public Sub LangData3()
 End Sub
 
 Private Sub D3_1()
+    LangAdd "تُحذف المسودة فقط. ألغِ ترحيل السند أولًا", "Only a draft is deleted. Unpost the voucher first"
+    LangAdd "سطر في الإذن لا يطابق سطرًا في أمر الشراء", "A note line does not match a line of the purchase order"
+    LangAdd "سطر في الإذن لا يطابق صنف سطره في الطلبية", "A note line does not match the product of its order line"
+    LangAdd "شجرة الحسابات: الحسابات الرئيسية والفرعية", "Account tree: main and sub-accounts"
+    LangAdd "طلبيات العملاء المفتوحة: الباقي بلا تسليم", "Open customer orders: what is left to deliver"
     LangAdd "فاتورة إذن التسليم بالوحدة الصغرى للأصناف", "The invoice of a delivery note is in the smallest unit of the products"
     LangAdd "فعّل الإرسال من شاشة الفاتورة الإلكترونية", "Enable sending in the e-invoicing screen"
     LangAdd "لا تملك هذه الصلاحية في شاشة مسير الرواتب", "You do not have this permission in the payroll screen"
@@ -40,6 +45,7 @@ Private Sub D3_1()
     LangAdd "الفاتورة الإلكترونية: Client ID للبرنامج", "E-invoice: Client ID of the program"
     LangAdd "المشتريات الخاضعة للضريبة (بعد المرتجعات", "Taxable purchases (after returns"
     LangAdd "الوثائق والعقود المنتهية وقريبة الانتهاء", "Documents and contracts expired or expiring soon"
+    LangAdd "بانتظار القرار؛ أعد المحاولة بعد اعتماده", "is waiting for a decision. Try again once it is approved"
     LangAdd "بيانات دخول جهاز نقطة البيع (Client ID و", "Credentials of the POS device (Client ID and"
     LangAdd "دور مدير النظام يملك كل الصلاحيات دائمًا", "The system administrator role always has all the permissions"
     LangAdd "رفضت المصلحة بيانات جهاز نقطة البيع (رمز", "The Tax Authority refused the POS device data (code"
@@ -127,17 +133,19 @@ Private Sub D3_1()
     LangAdd "لا تملك صلاحية الحذف في شاشة التشغيلات", "You may not delete on the batches screen"
     LangAdd "لا تملك صلاحية تسجيل مرتجعات المشتريات", "You do not have the permission to record purchase returns"
     LangAdd "لا يُحذف رقم مباع: أرجعه للمخزون أولًا", "A sold serial cannot be deleted: put it back in stock first"
+    LangAdd "مستويات الاعتماد (بصلاحية سير الاعتماد", "Approval levels (with the approval workflow permission"
     LangAdd "مواطن (التأمينات بحصتي الموظف والمنشأة", "Citizen (social insurance with the employee and employer shares"
+End Sub
+
+Private Sub D3_2()
     LangAdd "وهذا الجهاز يعمل على ملف Access القديم", "and this PC works on the old Access file"
+    LangAdd "يحتاج هذا اعتمادًا: أُرسل طلب الاعتماد", "This needs an approval. The approval request was sent"
     LangAdd "أدخل تاريخ اعتماد الإقرار (يوم تقديمه", "Enter the approval date of the return (the day it is filed"
     LangAdd "أدخل تاريخ السداد والمبلغ وحساب البنك", "Enter the payment date, the amount and the bank account"
     LangAdd "اختر الحجم والإضافات، ثم «إضافة للطلب", "Choose the size and extras, then Add to order"
     LangAdd "اسم المستخدم أو كلمة المرور غير صحيحة", "The user name or the password is wrong"
     LangAdd "اعتماد الطلبية وحجز كمياتها في المخزن", "Approve the order and reserve its quantities in the warehouse"
     LangAdd "اكتب الأرقام التسلسلية: رقم في كل سطر", "Type the serial numbers: one per line"
-End Sub
-
-Private Sub D3_2()
     LangAdd "اكتب الكميات والتكلفة، ثم «استيراد من", "Write the quantities and costs, then Import from"
     LangAdd "اكتب رمز التحقق (OTP) من بوابة فاتورة", "Enter the verification code (OTP) from the Fatoora portal"
     LangAdd "الحسابات والعملاء والموردون والصناديق", "Accounts, customers, suppliers and cash boxes"
@@ -179,6 +187,7 @@ Private Sub D3_2()
     LangAdd "إلغاء سداد الإقرار؟ يُحذف قيد السداد", "Cancel the payment of the return? The payment entry is deleted"
     LangAdd "احذف قيود الإهلاك من شهر النقل أولًا", "delete the depreciation entries from the month of the transfer first"
     LangAdd "اختر المخزن الذي تُحمَّل منه السيارة", "Choose the warehouse the van loads from"
+    LangAdd "اختر نوع الطلب (أمر شراء، خصم، مصروف", "Choose the request type (purchase order, discount, expense"
     LangAdd "اكتب سبب إلغاء الاعتماد في الملاحظات", "Type the reason for cancelling the approval in the notes"
     LangAdd "السماح لمدير النظام بتغيير اسم المحل", "Allow the system administrator to change the store name"
     LangAdd "العمولة وضريبتها أقل من مبلغ التسوية", "The fee and its VAT are less than the settled amount"
@@ -244,10 +253,14 @@ Private Sub D3_2()
     LangAdd "مبالغ الراتب والبدلات لا تكون سالبة", "The salary and allowances cannot be negative"
     LangAdd "مبلغ النقطة يجب أن يكون أكبر من صفر", "The amount of a point must be above zero"
     LangAdd "مستحقة خلال 7 أيام أو فات استحقاقها", "Due within 7 days or overdue"
+    LangAdd "هذا المستوى معرّف لهذا النوع من قبل", "This level is already defined for this type"
     LangAdd "أمر التجميع غير موجود أو تم ترحيله", "The assembly order does not exist or was posted"
     LangAdd "أو مبلغ ثابت (لا يزيد على الفاتورة", "or a fixed amount (never more than the invoice"
     LangAdd "اختر حالة اليوم (حاضر، غائب، إجازة", "Choose the status of the day (present, absent, leave"
     LangAdd "اكتب التاريخ والمعامل (أكبر من صفر", "Type the date and the rate (greater than zero"
+End Sub
+
+Private Sub D3_3()
     LangAdd "اكتب تاريخ صلاحية العرض («ساري حتى", "Type the validity date of the quotation (Valid until"
     LangAdd "اكتب سبب تعديل النقاط في الملاحظات", "Type the reason of the points adjustment in the notes"
     LangAdd "الأصل مستبعد: ألغِ الاستبعاد أولًا", "The asset is disposed: cancel the disposal first"
@@ -258,9 +271,6 @@ Private Sub D3_2()
     LangAdd "الفاتورة ليست لنفس نوع الإذن وطرفه", "The invoice is not of the same type and party as the note"
     LangAdd "الكمية المطلوب تجميعها أكبر من صفر", "The quantity to assemble must be more than zero"
     LangAdd "المصروف بعملة أخرى: اكتب مبلغه بها", "An expense in another currency: type its amount in it"
-End Sub
-
-Private Sub D3_3()
     LangAdd "المقبولة (صافي الفواتير والمرتجعات", "Accepted (invoices net of returns"
     LangAdd "تأكد من فلاشة التوقيع ورقمها السري", "Check the signing token and its PIN"
     LangAdd "تسجيل ارتداد الشيك؟ يعود مبلغه على", "Record the bounce of the cheque? Its amount goes back to"
@@ -371,6 +381,9 @@ Private Sub D3_3()
     LangAdd "نهاية الفترة لا تكون قبل بدايتها", "The end of the period cannot be before its start"
     LangAdd "هذا التحويل ليس بانتظار الاستلام", "This transfer is not waiting for a receipt"
     LangAdd "وثيقة أو عقد انتهى أو ينتهي خلال", "documents or contracts expired or expiring within"
+End Sub
+
+Private Sub D3_4()
     LangAdd "يُتتبع بالتشغيلة وتاريخ الانتهاء", "Tracked by batch and expiry date"
     LangAdd "يُلغى ما قبلها إذا زاد الدخل على", "Brackets before it dropped above an income of"
     LangAdd "يُولَّد تلقائيًا إذا تُرك فارغًا", "Generated automatically if left empty"
@@ -381,9 +394,6 @@ Private Sub D3_3()
     LangAdd "اكتب اسم الخادم وقاعدة البيانات", "Enter the server and the database names"
     LangAdd "الإذن ليس لعميل الطلبية ومخزنها", "The note is not for the customer and warehouse of the order"
     LangAdd "الإقرار مسدد: ألغِ السداد أولًا", "The return is paid: cancel the payment first"
-End Sub
-
-Private Sub D3_4()
     LangAdd "البرنامج يعمل على الخادم بالفعل", "The program already works on the server"
     LangAdd "الحسابات البنكية للمحل وأرصدتها", "The bank accounts of the store and their balances"
     LangAdd "الرقم التسلسلي أطول من 50 حرفًا", "The serial number is longer than 50 characters"
@@ -444,6 +454,7 @@ Private Sub D3_4()
     LangAdd "الشاشة التي يفتحها زر المبيعات", "The screen opened by the Sales button"
     LangAdd "العرض غير موجود أو رفضه العميل", "The quotation does not exist or the customer rejected it"
     LangAdd "العميل مدين للمحل (عليه)، سالب", "the customer owes the shop (debit), negative"
+    LangAdd "القرار في هذا المستوى لدور آخر", "The decision at this level belongs to another role"
     LangAdd "الكمية يجب أن تكون أكبر من صفر", "The quantity must be greater than zero"
     LangAdd "المبلغ أكبر من رصيد سلف الموظف", "The amount is more than the advance balance of the employee"
     LangAdd "المبلغ يجب أن يكون أكبر من صفر", "The amount must be greater than zero"
@@ -462,16 +473,4 @@ Private Sub D3_4()
     LangAdd "فواتير إلكترونية تنتظر الإرسال", "E-invoices waiting to be sent"
     LangAdd "قيمة وحدة واحدة بعملة البرنامج", "Value of one unit in the program currency"
     LangAdd "كل شاشات الحسابات في مكان واحد", "All the accounting screens in one place"
-    LangAdd "لا تملك صلاحية إدارة الصلاحيات", "You do not have the permission to manage permissions"
-    LangAdd "لا تملك صلاحية الإقرار الضريبي", "You do not have the permission for the VAT return"
-    LangAdd "لا تملك صلاحية النسخ الاحتياطي", "You do not have the permission for backups"
-    LangAdd "لا تملك صلاحية تعديل سعر البيع", "You do not have the permission to change the sale price"
-    LangAdd "لا توجد فاتورة شراء بهذا الرقم", "There is no purchase invoice with this number"
-    LangAdd "لا يوجد سداد مسجل لهذا الإقرار", "No payment is recorded for this return"
-    LangAdd "للبيع الآجل اختر عميلًا مسجلًا", "For a credit sale choose a registered customer"
-    LangAdd "للرقم طلب صيانة لم يُسلَّم بعد", "The serial has a repair request not delivered yet"
-    LangAdd "للعملاء المنشآت (فاتورة ضريبية", "For business customers (tax invoice"
-    LangAdd "لم تُصدر الهيئة شهادة الامتثال", "ZATCA did not issue the compliance certificate"
-    LangAdd "ليست لديك صلاحية سندات الخزينة", "You do not have the permission for treasury vouchers"
-    LangAdd "مجلد Images بجانب ملف البيانات", "Images folder next to the data file"
 End Sub

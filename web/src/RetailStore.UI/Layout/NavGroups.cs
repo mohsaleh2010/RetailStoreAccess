@@ -120,6 +120,7 @@ public static class NavGroups
             ("hr", Icons.Material.Outlined.Groups),
             ("attendance", Icons.Material.Outlined.HowToReg),
             ("my-attendance", Icons.Material.Outlined.Fingerprint),
+            ("approvals", Icons.Material.Outlined.Approval),
             ("salary-tax-brackets", Icons.Material.Outlined.Percent),
             ("cost-centers", Icons.Material.Outlined.Hub),
         ]),

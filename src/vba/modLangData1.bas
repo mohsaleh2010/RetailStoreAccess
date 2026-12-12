@@ -128,14 +128,15 @@ Private Sub D1_1()
     LangAdd "الإيجار والكهرباء والاشتراكات: يُنشأ المصروف تلقائيًا في تاريخ استحقاقه", "Rent, electricity and subscriptions: the expense is created automatically on its due date"
     LangAdd "الرصيد والتكلفة بالوحدة الصغرى؛ الفاتورة تحفظ كمية الوحدة وسعرها وعددها", "Stock and cost stay in the smallest unit, an invoice keeps the quantity, price and count of the unit"
     LangAdd "المبيعات للمواطنين (الخدمات الصحية الخاصة والتعليم الأهلي والمسكن الأول", "Sales to citizens (private health care, private education and first home"
+    LangAdd "طلبات اعتماد أوامر الشراء والخصم والمصروفات بمستوياتها، ومستويات كل نوع", "Approval requests of purchase orders, discounts and expenses with their levels, and the levels of each type"
     LangAdd "لكل مندوب هدف واحد في الشهر؛ تقرير «أداء المندوبين» يقارن الفعلي بالهدف", "Each sales rep has one target a month, the report Sales rep performance compares the actual with the target"
     LangAdd "ألغِ العلامة للوجبات والمشروبات التي تُحضَّر عند الطلب: تُباع بلا رصيد", "Clear the mark for meals and drinks prepared on order: they are sold without stock"
     LangAdd "إلغاء تفعيل الجهاز المحدد؟ لن يعمل عليه البرنامج حتى يُفعَّل بكود جديد", "Deactivate the selected computer? The program will not run on it until it is activated with a new code"
     LangAdd "اكتب التاريخ والبيان، ثم سطرًا لكل حساب: المبلغ في المدين أو في الدائن", "Type the date and the description, then a line for each account: the amount in debit or in credit"
-    LangAdd "البيانات داخل هذا الملف نفسه (غير مقسمة)، فلا يمكن استعادتها وهو مفتوح", "The data is inside this same file (not split), so it cannot be restored while it is open"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "البيانات داخل هذا الملف نفسه (غير مقسمة)، فلا يمكن استعادتها وهو مفتوح", "The data is inside this same file (not split), so it cannot be restored while it is open"
     LangAdd "ترحيل أمر التجميع: صرف المكونات من المخزن واستلام الصنف بمجموع تكلفتها", "Post the assembly order: issue the components from the warehouse and receive the product at their total cost"
     LangAdd "سجّل الدخول ثم: «نسخة احتياطية» ثم «SQL Server» ثم «التشغيل على الخادم", "Log in, then Backup, then SQL Server, then Run on the server"
     LangAdd "إذا زاد الدخل السنوي عليه حُسبت الضريبة من أول جنيه بنسبة هذه الشريحة", "When the yearly income is above it, the tax is taken from the first pound at the rate of this bracket"
@@ -242,6 +243,7 @@ Private Sub D1_2()
     LangAdd "تأكد أن البرنامج مغلق على كل الأجهزة الأخرى ثم أعد المحاولة", "Make sure the program is closed on all other computers, then try again"
     LangAdd "تسجيل الحضور الذاتي غير مفعّل؛ يسجّله مسؤول الموارد البشرية", "Self attendance is off. Human resources records it"
     LangAdd "حالة إرسال فواتير البيع والمرتجعات للمنظومة، وإعادة الإرسال", "Sending status of sales invoices and returns, and resending"
+    LangAdd "حذف مستوى الاعتماد المختار؟ الطلبات السابقة تبقى بمستوياتها", "Delete the chosen approval level? Earlier requests keep their levels"
     LangAdd "حساب رئيسي أو معطّل: القيود على الحسابات الفرعية النشطة فقط", "A main or inactive account: entries go to active sub-accounts only"
     LangAdd "صورة الزر في شاشة اللمس: مسار كامل أو اسم ملف في مجلد الصور", "Button picture on the touch screen: a full path or a file name in the pictures folder"
     LangAdd "عدد الأرقام أكبر من قطع الصنف الباقية بلا أرقام في الفاتورة", "More serials than the pieces of the product left without serials on the invoice"
@@ -249,6 +251,4 @@ Private Sub D1_2()
     LangAdd "لا يوجد برنامج تشغيل SQL Server (ODBC) على هذا الجهاز: ثبّت", "There is no SQL Server ODBC driver on this PC: install"
     LangAdd "لا يوجد جرد. اختر التصنيف (أو اتركه للكل) ثم اضغط «جرد جديد", "No count. Choose the category (or leave it for all), then click New count"
     LangAdd "نسخة من ملف البيانات بالتاريخ والوقت، والاستعادة عند الحاجة", "A copy of the data file with the date and time, and restoring it when needed"
-    LangAdd "يوم كل موظف: حاضر بوقتي الحضور والانصراف، أو غائب، أو إجازة", "The day of each employee. Present with check-in and check-out, absent or on leave"
-    LangAdd "أُلغي المستند لدى المصلحة. سجّل مرتجعًا في البرنامج إن لزم", "The document was cancelled at the Tax Authority. Record a return in the program if needed"
 End Sub

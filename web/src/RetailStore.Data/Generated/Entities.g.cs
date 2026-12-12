@@ -2344,6 +2344,89 @@ public partial class Attendance
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
+/// <summary>مستويات الاعتماد: مستويات اعتماد كل نوع (docs/125): أمر الشراء، والخصم فوق حد المستخدم، والمصروف. يلزم المستوى طلبًا مبلغه لا يقل عن حده، ويعتمده مستخدم من دوره؛ وتُعتمد المستويات اللازمة بترتيب رقمها.</summary>
+public partial class ApprovalRules
+{
+    /// <summary>رقم داخلي</summary>
+    public int RuleID { get; set; }
+    /// <summary>نوع الطلب</summary>
+    public string DocType { get; set; } = "";
+    /// <summary>المستوى</summary>
+    public short LevelNo { get; set; } = (short)1;
+    /// <summary>يلزم من مبلغ</summary>
+    public decimal MinAmount { get; set; } = 0m;
+    /// <summary>دور المعتمِد</summary>
+    public int RoleID { get; set; }
+    /// <summary>نشط</summary>
+    public bool IsActive { get; set; } = true;
+    /// <summary>ملاحظات</summary>
+    public string? Notes { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>طلبات الاعتماد: طلب اعتماد (docs/125) ينشئه البرنامج حين يحتاج أمر الشراء أو الخصم أو المصروف اعتمادًا: معلّق حتى تعتمده المستويات اللازمة بالترتيب فيصبح معتمدًا، أو يرفضه أحدها، أو يلغيه صاحبه؛ والمعتمد يُستعمل مرة واحدة في المستند الذي طُلب له.</summary>
+public partial class ApprovalRequests
+{
+    /// <summary>رقم داخلي</summary>
+    public int RequestID { get; set; }
+    /// <summary>رقم الطلب</summary>
+    public string RequestNumber { get; set; } = "";
+    /// <summary>نوع الطلب</summary>
+    public string DocType { get; set; } = "";
+    /// <summary>المستند</summary>
+    public int? DocID { get; set; }
+    /// <summary>رقم المستند</summary>
+    public string? DocNumber { get; set; }
+    /// <summary>المبلغ</summary>
+    public decimal Amount { get; set; } = 0m;
+    /// <summary>نسبة الخصم</summary>
+    public decimal DiscountPercent { get; set; } = 0m;
+    /// <summary>العميل</summary>
+    public int? CustomerID { get; set; }
+    /// <summary>نوع المصروف</summary>
+    public int? ExpenseTypeID { get; set; }
+    /// <summary>البيان</summary>
+    public string? Description { get; set; }
+    /// <summary>الحالة</summary>
+    public string Status { get; set; } = "PENDING";
+    /// <summary>المستوى الحالي (0 = بلا انتظار)</summary>
+    public short CurrentLevel { get; set; } = (short)1;
+    /// <summary>عدد المستويات</summary>
+    public short LevelCount { get; set; } = (short)1;
+    /// <summary>صاحب الطلب</summary>
+    public int RequestedBy { get; set; }
+    /// <summary>وقت الطلب</summary>
+    public DateTime RequestedAt { get; set; } = DateTime.Now;
+    /// <summary>وقت القرار الأخير</summary>
+    public DateTime? DecidedAt { get; set; }
+    /// <summary>استُعمل في</summary>
+    public string? UsedDocNumber { get; set; }
+    /// <summary>وقت الاستعمال</summary>
+    public DateTime? UsedAt { get; set; }
+}
+
+/// <summary>مستويات طلب الاعتماد: مستويات طلب الاعتماد اللازمة يوم الطلب (docs/125)، بدور كل مستوى وقراره: معلّق أو معتمد أو مرفوض، ومن قرره ومتى وتعليقه.</summary>
+public partial class ApprovalSteps
+{
+    /// <summary>رقم داخلي</summary>
+    public int StepID { get; set; }
+    /// <summary>الطلب</summary>
+    public int RequestID { get; set; }
+    /// <summary>المستوى</summary>
+    public short LevelNo { get; set; } = (short)1;
+    /// <summary>دور المعتمِد</summary>
+    public int RoleID { get; set; }
+    /// <summary>القرار</summary>
+    public string Decision { get; set; } = "PENDING";
+    /// <summary>قرره</summary>
+    public int? DecidedBy { get; set; }
+    /// <summary>وقت القرار</summary>
+    public DateTime? DecidedAt { get; set; }
+    /// <summary>التعليق</summary>
+    public string? Comment { get; set; }
+}
+
 /// <summary>طلبات الصيانة: قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.</summary>
 public partial class SerialRepairs
 {

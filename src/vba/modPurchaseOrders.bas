@@ -120,7 +120,8 @@ Public Function CreatePurchaseOrder(ByVal SupplierID As Variant, ByVal Warehouse
 End Function
 
 Public Function ApprovePurchaseOrder(ByVal PurchaseOrderID As Long) As String
-    Dim rs As DAO.Recordset, msg As String, n As Long
+    Dim rs As DAO.Recordset, msg As String, n As Long, total As Currency, orderNo As String, approvalID As Long
+    Dim ws As DAO.Workspace, inTrans As Boolean
     If Not HasPermission("PURCHASE_ORDERS") Then
         ApprovePurchaseOrder = "ليست لديك صلاحية أوامر الشراء."
         Exit Function
@@ -140,19 +141,34 @@ Public Function ApprovePurchaseOrder(ByVal PurchaseOrderID As Long) As String
                                          PurchaseOrderID, dbOpenSnapshot)
         Do Until rs.EOF
             If Len(msg) = 0 Then msg = PurchaseOrderLineProblem(rs!ProductID, rs!Quantity, rs!UnitCost)
+            total = total + CCur(Nz(rs!Quantity, 0) * Nz(rs!UnitCost, 0))
             n = n + 1
             rs.MoveNext
         Loop
         rs.Close
         If Len(msg) = 0 And n = 0 Then msg = "أضف الأصناف وكمياتها أولًا."
     End If
+    orderNo = Nz(DbValue("SELECT OrderNumber FROM PurchaseOrders WHERE PurchaseOrderID = " & PurchaseOrderID), "")
+    ' its total above a level of the approval workflow needs an approved request (modApprovals, docs/125)
+    If Len(msg) = 0 Then msg = ApprovalGate("PURCHASE_ORDER", total, 0, 0, 0, PurchaseOrderID, orderNo, "", approvalID)
     If Len(msg) > 0 Then
         ApprovePurchaseOrder = msg
         Exit Function
     End If
+    On Error GoTo EH
+    Set ws = DBEngine.Workspaces(0)
+    ws.BeginTrans
+    inTrans = True
     CurrentDb.Execute "UPDATE PurchaseOrders SET Status = 'APPROVED', ApprovedAt = " & SqlNow() & " WHERE PurchaseOrderID = " & _
                       PurchaseOrderID, dbFailOnError + dbSeeChanges
+    If approvalID > 0 Then MarkApprovalUsed CurrentDb, approvalID, orderNo
+    ws.CommitTrans
+    inTrans = False
     LogAction "PURCHASE_ORDER_APPROVE", "PurchaseOrders", CStr(PurchaseOrderID)
+    Exit Function
+EH:
+    ApprovePurchaseOrder = "تعذر اعتماد أمر الشراء: " & Err.Description
+    If inTrans Then ws.Rollback
 End Function
 
 Public Function UnapprovePurchaseOrder(ByVal PurchaseOrderID As Long) As String

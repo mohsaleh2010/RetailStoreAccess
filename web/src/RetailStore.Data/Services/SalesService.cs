@@ -459,18 +459,20 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
     /// the user is a rep with a limit), unless DISCOUNT_OVERRIDE.
     /// promoExempt = the promotions in the line discounts, invoiceDiscount = the one the cashier typed (not the coupon):
     /// neither counts in the limit (docs/114).</summary>
-    private async Task<string> CheckDiscountAsync(RetailDbContext db, int employeeId, int repId, CalcResult calc,
-                                                  IReadOnlyList<CartLine> lines, decimal invoiceDiscount, decimal promoExempt = 0)
+    private async Task<(string Message, int ApprovalID)> CheckDiscountAsync(RetailDbContext db, ActingUser user, int repId, CalcResult calc,
+                                                                            IReadOnlyList<CartLine> lines, decimal invoiceDiscount,
+                                                                            decimal promoExempt = 0, int customerId = 0)
     {
+        int employeeId = user.EmployeeID;
         decimal lineDisc = lines.Sum(l => l.LineDiscount + l.PromoDiscount);
         if (calc.Gross + lineDisc <= 0)
         {
-            return "";
+            return ("", 0);
         }
         double pct = (double)(lineDisc - promoExempt + invoiceDiscount) / (double)(calc.Gross + lineDisc);
         if (pct <= 0)
         {
-            return "";
+            return ("", 0);
         }
         double maxPct = (double)await db.Employees.Where(e => e.EmployeeID == employeeId).Select(e => e.MaxDiscountPercent).FirstOrDefaultAsync();
         if (repId != 0)
@@ -483,9 +485,16 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
         }
         if (pct > maxPct && !await permissions.HasPermissionAsync(employeeId, "DISCOUNT_OVERRIDE"))
         {
-            return "الخصم (" + Percent(pct) + ") أكبر من الحد المسموح لك (" + Percent(maxPct) + ").";
+            // a discount level of the approval workflow lets an approved request of the user pass (modApprovals, docs/125)
+            var gate = await ApprovalService.GateAsync(db, user, "DISCOUNT", lineDisc - promoExempt + invoiceDiscount, pct, customerId, 0, 0, "", "");
+            if (gate.RequestID > 0)
+            {
+                return ("", gate.RequestID);
+            }
+            string refused = "الخصم (" + Percent(pct) + ") أكبر من الحد المسموح لك (" + Percent(maxPct) + ").";
+            return (gate.Message.Length > 0 ? refused + "\n" + gate.Message : refused, 0);
         }
-        return "";
+        return ("", 0);
     }
 
     // ------------------------------------------------------------------ promotions and coupons (modPromotions, docs/114)
@@ -644,7 +653,8 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
         {
             return SaleResult.Refused("لا تملك صلاحية تعديل سعر البيع.");
         }
-        string msg = await CheckDiscountAsync(db, user.EmployeeID, repId, calc, sale.Lines, sale.InvoiceDiscount, promoExempt);
+        var (msg, discountApproval) = await CheckDiscountAsync(db, user, repId, calc, sale.Lines, sale.InvoiceDiscount, promoExempt,
+                                                               sale.CustomerID);
         if (msg.Length > 0)
         {
             return SaleResult.Refused(msg);
@@ -759,6 +769,10 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
         if (quotationId > 0)
         {
             await QuotationService.MarkInvoicedAsync(db, quotationId, inv.SalesInvoiceID);           // modQuotations
+        }
+        if (discountApproval > 0)
+        {
+            await ApprovalService.MarkUsedAsync(db, discountApproval, inv.InvoiceNumber);             // modApprovals
         }
         if (settle.Remaining != 0)
         {

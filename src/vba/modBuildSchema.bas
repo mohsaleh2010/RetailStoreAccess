@@ -28,15 +28,16 @@ Private Const MSG_RTL As Long = &H180000        ' vbMsgBoxRight + vbMsgBoxRtlRea
 
 Private Const SCHEMA_TABLES As String = "Settings,Sequences,Roles,Permissions,RolePermissions,Employees,Screens,UserScreens,Activations,Categories,Units,PaymentMethods,Currencies,CurrencyRates,CashBoxes,CashBoxUsers,Warehouses,Suppliers,PriceLists,Customers,Products,ProductUnits,PriceListItems,Promotions,Coupons,SalesInvoices,SalesInvoiceDetails,SalesReturns,SalesReturnDetails,PurchaseInvoices,PurchaseInvoiceDetails,PurchaseReturns," & _
     "PurchaseReturnDetails,CustomerPayments,SupplierPayments,Banks,BankTransactions,Cheques,FixedAssets,DepreciationRuns,AssetDepreciations,AssetRevaluations,AssetTransfers,CostCenters,SalesReps,SalesRepTargets,CommissionRuns,CommissionLines,Budgets,BudgetLines,PayrollRuns,PayrollLines,SalaryTaxBrackets,BankReconciliations,BankClearings,CustomerAllocations,InstallmentPlans,InstallmentLines,LoyaltyMoves," & _
-    "ProductSerials,ProductBatches,BatchMoves,LandedCosts,LandedCostCharges,LandedCostLines,ProductComponents,AssemblyOrders,AssemblyLines,EmployeeDocuments,EmployeeContracts,Attendance,SerialRepairs,GiftCards,SupplierAllocations,ExpenseTypes,Expenses,RecurringExpenses,CashVouchers,CashClosings,Accounts,JournalSourceTypes,JournalEntries,JournalLines,PeriodClosings,FiscalPeriods,FiscalYearClosings," & _
-    "FiscalYearClosingLines,VatReturns,ManualEntries,ManualEntryLines,OpeningBalances,OpeningStock,TransactionTypes,InventoryTransactions,StockTransfers,StockTransferLines,StockParties,StockDocuments,StockDocumentLines,StockNotes,StockNoteLines,SalesOrders,Quotations,QuotationLines,PurchaseOrders,PurchaseOrderLines,RepDays,RouteStops,RepVisits,RepPrices,SalesOrderLines,StockCounts,StockCountDetails," & _
-    "AuditLog,AuditChanges,LabelSettings,EInvoiceLog,OfficeSyncLog"
+    "ProductSerials,ProductBatches,BatchMoves,LandedCosts,LandedCostCharges,LandedCostLines,ProductComponents,AssemblyOrders,AssemblyLines,EmployeeDocuments,EmployeeContracts,Attendance,ApprovalRules,ApprovalRequests,ApprovalSteps,SerialRepairs,GiftCards,SupplierAllocations,ExpenseTypes,Expenses,RecurringExpenses,CashVouchers,CashClosings,Accounts,JournalSourceTypes,JournalEntries,JournalLines," & _
+    "PeriodClosings,FiscalPeriods,FiscalYearClosings,FiscalYearClosingLines,VatReturns,ManualEntries,ManualEntryLines,OpeningBalances,OpeningStock,TransactionTypes,InventoryTransactions,StockTransfers,StockTransferLines,StockParties,StockDocuments,StockDocumentLines,StockNotes,StockNoteLines,SalesOrders,Quotations,QuotationLines,PurchaseOrders,PurchaseOrderLines,RepDays,RouteStops,RepVisits,RepPrices," & _
+    "SalesOrderLines,StockCounts,StockCountDetails,AuditLog,AuditChanges,LabelSettings,EInvoiceLog,OfficeSyncLog"
 Private Const EXPECTED_FIELD_COUNTS As String = "Settings=88;Sequences=5;Roles=5;Permissions=6;RolePermissions=2;Employees=33;Screens=10;UserScreens=6;Activations=6;Categories=9;Units=6;PaymentMethods=6;Currencies=7;CurrencyRates=6;CashBoxes=11;CashBoxUsers=4;Warehouses=12;Suppliers=18;PriceLists=7;Customers=26;Products=34;ProductUnits=9;PriceListItems=8;Promotions=16;Coupons=12;SalesInvoices=49;SalesInvoiceDetails=17;SalesReturns=41;" & _
     "SalesReturnDetails=16;PurchaseInvoices=24;PurchaseInvoiceDetails=13;PurchaseReturns=23;PurchaseReturnDetails=13;CustomerPayments=17;SupplierPayments=15;Banks=10;BankTransactions=15;Cheques=16;FixedAssets=29;DepreciationRuns=6;AssetDepreciations=6;AssetRevaluations=14;AssetTransfers=11;CostCenters=8;SalesReps=15;SalesRepTargets=5;CommissionRuns=9;CommissionLines=13;Budgets=6;BudgetLines=17;" & _
-    "PayrollRuns=12;PayrollLines=22;SalaryTaxBrackets=5;BankReconciliations=12;BankClearings=7;CustomerAllocations=6;InstallmentPlans=12;InstallmentLines=5;LoyaltyMoves=12;ProductSerials=13;ProductBatches=11;BatchMoves=11;LandedCosts=18;LandedCostCharges=6;LandedCostLines=13;ProductComponents=5;AssemblyOrders=13;AssemblyLines=8;EmployeeDocuments=9;EmployeeContracts=19;Attendance=14;SerialRepairs=13;" & _
-    "GiftCards=9;SupplierAllocations=6;ExpenseTypes=4;Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;Accounts=15;JournalSourceTypes=4;JournalEntries=16;JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;VatReturns=28;ManualEntries=13;ManualEntryLines=10;OpeningBalances=6;OpeningStock=7;TransactionTypes=6;InventoryTransactions=14;" & _
-    "StockTransfers=12;StockTransferLines=6;StockParties=10;StockDocuments=10;StockDocumentLines=6;StockNotes=15;StockNoteLines=9;SalesOrders=14;Quotations=16;QuotationLines=9;PurchaseOrders=11;PurchaseOrderLines=6;RepDays=17;RouteStops=8;RepVisits=11;RepPrices=5;SalesOrderLines=6;StockCounts=10;StockCountDetails=9;AuditLog=9;AuditChanges=7;LabelSettings=22;EInvoiceLog=15;OfficeSyncLog=12"
-Private Const EXPECTED_SEED_COUNTS As String = "Settings=1;Sequences=42;Roles=3;Permissions=56;RolePermissions=109;Employees=1;Screens=96;Categories=1;Units=8;PaymentMethods=4;Currencies=11;CurrencyRates=5;CashBoxes=2;Warehouses=1;Customers=1;SalaryTaxBrackets=7;ExpenseTypes=9;Accounts=90;JournalSourceTypes=39;TransactionTypes=17;StockParties=1;LabelSettings=1"
+    "PayrollRuns=12;PayrollLines=22;SalaryTaxBrackets=5;BankReconciliations=12;BankClearings=7;CustomerAllocations=6;InstallmentPlans=12;InstallmentLines=5;LoyaltyMoves=12;ProductSerials=13;ProductBatches=11;BatchMoves=11;LandedCosts=18;LandedCostCharges=6;LandedCostLines=13;ProductComponents=5;AssemblyOrders=13;AssemblyLines=8;EmployeeDocuments=9;EmployeeContracts=19;Attendance=14;ApprovalRules=8;" & _
+    "ApprovalRequests=18;ApprovalSteps=8;SerialRepairs=13;GiftCards=9;SupplierAllocations=6;ExpenseTypes=4;Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;Accounts=15;JournalSourceTypes=4;JournalEntries=16;JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;VatReturns=28;ManualEntries=13;ManualEntryLines=10;OpeningBalances=6;OpeningStock=7;" & _
+    "TransactionTypes=6;InventoryTransactions=14;StockTransfers=12;StockTransferLines=6;StockParties=10;StockDocuments=10;StockDocumentLines=6;StockNotes=15;StockNoteLines=9;SalesOrders=14;Quotations=16;QuotationLines=9;PurchaseOrders=11;PurchaseOrderLines=6;RepDays=17;RouteStops=8;RepVisits=11;RepPrices=5;SalesOrderLines=6;StockCounts=10;StockCountDetails=9;AuditLog=9;AuditChanges=7;LabelSettings=22;" & _
+    "EInvoiceLog=15;OfficeSyncLog=12"
+Private Const EXPECTED_SEED_COUNTS As String = "Settings=1;Sequences=43;Roles=3;Permissions=57;RolePermissions=110;Employees=1;Screens=96;Categories=1;Units=8;PaymentMethods=4;Currencies=11;CurrencyRates=5;CashBoxes=2;Warehouses=1;Customers=1;SalaryTaxBrackets=7;ExpenseTypes=9;Accounts=90;JournalSourceTypes=39;TransactionTypes=17;StockParties=1;LabelSettings=1"
 
 Private m_db As DAO.Database
 Private m_pending As Collection
@@ -702,6 +703,9 @@ Private Sub CreateAllTables()
     CreateTable_EmployeeDocuments
     CreateTable_EmployeeContracts
     CreateTable_Attendance
+    CreateTable_ApprovalRules
+    CreateTable_ApprovalRequests
+    CreateTable_ApprovalSteps
     CreateTable_SerialRepairs
     CreateTable_GiftCards
     CreateTable_SupplierAllocations
@@ -3347,6 +3351,100 @@ Private Sub CreateTable_Attendance()
     EndTable tdf, "الحضور والانصراف: يوم عمل الموظف (docs/124): حاضر بوقتي الحضور والانصراف، أو غائب، أو إجازة. دقائق العمل والتأخير والانصراف المبكر والعمل الإضافي تُحسب عند الحفظ من الدوام وسماح التأخير في الإعدادات. سجل واحد للموظف في اليوم.", "", ""
 End Sub
 
+Private Sub CreateTable_ApprovalRules()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "ApprovalRules") Then Exit Sub
+    AddField tdf, "RuleID", "AUTO", 0, False, "", _
+             "", "", "رقم داخلي", ""
+    AddField tdf, "DocType", "TEXT", 15, True, "", _
+             "In (""PURCHASE_ORDER"",""DISCOUNT"",""EXPENSE"")", "النوع: أمر شراء، أو خصم، أو مصروف", "نوع الطلب", ""
+    AddField tdf, "LevelNo", "INT", 0, True, "1", _
+             ">=1 And <=9", "المستوى من 1 إلى 9", "المستوى", ""
+    AddField tdf, "MinAmount", "MONEY", 0, True, "0", _
+             ">=0", "المبلغ لا يمكن أن يكون سالبًا", "يلزم من مبلغ", "المستوى يلزم الطلب الذي مبلغه لا يقل عن هذا الحد (للخصم: قيمة الخصم)"
+    AddField tdf, "RoleID", "LONG", 0, True, "", _
+             "", "", "دور المعتمِد", ""
+    AddField tdf, "IsActive", "BOOL", 0, False, "True", _
+             "", "", "نشط", ""
+    AddField tdf, "Notes", "TEXT", 100, False, "", _
+             "", "", "ملاحظات", ""
+    AddField tdf, "CreatedAt", "DATETIME", 0, True, "Now()", _
+             "", "", "تاريخ الإنشاء", ""
+    AddIndex tdf, "PrimaryKey", "RuleID", True, True, False
+    AddIndex tdf, "UX_DocType_LevelNo", "DocType,LevelNo", False, True, False
+    EndTable tdf, "مستويات الاعتماد: مستويات اعتماد كل نوع (docs/125): أمر الشراء، والخصم فوق حد المستخدم، والمصروف. يلزم المستوى طلبًا مبلغه لا يقل عن حده، ويعتمده مستخدم من دوره؛ وتُعتمد المستويات اللازمة بترتيب رقمها.", "", ""
+End Sub
+
+Private Sub CreateTable_ApprovalRequests()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "ApprovalRequests") Then Exit Sub
+    AddField tdf, "RequestID", "AUTO", 0, False, "", _
+             "", "", "رقم داخلي", ""
+    AddField tdf, "RequestNumber", "TEXT", 20, True, "", _
+             "", "", "رقم الطلب", ""
+    AddField tdf, "DocType", "TEXT", 15, True, "", _
+             "In (""PURCHASE_ORDER"",""DISCOUNT"",""EXPENSE"")", "النوع: أمر شراء، أو خصم، أو مصروف", "نوع الطلب", ""
+    AddField tdf, "DocID", "LONG", 0, False, "", _
+             "", "", "المستند", "أمر الشراء (PurchaseOrderID)؛ فارغ للخصم والمصروف، فالمستند لم يُحفظ بعد"
+    AddField tdf, "DocNumber", "TEXT", 20, False, "", _
+             "", "", "رقم المستند", "رقم أمر الشراء"
+    AddField tdf, "Amount", "MONEY", 0, True, "0", _
+             ">=0", "المبلغ لا يمكن أن يكون سالبًا", "المبلغ", "مبلغ أمر الشراء أو المصروف، أو قيمة الخصم"
+    AddField tdf, "DiscountPercent", "RATE", 0, True, "0", _
+             ">=0 And <=1", "من 0 إلى 100%", "نسبة الخصم", ""
+    AddField tdf, "CustomerID", "LONG", 0, False, "", _
+             "", "", "العميل", "بدون علاقة؛ للخصم، فارغ = أي عميل"
+    AddField tdf, "ExpenseTypeID", "LONG", 0, False, "", _
+             "", "", "نوع المصروف", "بدون علاقة؛ للمصروف"
+    AddField tdf, "Description", "TEXT", 255, False, "", _
+             "", "", "البيان", ""
+    AddField tdf, "Status", "TEXT", 10, True, """PENDING""", _
+             "In (""PENDING"",""APPROVED"",""REJECTED"",""CANCELLED"",""USED"")", "الحالة: معلّق، معتمد، مرفوض، ملغى، مستعمل", "الحالة", ""
+    AddField tdf, "CurrentLevel", "INT", 0, True, "1", _
+             "", "", "المستوى الحالي (0 = بلا انتظار)", ""
+    AddField tdf, "LevelCount", "INT", 0, True, "1", _
+             "", "", "عدد المستويات", ""
+    AddField tdf, "RequestedBy", "LONG", 0, True, "", _
+             "", "", "صاحب الطلب", "بدون علاقة: حد فهارس جدول الموظفين"
+    AddField tdf, "RequestedAt", "DATETIME", 0, True, "Now()", _
+             "", "", "وقت الطلب", ""
+    AddField tdf, "DecidedAt", "DATETIME", 0, False, "", _
+             "", "", "وقت القرار الأخير", ""
+    AddField tdf, "UsedDocNumber", "TEXT", 20, False, "", _
+             "", "", "استُعمل في", "رقم الفاتورة أو السند أو أمر الشراء الذي استعمل الاعتماد"
+    AddField tdf, "UsedAt", "DATETIME", 0, False, "", _
+             "", "", "وقت الاستعمال", ""
+    AddIndex tdf, "PrimaryKey", "RequestID", True, True, False
+    AddIndex tdf, "UX_RequestNumber", "RequestNumber", False, True, False
+    AddIndex tdf, "IX_Status", "Status", False, False, False
+    AddIndex tdf, "IX_RequestedBy", "RequestedBy", False, False, False
+    EndTable tdf, "طلبات الاعتماد: طلب اعتماد (docs/125) ينشئه البرنامج حين يحتاج أمر الشراء أو الخصم أو المصروف اعتمادًا: معلّق حتى تعتمده المستويات اللازمة بالترتيب فيصبح معتمدًا، أو يرفضه أحدها، أو يلغيه صاحبه؛ والمعتمد يُستعمل مرة واحدة في المستند الذي طُلب له.", "", ""
+End Sub
+
+Private Sub CreateTable_ApprovalSteps()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "ApprovalSteps") Then Exit Sub
+    AddField tdf, "StepID", "AUTO", 0, False, "", _
+             "", "", "رقم داخلي", ""
+    AddField tdf, "RequestID", "LONG", 0, True, "", _
+             "", "", "الطلب", ""
+    AddField tdf, "LevelNo", "INT", 0, True, "1", _
+             "", "", "المستوى", ""
+    AddField tdf, "RoleID", "LONG", 0, True, "", _
+             "", "", "دور المعتمِد", ""
+    AddField tdf, "Decision", "TEXT", 10, True, """PENDING""", _
+             "In (""PENDING"",""APPROVED"",""REJECTED"")", "القرار: معلّق، معتمد، مرفوض", "القرار", ""
+    AddField tdf, "DecidedBy", "LONG", 0, False, "", _
+             "", "", "قرره", "بدون علاقة"
+    AddField tdf, "DecidedAt", "DATETIME", 0, False, "", _
+             "", "", "وقت القرار", ""
+    AddField tdf, "Comment", "TEXT", 255, False, "", _
+             "", "", "التعليق", ""
+    AddIndex tdf, "PrimaryKey", "StepID", True, True, False
+    AddIndex tdf, "UX_RequestID_LevelNo", "RequestID,LevelNo", False, True, False
+    EndTable tdf, "مستويات طلب الاعتماد: مستويات طلب الاعتماد اللازمة يوم الطلب (docs/125)، بدور كل مستوى وقراره: معلّق أو معتمد أو مرفوض، ومن قرره ومتى وتعليقه.", "", ""
+End Sub
+
 Private Sub CreateTable_SerialRepairs()
     Dim tdf As DAO.TableDef
     If Not BeginTable(tdf, "SerialRepairs") Then Exit Sub
@@ -4856,6 +4954,7 @@ Private Sub Seed_Sequences()
     SeedRow "[SequenceName] = 'LANDED_COST'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('LANDED_COST', 'LC-', 1, 6, 'تكاليف الاستيراد على فواتير الشراء')"
     SeedRow "[SequenceName] = 'ASSEMBLY'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ASSEMBLY', 'ASM-', 1, 6, 'أوامر التجميع والتصنيع')"
     SeedRow "[SequenceName] = 'HR_CONTRACT'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('HR_CONTRACT', 'HRC-', 1, 6, 'عقود الموظفين')"
+    SeedRow "[SequenceName] = 'APPROVAL'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('APPROVAL', 'APR-', 1, 6, 'طلبات الاعتماد')"
     SeedRow "[SequenceName] = 'REP_DAY'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('REP_DAY', 'RD-', 1, 6, 'أيام المندوبين (البيع من السيارة)')"
     SeedRow "[SequenceName] = 'PRODUCT_CODE'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('PRODUCT_CODE', 'P', 1, 5, 'أكواد المنتجات')"
     SeedRow "[SequenceName] = 'ZATCA_ICV'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ZATCA_ICV', Null, 1, 0, 'عدّاد ICV لمستندات فاتورة')"
@@ -4873,7 +4972,7 @@ Private Sub Seed_Sequences()
     SeedRow "[SequenceName] = 'DEPRECIATION'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('DEPRECIATION', 'DEP-', 1, 6, 'قيود الإهلاك الشهرية')"
     SeedRow "[SequenceName] = 'ASSET_REVAL'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ASSET_REVAL', 'AR-', 1, 5, 'إعادة تقييم الأصول الثابتة')"
     SeedRow "[SequenceName] = 'ASSET_TRANSFER'", "INSERT INTO [Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES ('ASSET_TRANSFER', 'AT-', 1, 5, 'نقل الأصول الثابتة بين مراكز التكلفة')"
-    EndSeed "Sequences", 42
+    EndSeed "Sequences", 43
 End Sub
 
 Private Sub Seed_Roles()
@@ -4938,11 +5037,12 @@ Private Sub Seed_Permissions()
     If SeedRow("[PermissionKey] = 'SETTINGS'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('SETTINGS', 'إعدادات المحل', 'النظام', 80)") Then GrantNewPermission "SETTINGS", "1"
     If SeedRow("[PermissionKey] = 'USERS'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('USERS', 'المستخدمون والصلاحيات', 'النظام', 81)") Then GrantNewPermission "USERS", "1"
     If SeedRow("[PermissionKey] = 'BACKUP'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('BACKUP', 'النسخ الاحتياطي', 'النظام', 82)") Then GrantNewPermission "BACKUP", "1"
+    If SeedRow("[PermissionKey] = 'APPROVALS'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('APPROVALS', 'سير الاعتماد: مستويات الاعتماد ومتابعة كل الطلبات', 'النظام', 86)") Then GrantNewPermission "APPROVALS", "1"
     If SeedRow("[PermissionKey] = 'SQL_SERVER'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('SQL_SERVER', 'قاعدة SQL Server: الاتصال ونقل البيانات وتشغيل البرنامج على الخادم', 'النظام', 84)") Then GrantNewPermission "SQL_SERVER", "1"
     If SeedRow("[PermissionKey] = 'OFFICE_SYNC'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('OFFICE_SYNC', 'مهام المكتب: تحديث القيود وإرسال الفواتير الإلكترونية لمستندات الويب ونقاط البيع', 'النظام', 85)") Then GrantNewPermission "OFFICE_SYNC", "1"
     If SeedRow("[PermissionKey] = 'AUDIT_LOG'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('AUDIT_LOG', 'سجل التدقيق: من أضاف أو عدّل أو حذف، والقيم قبل وبعد', 'النظام', 83)") Then GrantNewPermission "AUDIT_LOG", "1"
     If SeedRow("[PermissionKey] = 'EINVOICE'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('EINVOICE', 'الفاتورة الإلكترونية: المتابعة وإعادة الإرسال', 'المبيعات', 16)") Then GrantNewPermission "EINVOICE", "1,2"
-    EndSeed "Permissions", 56
+    EndSeed "Permissions", 57
 End Sub
 
 Private Sub Seed_RolePermissions()
@@ -4999,6 +5099,7 @@ Private Sub Seed_RolePermissions()
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'SETTINGS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'USERS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'BACKUP')"
+    ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'APPROVALS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'SQL_SERVER')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'OFFICE_SYNC')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'AUDIT_LOG')"
@@ -5056,7 +5157,7 @@ Private Sub Seed_RolePermissions()
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CUSTOMERS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CUSTOMER_PAYMENTS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CASH_CLOSING')"
-    EndSeed "RolePermissions", 109
+    EndSeed "RolePermissions", 110
 End Sub
 
 Private Sub Seed_Employees()
@@ -5699,6 +5800,7 @@ Private Sub SeedEnglishNames()
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Landed costs: spread over the purchase lines and posted' WHERE [PermissionKey] = 'LANDED_COSTS' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Assembly and manufacturing: bills of materials and assembly orders' WHERE [PermissionKey] = 'ASSEMBLY' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Human resources: employee documents, contracts and attendance' WHERE [PermissionKey] = 'HR' AND [PermissionNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Approval workflow: the approval levels and every request' WHERE [PermissionKey] = 'APPROVALS' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase invoices' WHERE [PermissionKey] = 'PURCHASES' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase returns' WHERE [PermissionKey] = 'PURCHASE_RETURN' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = 'PURCHASE_ORDERS' AND [PermissionNameEn] Is Null", dbFailOnError

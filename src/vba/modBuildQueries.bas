@@ -26,15 +26,15 @@ Private Const QUERY_NAMES As String = "qryLocAccounts1,qryLocAccounts,qryLocPaym
     "ductsQuery,StockByCategoryQuery,StockCountQuery,qryCustomerOpening,qrySupplierOpening,qryOpeningAccountLines,qryOpeningTotals,qryCustomerLedger,qryCustomerLedgerTotals,CustomerBalanceQuery,CustomersWithDebtQuery,CustomerStatementQuery,qrySupplierLedger,qrySupplierLedgerTotals,SupplierBalanceQuery,qrySupplierFxMoves,qryLatestRateDates,qryLatestRates,qrySupplierFxTotals,SupplierFxBalanceQuery,Suppli" & _
     "erStatementQuery,qryCustomerAllocSums,qryCustomerPaymentFree,qryCustomerInvoiceAlloc,qryCustomerInvoiceReturns,qryCustomerInvoiceFree,qrySupplierAllocSums,qrySupplierPaymentFree,qrySupplierInvoiceAlloc,qrySupplierInvoiceReturns,qrySupplierInvoiceFree,qryAgingDebits,qryAgingCredits,qryAgingAllocations,qryInstallmentUpTo,qryInstallmentPlanPaid,qryInstallmentStatus,qryInstallmentPlanDue,InstallmentPl" & _
     "anQuery,InstallmentScheduleQuery,InstallmentLateQuery,qryLoyaltyReturns,qryLoyaltyBalance,LoyaltyBalanceQuery,GiftCardQuery,qrySerialSaleLines,qrySerialSoldCount,SerialsMissingQuery,SerialListQuery,SerialRepairQuery,VariantStockQuery,qryBatchBalance,qryBatchState,BatchListQuery,BatchStockQuery,NearExpiryQuery,qryBatchFirstReceived,qryBatchSaleTaken,qryBatchSaleLines,qryBatchReturnBack,BatchMoveQue" & _
-    "ry,BatchesMissingQuery,qryLandedCostStock,qryLandedCostStockTotal,LandedCostListQuery,LandedCostChargeQuery,LandedCostLineQuery,LandedCostReportQuery,LandedCostItemsQuery,ProductComponentQuery,AssemblyListQuery,AssemblyLineQuery,AssemblyReportQuery,qryEmployeeDocState,EmployeeDocQuery,ContractListQuery,HrExpiringQuery,AttendanceListQuery,AttendanceSummaryQuery,ExpensesQuery,ExpensesByTypeQuery,qry" & _
-    "ProfitSales,qryProfitAdjustments,qryProfitExpenses,ProfitQuery,qryVatOutput,qryVatInputPurchases,qryVatInputExpenses,VatSummaryQuery,qryVatReturnLines,qryVatReturnTotals,qryVatReturnHead,VatReturnQuery,VatReturnQueryEG,DashboardQuery,qryRepDocs,qryRepPeriodTotals,qryRepTargetTotals,qryRepCommissionPaid,qryRepCommissionPosted,RepPerformanceQuery,RepCustomersQuery,RepCommissionBalanceQuery,Commissio" & _
-    "nSheetQuery,qryIndicatorLines,FinancialIndicatorsQuery,qryDashboardTopProducts,qryEInvoiceDocs,EInvoiceReportQuery,qrySalesDocPrint,qryPurchaseDocPrint,qryVoucherPrint,qryCashMovements,qryCashBoxTotals,CashBoxBalanceQuery,CashStatementQuery,qryCashDays,qryCashDayOpening,CashDailyQuery,qryCashBoxMoves,qryCashBoxDays,qryCashBoxDayOpening,qryCashBoxDayClosings,CashDayBookQuery,CashClosingsQuery,qryCa" & _
-    "shClosingPrint,qryCashVoucherPrint,qrySaleCost,qryReturnCost,qryStockCountValue,qryStockTransferValue,qryStockNoteValue,qryInvoicedNotes,NotesNotInvoicedQuery,qryOrderLineNotes,qrySalesOrderLineStatus,qryReservedStock,ReservedStockQuery,PendingOrdersQuery,qryPurchaseOrderLineNotes,qryPurchaseOrderLineStatus,qryOnOrderStock,PurchaseSuggestQuery,PendingPurchaseOrdersQuery,QuotationListQuery,qryQuota" & _
-    "tionPrint,qryRepDayStock,qryRepDaySales,qryRepDayReturns,qryRepDayCollections,RepDaySummaryQuery,RepVisitListQuery,RouteExecutionQuery,PriceListQuery,RepVanStockQuery,qryJournalStockTransfer,qryJournalStockNote,TransfersInTransitQuery,qryStockPartyAccounts,qryStockDocumentValue,qryJournalStockDocument,qryJournalSale,qryJournalSalesReturn,qryJournalPurchase,qryJournalPurchaseReturn,qryJournalPaymen" & _
-    "ts,qryJournalExpense,qryJournalCashVoucher,qryJournalStock,qryJournalOpening,qryManualEntryLines,qryJournalManual,qryYearCloseLines,qryJournalYearClose,qryJournalVatReturn,qryJournalCheque,qryAssetRevalTotals,qryAssetLastReval,qryAssetFirstCenter,qryJournalAsset,qryJournalAssetReval,qryJournalAssetTransfer,qryJournalRepShortage,qryJournalLandedCost,qryDepreciationLines,qryJournalDepreciation,qryPa" & _
-    "yrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBankTx,qryBankItemSums,qryBankItems,qryBankTotals,BankBalanceQuery,qryAssetDepTotals,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals,AdvanceBalanceQuery,PayrollSheetQuery,InsuranceContributionsQuery,SalaryTaxQuery,ChequesQuery,JournalLinesQuery,qryJournalEntryPrint,qryTri" & _
-    "alBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollup,TrialBalanceTreeQuery,qryIncomeMoves,qryCompareMoves,qryIncomeAccounts,IncomeStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCenterProfitQuery,CostCenterAccountsQuery,qryBudgetMonths,qryBudgetPlanned,qryBudgetActual,BudgetVsActualQuery,qryBalanceAt,qryBalanceCompare,qr" & _
-    "yBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,AccountTreeQuery,qrySalesInvoiceLineTotals,qryPurchaseInvoiceLineTotals,qrySalesReturnedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
+    "ry,BatchesMissingQuery,qryLandedCostStock,qryLandedCostStockTotal,LandedCostListQuery,LandedCostChargeQuery,LandedCostLineQuery,LandedCostReportQuery,LandedCostItemsQuery,ProductComponentQuery,AssemblyListQuery,AssemblyLineQuery,AssemblyReportQuery,qryEmployeeDocState,EmployeeDocQuery,ContractListQuery,HrExpiringQuery,AttendanceListQuery,AttendanceSummaryQuery,ApprovalRuleQuery,ApprovalListQuery,A" & _
+    "pprovalStepQuery,ApprovalReportQuery,ExpensesQuery,ExpensesByTypeQuery,qryProfitSales,qryProfitAdjustments,qryProfitExpenses,ProfitQuery,qryVatOutput,qryVatInputPurchases,qryVatInputExpenses,VatSummaryQuery,qryVatReturnLines,qryVatReturnTotals,qryVatReturnHead,VatReturnQuery,VatReturnQueryEG,DashboardQuery,qryRepDocs,qryRepPeriodTotals,qryRepTargetTotals,qryRepCommissionPaid,qryRepCommissionPosted" & _
+    ",RepPerformanceQuery,RepCustomersQuery,RepCommissionBalanceQuery,CommissionSheetQuery,qryIndicatorLines,FinancialIndicatorsQuery,qryDashboardTopProducts,qryEInvoiceDocs,EInvoiceReportQuery,qrySalesDocPrint,qryPurchaseDocPrint,qryVoucherPrint,qryCashMovements,qryCashBoxTotals,CashBoxBalanceQuery,CashStatementQuery,qryCashDays,qryCashDayOpening,CashDailyQuery,qryCashBoxMoves,qryCashBoxDays,qryCashBo" & _
+    "xDayOpening,qryCashBoxDayClosings,CashDayBookQuery,CashClosingsQuery,qryCashClosingPrint,qryCashVoucherPrint,qrySaleCost,qryReturnCost,qryStockCountValue,qryStockTransferValue,qryStockNoteValue,qryInvoicedNotes,NotesNotInvoicedQuery,qryOrderLineNotes,qrySalesOrderLineStatus,qryReservedStock,ReservedStockQuery,PendingOrdersQuery,qryPurchaseOrderLineNotes,qryPurchaseOrderLineStatus,qryOnOrderStock,P" & _
+    "urchaseSuggestQuery,PendingPurchaseOrdersQuery,QuotationListQuery,qryQuotationPrint,qryRepDayStock,qryRepDaySales,qryRepDayReturns,qryRepDayCollections,RepDaySummaryQuery,RepVisitListQuery,RouteExecutionQuery,PriceListQuery,RepVanStockQuery,qryJournalStockTransfer,qryJournalStockNote,TransfersInTransitQuery,qryStockPartyAccounts,qryStockDocumentValue,qryJournalStockDocument,qryJournalSale,qryJourn" & _
+    "alSalesReturn,qryJournalPurchase,qryJournalPurchaseReturn,qryJournalPayments,qryJournalExpense,qryJournalCashVoucher,qryJournalStock,qryJournalOpening,qryManualEntryLines,qryJournalManual,qryYearCloseLines,qryJournalYearClose,qryJournalVatReturn,qryJournalCheque,qryAssetRevalTotals,qryAssetLastReval,qryAssetFirstCenter,qryJournalAsset,qryJournalAssetReval,qryJournalAssetTransfer,qryJournalRepShort" & _
+    "age,qryJournalLandedCost,qryDepreciationLines,qryJournalDepreciation,qryPayrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBankTx,qryBankItemSums,qryBankItems,qryBankTotals,BankBalanceQuery,qryAssetDepTotals,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals,AdvanceBalanceQuery,PayrollSheetQuery,InsuranceContributionsQuery" & _
+    ",SalaryTaxQuery,ChequesQuery,JournalLinesQuery,qryJournalEntryPrint,qryTrialBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollup,TrialBalanceTreeQuery,qryIncomeMoves,qryCompareMoves,qryIncomeAccounts,IncomeStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCenterProfitQuery,CostCenterAccountsQuery,qryBudgetMonths,qryBudgetPla" & _
+    "nned,qryBudgetActual,BudgetVsActualQuery,qryBalanceAt,qryBalanceCompare,qryBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,AccountTreeQuery,qrySalesInvoiceLineTotals,qryPurchaseInvoiceLineTotals,qrySalesReturnedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
 
 Private m_db As DAO.Database
 Private m_created As Long
@@ -817,6 +817,10 @@ Private Sub CreateAllQueries()
     Q_HrExpiringQuery
     Q_AttendanceListQuery
     Q_AttendanceSummaryQuery
+    Q_ApprovalRuleQuery
+    Q_ApprovalListQuery
+    Q_ApprovalStepQuery
+    Q_ApprovalReportQuery
     Q_ExpensesQuery
     Q_ExpensesByTypeQuery
     Q_qryProfitSales
@@ -2536,6 +2540,53 @@ Private Sub Q_AttendanceSummaryQuery()
     s = s & "GROUP BY a.EmployeeID, e.EmployeeName" & vbCrLf
     s = s & "ORDER BY e.EmployeeName" & vbCrLf
     SaveQuery "AttendanceSummaryQuery", "ملخص الحضور لكل موظف خلال فترة: أيام الحضور والغياب والإجازة ودقائق التأخير والإضافي وساعات العمل (docs/124)", s
+End Sub
+
+Private Sub Q_ApprovalRuleQuery()
+    Dim s As String
+    s = "SELECT a.RuleID, a.DocType," & vbCrLf
+    s = s & "       IIf(a.DocType = 'PURCHASE_ORDER', 'أمر شراء', IIf(a.DocType = 'DISCOUNT', 'خصم', 'مصروف')) AS DocTypeName," & vbCrLf
+    s = s & "       a.LevelNo, a.MinAmount, a.RoleID, ro.RoleName, a.IsActive, a.Notes" & vbCrLf
+    s = s & "FROM ApprovalRules AS a INNER JOIN [@Roles] AS ro ON a.RoleID = ro.RoleID" & vbCrLf
+    s = s & "ORDER BY a.DocType, a.LevelNo" & vbCrLf
+    SaveQuery "ApprovalRuleQuery", "مستويات الاعتماد: النوع والمستوى وحد المبلغ ودور المعتمِد (docs/125)", s
+End Sub
+
+Private Sub Q_ApprovalListQuery()
+    Dim s As String
+    s = "SELECT r.RequestID, r.RequestNumber, r.DocType," & vbCrLf
+    s = s & "       IIf(r.DocType = 'PURCHASE_ORDER', 'أمر شراء', IIf(r.DocType = 'DISCOUNT', 'خصم', 'مصروف')) AS DocTypeName," & vbCrLf
+    s = s & "       r.DocID, r.DocNumber, r.Amount, r.DiscountPercent, r.CustomerID, r.ExpenseTypeID, r.Description, r.Status," & vbCrLf
+    s = s & "       IIf(r.Status = 'PENDING', 'معلّق', IIf(r.Status = 'APPROVED', 'معتمد', IIf(r.Status = 'REJECTED', 'مرفوض'," & vbCrLf
+    s = s & "           IIf(r.Status = 'CANCELLED', 'ملغى', 'مستعمل')))) AS StatusName," & vbCrLf
+    s = s & "       r.CurrentLevel, r.LevelCount, r.RequestedBy, e.EmployeeName AS RequesterName, r.RequestedAt, r.DecidedAt," & vbCrLf
+    s = s & "       r.UsedDocNumber, r.UsedAt, s.RoleID AS WaitingRoleID, ro.RoleName AS WaitingRoleName" & vbCrLf
+    s = s & "FROM ((ApprovalRequests AS r INNER JOIN Employees AS e ON r.RequestedBy = e.EmployeeID)" & vbCrLf
+    s = s & "     LEFT JOIN ApprovalSteps AS s ON (r.RequestID = s.RequestID AND r.CurrentLevel = s.LevelNo))" & vbCrLf
+    s = s & "     LEFT JOIN [@Roles] AS ro ON s.RoleID = ro.RoleID" & vbCrLf
+    s = s & "ORDER BY r.RequestID DESC" & vbCrLf
+    SaveQuery "ApprovalListQuery", "طلبات الاعتماد: النوع والمستند والمبلغ وصاحب الطلب والحالة والدور الذي ينتظر قراره (docs/125)", s
+End Sub
+
+Private Sub Q_ApprovalStepQuery()
+    Dim s As String
+    s = "SELECT s.StepID, s.RequestID, s.LevelNo, s.RoleID, ro.RoleName, s.Decision," & vbCrLf
+    s = s & "       IIf(s.Decision = 'APPROVED', 'معتمد', IIf(s.Decision = 'REJECTED', 'مرفوض', 'معلّق')) AS DecisionName," & vbCrLf
+    s = s & "       s.DecidedBy, e.EmployeeName AS DeciderName, s.DecidedAt, s.Comment" & vbCrLf
+    s = s & "FROM (ApprovalSteps AS s INNER JOIN [@Roles] AS ro ON s.RoleID = ro.RoleID)" & vbCrLf
+    s = s & "     LEFT JOIN Employees AS e ON s.DecidedBy = e.EmployeeID" & vbCrLf
+    s = s & "ORDER BY s.RequestID, s.LevelNo" & vbCrLf
+    SaveQuery "ApprovalStepQuery", "مستويات كل طلب اعتماد: الدور والقرار ومن قرره ومتى والتعليق (docs/125)", s
+End Sub
+
+Private Sub Q_ApprovalReportQuery()
+    Dim s As String
+    s = "SELECT q.RequestID, q.RequestNumber, q.DocType, q.DocTypeName, q.DocNumber, q.Amount, q.DiscountPercent, q.Description," & vbCrLf
+    s = s & "       q.Status, q.StatusName, q.RequesterName, q.RequestedAt, q.DecidedAt, q.WaitingRoleName, q.UsedDocNumber" & vbCrLf
+    s = s & "FROM ApprovalListQuery AS q" & vbCrLf
+    s = s & "WHERE q.RequestedAt >= QDate('PeriodStart') AND q.RequestedAt < QDate('PeriodEnd')" & vbCrLf
+    s = s & "ORDER BY q.RequestedAt, q.RequestNumber" & vbCrLf
+    SaveQuery "ApprovalReportQuery", "طلبات الاعتماد خلال فترة: النوع والمستند والمبلغ وصاحب الطلب والحالة وأين استُعمل (docs/125)", s
 End Sub
 
 Private Sub Q_ExpensesQuery()

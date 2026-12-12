@@ -269,14 +269,28 @@ public sealed class PurchaseOrderService(IDbContextFactory<RetailDbContext> fact
                 msg = "أضف الأصناف وكمياتها أولًا.";
             }
         }
+        // its total above a level of the approval workflow needs an approved request (modApprovals, docs/125)
+        int approvalId = 0;
+        if (msg.Length == 0)
+        {
+            decimal total = await db.PurchaseOrderLines.Where(x => x.PurchaseOrderID == orderId).Select(x => x.Quantity * x.UnitCost)
+                                    .ToListAsync() is var amounts ? amounts.Sum() : 0;
+            (msg, approvalId) = await ApprovalService.GateAsync(db, user, "PURCHASE_ORDER", total, 0, 0, 0, orderId, o.OrderNumber, "");
+        }
         if (msg.Length > 0)
         {
             return StockResult.Refused(msg);
         }
+        await using var tx = await db.Database.BeginTransactionAsync();
         o.Status = "APPROVED";
         o.ApprovedAt = DateTime.Now;
+        if (approvalId > 0)
+        {
+            await ApprovalService.MarkUsedAsync(db, approvalId, o.OrderNumber);                       // modApprovals
+        }
         Audit.LogAction(db, user, "PURCHASE_ORDER_APPROVE", "PurchaseOrders", orderId.ToString());
         await db.SaveChangesAsync();
+        await tx.CommitAsync();
         return new StockResult(SaveStatus.Saved, "", orderId, o.OrderNumber);
     }
 

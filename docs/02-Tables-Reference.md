@@ -2,7 +2,7 @@
 
 > ملف مُولَّد تلقائيًا من `tools/schema.py` بواسطة `tools/generate.py` – لا تعدّله يدويًا.
 
-عدد الجداول: **118** | عدد الحقول: **1513**
+عدد الجداول: **121** | عدد الحقول: **1547**
 
 ## الفهرس
 
@@ -77,53 +77,56 @@
 69. [`EmployeeDocuments`](#employeedocuments) – وثائق الموظفين
 70. [`EmployeeContracts`](#employeecontracts) – عقود الموظفين
 71. [`Attendance`](#attendance) – الحضور والانصراف
-72. [`SerialRepairs`](#serialrepairs) – طلبات الصيانة
-73. [`GiftCards`](#giftcards) – بطاقات الهدايا
-74. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
-75. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
-76. [`Expenses`](#expenses) – المصروفات
-77. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
-78. [`CashVouchers`](#cashvouchers) – سندات النقدية
-79. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
-80. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
-81. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
-82. [`JournalEntries`](#journalentries) – قيود اليومية
-83. [`JournalLines`](#journallines) – أسطر القيود
-84. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
-85. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
-86. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
-87. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
-88. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
-89. [`ManualEntries`](#manualentries) – القيود اليدوية
-90. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
-91. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
-92. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
-93. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
-94. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
-95. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
-96. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
-97. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
-98. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
-99. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
-100. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
-101. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
-102. [`SalesOrders`](#salesorders) – طلبيات العملاء
-103. [`Quotations`](#quotations) – عروض الأسعار للعملاء
-104. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
-105. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
-106. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
-107. [`RepDays`](#repdays) – أيام المندوبين
-108. [`RouteStops`](#routestops) – خط سير المندوبين
-109. [`RepVisits`](#repvisits) – زيارات المندوبين
-110. [`RepPrices`](#repprices) – أسعار المندوبين
-111. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
-112. [`StockCounts`](#stockcounts) – جلسات الجرد
-113. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
-114. [`AuditLog`](#auditlog) – سجل العمليات
-115. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
-116. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
-117. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
-118. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
+72. [`ApprovalRules`](#approvalrules) – مستويات الاعتماد
+73. [`ApprovalRequests`](#approvalrequests) – طلبات الاعتماد
+74. [`ApprovalSteps`](#approvalsteps) – مستويات طلب الاعتماد
+75. [`SerialRepairs`](#serialrepairs) – طلبات الصيانة
+76. [`GiftCards`](#giftcards) – بطاقات الهدايا
+77. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
+78. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
+79. [`Expenses`](#expenses) – المصروفات
+80. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
+81. [`CashVouchers`](#cashvouchers) – سندات النقدية
+82. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
+83. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
+84. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
+85. [`JournalEntries`](#journalentries) – قيود اليومية
+86. [`JournalLines`](#journallines) – أسطر القيود
+87. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
+88. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
+89. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
+90. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
+91. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
+92. [`ManualEntries`](#manualentries) – القيود اليدوية
+93. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
+94. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
+95. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
+96. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
+97. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
+98. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
+99. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
+100. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
+101. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
+102. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
+103. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
+104. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
+105. [`SalesOrders`](#salesorders) – طلبيات العملاء
+106. [`Quotations`](#quotations) – عروض الأسعار للعملاء
+107. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
+108. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
+109. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
+110. [`RepDays`](#repdays) – أيام المندوبين
+111. [`RouteStops`](#routestops) – خط سير المندوبين
+112. [`RepVisits`](#repvisits) – زيارات المندوبين
+113. [`RepPrices`](#repprices) – أسعار المندوبين
+114. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
+115. [`StockCounts`](#stockcounts) – جلسات الجرد
+116. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
+117. [`AuditLog`](#auditlog) – سجل العمليات
+118. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
+119. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
+120. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
+121. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
 
 ## Settings
 
@@ -236,7 +239,7 @@
 | 5 | Description | Short Text | 100 |  |  |  |  | الوصف |
 
 - المفتاح الأساسي: `SequenceName`
-- بيانات أساسية: 42 سجل
+- بيانات أساسية: 43 سجل
 
 ## Roles
 
@@ -268,7 +271,7 @@
 | 6 | SortOrder | Number (Integer) |  | ✔ | `0` |  |  | الترتيب |
 
 - المفتاح الأساسي: `PermissionKey`
-- بيانات أساسية: 56 سجل
+- بيانات أساسية: 57 سجل
 
 ## RolePermissions
 
@@ -280,7 +283,7 @@
 | 2 | **PermissionKey** 🔑 | Short Text | 50 | ✔ |  |  | `Permissions.PermissionKey` | الصلاحية |
 
 - المفتاح الأساسي: `RoleID, PermissionKey`
-- بيانات أساسية: 109 سجل
+- بيانات أساسية: 110 سجل
 
 ## Employees
 
@@ -1893,6 +1896,72 @@
 - المفتاح الأساسي: `AttendanceID`
 - فهرس فريد: `EmployeeID, WorkDate`
 - فهرس عادي: `WorkDate`
+
+## ApprovalRules
+
+**مستويات الاعتماد** – مستويات اعتماد كل نوع (docs/125): أمر الشراء، والخصم فوق حد المستخدم، والمصروف. يلزم المستوى طلبًا مبلغه لا يقل عن حده، ويعتمده مستخدم من دوره؛ وتُعتمد المستويات اللازمة بترتيب رقمها.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RuleID** 🔑 | AutoNumber |  |  |  |  |  | رقم داخلي |
+| 2 | DocType | Short Text | 15 | ✔ |  | `In ("PURCHASE_ORDER","DISCOUNT","EXPENSE")` |  | نوع الطلب |
+| 3 | LevelNo | Number (Integer) |  | ✔ | `1` | `>=1 And <=9` |  | المستوى |
+| 4 | MinAmount | Currency |  | ✔ | `0` | `>=0` |  | يلزم من مبلغ – المستوى يلزم الطلب الذي مبلغه لا يقل عن هذا الحد (للخصم: قيمة الخصم) |
+| 5 | RoleID | Number (Long) |  | ✔ |  |  | `Roles.RoleID` | دور المعتمِد |
+| 6 | IsActive | Yes/No |  |  | `True` |  |  | نشط |
+| 7 | Notes | Short Text | 100 |  |  |  |  | ملاحظات |
+| 8 | CreatedAt | Date/Time |  | ✔ | `Now()` |  |  | تاريخ الإنشاء |
+
+- المفتاح الأساسي: `RuleID`
+- فهرس فريد: `DocType, LevelNo`
+
+## ApprovalRequests
+
+**طلبات الاعتماد** – طلب اعتماد (docs/125) ينشئه البرنامج حين يحتاج أمر الشراء أو الخصم أو المصروف اعتمادًا: معلّق حتى تعتمده المستويات اللازمة بالترتيب فيصبح معتمدًا، أو يرفضه أحدها، أو يلغيه صاحبه؛ والمعتمد يُستعمل مرة واحدة في المستند الذي طُلب له.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **RequestID** 🔑 | AutoNumber |  |  |  |  |  | رقم داخلي |
+| 2 | RequestNumber | Short Text | 20 | ✔ |  |  |  | رقم الطلب |
+| 3 | DocType | Short Text | 15 | ✔ |  | `In ("PURCHASE_ORDER","DISCOUNT","EXPENSE")` |  | نوع الطلب |
+| 4 | DocID | Number (Long) |  |  |  |  |  | المستند – أمر الشراء (PurchaseOrderID)؛ فارغ للخصم والمصروف، فالمستند لم يُحفظ بعد |
+| 5 | DocNumber | Short Text | 20 |  |  |  |  | رقم المستند – رقم أمر الشراء |
+| 6 | Amount | Currency |  | ✔ | `0` | `>=0` |  | المبلغ – مبلغ أمر الشراء أو المصروف، أو قيمة الخصم |
+| 7 | DiscountPercent | Currency (نسبة) |  | ✔ | `0` | `>=0 And <=1` |  | نسبة الخصم |
+| 8 | CustomerID | Number (Long) |  |  |  |  |  | العميل – بدون علاقة؛ للخصم، فارغ = أي عميل |
+| 9 | ExpenseTypeID | Number (Long) |  |  |  |  |  | نوع المصروف – بدون علاقة؛ للمصروف |
+| 10 | Description | Short Text | 255 |  |  |  |  | البيان |
+| 11 | Status | Short Text | 10 | ✔ | `"PENDING"` | `In ("PENDING","APPROVED","REJECTED","CANCELLED","USED")` |  | الحالة |
+| 12 | CurrentLevel | Number (Integer) |  | ✔ | `1` |  |  | المستوى الحالي (0 = بلا انتظار) |
+| 13 | LevelCount | Number (Integer) |  | ✔ | `1` |  |  | عدد المستويات |
+| 14 | RequestedBy | Number (Long) |  | ✔ |  |  |  | صاحب الطلب – بدون علاقة: حد فهارس جدول الموظفين |
+| 15 | RequestedAt | Date/Time |  | ✔ | `Now()` |  |  | وقت الطلب |
+| 16 | DecidedAt | Date/Time |  |  |  |  |  | وقت القرار الأخير |
+| 17 | UsedDocNumber | Short Text | 20 |  |  |  |  | استُعمل في – رقم الفاتورة أو السند أو أمر الشراء الذي استعمل الاعتماد |
+| 18 | UsedAt | Date/Time |  |  |  |  |  | وقت الاستعمال |
+
+- المفتاح الأساسي: `RequestID`
+- فهرس فريد: `RequestNumber`
+- فهرس عادي: `Status`
+- فهرس عادي: `RequestedBy`
+
+## ApprovalSteps
+
+**مستويات طلب الاعتماد** – مستويات طلب الاعتماد اللازمة يوم الطلب (docs/125)، بدور كل مستوى وقراره: معلّق أو معتمد أو مرفوض، ومن قرره ومتى وتعليقه.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **StepID** 🔑 | AutoNumber |  |  |  |  |  | رقم داخلي |
+| 2 | RequestID | Number (Long) |  | ✔ |  |  | `ApprovalRequests.RequestID` | الطلب |
+| 3 | LevelNo | Number (Integer) |  | ✔ | `1` |  |  | المستوى |
+| 4 | RoleID | Number (Long) |  | ✔ |  |  | `Roles.RoleID` | دور المعتمِد |
+| 5 | Decision | Short Text | 10 | ✔ | `"PENDING"` | `In ("PENDING","APPROVED","REJECTED")` |  | القرار |
+| 6 | DecidedBy | Number (Long) |  |  |  |  |  | قرره – بدون علاقة |
+| 7 | DecidedAt | Date/Time |  |  |  |  |  | وقت القرار |
+| 8 | Comment | Short Text | 255 |  |  |  |  | التعليق |
+
+- المفتاح الأساسي: `StepID`
+- فهرس فريد: `RequestID, LevelNo`
 
 ## SerialRepairs
 

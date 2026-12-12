@@ -14,7 +14,7 @@ public static partial class SeedData
         db.Settings.AddRange(
             new Settings { SettingID = 1, StoreName = "اسم المحل", CountryCode = "SA", VATRate = 0.15m, PricesIncludeVAT = true, AllowNegativeStock = false, CurrencyCode = "SAR", DefaultCustomerID = 1, ZatcaPhase = (byte)1, LastInvoiceHash = "NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==", BackupKeepCount = (short)30, SlowMovingDays = (short)90, ReceiptFooter = "شكرًا لزيارتكم" }
         );
-        // Sequences: 42 rows
+        // Sequences: 43 rows
         db.Sequences.AddRange(
             new Sequences { SequenceName = "SALES_INVOICE", Prefix = "INV-", NextValue = 1, PadLength = (byte)6, Description = "فواتير المبيعات" },
             new Sequences { SequenceName = "SALES_RETURN", Prefix = "CRN-", NextValue = 1, PadLength = (byte)6, Description = "مرتجعات المبيعات (إشعار دائن)" },
@@ -41,6 +41,7 @@ public static partial class SeedData
             new Sequences { SequenceName = "LANDED_COST", Prefix = "LC-", NextValue = 1, PadLength = (byte)6, Description = "تكاليف الاستيراد على فواتير الشراء" },
             new Sequences { SequenceName = "ASSEMBLY", Prefix = "ASM-", NextValue = 1, PadLength = (byte)6, Description = "أوامر التجميع والتصنيع" },
             new Sequences { SequenceName = "HR_CONTRACT", Prefix = "HRC-", NextValue = 1, PadLength = (byte)6, Description = "عقود الموظفين" },
+            new Sequences { SequenceName = "APPROVAL", Prefix = "APR-", NextValue = 1, PadLength = (byte)6, Description = "طلبات الاعتماد" },
             new Sequences { SequenceName = "REP_DAY", Prefix = "RD-", NextValue = 1, PadLength = (byte)6, Description = "أيام المندوبين (البيع من السيارة)" },
             new Sequences { SequenceName = "PRODUCT_CODE", Prefix = "P", NextValue = 1, PadLength = (byte)5, Description = "أكواد المنتجات" },
             new Sequences { SequenceName = "ZATCA_ICV", NextValue = 1, PadLength = (byte)0, Description = "عدّاد ICV لمستندات فاتورة" },
@@ -65,7 +66,7 @@ public static partial class SeedData
             new Roles { RoleID = 2, RoleCode = "MANAGER", RoleName = "مدير", Description = "المبيعات والمشتريات والمخزون والتقارير", RoleNameEn = "Manager" },
             new Roles { RoleID = 3, RoleCode = "CASHIER", RoleName = "كاشير", Description = "المبيعات والعملاء فقط", RoleNameEn = "Cashier" }
         );
-        // Permissions: 56 rows
+        // Permissions: 57 rows
         db.Permissions.AddRange(
             new Permissions { PermissionKey = "SALES_POS", PermissionName = "نقطة البيع", ModuleName = "المبيعات", SortOrder = (short)10, PermissionNameEn = "Point of sale", ModuleNameEn = "Sales" },
             new Permissions { PermissionKey = "SALES_VIEW", PermissionName = "عرض وإعادة طباعة الفواتير", ModuleName = "المبيعات", SortOrder = (short)11, PermissionNameEn = "View and reprint invoices", ModuleNameEn = "Sales" },
@@ -119,12 +120,13 @@ public static partial class SeedData
             new Permissions { PermissionKey = "SETTINGS", PermissionName = "إعدادات المحل", ModuleName = "النظام", SortOrder = (short)80, PermissionNameEn = "Store settings", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "USERS", PermissionName = "المستخدمون والصلاحيات", ModuleName = "النظام", SortOrder = (short)81, PermissionNameEn = "Users and permissions", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "BACKUP", PermissionName = "النسخ الاحتياطي", ModuleName = "النظام", SortOrder = (short)82, PermissionNameEn = "Backup", ModuleNameEn = "System" },
+            new Permissions { PermissionKey = "APPROVALS", PermissionName = "سير الاعتماد: مستويات الاعتماد ومتابعة كل الطلبات", ModuleName = "النظام", SortOrder = (short)86, PermissionNameEn = "Approval workflow: the approval levels and every request", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "SQL_SERVER", PermissionName = "قاعدة SQL Server: الاتصال ونقل البيانات وتشغيل البرنامج على الخادم", ModuleName = "النظام", SortOrder = (short)84, PermissionNameEn = "SQL Server database: connection, data transfer and running on the server", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "OFFICE_SYNC", PermissionName = "مهام المكتب: تحديث القيود وإرسال الفواتير الإلكترونية لمستندات الويب ونقاط البيع", ModuleName = "النظام", SortOrder = (short)85, PermissionNameEn = "Office tasks: journal update and e-invoice sending for web and POS documents", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "AUDIT_LOG", PermissionName = "سجل التدقيق: من أضاف أو عدّل أو حذف، والقيم قبل وبعد", ModuleName = "النظام", SortOrder = (short)83, PermissionNameEn = "Audit trail: who added, edited or deleted, with the values before and after", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "EINVOICE", PermissionName = "الفاتورة الإلكترونية: المتابعة وإعادة الإرسال", ModuleName = "المبيعات", SortOrder = (short)16, PermissionNameEn = "E-invoicing: follow-up and resending", ModuleNameEn = "Sales" }
         );
-        // RolePermissions: 109 rows
+        // RolePermissions: 110 rows
         db.RolePermissions.AddRange(
             new RolePermissions { RoleID = 1, PermissionKey = "SALES_POS" },
             new RolePermissions { RoleID = 1, PermissionKey = "SALES_VIEW" },
@@ -178,6 +180,7 @@ public static partial class SeedData
             new RolePermissions { RoleID = 1, PermissionKey = "SETTINGS" },
             new RolePermissions { RoleID = 1, PermissionKey = "USERS" },
             new RolePermissions { RoleID = 1, PermissionKey = "BACKUP" },
+            new RolePermissions { RoleID = 1, PermissionKey = "APPROVALS" },
             new RolePermissions { RoleID = 1, PermissionKey = "SQL_SERVER" },
             new RolePermissions { RoleID = 1, PermissionKey = "OFFICE_SYNC" },
             new RolePermissions { RoleID = 1, PermissionKey = "AUDIT_LOG" },

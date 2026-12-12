@@ -860,6 +860,16 @@ WEB_EN = {
     'نهاية التجربة': 'Probation ends',
     'وثائق الموظف وتواريخ انتهائها، وعقود العمل وتجديدها': 'Employee documents and their expiry, and employment contracts and their renewal',
     'يوم كل موظف: حاضر بوقتي الحضور والانصراف، أو غائب، أو إجازة، ودقائق التأخير والإضافي': 'The day of each employee. Present with check-in and check-out, absent or on leave, with late and overtime minutes',
+    'أُلغي الطلب': 'The request was cancelled',
+    'اعتُمد المستوى': 'The level was approved',
+    'حُذف المستوى': 'The level was deleted',
+    'حُفظ المستوى': 'The level was saved',
+    'رُفض الطلب': 'The request was rejected',
+    'طلبات الاعتماد': 'Approval requests',
+    'لا توجد طلبات': 'No requests',
+    'لا توجد مستويات: لا يحتاج شيء اعتمادًا': 'No levels. Nothing needs an approval',
+    'مستويات الاعتماد': 'Approval levels',
+    'مستويات الطلب': 'Request levels',
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

@@ -26,6 +26,7 @@ Public Const TT_OPENING As Long = 8
 
 ' ---- calculation state
 Private m_n As Long
+Private m_discountApproval As Long          ' the approved discount request the sale uses (modApprovals, docs/125)
 Private m_qty() As Currency
 Private m_price() As Currency
 Private m_disc() As Currency
@@ -361,7 +362,8 @@ Public Function PostSaleFromCart(ByVal CustomerID As Long, ByVal PaymentType As 
         PostSaleFromCart = "áÇ Êãáß ÕáÇÍíÉ ÊÚÏíá ÓÚÑ ÇáÈíÚ."
         Exit Function
     End If
-    msg = CheckDiscountAllowed(InvoiceDiscount, promoTotal)
+    m_discountApproval = 0
+    msg = CheckDiscountAllowed(InvoiceDiscount, promoTotal, CustomerID)
     If Len(msg) > 0 Then
         PostSaleFromCart = msg
         Exit Function
@@ -465,6 +467,7 @@ Public Function PostSaleFromCart(ByVal CustomerID As Long, ByVal PaymentType As 
         MarkNoteInvoiced db, StockNoteID, "SalesInvoiceID", invoiceID                  ' modStockNotes
     End If
     If QuotationID > 0 Then MarkQuotationInvoiced db, QuotationID, invoiceID            ' modQuotations
+    If m_discountApproval > 0 Then MarkApprovalUsed db, m_discountApproval, invNo      ' modApprovals
     If remaining <> 0 Then AdjustBalance db, "Customers", "CustomerID", CustomerID, remaining
 
     ws.CommitTrans
@@ -862,10 +865,12 @@ NextLine:
     End If
 End Function
 
-Private Function CheckDiscountAllowed(ByVal InvoiceDiscount As Currency, Optional ByVal PromoDiscount As Currency = 0) As String
+Private Function CheckDiscountAllowed(ByVal InvoiceDiscount As Currency, Optional ByVal PromoDiscount As Currency = 0, _
+                                      Optional ByVal CustomerID As Long = 0) As String
     ' InvoiceDiscount = the one the cashier typed (not the coupon); PromoDiscount = the promotions in the line
-    ' discounts (modPromotions): neither the coupon nor the promotions count in the limit.
-    Dim maxPct As Currency, pct As Double, lineDisc As Currency, i As Long
+    ' discounts (modPromotions): neither the coupon nor the promotions count in the limit. Above the limit, a discount
+    ' level of the approval workflow lets an approved request of the user pass (m_discountApproval, modApprovals).
+    Dim maxPct As Currency, pct As Double, lineDisc As Currency, i As Long, gateMsg As String
     For i = 0 To m_n - 1
         lineDisc = lineDisc + m_disc(i)
     Next
@@ -875,8 +880,11 @@ Private Function CheckDiscountAllowed(ByVal InvoiceDiscount As Currency, Optiona
     maxPct = Nz(DbValue("SELECT MaxDiscountPercent FROM Employees WHERE EmployeeID = " & CurrentUserID()), 0)
     maxPct = RepDiscountLimit(maxPct)                           ' the rep who sells has his own limit (modRepRoutes)
     If pct > maxPct And Not HasPermission("DISCOUNT_OVERRIDE") Then
+        gateMsg = ApprovalGate("DISCOUNT", lineDisc - PromoDiscount + InvoiceDiscount, pct, CustomerID, 0, 0, "", "", m_discountApproval)
+        If m_discountApproval > 0 Then Exit Function
         CheckDiscountAllowed = "ÇáÎÕã (" & Format$(pct, "0.0%") & ") ÃßÈÑ ãä ÇáÍÏ ÇáãÓãæÍ áß (" & _
                                Format$(maxPct, "0.0%") & ")."
+        If Len(gateMsg) > 0 Then CheckDiscountAllowed = CheckDiscountAllowed & vbCrLf & gateMsg
     End If
 End Function
 

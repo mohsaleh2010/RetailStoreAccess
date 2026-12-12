@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (118 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (121 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -83,6 +83,9 @@ public partial class RetailDbContext : DbContext
     public DbSet<EmployeeDocuments> EmployeeDocuments => Set<EmployeeDocuments>();
     public DbSet<EmployeeContracts> EmployeeContracts => Set<EmployeeContracts>();
     public DbSet<Attendance> Attendance => Set<Attendance>();
+    public DbSet<ApprovalRules> ApprovalRules => Set<ApprovalRules>();
+    public DbSet<ApprovalRequests> ApprovalRequests => Set<ApprovalRequests>();
+    public DbSet<ApprovalSteps> ApprovalSteps => Set<ApprovalSteps>();
     public DbSet<SerialRepairs> SerialRepairs => Set<SerialRepairs>();
     public DbSet<GiftCards> GiftCards => Set<GiftCards>();
     public DbSet<SupplierAllocations> SupplierAllocations => Set<SupplierAllocations>();
@@ -1414,6 +1417,48 @@ public partial class RetailDbContext : DbContext
             e.Property(x => x.Notes).HasMaxLength(100);
             if (!sqlServer) e.HasIndex(x => new { x.EmployeeID, x.WorkDate }).HasDatabaseName("Attendance_UX_EmployeeID_WorkDate").IsUnique();
             if (!sqlServer) e.HasIndex(x => x.WorkDate).HasDatabaseName("Attendance_IX_WorkDate");
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<ApprovalRules>(e =>
+        {
+            e.ToTable("ApprovalRules");
+            e.HasKey(x => x.RuleID);
+            e.Property(x => x.RuleID).ValueGeneratedOnAdd();
+            e.Property(x => x.DocType).HasMaxLength(15).IsRequired();
+            if (sqlServer) e.Property(x => x.MinAmount).HasColumnType("money"); else e.Property(x => x.MinAmount).HasColumnType("NUMERIC");
+            e.Property(x => x.Notes).HasMaxLength(100);
+            if (!sqlServer) e.HasIndex(x => new { x.DocType, x.LevelNo }).HasDatabaseName("ApprovalRules_UX_DocType_LevelNo").IsUnique();
+            e.HasOne<Roles>().WithMany().HasForeignKey(x => x.RoleID).HasConstraintName("FK_ApprovalRules_RoleID").OnDelete(DeleteBehavior.Restrict);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<ApprovalRequests>(e =>
+        {
+            e.ToTable("ApprovalRequests");
+            e.HasKey(x => x.RequestID);
+            e.Property(x => x.RequestID).ValueGeneratedOnAdd();
+            e.Property(x => x.RequestNumber).HasMaxLength(20).IsRequired();
+            e.Property(x => x.DocType).HasMaxLength(15).IsRequired();
+            e.Property(x => x.DocNumber).HasMaxLength(20);
+            if (sqlServer) e.Property(x => x.Amount).HasColumnType("money"); else e.Property(x => x.Amount).HasColumnType("NUMERIC");
+            if (sqlServer) e.Property(x => x.DiscountPercent).HasColumnType("money"); else e.Property(x => x.DiscountPercent).HasColumnType("NUMERIC");
+            e.Property(x => x.Description).HasMaxLength(255);
+            e.Property(x => x.Status).HasMaxLength(10).IsRequired();
+            e.Property(x => x.UsedDocNumber).HasMaxLength(20);
+            if (!sqlServer) e.HasIndex(x => x.RequestNumber).HasDatabaseName("ApprovalRequests_UX_RequestNumber").IsUnique();
+            if (!sqlServer) e.HasIndex(x => x.Status).HasDatabaseName("ApprovalRequests_IX_Status");
+            if (!sqlServer) e.HasIndex(x => x.RequestedBy).HasDatabaseName("ApprovalRequests_IX_RequestedBy");
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<ApprovalSteps>(e =>
+        {
+            e.ToTable("ApprovalSteps");
+            e.HasKey(x => x.StepID);
+            e.Property(x => x.StepID).ValueGeneratedOnAdd();
+            e.Property(x => x.Decision).HasMaxLength(10).IsRequired();
+            e.Property(x => x.Comment).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => new { x.RequestID, x.LevelNo }).HasDatabaseName("ApprovalSteps_UX_RequestID_LevelNo").IsUnique();
+            e.HasOne<ApprovalRequests>().WithMany().HasForeignKey(x => x.RequestID).HasConstraintName("FK_ApprovalSteps_RequestID").OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Roles>().WithMany().HasForeignKey(x => x.RoleID).HasConstraintName("FK_ApprovalSteps_RoleID").OnDelete(DeleteBehavior.Restrict);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<SerialRepairs>(e =>

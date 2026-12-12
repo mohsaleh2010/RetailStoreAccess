@@ -14,6 +14,8 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "íæã ßá ãæÙİ: ÍÇÖÑ ÈæŞÊí ÇáÍÖæÑ æÇáÇäÕÑÇİ¡ Ãæ ÛÇÆÈ¡ Ãæ ÅÌÇÒÉ", "The day of each employee. Present with check-in and check-out, absent or on leave"
+    LangAdd "ÃõáÛí ÇáãÓÊäÏ áÏì ÇáãÕáÍÉ. ÓÌøá ãÑÊÌÚğÇ İí ÇáÈÑäÇãÌ Åä áÒã", "The document was cancelled at the Tax Authority. Record a return in the program if needed"
     LangAdd "ÇÈÍË ÈÇáÇÓã Ãæ ÇáßæÏ Ãæ ÇáÈÇÑßæÏ Ãæ ÑŞã ÇáİÇÊæÑÉ Ãæ ÇáÌæÇá", "Search by name, code, barcode, invoice number or mobile"
     LangAdd "ÇÑÈØ åĞÇ ÇáÌåÇÒ ÈÇáÎÇÏã ÈÒÑ «ÇáÊÔÛíá Úáì ÇáÎÇÏã» ÈÏá ÇáäŞá", "Link this PC to the server with Run on the server instead of a transfer"
     LangAdd "ÇáÍÓÇÈ ÇáÑÆíÓí íÌÈ Ãä íßæä ÍÓÇÈğÇ ÊÌãíÚíğÇ (áÇ íŞÈá ÇáŞíæÏ", "The main account must be a summary account (it takes no entries"
@@ -132,11 +134,11 @@ Private Sub D2_1()
     LangAdd "ááÃãÑ ÅĞä ÇÓÊáÇã áã íõÑÍóøá. ÇİÊÍå ãä «ÃĞæäÇÊ ÇáÃãÑ", "The order has a receipt note not posted. Open it from Order notes"
     LangAdd "ááÓíÇÑÉ ÊÍæíá ãÓæÏÉ áã íõÑÓóá. ÃÑÓáå Ãæ ÇÍĞİå ÃæáğÇ", "The van has a draft transfer not sent. Send it or delete it first"
     LangAdd "áã ÊõÚãá äÓÎÉ ÇÍÊíÇØíÉ Çáíæã. åá ÊÑíÏ Úãá äÓÎÉ ÇáÂä", "No backup was made today. Do you want to make a backup now"
-    LangAdd "ãäÕÉ İÇÊæÑÉ ÊÑÏ ÚäÏ ÇáÅÑÓÇá¡ İáÇ ÍÇÌÉ áÊÍÏíË ÇáÍÇáÉ", "Fatoora answers when a document is sent, there is no status to refresh"
-    LangAdd "åĞÇ ÇáÕäİ ãŞÇÓ Ãæ áæä áãæÏíá ÂÎÑ: ÇÎÊÑ ÇáãæÏíá äİÓå", "This product is a size or colour of another model: choose the model itself"
 End Sub
 
 Private Sub D2_2()
+    LangAdd "ãäÕÉ İÇÊæÑÉ ÊÑÏ ÚäÏ ÇáÅÑÓÇá¡ İáÇ ÍÇÌÉ áÊÍÏíË ÇáÍÇáÉ", "Fatoora answers when a document is sent, there is no status to refresh"
+    LangAdd "åĞÇ ÇáÕäİ ãŞÇÓ Ãæ áæä áãæÏíá ÂÎÑ: ÇÎÊÑ ÇáãæÏíá äİÓå", "This product is a size or colour of another model: choose the model itself"
     LangAdd "åá ÊÑíÏ ÅáÛÇÁ ÇáİÇÊæÑÉ ÇáÍÇáíÉ æÇáÈÏÁ ÈİÇÊæÑÉ ÌÏíÏÉ", "Do you want to cancel the current invoice and start a new one"
     LangAdd "ÇÎÊÑ İÇÊæÑÉ ÇáÔÑÇÁ Ëã ÍÏÏ ÇáßãíÇÊ ÇáÊí ÊÚæÏ ááãæÑÏ", "Choose the purchase invoice, then set the quantities going back to the supplier"
     LangAdd "ÇÔÊÑÇßÇÊ ÇáÊÃãíäÇÊ ÇáÇÌÊãÇÚíÉ (ÍÕÉ ÇáãæÙİ æÇáãäÔÃÉ", "Social insurance contributions (employee and employer shares"
@@ -212,6 +214,7 @@ Private Sub D2_2()
     LangAdd "ŞÇÚÏÉ ÇáÎÇÏã İíåÇ ÇáÈíÇäÇÊ ÇáİÚáíÉ ááÈÑäÇãÌ ãäĞ", "The server database holds the real data of the program since"
     LangAdd "áÇ ÊæÌÏ æËÇÆŞ æáÇ ÚŞæÏ ãäÊåíÉ Ãæ ŞÑíÈÉ ÇáÇäÊåÇÁ", "No documents or contracts expired or expiring soon"
     LangAdd "áØÇÈÚÉ ÇáãáÕŞÇÊ¡ æÃßËÑ áæÑŞ A4 İíå ÃÚãÏÉ ãáÕŞÇÊ", "for a label printer, and more for A4 paper with columns of labels"
+    LangAdd "íáÛí ÇáØáÈ ÕÇÍÈå Ãæ ãä íãáß ÕáÇÍíÉ ÓíÑ ÇáÇÚÊãÇÏ", "A request is cancelled by its requester or by a user with the approval workflow permission"
     LangAdd "ÃæáğÇ: ÑÕíÏå ÇáãÑÍóøá ŞÏ íÚÊãÏ Úáì åĞÇ ÇáÅŞÑÇÑ", "first: its carried balance may depend on this return"
     LangAdd "ÃõäÔÆÊ ÇáãæÇÒäÉ ÈÓØÑ áßá ÍÓÇÈ ÅíÑÇÏÇÊ æãÕÑæİÇÊ", "The budget was created with a line for each revenue and expense account"
     LangAdd "ÅäÔÇÁ ßá ÇáãÕÑæİÇÊ ÇáãÊßÑÑÉ ÇáãÓÊÍŞÉ ÍÊì Çáíæã", "Create all recurring expenses due up to today"
@@ -254,12 +257,12 @@ Private Sub D2_2()
     LangAdd "ÈÚÏ ÇáÍİÙ Úíøä ßáãÉ ÇáãÑæÑ ãä ÒÑ «ßáãÉ ÇáãÑæÑ", "After saving, set the password with the button Password"
     LangAdd "ÑÕíÏ ÇáÍÓÇÈ İí ÇáÈäß ÚäÏ ÈÏÁ ÇÓÊÎÏÇã ÇáÈÑäÇãÌ", "The account balance in the bank when the program is first used"
     LangAdd "ÑõÍöøáÊ ÊßÇáíİ ÇáÇÓÊíÑÇÏ ææõÒöøÚÊ Úáì ÇáÃÕäÇİ", "The landed costs were posted and spread over the items"
-    LangAdd "ßá ãÈíÚÇÊ ÇáÃÕäÇİ ÇáãÊÊÈÚÉ ÃõÎĞÊ ãä ÊÔÛíáÇÊåÇ", "Every sale of the tracked products was taken from its batches"
-    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÅÖÇİÉ İí ÔÇÔÉ ÇáÈíÚ ÈÇáÊŞÓíØ", "You may not add in the instalment sales screen"
-    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáİÊÑÇÊ ÇáãÇáíÉ (ÅŞİÇá ÇáİÊÑÇÊ", "You do not have the permission for the fiscal periods (period closing"
 End Sub
 
 Private Sub D2_3()
+    LangAdd "ßá ãÈíÚÇÊ ÇáÃÕäÇİ ÇáãÊÊÈÚÉ ÃõÎĞÊ ãä ÊÔÛíáÇÊåÇ", "Every sale of the tracked products was taken from its batches"
+    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÅÖÇİÉ İí ÔÇÔÉ ÇáÈíÚ ÈÇáÊŞÓíØ", "You may not add in the instalment sales screen"
+    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáİÊÑÇÊ ÇáãÇáíÉ (ÅŞİÇá ÇáİÊÑÇÊ", "You do not have the permission for the fiscal periods (period closing"
     LangAdd "áÇ Êãáß åĞå ÇáÕáÇÍíÉ İí ÔÇÔÉ ÚãæáÇÊ ÇáãäÏæÈíä", "You do not have this permission in the sales rep commissions screen"
     LangAdd "áÇ ÊæÌÏ ÊÔÛíáÇÊ ãäÊåíÉ áåÇ ÑÕíÏ İí åĞÇ ÇáãÎÒä", "No expired batch has a quantity in this warehouse"
     LangAdd "áÇ ÊæÌÏ ÍÑßÉ áåĞÇ ÇáÕäİ İí ÇáÇÎÊíÇÑÇÊ ÇáãÍÏÏÉ", "No movement of this item for the selected choices"
@@ -288,6 +291,7 @@ Private Sub D2_3()
     LangAdd "ãÓæÏÉ ÃãÑ ÔÑÇÁ. ÑÇÌÚ ÇáßãíÇÊ Ëã ÇÚÊãÏ ßá ÃãÑ", "draft purchase orders. Check the quantities then approve each order"
     LangAdd "äÓÈÉ ÇáÎÕã: ÃŞá ßãíÉ İí ÇáÓØÑ ÈÇáæÍÏÉ ÇáÕÛÑì", "Discount percent: the minimum line quantity in the smallest unit"
     LangAdd "íæãíÉ ÇáÕäÏæŞ ÇáÊİÕíáíÉ (ÕİÍÉ áßá ÕäÏæŞ æíæã", "Detailed cash box day book (a page per box and day"
+    LangAdd "íõáÛì ÇáØáÈ ÇáãÚáøŞ¡ Ãæ ÇáãÚÊãÏ ŞÈá ÇÓÊÚãÇáå", "Only a pending request, or an approved one before it is used, can be cancelled"
     LangAdd "ÅáÛÇÁ ÇáÊÍæíá æÅÚÇÏÉ ÇáãÈáÛ ááÕäÏæŞ ÇáãÑÓöá", "Cancel the transfer and return the amount to the sending box"
     LangAdd "ÅáÛÇÁ ÇáØáÈíÉ¿ íõáÛì ÍÌÒ ãÇ áã íõÓáóøã ãäåÇ", "Cancel the order? What was not delivered is no longer reserved"
     LangAdd "ÇÊÑßå İÇÑÛğÇ ááØÈÇÚÉ Úáì ÇáØÇÈÚÉ ÇáÇİÊÑÇÖíÉ", "Leave it empty to print on the default printer"
@@ -359,9 +363,4 @@ Private Sub D2_3()
     LangAdd "Êã ÖÈØ æÖÚ ÇáÊØæíÑ: ßá ÃÏæÇÊ Access ÙÇåÑÉ", "Developer mode is set: all the Access tools are shown"
     LangAdd "ÊõÍĞİ ÇáÒíÇÑÉ ÇáÊí áã ÊõÓÌóøá äÊíÌÊåÇ İŞØ", "Only a visit without a recorded result can be deleted"
     LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ. ÃáÛö ÊÑÍíá ÇáÅĞä ÃæáğÇ", "Only a draft can be deleted. Unpost the note first"
-    LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ. ÃáÛö ÊÑÍíá ÇáÓäÏ ÃæáğÇ", "Only a draft is deleted. Unpost the voucher first"
-    LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ ÓØÑğÇ İí ÃãÑ ÇáÔÑÇÁ", "A note line does not match a line of the purchase order"
-    LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ Õäİ ÓØÑå İí ÇáØáÈíÉ", "A note line does not match the product of its order line"
-    LangAdd "ÔÌÑÉ ÇáÍÓÇÈÇÊ: ÇáÍÓÇÈÇÊ ÇáÑÆíÓíÉ æÇáİÑÚíÉ", "Account tree: main and sub-accounts"
-    LangAdd "ØáÈíÇÊ ÇáÚãáÇÁ ÇáãİÊæÍÉ: ÇáÈÇŞí ÈáÇ ÊÓáíã", "Open customer orders: what is left to deliver"
 End Sub

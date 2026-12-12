@@ -417,6 +417,7 @@ TABLES: List[Table] = [
             ("LANDED_COST", "LC-", 1, 6, "تكاليف الاستيراد على فواتير الشراء"),
             ("ASSEMBLY", "ASM-", 1, 6, "أوامر التجميع والتصنيع"),
             ("HR_CONTRACT", "HRC-", 1, 6, "عقود الموظفين"),
+            ("APPROVAL", "APR-", 1, 6, "طلبات الاعتماد"),
             ("REP_DAY", "RD-", 1, 6, "أيام المندوبين (البيع من السيارة)"),
             ("PRODUCT_CODE", "P", 1, 5, "أكواد المنتجات"),
             ("ZATCA_ICV", None, 1, 0, "عدّاد ICV لمستندات فاتورة"),
@@ -525,6 +526,7 @@ TABLES: List[Table] = [
             ("SETTINGS", "إعدادات المحل", "النظام", 80),
             ("USERS", "المستخدمون والصلاحيات", "النظام", 81),
             ("BACKUP", "النسخ الاحتياطي", "النظام", 82),
+            ("APPROVALS", "سير الاعتماد: مستويات الاعتماد ومتابعة كل الطلبات", "النظام", 86),
             ("SQL_SERVER", "قاعدة SQL Server: الاتصال ونقل البيانات وتشغيل البرنامج على الخادم", "النظام", 84),
             ("OFFICE_SYNC", "مهام المكتب: تحديث القيود وإرسال الفواتير الإلكترونية لمستندات الويب ونقاط البيع", "النظام", 85),
             ("AUDIT_LOG", "سجل التدقيق: من أضاف أو عدّل أو حذف، والقيم قبل وبعد", "النظام", 83),
@@ -2197,6 +2199,74 @@ TABLES: List[Table] = [
     ),
 
     Table(
+        "ApprovalRules", "مستويات الاعتماد",
+        "مستويات اعتماد كل نوع (docs/125): أمر الشراء، والخصم فوق حد المستخدم، والمصروف. يلزم المستوى طلبًا مبلغه لا يقل عن "
+        "حده، ويعتمده مستخدم من دوره؛ وتُعتمد المستويات اللازمة بترتيب رقمها.",
+        [
+            auto("RuleID", "رقم داخلي"),
+            text("DocType", 15, "نوع الطلب", required=True, rule='In ("PURCHASE_ORDER","DISCOUNT","EXPENSE")',
+                 rule_text="النوع: أمر شراء، أو خصم، أو مصروف"),
+            int_("LevelNo", "المستوى", required=True, default="1", rule=">=1 And <=9", rule_text="المستوى من 1 إلى 9"),
+            money("MinAmount", "يلزم من مبلغ", note="المستوى يلزم الطلب الذي مبلغه لا يقل عن هذا الحد (للخصم: قيمة الخصم)"),
+            long_("RoleID", "دور المعتمِد", required=True, fk="Roles.RoleID"),
+            bool_("IsActive", "نشط", "True"),
+            text("Notes", 100, "ملاحظات"),
+            created_at(),
+        ],
+        pk=["RuleID"],
+        indexes=[ux("DocType", "LevelNo")],
+    ),
+
+    Table(
+        "ApprovalRequests", "طلبات الاعتماد",
+        "طلب اعتماد (docs/125) ينشئه البرنامج حين يحتاج أمر الشراء أو الخصم أو المصروف اعتمادًا: معلّق حتى تعتمده المستويات "
+        "اللازمة بالترتيب فيصبح معتمدًا، أو يرفضه أحدها، أو يلغيه صاحبه؛ والمعتمد يُستعمل مرة واحدة في المستند الذي طُلب له.",
+        [
+            auto("RequestID", "رقم داخلي"),
+            text("RequestNumber", 20, "رقم الطلب", required=True),
+            text("DocType", 15, "نوع الطلب", required=True, rule='In ("PURCHASE_ORDER","DISCOUNT","EXPENSE")',
+                 rule_text="النوع: أمر شراء، أو خصم، أو مصروف"),
+            long_("DocID", "المستند", note="أمر الشراء (PurchaseOrderID)؛ فارغ للخصم والمصروف، فالمستند لم يُحفظ بعد"),
+            text("DocNumber", 20, "رقم المستند", note="رقم أمر الشراء"),
+            money("Amount", "المبلغ", note="مبلغ أمر الشراء أو المصروف، أو قيمة الخصم"),
+            rate("DiscountPercent", "نسبة الخصم", default="0", rule=">=0 And <=1", rule_text="من 0 إلى 100%"),
+            long_("CustomerID", "العميل", note="بدون علاقة؛ للخصم، فارغ = أي عميل"),
+            long_("ExpenseTypeID", "نوع المصروف", note="بدون علاقة؛ للمصروف"),
+            text("Description", 255, "البيان"),
+            text("Status", 10, "الحالة", required=True, default='"PENDING"',
+                 rule='In ("PENDING","APPROVED","REJECTED","CANCELLED","USED")',
+                 rule_text="الحالة: معلّق، معتمد، مرفوض، ملغى، مستعمل"),
+            int_("CurrentLevel", "المستوى الحالي (0 = بلا انتظار)", required=True, default="1"),
+            int_("LevelCount", "عدد المستويات", required=True, default="1"),
+            long_("RequestedBy", "صاحب الطلب", required=True, note="بدون علاقة: حد فهارس جدول الموظفين"),
+            datetime_("RequestedAt", "وقت الطلب", required=True, default="Now()"),
+            datetime_("DecidedAt", "وقت القرار الأخير"),
+            text("UsedDocNumber", 20, "استُعمل في", note="رقم الفاتورة أو السند أو أمر الشراء الذي استعمل الاعتماد"),
+            datetime_("UsedAt", "وقت الاستعمال"),
+        ],
+        pk=["RequestID"],
+        indexes=[ux("RequestNumber"), ix("Status"), ix("RequestedBy")],
+    ),
+
+    Table(
+        "ApprovalSteps", "مستويات طلب الاعتماد",
+        "مستويات طلب الاعتماد اللازمة يوم الطلب (docs/125)، بدور كل مستوى وقراره: معلّق أو معتمد أو مرفوض، ومن قرره ومتى وتعليقه.",
+        [
+            auto("StepID", "رقم داخلي"),
+            long_("RequestID", "الطلب", required=True, fk="ApprovalRequests.RequestID", cascade=True),
+            int_("LevelNo", "المستوى", required=True, default="1"),
+            long_("RoleID", "دور المعتمِد", required=True, fk="Roles.RoleID"),
+            text("Decision", 10, "القرار", required=True, default='"PENDING"', rule='In ("PENDING","APPROVED","REJECTED")',
+                 rule_text="القرار: معلّق، معتمد، مرفوض"),
+            long_("DecidedBy", "قرره", note="بدون علاقة"),
+            datetime_("DecidedAt", "وقت القرار"),
+            text("Comment", 255, "التعليق"),
+        ],
+        pk=["StepID"],
+        indexes=[ux("RequestID", "LevelNo")],
+    ),
+
+    Table(
         "SerialRepairs", "طلبات الصيانة",
         "قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة "
         "عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.",
@@ -3333,7 +3403,7 @@ TABLES: List[Table] = [
 def _role_permissions():
     perms = [r[0] for r in table("Permissions").seed_rows]
     cashier = ["SALES_POS", "SALES_VIEW", "CUSTOMERS", "CUSTOMER_PAYMENTS", "CASH_CLOSING"]
-    manager_excluded = {"SETTINGS", "USERS", "BACKUP", "ALLOW_NEGATIVE_STOCK", "PERIOD_CLOSE", "AUDIT_LOG", "SQL_SERVER", "OFFICE_SYNC"}
+    manager_excluded = {"SETTINGS", "USERS", "BACKUP", "ALLOW_NEGATIVE_STOCK", "PERIOD_CLOSE", "AUDIT_LOG", "SQL_SERVER", "OFFICE_SYNC", "APPROVALS"}
     rows = [(1, p) for p in perms]
     rows += [(2, p) for p in perms if p not in manager_excluded]
     rows += [(3, p) for p in cashier]

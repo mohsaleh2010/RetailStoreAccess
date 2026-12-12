@@ -29,7 +29,7 @@ Private Const FORM_NAMES As String = "frmMain,frmProducts,frmCustomers,frmSuppli
     "frmAccounts,frmSettings,frmLabelSettings,frmSearch,frmReportCenter,frmPOSLines,frmPOS,frmReturnLines,frmSalesReturn,frmCustomerPayment,frmSalesInvoice,frmPurchaseLines,frmPurchaseInvoice,frmPurchaseReturnLines,frmPurchaseReturn,frmSupplierPayment,frmPurchaseView,frmInventory,frmStockCountLines,frmStockCount,frmStockTransferLines,frmStockTransfer,frmStockDocumentLines,frmStockDocument," & _
     "frmStockNoteLines,frmStockNote,frmLogin,frmChangePassword,frmRolePermLines,frmRoles,frmUserScreenLines,frmUserScreens,frmActivation,frmBackup,frmLabelLines,frmBarcodeLabels,frmTouchLines,frmTouchPOS,frmTouchPay,frmCafePOS,frmCafeItem,frmTreasury,frmCashVoucher,frmCashClosing,frmCashTransfers,frmJournal,frmJournalEntry,frmManualLines,frmManualEntry,frmLedger,frmFinancials,frmPeriodClosing," & _
     "frmFiscalPeriods,frmVatReturn,frmAging,frmAllocation,frmBankTx,frmBankRecon,frmCheques,frmAssets,frmDepreciation,frmAssetChanges,frmPayrollLines,frmPayroll,frmBudgetLines,frmBudget,frmAccounting,frmAuditLog,frmCommissionLines,frmCommissions,frmEnglishNameLines,frmEnglishNames,frmEInvoices,frmZatcaSetup,frmEtaSetup,frmOpeningAccountLines,frmOpeningCustomers,frmOpeningSuppliers,frmOpeningBoxes," & _
-    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials,frmBatches,frmLandedCosts,frmAssembly,frmHR,frmAttendance,frmMyAttendance,frmProductVariants"
+    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials,frmBatches,frmLandedCosts,frmAssembly,frmHR,frmAttendance,frmMyAttendance,frmApprovals,frmProductVariants"
 
 Private m_frm As Access.Form
 Private m_tmpName As String
@@ -706,6 +706,7 @@ Private Sub BuildAllForms()
     BuildForm_frmHR
     BuildForm_frmAttendance
     BuildForm_frmMyAttendance
+    BuildForm_frmApprovals
     BuildForm_frmProductVariants
 End Sub
 
@@ -824,7 +825,9 @@ Private Sub BuildForm_frmMain()
     c.OnClick = EP
     Set c = AddButton("btnMyAttendance", "حضوري", 8845, 340, 1247, 454, "secondary")
     c.OnClick = EP
-    Set c = AddLabel("lblUpdated", " ", 10206, 425, 1474, 312, 9, False, CLR_MUTED, "", 1)
+    Set c = AddButton("btnApprovals", "الاعتمادات", 10206, 340, 1418, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddLabel("lblUpdated", " ", 10546, 907, 1077, 312, 9, False, CLR_MUTED, "", 1)
     Set c = AddLabel("lblUser", " ", 3969, 879, 6520, 340, 11, False, CLR_MUTED, "", 1)
     Set c = AddRect("boxTile1", 15066, 1418, 3472, 1361, CLR_SURFACE)
     Set c = AddRect("boxKpiIcon1", 17461, 1645, 907, 907, RGB(67, 160, 71))
@@ -1126,6 +1129,9 @@ Private Sub BuildForm_frmMain()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnMyAttendance_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmMyAttendance""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnApprovals_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmApprovals""" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnTileSales_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmPOS"", 6" & vbCrLf
@@ -14086,6 +14092,104 @@ Private Sub BuildForm_frmMyAttendance()
     Exit Sub
 EH:
     AbortForm "frmMyAttendance", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmApprovals()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmApprovals", "الاعتمادات", "", 16216, 11000, True, False, True, _
+              ""
+    Set c = AddRect("boxTitle", 0, 0, 16216, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE713), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "الاعتمادات", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "طلبات اعتماد أوامر الشراء والخصم والمصروفات بمستوياتها، ومستويات كل نوع", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddCombo("cboView", "", 227, 1304, 2495, 454, "TODO;بانتظار قراري;MINE;طلباتي;ALL;كل الطلبات", 2, "0;2268")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblView", "عرض", 227, 992, 2495, 284, 9, False, CLR_MUTED, "cboView", 0)
+    Set c = AddLabel("lblInfo", " ", 2835, 1304, 8505, 454, 10, True, CLR_PRIMARY, "", 0)
+    Set c = AddButton("btnReport", "تقرير الطلبات", 13948, 1304, 2041, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddList("lstRequests", 227, 1871, 15762, 2608, 10, "0;1361;1134;1361;1361;2268;1814;1134;1701;3629", True)
+    c.AfterUpdate = EP
+    Set c = AddList("lstSteps", 227, 4593, 9979, 1474, 6, "794;1701;1134;2041;1701;2495", True)
+    Set c = AddText("txtComment", "", 10319, 4876, 5670, 454)
+    Set c = AddLabel("lblComment", "التعليق (سبب الرفض لازم)", 10319, 4564, 5670, 284, 9, False, CLR_MUTED, "txtComment", 0)
+    Set c = AddButton("btnApprove", "اعتماد", 10319, 5557, 1814, 510, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnReject", "رفض", 12247, 5557, 1814, 510, "danger")
+    c.OnClick = EP
+    Set c = AddButton("btnCancel", "إلغاء الطلب", 14175, 5557, 1814, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddLabel("lblRulesCap", "مستويات الاعتماد (بصلاحية سير الاعتماد)", 227, 6237, 9072, 312, 10, True, CLR_TEXT, "", 0)
+    Set c = AddCombo("cboRuleType", "", 227, 6889, 1814, 454, "PURCHASE_ORDER;أمر شراء;DISCOUNT;خصم;EXPENSE;مصروف", 2, "0;2268")
+    SetCtlProp c, "LimitToList", True
+    Set c = AddLabel("lblRuleType", "النوع *", 227, 6577, 1814, 284, 9, False, CLR_MUTED, "cboRuleType", 0)
+    Set c = AddText("txtLevel", "", 2155, 6889, 1021, 454)
+    SetCtlProp c, "Format", "#,##0"
+    Set c = AddLabel("lblLevel", "المستوى *", 2155, 6577, 1021, 284, 9, False, CLR_MUTED, "txtLevel", 0)
+    Set c = AddText("txtMinAmount", "", 3289, 6889, 1588, 454)
+    SetCtlProp c, "Format", "#,##0.00"
+    Set c = AddLabel("lblMinAmount", "يلزم من مبلغ", 3289, 6577, 1588, 284, 9, False, CLR_MUTED, "txtMinAmount", 0)
+    Set c = AddCombo("cboRole", "", 4990, 6889, 2041, 454, "", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    Set c = AddLabel("lblRole", "دور المعتمِد *", 4990, 6577, 2041, 284, 9, False, CLR_MUTED, "cboRole", 0)
+    Set c = AddCheck("chkActive", "", 7144, 6974)
+    Set c = AddLabel("lblActive", "نشط", 7513, 6889, 652, 454, 10, False, CLR_TEXT, "chkActive", 0)
+    Set c = AddText("txtRuleNotes", "", 8278, 6889, 2835, 454)
+    Set c = AddLabel("lblRuleNotes", "ملاحظات", 8278, 6577, 2835, 284, 9, False, CLR_MUTED, "txtRuleNotes", 0)
+    Set c = AddButton("btnRuleNew", "جديد", 11227, 6889, 1361, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnRuleSave", "حفظ المستوى", 12701, 6889, 1701, 454, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnRuleDelete", "حذف", 14515, 6889, 1474, 454, "danger")
+    c.OnClick = EP
+    Set c = AddList("lstRules", 227, 7484, 15762, 2608, 7, "0;1701;1134;1701;2268;1134;4536", True)
+    c.AfterUpdate = EP
+    Set c = AddButton("btnClose", "إغلاق", 14515, 10319, 1474, 510, "secondary")
+    c.OnClick = EP
+    m_frm.OnLoad = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    ApprovalsLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboView_AfterUpdate()" & vbCrLf
+    s = s & "    ApprovalsRefresh Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstRequests_AfterUpdate()" & vbCrLf
+    s = s & "    ApprovalPick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstRules_AfterUpdate()" & vbCrLf
+    s = s & "    ApprovalRulePick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnReport_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmReportCenter"", 0, ""APPROVAL_REQUESTS""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnApprove_Click()" & vbCrLf
+    s = s & "    ApprovalDecide Me, True" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnReject_Click()" & vbCrLf
+    s = s & "    ApprovalDecide Me, False" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnCancel_Click()" & vbCrLf
+    s = s & "    ApprovalCancel Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnRuleNew_Click()" & vbCrLf
+    s = s & "    ApprovalRuleNew Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnRuleSave_Click()" & vbCrLf
+    s = s & "    ApprovalRuleSave Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnRuleDelete_Click()" & vbCrLf
+    s = s & "    ApprovalRuleDelete Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmApprovals", s
+    Exit Sub
+EH:
+    AbortForm "frmApprovals", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildForm_frmProductVariants()

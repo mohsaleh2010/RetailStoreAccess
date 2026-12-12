@@ -256,7 +256,7 @@ Public Function PostCashVoucher(ByVal VoucherType As String, ByVal BoxID As Long
                                 ByVal Category As String, ByVal Amount As Currency, ByVal PartyName As String, _
                                 ByVal Description As String, ByVal ExpenseTypeID As Variant, _
                                 ByRef NewVoucherID As Long) As String
-    Dim db As DAO.Database, ws As DAO.Workspace, inTrans As Boolean, msg As String, balance As Currency
+    Dim db As DAO.Database, ws As DAO.Workspace, inTrans As Boolean, msg As String, balance As Currency, approvalID As Long
 
     On Error GoTo EH
     NewVoucherID = 0
@@ -270,6 +270,10 @@ Public Function PostCashVoucher(ByVal VoucherType As String, ByVal BoxID As Long
         balance = CashBoxBalance(BoxID)
         If Amount > balance Then msg = "رصيد " & BoxName(BoxID) & " (" & Money(balance) & ") لا يكفي لصرف " & Money(Amount) & "."
     End If
+    ' an expense above a level of the approval workflow needs an approved request (modApprovals, docs/125)
+    If Len(msg) = 0 And VoucherType = "OUT" And Category = "EXPENSE" Then
+        msg = ApprovalGate("EXPENSE", Amount, 0, 0, CLng(ExpenseTypeID), 0, "", Description, approvalID)
+    End If
     If Len(msg) > 0 Then
         PostCashVoucher = msg
         Exit Function
@@ -281,6 +285,9 @@ Public Function PostCashVoucher(ByVal VoucherType As String, ByVal BoxID As Long
     inTrans = True
     NewVoucherID = InsertVoucher(db, VoucherType, BoxID, ToBoxID, Category, Amount, PartyName, Description, _
                                  ExpenseTypeID, 0, Now)
+    If approvalID > 0 Then
+        MarkApprovalUsed db, approvalID, Nz(DbValue("SELECT VoucherNumber FROM CashVouchers WHERE CashVoucherID = " & NewVoucherID), "")
+    End If
     ws.CommitTrans
     inTrans = False
     LogAction "CASH_" & VoucherType, "CashVouchers", CStr(NewVoucherID), Category & " Amount=" & Amount

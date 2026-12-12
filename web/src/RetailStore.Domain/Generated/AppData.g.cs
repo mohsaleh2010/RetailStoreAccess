@@ -15,6 +15,7 @@ public static partial class AppData
         ["frmActivation"] = "",
         ["frmAging"] = "REPORTS",
         ["frmAllocation"] = "CUSTOMER_PAYMENTS",
+        ["frmApprovals"] = "",
         ["frmAssembly"] = "ASSEMBLY",
         ["frmAssetChanges"] = "FIXED_ASSETS",
         ["frmAssets"] = "FIXED_ASSETS",

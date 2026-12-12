@@ -1266,6 +1266,40 @@ FROM [dbo].[Attendance] AS a INNER JOIN [dbo].[Employees] AS e ON a.EmployeeID =
 WHERE a.WorkDate >= qp.[qp_PeriodStart] AND a.WorkDate < qp.[qp_PeriodEnd]
 GROUP BY a.EmployeeID, e.EmployeeName;
 GO
+CREATE OR ALTER VIEW [dbo].[ApprovalRuleQuery] AS
+-- مستويات الاعتماد: النوع والمستوى وحد المبلغ ودور المعتمِد (docs/125)
+SELECT a.RuleID, a.DocType,
+       IIF(a.DocType = N'PURCHASE_ORDER', N'أمر شراء', IIF(a.DocType = N'DISCOUNT', N'خصم', N'مصروف')) AS DocTypeName,
+       a.LevelNo, a.MinAmount, a.RoleID, ro.RoleName, a.IsActive, a.Notes
+FROM [dbo].[ApprovalRules] AS a INNER JOIN [dbo].[Roles] AS ro ON a.RoleID = ro.RoleID;
+GO
+CREATE OR ALTER VIEW [dbo].[ApprovalListQuery] AS
+-- طلبات الاعتماد: النوع والمستند والمبلغ وصاحب الطلب والحالة والدور الذي ينتظر قراره (docs/125)
+SELECT r.RequestID, r.RequestNumber, r.DocType,
+       IIF(r.DocType = N'PURCHASE_ORDER', N'أمر شراء', IIF(r.DocType = N'DISCOUNT', N'خصم', N'مصروف')) AS DocTypeName,
+       r.DocID, r.DocNumber, r.Amount, r.DiscountPercent, r.CustomerID, r.ExpenseTypeID, r.Description, r.Status,
+       IIF(r.Status = N'PENDING', N'معلّق', IIF(r.Status = N'APPROVED', N'معتمد', IIF(r.Status = N'REJECTED', N'مرفوض', IIF(r.Status = N'CANCELLED', N'ملغى', N'مستعمل')))) AS StatusName,
+       r.CurrentLevel, r.LevelCount, r.RequestedBy, e.EmployeeName AS RequesterName, r.RequestedAt, r.DecidedAt,
+       r.UsedDocNumber, r.UsedAt, s.RoleID AS WaitingRoleID, ro.RoleName AS WaitingRoleName
+FROM (([dbo].[ApprovalRequests] AS r INNER JOIN [dbo].[Employees] AS e ON r.RequestedBy = e.EmployeeID)
+     LEFT JOIN [dbo].[ApprovalSteps] AS s ON (r.RequestID = s.RequestID AND r.CurrentLevel = s.LevelNo))
+     LEFT JOIN [dbo].[Roles] AS ro ON s.RoleID = ro.RoleID;
+GO
+CREATE OR ALTER VIEW [dbo].[ApprovalStepQuery] AS
+-- مستويات كل طلب اعتماد: الدور والقرار ومن قرره ومتى والتعليق (docs/125)
+SELECT s.StepID, s.RequestID, s.LevelNo, s.RoleID, ro.RoleName, s.Decision,
+       IIF(s.Decision = N'APPROVED', N'معتمد', IIF(s.Decision = N'REJECTED', N'مرفوض', N'معلّق')) AS DecisionName,
+       s.DecidedBy, e.EmployeeName AS DeciderName, s.DecidedAt, s.Comment
+FROM ([dbo].[ApprovalSteps] AS s INNER JOIN [dbo].[Roles] AS ro ON s.RoleID = ro.RoleID)
+     LEFT JOIN [dbo].[Employees] AS e ON s.DecidedBy = e.EmployeeID;
+GO
+CREATE OR ALTER VIEW [dbo].[ApprovalReportQuery] AS
+-- طلبات الاعتماد خلال فترة: النوع والمستند والمبلغ وصاحب الطلب والحالة وأين استُعمل (docs/125)
+SELECT q.RequestID, q.RequestNumber, q.DocType, q.DocTypeName, q.DocNumber, q.Amount, q.DiscountPercent, q.Description,
+       q.Status, q.StatusName, q.RequesterName, q.RequestedAt, q.DecidedAt, q.WaitingRoleName, q.UsedDocNumber
+FROM [dbo].[ApprovalListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE q.RequestedAt >= qp.[qp_PeriodStart] AND q.RequestedAt < qp.[qp_PeriodEnd];
+GO
 CREATE OR ALTER VIEW [dbo].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -4705,6 +4739,40 @@ FROM [dbo].[Attendance] AS a INNER JOIN [dbo].[Employees] AS e ON a.EmployeeID =
 WHERE a.WorkDate >= qp.[qp_PeriodStart] AND a.WorkDate < qp.[qp_PeriodEnd]
 GROUP BY a.EmployeeID, e.EmployeeName;
 GO
+CREATE OR ALTER VIEW [en].[ApprovalRuleQuery] AS
+-- مستويات الاعتماد: النوع والمستوى وحد المبلغ ودور المعتمِد (docs/125)
+SELECT a.RuleID, a.DocType,
+       IIF(a.DocType = N'PURCHASE_ORDER', N'Purchase order', IIF(a.DocType = N'DISCOUNT', N'Discount', N'Expense')) AS DocTypeName,
+       a.LevelNo, a.MinAmount, a.RoleID, ro.RoleName, a.IsActive, a.Notes
+FROM [dbo].[ApprovalRules] AS a INNER JOIN [en].[qryLocRoles] AS ro ON a.RoleID = ro.RoleID;
+GO
+CREATE OR ALTER VIEW [en].[ApprovalListQuery] AS
+-- طلبات الاعتماد: النوع والمستند والمبلغ وصاحب الطلب والحالة والدور الذي ينتظر قراره (docs/125)
+SELECT r.RequestID, r.RequestNumber, r.DocType,
+       IIF(r.DocType = N'PURCHASE_ORDER', N'Purchase order', IIF(r.DocType = N'DISCOUNT', N'Discount', N'Expense')) AS DocTypeName,
+       r.DocID, r.DocNumber, r.Amount, r.DiscountPercent, r.CustomerID, r.ExpenseTypeID, r.Description, r.Status,
+       IIF(r.Status = N'PENDING', N'Pending', IIF(r.Status = N'APPROVED', N'Approved', IIF(r.Status = N'REJECTED', N'Rejected', IIF(r.Status = N'CANCELLED', N'Cancelled', N'Used')))) AS StatusName,
+       r.CurrentLevel, r.LevelCount, r.RequestedBy, e.EmployeeName AS RequesterName, r.RequestedAt, r.DecidedAt,
+       r.UsedDocNumber, r.UsedAt, s.RoleID AS WaitingRoleID, ro.RoleName AS WaitingRoleName
+FROM (([dbo].[ApprovalRequests] AS r INNER JOIN [dbo].[Employees] AS e ON r.RequestedBy = e.EmployeeID)
+     LEFT JOIN [dbo].[ApprovalSteps] AS s ON (r.RequestID = s.RequestID AND r.CurrentLevel = s.LevelNo))
+     LEFT JOIN [en].[qryLocRoles] AS ro ON s.RoleID = ro.RoleID;
+GO
+CREATE OR ALTER VIEW [en].[ApprovalStepQuery] AS
+-- مستويات كل طلب اعتماد: الدور والقرار ومن قرره ومتى والتعليق (docs/125)
+SELECT s.StepID, s.RequestID, s.LevelNo, s.RoleID, ro.RoleName, s.Decision,
+       IIF(s.Decision = N'APPROVED', N'Approved', IIF(s.Decision = N'REJECTED', N'Rejected', N'Pending')) AS DecisionName,
+       s.DecidedBy, e.EmployeeName AS DeciderName, s.DecidedAt, s.Comment
+FROM ([dbo].[ApprovalSteps] AS s INNER JOIN [en].[qryLocRoles] AS ro ON s.RoleID = ro.RoleID)
+     LEFT JOIN [dbo].[Employees] AS e ON s.DecidedBy = e.EmployeeID;
+GO
+CREATE OR ALTER VIEW [en].[ApprovalReportQuery] AS
+-- طلبات الاعتماد خلال فترة: النوع والمستند والمبلغ وصاحب الطلب والحالة وأين استُعمل (docs/125)
+SELECT q.RequestID, q.RequestNumber, q.DocType, q.DocTypeName, q.DocNumber, q.Amount, q.DiscountPercent, q.Description,
+       q.Status, q.StatusName, q.RequesterName, q.RequestedAt, q.DecidedAt, q.WaitingRoleName, q.UsedDocNumber
+FROM [en].[ApprovalListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE q.RequestedAt >= qp.[qp_PeriodStart] AND q.RequestedAt < qp.[qp_PeriodEnd];
+GO
 CREATE OR ALTER VIEW [en].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -6940,5 +7008,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'0026cba75012' AS Version;
+SELECT N'1c250fe92479' AS Version;
 GO

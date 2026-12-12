@@ -31,6 +31,7 @@ Public Sub MainLoad(ByVal frm As Access.Form)
         RecurringAlert                        ' the recurring expenses that are due (modRecurring)
         InstallmentsLateAlert                 ' the late instalments (modInstallments)
         HrExpiryAlert                         ' the documents and contracts expired or near (modHR)
+        ApprovalAlert                         ' the approval requests waiting for the user (modApprovals)
     End If
 End Sub
 

@@ -1724,6 +1724,39 @@ WHERE {period("a.WorkDate")}
 GROUP BY a.EmployeeID, e.EmployeeName
 ORDER BY e.EmployeeName""", P),
 
+    # ============================================================= APPROVAL WORKFLOW (docs/125)
+    Query("ApprovalRuleQuery", "مستويات الاعتماد: النوع والمستوى وحد المبلغ ودور المعتمِد (docs/125)", """
+SELECT a.RuleID, a.DocType,
+       IIf(a.DocType = 'PURCHASE_ORDER', 'أمر شراء', IIf(a.DocType = 'DISCOUNT', 'خصم', 'مصروف')) AS DocTypeName,
+       a.LevelNo, a.MinAmount, a.RoleID, ro.RoleName, a.IsActive, a.Notes
+FROM ApprovalRules AS a INNER JOIN [@Roles] AS ro ON a.RoleID = ro.RoleID
+ORDER BY a.DocType, a.LevelNo"""),
+    Query("ApprovalListQuery", "طلبات الاعتماد: النوع والمستند والمبلغ وصاحب الطلب والحالة والدور الذي ينتظر قراره (docs/125)", """
+SELECT r.RequestID, r.RequestNumber, r.DocType,
+       IIf(r.DocType = 'PURCHASE_ORDER', 'أمر شراء', IIf(r.DocType = 'DISCOUNT', 'خصم', 'مصروف')) AS DocTypeName,
+       r.DocID, r.DocNumber, r.Amount, r.DiscountPercent, r.CustomerID, r.ExpenseTypeID, r.Description, r.Status,
+       IIf(r.Status = 'PENDING', 'معلّق', IIf(r.Status = 'APPROVED', 'معتمد', IIf(r.Status = 'REJECTED', 'مرفوض',
+           IIf(r.Status = 'CANCELLED', 'ملغى', 'مستعمل')))) AS StatusName,
+       r.CurrentLevel, r.LevelCount, r.RequestedBy, e.EmployeeName AS RequesterName, r.RequestedAt, r.DecidedAt,
+       r.UsedDocNumber, r.UsedAt, s.RoleID AS WaitingRoleID, ro.RoleName AS WaitingRoleName
+FROM ((ApprovalRequests AS r INNER JOIN Employees AS e ON r.RequestedBy = e.EmployeeID)
+     LEFT JOIN ApprovalSteps AS s ON (r.RequestID = s.RequestID AND r.CurrentLevel = s.LevelNo))
+     LEFT JOIN [@Roles] AS ro ON s.RoleID = ro.RoleID
+ORDER BY r.RequestID DESC"""),
+    Query("ApprovalStepQuery", "مستويات كل طلب اعتماد: الدور والقرار ومن قرره ومتى والتعليق (docs/125)", """
+SELECT s.StepID, s.RequestID, s.LevelNo, s.RoleID, ro.RoleName, s.Decision,
+       IIf(s.Decision = 'APPROVED', 'معتمد', IIf(s.Decision = 'REJECTED', 'مرفوض', 'معلّق')) AS DecisionName,
+       s.DecidedBy, e.EmployeeName AS DeciderName, s.DecidedAt, s.Comment
+FROM (ApprovalSteps AS s INNER JOIN [@Roles] AS ro ON s.RoleID = ro.RoleID)
+     LEFT JOIN Employees AS e ON s.DecidedBy = e.EmployeeID
+ORDER BY s.RequestID, s.LevelNo"""),
+    Query("ApprovalReportQuery", "طلبات الاعتماد خلال فترة: النوع والمستند والمبلغ وصاحب الطلب والحالة وأين استُعمل (docs/125)", f"""
+SELECT q.RequestID, q.RequestNumber, q.DocType, q.DocTypeName, q.DocNumber, q.Amount, q.DiscountPercent, q.Description,
+       q.Status, q.StatusName, q.RequesterName, q.RequestedAt, q.DecidedAt, q.WaitingRoleName, q.UsedDocNumber
+FROM ApprovalListQuery AS q
+WHERE {period("q.RequestedAt")}
+ORDER BY q.RequestedAt, q.RequestNumber""", P),
+
     # ============================================================= EXPENSES
     Query("ExpensesQuery", "المصروفات خلال فترة", f"""
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,

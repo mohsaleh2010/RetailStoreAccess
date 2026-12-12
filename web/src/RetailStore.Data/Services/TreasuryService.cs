@@ -446,6 +446,13 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
                 msg = "رصيد " + await BoxNameAsync(db, v.CashBoxID) + " (" + Money(balance) + ") لا يكفي لصرف " + Money(v.Amount) + ".";
             }
         }
+        // an expense above a level of the approval workflow needs an approved request (modApprovals, docs/125)
+        int approvalId = 0;
+        if (msg.Length == 0 && v.VoucherType == "OUT" && "EXPENSE" == v.Category)
+        {
+            (msg, approvalId) = await ApprovalService.GateAsync(db, user, "EXPENSE", v.Amount, 0, 0, v.ExpenseTypeID ?? 0, 0, "",
+                                                                v.Description ?? "");
+        }
         if (msg.Length > 0)
         {
             return TreasuryResult.Refused(msg);
@@ -484,6 +491,10 @@ public sealed class TreasuryService(IDbContextFactory<RetailDbContext> factory, 
             AdvanceEmployeeID = category == "ADVANCE" ? v.PartyRefID : null,
         };
         db.CashVouchers.Add(voucher);
+        if (approvalId > 0)
+        {
+            await ApprovalService.MarkUsedAsync(db, approvalId, number);                              // modApprovals
+        }
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         Audit.LogAction(db, user, "CASH_" + v.VoucherType, "CashVouchers", voucher.CashVoucherID.ToString(),

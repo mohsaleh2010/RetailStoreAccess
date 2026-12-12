@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  118 tables, 1513 fields, 192 indexes, 260 relationships, 505 seed rows
+  121 tables, 1547 fields, 197 indexes, 263 relationships, 508 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -1370,6 +1370,55 @@ IF OBJECT_ID(N'dbo.Attendance', N'U') IS NULL
         [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_Attendance_CreatedAt] DEFAULT (GETDATE()),
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_Attendance] PRIMARY KEY ([AttendanceID])
+    );
+IF OBJECT_ID(N'dbo.ApprovalRules', N'U') IS NULL
+    CREATE TABLE [dbo].[ApprovalRules] (
+        [RuleID] INT IDENTITY(1,1) NOT NULL,
+        [DocType] NVARCHAR(15) NOT NULL,
+        [LevelNo] SMALLINT NOT NULL CONSTRAINT [DF_ApprovalRules_LevelNo] DEFAULT (1),
+        [MinAmount] MONEY NOT NULL CONSTRAINT [DF_ApprovalRules_MinAmount] DEFAULT (0),
+        [RoleID] INT NOT NULL,
+        [IsActive] BIT NOT NULL CONSTRAINT [DF_ApprovalRules_IsActive] DEFAULT (1),
+        [Notes] NVARCHAR(100) NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_ApprovalRules_CreatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_ApprovalRules] PRIMARY KEY ([RuleID])
+    );
+IF OBJECT_ID(N'dbo.ApprovalRequests', N'U') IS NULL
+    CREATE TABLE [dbo].[ApprovalRequests] (
+        [RequestID] INT IDENTITY(1,1) NOT NULL,
+        [RequestNumber] NVARCHAR(20) NOT NULL,
+        [DocType] NVARCHAR(15) NOT NULL,
+        [DocID] INT NULL,
+        [DocNumber] NVARCHAR(20) NULL,
+        [Amount] MONEY NOT NULL CONSTRAINT [DF_ApprovalRequests_Amount] DEFAULT (0),
+        [DiscountPercent] MONEY NOT NULL CONSTRAINT [DF_ApprovalRequests_DiscountPercent] DEFAULT (0),
+        [CustomerID] INT NULL,
+        [ExpenseTypeID] INT NULL,
+        [Description] NVARCHAR(255) NULL,
+        [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_ApprovalRequests_Status] DEFAULT (N'PENDING'),
+        [CurrentLevel] SMALLINT NOT NULL CONSTRAINT [DF_ApprovalRequests_CurrentLevel] DEFAULT (1),
+        [LevelCount] SMALLINT NOT NULL CONSTRAINT [DF_ApprovalRequests_LevelCount] DEFAULT (1),
+        [RequestedBy] INT NOT NULL,
+        [RequestedAt] DATETIME NOT NULL CONSTRAINT [DF_ApprovalRequests_RequestedAt] DEFAULT (GETDATE()),
+        [DecidedAt] DATETIME NULL,
+        [UsedDocNumber] NVARCHAR(20) NULL,
+        [UsedAt] DATETIME NULL,
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_ApprovalRequests] PRIMARY KEY ([RequestID])
+    );
+IF OBJECT_ID(N'dbo.ApprovalSteps', N'U') IS NULL
+    CREATE TABLE [dbo].[ApprovalSteps] (
+        [StepID] INT IDENTITY(1,1) NOT NULL,
+        [RequestID] INT NOT NULL,
+        [LevelNo] SMALLINT NOT NULL CONSTRAINT [DF_ApprovalSteps_LevelNo] DEFAULT (1),
+        [RoleID] INT NOT NULL,
+        [Decision] NVARCHAR(10) NOT NULL CONSTRAINT [DF_ApprovalSteps_Decision] DEFAULT (N'PENDING'),
+        [DecidedBy] INT NULL,
+        [DecidedAt] DATETIME NULL,
+        [Comment] NVARCHAR(255) NULL,
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_ApprovalSteps] PRIMARY KEY ([StepID])
     );
 IF OBJECT_ID(N'dbo.SerialRepairs', N'U') IS NULL
     CREATE TABLE [dbo].[SerialRepairs] (
@@ -4259,6 +4308,80 @@ IF COL_LENGTH(N'dbo.Attendance', N'CreatedAt') IS NULL
     ALTER TABLE [dbo].[Attendance] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_Attendance_CreatedAt] DEFAULT (GETDATE());
 IF COL_LENGTH(N'dbo.Attendance', N'RowVer') IS NULL
     ALTER TABLE [dbo].[Attendance] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.ApprovalRules', N'RuleID') IS NULL
+    ALTER TABLE [dbo].[ApprovalRules] ADD [RuleID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.ApprovalRules', N'DocType') IS NULL
+    ALTER TABLE [dbo].[ApprovalRules] ADD [DocType] NVARCHAR(15) NOT NULL;
+IF COL_LENGTH(N'dbo.ApprovalRules', N'LevelNo') IS NULL
+    ALTER TABLE [dbo].[ApprovalRules] ADD [LevelNo] SMALLINT NOT NULL CONSTRAINT [DF_ApprovalRules_LevelNo] DEFAULT (1);
+IF COL_LENGTH(N'dbo.ApprovalRules', N'MinAmount') IS NULL
+    ALTER TABLE [dbo].[ApprovalRules] ADD [MinAmount] MONEY NOT NULL CONSTRAINT [DF_ApprovalRules_MinAmount] DEFAULT (0);
+IF COL_LENGTH(N'dbo.ApprovalRules', N'RoleID') IS NULL
+    ALTER TABLE [dbo].[ApprovalRules] ADD [RoleID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.ApprovalRules', N'IsActive') IS NULL
+    ALTER TABLE [dbo].[ApprovalRules] ADD [IsActive] BIT NOT NULL CONSTRAINT [DF_ApprovalRules_IsActive] DEFAULT (1);
+IF COL_LENGTH(N'dbo.ApprovalRules', N'Notes') IS NULL
+    ALTER TABLE [dbo].[ApprovalRules] ADD [Notes] NVARCHAR(100) NULL;
+IF COL_LENGTH(N'dbo.ApprovalRules', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[ApprovalRules] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_ApprovalRules_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.ApprovalRules', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[ApprovalRules] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'RequestID') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [RequestID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'RequestNumber') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [RequestNumber] NVARCHAR(20) NOT NULL;
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'DocType') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [DocType] NVARCHAR(15) NOT NULL;
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'DocID') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [DocID] INT NULL;
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'DocNumber') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [DocNumber] NVARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'Amount') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [Amount] MONEY NOT NULL CONSTRAINT [DF_ApprovalRequests_Amount] DEFAULT (0);
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'DiscountPercent') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [DiscountPercent] MONEY NOT NULL CONSTRAINT [DF_ApprovalRequests_DiscountPercent] DEFAULT (0);
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'CustomerID') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [CustomerID] INT NULL;
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'ExpenseTypeID') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [ExpenseTypeID] INT NULL;
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'Description') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [Description] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'Status') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_ApprovalRequests_Status] DEFAULT (N'PENDING');
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'CurrentLevel') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [CurrentLevel] SMALLINT NOT NULL CONSTRAINT [DF_ApprovalRequests_CurrentLevel] DEFAULT (1);
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'LevelCount') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [LevelCount] SMALLINT NOT NULL CONSTRAINT [DF_ApprovalRequests_LevelCount] DEFAULT (1);
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'RequestedBy') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [RequestedBy] INT NOT NULL;
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'RequestedAt') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [RequestedAt] DATETIME NOT NULL CONSTRAINT [DF_ApprovalRequests_RequestedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'DecidedAt') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [DecidedAt] DATETIME NULL;
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'UsedDocNumber') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [UsedDocNumber] NVARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'UsedAt') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [UsedAt] DATETIME NULL;
+IF COL_LENGTH(N'dbo.ApprovalRequests', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[ApprovalRequests] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.ApprovalSteps', N'StepID') IS NULL
+    ALTER TABLE [dbo].[ApprovalSteps] ADD [StepID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.ApprovalSteps', N'RequestID') IS NULL
+    ALTER TABLE [dbo].[ApprovalSteps] ADD [RequestID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.ApprovalSteps', N'LevelNo') IS NULL
+    ALTER TABLE [dbo].[ApprovalSteps] ADD [LevelNo] SMALLINT NOT NULL CONSTRAINT [DF_ApprovalSteps_LevelNo] DEFAULT (1);
+IF COL_LENGTH(N'dbo.ApprovalSteps', N'RoleID') IS NULL
+    ALTER TABLE [dbo].[ApprovalSteps] ADD [RoleID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.ApprovalSteps', N'Decision') IS NULL
+    ALTER TABLE [dbo].[ApprovalSteps] ADD [Decision] NVARCHAR(10) NOT NULL CONSTRAINT [DF_ApprovalSteps_Decision] DEFAULT (N'PENDING');
+IF COL_LENGTH(N'dbo.ApprovalSteps', N'DecidedBy') IS NULL
+    ALTER TABLE [dbo].[ApprovalSteps] ADD [DecidedBy] INT NULL;
+IF COL_LENGTH(N'dbo.ApprovalSteps', N'DecidedAt') IS NULL
+    ALTER TABLE [dbo].[ApprovalSteps] ADD [DecidedAt] DATETIME NULL;
+IF COL_LENGTH(N'dbo.ApprovalSteps', N'Comment') IS NULL
+    ALTER TABLE [dbo].[ApprovalSteps] ADD [Comment] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.ApprovalSteps', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[ApprovalSteps] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairID') IS NULL
     ALTER TABLE [dbo].[SerialRepairs] ADD [RepairID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairNumber') IS NULL
@@ -6229,6 +6352,30 @@ ALTER TABLE [dbo].[Attendance] WITH CHECK ADD CONSTRAINT [CK_Attendance_Status] 
 IF OBJECT_ID(N'dbo.CK_Attendance_Source', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Attendance] DROP CONSTRAINT [CK_Attendance_Source];
 ALTER TABLE [dbo].[Attendance] WITH CHECK ADD CONSTRAINT [CK_Attendance_Source] CHECK ([Source] IN (N'SELF',N'MANUAL'));
+IF OBJECT_ID(N'dbo.CK_ApprovalRules_DocType', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[ApprovalRules] DROP CONSTRAINT [CK_ApprovalRules_DocType];
+ALTER TABLE [dbo].[ApprovalRules] WITH CHECK ADD CONSTRAINT [CK_ApprovalRules_DocType] CHECK ([DocType] IN (N'PURCHASE_ORDER',N'DISCOUNT',N'EXPENSE'));
+IF OBJECT_ID(N'dbo.CK_ApprovalRules_LevelNo', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[ApprovalRules] DROP CONSTRAINT [CK_ApprovalRules_LevelNo];
+ALTER TABLE [dbo].[ApprovalRules] WITH CHECK ADD CONSTRAINT [CK_ApprovalRules_LevelNo] CHECK (([LevelNo] >=1 AND [LevelNo] <=9));
+IF OBJECT_ID(N'dbo.CK_ApprovalRules_MinAmount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[ApprovalRules] DROP CONSTRAINT [CK_ApprovalRules_MinAmount];
+ALTER TABLE [dbo].[ApprovalRules] WITH CHECK ADD CONSTRAINT [CK_ApprovalRules_MinAmount] CHECK ([MinAmount] >=0);
+IF OBJECT_ID(N'dbo.CK_ApprovalRequests_DocType', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[ApprovalRequests] DROP CONSTRAINT [CK_ApprovalRequests_DocType];
+ALTER TABLE [dbo].[ApprovalRequests] WITH CHECK ADD CONSTRAINT [CK_ApprovalRequests_DocType] CHECK ([DocType] IN (N'PURCHASE_ORDER',N'DISCOUNT',N'EXPENSE'));
+IF OBJECT_ID(N'dbo.CK_ApprovalRequests_Amount', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[ApprovalRequests] DROP CONSTRAINT [CK_ApprovalRequests_Amount];
+ALTER TABLE [dbo].[ApprovalRequests] WITH CHECK ADD CONSTRAINT [CK_ApprovalRequests_Amount] CHECK ([Amount] >=0);
+IF OBJECT_ID(N'dbo.CK_ApprovalRequests_DiscountPercent', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[ApprovalRequests] DROP CONSTRAINT [CK_ApprovalRequests_DiscountPercent];
+ALTER TABLE [dbo].[ApprovalRequests] WITH CHECK ADD CONSTRAINT [CK_ApprovalRequests_DiscountPercent] CHECK (([DiscountPercent] >=0 AND [DiscountPercent] <=1));
+IF OBJECT_ID(N'dbo.CK_ApprovalRequests_Status', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[ApprovalRequests] DROP CONSTRAINT [CK_ApprovalRequests_Status];
+ALTER TABLE [dbo].[ApprovalRequests] WITH CHECK ADD CONSTRAINT [CK_ApprovalRequests_Status] CHECK ([Status] IN (N'PENDING',N'APPROVED',N'REJECTED',N'CANCELLED',N'USED'));
+IF OBJECT_ID(N'dbo.CK_ApprovalSteps_Decision', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[ApprovalSteps] DROP CONSTRAINT [CK_ApprovalSteps_Decision];
+ALTER TABLE [dbo].[ApprovalSteps] WITH CHECK ADD CONSTRAINT [CK_ApprovalSteps_Decision] CHECK ([Decision] IN (N'PENDING',N'APPROVED',N'REJECTED'));
 IF OBJECT_ID(N'dbo.CK_SerialRepairs_Status', N'C') IS NOT NULL
     ALTER TABLE [dbo].[SerialRepairs] DROP CONSTRAINT [CK_SerialRepairs_Status];
 ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [CK_SerialRepairs_Status] CHECK ([Status] IN (N'OPEN',N'DONE',N'DELIVERED'));
@@ -6829,6 +6976,16 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_EmployeeID_WorkDate' 
     CREATE UNIQUE INDEX [UX_EmployeeID_WorkDate] ON [dbo].[Attendance] ([EmployeeID], [WorkDate]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_WorkDate' AND object_id = OBJECT_ID(N'dbo.Attendance'))
     CREATE INDEX [IX_WorkDate] ON [dbo].[Attendance] ([WorkDate]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_DocType_LevelNo' AND object_id = OBJECT_ID(N'dbo.ApprovalRules'))
+    CREATE UNIQUE INDEX [UX_DocType_LevelNo] ON [dbo].[ApprovalRules] ([DocType], [LevelNo]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_RequestNumber' AND object_id = OBJECT_ID(N'dbo.ApprovalRequests'))
+    CREATE UNIQUE INDEX [UX_RequestNumber] ON [dbo].[ApprovalRequests] ([RequestNumber]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Status' AND object_id = OBJECT_ID(N'dbo.ApprovalRequests'))
+    CREATE INDEX [IX_Status] ON [dbo].[ApprovalRequests] ([Status]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_RequestedBy' AND object_id = OBJECT_ID(N'dbo.ApprovalRequests'))
+    CREATE INDEX [IX_RequestedBy] ON [dbo].[ApprovalRequests] ([RequestedBy]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_RequestID_LevelNo' AND object_id = OBJECT_ID(N'dbo.ApprovalSteps'))
+    CREATE UNIQUE INDEX [UX_RequestID_LevelNo] ON [dbo].[ApprovalSteps] ([RequestID], [LevelNo]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_RepairNumber' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
     CREATE UNIQUE INDEX [UX_RepairNumber] ON [dbo].[SerialRepairs] ([RepairNumber]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SerialID' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
@@ -6999,7 +7156,7 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[Settings])
 BEGIN
     INSERT INTO [dbo].[Settings] ([SettingID], [StoreName], [CountryCode], [VATRate], [PricesIncludeVAT], [AllowNegativeStock], [CurrencyCode], [DefaultCustomerID], [ZatcaPhase], [LastInvoiceHash], [BackupKeepCount], [SlowMovingDays], [ReceiptFooter]) VALUES (1, N'اسم المحل', N'SA', 0.15, 1, 0, N'SAR', 1, 1, N'NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==', 30, 90, N'شكرًا لزيارتكم');
 END;
--- Sequences: 42 rows (the missing ones)
+-- Sequences: 43 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'SALES_INVOICE')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'SALES_INVOICE', N'INV-', 1, 6, N'فواتير المبيعات');
@@ -7051,6 +7208,8 @@ BEGIN
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'ASSEMBLY', N'ASM-', 1, 6, N'أوامر التجميع والتصنيع');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'HR_CONTRACT')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'HR_CONTRACT', N'HRC-', 1, 6, N'عقود الموظفين');
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'APPROVAL')
+        INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'APPROVAL', N'APR-', 1, 6, N'طلبات الاعتماد');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'REP_DAY')
         INSERT INTO [dbo].[Sequences] ([SequenceName], [Prefix], [NextValue], [PadLength], [Description]) VALUES (N'REP_DAY', N'RD-', 1, 6, N'أيام المندوبين (البيع من السيارة)');
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Sequences] WHERE [SequenceName] = N'PRODUCT_CODE')
@@ -7093,7 +7252,7 @@ BEGIN
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (2, N'MANAGER', N'مدير', N'المبيعات والمشتريات والمخزون والتقارير');
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (3, N'CASHIER', N'كاشير', N'المبيعات والعملاء فقط');
 END;
--- Permissions: 56 rows (the missing ones)
+-- Permissions: 57 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SALES_POS')
     BEGIN
@@ -7563,6 +7722,14 @@ BEGIN
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'BACKUP');
         END
     END
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'APPROVALS')
+    BEGIN
+        INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'APPROVALS', N'سير الاعتماد: مستويات الاعتماد ومتابعة كل الطلبات', N'النظام', 86);
+        IF EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
+        BEGIN
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'APPROVALS');
+        END
+    END
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SQL_SERVER')
     BEGIN
         INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'SQL_SERVER', N'قاعدة SQL Server: الاتصال ونقل البيانات وتشغيل البرنامج على الخادم', N'النظام', 84);
@@ -7597,7 +7764,7 @@ BEGIN
         END
     END
 END;
--- RolePermissions: 109 rows (an empty table)
+-- RolePermissions: 110 rows (an empty table)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
 BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SALES_POS');
@@ -7652,6 +7819,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SETTINGS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'USERS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'BACKUP');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'APPROVALS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SQL_SERVER');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'OFFICE_SYNC');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'AUDIT_LOG');
@@ -8517,6 +8685,7 @@ UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Batches, expiry dates and 
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Landed costs: spread over the purchase lines and posted' WHERE [PermissionKey] = N'LANDED_COSTS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Assembly and manufacturing: bills of materials and assembly orders' WHERE [PermissionKey] = N'ASSEMBLY' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Human resources: employee documents, contracts and attendance' WHERE [PermissionKey] = N'HR' AND [PermissionNameEn] IS NULL;
+UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Approval workflow: the approval levels and every request' WHERE [PermissionKey] = N'APPROVALS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase invoices' WHERE [PermissionKey] = N'PURCHASES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase returns' WHERE [PermissionKey] = N'PURCHASE_RETURN' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = N'PURCHASE_ORDERS' AND [PermissionNameEn] IS NULL;
@@ -9029,6 +9198,12 @@ IF OBJECT_ID(N'dbo.FK_AssemblyOrders_WarehouseID', N'F') IS NULL
     ALTER TABLE [dbo].[AssemblyOrders] WITH CHECK ADD CONSTRAINT [FK_AssemblyOrders_WarehouseID] FOREIGN KEY ([WarehouseID]) REFERENCES [dbo].[Warehouses] ([WarehouseID]);
 IF OBJECT_ID(N'dbo.FK_AssemblyLines_AssemblyID', N'F') IS NULL
     ALTER TABLE [dbo].[AssemblyLines] WITH CHECK ADD CONSTRAINT [FK_AssemblyLines_AssemblyID] FOREIGN KEY ([AssemblyID]) REFERENCES [dbo].[AssemblyOrders] ([AssemblyID]) ON DELETE CASCADE;
+IF OBJECT_ID(N'dbo.FK_ApprovalRules_RoleID', N'F') IS NULL
+    ALTER TABLE [dbo].[ApprovalRules] WITH CHECK ADD CONSTRAINT [FK_ApprovalRules_RoleID] FOREIGN KEY ([RoleID]) REFERENCES [dbo].[Roles] ([RoleID]);
+IF OBJECT_ID(N'dbo.FK_ApprovalSteps_RequestID', N'F') IS NULL
+    ALTER TABLE [dbo].[ApprovalSteps] WITH CHECK ADD CONSTRAINT [FK_ApprovalSteps_RequestID] FOREIGN KEY ([RequestID]) REFERENCES [dbo].[ApprovalRequests] ([RequestID]) ON DELETE CASCADE;
+IF OBJECT_ID(N'dbo.FK_ApprovalSteps_RoleID', N'F') IS NULL
+    ALTER TABLE [dbo].[ApprovalSteps] WITH CHECK ADD CONSTRAINT [FK_ApprovalSteps_RoleID] FOREIGN KEY ([RoleID]) REFERENCES [dbo].[Roles] ([RoleID]);
 IF OBJECT_ID(N'dbo.FK_SerialRepairs_SerialID', N'F') IS NULL
     ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [FK_SerialRepairs_SerialID] FOREIGN KEY ([SerialID]) REFERENCES [dbo].[ProductSerials] ([SerialID]);
 IF OBJECT_ID(N'dbo.FK_GiftCards_CustomerID', N'F') IS NULL
@@ -9306,5 +9481,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (118 tables, 1513 fields, 192 indexes, 260 relationships, 505 seed rows).';
+PRINT N'RetailStore schema: done (121 tables, 1547 fields, 197 indexes, 263 relationships, 508 seed rows).';
 GO

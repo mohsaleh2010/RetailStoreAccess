@@ -257,6 +257,11 @@ LIST_SPECS: List[ListSpec] = [
         Col("دقائق التأخير", "TotalLate", 2.4, INT, True), Col("دقائق الانصراف المبكر", "TotalEarly", 2.8, INT, True),
         Col("دقائق العمل الإضافي", "TotalOvertime", 2.8, INT, True), Col("ساعات العمل", "WorkedHours", 2.4, QTY, True)],
         [("EmployeeName", False)], landscape=True, no_data="لا يوجد حضور مسجل في الفترة."),
+    ListSpec("APPROVAL_REQUESTS", [
+        Col("رقم الطلب", "RequestNumber", 2.6), Col("الوقت", "=GDate([RequestedAt])", 2.4), Col("النوع", "DocTypeName", 2.2),
+        Col("المستند", "DocNumber", 2.6), Col("المبلغ", "Amount", 2.6, MONEY, True), Col("صاحب الطلب", "RequesterName", 4.0, grow=True),
+        Col("الحالة", "StatusName", 2.0), Col("ينتظر دور", "WaitingRoleName", 2.8), Col("استُعمل في", "UsedDocNumber", 2.6)],
+        [("RequestedAt", False), ("RequestNumber", False)], landscape=True, no_data="لا توجد طلبات اعتماد في الفترة."),
     ListSpec("VARIANT_STOCK", [
         Col("الموديل", "ModelName", 5.0, grow=True), Col("المقاس", "VariantSize", 2.2), Col("اللون", "VariantColor", 2.6),
         Col("الكود", "ProductCode", 2.8), Col("الرصيد", "CurrentQuantity", 2.2, QTY, True),

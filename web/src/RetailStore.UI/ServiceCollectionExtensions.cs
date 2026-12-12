@@ -30,6 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<LandedCostService>();
         services.AddScoped<AssemblyService>();
         services.AddScoped<HrService>();
+        services.AddScoped<ApprovalService>();
         services.AddScoped<VariantService>();
         services.AddScoped<PurchaseOrderService>();
         services.AddScoped<LabelService>();
