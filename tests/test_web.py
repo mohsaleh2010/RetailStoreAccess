@@ -459,6 +459,39 @@ def journal_vectors(path):
     return len(entries)
 
 
+class PackageVersionTests(unittest.TestCase):
+    """NuGet audit fails the build (TreatWarningsAsErrors) when a package has a published advisory:
+    Microsoft.Extensions.Validation 10.0.13 and Microsoft.Bcl.Cryptography 10.0.2 (pulled by
+    Microsoft.IdentityModel.Tokens) stopped the build on the owner's PC with NU1903."""
+
+    PATCHED = (10, 0, 16)
+
+    def project_files(self):
+        for root, _dirs, files in os.walk(WEB):
+            if os.sep + "obj" in root or os.sep + "bin" in root:
+                continue
+            for name in files:
+                if name.endswith(".csproj"):
+                    path = os.path.join(root, name)
+                    with open(path, encoding="utf-8") as fh:
+                        yield path, fh.read()
+
+    def test_microsoft_packages_are_patched(self):
+        for path, text in self.project_files():
+            for name, version in re.findall(r'PackageReference Include="((?:Microsoft|System)\.[^"]+)" Version="(10\.0\.\d+)"', text):
+                if name in ("System.Drawing.Common", "System.Security.Cryptography.ProtectedData"):
+                    continue
+                with self.subTest(project=os.path.basename(path), package=name):
+                    self.assertGreaterEqual(tuple(int(x) for x in version.split(".")), self.PATCHED)
+
+    def test_web_pins_bcl_cryptography(self):
+        with open(os.path.join(WEB, "src", "RetailStore.Web", "RetailStore.Web.csproj"), encoding="utf-8") as fh:
+            text = fh.read()
+        m = re.search(r'Include="Microsoft.Bcl.Cryptography" Version="(10\.0\.\d+)"', text)
+        self.assertIsNotNone(m, "the Web project must pin the patched Microsoft.Bcl.Cryptography")
+        self.assertGreaterEqual(tuple(int(x) for x in m.group(1).split(".")), self.PATCHED)
+
+
 @unittest.skipIf(shutil.which("dotnet") is None or os.environ.get("RETAIL_SKIP_DOTNET"),
                  "dotnet is not installed (or RETAIL_SKIP_DOTNET is set)")
 class DotnetTests(unittest.TestCase):
