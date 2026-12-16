@@ -68,16 +68,22 @@ def runtime_sql():
 
 
 def select_lists(sql):
-    for part in re.split(r"\bSELECT\b", sql, flags=re.I)[1:]:
-        cols = re.split(r"\bFROM\b", part, maxsplit=1, flags=re.I)[0]
+    """The columns of each SELECT. A word inside [ ] or ' ' never ends the list: the English caption
+    [From] of «من» had cut the column list of the VAT return history before its [Status] column."""
+    masked = re.sub(r"\[[^\]]*\]|'[^']*'", lambda m: m.group(0)[0] + "_" * (len(m.group(0)) - 2) + m.group(0)[-1], sql)
+    starts = [m.end() for m in re.finditer(r"\bSELECT\b", masked, re.I)]
+    for start in starts:
+        end = re.search(r"\bFROM\b", masked[start:], re.I)
+        stop = start + end.start() if end else len(sql)
         depth, buf, out = 0, "", []
-        for ch in cols:
+        for k in range(start, stop):
+            ch = masked[k]
             depth += (ch == "(") - (ch == ")")
             if ch == "," and depth == 0:
                 out.append(buf)
                 buf = ""
             else:
-                buf += ch
+                buf += sql[k]
         out.append(buf)
         yield out
 
@@ -156,6 +162,22 @@ class CodeTests(unittest.TestCase):
                     if any(i18n.has_arabic(x) for x in i18n.vba_literals(rhs)) or re.match(r"[A-Z_]{4,}\b", rhs):
                         with self.subTest(module=name, statement=code.strip()[:100]):
                             self.assertTrue(rhs.lstrip().startswith("Tr("), rhs[:80])
+
+    def test_tests_compare_saved_query_texts_through_tr(self):
+        """A saved query is built through Tr: in an English front-end its texts are English, so a test that
+        reads a text column from it compares with Tr("..."), never the Arabic literal (TestQuotations read
+        'Expired' from QuotationListQuery and compared it with the Arabic word)."""
+        import queries as Q
+        names = {q.name for q in Q.QUERIES}
+        self.assertIn("QuotationListQuery", names)
+        pattern = re.compile(r'DbValue\("SELECT [^"]*\bFROM (\w+)\b[^)]*\)(?:, [^)]*\))?\s*(=|<>)\s*"([^"]*)"')
+        for name in G.STATIC_MODULES:
+            for proc, st in statements(read(name)):
+                code = code_of(st).replace(" _\n", " ")
+                for m in pattern.finditer(code):
+                    if m.group(1) in names and i18n.has_arabic(m.group(3)):
+                        with self.subTest(module=name, procedure=proc):
+                            self.fail(m.group(0)[:120])
 
     def test_message_boxes_are_translated(self):
         common = read("modCommon")

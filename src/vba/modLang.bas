@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 3495
+Private Const ENTRY_COUNT As Long = 3496
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean

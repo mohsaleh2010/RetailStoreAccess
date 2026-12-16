@@ -18,6 +18,7 @@ Public Sub LangData6()
 End Sub
 
 Private Sub D6_1()
+    LangAdd "صرفه البنك", "Cashed by the bank"
     LangAdd "طريقة الرد", "Refund method"
     LangAdd "عدد القيود", "Number of entries"
     LangAdd "على الحساب", "On account"
@@ -137,10 +138,10 @@ Private Sub D6_1()
     LangAdd "رقم الجرد", "Count number"
     LangAdd "رقم السند", "Voucher number"
     LangAdd "رقم الشيك", "Cheque number"
-    LangAdd "رقم العرض", "Quotation no."
 End Sub
 
 Private Sub D6_2()
+    LangAdd "رقم العرض", "Quotation no."
     LangAdd "رقم القيد", "Entry number"
     LangAdd "رقم اليوم", "Day number"
     LangAdd "ساخن جدًا", "Extra hot"
@@ -260,10 +261,10 @@ Private Sub D6_2()
     LangAdd "سكر قليل", "Little sugar"
     LangAdd "سند جديد", "New voucher"
     LangAdd "شراء آجل", "Credit purchase"
-    LangAdd "شهر جديد", "New month"
 End Sub
 
 Private Sub D6_3()
+    LangAdd "شهر جديد", "New month"
     LangAdd "شيك صادر", "Issued cheque"
     LangAdd "شيك مرتد", "Bounced cheque"
     LangAdd "شيك وارد", "Received cheque"
@@ -383,10 +384,10 @@ Private Sub D6_3()
     LangAdd "المنطقة", "Region"
     LangAdd "المنفذة", "Done"
     LangAdd "النتيجة", "Result of visit"
-    LangAdd "النقدية", "Cash"
 End Sub
 
 Private Sub D6_4()
+    LangAdd "النقدية", "Cash"
     LangAdd "الوحدات", "Units"
     LangAdd "بالخادم", "to the server"
     LangAdd "بالطريق", "In transit"
@@ -506,10 +507,10 @@ Private Sub D6_4()
     LangAdd "ديسمبر", "December"
     LangAdd "سبتمبر", "September"
     LangAdd "ستمائة", "six hundred"
-    LangAdd "صرف من", "Issue from"
 End Sub
 
 Private Sub D6_5()
+    LangAdd "صرف من", "Issue from"
     LangAdd "عمولات", "Commissions"
     LangAdd "عميلًا", "customers"
     LangAdd "فاتورة", "Invoice"
@@ -629,10 +630,10 @@ Private Sub D6_5()
     LangAdd "زيادة", "Overage"
     LangAdd "سبعون", "seventy"
     LangAdd "سجلات", "Rows"
-    LangAdd "صنفًا", "items"
 End Sub
 
 Private Sub D6_6()
+    LangAdd "صنفًا", "items"
     LangAdd "طاولة", "Table"
     LangAdd "طباعة", "Print"
     LangAdd "طلبية", "Order"
@@ -752,10 +753,10 @@ Private Sub D6_6()
     LangAdd "بعد", "After"
     LangAdd "بني", "Brown"
     LangAdd "بيع", "Sale"
-    LangAdd "تمت", "Done"
 End Sub
 
 Private Sub D6_7()
+    LangAdd "تمت", "Done"
     LangAdd "حتى", "Until"
     LangAdd "حذف", "Delete"
     LangAdd "حفظ", "Save"

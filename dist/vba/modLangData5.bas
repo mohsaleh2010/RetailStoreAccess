@@ -650,6 +650,7 @@ Private Sub D5_6()
     LangAdd "ÌÏÇæá ãÎÊáİÉ", "Tables that differ"
     LangAdd "ÌæÇá ÇáÊæÕíá", "Delivery mobile"
     LangAdd "ÍÇáÉ ÇáÅÑÓÇá", "Sending status"
+    LangAdd "ÍÇáÉ ÇáÅŞÑÇÑ", "Return status"
     LangAdd "ÍÇáÉ ÇáÊÓæíÉ", "Reconciliation status"
     LangAdd "ÍĞİ ÂÎÑ İÊÑÉ", "Delete the last period"
     LangAdd "ÍĞİ ÇáãæÇÒäÉ", "Delete the budget"
@@ -753,10 +754,10 @@ Private Sub D5_6()
     LangAdd "ÇÎÊÑ ÇáãæÑÏ", "Choose the supplier"
     LangAdd "ÇÓã ÇáÊÕäíİ", "Category name"
     LangAdd "ÇÓã ÇáÕäÏæŞ", "Box name"
-    LangAdd "ÇÓã ÇáŞÇÆãÉ", "List name"
 End Sub
 
 Private Sub D5_7()
+    LangAdd "ÇÓã ÇáŞÇÆãÉ", "List name"
     LangAdd "ÇÓã ÇáãÕÑæİ", "Expense name"
     LangAdd "ÇÓã ÇáãäÏæÈ", "Sales rep name"
     LangAdd "ÇÚÊãÇÏ æÍÌÒ", "Approve and reserve"
@@ -876,10 +877,10 @@ Private Sub D5_7()
     LangAdd "ãäÎİÖ: ÇáÍÏ", "Low: level"
     LangAdd "ãåÇã ÇáãßÊÈ", "Office tasks"
     LangAdd "äÊíÌÉ ÇáØáÈ", "Request result"
-    LangAdd "äæÚ ÇáÚãáíÉ", "Transaction type"
 End Sub
 
 Private Sub D5_8()
+    LangAdd "äæÚ ÇáÚãáíÉ", "Transaction type"
     LangAdd "äæÚ ÇáãÓÊäÏ", "Document type"
     LangAdd "äæÚ ÇáãÕÑæİ", "Expense type"
     LangAdd "æÍÏÇÊ ÇáÕäİ", "Product units"
@@ -970,5 +971,4 @@ Private Sub D5_8()
     LangAdd "ÔÇÔÉ ÇáÈíÚ", "Sales screen"
     LangAdd "ÕÇİí ÇáÑÈÍ", "Net profit"
     LangAdd "ÕÇáÉ ÅäÊÇÌ", "Production hall"
-    LangAdd "ÕÑİå ÇáÈäß", "Cashed by the bank"
 End Sub

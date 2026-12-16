@@ -12,7 +12,7 @@
 |---|---|
 | فرع العمل | `claude/retail-store-management-access-enwx66` |
 | مكان العمل | **السحابة (claude.ai/code)** بطلب صاحب المشروع، حتى يبلغ بالنقل إلى جهازه. ملفات Markdown تُحدَّث بعد كل عملية في الحالتين |
-| آخر عملية | **إصلاح بناء الويب على جهاز صاحب المشروع (NU1903):** نُشرت ثغرتان عاليتان في `Microsoft.Extensions.Validation` 10.0.13 و`Microsoft.Bcl.Cryptography` 10.0.2 (يأتي من `Microsoft.IdentityModel.Tokens`)، و`TreatWarningsAsErrors` يجعل تحذير NuGet خطأ فيفشل `dotnet test`. رُفعت حزم Microsoft إلى 10.0.16، وثُبّت `Microsoft.Bcl.Cryptography` 10.0.16 في `RetailStore.Web.csproj`. اختبار جديد `test_web.PackageVersionTests`. قبله: تنظيف قاعدة الاستضافة من البيانات التجريبية (`RemoveDemoData` و`ServerDataCopy`، `docs/88` القسم 3 د-5) |
+| آخر عملية | **`RunAllTests` على الواجهة الإنجليزية المربوطة بالاستضافة: فشل اثنان.** `TestForms`: الخطأ 3103 في `frmVatReturn` (عمود سجل الإقرارات `IIf(Status = ...) AS [الحالة]` يصير `AS [Status]`)، فصار العنوان `[حالة الإقرار]` = Return status؛ واختبار `test_i18n` لم يكتشفه لأن العنوان `[From]` كان يقطع قائمة الأعمدة (أُصلح). `TestQuotations`: قارن حالة العرض من `QuotationListQuery` بـ «منتهي» والاستعلام مترجم (`Expired`)، فصار `Tr("منتهي")`، واختبار جديد يمنع النمط. قبله: إصلاح بناء الويب (NU1903) |
 | بانتظار موافقة صاحب المشروع | لا شيء. اختار صاحب المشروع بعد الخطة 7: **مساعدة التسليم** (لا ميزات جديدة حتى يعمل البرنامج عند العميل) |
 | الخطوة التالية | التسليم على جهاز صاحب المشروع: تمت الخطوات 2 و3 و4 و5. التالي: نتيجة `MakeAccde.vbs` (لم يذكرها صاحب المشروع بعد)، ثم استيراد `modBackup` و`modDemoData` و`modLang` و`modLangData3..6` الجديدة في ACCDB وتشغيل `RemoveDemoData` على قاعدة الاستضافة (`docs/88` القسم 3 د-5)، ثم `RunAllTests`، ثم ACCDE جديد، ثم 6-10 من `docs/88` القسم 3. أي خطأ يُصلح بمهارة `access-error` |
 | الاختبارات | 1645 اختبار Python: 1631 ناجحة و14 متخطّاة (بتاريخ 2026-11-27، بعد `ServerDataCopy`). قبلها 1640 (2026-11-26). قبلها: 1607 اختبار Python: 1593 ناجحة و14 متخطّاة (SQL Server حقيقي ومكتبات اختيارية، و`dotnet` داخل `test_web` بـ `RETAIL_SKIP_DOTNET=1` لأنه شُغّل وحده)، و109 اختبار xUnit ناجحة (`dotnet test RetailStore.slnx`، منها 3 جديدة لـ 7د `HostingTests`)، بتاريخ 2026-11-25. برنامج Windows (`RetailStore.Pos`) وتطبيق Android لا يُبنيان في السحابة، والنشر `win-x64` المستقل جُرّب هنا (نحو 135 ميجابايت) |
@@ -119,6 +119,7 @@
 ## 5) سجل العمليات (الأحدث أولًا)
 | العملية | النتيجة |
 |---|---|
+| `RunAllTests` بالإنجليزية: 3103 في `frmVatReturn` (`[حالة الإقرار]`) و«منتهي» في `TestQuotations` (`Tr`)، وإصلاح `select_lists` في `test_i18n` | ✅ |
 | إصلاح بناء الويب: NU1903 (ثغرتان في حزم NuGet) مع `TreatWarningsAsErrors`، الحزم إلى 10.0.16 وتثبيت `Microsoft.Bcl.Cryptography`، و`PackageVersionTests` | ✅ |
 | التسليم: حذف البيانات التجريبية من قاعدة الاستضافة بلا `BACKUP DATABASE`: `ServerDataCopy` (نسخة كل الجداول في ملف Access وعدّ الصفوف) بديلًا بعد سؤال، ورفض الحذف مرة ثانية | ✅ |
 | التسليم، الخطوة 5: الواجهة الجديدة من الحزمة مربوطة بقاعدة الاستضافة: القائمة الجانبية ظهرت و`RunAllTests` نجح كله (عدا `TestQueries` المتخطّى لأن القاعدة فيها بيانات). التالي: `MakeAccde.vbs`، ثم تنظيف قاعدة الاستضافة من البيانات التجريبية قبل التسليم | ✅ |
