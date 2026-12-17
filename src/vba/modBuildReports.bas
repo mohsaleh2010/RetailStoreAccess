@@ -31,9 +31,9 @@ Private m_report As String
 Private m_passed As Long
 Private Const REPORT_NAMES As String = "rptSalesReceipt,rptSalesInvoiceA4,rptPurchaseDocument,rptQuotation,rptVoucher,rptStockCount,rptBarcodeLabels,rptStatistics,rptCashVoucher,rptCashClosing,rptCashDayBook,rptJournalEntry,rptAccountStatement,rptGeneralLedger,rptIncomeStatement,rptBalanceSheet,rptVatReturn,rptVatReturnEG,rptAging,rptPayroll,rptCommissionRun,rptDailySales,rptMonthlySales,rptSalesByPeriod,rptSalesByProduct,rptBestSelling," & _
     "rptLeastSelling,rptPurchases,rptStockBalance,rptStockByWarehouse,rptStockValueByWarehouse,rptTransfersInTransit,rptNotesNotInvoiced,rptPendingOrders,rptInstallments,rptInstallmentsLate,rptLoyaltyPoints,rptGiftCards,rptSerials,rptSerialsMissing,rptSerialRepairs,rptBatchStock,rptNearExpiry,rptBatchesMissing,rptLandedCosts,rptLandedCostItems,rptAssemblyOrders,rptProductComponents,rptHrExpiring," & _
-    "rptAttendanceSummary,rptApprovalRequests,rptAttachments,rptVariantStock,rptReservedStock,rptRepDays,rptRouteExecution,rptRepVisits,rptRepVanStock,rptPurchaseSuggest,rptPendingPurchaseOrders,rptQuotations,rptPriceLists,rptStockCountDiff,rptLowStock,rptItemCard,rptProductMovement,rptCustomerStatement,rptSupplierStatement,rptExpenses,rptInsurance,rptSalaryTax,rptExpensesByType,rptCashStatement," & _
-    "rptCashDaily,rptCostCenterProfit,rptCostCenterAccounts,rptBudgetVsActual,rptEInvoiceDocs,rptAuditTrail,rptFixedAssets,rptCashBalances,rptCashClosings,rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving,rptStockByCategory,rptCustomerBalances,rptSupplierBalances,rptSupplierFx,rptRepPerformance,rptRepCustomers,rptRepCommissionBalance,rptIntegrityCheck," & _
-    "rptProfit,rptVatSummary"
+    "rptAttendanceSummary,rptApprovalRequests,rptAttachments,rptMessages,rptVariantStock,rptReservedStock,rptRepDays,rptRouteExecution,rptRepVisits,rptRepVanStock,rptPurchaseSuggest,rptPendingPurchaseOrders,rptQuotations,rptPriceLists,rptStockCountDiff,rptLowStock,rptItemCard,rptProductMovement,rptCustomerStatement,rptSupplierStatement,rptExpenses,rptInsurance,rptSalaryTax,rptExpensesByType," & _
+    "rptCashStatement,rptCashDaily,rptCostCenterProfit,rptCostCenterAccounts,rptBudgetVsActual,rptEInvoiceDocs,rptAuditTrail,rptFixedAssets,rptCashBalances,rptCashClosings,rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving,rptStockByCategory,rptCustomerBalances,rptSupplierBalances,rptSupplierFx,rptRepPerformance,rptRepCustomers,rptRepCommissionBalance," & _
+    "rptIntegrityCheck,rptProfit,rptVatSummary"
 
 Public Function BuildReports() As Boolean
     Dim i As Long
@@ -95,6 +95,7 @@ Public Function BuildReports() As Boolean
     BuildReport_rptAttendanceSummary
     BuildReport_rptApprovalRequests
     BuildReport_rptAttachments
+    BuildReport_rptMessages
     BuildReport_rptVariantStock
     BuildReport_rptReservedStock
     BuildReport_rptRepDays
@@ -3680,6 +3681,60 @@ Private Sub BuildReport_rptAttachments()
     Exit Sub
 EH:
     AbortReport "rptAttachments", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildReport_rptMessages()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartReport "rptMessages", "رسائل العملاء SMS وواتساب وحالتها", "MessageReportQuery", 15536, "", "CreatedAt,MessageID", True, True
+    SetSection 3, 1673
+    SetSection 4, 340
+    SetSection 2, 454
+    SetSection 0, 318
+    HideSection 1
+    Set c = RText(3, "txtStoreName", "=Nz(SettingValue(""StoreName""),"""")", 0, 28, 7768, 340, 11, True, 0)
+    Set c = RText(3, "txtStoreVat", "=IIf(Len(Nz(SettingValue(""VATNumber""),""""))>0,""الرقم الضريبي: "" & SettingValue(""VATNumber""),"""")", 7768, 28, 7768, 340, 9, False, 1)
+    Set c = RLabel(3, "lblTitle", "رسائل العملاء SMS وواتساب وحالتها", 0, 397, 15536, 482, 16, True, 2)
+    Set c = RText(3, "txtCriteria", "=ReportCriteria()", 0, 907, 15536, 284, 10, False, 2)
+    Set c = RBox(3, "boxColumns", 0, 1247, 15536, 369)
+    SetCtl c, "BackStyle", 1
+    SetCtl c, "BackColor", CLR_SECONDARY
+    Set c = RLabel(3, "lblCol1", "الوقت", 0, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol2", "النوع", 1361, 1292, 1474, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol3", "القناة", 2835, 1292, 1134, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol4", "العميل", 3969, 1292, 2495, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol5", "الجوال", 6464, 1292, 1701, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol6", "المستند", 8165, 1292, 1474, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol7", "الحالة", 9639, 1292, 1474, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol8", "المحاولات", 11113, 1292, 1021, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol9", "أضافها", 12134, 1292, 3402, 284, 8, True, 2)
+    Set c = RText(4, "txtPrinted", "=ReportPrintedAt()", 0, 57, 9321, 255, 8, False, 0)
+    Set c = RText(4, "txtPage", "=""صفحة "" & [Page] & "" من "" & [Pages]", 9321, 57, 6215, 255, 8, False, 1)
+    Set c = RText(2, "txtTotal8", "=Sum([Attempts])", 11113, 85, 1021, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.###"
+    Set c = RLine(2, "lnTotals", 28, 15536)
+    Set c = RText(2, "txtCount", "=""الإجمالي ("" & Count(*) & "" سجل)""", 0, 85, 11113, 284, 8, True, 0)
+    Set c = RText(0, "txtCol1", "=GDate([CreatedAt])", 0, 17, 1361, 284, 8, False, 0)
+    Set c = RText(0, "txtCol2", "KindName", 1361, 17, 1474, 284, 8, False, 0)
+    Set c = RText(0, "txtCol3", "ChannelName", 2835, 17, 1134, 284, 8, False, 0)
+    Set c = RText(0, "txtCol4", "CustomerName", 3969, 17, 2495, 284, 8, False, 0)
+    SetCtl c, "CanGrow", True
+    Set c = RText(0, "txtCol5", "Phone", 6464, 17, 1701, 284, 8, False, 0)
+    Set c = RText(0, "txtCol6", "DocNumber", 8165, 17, 1474, 284, 8, False, 0)
+    Set c = RText(0, "txtCol7", "StatusName", 9639, 17, 1474, 284, 8, False, 0)
+    Set c = RText(0, "txtCol8", "Attempts", 11113, 17, 1021, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.###"
+    Set c = RText(0, "txtCol9", "CreatorName", 12134, 17, 3402, 284, 8, False, 0)
+    m_rpt.OnNoData = EP
+    SetSecProp 0, "AlternateBackColor", 15921906
+    s = ""
+    s = s & "Private Sub Report_NoData(Cancel As Integer)" & vbCrLf
+    s = s & "    ReportNoData Cancel, ""لا توجد رسائل مضافة في الفترة.""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishReport "rptMessages", s
+    Exit Sub
+EH:
+    AbortReport "rptMessages", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildReport_rptVariantStock()

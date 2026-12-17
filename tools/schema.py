@@ -372,6 +372,18 @@ TABLES: List[Table] = [
             Field("AttachMaxKB", "LONG", "الحد الأقصى لحجم المرفق (كيلوبايت)", required=True, default="2048",
                   rule=">=10 And <=10240", rule_text="من 10 إلى 10240 كيلوبايت",
                   note="يغيّره من يملك صلاحية الإعدادات من شاشة المرفقات (docs/126)"),
+            # messages (docs/127): the SMS gateway and WhatsApp, changed with SETTINGS from the messages settings
+            text("MsgSmsUrl", 255, "عنوان بوابة الرسائل النصية",
+                 note="https://... بالرموز {PHONE} و{TEXT} و{SENDER}؛ فارغ = لم تُضبط (docs/127)"),
+            text("MsgSmsBody", 255, "محتوى طلب الرسائل النصية",
+                 note="فارغ = طلب GET؛ يبدأ بـ { = JSON، وإلا نموذج؛ بالرموز نفسها"),
+            text("MsgSmsToken", 255, "مفتاح بوابة الرسائل النصية", note="سرّي: لا يظهر في سجل التدقيق ولا يخرج من الخادم"),
+            text("MsgSmsSender", 30, "اسم المرسل في الرسائل النصية"),
+            text("MsgWaMode", 10, "طريقة واتساب", required=True, default='"LINK"', rule='In ("LINK","API")',
+                 rule_text="طريقة واتساب: LINK رابط المحادثة أو API بوابة"),
+            text("MsgWaUrl", 255, "عنوان بوابة واتساب", note="للطريقة API فقط، بالرموز نفسها"),
+            text("MsgWaBody", 255, "محتوى طلب واتساب"),
+            text("MsgWaToken", 255, "مفتاح بوابة واتساب", note="سرّي مثل مفتاح الرسائل النصية"),
         ],
         pk=["SettingID"],
         seed_columns=["SettingID", "StoreName", "CountryCode", "VATRate", "PricesIncludeVAT",
@@ -532,6 +544,7 @@ TABLES: List[Table] = [
             ("BACKUP", "النسخ الاحتياطي", "النظام", 82),
             ("APPROVALS", "سير الاعتماد: مستويات الاعتماد ومتابعة كل الطلبات", "النظام", 86),
             ("ATTACHMENTS", "المرفقات: إرفاق الملفات بالمستندات وفتحها وحذفها", "النظام", 87),
+            ("MESSAGES", "الرسائل: إرسال الفواتير والتذكير بالسداد وجاهزية الطلبيات برسالة نصية أو واتساب", "المبيعات", 88),
             ("SQL_SERVER", "قاعدة SQL Server: الاتصال ونقل البيانات وتشغيل البرنامج على الخادم", "النظام", 84),
             ("OFFICE_SYNC", "مهام المكتب: تحديث القيود وإرسال الفواتير الإلكترونية لمستندات الويب ونقاط البيع", "النظام", 85),
             ("AUDIT_LOG", "سجل التدقيق: من أضاف أو عدّل أو حذف، والقيم قبل وبعد", "النظام", 83),
@@ -2295,6 +2308,51 @@ TABLES: List[Table] = [
     ),
 
     Table(
+        "MessageTemplates", "قوالب الرسائل",
+        "نص كل نوع من رسائل العملاء (docs/127) بالرموز {CUSTOMER} و{STORE} و{NUMBER} و{DATE} و{AMOUNT} و{BALANCE} "
+        "و{CURRENCY}؛ يغيّره من يملك صلاحية الإعدادات.",
+        [
+            text("MessageKind", 20, "نوع الرسالة", required=True, rule='In ("INVOICE","REMINDER","ORDER_READY")',
+                 rule_text="نوع الرسالة غير معروف"),
+            text("TemplateText", 255, "نص القالب", required=True),
+        ],
+        pk=["MessageKind"],
+        seed_columns=["MessageKind", "TemplateText"],
+        seed_rows=[
+            ("INVOICE", "عزيزنا {CUSTOMER}، شكرًا لتعاملكم مع {STORE}. فاتورتكم رقم {NUMBER} بتاريخ {DATE} بمبلغ {AMOUNT} {CURRENCY}."),
+            ("REMINDER", "عزيزنا {CUSTOMER}، نذكّركم بأن الرصيد المستحق عليكم لدى {STORE} هو {BALANCE} {CURRENCY}. نرجو السداد، وشكرًا."),
+            ("ORDER_READY", "عزيزنا {CUSTOMER}، طلبيتكم رقم {NUMBER} لدى {STORE} جاهزة للاستلام."),
+        ],
+    ),
+
+    Table(
+        "Messages", "الرسائل",
+        "رسالة نصية أو واتساب لعميل (docs/127): فاتورة بيع، أو تذكير بالسداد، أو جاهزية طلبية، أو رسالة حرة؛ تُضاف بانتظار "
+        "الإرسال بنصها النهائي ورقم الجوال الدولي، ثم تُرسل عبر البوابة أو برابط محادثة واتساب، أو تفشل فتُعاد، أو تُلغى.",
+        [
+            auto("MessageID", "رقم داخلي"),
+            text("MessageKind", 20, "نوع الرسالة", required=True, rule='In ("INVOICE","REMINDER","ORDER_READY","CUSTOM")',
+                 rule_text="نوع الرسالة غير معروف"),
+            text("Channel", 10, "القناة", required=True, rule='In ("SMS","WHATSAPP")', rule_text="القناة: SMS أو WHATSAPP"),
+            long_("CustomerID", "العميل", required=True, fk="Customers.CustomerID"),
+            long_("DocID", "المستند", note="الفاتورة أو الطلبية؛ بدون علاقة (جدولان)؛ فارغ للتذكير والرسالة الحرة"),
+            text("DocNumber", 30, "رقم المستند"),
+            text("Phone", 20, "رقم الجوال", required=True, note="أرقام فقط بمفتاح الدولة، مثل 9665xxxxxxxx"),
+            memo("MessageText", "نص الرسالة"),
+            text("Status", 10, "الحالة", required=True, default='"PENDING"', rule='In ("PENDING","SENT","FAILED","CANCELLED")',
+                 rule_text="الحالة غير معروفة"),
+            int_("Attempts", "محاولات الإرسال", required=True, default="0"),
+            text("LastError", 255, "آخر خطأ"),
+            long_("CreatedBy", "أضافها", required=True, note="بدون علاقة: حد فهارس جدول الموظفين"),
+            datetime_("CreatedAt", "وقت الإضافة", required=True, default="Now()"),
+            long_("SentBy", "أرسلها"),
+            datetime_("SentAt", "وقت الإرسال"),
+        ],
+        pk=["MessageID"],
+        indexes=[ix("Status"), ix("MessageKind", "DocID"), ix("CreatedAt")],
+    ),
+
+    Table(
         "SerialRepairs", "طلبات الصيانة",
         "قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة "
         "عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.",
@@ -3540,6 +3598,7 @@ SCREEN_LIST = [
     ("frmAttendance", "الحضور والانصراف", "الحسابات", "HR", True, True, True),
     ("frmProductVariants", "المقاسات والألوان", "المخزون", "PRODUCTS", True, True, False),
     ("frmAttachments", "المرفقات", "النظام", "ATTACHMENTS", True, False, True),
+    ("frmMessages", "الرسائل SMS وواتساب", "المبيعات", "MESSAGES", True, False, False),
 ]
 
 

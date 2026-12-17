@@ -65,7 +65,8 @@ def layout_sales_order(line_heads) -> FormModel:
             ("btnApprove", "اعتماد وحجز", "primary", 3.4, 'SalesOrderAction Me, "APPROVE"'),
             ("btnPrepare", "بدء التجهيز", "secondary", 3.0, 'SalesOrderAction Me, "PREPARE"'),
             ("btnDeliver", "إذن التسليم", "primary", 3.4, 'SalesOrderAction Me, "DELIVER"'),
-            ("btnNotes", "أذونات الطلبية", "secondary", 3.2, "SalesOrderOpenNote Me")]:
+            ("btnNotes", "أذونات الطلبية", "secondary", 3.2, "SalesOrderOpenNote Me"),
+            ("btnReadyMsg", "إشعار الجاهزية", "secondary", 3.4, 'OpenMessages "ORDER_READY", Nz(Me!cboOrder.Value, 0)')]:
         button(m, name, caption, bx, cm(14.1), style, w=cm(w), call=call)
         bx += cm(w) + cm(0.2)
     bx = cm(0.4)

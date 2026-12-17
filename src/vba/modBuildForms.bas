@@ -29,7 +29,7 @@ Private Const FORM_NAMES As String = "frmMain,frmProducts,frmCustomers,frmSuppli
     "frmAccounts,frmSettings,frmLabelSettings,frmSearch,frmReportCenter,frmPOSLines,frmPOS,frmReturnLines,frmSalesReturn,frmCustomerPayment,frmSalesInvoice,frmPurchaseLines,frmPurchaseInvoice,frmPurchaseReturnLines,frmPurchaseReturn,frmSupplierPayment,frmPurchaseView,frmInventory,frmStockCountLines,frmStockCount,frmStockTransferLines,frmStockTransfer,frmStockDocumentLines,frmStockDocument," & _
     "frmStockNoteLines,frmStockNote,frmLogin,frmChangePassword,frmRolePermLines,frmRoles,frmUserScreenLines,frmUserScreens,frmActivation,frmBackup,frmLabelLines,frmBarcodeLabels,frmTouchLines,frmTouchPOS,frmTouchPay,frmCafePOS,frmCafeItem,frmTreasury,frmCashVoucher,frmCashClosing,frmCashTransfers,frmJournal,frmJournalEntry,frmManualLines,frmManualEntry,frmLedger,frmFinancials,frmPeriodClosing," & _
     "frmFiscalPeriods,frmVatReturn,frmAging,frmAllocation,frmBankTx,frmBankRecon,frmCheques,frmAssets,frmDepreciation,frmAssetChanges,frmPayrollLines,frmPayroll,frmBudgetLines,frmBudget,frmAccounting,frmAuditLog,frmCommissionLines,frmCommissions,frmEnglishNameLines,frmEnglishNames,frmEInvoices,frmZatcaSetup,frmEtaSetup,frmOpeningAccountLines,frmOpeningCustomers,frmOpeningSuppliers,frmOpeningBoxes," & _
-    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials,frmBatches,frmLandedCosts,frmAssembly,frmHR,frmAttendance,frmMyAttendance,frmApprovals,frmAttachments,frmProductVariants"
+    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials,frmBatches,frmLandedCosts,frmAssembly,frmHR,frmAttendance,frmMyAttendance,frmApprovals,frmAttachments,frmMessages,frmMessageSettings,frmProductVariants"
 
 Private m_frm As Access.Form
 Private m_tmpName As String
@@ -708,6 +708,8 @@ Private Sub BuildAllForms()
     BuildForm_frmMyAttendance
     BuildForm_frmApprovals
     BuildForm_frmAttachments
+    BuildForm_frmMessages
+    BuildForm_frmMessageSettings
     BuildForm_frmProductVariants
 End Sub
 
@@ -5898,6 +5900,8 @@ Private Sub BuildForm_frmSalesInvoice()
     c.OnClick = EP
     Set c = AddButton("btnReturn", "مرتجع", 3629, 7881, 1474, 567, "secondary")
     c.OnClick = EP
+    Set c = AddButton("btnMessage", "إرسال للعميل", 5216, 7881, 1814, 567, "secondary")
+    c.OnClick = EP
     Set c = AddButton("btnClose", "إغلاق", 13608, 7881, 1474, 567, "secondary")
     c.OnClick = EP
     m_frm.OnLoad = EP
@@ -5913,6 +5917,9 @@ Private Sub BuildForm_frmSalesInvoice()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnReturn_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmSalesReturn"", 6, Me!txtInvoiceID.Value" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnMessage_Click()" & vbCrLf
+    s = s & "    OpenMessages ""INVOICE"", Me!txtInvoiceID.Value" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnClose_Click()" & vbCrLf
     s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
@@ -11316,6 +11323,14 @@ Private Sub BuildForm_frmAccounting()
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmAttachments"
     c.OnClick = EP
+    Set c = AddRect("boxNavMessages", 3912, 7514, 3402, 1106, RGB(0, 150, 136))
+    Set c = AddIcon("icoTileMessages", ChrW(&HE716), 3912, 7571, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileMessages", "الرسائل", 3912, 8013, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintMessages", "الفاتورة والتذكير وجاهزية الطلبية", 3912, 8319, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileMessages", "الرسائل", 3912, 7514, 3402, 1106, "secondary")
+    SetCtlProp c, "Transparent", True
+    SetCtlProp c, "Tag", "frmMessages"
+    c.OnClick = EP
     Set c = AddButton("btnClose", "رجوع", 16669, 8903, 1361, 454, "secondary")
     c.OnClick = EP
     m_frm.OnLoad = EP
@@ -11407,6 +11422,9 @@ Private Sub BuildForm_frmAccounting()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnTileAttachments_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmAttachments""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnTileMessages_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmMessages""" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnClose_Click()" & vbCrLf
     s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
@@ -12414,6 +12432,8 @@ Private Sub BuildForm_frmSalesOrder()
     c.OnClick = EP
     Set c = AddButton("btnNotes", "أذونات الطلبية", 6123, 7995, 1814, 482, "secondary")
     c.OnClick = EP
+    Set c = AddButton("btnReadyMsg", "إشعار الجاهزية", 8050, 7995, 1928, 482, "secondary")
+    c.OnClick = EP
     Set c = AddButton("btnUnapprove", "إعادة لمسودة", 227, 9129, 1814, 624, "secondary")
     c.OnClick = EP
     Set c = AddButton("btnCancel", "إلغاء الطلبية", 2154, 9129, 1814, 624, "danger")
@@ -12450,6 +12470,9 @@ Private Sub BuildForm_frmSalesOrder()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnNotes_Click()" & vbCrLf
     s = s & "    SalesOrderOpenNote Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnReadyMsg_Click()" & vbCrLf
+    s = s & "    OpenMessages ""ORDER_READY"", Nz(Me!cboOrder.Value, 0)" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnUnapprove_Click()" & vbCrLf
     s = s & "    SalesOrderAction Me, ""UNAPPROVE""" & vbCrLf
@@ -14303,6 +14326,166 @@ Private Sub BuildForm_frmAttachments()
     Exit Sub
 EH:
     AbortForm "frmAttachments", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmMessages()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmMessages", "الرسائل", "", 15309, 10206, True, False, True, _
+              ""
+    Set c = AddRect("boxTitle", 0, 0, 15309, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE716), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "الرسائل SMS وواتساب", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "الفاتورة للعميل، والتذكير بالسداد، وجاهزية الطلبية، ورسالة حرة", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddCombo("cboKind", "", 227, 1304, 2155, 454, "INVOICE;فاتورة بيع;REMINDER;تذكير بالسداد;ORDER_READY;جاهزية الطلبية;CUSTOM;رسالة حرة", 2, "0;2041")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblKind", "نوع الرسالة *", 227, 992, 2155, 284, 9, False, CLR_MUTED, "cboKind", 0)
+    Set c = AddCombo("cboChannel", "", 2495, 1304, 1701, 454, "SMS;رسالة نصية;WHATSAPP;واتساب", 2, "0;1588")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblChannel", "القناة *", 2495, 992, 1701, 284, 9, False, CLR_MUTED, "cboChannel", 0)
+    Set c = AddCombo("cboRecord", "", 4309, 1304, 4763, 454, "", 3, "0;1928;2835")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblRecord", "المستند أو العميل *", 4309, 992, 4763, 284, 9, False, CLR_MUTED, "cboRecord", 0)
+    Set c = AddButton("btnQueue", "إضافة للإرسال", 9185, 1304, 1928, 454, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnReport", "تقرير الرسائل", 11227, 1304, 1814, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnSettings", "إعدادات الرسائل", 13154, 1304, 1928, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddText("txtText", "", 227, 2098, 14855, 454)
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblText", "نص الرسالة الحرة", 227, 1786, 14855, 284, 9, False, CLR_MUTED, "txtText", 0)
+    Set c = AddLabel("lblPreview", " ", 227, 2608, 14855, 510, 10, False, CLR_TEXT, "", 0)
+    Set c = AddCombo("cboStatus", "", 227, 3572, 2155, 454, "PENDING;بانتظار الإرسال;SENT;أُرسلت;FAILED;فشل الإرسال;CANCELLED;ملغاة", 2, "0;2041")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblStatus", "الحالة", 227, 3260, 2155, 284, 9, False, CLR_MUTED, "cboStatus", 0)
+    Set c = AddLabel("lblTotal", " ", 2495, 3572, 6804, 454, 10, True, CLR_PRIMARY, "", 0)
+    Set c = AddList("lstMessages", 227, 4139, 14855, 4082, 9, "0;1588;1361;1021;2041;1588;1361;1361;4309", True)
+    c.OnDblClick = EP
+    Set c = AddButton("btnSend", "إرسال المختارة", 227, 8788, 1928, 454, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnSendAll", "إرسال كل المعلّقة", 2268, 8788, 2041, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnCancel", "إلغاء الرسالة", 4422, 8788, 1701, 454, "danger")
+    c.OnClick = EP
+    Set c = AddText("txtMinBalance", "", 6237, 8788, 1474, 454)
+    SetCtlProp c, "Format", "#,##0.00"
+    Set c = AddLabel("lblMinBalance", "أقل رصيد", 6237, 8476, 1474, 284, 9, False, CLR_MUTED, "txtMinBalance", 0)
+    Set c = AddButton("btnRemindAll", "تذكير كل المدينين", 7825, 8788, 2155, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnClose", "إغلاق", 13608, 9526, 1474, 510, "secondary")
+    c.OnClick = EP
+    m_frm.OnLoad = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    MessagesLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboKind_AfterUpdate()" & vbCrLf
+    s = s & "    MessagesKindChanged Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboChannel_AfterUpdate()" & vbCrLf
+    s = s & "    MessagePreview Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboRecord_AfterUpdate()" & vbCrLf
+    s = s & "    MessagePreview Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub txtText_AfterUpdate()" & vbCrLf
+    s = s & "    MessagePreview Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboStatus_AfterUpdate()" & vbCrLf
+    s = s & "    MessagesRefresh Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstMessages_DblClick(Cancel As Integer)" & vbCrLf
+    s = s & "    MessageSendClick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnQueue_Click()" & vbCrLf
+    s = s & "    MessageQueueClick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnReport_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmReportCenter"", 0, ""MESSAGES""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSettings_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmMessageSettings"", 0" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSend_Click()" & vbCrLf
+    s = s & "    MessageSendClick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSendAll_Click()" & vbCrLf
+    s = s & "    MessageSendAllClick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnCancel_Click()" & vbCrLf
+    s = s & "    MessageCancelClick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnRemindAll_Click()" & vbCrLf
+    s = s & "    MessageRemindAllClick Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmMessages", s
+    Exit Sub
+EH:
+    AbortForm "frmMessages", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmMessageSettings()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmMessageSettings", "إعدادات الرسائل", "", 13608, 9412, True, False, True, _
+              ""
+    Set c = AddRect("boxTitle", 0, 0, 13608, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE713), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "إعدادات الرسائل", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "الرموز: {PHONE} الجوال، {TEXT} النص، {SENDER} المرسل؛ المحتوى فارغ = GET، ويبدأ بـ { = JSON", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddText("txtSmsUrl", "", 227, 1304, 8505, 454)
+    Set c = AddLabel("lblSmsUrl", "عنوان بوابة الرسائل النصية (https://)", 227, 992, 8505, 284, 9, False, CLR_MUTED, "txtSmsUrl", 0)
+    Set c = AddText("txtSmsSender", "", 8845, 1304, 1928, 454)
+    Set c = AddLabel("lblSmsSender", "اسم المرسل", 8845, 992, 1928, 284, 9, False, CLR_MUTED, "txtSmsSender", 0)
+    Set c = AddText("txtSmsToken", "", 10886, 1304, 2495, 454)
+    SetCtlProp c, "InputMask", "Password"
+    Set c = AddLabel("lblSmsToken", "مفتاح البوابة", 10886, 992, 2495, 284, 9, False, CLR_MUTED, "txtSmsToken", 0)
+    Set c = AddText("txtSmsBody", "", 227, 2098, 13154, 454)
+    Set c = AddLabel("lblSmsBody", "محتوى طلب الرسائل النصية", 227, 1786, 13154, 284, 9, False, CLR_MUTED, "txtSmsBody", 0)
+    Set c = AddCombo("cboWaMode", "", 227, 3005, 2495, 454, "LINK;رابط المحادثة (wa.me);API;بوابة", 2, "0;2381")
+    SetCtlProp c, "LimitToList", True
+    Set c = AddLabel("lblWaMode", "طريقة واتساب", 227, 2693, 2495, 284, 9, False, CLR_MUTED, "cboWaMode", 0)
+    Set c = AddText("txtWaUrl", "", 2835, 3005, 7938, 454)
+    Set c = AddLabel("lblWaUrl", "عنوان بوابة واتساب (https://)", 2835, 2693, 7938, 284, 9, False, CLR_MUTED, "txtWaUrl", 0)
+    Set c = AddText("txtWaToken", "", 10886, 3005, 2495, 454)
+    SetCtlProp c, "InputMask", "Password"
+    Set c = AddLabel("lblWaToken", "مفتاح البوابة", 10886, 2693, 2495, 284, 9, False, CLR_MUTED, "txtWaToken", 0)
+    Set c = AddText("txtWaBody", "", 227, 3799, 13154, 454)
+    Set c = AddLabel("lblWaBody", "محتوى طلب واتساب", 227, 3487, 13154, 284, 9, False, CLR_MUTED, "txtWaBody", 0)
+    Set c = AddLabel("lblTemplates", "القوالب: {CUSTOMER} العميل، {STORE} المحل، {NUMBER} الرقم، {DATE} التاريخ، {AMOUNT} المبلغ، {BALANCE} الرصيد، {CURRENCY} العملة", 227, 4536, 13154, 340, 9, False, CLR_MUTED, "", 0)
+    Set c = AddText("txtTplInvoice", "", 227, 5216, 13154, 454)
+    Set c = AddLabel("lblTplInvoice", "قالب الفاتورة", 227, 4904, 13154, 284, 9, False, CLR_MUTED, "txtTplInvoice", 0)
+    Set c = AddText("txtTplReminder", "", 227, 6010, 13154, 454)
+    Set c = AddLabel("lblTplReminder", "قالب التذكير بالسداد", 227, 5698, 13154, 284, 9, False, CLR_MUTED, "txtTplReminder", 0)
+    Set c = AddText("txtTplOrder", "", 227, 6804, 13154, 454)
+    Set c = AddLabel("lblTplOrder", "قالب جاهزية الطلبية", 227, 6492, 13154, 284, 9, False, CLR_MUTED, "txtTplOrder", 0)
+    Set c = AddButton("btnSave", "حفظ", 227, 8675, 1588, 510, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnClose", "إغلاق", 11907, 8675, 1474, 510, "secondary")
+    c.OnClick = EP
+    m_frm.OnLoad = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    MessageSettingsLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSave_Click()" & vbCrLf
+    s = s & "    MessageSettingsSave Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmMessageSettings", s
+    Exit Sub
+EH:
+    AbortForm "frmMessageSettings", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildForm_frmProductVariants()

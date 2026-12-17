@@ -25,7 +25,7 @@ Private Const REL_CASCADE_DELETE As Long = 4096    ' dbRelationDeleteCascade
 Private Const REL_DONT_ENFORCE As Long = 2         ' dbRelationDontEnforce
 Private Const ERR_HAS_RELATED_RECORDS As Long = 3200
 Private Const ERR_RELATED_RECORD_REQUIRED As Long = 3201
-Private Const EXPECTED_RELATION_COUNT As Long = 263
+Private Const EXPECTED_RELATION_COUNT As Long = 264
 
 Private m_db As DAO.Database
 Private m_created As Long
@@ -547,6 +547,7 @@ Private Function RelationSpecs() As Collection
     c.Add Array("FK_ApprovalRules_RoleID", "Roles", "RoleID", "ApprovalRules", "RoleID", 0&)
     c.Add Array("FK_ApprovalSteps_RequestID", "ApprovalRequests", "RequestID", "ApprovalSteps", "RequestID", 4096&)
     c.Add Array("FK_ApprovalSteps_RoleID", "Roles", "RoleID", "ApprovalSteps", "RoleID", 0&)
+    c.Add Array("FK_Messages_CustomerID", "Customers", "CustomerID", "Messages", "CustomerID", 0&)
     c.Add Array("FK_SerialRepairs_SerialID", "ProductSerials", "SerialID", "SerialRepairs", "SerialID", 0&)
     c.Add Array("FK_GiftCards_CustomerID", "Customers", "CustomerID", "GiftCards", "CustomerID", 0&)
     c.Add Array("FK_GiftCards_PaymentID", "CustomerPayments", "PaymentID", "GiftCards", "PaymentID", 0&)

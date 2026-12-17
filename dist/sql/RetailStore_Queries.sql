@@ -1318,6 +1318,22 @@ SELECT q.AttachmentID, q.DocType, q.DocTypeName, q.DocLabel, q.FileName, q.FileE
 FROM [dbo].[AttachmentListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE q.CreatedAt >= qp.[qp_PeriodStart] AND q.CreatedAt < qp.[qp_PeriodEnd];
 GO
+CREATE OR ALTER VIEW [dbo].[MessageListQuery] AS
+-- رسائل العملاء: النوع والقناة والعميل والجوال والمستند والنص والحالة ومن أضافها وأرسلها (docs/127)
+SELECT m.MessageID, m.MessageKind, IIF(m.MessageKind = N'INVOICE', N'فاتورة بيع', IIF(m.MessageKind = N'REMINDER', N'تذكير بالسداد', IIF(m.MessageKind = N'ORDER_READY', N'جاهزية الطلبية', N'رسالة حرة'))) AS KindName, m.Channel,
+       IIF(m.Channel = N'SMS', N'رسالة نصية', N'واتساب') AS ChannelName, m.CustomerID, c.CustomerName, m.DocID, m.DocNumber, m.Phone,
+       m.MessageText, m.Status, IIF(m.Status = N'PENDING', N'بانتظار الإرسال', IIF(m.Status = N'SENT', N'أُرسلت', IIF(m.Status = N'FAILED', N'فشل الإرسال', N'ملغاة'))) AS StatusName, m.Attempts, m.LastError,
+       m.CreatedBy, e.EmployeeName AS CreatorName, m.CreatedAt, m.SentAt
+FROM ([dbo].[Messages] AS m INNER JOIN [dbo].[Customers] AS c ON m.CustomerID = c.CustomerID)
+     INNER JOIN [dbo].[Employees] AS e ON m.CreatedBy = e.EmployeeID;
+GO
+CREATE OR ALTER VIEW [dbo].[MessageReportQuery] AS
+-- رسائل العملاء المضافة خلال فترة: النوع والقناة والعميل والجوال والمستند والحالة ووقت الإرسال (docs/127)
+SELECT q.MessageID, q.KindName, q.ChannelName, q.CustomerName, q.Phone, q.DocNumber, q.StatusName, q.Attempts, q.CreatorName,
+       q.CreatedAt, q.SentAt
+FROM [dbo].[MessageListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE q.CreatedAt >= qp.[qp_PeriodStart] AND q.CreatedAt < qp.[qp_PeriodEnd];
+GO
 CREATE OR ALTER VIEW [dbo].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -4809,6 +4825,22 @@ SELECT q.AttachmentID, q.DocType, q.DocTypeName, q.DocLabel, q.FileName, q.FileE
 FROM [en].[AttachmentListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE q.CreatedAt >= qp.[qp_PeriodStart] AND q.CreatedAt < qp.[qp_PeriodEnd];
 GO
+CREATE OR ALTER VIEW [en].[MessageListQuery] AS
+-- رسائل العملاء: النوع والقناة والعميل والجوال والمستند والنص والحالة ومن أضافها وأرسلها (docs/127)
+SELECT m.MessageID, m.MessageKind, IIF(m.MessageKind = N'INVOICE', N'Sales invoice', IIF(m.MessageKind = N'REMINDER', N'Payment reminder', IIF(m.MessageKind = N'ORDER_READY', N'Order ready', N'Free message'))) AS KindName, m.Channel,
+       IIF(m.Channel = N'SMS', N'SMS', N'WhatsApp') AS ChannelName, m.CustomerID, c.CustomerName, m.DocID, m.DocNumber, m.Phone,
+       m.MessageText, m.Status, IIF(m.Status = N'PENDING', N'Waiting to be sent', IIF(m.Status = N'SENT', N'Sent', IIF(m.Status = N'FAILED', N'Sending failed', N'Cancelled'))) AS StatusName, m.Attempts, m.LastError,
+       m.CreatedBy, e.EmployeeName AS CreatorName, m.CreatedAt, m.SentAt
+FROM ([dbo].[Messages] AS m INNER JOIN [en].[qryLocCustomers] AS c ON m.CustomerID = c.CustomerID)
+     INNER JOIN [dbo].[Employees] AS e ON m.CreatedBy = e.EmployeeID;
+GO
+CREATE OR ALTER VIEW [en].[MessageReportQuery] AS
+-- رسائل العملاء المضافة خلال فترة: النوع والقناة والعميل والجوال والمستند والحالة ووقت الإرسال (docs/127)
+SELECT q.MessageID, q.KindName, q.ChannelName, q.CustomerName, q.Phone, q.DocNumber, q.StatusName, q.Attempts, q.CreatorName,
+       q.CreatedAt, q.SentAt
+FROM [en].[MessageListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE q.CreatedAt >= qp.[qp_PeriodStart] AND q.CreatedAt < qp.[qp_PeriodEnd];
+GO
 CREATE OR ALTER VIEW [en].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -7044,5 +7076,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'b82e6e48d2fe' AS Version;
+SELECT N'f30ad98e6ed6' AS Version;
 GO

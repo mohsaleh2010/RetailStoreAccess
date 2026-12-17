@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (122 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (124 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -87,6 +87,8 @@ public partial class RetailDbContext : DbContext
     public DbSet<ApprovalRequests> ApprovalRequests => Set<ApprovalRequests>();
     public DbSet<ApprovalSteps> ApprovalSteps => Set<ApprovalSteps>();
     public DbSet<Attachments> Attachments => Set<Attachments>();
+    public DbSet<MessageTemplates> MessageTemplates => Set<MessageTemplates>();
+    public DbSet<Messages> Messages => Set<Messages>();
     public DbSet<SerialRepairs> SerialRepairs => Set<SerialRepairs>();
     public DbSet<GiftCards> GiftCards => Set<GiftCards>();
     public DbSet<SupplierAllocations> SupplierAllocations => Set<SupplierAllocations>();
@@ -202,6 +204,14 @@ public partial class RetailDbContext : DbContext
             e.Property(x => x.OfficeSyncLastResult).HasMaxLength(255);
             e.Property(x => x.HrWorkStart).HasMaxLength(5).IsRequired();
             e.Property(x => x.HrWorkEnd).HasMaxLength(5).IsRequired();
+            e.Property(x => x.MsgSmsUrl).HasMaxLength(255);
+            e.Property(x => x.MsgSmsBody).HasMaxLength(255);
+            e.Property(x => x.MsgSmsToken).HasMaxLength(255);
+            e.Property(x => x.MsgSmsSender).HasMaxLength(30);
+            e.Property(x => x.MsgWaMode).HasMaxLength(10).IsRequired();
+            e.Property(x => x.MsgWaUrl).HasMaxLength(255);
+            e.Property(x => x.MsgWaBody).HasMaxLength(255);
+            e.Property(x => x.MsgWaToken).HasMaxLength(255);
             e.HasOne<Customers>().WithMany().HasForeignKey(x => x.DefaultCustomerID).HasConstraintName("FK_Settings_DefaultCustomerID").OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Banks>().WithMany().HasForeignKey(x => x.DefaultBankID).HasConstraintName("FK_Settings_DefaultBankID").OnDelete(DeleteBehavior.ClientSetNull);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
@@ -1474,6 +1484,31 @@ public partial class RetailDbContext : DbContext
             e.Property(x => x.Description).HasMaxLength(255);
             if (!sqlServer) e.HasIndex(x => new { x.DocType, x.DocID }).HasDatabaseName("Attachments_IX_DocType_DocID");
             if (!sqlServer) e.HasIndex(x => x.CreatedAt).HasDatabaseName("Attachments_IX_CreatedAt");
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<MessageTemplates>(e =>
+        {
+            e.ToTable("MessageTemplates");
+            e.HasKey(x => x.MessageKind);
+            e.Property(x => x.MessageKind).HasMaxLength(20).IsRequired();
+            e.Property(x => x.TemplateText).HasMaxLength(255).IsRequired();
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<Messages>(e =>
+        {
+            e.ToTable("Messages");
+            e.HasKey(x => x.MessageID);
+            e.Property(x => x.MessageID).ValueGeneratedOnAdd();
+            e.Property(x => x.MessageKind).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Channel).HasMaxLength(10).IsRequired();
+            e.Property(x => x.DocNumber).HasMaxLength(30);
+            e.Property(x => x.Phone).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Status).HasMaxLength(10).IsRequired();
+            e.Property(x => x.LastError).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => x.Status).HasDatabaseName("Messages_IX_Status");
+            if (!sqlServer) e.HasIndex(x => new { x.MessageKind, x.DocID }).HasDatabaseName("Messages_IX_MessageKind_DocID");
+            if (!sqlServer) e.HasIndex(x => x.CreatedAt).HasDatabaseName("Messages_IX_CreatedAt");
+            e.HasOne<Customers>().WithMany().HasForeignKey(x => x.CustomerID).HasConstraintName("FK_Messages_CustomerID").OnDelete(DeleteBehavior.Restrict);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<SerialRepairs>(e =>

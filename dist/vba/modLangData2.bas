@@ -14,6 +14,12 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "ÍĞİ ãÓÊæì ÇáÇÚÊãÇÏ ÇáãÎÊÇÑ¿ ÇáØáÈÇÊ ÇáÓÇÈŞÉ ÊÈŞì ÈãÓÊæíÇÊåÇ", "Delete the chosen approval level? Earlier requests keep their levels"
+    LangAdd "ÍÓÇÈ ÑÆíÓí Ãæ ãÚØøá: ÇáŞíæÏ Úáì ÇáÍÓÇÈÇÊ ÇáİÑÚíÉ ÇáäÔØÉ İŞØ", "A main or inactive account: entries go to active sub-accounts only"
+    LangAdd "ÕæÑÉ ÇáÒÑ İí ÔÇÔÉ ÇááãÓ: ãÓÇÑ ßÇãá Ãæ ÇÓã ãáİ İí ãÌáÏ ÇáÕæÑ", "Button picture on the touch screen: a full path or a file name in the pictures folder"
+    LangAdd "ÚÏÏ ÇáÃÑŞÇã ÃßÈÑ ãä ŞØÚ ÇáÕäİ ÇáÈÇŞíÉ ÈáÇ ÃÑŞÇã İí ÇáİÇÊæÑÉ", "More serials than the pieces of the product left without serials on the invoice"
+    LangAdd "ŞÇÆãÉ ÇáÏÎá æÇáãíÒÇäíÉ ÇáÚãæãíÉ ãä ÇáŞíæÏ¡ ãÚ İÊÑÉ ÇáãŞÇÑäÉ", "Income statement and balance sheet from the entries, with a comparison period"
+    LangAdd "áÇ íæÌÏ ÈÑäÇãÌ ÊÔÛíá SQL Server (ODBC) Úáì åĞÇ ÇáÌåÇÒ: ËÈøÊ", "There is no SQL Server ODBC driver on this PC: install"
     LangAdd "áÇ íæÌÏ ÌÑÏ. ÇÎÊÑ ÇáÊÕäíİ (Ãæ ÇÊÑßå ááßá) Ëã ÇÖÛØ «ÌÑÏ ÌÏíÏ", "No count. Choose the category (or leave it for all), then click New count"
     LangAdd "äÓÎÉ ãä ãáİ ÇáÈíÇäÇÊ ÈÇáÊÇÑíÎ æÇáæŞÊ¡ æÇáÇÓÊÚÇÏÉ ÚäÏ ÇáÍÇÌÉ", "A copy of the data file with the date and time, and restoring it when needed"
     LangAdd "íæã ßá ãæÙİ: ÍÇÖÑ ÈæŞÊí ÇáÍÖæÑ æÇáÇäÕÑÇİ¡ Ãæ ÛÇÆÈ¡ Ãæ ÅÌÇÒÉ", "The day of each employee. Present with check-in and check-out, absent or on leave"
@@ -128,15 +134,15 @@ Private Sub D2_1()
     LangAdd "ÊÇÑíÎ ÇáãÕÑæİ İí ÇáãÓÊŞÈá. åá ÊÑíÏ ÇáÍİÙ Úáì Ãí ÍÇá", "The expense date is in the future. Do you want to save anyway"
     LangAdd "ÊæÌÏ ÔåÇÏÉ ãÍİæÙÉ. åá ÊÑíÏ ÇÓÊÈÏÇáåÇ ÈÔåÇÏÉ ÊÌÑíÈíÉ", "A certificate is saved. Replace it with a test certificate"
     LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ. ÃáÛö ÃãÑ ÇáÔÑÇÁ ÇáãÚÊãÏ ÈÏá ÍĞİå", "Only a draft is deleted. Cancel an approved purchase order instead"
+End Sub
+
+Private Sub D2_2()
     LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ. ÃáÛö ÊÑÍíá ÇáÊÍæíá ÈÇáØÑíŞ ÃæáğÇ", "Only a draft is deleted. Unpost the transfer in transit first"
     LangAdd "ÌåÇÒ äŞØÉ ÇáÈíÚ ÇáãÓÌøá İí ÈæÇÈÉ ãÕáÍÉ ÇáÖÑÇÆÈ (ãÕÑ", "The POS device registered on the Egyptian Tax Authority portal (Egypt"
     LangAdd "áÃÕá İí ÇáŞíÏ ÅÚÇÏÉ ÊŞííã Ãæ äŞá ÈÚÏå: ÇÍĞİåÇ ÃæáğÇ", "An asset of the entry has a later revaluation or transfer: delete it first"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÅÖÇİÉ İí ÔÇÔÉ ÑÈØ ÇáÓÏÇÏ ÈÇáİæÇÊíÑ", "You do not have the permission to add in the payment matching screen"
     LangAdd "áÇ íæÌÏ ÓäÏ. ÇÎÊÑ ÇáäæÚ æÇáãÎÒä æÇáÌåÉ Ëã «ÓäÏ ÌÏíÏ", "No voucher. Choose the type, the warehouse and the party, then New voucher"
     LangAdd "ááÃãÑ ÅĞä ÇÓÊáÇã áã íõÑÍóøá. ÇİÊÍå ãä «ÃĞæäÇÊ ÇáÃãÑ", "The order has a receipt note not posted. Open it from Order notes"
-End Sub
-
-Private Sub D2_2()
     LangAdd "ááÓíÇÑÉ ÊÍæíá ãÓæÏÉ áã íõÑÓóá. ÃÑÓáå Ãæ ÇÍĞİå ÃæáğÇ", "The van has a draft transfer not sent. Send it or delete it first"
     LangAdd "áã ÊõÚãá äÓÎÉ ÇÍÊíÇØíÉ Çáíæã. åá ÊÑíÏ Úãá äÓÎÉ ÇáÂä", "No backup was made today. Do you want to make a backup now"
     LangAdd "ãäÕÉ İÇÊæÑÉ ÊÑÏ ÚäÏ ÇáÅÑÓÇá¡ İáÇ ÍÇÌÉ áÊÍÏíË ÇáÍÇáÉ", "Fatoora answers when a document is sent, there is no status to refresh"
@@ -179,6 +185,7 @@ Private Sub D2_2()
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÍĞİ İí ÔÇÔÉ ÑÈØ ÇáÓÏÇÏ ÈÇáİæÇÊíÑ", "You do not have the permission to delete in the payment matching screen"
     LangAdd "áÇ íãßä ÍĞİ åĞÇ ÇáÓÌá áÃäå ãÓÊÎÏã İí ÚãáíÇÊ ÓÇÈŞÉ", "This record cannot be deleted because it is used in earlier transactions"
     LangAdd "ááÃãÑ ÅĞä ÇÓÊáÇã áã íõÑÍóøá. ÑÍøáå Ãæ ÇÍĞİå ÃæáğÇ", "The order has a receipt note not posted. Post or delete it first"
+    LangAdd "áã ÊõÖÈØ ÈæÇÈÉ ÇáÑÓÇÆá ÇáäÕíÉ: ãä ÅÚÏÇÏÇÊ ÇáÑÓÇÆá", "The SMS gateway is not set: see the message settings"
     LangAdd "ãÈíÚÇÊ åĞÇ ÇáãÓÊÎÏã áÚãíá ÈáÇ ãäÏæÈ ÊõäÓÈ ááãäÏæÈ", "The sales of this user to a customer without a sales rep go to the sales rep"
     LangAdd "ãä íÕÑİ ãä ßá ÕäÏæŞ æíÕİøíå æíÓÊáã ÇáÊÍæíáÇÊ Åáíå", "Who pays from each box, closes it and receives the transfers to it"
     LangAdd "æäÓÈ ÇáÊÃãíäÇÊ¡ æÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ áåĞå ÇáÏæáÉ", "the social insurance rates and the e-invoicing of this country"
@@ -250,6 +257,9 @@ Private Sub D2_2()
     LangAdd "ÇÎÊÑ äæÚ ÇáÅĞä: ÊÓáíã áÚãíá Ãæ ÇÓÊáÇã ãä ãæÑÏ", "Choose the note type: delivery to a customer or receipt from a supplier"
     LangAdd "ÇßÊÈ ßãíÉ ÇáÊÓæíÉ: ãæÌÈÉ ááÒíÇÏÉ æÓÇáÈÉ ááäŞÕ", "Enter the adjustment quantity: positive to add, negative to remove"
     LangAdd "ÇáÈÇŞí ãä ÇáİÇÊæÑÉ ÈÚÏ ãÇ ÑõÈØ ÈåÇ æãÑÊÌÚÇÊåÇ", "What remains of the invoice after what was linked to it and its returns"
+End Sub
+
+Private Sub D2_3()
     LangAdd "ÇáÊŞÇÑíÑ ÇáãÍÇÓÈíÉ ÊÍÊÇÌ ÕáÇÍíÉ «ŞíæÏ ÇáíæãíÉ", "The accounting reports need the permission Journal entries"
     LangAdd "ÇáÍÏ ÇáÃÏäì áÃÌÑ ÇáÇÔÊÑÇß ÃßÈÑ ãä ÇáÍÏ ÇáÃÚáì", "The minimum insured wage is above the maximum"
     LangAdd "ÇáãÈíÚÇÊ ÇáãÍáíÉ ÇáÎÇÖÚÉ ááÖÑíÈÉ ÈÇáÓÚÑ ÇáÚÇã", "Local sales taxed at the general rate"
@@ -257,9 +267,6 @@ Private Sub D2_2()
     LangAdd "ÇáæÇÑÏÇÊ ãä ÇáÓáÚ (ÇáãÓÏÏÉ ÖÑíÈÊåÇ İí ÇáÌãÇÑß", "Imported goods (VAT paid at customs"
     LangAdd "ÈÇÑßæÏ ÇáãíÒÇä: íŞÑÄå ÇáÈíÚ İí Access æÈÑäÇãÌ", "Scale barcodes: read by the sale in Access and the"
     LangAdd "ÈÑäÇãÌ ÇáÊæŞíÚ (İáÇÔÉ ÇáÊæŞíÚ) İí ÅÚÏÇÏ ÇáÑÈØ", "Signing program (USB token) in the connection setup"
-End Sub
-
-Private Sub D2_3()
     LangAdd "ÈÚÏ ÇáÍİÙ Úíøä ßáãÉ ÇáãÑæÑ ãä ÒÑ «ßáãÉ ÇáãÑæÑ", "After saving, set the password with the button Password"
     LangAdd "ÑÕíÏ ÇáÍÓÇÈ İí ÇáÈäß ÚäÏ ÈÏÁ ÇÓÊÎÏÇã ÇáÈÑäÇãÌ", "The account balance in the bank when the program is first used"
     LangAdd "ÑõÍöøáÊ ÊßÇáíİ ÇáÇÓÊíÑÇÏ ææõÒöøÚÊ Úáì ÇáÃÕäÇİ", "The landed costs were posted and spread over the items"
@@ -273,6 +280,7 @@ Private Sub D2_3()
     LangAdd "ááÚãá İí ÇáÏæáÉ ÇáÃÎÑì ÇÈÏÃ ãáİ ÈíÇäÇÊ ÌÏíÏğÇ", "To work in the other country start a new data file"
     LangAdd "ÃÖİ ÊßÇáíİ ÇáÔÍä Ãæ ÇáÌãÇÑß Ãæ ÇáÊÎáíÕ ÃæáğÇ", "Add the freight, customs or clearance charges first"
     LangAdd "ÃÖİ ÕäİğÇ æÇÍÏğÇ Úáì ÇáÃŞá Åáì ŞÇÆãÉ ÇáØÈÇÚÉ", "Add at least one item to the print list"
+    LangAdd "ÅÖÇİÉ ÊĞßíÑ ÈÇáÓÏÇÏ áßá Úãíá Úáíå ÑÕíÏ ãÓÊÍŞ", "Add a payment reminder for every customer with a balance due"
     LangAdd "ÇÍĞİ ŞíæÏ ÇáÅåáÇß ãä ÔåÑ ÅÚÇÏÉ ÇáÊŞííã ÃæáğÇ", "delete the depreciation entries from the month of the revaluation first"
     LangAdd "ÇáÃÑŞÇã ÇáÊÓáÓáíÉ: ÑŞã İí ßá ÓØÑ (Ãæ ÈÇáãÇÓÍ", "Serial numbers: one per line (or by scanner"
     LangAdd "ÇáÃŞÓÇØ ÇáÈÇŞíÉ: ÇáãÊÃÎÑÉ æÇáãÓÊÍŞÉ æÇáŞÇÏãÉ", "Instalments left: late, due and coming"
@@ -282,6 +290,7 @@ Private Sub D2_3()
     LangAdd "ÊÍÊÇÌ ãÊÇÈÚÉ (ÈÇäÊÙÇÑ ÇáÅÑÓÇá¡ ãÑİæÖÉ¡ ÊÍĞíÑ", "Need follow-up (waiting, rejected, warning"
     LangAdd "ÊÕÏÑ ÇáİÇÊæÑÉ ãä ÅĞä ãõÑÍóøá áã ÊÕÏÑ İÇÊæÑÊå", "The invoice is made from a posted note not yet invoiced"
     LangAdd "ÊÚæÏ ááãÓæÏÉ ÇáØáÈíÉ ÇáãÚÊãÏÉ Ãæ ŞíÏ ÇáÊÌåíÒ", "Only an approved order or one being prepared goes back to draft"
+    LangAdd "ÊæÌÏ ÑÓÇáÉ ãËáåÇ ááÚãíá äİÓå ÈÇäÊÙÇÑ ÇáÅÑÓÇá", "The same message to this customer is already waiting to be sent"
     LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ Õäİ ÓØÑå İí ÃãÑ ÇáÔÑÇÁ", "A note line does not match the product of its purchase order line"
     LangAdd "ØõÈöøŞ ÇáÓÚÑ Úáì ÇáãæÏíá æßá ãŞÇÓÇÊå æÃáæÇäå", "The price was applied to the model and all its sizes and colours"
     LangAdd "ÚãáíÇÊ ÇáÏİÇÊÑ ÛíÑ ÇáãØÇÈŞÉ (ÍÊì ÊÇÑíÎ ÇáßÔİ", "Book transactions not matched (up to the statement date"
@@ -351,15 +360,4 @@ Private Sub D2_3()
     LangAdd "äÓÈÉ ãä ÇáİÇÊæÑÉ ÈÚÏ ÎÕæãÇÊ ÇáÃÓØÑ æÇáÚÑæÖ", "A percent of the invoice after the line and promotion discounts"
     LangAdd "íæÌÏ ÍŞá ãØáæÈ İÇÑÛ. Ãßãá ÇáÈíÇäÇÊ Ëã ÇÍİÙ", "A required field is empty. Complete the data, then save"
     LangAdd "íõÓÌóøá ÅåáÇß ÇáÔåÑ İí ÂÎÑ íæã ãäå Ãæ ÈÚÏå", "The depreciation of a month is recorded on its last day or later"
-    LangAdd "ÅÌãÇáí İÇÊæÑÉ ÇáÈíÚ áÇ íÓÇæí ãÌãæÚ ÃÓØÑåÇ", "The sales invoice total does not equal the sum of its lines"
-    LangAdd "ÅáÛÇÁ ÇáÊÍæíá íÚíÏ ÇáãÈáÛ ááÕäÏæŞ ÇáãÑÓöá", "cancelling a transfer returns the amount to the sending box"
-    LangAdd "ÇÎÊÑ ÇáÍÓÇÈ ÇáÑÆíÓí ÇáĞí íÊÈÚå åĞÇ ÇáÍÓÇÈ", "Choose the main account this account belongs to"
-    LangAdd "ÇÚÊãÇÏ ÃãÑ ÇáÔÑÇÁ¿ ÊõÍÓÈ ßãíÇÊå ÊÍÊ ÇáØáÈ", "Approve the purchase order? Its quantities count as on order"
-    LangAdd "ÇßÊÈ ÇáãÈÇáÛ¡ Ãæ ÇäÓÎåÇ ãä İÚáí ÓäÉ ÓÇÈŞÉ", "Type the amounts, or copy them from the actuals of a previous year"
-    LangAdd "ÇßÊÈ ÇáãÈáÛ ÇáãÓÊáã Ãæ ÇÎÊÑ ãÈáÛğÇ ÌÇåÒğÇ", "Type the amount received or choose a ready amount"
-    LangAdd "ÇßÊÈ Ëãä ÇáÈíÚ¡ Ãæ ÇÎÊÑ «ÇÓÊÈÚÇÏ ÈÏæä Ëãä", "Type the sale price, or choose Disposal without a price"
-    LangAdd "ÇáÓØÑ íßæä ãÏíäğÇ Ãæ ÏÇÆäğÇ¡ æáíÓ ÇáÇËäíä", "A line is debit or credit, not both"
-    LangAdd "ÇáŞíÏ ÓØÑÇä Úáì ÇáÃŞá: ØÑİ ãÏíä æØÑİ ÏÇÆä", "An entry has at least two lines: a debit side and a credit side"
-    LangAdd "ÇáßãíÉ İí ÇáÅĞä ÃßÈÑ ãä ÇáÈÇŞí İí ÇáØáÈíÉ", "The note quantity is more than what is left of the order"
-    LangAdd "ÇáãÈáÛ ÃßÈÑ ãä ÊÍÕíáÇÊ ãÏì ÇáÊí áã ÊõÓæóø", "The amount is more than the Mada collections not yet settled"
 End Sub

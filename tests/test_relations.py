@@ -20,13 +20,14 @@ class RelationDefinitionTests(unittest.TestCase):
         self.rels = R.relations()
 
     def test_count_and_names(self):
-        self.assertEqual(len(self.rels), 263)   # + ProductUnits (2) and the line units (4), docs/72; price lists (4), docs/73;
+        self.assertEqual(len(self.rels), 264)   # + ProductUnits (2) and the line units (4), docs/72; price lists (4), docs/73;
         # purchase orders (6, the recorder unenforced), docs/74; quotations (5, the recorder unenforced), docs/75;
         # promotions and coupons (5), docs/114; instalment plans (3, the recorder unenforced), docs/115;
         # loyalty moves (3) and gift cards (2), docs/118; product serials (4) and repairs (1), docs/119;
         # product batches (3) and their moves (1), docs/121; landed costs (5, the product of a line unenforced), docs/122;
         # assembly orders (2: the warehouse and the lines; the products unenforced), docs/123;
-        # approval levels and steps (3: the roles and the steps; the employees unenforced), docs/125
+        # approval levels and steps (3: the roles and the steps; the employees unenforced), docs/125;
+        # the customer of a message (1), docs/127
         names = [r.name for r in self.rels]
         self.assertEqual(len(names), len(set(names)))
         for n in names:
@@ -95,11 +96,11 @@ class RelationDefinitionTests(unittest.TestCase):
         # the closings by the year of its end (docs/54); OfficeSyncLog is a log of runs with no relationship (docs/84);
         # SalaryTaxBrackets is read by the payroll as a whole (docs/117); ProductComponents points twice to Products,
         # which has no index left for a relationship (docs/123); Attachments.DocID points to a record of one of many tables
-        # (DocType), like EInvoiceLog (docs/126)
+        # (DocType), like EInvoiceLog (docs/126); MessageTemplates is read by its kind (docs/127)
         self.assertEqual({t.name for t in TABLES} - connected,
                          {"Sequences", "LabelSettings", "PeriodClosings", "EInvoiceLog", "FiscalPeriods", "OfficeSyncLog",
                           "SalaryTaxBrackets", "ProductComponents",
-                          "EmployeeDocuments", "EmployeeContracts", "Attendance", "Attachments"})
+                          "EmployeeDocuments", "EmployeeContracts", "Attendance", "Attachments", "MessageTemplates"})
 
     def test_attribute_values(self):
         by_name = {r.name: r for r in self.rels}

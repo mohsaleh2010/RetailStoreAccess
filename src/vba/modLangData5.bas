@@ -14,10 +14,45 @@ Public Sub LangData5()
     D5_4
     D5_5
     D5_6
-    D5_7
 End Sub
 
 Private Sub D5_1()
+    LangAdd "حد ائتمان عملاء المندوب", "Credit limit of the rep customers"
+    LangAdd "حذف طلب الصيانة المختار", "Delete the chosen repair request"
+    LangAdd "حذف مسودة العقد المختار", "Delete the chosen draft contract"
+    LangAdd "حذف مسودة مسير العمولات", "Delete the draft of the commission run"
+    LangAdd "حركة حساب ودفتر الأستاذ", "Account moves and the general ledger"
+    LangAdd "حصة الموظف في التأمينات", "Employee insurance share"
+    LangAdd "دوران المخزون (12 شهرًا", "Stock turnover (12 months"
+    LangAdd "رد غير متوقع من المصلحة", "Unexpected reply from the Tax Authority"
+    LangAdd "رقم الإقرار لدى المصلحة", "Return number at the Tax Authority"
+    LangAdd "رقم مبنى المحل (4 أرقام", "Store building number (4 digits"
+    LangAdd "رقمه، والرصيد من القيود", "its number, and the balance from the entries"
+    LangAdd "شامل الضريبة كسعر الصنف", "VAT included like the product price"
+    LangAdd "شيكات واردة (من العملاء", "Received cheques (from customers"
+    LangAdd "صورة الزر في شاشة اللمس", "Button picture on the touch screen"
+    LangAdd "عدد الوحدات الصغرى فيها", "Smallest units in it"
+    LangAdd "عرض السعر (الأحدث أولًا", "Quotation (latest first"
+    LangAdd "عرّف مكونات الصنف أولًا", "Define the components of the product first"
+    LangAdd "عمليات لم تظهر في الكشف", "Transactions not shown on the statement"
+    LangAdd "فائض إعادة تقييم الأصول", "Fixed asset revaluation surplus"
+    LangAdd "في شاشة الإقرار الضريبي", "in the VAT return screen"
+    LangAdd "في شاشة الفترات المالية", "in the fiscal periods screen"
+    LangAdd "في فترة مقفلة، لم يُنشأ", "in a closed period, not created"
+    LangAdd "قبض نقدية (إيرادات أخرى", "Cash receipt (other revenue"
+    LangAdd "لا تملك صلاحية التقارير", "You do not have the permission for reports"
+    LangAdd "لا تملك صلاحية الموازنة", "You do not have the permission for the budget"
+    LangAdd "لا تملك صلاحية فتح شاشة", "You do not have the permission to open the screen"
+    LangAdd "لا توجد تحويلات بالطريق", "No transfers in transit"
+    LangAdd "لا يُحصَّل قبل استحقاقه", "is not collected before its due date"
+    LangAdd "لم تعمل مهام المكتب بعد", "The office tasks have not run yet"
+    LangAdd "مسير الرواتب والتأمينات", "Payroll and social insurance"
+    LangAdd "معفى من ضريبة كسب العمل", "Exempt from the salary tax"
+    LangAdd "مغلق بعد استلام جزء منه", "Closed after part was received"
+    LangAdd "من العينات فحص الامتثال", "of the samples in the compliance checks"
+    LangAdd "موازنة السنة: الإيرادات", "Budget of the year: revenue"
+    LangAdd "نتيجة الزيارة غير صحيحة", "The visit result is not valid"
+    LangAdd "نظام تشغيل الجهاز (فارغ", "Operating system of the device (empty"
     LangAdd "نهاية الدوام بعد بدايته", "The working day ends after it starts"
     LangAdd "هذا التحويل ليس بالطريق", "This transfer is not in transit"
     LangAdd "وسيصبح للعميل رصيد دائن", "and the customer will have a credit balance"
@@ -32,6 +67,7 @@ Private Sub D5_1()
     LangAdd "أكبر من المستحق للمورد", "more than what is due to the supplier"
     LangAdd "إعادة طباعة آخر فاتورة", "Reprint the last invoice"
     LangAdd "إقفال كل المستندات حتى", "Close all documents up to"
+    LangAdd "إلغاء الرسالة المختارة", "Cancel the selected message"
     LangAdd "اختر الجهاز من القائمة", "Choose the computer from the list"
     LangAdd "اختر الحركة من القائمة", "Choose the move from the list"
     LangAdd "اختر الحساب، ثم الفترة", "Choose the account, then the period"
@@ -101,6 +137,9 @@ Private Sub D5_1()
     LangAdd "سعر البيع لكل المقاسات", "Selling price of every size"
     LangAdd "صافي ربح الشهر (تقريبي", "Net profit of the month (approximate"
     LangAdd "صدر العرض. طباعته الآن", "The quotation is issued. Print it now"
+End Sub
+
+Private Sub D5_2()
     LangAdd "صندوق من يُنشئ المصروف", "Box of the user who creates the expense"
     LangAdd "ضريبة العمولة / الرسوم", "VAT on the fee / charges"
     LangAdd "ضريبة مدخلات المشتريات", "Input VAT on purchases"
@@ -138,9 +177,6 @@ Private Sub D5_1()
     LangAdd "اختر الربط من القائمة", "Choose the link from the list"
     LangAdd "اختر الشيك من القائمة", "Choose the cheque from the list"
     LangAdd "اختر المخزن (مخزن نشط", "Choose the warehouse (an active warehouse"
-End Sub
-
-Private Sub D5_2()
     LangAdd "اختر المستند أو السجل", "Choose the document or record"
     LangAdd "اختر بندًا من القائمة", "Choose a charge from the list"
     LangAdd "اختر جلسة الجرد أولًا", "Choose the count session first"
@@ -189,6 +225,7 @@ Private Sub D5_2()
     LangAdd "تمت النسخة الاحتياطية", "Backup done"
     LangAdd "توقف السكربت في الجزء", "The script stopped at part"
     LangAdd "جلسة الجرد غير موجودة", "The count session does not exist"
+    LangAdd "حُفظت إعدادات الرسائل", "The message settings were saved"
     LangAdd "خطة اليوم من خط السير", "Day plan from the route"
     LangAdd "دقائق الانصراف المبكر", "Early leave minutes"
     LangAdd "رصيد البنك في الدفاتر", "Bank balance in the books"
@@ -205,6 +242,7 @@ Private Sub D5_2()
     LangAdd "طلبات الصيانة والضمان", "Repair and warranty requests"
     LangAdd "عاد الشيك تحت التحصيل", "The cheque is back under collection"
     LangAdd "عدد النسخ المحتفظ بها", "Number of backups kept"
+    LangAdd "عنوان البوابة يبدأ بـ", "The gateway address starts with"
     LangAdd "غير نشط ولا يمكن بيعه", "is not active and cannot be sold"
     LangAdd "قائمة أنواع المصروفات", "List of expense types"
     LangAdd "قيمة المخزون بالتكلفة", "Stock value at cost"
@@ -222,6 +260,9 @@ Private Sub D5_2()
     LangAdd "ملف التوقيع فارغ (رمز", "The signature file is empty (code"
     LangAdd "ملف السكربت غير موجود", "The script file does not exist"
     LangAdd "منتجات منخفضة المخزون", "Low-stock products"
+End Sub
+
+Private Sub D5_3()
     LangAdd "مندوب   صافي المبيعات", "sales reps   Net sales"
     LangAdd "مهام المكتب تعمل الآن", "The office tasks are running now"
     LangAdd "نسبة السيولة (التداول", "Liquidity (current) ratio"
@@ -234,6 +275,7 @@ Private Sub D5_2()
     LangAdd "أسطر مرتجع المشتريات", "Purchase return lines"
     LangAdd "أفضل المنتجات مبيعًا", "Best-selling products"
     LangAdd "أقساط الجدول المختار", "Instalments of the chosen plan"
+    LangAdd "أُضيفت رسائل التذكير", "Reminders added"
     LangAdd "إعادة التقييم والنقل", "Revaluation and transfer"
     LangAdd "إعفاء الضريبة السنوي", "Yearly tax exemption"
     LangAdd "إيداع نقدية في البنك", "Deposit cash in the bank"
@@ -261,9 +303,6 @@ Private Sub D5_2()
     LangAdd "المبلغ (بدون الضريبة", "Amount (without VAT"
     LangAdd "المبلغ بعملة المستند", "Amount in document currency"
     LangAdd "المبيعات حسب التصنيف", "Sales by category"
-End Sub
-
-Private Sub D5_3()
     LangAdd "المحصَّلة / المصروفة", "Collected / paid"
     LangAdd "المدفوعات والمصروفات", "Payments and expenses"
     LangAdd "المرتجعات بدون ضريبة", "Returns without VAT"
@@ -309,6 +348,7 @@ Private Sub D5_3()
     LangAdd "عدد الملصقات في الصف", "Labels per row"
     LangAdd "عروض الأسعار للعملاء", "Customer quotations"
     LangAdd "قائمة الملصقات فارغة", "The label list is empty"
+    LangAdd "قالب التذكير بالسداد", "Payment reminder template"
     LangAdd "قيود الإهلاك المسجلة", "Recorded depreciation entries"
     LangAdd "لا تملك صلاحية الجرد", "You do not have the permission for stock counts"
     LangAdd "لا تملك صلاحية قاعدة", "You do not have the permission of the database"
@@ -343,6 +383,9 @@ Private Sub D5_3()
     LangAdd "اختر المخزن المستلم", "Choose the receiving warehouse"
     LangAdd "اختر المندوب واليوم", "Choose the rep and the day"
     LangAdd "ارتفاع الباركود (مم", "Barcode height (mm"
+End Sub
+
+Private Sub D5_4()
     LangAdd "اكتب الرقم التسلسلي", "Type the serial number"
     LangAdd "اكتب تاريخ الانتهاء", "Enter the expiry date"
     LangAdd "اكتب تاريخًا صحيحًا", "Type a valid date"
@@ -355,6 +398,7 @@ Private Sub D5_3()
     LangAdd "الترتيب في خط السير", "Order on the route"
     LangAdd "التشغيلات والانتهاء", "Batches and expiry"
     LangAdd "التكلفة أكبر من صفر", "Cost greater than zero"
+    LangAdd "الرسائل SMS وواتساب", "SMS and WhatsApp messages"
     LangAdd "الرصيد في التشغيلات", "Quantity in batches"
     LangAdd "الرقم الضريبي للمحل", "Store tax number"
     LangAdd "السند (الأحدث أولًا", "Voucher (newest first"
@@ -384,9 +428,6 @@ Private Sub D5_3()
     LangAdd "تعذر تحديث المؤشرات", "Could not refresh the indicators"
     LangAdd "تعذر رسم الإحصائيات", "Could not draw the statistics"
     LangAdd "تعذرت نسخة البيانات", "the data copy failed"
-End Sub
-
-Private Sub D5_4()
     LangAdd "تعذّر إنشاء الشهادة", "Could not create the certificate"
     LangAdd "تعذّر توقيع المستند", "Could not sign the document"
     LangAdd "تقرير أوامر التجميع", "Assembly orders report"
@@ -409,6 +450,7 @@ Private Sub D5_4()
     LangAdd "صلاحية الكوبون (يوم", "Coupon valid for (days"
     LangAdd "عدد الخانات العشرية", "Decimal places"
     LangAdd "فاتورة ضريبية مبسطة", "Simplified tax invoice"
+    LangAdd "قالب جاهزية الطلبية", "Order ready template"
     LangAdd "قطعة من رصيد المخزن", "pieces from the warehouse stock"
     LangAdd "قيد عكسي جديد للقيد", "New reversing entry for the entry"
     LangAdd "كلمة المرور الجديدة", "New password"
@@ -455,6 +497,7 @@ Private Sub D5_4()
     LangAdd "التشغيل على الخادم", "Run on the server"
     LangAdd "التصفية غير موجودة", "The closing does not exist"
     LangAdd "التكلفة بدون ضريبة", "Cost without VAT"
+    LangAdd "الرسالة غير موجودة", "The message does not exist"
     LangAdd "الصادرات (بسعر صفر", "Exports (zero rate"
     LangAdd "الطلبية / الفاتورة", "Order / invoice"
     LangAdd "العمولات المرحَّلة", "Posted commissions"
@@ -463,6 +506,9 @@ Private Sub D5_4()
     LangAdd "الكمية أكبر من صفر", "The quantity must be above zero"
     LangAdd "الكمية لقطعة واحدة", "Quantity for one piece"
     LangAdd "المبلغ أكبر من صفر", "The amount must be more than zero"
+End Sub
+
+Private Sub D5_5()
     LangAdd "المبلغ قبل الضريبة", "Amount before VAT"
     LangAdd "المتبقي على الحساب", "Remaining on account"
     LangAdd "المرتجع من العملاء", "Returned by customers"
@@ -507,9 +553,6 @@ Private Sub D5_4()
     LangAdd "خصم من رصيد العميل", "Deduct from the customer balance"
     LangAdd "خصم من رصيد المورد", "Deduct from the supplier balance"
     LangAdd "ربط تلقائي بالأقدم", "Auto-link to the oldest"
-End Sub
-
-Private Sub D5_5()
     LangAdd "رقم فاتورة المصروف", "Expense invoice number"
     LangAdd "سبب إلغاء الاعتماد", "Reason for cancelling the approval"
     LangAdd "سجل الأصول الثابتة", "Fixed asset register"
@@ -521,6 +564,7 @@ Private Sub D5_5()
     LangAdd "عرض معاينة الطباعة", "Show print preview"
     LangAdd "على تكلفة المبيعات", "On cost of sales"
     LangAdd "عميل خارج خط السير", "Customer off the route"
+    LangAdd "عنوان بوابة واتساب", "WhatsApp gateway address"
     LangAdd "فحص سلامة البيانات", "Data integrity check"
     LangAdd "قاعدة البيانات على", "Database on"
     LangAdd "قبل الخصم والضريبة", "before discount and VAT"
@@ -555,6 +599,7 @@ Private Sub D5_5()
     LangAdd "أنشئ موازنة للسنة", "Create a budget for the year"
     LangAdd "أوامر من الاقتراح", "Orders from suggestion"
     LangAdd "أُرجع من الفاتورة", "Returned from invoice"
+    LangAdd "إرسال كل المعلّقة", "Send all pending"
     LangAdd "إضافة كل الحسابات", "Add all accounts"
     LangAdd "اختر تاريخًا بعده", "Choose a date after it"
     LangAdd "اختر جدول الأقساط", "Choose the instalment plan"
@@ -584,6 +629,9 @@ Private Sub D5_5()
     LangAdd "الحد الأدنى للأجر", "Minimum wage"
     LangAdd "الحد الأعلى للأجر", "Maximum wage"
     LangAdd "الحركة غير موجودة", "The move does not exist"
+End Sub
+
+Private Sub D5_6()
     LangAdd "الحسابات الختامية", "Financial statements"
     LangAdd "الخزينة / الصندوق", "Treasury / box"
     LangAdd "الخزينة والصناديق", "Treasury and boxes"
@@ -603,6 +651,7 @@ Private Sub D5_5()
     LangAdd "المبلغ مع الضريبة", "Amount with VAT"
     LangAdd "المبيعات حسب فترة", "Sales by period"
     LangAdd "المحاسبة والمالية", "Accounting and finance"
+    LangAdd "المستند أو العميل", "Document or customer"
     LangAdd "المستند غير موجود", "The document does not exist"
     LangAdd "المسير غير مرحَّل", "The run is not posted"
     LangAdd "المشتريات المعفاة", "Exempt purchases"
@@ -618,6 +667,7 @@ Private Sub D5_5()
     LangAdd "تاريخ بدء التشغيل", "Start-up date"
     LangAdd "تحويل إلى بنك آخر", "Transfer to another bank"
     LangAdd "تحويل بين المخازن", "Transfer between warehouses"
+    LangAdd "تذكير كل المدينين", "Remind all debtors"
     LangAdd "تسوية تحصيلات مدى", "Settlement of Mada collections"
     LangAdd "تعذر تحديث القيود", "Could not refresh the entries"
     LangAdd "تعذر ترحيل الرصيد", "Could not post the stock"
@@ -630,9 +680,6 @@ Private Sub D5_5()
     LangAdd "تم اعتماد الإقرار", "The return was approved"
     LangAdd "تمت الإضافة للطلب", "Added to the order"
     LangAdd "تُحسب الفواتير من", "Invoices counted from"
-End Sub
-
-Private Sub D5_6()
     LangAdd "جدول أقساط من قبل", "already has an instalment plan"
     LangAdd "جملة / موزع؛ فارغ", "Wholesale / distributor, empty"
     LangAdd "حذف قيد إهلاك شهر", "Delete the depreciation entry of the month"
@@ -694,69 +741,4 @@ Private Sub D5_6()
     LangAdd "اختر العرض أولًا", "Choose the quotation first"
     LangAdd "اختر تاريخًا قبل", "Choose a date before"
     LangAdd "اختر جهة الترحيل", "Choose where to transfer"
-    LangAdd "اختر طريقة الدفع", "Choose the payment method"
-    LangAdd "اختر قيدًا أولًا", "Choose an entry first"
-    LangAdd "اختر مصدر الشراء", "Choose the purchase source"
-    LangAdd "اختر نوع التكلفة", "Choose the charge type"
-    LangAdd "اختر نوع المستند", "Choose the document type"
-    LangAdd "اختر نوع المصروف", "Choose the expense type"
-    LangAdd "اختر نوع الوثيقة", "Choose the document type"
-    LangAdd "استعلامات الخادم", "Server queries"
-    LangAdd "اسم صاحب البطاقة", "Card holder name"
-    LangAdd "اكتب تاريخ الصرف", "Type the payment date"
-    LangAdd "اكتب تاريخ القيد", "Type the date of the entry"
-    LangAdd "اكتب رقم الوثيقة", "Enter the document number"
-    LangAdd "اكتب سبب التسوية", "Enter the reason of the adjustment"
-    LangAdd "الأجهزة المفعّلة", "Activated computers"
-    LangAdd "الأصل غير مستبعد", "The asset is not disposed"
-    LangAdd "الأقساط المتأخرة", "Late instalments"
-    LangAdd "الاستحقاق التالي", "Next due date"
-    LangAdd "الاعتمادات: يوجد", "Approvals. There are"
-    LangAdd "الباركود المطبوع", "Printed barcode"
-    LangAdd "الباركود والنصوص", "Barcode and texts"
-    LangAdd "البدلات والإضافي", "Allowances and overtime"
-    LangAdd "البيئة التجريبية", "Test environment"
-    LangAdd "التجميع والتصنيع", "Assembly and manufacturing"
-    LangAdd "التصفية: المتوقع", "Closing: expected"
-    LangAdd "التكاليف الموزعة", "Allocated charges"
-    LangAdd "الحضور والانصراف", "Attendance"
-    LangAdd "الخزينة الرئيسية", "Main treasury"
-    LangAdd "الخزينة المستلمة", "Receiving treasury"
-    LangAdd "الرصيد الافتتاحي", "Opening balance"
-    LangAdd "السعر بدون ضريبة", "Price without VAT"
-    LangAdd "السعر في القائمة", "Price in the list"
-    LangAdd "العروض والخصومات", "Promotions and discounts"
-    LangAdd "العقد ليس ساريًا", "The contract is not active"
-    LangAdd "العمولة المتوقعة", "Expected commission"
-    LangAdd "العميل غير موجود", "The customer does not exist"
-    LangAdd "الفترة مقفلة حتى", "The period is closed up to"
-    LangAdd "القيمة التقريبية", "Approximate value"
-    LangAdd "الكمية المجمَّعة", "Qty assembled"
-    LangAdd "الكمية المحوَّلة", "Quantity transferred"
-    LangAdd "الكمية في المخزن", "Quantity in the warehouse"
-    LangAdd "المبيعات الشهرية", "Monthly sales"
-    LangAdd "المبيعات المعفاة", "Exempt sales"
-    LangAdd "المبيعات اليومية", "Daily sales"
-    LangAdd "المحجوز للطلبيات", "Reserved for orders"
-    LangAdd "المحمَّل للسيارة", "Loaded into the van"
-    LangAdd "المخزون يكفي نحو", "The stock is enough for about"
-    LangAdd "المرفق غير موجود", "The attachment does not exist"
-    LangAdd "المركز الافتراضي", "Default center"
-    LangAdd "المستند أو السجل", "Document or record"
-    LangAdd "المستوى من 1 إلى", "The level is from 1 to"
-    LangAdd "المسلَّم للخزينة", "Handed to the treasury"
-    LangAdd "المسير غير مصروف", "The run is not paid"
-    LangAdd "المسير ليس مسودة", "The run is not a draft"
-    LangAdd "المقارنة: الحساب", "Comparison: account"
-    LangAdd "المنتج غير موجود", "The product does not exist"
-    LangAdd "المورد الافتراضي", "Default supplier"
-    LangAdd "النقاط المستبدلة", "Points redeemed"
-    LangAdd "الواردة والصادرة", "Received and issued"
-    LangAdd "تحويل بين البنوك", "Transfer between banks"
-End Sub
-
-Private Sub D5_7()
-    LangAdd "تحوّل إلى فاتورة", "Turned into an invoice"
-    LangAdd "تسويات هذا البنك", "Reconciliations of this bank"
-    LangAdd "تصنيفات المنتجات", "Product categories"
 End Sub

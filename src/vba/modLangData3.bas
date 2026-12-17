@@ -15,6 +15,18 @@ Public Sub LangData3()
 End Sub
 
 Private Sub D3_1()
+    LangAdd "إجمالي فاتورة البيع لا يساوي مجموع أسطرها", "The sales invoice total does not equal the sum of its lines"
+    LangAdd "إلغاء التحويل يعيد المبلغ للصندوق المرسِل", "cancelling a transfer returns the amount to the sending box"
+    LangAdd "اختر الحساب الرئيسي الذي يتبعه هذا الحساب", "Choose the main account this account belongs to"
+    LangAdd "اختر طريقة واتساب: رابط المحادثة أو بوابة", "Choose the WhatsApp method: chat link or gateway"
+    LangAdd "اعتماد أمر الشراء؟ تُحسب كمياته تحت الطلب", "Approve the purchase order? Its quantities count as on order"
+    LangAdd "اكتب المبالغ، أو انسخها من فعلي سنة سابقة", "Type the amounts, or copy them from the actuals of a previous year"
+    LangAdd "اكتب المبلغ المستلم أو اختر مبلغًا جاهزًا", "Type the amount received or choose a ready amount"
+    LangAdd "اكتب ثمن البيع، أو اختر «استبعاد بدون ثمن", "Type the sale price, or choose Disposal without a price"
+    LangAdd "السطر يكون مدينًا أو دائنًا، وليس الاثنين", "A line is debit or credit, not both"
+    LangAdd "القيد سطران على الأقل: طرف مدين وطرف دائن", "An entry has at least two lines: a debit side and a credit side"
+    LangAdd "الكمية في الإذن أكبر من الباقي في الطلبية", "The note quantity is more than what is left of the order"
+    LangAdd "المبلغ أكبر من تحصيلات مدى التي لم تُسوَّ", "The amount is more than the Mada collections not yet settled"
     LangAdd "الموازنة لحسابات الإيرادات والمصروفات فقط", "The budget is for revenue and expense accounts only"
     LangAdd "بأكثر من المتوفر يحتاج موافقة مدير النظام", "more than the available quantity needs the approval of the system administrator"
     LangAdd "تم ضبط وضع التطوير: كل أدوات Access ظاهرة", "Developer mode is set: all the Access tools are shown"
@@ -32,6 +44,7 @@ Private Sub D3_1()
     LangAdd "لا توجد منتجات نشطة للجرد في هذا الاختيار", "There are no active products to count in this choice"
     LangAdd "للأصل إعادة تقييم بعد النقل: احذفها أولًا", "The asset has a revaluation after the transfer: delete it first"
     LangAdd "للتصحيح احذف قيود الإهلاك بدءًا من الأخير", "To correct, delete the depreciation entries starting from the last"
+    LangAdd "لم تُضبط بوابة واتساب: من إعدادات الرسائل", "The WhatsApp gateway is not set: see the message settings"
     LangAdd "لم يتم العثور على منتج بالباركود أو الكود", "No product was found with the barcode or the code"
     LangAdd "ليست لديك صلاحية أذونات التسليم والاستلام", "You do not have the delivery and receipt notes permission"
     LangAdd "ملف المفتاح الخاص غير محدد في إعداد الربط", "The private key file is not set in the connection setup"
@@ -80,6 +93,7 @@ Private Sub D3_1()
     LangAdd "أرصدة أول المدة (في بداية تاريخ البداية", "Opening balances (at the start of the start date"
     LangAdd "إعادة الطلبية لمسودة؟ يُلغى حجز كمياتها", "Return the order to draft? Its quantities are no longer reserved"
     LangAdd "اختر أين استُلم ثمن البيع (بنك أو صندوق", "Choose where the sale price was received (bank or box"
+    LangAdd "اختر قناة الإرسال: رسالة نصية أو واتساب", "Choose the channel: SMS or WhatsApp"
     LangAdd "اشترِ واحصل: كمية الشراء بالوحدة الصغرى", "Buy and get: the quantity bought in the smallest unit"
     LangAdd "الأصناف المحجوزة للطلبيات والمتاح للبيع", "Stock reserved for orders and free to sell"
     LangAdd "المبيعات الخاضعة للضريبة (بعد المرتجعات", "Taxable sales (after returns"
@@ -121,6 +135,9 @@ Private Sub D3_1()
     LangAdd "الجرد غير موجود أو تم ترحيله أو إلغاؤه", "The count does not exist or was posted or cancelled"
     LangAdd "الرصيد الدائن المرحَّل من الشهر السابق", "Credit balance carried from the previous month"
     LangAdd "الرصيد صفر، الأرصدة الافتتاحية متوازنة", "the balance is zero, the opening balances are balanced"
+End Sub
+
+Private Sub D3_2()
     LangAdd "الشهادة التجريبية للبيئة التجريبية فقط", "The test certificate is for the test environment only"
     LangAdd "الكمية المرتجعة أكبر من الكمية المباعة", "The returned quantity is more than the quantity sold"
     LangAdd "الكمية المرتجعة أكبر من المتاح للإرجاع", "The returned quantity is more than what can be returned"
@@ -135,9 +152,6 @@ Private Sub D3_1()
     LangAdd "سطر في الإذن لا يطابق سطرًا في الطلبية", "A note line does not match a line of the order"
     LangAdd "سطر لا ينتمي إلى فاتورة الشراء الأصلية", "A line that does not belong to the original purchase invoice"
     LangAdd "سعر الحبة في القائمة يجعل سعر الكرتونة", "A piece price in the list makes the carton price"
-End Sub
-
-Private Sub D3_2()
     LangAdd "لا تملك صلاحية الحذف في شاشة التشغيلات", "You may not delete on the batches screen"
     LangAdd "لا تملك صلاحية تسجيل مرتجعات المشتريات", "You do not have the permission to record purchase returns"
     LangAdd "لا يُحذف رقم مباع: أرجعه للمخزون أولًا", "A sold serial cannot be deleted: put it back in stock first"
@@ -244,6 +258,9 @@ Private Sub D3_2()
     LangAdd "جدول: انقل البيانات ثم طابقها أولًا", "tables: transfer the data then compare it first"
     LangAdd "حذف المكوّن المختار من مكونات الصنف", "Remove the selected component from the product components"
     LangAdd "حذف مسودة تكاليف الاستيراد المختارة", "Delete the selected landed cost draft"
+End Sub
+
+Private Sub D3_3()
     LangAdd "حساب رئيسي: يشمل كل حساباته التابعة", "Main account: includes all its sub-accounts"
     LangAdd "ربط البرنامج على هذا الجهاز بالخادم", "Link the program on this PC to the server"
     LangAdd "رصيد الصندوق يُدخل في قسم «الصناديق", "The balance of a cash box is entered in the Cash boxes part"
@@ -258,9 +275,6 @@ Private Sub D3_2()
     LangAdd "مبالغ الراتب والبدلات لا تكون سالبة", "The salary and allowances cannot be negative"
     LangAdd "مبلغ النقطة يجب أن يكون أكبر من صفر", "The amount of a point must be above zero"
     LangAdd "مستحقة خلال 7 أيام أو فات استحقاقها", "Due within 7 days or overdue"
-End Sub
-
-Private Sub D3_3()
     LangAdd "هذا المستوى معرّف لهذا النوع من قبل", "This level is already defined for this type"
     LangAdd "أمر التجميع غير موجود أو تم ترحيله", "The assembly order does not exist or was posted"
     LangAdd "أو مبلغ ثابت (لا يزيد على الفاتورة", "or a fixed amount (never more than the invoice"
@@ -319,6 +333,7 @@ Private Sub D3_3()
     LangAdd "البرنامج غير مفعّل على هذا الجهاز", "The program is not activated on this computer"
     LangAdd "البنك الافتراضي للتحويلات البنكية", "Default bank for bank transfers"
     LangAdd "التحويل إليه يحتاج تأكيد الاستلام", "Transfers to it need a confirmed receipt"
+    LangAdd "الفاتورة والتذكير وجاهزية الطلبية", "Invoice, reminder and order ready"
     LangAdd "الكمية والتكلفة لا تكونان سالبتين", "The quantity and the cost cannot be negative"
     LangAdd "المفتاح المشترك (إن أعطته المصلحة", "Pre-shared key (if given by the Tax Authority"
     LangAdd "النقاط والكوبونات وبطاقات الهدايا", "Points, coupons and gift cards"
@@ -332,6 +347,7 @@ Private Sub D3_3()
     LangAdd "حوّل العرض إلى فاتورة بدل الطلبية", "Turn the quotation into an invoice instead of an order"
     LangAdd "خصم الغياب أكبر من الأساسي والسكن", "The absence deduction is more than the basic and housing"
     LangAdd "رحّله أو ألغه قبل بدء جرد جديد له", "Post or cancel it before starting a new count for it"
+    LangAdd "رسائل العملاء SMS وواتساب وحالتها", "Customer SMS and WhatsApp messages and their status"
     LangAdd "رقمنا (PUR-) أو رقم فاتورة المورد", "Our number (PUR-) or the supplier invoice number"
     LangAdd "سبب التعديل (النقاط بالسالب للخصم", "Reason of the adjustment (negative points to take off"
     LangAdd "سطر لا ينتمي إلى الفاتورة الأصلية", "A line that does not belong to the original invoice"
@@ -365,9 +381,13 @@ Private Sub D3_3()
     LangAdd "تم إلغاء الحفظ: الكمية غير كافية", "Saving was cancelled: the quantity is not enough"
     LangAdd "تم تفعيل البرنامج على هذا الجهاز", "The program was activated on this computer"
     LangAdd "تم نسخ رقم الجهاز. أرسله للمبرمج", "The computer number was copied. Send it to the developer"
+End Sub
+
+Private Sub D3_4()
     LangAdd "تُنسب له فواتير العميل وتحصيلاته", "The invoices and collections of the customer are credited to him"
     LangAdd "حصّل المتأخر أولًا، أو بِع نقدًا", "Collect the overdue amount first, or sell for cash"
     LangAdd "راجعها وعدّل ما يلزم ثم اضغط حفظ", "Review them, correct what is needed, then press Save"
+    LangAdd "رقم جوال العميل غير صحيح أو فارغ", "The customer mobile number is wrong or empty"
     LangAdd "عرض السعر غير موجود أو بلا أصناف", "The quotation does not exist or has no products"
     LangAdd "فاتورة الشراء الأصلية غير موجودة", "The original purchase invoice does not exist"
     LangAdd "قسط متأخر على العملاء لم يُسدَّد", "late instalments of the customers not paid"
@@ -381,9 +401,6 @@ Private Sub D3_3()
     LangAdd "لا يُسجَّل شيك على العميل النقدي", "No cheque is recorded on the cash customer"
     LangAdd "ليست لديك صلاحية الموارد البشرية", "You do not have the human resources permission"
     LangAdd "مصروف متكرر مستحق (إيجار، كهرباء", "Recurring expense due (rent, electricity"
-End Sub
-
-Private Sub D3_4()
     LangAdd "ملء كل أشهر الموازنة من فعلي سنة", "Fill every month of the budget from the actuals of a year"
     LangAdd "ملفات المستندات والعقود والشيكات", "Files of documents, contracts and cheques"
     LangAdd "موجود قبل البرنامج (رصيد افتتاحي", "Owned before the program (opening balance"
@@ -449,26 +466,4 @@ Private Sub D3_4()
     LangAdd "اختر الحساب في كل سطر فيه مبلغ", "Choose the account in every line with an amount"
     LangAdd "اختر الخزينة التي تستلم المبلغ", "Choose the treasury that receives the amount"
     LangAdd "اختر الموظف لعرض وثائقه وعقوده", "Choose the employee to show his documents and contracts"
-    LangAdd "اختر دفع الفاتورة: نقدي أو آجل", "Choose the invoice payment: cash or credit"
-    LangAdd "اختر رقمًا تسلسليًا من القائمة", "Choose a serial number from the list"
-    LangAdd "اكتب الحد الأدنى لأجر الاشتراك", "Type the minimum insured wage"
-    LangAdd "البرنامج (الفاتورة الإلكترونية", "Program (e-invoice"
-    LangAdd "التحويل غير موجود أو تم ترحيله", "The transfer does not exist or is already posted"
-    LangAdd "الحساب المقابل (الحركات الأخرى", "Contra account (other moves"
-    LangAdd "الخزينة والصناديق (الرصيد الآن", "Treasury and boxes (balance now"
-    LangAdd "السند والفاتورة لطرفين مختلفين", "The voucher and the invoice belong to different parties"
-    LangAdd "الشاشة التي يفتحها زر المبيعات", "The screen opened by the Sales button"
-    LangAdd "العرض غير موجود أو رفضه العميل", "The quotation does not exist or the customer rejected it"
-    LangAdd "العميل مدين للمحل (عليه)، سالب", "the customer owes the shop (debit), negative"
-    LangAdd "القرار في هذا المستوى لدور آخر", "The decision at this level belongs to another role"
-    LangAdd "الكمية يجب أن تكون أكبر من صفر", "The quantity must be greater than zero"
-    LangAdd "المبلغ أكبر من رصيد سلف الموظف", "The amount is more than the advance balance of the employee"
-    LangAdd "المبلغ يجب أن يكون أكبر من صفر", "The amount must be greater than zero"
-    LangAdd "المبيعات الشهرية (آخر 12 شهرًا", "Monthly sales (last 12 months"
-    LangAdd "المبيعات الشهرية: آخر 12 شهرًا", "Monthly sales: last 12 months"
-    LangAdd "المبيعات اليومية: آخر 30 يومًا", "Daily sales: last 30 days"
-    LangAdd "المرفقات المضافة على المستندات", "Attachments added to the documents"
-    LangAdd "المستند غير موجود أو تم ترحيله", "The document does not exist or is already posted"
-    LangAdd "المسير مصروف: ألغِ الصرف أولًا", "The run is paid: cancel the payment first"
-    LangAdd "المشتريات المعفاة وغير الخاضعة", "Exempt and non-taxable purchases"
 End Sub

@@ -32,6 +32,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<HrService>();
         services.AddScoped<ApprovalService>();
         services.AddScoped<AttachmentService>();
+        services.AddScoped<MessageService>();
         services.AddScoped<VariantService>();
         services.AddScoped<PurchaseOrderService>();
         services.AddScoped<LabelService>();

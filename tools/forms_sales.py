@@ -318,7 +318,8 @@ def layout_sales_invoice() -> FormModel:
             ("btnPrint", "طباعة", "primary", 2.8, 'PrintSalesDocument "SALE", Me!txtInvoiceID.Value'),
             ("btnPrintA4", "طباعة A4", "secondary", 2.8,
              'PrintSalesDocument "SALE", Me!txtInvoiceID.Value, True'),
-            ("btnReturn", "مرتجع", "secondary", 2.6, 'OpenScreen "frmSalesReturn", 6, Me!txtInvoiceID.Value')]:
+            ("btnReturn", "مرتجع", "secondary", 2.6, 'OpenScreen "frmSalesReturn", 6, Me!txtInvoiceID.Value'),
+            ("btnMessage", "إرسال للعميل", "secondary", 3.2, 'OpenMessages "INVOICE", Me!txtInvoiceID.Value')]:
         button(m, name, caption, bx, cm(13.9), style, w=cm(w), h=cm(1.0), call=call)
         bx += cm(w) + cm(0.2)
     button(m, "btnClose", "إغلاق", width - cm(0.4) - cm(2.6), cm(13.9), "secondary", w=cm(2.6),

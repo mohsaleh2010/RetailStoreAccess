@@ -2,7 +2,7 @@
 
 > ملف مُولَّد تلقائيًا من `tools/forms*.py` بواسطة `tools/generate.py` – لا تعدّله يدويًا.
 
-عدد الشاشات: **133**. شرح طريقة بناء الشاشات في [03-Forms.md](03-Forms.md).
+عدد الشاشات: **135**. شرح طريقة بناء الشاشات في [03-Forms.md](03-Forms.md).
 
 عمود «على الويب»: صفحة الشاشة على موقع الويب (الخطة 8، `docs/89`)، أو «ضمن» الصفحة التي هي جزء منها: نافذة أو تبويب أو أسطر مستند. دليل استعمال الويب في [`docs/111`](../111-Web-Closing-User-Guide.md).
 
@@ -41,7 +41,7 @@
 | 31 | `frmSettings` | الإعدادات | نافذة منبثقة | Settings | SETTINGS | frmMain، القائمة الجانبية | `/settings` |
 | 32 | `frmLabelSettings` | إعدادات ملصقات الباركود | نافذة منبثقة | LabelSettings | PRODUCTS | frmBarcodeLabels، frmSettings | `/label-settings` |
 | 33 | `frmSearch` | البحث المتقدم | شاشة كاملة | - | الكل | frmMain، القائمة الجانبية | `/search` |
-| 34 | `frmReportCenter` | التقارير | شاشة كاملة | - | REPORTS | frmApprovals، frmAssembly، frmAttachments، frmAttendance، frmBatches، frmHR، frmLandedCosts، frmLoyalty، frmMain، frmProductVariants، frmProducts، frmPurchaseOrder، frmQuotation، frmRepVisits، frmSalesReps، frmSerials، frmWarehouses، القائمة الجانبية | `/reports` |
+| 34 | `frmReportCenter` | التقارير | شاشة كاملة | - | REPORTS | frmApprovals، frmAssembly، frmAttachments، frmAttendance، frmBatches، frmHR، frmLandedCosts، frmLoyalty، frmMain، frmMessages، frmProductVariants، frmProducts، frmPurchaseOrder، frmQuotation، frmRepVisits، frmSalesReps، frmSerials، frmWarehouses، القائمة الجانبية | `/reports` |
 | 35 | `frmPOSLines` | أسطر الفاتورة | شاشة فرعية في frmPOS | tmpPOSLines | مع الشاشة الأم | - | ضمن `/pos` |
 | 36 | `frmPOS` | نقطة البيع | شاشة كاملة | - | SALES_POS | frmMain، القائمة الجانبية | `/pos` |
 | 37 | `frmReturnLines` | أسطر المرتجع | شاشة فرعية في frmSalesReturn | tmpReturnLines | مع الشاشة الأم | - | ضمن `/sales-returns` |
@@ -140,4 +140,6 @@
 | 130 | `frmMyAttendance` | حضوري | نافذة منبثقة | - | الكل | frmMain | `/my-attendance` |
 | 131 | `frmApprovals` | الاعتمادات | نافذة منبثقة | - | الكل | frmMain | `/approvals` |
 | 132 | `frmAttachments` | المرفقات | نافذة منبثقة | - | ATTACHMENTS | frmAccounting | `/attachments` |
-| 133 | `frmProductVariants` | المقاسات والألوان | نافذة منبثقة | - | PRODUCTS | frmInventory | `/product-variants` |
+| 133 | `frmMessages` | الرسائل | نافذة منبثقة | - | MESSAGES | frmAccounting | `/messages` |
+| 134 | `frmMessageSettings` | إعدادات الرسائل | نافذة منبثقة | - | MESSAGES | frmMessages | ضمن `/messages` |
+| 135 | `frmProductVariants` | المقاسات والألوان | نافذة منبثقة | - | PRODUCTS | frmInventory | `/product-variants` |

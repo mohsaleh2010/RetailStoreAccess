@@ -1,0 +1,540 @@
+@page "/messages"
+@attribute [Authorize]
+@inject MessageService Messages
+@inject UiLanguage L
+@inject IDialogService Dialogs
+
+@* Template B (docs/ui-inventory.md section 8) for frmMessages and frmMessageSettings (docs/127, module 16 of docs/69): PageHeader (the
+   report, send all waiting) -> a new message: its kind, channel, document or customer, free text, and the preview of its number and
+   text -> StatCards of the statuses -> EntityGrid of the messages of a status (send, cancel; WhatsApp by link gives the chat to open)
+   -> a reminder to every customer who owes -> the gateways and templates (SETTINGS; the keys never come back to the page: an empty
+   box keeps the saved key). The work is MessageService = modMessages with the permission of frmMessages (MESSAGES); ?kind=&id= opens
+   a document as the OpenArgs "KIND|ID" of Access. *@
+<PageHeader Title="@L.T("الرسائل SMS وواتساب")"
+            Description="@L.T("الفاتورة للعميل، والتذكير بالسداد، وجاهزية الطلبية، ورسالة حرة")"
+            Icon="@NavGroups.IconOf("messages")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Send" OnClick="SendAll" Disabled="busy">
+                @L.T("إرسال كل المعلّقة")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Assessment" Href="/reports?report=MESSAGES">
+                @L.T("تقرير الرسائل")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+    @if (chatLink.Length > 0)
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mb-4" ShowCloseIcon="true" CloseIconClicked="() => chatLink = string.Empty">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Chat" Href="@chatLink" Target="_blank">
+                @L.T("فتح محادثة واتساب")
+            </MudButton>
+        </MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect T="string" Value="kind" ValueChanged="KindChanged" Label="@L.T("نوع الرسالة")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="@(k => L.T(MessageService.NameOf(MessageService.Kinds, k ?? "")))">
+                    @foreach (var k in MessageService.Kinds)
+                    {
+                        <MudSelectItem T="string" Value="@k.Code">@L.T(k.Caption)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="2">
+                <MudSelect T="string" Value="channel" ValueChanged="ChannelChanged" Label="@L.T("القناة")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="@(c => L.T(MessageService.NameOf(MessageService.Channels, c ?? "")))">
+                    @foreach (var c in MessageService.Channels)
+                    {
+                        <MudSelectItem T="string" Value="@c.Code">@L.T(c.Caption)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" md="5">
+                <LookupField T="MessageChoice" Label="@RecordLabel" Items="records" Value="record"
+                             ValueChanged="RecordChanged" NameOf="ChoiceText" MaxItems="50" />
+            </MudItem>
+            <MudItem xs="12" md="2" Class="d-flex align-center">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.AddComment" OnClick="Queue"
+                           Disabled="busy">
+                    @L.T("إضافة للإرسال")
+                </MudButton>
+            </MudItem>
+            @if (kind == "CUSTOM")
+            {
+                <MudItem xs="12">
+                    <MudTextField T="string" Value="text" ValueChanged="TextChanged" Label="@L.T("نص الرسالة الحرة")" Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" Lines="3" MaxLength="500" />
+                </MudItem>
+            }
+            <MudItem xs="12">
+                @if (preview.Problem.Length > 0)
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Error">@L.T(preview.Problem)</MudText>
+                }
+                else if (preview.Text.Length > 0)
+                {
+                    <MudText Typo="Typo.body2"><b dir="ltr">@preview.Phone</b>  @preview.Text</MudText>
+                }
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudGrid Spacing="3" Class="mb-4">
+        @foreach (var s in MessageService.Statuses)
+        {
+            <MudItem xs="6" md="3">
+                <StatCard Title="@L.T(s.Caption)" Icon="@StatusIcon(s.Code)"
+                          Value="@counts.GetValueOrDefault(s.Code).ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)" />
+            </MudItem>
+        }
+    </MudGrid>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="4" md="3">
+                <MudSelect T="string" Value="status" ValueChanged="StatusChanged" Label="@L.T("الحالة")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" Clearable="true"
+                           ToStringFunc="@(s => string.IsNullOrEmpty(s) ? L.T("الكل") : L.T(MessageService.NameOf(MessageService.Statuses, s)))">
+                    @foreach (var s in MessageService.Statuses)
+                    {
+                        <MudSelectItem T="string" Value="@s.Code">@L.T(s.Caption)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="6" sm="4" md="2">
+                <MudNumericField T="decimal?" @bind-Value="minBalance" Label="@L.T("أقل رصيد")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 HideSpinButtons="true" Class="erp-cell-num" />
+            </MudItem>
+            <MudItem xs="6" sm="4" md="3" Class="d-flex align-center">
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NotificationsActive" OnClick="RemindAll" Disabled="busy">
+                    @L.T("تذكير كل المدينين")
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <EntityGrid T="MessageRow" Items="rows" Title="@L.T("الرسائل")" Loading="busy" Filterable="false" Class="mb-4"
+                SearchText="@(r => r.CustomerName + " " + r.Phone + " " + r.DocNumber + " " + r.MessageText)"
+                EmptyText="@L.T("لا توجد رسائل.")">
+        <Columns>
+            <TemplateColumn T="MessageRow" Title="@L.T("الوقت")" SortBy="r => r.CreatedAt">
+                <CellTemplate>@context.Item.CreatedAt.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)</CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="MessageRow" TProperty="string" Property="r => L.T(r.KindName)" Title="@L.T("النوع")" />
+            <PropertyColumn T="MessageRow" TProperty="string" Property="r => L.T(r.ChannelName)" Title="@L.T("القناة")" />
+            <PropertyColumn T="MessageRow" TProperty="string" Property="r => r.CustomerName" Title="@L.T("العميل")" />
+            <PropertyColumn T="MessageRow" TProperty="string" Property="r => r.Phone" Title="@L.T("الجوال")" />
+            <PropertyColumn T="MessageRow" TProperty="string" Property="r => r.DocNumber ?? string.Empty" Title="@L.T("المستند")" />
+            <TemplateColumn T="MessageRow" Title="@L.T("الحالة")" SortBy="r => r.Status">
+                <CellTemplate>
+                    <MudTooltip Text="@(context.Item.LastError ?? string.Empty)">
+                        <StatusChip Text="@L.T(context.Item.StatusName)" Color="@StatusColor(context.Item.Status)" />
+                    </MudTooltip>
+                </CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn T="MessageRow" TProperty="string" Property="r => r.MessageText" Title="@L.T("نص الرسالة")" />
+            <TemplateColumn T="MessageRow" Title="" Sortable="false">
+                <CellTemplate>
+                    @if (context.Item.Status is "PENDING" or "FAILED")
+                    {
+                        <MudIconButton Icon="@Icons.Material.Outlined.Send" Size="Size.Small" Color="Color.Primary" aria-label="@L.T("إرسال")"
+                                       OnClick="() => Send(context.Item)" Disabled="busy" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.Cancel" Size="Size.Small" Color="Color.Error" aria-label="@L.T("إلغاء الرسالة")"
+                                       OnClick="() => Cancel(context.Item)" Disabled="busy" />
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </EntityGrid>
+
+    @if (settings is not null)
+    {
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudText Typo="Typo.h6" Class="mb-2">@L.T("إعدادات الرسائل")</MudText>
+            <MudText Typo="Typo.caption" Class="mb-3">@L.T("الرموز: {PHONE} الجوال، {TEXT} النص، {SENDER} المرسل؛ المحتوى فارغ = GET، ويبدأ بـ { = JSON")</MudText>
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="6">
+                    <MudTextField T="string" @bind-Value="smsUrl" Label="@L.T("عنوان بوابة الرسائل النصية (https://)")" Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" ReadOnly="!canSettings" MaxLength="255" />
+                </MudItem>
+                <MudItem xs="6" md="2">
+                    <MudTextField T="string" @bind-Value="smsSender" Label="@L.T("اسم المرسل")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  ReadOnly="!canSettings" MaxLength="30" />
+                </MudItem>
+                <MudItem xs="6" md="4">
+                    <MudTextField T="string" @bind-Value="smsToken" Label="@L.T("مفتاح البوابة")" InputType="InputType.Password" Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" ReadOnly="!canSettings" MaxLength="255"
+                                  HelperText="@(settings.HasSmsToken ? L.T("محفوظ: اتركه فارغًا ليبقى") : string.Empty)" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField T="string" @bind-Value="smsBody" Label="@L.T("محتوى طلب الرسائل النصية")" Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" ReadOnly="!canSettings" MaxLength="255" />
+                </MudItem>
+                <MudItem xs="12" md="3">
+                    <MudSelect T="string" @bind-Value="waMode" Label="@L.T("طريقة واتساب")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Dense="true" ReadOnly="!canSettings">
+                        <MudSelectItem T="string" Value="@("LINK")">@L.T("رابط المحادثة (wa.me)")</MudSelectItem>
+                        <MudSelectItem T="string" Value="@("API")">@L.T("بوابة")</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" md="5">
+                    <MudTextField T="string" @bind-Value="waUrl" Label="@L.T("عنوان بوابة واتساب (https://)")" Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" ReadOnly="!canSettings" MaxLength="255" />
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <MudTextField T="string" @bind-Value="waToken" Label="@L.T("مفتاح البوابة")" InputType="InputType.Password" Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" ReadOnly="!canSettings" MaxLength="255"
+                                  HelperText="@(settings.HasWaToken ? L.T("محفوظ: اتركه فارغًا ليبقى") : string.Empty)" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField T="string" @bind-Value="waBody" Label="@L.T("محتوى طلب واتساب")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  ReadOnly="!canSettings" MaxLength="255" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudText Typo="Typo.caption">@L.T("القوالب: {CUSTOMER} العميل، {STORE} المحل، {NUMBER} الرقم، {DATE} التاريخ، {AMOUNT} المبلغ، {BALANCE} الرصيد، {CURRENCY} العملة")</MudText>
+                </MudItem>
+                @foreach (var k in MessageService.TemplateKinds)
+                {
+                    var key = k;
+                    <MudItem xs="12">
+                        <MudTextField T="string" Value="@templates.GetValueOrDefault(key)" ValueChanged="@(v => templates[key] = v)"
+                                      Label="@TemplateCaption(key)" Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="!canSettings"
+                                      MaxLength="255" />
+                    </MudItem>
+                }
+                @if (canSettings)
+                {
+                    <MudItem xs="12">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveSettings"
+                                   Disabled="busy">
+                            @L.T("حفظ")
+                        </MudButton>
+                    </MudItem>
+                }
+            </MudGrid>
+        </MudPaper>
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "kind")] public string? KindArg { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? IdArg { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, canSettings;
+    private string denied = "", message = "", chatLink = "", kind = "INVOICE", channel = "SMS", status = "PENDING", waMode = "LINK";
+    private string? text, smsUrl, smsBody, smsToken, smsSender, waUrl, waBody, waToken;
+    private decimal? minBalance;
+    private Severity severity = Severity.Warning;
+    private MessageChoice? record;
+    private List<MessageChoice> records = [];
+    private List<MessageRow> rows = [];
+    private Dictionary<string, int> counts = [];
+    private Dictionary<string, string> templates = [];
+    private MessageSettingsView? settings;
+    private (string Problem, string Phone, string Text) preview = ("", "", "");
+
+    private int Me => UserInfo.EmployeeId(user);
+
+    private string RecordLabel => MessageService.IsDocKind(kind) ? L.T("المستند") : L.T("العميل");
+
+    private static string ChoiceText(MessageChoice c) => c.Detail.Length > 0 ? c.Text + "  " + c.Detail : c.Text;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Messages.OpenProblemAsync(Me);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        canSettings = await Messages.CanSettingsAsync(Me);
+        await LoadSettings();
+        if (MessageService.KindOk(KindArg?.ToUpperInvariant()))
+        {
+            kind = KindArg!.ToUpperInvariant();
+        }
+        records = await Messages.RecordsAsync(kind, L.English);
+        if (IdArg is > 0)
+        {
+            record = records.FirstOrDefault(r => r.Id == IdArg.Value);
+        }
+        await Preview();
+        await Refresh();
+    }
+
+    private string TemplateCaption(string k) => k switch
+    {
+        "INVOICE" => L.T("قالب الفاتورة"),
+        "REMINDER" => L.T("قالب التذكير بالسداد"),
+        _ => L.T("قالب جاهزية الطلبية"),
+    };
+
+    private static string StatusIcon(string s) => s switch
+    {
+        "PENDING" => Icons.Material.Outlined.Schedule,
+        "SENT" => Icons.Material.Outlined.MarkChatRead,
+        "FAILED" => Icons.Material.Outlined.ErrorOutline,
+        _ => Icons.Material.Outlined.Block,
+    };
+
+    private static Color StatusColor(string s) => s switch
+    {
+        "SENT" => Color.Success,
+        "FAILED" => Color.Error,
+        "CANCELLED" => Color.Default,
+        _ => Color.Warning,
+    };
+
+    private async Task LoadSettings()
+    {
+        settings = await Messages.SettingsAsync();
+        (smsUrl, smsBody, smsSender, waMode, waUrl, waBody) =
+            (settings.SmsUrl, settings.SmsBody, settings.SmsSender, settings.WaMode, settings.WaUrl, settings.WaBody);
+        (smsToken, waToken) = (null, null);
+        templates = new Dictionary<string, string>(settings.Templates);
+    }
+
+    private async Task Refresh()
+    {
+        busy = true;
+        try
+        {
+            rows = await Messages.ListAsync(status, L.English);
+            counts = await Messages.CountsAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    /// <summary>MessagePreview: the number and the text the customer will read, or why it cannot be added.</summary>
+    private async Task Preview()
+    {
+        if (record is null && kind != "CUSTOM")
+        {
+            preview = ("", "", "");
+            return;
+        }
+        int id = record?.Id ?? 0;
+        preview = await Messages.PreviewAsync(Me, kind, channel, MessageService.IsDocKind(kind) ? id : 0,
+                                              MessageService.IsDocKind(kind) ? 0 : id, text);
+    }
+
+    private async Task KindChanged(string value)
+    {
+        kind = value;
+        record = null;
+        text = null;
+        records = await Messages.RecordsAsync(kind, L.English);
+        await Preview();
+    }
+
+    private async Task ChannelChanged(string value)
+    {
+        channel = value;
+        await Preview();
+    }
+
+    private async Task RecordChanged(MessageChoice? value)
+    {
+        record = value;
+        await Preview();
+    }
+
+    private async Task TextChanged(string value)
+    {
+        text = value;
+        await Preview();
+    }
+
+    private async Task StatusChanged(string? value)
+    {
+        status = value ?? "";
+        await Refresh();
+    }
+
+    private void Show(string body, Severity type)
+    {
+        message = body;
+        severity = type;
+    }
+
+    private async Task Queue()
+    {
+        int id = record?.Id ?? 0;
+        busy = true;
+        StockResult r;
+        try
+        {
+            r = await Messages.QueueAsync(UserInfo.Acting(user), kind, channel, MessageService.IsDocKind(kind) ? id : 0,
+                                          MessageService.IsDocKind(kind) ? 0 : id, text);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        Show(L.T("أُضيفت الرسالة بانتظار الإرسال."), Severity.Success);
+        text = null;
+        status = "PENDING";
+        await Preview();
+        await Refresh();
+    }
+
+    private async Task Send(MessageRow row)
+    {
+        busy = true;
+        MessageSendResult r;
+        try
+        {
+            r = await Messages.SendAsync(UserInfo.Acting(user), row.MessageID);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+        }
+        else
+        {
+            chatLink = r.ChatLink;
+            Show(r.ChatLink.Length > 0 ? L.T("افتح محادثة واتساب لإرسال الرسالة.") : L.T("أُرسلت الرسالة."), Severity.Success);
+        }
+        await Refresh();
+    }
+
+    private async Task SendAll()
+    {
+        busy = true;
+        MessageBatchResult r;
+        try
+        {
+            r = await Messages.SendPendingAsync(UserInfo.Acting(user));
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Message.Length > 0)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        Show(L.T("أُرسلت:") + " " + r.Done + "   " + L.T("فشلت:") + " " + r.Failed + "   " + L.T("تنتظر:") + " " + r.Left,
+             r.Failed > 0 ? Severity.Warning : Severity.Success);
+        await Refresh();
+    }
+
+    private async Task Cancel(MessageRow row)
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("إلغاء الرسالة"), L.T("إلغاء الرسالة المختارة؟"), L.T("إلغاء الرسالة")))
+        {
+            return;
+        }
+        busy = true;
+        StockResult r;
+        try
+        {
+            r = await Messages.CancelAsync(UserInfo.Acting(user), row.MessageID);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        Show(L.T("أُلغيت الرسالة."), Severity.Success);
+        await Refresh();
+    }
+
+    private async Task RemindAll()
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("تذكير كل المدينين"), L.T("إضافة تذكير بالسداد لكل عميل عليه رصيد مستحق؟"),
+                                          L.T("تذكير كل المدينين")))
+        {
+            return;
+        }
+        busy = true;
+        MessageBatchResult r;
+        try
+        {
+            r = await Messages.QueueRemindersAsync(UserInfo.Acting(user), channel, minBalance);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Message.Length > 0)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        Show(L.T("أُضيفت رسائل التذكير:") + " " + r.Done + "   " + L.T("تُركت:") + " " + r.Left, Severity.Success);
+        status = "PENDING";
+        await Refresh();
+    }
+
+    private async Task SaveSettings()
+    {
+        busy = true;
+        StockResult r;
+        try
+        {
+            r = await Messages.SaveSettingsAsync(UserInfo.Acting(user),
+                                                 new MessageSettingsInput(smsUrl, smsBody, smsToken, smsSender, waMode, waUrl, waBody, waToken));
+            foreach (var k in MessageService.TemplateKinds)
+            {
+                if (r.Status != SaveStatus.Saved)
+                {
+                    break;
+                }
+                r = await Messages.SaveTemplateAsync(UserInfo.Acting(user), k, templates.GetValueOrDefault(k));
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        Show(L.T("حُفظت إعدادات الرسائل."), Severity.Success);
+        await LoadSettings();
+    }
+}

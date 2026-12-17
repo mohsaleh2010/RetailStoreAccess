@@ -798,7 +798,7 @@ SCREEN_PERMISSIONS = {
     "frmPeriodClosing": "PERIOD_CLOSE", "frmFiscalPeriods": "PERIOD_CLOSE", "frmVatReturn": "VAT_RETURN", "frmOpeningBalances": "OPENING_BALANCES",
     "frmOpeningCustomers": "OPENING_BALANCES", "frmOpeningSuppliers": "OPENING_BALANCES",
     "frmOpeningBoxes": "OPENING_BALANCES", "frmOpeningBanks": "OPENING_BALANCES", "frmOpeningStock": "OPENING_BALANCES",
-    "frmAging": "REPORTS", "frmAllocation": "CUSTOMER_PAYMENTS", "frmInstallments": "INSTALLMENTS", "frmLoyalty": "LOYALTY", "frmSerials": "SERIALS", "frmBatches": "BATCHES", "frmLandedCosts": "LANDED_COSTS", "frmAssembly": "ASSEMBLY", "frmHR": "HR", "frmAttendance": "HR", "frmMyAttendance": "", "frmApprovals": "", "frmAttachments": "ATTACHMENTS", "frmProductVariants": "PRODUCTS",
+    "frmAging": "REPORTS", "frmAllocation": "CUSTOMER_PAYMENTS", "frmInstallments": "INSTALLMENTS", "frmLoyalty": "LOYALTY", "frmSerials": "SERIALS", "frmBatches": "BATCHES", "frmLandedCosts": "LANDED_COSTS", "frmAssembly": "ASSEMBLY", "frmHR": "HR", "frmAttendance": "HR", "frmMyAttendance": "", "frmApprovals": "", "frmAttachments": "ATTACHMENTS", "frmMessages": "MESSAGES", "frmMessageSettings": "MESSAGES", "frmProductVariants": "PRODUCTS",
     "frmBanks": "BANKS", "frmBankTx": "BANKS", "frmBankRecon": "BANKS", "frmCheques": "CHEQUES",
     "frmAssets": "FIXED_ASSETS", "frmDepreciation": "FIXED_ASSETS", "frmAssetChanges": "FIXED_ASSETS",
     "frmPayroll": "PAYROLL", "frmEmployeePay": "PAYROLL", "frmSalaryTaxBrackets": "PAYROLL", "frmCostCenters": "JOURNAL", "frmBudget": "BUDGET",
@@ -930,6 +930,7 @@ REPORTS: List[ReportEntry] = [
     ReportEntry("HR_ATTENDANCE", "ملخص الحضور والانصراف لكل موظف", "AttendanceSummaryQuery", "rptAttendanceSummary", "P"),
     ReportEntry("APPROVAL_REQUESTS", "طلبات الاعتماد وقراراتها", "ApprovalReportQuery", "rptApprovalRequests", "P"),
     ReportEntry("ATTACHMENTS", "المرفقات المضافة على المستندات", "AttachmentReportQuery", "rptAttachments", "P"),
+    ReportEntry("MESSAGES", "رسائل العملاء SMS وواتساب وحالتها", "MessageReportQuery", "rptMessages", "P"),
     ReportEntry("STOCK_COUNT_DIFF", "فروقات الجرد المرحّلة لكل مخزن", "StockCountDiffQuery", "rptStockCountDiff",
                 "Dw", "CountDate"),
     ReportEntry("LOW_STOCK", "المنتجات منخفضة المخزون", "LowStockQuery", "rptLowStock"),
@@ -987,7 +988,7 @@ REPORTS: List[ReportEntry] = [
 REPORT_GROUPS: List[Tuple[str, List[str]]] = [
     ("المبيعات", ["STATISTICS", "DAILY_SALES", "MONTHLY_SALES", "SALES_PERIOD", "SALES_PRODUCT", "BEST_SELLING",
                   "LEAST_SELLING", "PENDING_ORDERS", "QUOTATIONS", "PRICE_LISTS", "INSTALLMENTS", "INSTALLMENTS_LATE", "LOYALTY_POINTS", "GIFT_CARDS",
-                  "CUSTOMER_STATEMENT", "CUSTOMER_BALANCES"]),
+                  "MESSAGES", "CUSTOMER_STATEMENT", "CUSTOMER_BALANCES"]),
     ("المشتريات", ["PURCHASES", "PURCHASE_SUGGEST", "PENDING_PURCHASE_ORDERS", "LANDED_COSTS", "LANDED_COST_ITEMS", "SUPPLIER_STATEMENT",
                    "SUPPLIER_BALANCES", "SUPPLIER_FX"]),
     ("المخزون", ["STOCK", "STOCK_WAREHOUSE", "STOCK_VALUE_WAREHOUSE", "TRANSFERS_IN_TRANSIT", "NOTES_NOT_INVOICED",
@@ -1670,6 +1671,7 @@ def all_forms() -> List[FormModel]:
     from forms_hr import hr_forms
     from forms_approvals import approval_forms
     from forms_attachments import attachment_forms
+    from forms_messages import message_forms
     from forms_variants import variant_forms
     return ([layout_main()] + [layout_data_screen(s) for s in DATA_SCREENS]
             + [layout_search(), layout_report_center()] + sales_forms() + purchase_forms()
@@ -1677,4 +1679,4 @@ def all_forms() -> List[FormModel]:
             + bank_forms() + asset_forms() + payroll_forms() + budget_forms() + accounting_forms()
             + audit_forms() + sales_rep_forms() + names_forms() + einvoice_forms() + [layout_zatca_setup(), layout_eta_setup()]
             + opening_forms() + order_forms() + sql_forms() + office_forms() + installment_forms() + loyalty_forms()
-            + serial_forms() + batch_forms() + landed_forms() + assembly_forms() + hr_forms() + approval_forms() + attachment_forms() + variant_forms())
+            + serial_forms() + batch_forms() + landed_forms() + assembly_forms() + hr_forms() + approval_forms() + attachment_forms() + message_forms() + variant_forms())

@@ -875,6 +875,15 @@ WEB_EN = {
     'حُذف المرفق': 'The attachment was deleted',
     'لا توجد مرفقات لهذا المستند': 'This document has no attachments',
     'ملفات المستند': 'Files of the document',
+    'أُرسلت الرسالة': 'The message was sent',
+    'أُضيفت الرسالة بانتظار الإرسال': 'The message was added and waits to be sent',
+    'أُلغيت الرسالة': 'The message was cancelled',
+    'افتح محادثة واتساب لإرسال الرسالة': 'Open the WhatsApp chat to send the message',
+    'فتح محادثة واتساب': 'Open WhatsApp chat',
+    'لا توجد رسائل': 'No messages',
+    'محفوظ: اتركه فارغًا ليبقى': 'Saved: leave it empty to keep it',
+    'مفتاح بوابة الرسائل النصية': 'SMS gateway key',
+    'مفتاح بوابة واتساب': 'WhatsApp gateway key',
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

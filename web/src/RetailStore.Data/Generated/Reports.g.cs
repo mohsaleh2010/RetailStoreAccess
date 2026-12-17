@@ -537,6 +537,19 @@ public static partial class ReportCatalog
                 new("أضافه", "", false, false, r => r.Value("CreatorName"))],
             [("CreatedAt", false), ("AttachmentID", false)], [],
             []),
+        new("MESSAGES", "رسائل العملاء SMS وواتساب وحالتها", "MessageReportQuery", "P", "", "", "لا توجد رسائل مضافة في الفترة.", "",
+            [
+                new("الوقت", "", false, false, r => (object)ReportRow.GDate(r.Value("CreatedAt"), false)),
+                new("النوع", "", false, false, r => r.Value("KindName")),
+                new("القناة", "", false, false, r => r.Value("ChannelName")),
+                new("العميل", "", false, false, r => r.Value("CustomerName")),
+                new("الجوال", "", false, false, r => r.Value("Phone")),
+                new("المستند", "", false, false, r => r.Value("DocNumber")),
+                new("الحالة", "", false, false, r => r.Value("StatusName")),
+                new("المحاولات", "qty", true, false, r => r.Value("Attempts")),
+                new("أضافها", "", false, false, r => r.Value("CreatorName"))],
+            [("CreatedAt", false), ("MessageID", false)], [],
+            []),
         new("STOCK_COUNT_DIFF", "فروقات الجرد المرحّلة لكل مخزن", "StockCountDiffQuery", "Dw", "CountDate", "", "لا توجد فروقات جرد مرحّلة في هذه الفترة.", "",
             [
                 new("رقم الجرد", "", false, false, r => r.Value("CountNumber")),
@@ -980,7 +993,7 @@ public static partial class ReportCatalog
     /// <summary>The groups of the report centre on the web (forms.REPORT_GROUPS): each report in one group, in the order of All.</summary>
     public static readonly IReadOnlyList<(string Group, string[] Keys)> Groups =
     [
-        ("المبيعات", ["STATISTICS", "DAILY_SALES", "MONTHLY_SALES", "SALES_PERIOD", "SALES_PRODUCT", "BEST_SELLING", "LEAST_SELLING", "PENDING_ORDERS", "QUOTATIONS", "PRICE_LISTS", "INSTALLMENTS", "INSTALLMENTS_LATE", "LOYALTY_POINTS", "GIFT_CARDS", "CUSTOMER_STATEMENT", "CUSTOMER_BALANCES"]),
+        ("المبيعات", ["STATISTICS", "DAILY_SALES", "MONTHLY_SALES", "SALES_PERIOD", "SALES_PRODUCT", "BEST_SELLING", "LEAST_SELLING", "PENDING_ORDERS", "QUOTATIONS", "PRICE_LISTS", "INSTALLMENTS", "INSTALLMENTS_LATE", "LOYALTY_POINTS", "GIFT_CARDS", "MESSAGES", "CUSTOMER_STATEMENT", "CUSTOMER_BALANCES"]),
         ("المشتريات", ["PURCHASES", "PURCHASE_SUGGEST", "PENDING_PURCHASE_ORDERS", "LANDED_COSTS", "LANDED_COST_ITEMS", "SUPPLIER_STATEMENT", "SUPPLIER_BALANCES", "SUPPLIER_FX"]),
         ("المخزون", ["STOCK", "STOCK_WAREHOUSE", "STOCK_VALUE_WAREHOUSE", "TRANSFERS_IN_TRANSIT", "NOTES_NOT_INVOICED", "RESERVED_STOCK", "SERIALS", "SERIALS_MISSING", "SERIAL_REPAIRS", "BATCH_STOCK", "NEAR_EXPIRY", "BATCHES_MISSING", "VARIANT_STOCK", "ASSEMBLY_ORDERS", "PRODUCT_COMPONENTS", "STOCK_COUNT_DIFF", "LOW_STOCK", "ITEM_CARD", "PRODUCT_MOVEMENT", "SLOW_MOVING", "STOCK_BY_CATEGORY"]),
         ("المندوبون", ["REP_DAYS", "ROUTE_EXECUTION", "REP_VISITS", "REP_VAN_STOCK", "REP_PERFORMANCE", "REP_CUSTOMERS", "REP_COMMISSION_BALANCE"]),

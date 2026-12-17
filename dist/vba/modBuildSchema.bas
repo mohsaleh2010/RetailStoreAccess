@@ -28,16 +28,16 @@ Private Const MSG_RTL As Long = &H180000        ' vbMsgBoxRight + vbMsgBoxRtlRea
 
 Private Const SCHEMA_TABLES As String = "Settings,Sequences,Roles,Permissions,RolePermissions,Employees,Screens,UserScreens,Activations,Categories,Units,PaymentMethods,Currencies,CurrencyRates,CashBoxes,CashBoxUsers,Warehouses,Suppliers,PriceLists,Customers,Products,ProductUnits,PriceListItems,Promotions,Coupons,SalesInvoices,SalesInvoiceDetails,SalesReturns,SalesReturnDetails,PurchaseInvoices,PurchaseInvoiceDetails,PurchaseReturns," & _
     "PurchaseReturnDetails,CustomerPayments,SupplierPayments,Banks,BankTransactions,Cheques,FixedAssets,DepreciationRuns,AssetDepreciations,AssetRevaluations,AssetTransfers,CostCenters,SalesReps,SalesRepTargets,CommissionRuns,CommissionLines,Budgets,BudgetLines,PayrollRuns,PayrollLines,SalaryTaxBrackets,BankReconciliations,BankClearings,CustomerAllocations,InstallmentPlans,InstallmentLines,LoyaltyMoves," & _
-    "ProductSerials,ProductBatches,BatchMoves,LandedCosts,LandedCostCharges,LandedCostLines,ProductComponents,AssemblyOrders,AssemblyLines,EmployeeDocuments,EmployeeContracts,Attendance,ApprovalRules,ApprovalRequests,ApprovalSteps,Attachments,SerialRepairs,GiftCards,SupplierAllocations,ExpenseTypes,Expenses,RecurringExpenses,CashVouchers,CashClosings,Accounts,JournalSourceTypes,JournalEntries," & _
-    "JournalLines,PeriodClosings,FiscalPeriods,FiscalYearClosings,FiscalYearClosingLines,VatReturns,ManualEntries,ManualEntryLines,OpeningBalances,OpeningStock,TransactionTypes,InventoryTransactions,StockTransfers,StockTransferLines,StockParties,StockDocuments,StockDocumentLines,StockNotes,StockNoteLines,SalesOrders,Quotations,QuotationLines,PurchaseOrders,PurchaseOrderLines,RepDays,RouteStops,RepVisits," & _
-    "RepPrices,SalesOrderLines,StockCounts,StockCountDetails,AuditLog,AuditChanges,LabelSettings,EInvoiceLog,OfficeSyncLog"
-Private Const EXPECTED_FIELD_COUNTS As String = "Settings=89;Sequences=5;Roles=5;Permissions=6;RolePermissions=2;Employees=33;Screens=10;UserScreens=6;Activations=6;Categories=9;Units=6;PaymentMethods=6;Currencies=7;CurrencyRates=6;CashBoxes=11;CashBoxUsers=4;Warehouses=12;Suppliers=18;PriceLists=7;Customers=26;Products=34;ProductUnits=9;PriceListItems=8;Promotions=16;Coupons=12;SalesInvoices=49;SalesInvoiceDetails=17;SalesReturns=41;" & _
+    "ProductSerials,ProductBatches,BatchMoves,LandedCosts,LandedCostCharges,LandedCostLines,ProductComponents,AssemblyOrders,AssemblyLines,EmployeeDocuments,EmployeeContracts,Attendance,ApprovalRules,ApprovalRequests,ApprovalSteps,Attachments,MessageTemplates,Messages,SerialRepairs,GiftCards,SupplierAllocations,ExpenseTypes,Expenses,RecurringExpenses,CashVouchers,CashClosings,Accounts,JournalSourceTypes," & _
+    "JournalEntries,JournalLines,PeriodClosings,FiscalPeriods,FiscalYearClosings,FiscalYearClosingLines,VatReturns,ManualEntries,ManualEntryLines,OpeningBalances,OpeningStock,TransactionTypes,InventoryTransactions,StockTransfers,StockTransferLines,StockParties,StockDocuments,StockDocumentLines,StockNotes,StockNoteLines,SalesOrders,Quotations,QuotationLines,PurchaseOrders,PurchaseOrderLines,RepDays," & _
+    "RouteStops,RepVisits,RepPrices,SalesOrderLines,StockCounts,StockCountDetails,AuditLog,AuditChanges,LabelSettings,EInvoiceLog,OfficeSyncLog"
+Private Const EXPECTED_FIELD_COUNTS As String = "Settings=97;Sequences=5;Roles=5;Permissions=6;RolePermissions=2;Employees=33;Screens=10;UserScreens=6;Activations=6;Categories=9;Units=6;PaymentMethods=6;Currencies=7;CurrencyRates=6;CashBoxes=11;CashBoxUsers=4;Warehouses=12;Suppliers=18;PriceLists=7;Customers=26;Products=34;ProductUnits=9;PriceListItems=8;Promotions=16;Coupons=12;SalesInvoices=49;SalesInvoiceDetails=17;SalesReturns=41;" & _
     "SalesReturnDetails=16;PurchaseInvoices=24;PurchaseInvoiceDetails=13;PurchaseReturns=23;PurchaseReturnDetails=13;CustomerPayments=17;SupplierPayments=15;Banks=10;BankTransactions=15;Cheques=16;FixedAssets=29;DepreciationRuns=6;AssetDepreciations=6;AssetRevaluations=14;AssetTransfers=11;CostCenters=8;SalesReps=15;SalesRepTargets=5;CommissionRuns=9;CommissionLines=13;Budgets=6;BudgetLines=17;" & _
     "PayrollRuns=12;PayrollLines=22;SalaryTaxBrackets=5;BankReconciliations=12;BankClearings=7;CustomerAllocations=6;InstallmentPlans=12;InstallmentLines=5;LoyaltyMoves=12;ProductSerials=13;ProductBatches=11;BatchMoves=11;LandedCosts=18;LandedCostCharges=6;LandedCostLines=13;ProductComponents=5;AssemblyOrders=13;AssemblyLines=8;EmployeeDocuments=9;EmployeeContracts=19;Attendance=14;ApprovalRules=8;" & _
-    "ApprovalRequests=18;ApprovalSteps=8;Attachments=11;SerialRepairs=13;GiftCards=9;SupplierAllocations=6;ExpenseTypes=4;Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;Accounts=15;JournalSourceTypes=4;JournalEntries=16;JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;VatReturns=28;ManualEntries=13;ManualEntryLines=10;OpeningBalances=6;" & _
-    "OpeningStock=7;TransactionTypes=6;InventoryTransactions=14;StockTransfers=12;StockTransferLines=6;StockParties=10;StockDocuments=10;StockDocumentLines=6;StockNotes=15;StockNoteLines=9;SalesOrders=14;Quotations=16;QuotationLines=9;PurchaseOrders=11;PurchaseOrderLines=6;RepDays=17;RouteStops=8;RepVisits=11;RepPrices=5;SalesOrderLines=6;StockCounts=10;StockCountDetails=9;AuditLog=9;AuditChanges=7;" & _
-    "LabelSettings=22;EInvoiceLog=15;OfficeSyncLog=12"
-Private Const EXPECTED_SEED_COUNTS As String = "Settings=1;Sequences=43;Roles=3;Permissions=58;RolePermissions=112;Employees=1;Screens=97;Categories=1;Units=8;PaymentMethods=4;Currencies=11;CurrencyRates=5;CashBoxes=2;Warehouses=1;Customers=1;SalaryTaxBrackets=7;ExpenseTypes=9;Accounts=90;JournalSourceTypes=39;TransactionTypes=17;StockParties=1;LabelSettings=1"
+    "ApprovalRequests=18;ApprovalSteps=8;Attachments=11;MessageTemplates=2;Messages=15;SerialRepairs=13;GiftCards=9;SupplierAllocations=6;ExpenseTypes=4;Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;Accounts=15;JournalSourceTypes=4;JournalEntries=16;JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;VatReturns=28;ManualEntries=13;" & _
+    "ManualEntryLines=10;OpeningBalances=6;OpeningStock=7;TransactionTypes=6;InventoryTransactions=14;StockTransfers=12;StockTransferLines=6;StockParties=10;StockDocuments=10;StockDocumentLines=6;StockNotes=15;StockNoteLines=9;SalesOrders=14;Quotations=16;QuotationLines=9;PurchaseOrders=11;PurchaseOrderLines=6;RepDays=17;RouteStops=8;RepVisits=11;RepPrices=5;SalesOrderLines=6;StockCounts=10;" & _
+    "StockCountDetails=9;AuditLog=9;AuditChanges=7;LabelSettings=22;EInvoiceLog=15;OfficeSyncLog=12"
+Private Const EXPECTED_SEED_COUNTS As String = "Settings=1;Sequences=43;Roles=3;Permissions=59;RolePermissions=114;Employees=1;Screens=98;Categories=1;Units=8;PaymentMethods=4;Currencies=11;CurrencyRates=5;CashBoxes=2;Warehouses=1;Customers=1;SalaryTaxBrackets=7;MessageTemplates=3;ExpenseTypes=9;Accounts=90;JournalSourceTypes=39;TransactionTypes=17;StockParties=1;LabelSettings=1"
 
 Private m_db As DAO.Database
 Private m_pending As Collection
@@ -707,6 +707,8 @@ Private Sub CreateAllTables()
     CreateTable_ApprovalRequests
     CreateTable_ApprovalSteps
     CreateTable_Attachments
+    CreateTable_MessageTemplates
+    CreateTable_Messages
     CreateTable_SerialRepairs
     CreateTable_GiftCards
     CreateTable_SupplierAllocations
@@ -937,6 +939,22 @@ Private Sub CreateTable_Settings()
              "", "", "íÓÌøá ÇáãæÙÝ ÍÖæÑå æÇäÕÑÇÝå ÈäÝÓå", ""
     AddField tdf, "AttachMaxKB", "LONG", 0, True, "2048", _
              ">=10 And <=10240", "ãä 10 Åáì 10240 ßíáæÈÇíÊ", "ÇáÍÏ ÇáÃÞÕì áÍÌã ÇáãÑÝÞ (ßíáæÈÇíÊ)", "íÛíøÑå ãä íãáß ÕáÇÍíÉ ÇáÅÚÏÇÏÇÊ ãä ÔÇÔÉ ÇáãÑÝÞÇÊ (docs/126)"
+    AddField tdf, "MsgSmsUrl", "TEXT", 255, False, "", _
+             "", "", "ÚäæÇä ÈæÇÈÉ ÇáÑÓÇÆá ÇáäÕíÉ", "https://... ÈÇáÑãæÒ {PHONE} æ{TEXT} æ{SENDER}º ÝÇÑÛ = áã ÊõÖÈØ (docs/127)"
+    AddField tdf, "MsgSmsBody", "TEXT", 255, False, "", _
+             "", "", "ãÍÊæì ØáÈ ÇáÑÓÇÆá ÇáäÕíÉ", "ÝÇÑÛ = ØáÈ GETº íÈÏÃ ÈÜ { = JSON¡ æÅáÇ äãæÐÌº ÈÇáÑãæÒ äÝÓåÇ"
+    AddField tdf, "MsgSmsToken", "TEXT", 255, False, "", _
+             "", "", "ãÝÊÇÍ ÈæÇÈÉ ÇáÑÓÇÆá ÇáäÕíÉ", "ÓÑøí: áÇ íÙåÑ Ýí ÓÌá ÇáÊÏÞíÞ æáÇ íÎÑÌ ãä ÇáÎÇÏã"
+    AddField tdf, "MsgSmsSender", "TEXT", 30, False, "", _
+             "", "", "ÇÓã ÇáãÑÓá Ýí ÇáÑÓÇÆá ÇáäÕíÉ", ""
+    AddField tdf, "MsgWaMode", "TEXT", 10, True, """LINK""", _
+             "In (""LINK"",""API"")", "ØÑíÞÉ æÇÊÓÇÈ: LINK ÑÇÈØ ÇáãÍÇÏËÉ Ãæ API ÈæÇÈÉ", "ØÑíÞÉ æÇÊÓÇÈ", ""
+    AddField tdf, "MsgWaUrl", "TEXT", 255, False, "", _
+             "", "", "ÚäæÇä ÈæÇÈÉ æÇÊÓÇÈ", "ááØÑíÞÉ API ÝÞØ¡ ÈÇáÑãæÒ äÝÓåÇ"
+    AddField tdf, "MsgWaBody", "TEXT", 255, False, "", _
+             "", "", "ãÍÊæì ØáÈ æÇÊÓÇÈ", ""
+    AddField tdf, "MsgWaToken", "TEXT", 255, False, "", _
+             "", "", "ãÝÊÇÍ ÈæÇÈÉ æÇÊÓÇÈ", "ÓÑøí ãËá ãÝÊÇÍ ÇáÑÓÇÆá ÇáäÕíÉ"
     AddIndex tdf, "PrimaryKey", "SettingID", True, True, False
     EndTable tdf, "ÅÚÏÇÏÇÊ ÇáãÍá: ÓÌá æÇÍÏ ÝÞØ íÍÊæí ÈíÇäÇÊ ÇáãÍá ÇáÖÑíÈíÉ æÅÚÏÇÏÇÊ ÇáÊÔÛíá.", "", ""
 End Sub
@@ -3479,6 +3497,57 @@ Private Sub CreateTable_Attachments()
     EndTable tdf, "ÇáãÑÝÞÇÊ: ãáÝ ãÑÝÞ ÈãÓÊäÏ Ãæ ÓÌá (docs/126): ÕæÑÉ ÝÇÊæÑÉ ÇáãæÑÏ¡ æÇáÚÞÏ¡ æÇáÔíß... íõÍÝÙ ÏÇÎá ÞÇÚÏÉ ÇáÈíÇäÇÊ äÕðøÇ ÈÊÑãíÒ Base64 ÝíÑÇå Access æÇáæíÈ æSQL Server ãÚðÇº ÈäæÚ ÇáãÓÊäÏ æÑÞãå ÇáÏÇÎáí¡ æÊÈÞì ÈÚÏ ÍÐÝ ÇáãÓÊäÏ ÈÑÞãå ÇáãÍÝæÙ.", "", ""
 End Sub
 
+Private Sub CreateTable_MessageTemplates()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "MessageTemplates") Then Exit Sub
+    AddField tdf, "MessageKind", "TEXT", 20, True, "", _
+             "In (""INVOICE"",""REMINDER"",""ORDER_READY"")", "äæÚ ÇáÑÓÇáÉ ÛíÑ ãÚÑæÝ", "äæÚ ÇáÑÓÇáÉ", ""
+    AddField tdf, "TemplateText", "TEXT", 255, True, "", _
+             "", "", "äÕ ÇáÞÇáÈ", ""
+    AddIndex tdf, "PrimaryKey", "MessageKind", True, True, False
+    EndTable tdf, "ÞæÇáÈ ÇáÑÓÇÆá: äÕ ßá äæÚ ãä ÑÓÇÆá ÇáÚãáÇÁ (docs/127) ÈÇáÑãæÒ {CUSTOMER} æ{STORE} æ{NUMBER} æ{DATE} æ{AMOUNT} æ{BALANCE} æ{CURRENCY}º íÛíøÑå ãä íãáß ÕáÇÍíÉ ÇáÅÚÏÇÏÇÊ.", "", ""
+End Sub
+
+Private Sub CreateTable_Messages()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "Messages") Then Exit Sub
+    AddField tdf, "MessageID", "AUTO", 0, False, "", _
+             "", "", "ÑÞã ÏÇÎáí", ""
+    AddField tdf, "MessageKind", "TEXT", 20, True, "", _
+             "In (""INVOICE"",""REMINDER"",""ORDER_READY"",""CUSTOM"")", "äæÚ ÇáÑÓÇáÉ ÛíÑ ãÚÑæÝ", "äæÚ ÇáÑÓÇáÉ", ""
+    AddField tdf, "Channel", "TEXT", 10, True, "", _
+             "In (""SMS"",""WHATSAPP"")", "ÇáÞäÇÉ: SMS Ãæ WHATSAPP", "ÇáÞäÇÉ", ""
+    AddField tdf, "CustomerID", "LONG", 0, True, "", _
+             "", "", "ÇáÚãíá", ""
+    AddField tdf, "DocID", "LONG", 0, False, "", _
+             "", "", "ÇáãÓÊäÏ", "ÇáÝÇÊæÑÉ Ãæ ÇáØáÈíÉº ÈÏæä ÚáÇÞÉ (ÌÏæáÇä)º ÝÇÑÛ ááÊÐßíÑ æÇáÑÓÇáÉ ÇáÍÑÉ"
+    AddField tdf, "DocNumber", "TEXT", 30, False, "", _
+             "", "", "ÑÞã ÇáãÓÊäÏ", ""
+    AddField tdf, "Phone", "TEXT", 20, True, "", _
+             "", "", "ÑÞã ÇáÌæÇá", "ÃÑÞÇã ÝÞØ ÈãÝÊÇÍ ÇáÏæáÉ¡ ãËá 9665xxxxxxxx"
+    AddField tdf, "MessageText", "MEMO", 0, False, "", _
+             "", "", "äÕ ÇáÑÓÇáÉ", ""
+    AddField tdf, "Status", "TEXT", 10, True, """PENDING""", _
+             "In (""PENDING"",""SENT"",""FAILED"",""CANCELLED"")", "ÇáÍÇáÉ ÛíÑ ãÚÑæÝÉ", "ÇáÍÇáÉ", ""
+    AddField tdf, "Attempts", "INT", 0, True, "0", _
+             "", "", "ãÍÇæáÇÊ ÇáÅÑÓÇá", ""
+    AddField tdf, "LastError", "TEXT", 255, False, "", _
+             "", "", "ÂÎÑ ÎØÃ", ""
+    AddField tdf, "CreatedBy", "LONG", 0, True, "", _
+             "", "", "ÃÖÇÝåÇ", "ÈÏæä ÚáÇÞÉ: ÍÏ ÝåÇÑÓ ÌÏæá ÇáãæÙÝíä"
+    AddField tdf, "CreatedAt", "DATETIME", 0, True, "Now()", _
+             "", "", "æÞÊ ÇáÅÖÇÝÉ", ""
+    AddField tdf, "SentBy", "LONG", 0, False, "", _
+             "", "", "ÃÑÓáåÇ", ""
+    AddField tdf, "SentAt", "DATETIME", 0, False, "", _
+             "", "", "æÞÊ ÇáÅÑÓÇá", ""
+    AddIndex tdf, "PrimaryKey", "MessageID", True, True, False
+    AddIndex tdf, "IX_Status", "Status", False, False, False
+    AddIndex tdf, "IX_MessageKind_DocID", "MessageKind,DocID", False, False, False
+    AddIndex tdf, "IX_CreatedAt", "CreatedAt", False, False, False
+    EndTable tdf, "ÇáÑÓÇÆá: ÑÓÇáÉ äÕíÉ Ãæ æÇÊÓÇÈ áÚãíá (docs/127): ÝÇÊæÑÉ ÈíÚ¡ Ãæ ÊÐßíÑ ÈÇáÓÏÇÏ¡ Ãæ ÌÇåÒíÉ ØáÈíÉ¡ Ãæ ÑÓÇáÉ ÍÑÉº ÊõÖÇÝ ÈÇäÊÙÇÑ ÇáÅÑÓÇá ÈäÕåÇ ÇáäåÇÆí æÑÞã ÇáÌæÇá ÇáÏæáí¡ Ëã ÊõÑÓá ÚÈÑ ÇáÈæÇÈÉ Ãæ ÈÑÇÈØ ãÍÇÏËÉ æÇÊÓÇÈ¡ Ãæ ÊÝÔá ÝÊõÚÇÏ¡ Ãæ ÊõáÛì.", "", ""
+End Sub
+
 Private Sub CreateTable_SerialRepairs()
     Dim tdf As DAO.TableDef
     If Not BeginTable(tdf, "SerialRepairs") Then Exit Sub
@@ -4947,6 +5016,7 @@ Private Sub SeedAll()
     Seed_Warehouses
     Seed_Customers
     Seed_SalaryTaxBrackets
+    Seed_MessageTemplates
     Seed_ExpenseTypes
     Seed_Accounts
     Seed_JournalSourceTypes
@@ -5073,11 +5143,12 @@ Private Sub Seed_Permissions()
     If SeedRow("[PermissionKey] = 'BACKUP'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('BACKUP', 'ÇáäÓÎ ÇáÇÍÊíÇØí', 'ÇáäÙÇã', 82)") Then GrantNewPermission "BACKUP", "1"
     If SeedRow("[PermissionKey] = 'APPROVALS'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('APPROVALS', 'ÓíÑ ÇáÇÚÊãÇÏ: ãÓÊæíÇÊ ÇáÇÚÊãÇÏ æãÊÇÈÚÉ ßá ÇáØáÈÇÊ', 'ÇáäÙÇã', 86)") Then GrantNewPermission "APPROVALS", "1"
     If SeedRow("[PermissionKey] = 'ATTACHMENTS'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('ATTACHMENTS', 'ÇáãÑÝÞÇÊ: ÅÑÝÇÞ ÇáãáÝÇÊ ÈÇáãÓÊäÏÇÊ æÝÊÍåÇ æÍÐÝåÇ', 'ÇáäÙÇã', 87)") Then GrantNewPermission "ATTACHMENTS", "1,2"
+    If SeedRow("[PermissionKey] = 'MESSAGES'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('MESSAGES', 'ÇáÑÓÇÆá: ÅÑÓÇá ÇáÝæÇÊíÑ æÇáÊÐßíÑ ÈÇáÓÏÇÏ æÌÇåÒíÉ ÇáØáÈíÇÊ ÈÑÓÇáÉ äÕíÉ Ãæ æÇÊÓÇÈ', 'ÇáãÈíÚÇÊ', 88)") Then GrantNewPermission "MESSAGES", "1,2"
     If SeedRow("[PermissionKey] = 'SQL_SERVER'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('SQL_SERVER', 'ÞÇÚÏÉ SQL Server: ÇáÇÊÕÇá æäÞá ÇáÈíÇäÇÊ æÊÔÛíá ÇáÈÑäÇãÌ Úáì ÇáÎÇÏã', 'ÇáäÙÇã', 84)") Then GrantNewPermission "SQL_SERVER", "1"
     If SeedRow("[PermissionKey] = 'OFFICE_SYNC'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('OFFICE_SYNC', 'ãåÇã ÇáãßÊÈ: ÊÍÏíË ÇáÞíæÏ æÅÑÓÇá ÇáÝæÇÊíÑ ÇáÅáßÊÑæäíÉ áãÓÊäÏÇÊ ÇáæíÈ æäÞÇØ ÇáÈíÚ', 'ÇáäÙÇã', 85)") Then GrantNewPermission "OFFICE_SYNC", "1"
     If SeedRow("[PermissionKey] = 'AUDIT_LOG'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('AUDIT_LOG', 'ÓÌá ÇáÊÏÞíÞ: ãä ÃÖÇÝ Ãæ ÚÏøá Ãæ ÍÐÝ¡ æÇáÞíã ÞÈá æÈÚÏ', 'ÇáäÙÇã', 83)") Then GrantNewPermission "AUDIT_LOG", "1"
     If SeedRow("[PermissionKey] = 'EINVOICE'", "INSERT INTO [Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES ('EINVOICE', 'ÇáÝÇÊæÑÉ ÇáÅáßÊÑæäíÉ: ÇáãÊÇÈÚÉ æÅÚÇÏÉ ÇáÅÑÓÇá', 'ÇáãÈíÚÇÊ', 16)") Then GrantNewPermission "EINVOICE", "1,2"
-    EndSeed "Permissions", 58
+    EndSeed "Permissions", 59
 End Sub
 
 Private Sub Seed_RolePermissions()
@@ -5136,6 +5207,7 @@ Private Sub Seed_RolePermissions()
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'BACKUP')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'APPROVALS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'ATTACHMENTS')"
+    ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'MESSAGES')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'SQL_SERVER')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'OFFICE_SYNC')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, 'AUDIT_LOG')"
@@ -5188,13 +5260,14 @@ Private Sub Seed_RolePermissions()
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'REPORTS_PROFIT')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'DASHBOARD_FINANCIAL')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'ATTACHMENTS')"
+    ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'MESSAGES')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, 'EINVOICE')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'SALES_POS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'SALES_VIEW')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CUSTOMERS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CUSTOMER_PAYMENTS')"
     ExecSeed "INSERT INTO [RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, 'CASH_CLOSING')"
-    EndSeed "RolePermissions", 112
+    EndSeed "RolePermissions", 114
 End Sub
 
 Private Sub Seed_Employees()
@@ -5302,7 +5375,8 @@ Private Sub Seed_Screens()
     SeedRow "[ScreenName] = 'frmAttendance'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmAttendance', 'ÇáÍÖæÑ æÇáÇäÕÑÇÝ', 'ÇáÍÓÇÈÇÊ', 950, 'HR', True, True, True)"
     SeedRow "[ScreenName] = 'frmProductVariants'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmProductVariants', 'ÇáãÞÇÓÇÊ æÇáÃáæÇä', 'ÇáãÎÒæä', 960, 'PRODUCTS', True, True, False)"
     SeedRow "[ScreenName] = 'frmAttachments'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmAttachments', 'ÇáãÑÝÞÇÊ', 'ÇáäÙÇã', 970, 'ATTACHMENTS', True, False, True)"
-    EndSeed "Screens", 97
+    SeedRow "[ScreenName] = 'frmMessages'", "INSERT INTO [Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES ('frmMessages', 'ÇáÑÓÇÆá SMS ææÇÊÓÇÈ', 'ÇáãÈíÚÇÊ', 980, 'MESSAGES', True, False, False)"
+    EndSeed "Screens", 98
 End Sub
 
 Private Sub Seed_Categories()
@@ -5388,6 +5462,14 @@ Private Sub Seed_SalaryTaxBrackets()
     ExecSeed "INSERT INTO [SalaryTaxBrackets] ([BracketID], [UpTo], [TaxRate], [FlatAbove]) VALUES (6, 1200000, 0.25, 1200000)"
     ExecSeed "INSERT INTO [SalaryTaxBrackets] ([BracketID], [UpTo], [TaxRate], [FlatAbove]) VALUES (7, 0, 0.275, 0)"
     EndSeed "SalaryTaxBrackets", 7
+End Sub
+
+Private Sub Seed_MessageTemplates()
+    If Not BeginSeed("MessageTemplates", False) Then Exit Sub
+    ExecSeed "INSERT INTO [MessageTemplates] ([MessageKind], [TemplateText]) VALUES ('INVOICE', 'ÚÒíÒäÇ {CUSTOMER}¡ ÔßÑðÇ áÊÚÇãáßã ãÚ {STORE}. ÝÇÊæÑÊßã ÑÞã {NUMBER} ÈÊÇÑíÎ {DATE} ÈãÈáÛ {AMOUNT} {CURRENCY}.')"
+    ExecSeed "INSERT INTO [MessageTemplates] ([MessageKind], [TemplateText]) VALUES ('REMINDER', 'ÚÒíÒäÇ {CUSTOMER}¡ äÐßøÑßã ÈÃä ÇáÑÕíÏ ÇáãÓÊÍÞ Úáíßã áÏì {STORE} åæ {BALANCE} {CURRENCY}. äÑÌæ ÇáÓÏÇÏ¡ æÔßÑðÇ.')"
+    ExecSeed "INSERT INTO [MessageTemplates] ([MessageKind], [TemplateText]) VALUES ('ORDER_READY', 'ÚÒíÒäÇ {CUSTOMER}¡ ØáÈíÊßã ÑÞã {NUMBER} áÏì {STORE} ÌÇåÒÉ ááÇÓÊáÇã.')"
+    EndSeed "MessageTemplates", 3
 End Sub
 
 Private Sub Seed_ExpenseTypes()
@@ -5840,6 +5922,7 @@ Private Sub SeedEnglishNames()
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Human resources: employee documents, contracts and attendance' WHERE [PermissionKey] = 'HR' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Approval workflow: the approval levels and every request' WHERE [PermissionKey] = 'APPROVALS' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Attachments: attach files to documents, open and delete them' WHERE [PermissionKey] = 'ATTACHMENTS' AND [PermissionNameEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Messages: send invoices, payment reminders and order ready notices by SMS or WhatsApp' WHERE [PermissionKey] = 'MESSAGES' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase invoices' WHERE [PermissionKey] = 'PURCHASES' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase returns' WHERE [PermissionKey] = 'PURCHASE_RETURN' AND [PermissionNameEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Permissions] SET [PermissionNameEn] = 'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = 'PURCHASE_ORDERS' AND [PermissionNameEn] Is Null", dbFailOnError
@@ -5923,6 +6006,7 @@ Private Sub SeedEnglishNames()
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Attendance' WHERE [ScreenName] = 'frmAttendance' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Sizes and colours' WHERE [ScreenName] = 'frmProductVariants' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Attachments' WHERE [ScreenName] = 'frmAttachments' AND [ScreenTitleEn] Is Null", dbFailOnError
+    m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'SMS and WhatsApp messages' WHERE [ScreenName] = 'frmMessages' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Stock and manual moves' WHERE [ScreenName] = 'frmInventory' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Stock count' WHERE [ScreenName] = 'frmStockCount' AND [ScreenTitleEn] Is Null", dbFailOnError
     m_db.Execute "UPDATE [Screens] SET [ScreenTitleEn] = 'Barcode labels' WHERE [ScreenName] = 'frmBarcodeLabels' AND [ScreenTitleEn] Is Null", dbFailOnError

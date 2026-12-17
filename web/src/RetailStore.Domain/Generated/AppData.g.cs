@@ -67,6 +67,8 @@ public static partial class AppData
         ["frmLoyalty"] = "LOYALTY",
         ["frmMain"] = "",
         ["frmManualEntry"] = "MANUAL_ENTRY",
+        ["frmMessageSettings"] = "MESSAGES",
+        ["frmMessages"] = "MESSAGES",
         ["frmMyAttendance"] = "",
         ["frmOfficeSync"] = "OFFICE_SYNC",
         ["frmOpeningBalances"] = "OPENING_BALANCES",
@@ -155,6 +157,7 @@ public static partial class AppData
         new("RepVisits", "زيارات المندوبين", "خط السير وخطة اليوم والأسعار", "frmRepVisits"),
         new("Audit", "سجل التدقيق", "من أضاف أو عدّل أو حذف", "frmAuditLog"),
         new("Attachments", "المرفقات", "ملفات المستندات والعقود والشيكات", "frmAttachments"),
+        new("Messages", "الرسائل", "الفاتورة والتذكير وجاهزية الطلبية", "frmMessages"),
     ];
 
     public const int AdminRoleId = 1;

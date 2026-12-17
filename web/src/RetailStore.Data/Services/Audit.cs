@@ -12,7 +12,7 @@ public static class Audit
 {
     public const int MaxText = 255;
     public static readonly string[] SkippedFields = ["CreatedAt", "UpdatedAt", "PasswordSalt", "FileData"];   // FileData: the content of an attachment (docs/126)
-    public static readonly string[] SecretFields = ["PasswordHash", "PasswordSalt"];
+    public static readonly string[] SecretFields = ["PasswordHash", "PasswordSalt", "MsgSmsToken", "MsgWaToken"];   // the gateway keys of the messages (docs/127)
 
     private static string Left(string? s, int n) => s is null ? "" : (s.Length <= n ? s : s[..n]);
 

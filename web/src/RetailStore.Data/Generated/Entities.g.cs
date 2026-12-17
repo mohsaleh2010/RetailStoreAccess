@@ -184,6 +184,22 @@ public partial class Settings
     public bool HrSelfAttendance { get; set; } = true;
     /// <summary>الحد الأقصى لحجم المرفق (كيلوبايت)</summary>
     public int AttachMaxKB { get; set; } = 2048;
+    /// <summary>عنوان بوابة الرسائل النصية</summary>
+    public string? MsgSmsUrl { get; set; }
+    /// <summary>محتوى طلب الرسائل النصية</summary>
+    public string? MsgSmsBody { get; set; }
+    /// <summary>مفتاح بوابة الرسائل النصية</summary>
+    public string? MsgSmsToken { get; set; }
+    /// <summary>اسم المرسل في الرسائل النصية</summary>
+    public string? MsgSmsSender { get; set; }
+    /// <summary>طريقة واتساب</summary>
+    public string MsgWaMode { get; set; } = "LINK";
+    /// <summary>عنوان بوابة واتساب</summary>
+    public string? MsgWaUrl { get; set; }
+    /// <summary>محتوى طلب واتساب</summary>
+    public string? MsgWaBody { get; set; }
+    /// <summary>مفتاح بوابة واتساب</summary>
+    public string? MsgWaToken { get; set; }
 }
 
 /// <summary>عدّادات الترقيم: يولّد أرقامًا تسلسلية بدون فجوات للفواتير والسندات (يُزاد داخل نفس معاملة الحفظ).</summary>
@@ -2454,6 +2470,50 @@ public partial class Attachments
     public int CreatedBy { get; set; }
     /// <summary>وقت الإرفاق</summary>
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>قوالب الرسائل: نص كل نوع من رسائل العملاء (docs/127) بالرموز {CUSTOMER} و{STORE} و{NUMBER} و{DATE} و{AMOUNT} و{BALANCE} و{CURRENCY}؛ يغيّره من يملك صلاحية الإعدادات.</summary>
+public partial class MessageTemplates
+{
+    /// <summary>نوع الرسالة</summary>
+    public string MessageKind { get; set; } = "";
+    /// <summary>نص القالب</summary>
+    public string TemplateText { get; set; } = "";
+}
+
+/// <summary>الرسائل: رسالة نصية أو واتساب لعميل (docs/127): فاتورة بيع، أو تذكير بالسداد، أو جاهزية طلبية، أو رسالة حرة؛ تُضاف بانتظار الإرسال بنصها النهائي ورقم الجوال الدولي، ثم تُرسل عبر البوابة أو برابط محادثة واتساب، أو تفشل فتُعاد، أو تُلغى.</summary>
+public partial class Messages
+{
+    /// <summary>رقم داخلي</summary>
+    public int MessageID { get; set; }
+    /// <summary>نوع الرسالة</summary>
+    public string MessageKind { get; set; } = "";
+    /// <summary>القناة</summary>
+    public string Channel { get; set; } = "";
+    /// <summary>العميل</summary>
+    public int CustomerID { get; set; }
+    /// <summary>المستند</summary>
+    public int? DocID { get; set; }
+    /// <summary>رقم المستند</summary>
+    public string? DocNumber { get; set; }
+    /// <summary>رقم الجوال</summary>
+    public string Phone { get; set; } = "";
+    /// <summary>نص الرسالة</summary>
+    public string? MessageText { get; set; }
+    /// <summary>الحالة</summary>
+    public string Status { get; set; } = "PENDING";
+    /// <summary>محاولات الإرسال</summary>
+    public short Attempts { get; set; } = (short)0;
+    /// <summary>آخر خطأ</summary>
+    public string? LastError { get; set; }
+    /// <summary>أضافها</summary>
+    public int CreatedBy { get; set; }
+    /// <summary>وقت الإضافة</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    /// <summary>أرسلها</summary>
+    public int? SentBy { get; set; }
+    /// <summary>وقت الإرسال</summary>
+    public DateTime? SentAt { get; set; }
 }
 
 /// <summary>طلبات الصيانة: قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.</summary>

@@ -267,6 +267,11 @@ LIST_SPECS: List[ListSpec] = [
         Col("اسم الملف", "FileName", 5.6, grow=True), Col("الحجم (كيلوبايت)", "SizeKB", 2.6, QTY, True),
         Col("الوصف", "Description", 4.6), Col("أضافه", "CreatorName", 3.4)],
         [("CreatedAt", False), ("AttachmentID", False)], landscape=True, no_data="لا توجد مرفقات مضافة في الفترة."),
+    ListSpec("MESSAGES", [
+        Col("الوقت", "=GDate([CreatedAt])", 2.4), Col("النوع", "KindName", 2.6), Col("القناة", "ChannelName", 2.0),
+        Col("العميل", "CustomerName", 4.4, grow=True), Col("الجوال", "Phone", 3.0), Col("المستند", "DocNumber", 2.6),
+        Col("الحالة", "StatusName", 2.6), Col("المحاولات", "Attempts", 1.8, QTY, True), Col("أضافها", "CreatorName", 3.2)],
+        [("CreatedAt", False), ("MessageID", False)], landscape=True, no_data="لا توجد رسائل مضافة في الفترة."),
     ListSpec("VARIANT_STOCK", [
         Col("الموديل", "ModelName", 5.0, grow=True), Col("المقاس", "VariantSize", 2.2), Col("اللون", "VariantColor", 2.6),
         Col("الكود", "ProductCode", 2.8), Col("الرصيد", "CurrentQuantity", 2.2, QTY, True),

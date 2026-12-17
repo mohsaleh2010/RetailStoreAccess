@@ -16,6 +16,28 @@ Public Sub LangData4()
 End Sub
 
 Private Sub D4_1()
+    LangAdd "ÇÎÊÑ ÏİÚ ÇáİÇÊæÑÉ: äŞÏí Ãæ ÂÌá", "Choose the invoice payment: cash or credit"
+    LangAdd "ÇÎÊÑ ÑŞãğÇ ÊÓáÓáíğÇ ãä ÇáŞÇÆãÉ", "Choose a serial number from the list"
+    LangAdd "ÇßÊÈ ÇáÍÏ ÇáÃÏäì áÃÌÑ ÇáÇÔÊÑÇß", "Type the minimum insured wage"
+    LangAdd "ÇáÈÑäÇãÌ (ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ", "Program (e-invoice"
+    LangAdd "ÇáÊÍæíá ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå", "The transfer does not exist or is already posted"
+    LangAdd "ÇáÍÓÇÈ ÇáãŞÇÈá (ÇáÍÑßÇÊ ÇáÃÎÑì", "Contra account (other moves"
+    LangAdd "ÇáÎÒíäÉ æÇáÕäÇÏíŞ (ÇáÑÕíÏ ÇáÂä", "Treasury and boxes (balance now"
+    LangAdd "ÇáÓäÏ æÇáİÇÊæÑÉ áØÑİíä ãÎÊáİíä", "The voucher and the invoice belong to different parties"
+    LangAdd "ÇáÔÇÔÉ ÇáÊí íİÊÍåÇ ÒÑ ÇáãÈíÚÇÊ", "The screen opened by the Sales button"
+    LangAdd "ÇáÚÑÖ ÛíÑ ãæÌæÏ Ãæ ÑİÖå ÇáÚãíá", "The quotation does not exist or the customer rejected it"
+    LangAdd "ÇáÚãíá ãÏíä ááãÍá (Úáíå)¡ ÓÇáÈ", "the customer owes the shop (debit), negative"
+    LangAdd "ÇáŞÑÇÑ İí åĞÇ ÇáãÓÊæì áÏæÑ ÂÎÑ", "The decision at this level belongs to another role"
+    LangAdd "ÇáßãíÉ íÌÈ Ãä Êßæä ÃßÈÑ ãä ÕİÑ", "The quantity must be greater than zero"
+    LangAdd "ÇáãÈáÛ ÃßÈÑ ãä ÑÕíÏ Óáİ ÇáãæÙİ", "The amount is more than the advance balance of the employee"
+    LangAdd "ÇáãÈáÛ íÌÈ Ãä íßæä ÃßÈÑ ãä ÕİÑ", "The amount must be greater than zero"
+    LangAdd "ÇáãÈíÚÇÊ ÇáÔåÑíÉ (ÂÎÑ 12 ÔåÑğÇ", "Monthly sales (last 12 months"
+    LangAdd "ÇáãÈíÚÇÊ ÇáÔåÑíÉ: ÂÎÑ 12 ÔåÑğÇ", "Monthly sales: last 12 months"
+    LangAdd "ÇáãÈíÚÇÊ ÇáíæãíÉ: ÂÎÑ 30 íæãğÇ", "Daily sales: last 30 days"
+    LangAdd "ÇáãÑİŞÇÊ ÇáãÖÇİÉ Úáì ÇáãÓÊäÏÇÊ", "Attachments added to the documents"
+    LangAdd "ÇáãÓÊäÏ ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå", "The document does not exist or is already posted"
+    LangAdd "ÇáãÓíÑ ãÕÑæİ: ÃáÛö ÇáÕÑİ ÃæáğÇ", "The run is paid: cancel the payment first"
+    LangAdd "ÇáãÔÊÑíÇÊ ÇáãÚİÇÉ æÛíÑ ÇáÎÇÖÚÉ", "Exempt and non-taxable purchases"
     LangAdd "ÊÇÑíÎ äåÇíÉ ÇáßæÈæä ŞÈá ÈÏÇíÊå", "The coupon end date is before its start"
     LangAdd "ÊŞÑíÑ ÇáãáÕŞÇÊ ÛíÑ ãæÌæÏ. ÔÛøá", "The labels report does not exist. Run"
     LangAdd "ÍÌã Çáãáİ ÃßÈÑ ãä ÇáÍÏ ÇáãÓãæÍ", "The file is larger than the size allowed"
@@ -82,6 +104,7 @@ Private Sub D4_1()
     LangAdd "ÊÚĞøÑ ÅäÔÇÁ ÇáãŞÇÓÇÊ æÇáÃáæÇä", "Could not create the sizes and colours"
     LangAdd "ÊõÚÇÏ İÊÍ ÂÎÑ ÊÓæíÉ ááÈäß İŞØ", "Only the last reconciliation of the bank can be reopened"
     LangAdd "ÊõŞİá ÇáÓäÉ ÈÚÏ ÇäÊåÇÆåÇ (ÈÚÏ", "A year is closed after it ends (after"
+    LangAdd "ÊõáÛì ÇáÑÓÇáÉ ŞÈá ÅÑÓÇáåÇ İŞØ", "A message is cancelled only before it is sent"
     LangAdd "ÍĞİ ãÓæÏÉ ÃãÑ ÇáÊÌãíÚ ÇáãÎÊÇÑ", "Delete the draft of the selected assembly order"
     LangAdd "ÍõİÙÊ ÅÚÏÇÏÇÊ ÇáÏæÇã æÇáÊäÈíå", "The working day and alert settings were saved"
     LangAdd "ÎÕã ÇáÃÕäÇİ ÛíÑ ÇáãÓÚøÑÉ İíåÇ", "Discount on products not priced in it"
@@ -102,15 +125,20 @@ Private Sub D4_1()
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊŞÇÑíÑ ÇáÃÑÈÇÍ", "You do not have the permission for profit reports"
     LangAdd "áÇ ÊæÌÏ ÃÑÕÏÉ ŞÈá åĞÇ ÇáÊÇÑíÎ", "There are no balances before this date"
     LangAdd "áÇ ÊæÌÏ ÃÓØÑ ÈßãíÉ áã ÊõÑÍóøá", "There is no line with a quantity waiting to be posted"
+    LangAdd "áÇ ÊæÌÏ ÑÓÇÆá ãÖÇİÉ İí ÇáİÊÑÉ", "No messages were added in the period"
     LangAdd "áÇ ÊæÌÏ ãäÊÌÇÊ ãäÎİÖÉ ÇáãÎÒæä", "There are no low-stock products"
     LangAdd "áÇ íãßäß ÇáÕÑİ Ãæ ÇáÊÍæíá ãäå", "you cannot pay or transfer from it"
     LangAdd "áÇ íãßäß ÊÛííÑ ÕáÇÍíÇÊß ÈäİÓß", "You cannot change your own permissions"
+    LangAdd "áÇ íæÌÏ ÑÕíÏ ãÓÊÍŞ Úáì ÇáÚãíá", "The customer has no balance due"
     LangAdd "áÇ íæÌÏ ÑŞã ÊÓáÓáí ÈåĞÇ ÇáÑŞã", "No serial number like this"
     LangAdd "áÇ íæÌÏ ÚãáÇÁ ãÓäÏæä áãäÏæÈíä", "No customers are assigned to sales reps"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÃæÇãÑ ÇáÔÑÇÁ", "You do not have the purchase orders permission"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÓíÑ ÇáÇÚÊãÇÏ", "You do not have the approval workflow permission"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÚÑæÖ ÇáÃÓÚÇÑ", "You do not have the quotations permission"
     LangAdd "ãÓÊÎÏã ÈÇÑßæÏğÇ Ãæ ßæÏğÇ áÕäİ", "is used as the barcode or code of a product"
+End Sub
+
+Private Sub D4_2()
     LangAdd "ãÓÊÎÏã áæÍÏÉ ãä æÍÏÇÊ ÇáÃÕäÇİ", "is used by a product unit"
     LangAdd "ãæÌæÏ İí ÇáãæÇÒäÉ áäİÓ ÇáãÑßÒ", "already in the budget for the same center"
     LangAdd "ãõÓáóøãÉ ßáåÇ¡ áã ÊõİæÊÑ ßáåÇ", "Fully delivered, not fully invoiced"
@@ -125,6 +153,7 @@ Private Sub D4_1()
     LangAdd "íæã ÇáãäÏæÈ æÇáÈíÚ ãä ÇáÓíÇÑÉ", "Rep day and van sales"
     LangAdd "ÃÓØÑ ÅĞä ÇáÊÓáíã Ãæ ÇáÇÓÊáÇã", "Lines of the delivery or receipt note"
     LangAdd "ÃŞá ÚÏÏ ááÇÓÊÈÏÇá äŞØÉ æÇÍÏÉ", "The least redemption is one point"
+    LangAdd "ÃõÑÓáÊ åĞå ÇáÑÓÇáÉ Ãæ ÃõáÛíÊ", "This message was already sent or cancelled"
     LangAdd "ÅÊáÇİ ÇáÊÔÛíáÇÊ ÇáãäÊåíÉ ÍÊì", "Write off the batches expired by"
     LangAdd "ÅŞİÇá ÇáİÊÑÇÊ æÇáÓäÉ ÇáãÇáíÉ", "Period and fiscal year closing"
     LangAdd "ÅáÛÇÁ ÊÑÍíá ÇáãÓíÑ æÍĞİ ŞíÏå", "Unpost the run and delete its entry"
@@ -136,9 +165,6 @@ Private Sub D4_1()
     LangAdd "ÇÎÊÑ İÇÊæÑÉ ÂÌáÉ ÚáíåÇ ãÊÈŞò", "Choose a credit invoice with an amount remaining"
     LangAdd "ÇÎÊÑ äæÚ ÇáÔíß: æÇÑÏ Ãæ ÕÇÏÑ", "Choose the cheque type: received or issued"
     LangAdd "ÇÓÊÈÚÇÏ ÈÏæä Ëãä (Êáİ Ãæ İŞÏ", "Disposal without a price (damage or loss"
-End Sub
-
-Private Sub D4_2()
     LangAdd "ÇÓÊÍŞÇŞ İÇÊæÑÉ ÇáÔÑÇÁ ÇáÂÌáÉ", "Due date of a credit purchase invoice"
     LangAdd "ÇßÊÈ ÇáÓäÉ ÇáÊí íõäÓÎ İÚáíåÇ", "Type the year whose actuals are copied"
     LangAdd "ÇáÃŞÓÇØ ÇáãÊÃÎÑÉ Úáì ÇáÚãáÇÁ", "Late instalments of the customers"
@@ -233,6 +259,9 @@ Private Sub D4_2()
     LangAdd "ÎÕã ÇáİÇÊæÑÉ ÃßÈÑ ãä ŞíãÊåÇ", "The invoice discount is more than its value"
     LangAdd "ÑÏ ÛíÑ ãÊæŞÚ ãä ÇáåíÆÉ (ÑãÒ", "Unexpected reply from ZATCA (code"
     LangAdd "ÒíÇÑÇÊ ÇáãäÏæÈíä æÎØÉ Çáíæã", "Rep visits and the day plan"
+End Sub
+
+Private Sub D4_3()
     LangAdd "ÓõÌöøá ÇäÕÑÇİß Çáíæã ãä ŞÈá", "Your check-out today is already recorded"
     LangAdd "ÕÇÏÑ ÂÎÑ (ÑÓæã ÈäßíÉ æÛíÑåÇ", "Other outgoing (bank fees and others"
     LangAdd "ÕÇİí ÇáÖÑíÈÉ ÇáãÓÊÍŞÉ (ÓÇáÈ", "Net VAT due (negative"
@@ -251,6 +280,7 @@ Private Sub D4_2()
     LangAdd "ãÕÑæİ ãä ÇáãÕÑæİÇÊ ÇáãÊßÑÑÉ", "An expense from the recurring expenses"
     LangAdd "ãáİ ÇáãİÊÇÍ ÇáÎÇÕ ÛíÑ ãæÌæÏ", "The private key file was not found"
     LangAdd "ãáİ ÈíÇäÇÊ Access ÛíÑ ãæÌæÏ", "The Access data file does not exist"
+    LangAdd "äÕ ÇáŞÇáÈ ÃØæá ãä 255 ÍÑİğÇ", "The template text is longer than 255 characters"
     LangAdd "äŞÇØ ÇáæáÇÁ æÈØÇŞÇÊ ÇáåÏÇíÇ", "Loyalty points and gift cards"
     LangAdd "íÈÏÃ ÊÌåíÒ ÇáØáÈíÉ ÇáãÚÊãÏÉ", "Preparing starts from an approved order"
     LangAdd "íõÚÊãÏ ÃãÑ ÇáÔÑÇÁ æåæ ãÓæÏÉ", "A purchase order is approved while a draft"
@@ -259,9 +289,6 @@ Private Sub D4_2()
     LangAdd "ÃÏÎá ÈÏÇíÉ ÇáİÊÑÉ æäåÇíÊåÇ", "Enter the start and the end of the period"
     LangAdd "ÃÖİ ÇáÃÕäÇİ æßãíÇÊåÇ ÃæáğÇ", "Add the products and their quantities first"
     LangAdd "ÃÖİ ÕäİğÇ æÇÍÏğÇ Úáì ÇáÃŞá", "Add at least one item"
-End Sub
-
-Private Sub D4_3()
     LangAdd "ÃŞÕì ÎÕã ÈÏæä ãæÇİŞÉ (ãËÇá", "Maximum discount without approval (example"
     LangAdd "ÃáÛö ÇÚÊãÇÏ ÇáÅŞÑÇÑ ÇááÇÍŞ", "Cancel the approval of the later return"
     LangAdd "ÃíÇã ÇáÊäÈíå áÇ Êßæä ÓÇáÈÉ", "The alert days cannot be negative"
@@ -310,6 +337,7 @@ Private Sub D4_3()
     LangAdd "ÏÇÆä ÇáİÊÑÉ (ÇáãÓÊæì ÇáÃæá", "Period credit (first level"
     LangAdd "ÑŞã ÇáÌåÇÒ 16 ÍÑİğÇ ÈÇáÔßá", "The computer number has 16 characters in the form"
     LangAdd "ÓØÑ ÍÓÈ ŞÇÆãÉ ÃÓÚÇÑ ÇáÚãíá", "lines by the price list of the customer"
+    LangAdd "ÚäæÇä ÈæÇÈÉ ÇáÑÓÇÆá ÇáäÕíÉ", "SMS gateway address"
     LangAdd "İí İÊÑÉ ãŞİáÉ (ÇáÅŞİÇá ÍÊì", "in a closed period (closed up to"
     LangAdd "ßáãÉ ÇáãÑæÑ íÌÈ ÃáÇ ÊŞá Úä", "The password must have at least"
     LangAdd "ßãíÉ ÇáåÏíÉ ÈÇáæÍÏÉ ÇáÕÛÑì", "The free quantity in the smallest unit"
@@ -325,6 +353,7 @@ Private Sub D4_3()
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÇáãÕÑæİÇÊ", "You do not have the permission for expenses"
     LangAdd "ãÏíä ÇáİÊÑÉ (ÇáãÓÊæì ÇáÃæá", "Period debit (first level"
     LangAdd "ãÕÑ: ßæÏ ÇáÕäİ áÏì ÇáãÕáÍÉ", "Egypt: Tax Authority product code"
+    LangAdd "äÕ ÇáÑÓÇáÉ ÃØæá ãä 500 ÍÑİ", "The message text is longer than 500 characters"
     LangAdd "åÇãÔ ÇáÑÈÍ ÇáÅÌãÇáí (ÇáÔåÑ", "Gross profit margin (month"
     LangAdd "åá ÊÑíÏ ãÓÍ ŞÇÆãÉ ÇáãáÕŞÇÊ", "Do you want to clear the label list"
     LangAdd "æÓíÕÈÍ ÇáãæÑÏ ãÏíäğÇ ááãÍá", "and the supplier will owe the store"
@@ -353,6 +382,9 @@ Private Sub D4_3()
     LangAdd "ÇáÍÓÇÈÇÊ ÇáÈäßíÉ æÇáÊÓæíÉ", "Bank accounts and reconciliation"
     LangAdd "ÇáÑŞã ÛíÑ ãÓÌá áåĞÇ ÇáÕäİ", "The serial is not recorded for this product"
     LangAdd "ÇáÓØÑ ÇáÃæá ÃÓİá ÇáÈÇÑßæÏ", "First line below the barcode"
+End Sub
+
+Private Sub D4_4()
     LangAdd "ÇáÓØÑ ÇáÃæá ÃÚáì ÇáÈÇÑßæÏ", "First line above the barcode"
     LangAdd "ÇáÖÑíÈÉ Úáì Ëãä ÇáÈíÚ İŞØ", "VAT applies to a sale price only"
     LangAdd "ÇáßãíÉ ÇáãÊæİÑÉ ÛíÑ ßÇİíÉ", "The available quantity is not enough"
@@ -382,9 +414,6 @@ Private Sub D4_3()
     LangAdd "ÑİÖÊ ÇáãÕáÍÉ ÇáÅáÛÇÁ (ÑãÒ", "The Tax Authority refused the cancellation (code"
     LangAdd "ÑŞã ÇáåæíÉ / ÇáÑŞã ÇáŞæãí", "ID / national ID number"
     LangAdd "ÒíÇÑÇÊ ÇáãäÏæÈíä ÈÇáÊİÕíá", "Rep visits in detail"
-End Sub
-
-Private Sub D4_4()
     LangAdd "ÓÌøá ÍÖæÑß æÇäÕÑÇİß Çáíæã", "Record your check-in and check-out today"
     LangAdd "ÓÏÇÏ ÖÑíÈÉ ÇáŞíãÉ ÇáãÖÇİÉ", "VAT payment"
     LangAdd "ÓõÌöøá ÍÖæÑß Çáíæã ãä ŞÈá", "Your check-in today is already recorded"
@@ -469,11 +498,16 @@ Private Sub D4_4()
     LangAdd "áÇ ÊæÌÏ ÚãáíÇÊ İí ÇáİÊÑÉ", "There are no transactions in the period"
     LangAdd "áÇ íÚÊãÏ ÕÇÍÈ ÇáØáÈ ØáÈå", "The requester cannot approve his own request"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÇáÎÒíäÉ", "You do not have the treasury permission"
+    LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÇáÑÓÇÆá", "You do not have the messages permission"
     LangAdd "ãÇ íÑİÚ ÇáÑÕíÏ áÖÚİ ÇáÍÏ", "what brings the stock to twice the level"
     LangAdd "ãÈíÚÇÊ ÓáÚ æÎÏãÇÊ ÇáÌÏæá", "Sales of schedule goods and services"
     LangAdd "ãÈíÚÇÊ áã ÊÄÎĞ ãä ÊÔÛíáÉ", "Sales not taken from a batch"
+    LangAdd "ãÍÊæì ØáÈ ÇáÑÓÇÆá ÇáäÕíÉ", "SMS request body"
     LangAdd "ãÏÉ ÇáÖãÇä áÇ Êßæä ÓÇáÈÉ", "The warranty cannot be negative"
     LangAdd "ãÑÊÌÚ ÔÑÇÁ (ÇÓÊÑÏÇÏ äŞÏí", "Purchase return (cash refund"
+End Sub
+
+Private Sub D4_5()
     LangAdd "ãÑÊÌÚ ãÈíÚÇÊ (ÅÔÚÇÑ ÏÇÆä", "Sales return (credit note"
     LangAdd "ãÓÊáã ßáå¡ áã íõİæÊÑ ßáå", "Fully received, not fully invoiced"
     LangAdd "ãÓÌáÉ ãÓÈŞğÇ áäİÓ ÇáãæÑÏ", "already recorded for the same supplier"
@@ -505,9 +539,6 @@ Private Sub D4_4()
     LangAdd "ÇÎÊÑ ÇáãæÙİ ÕÇÍÈ ÇáÓáİÉ", "Choose the employee who takes the advance"
     LangAdd "ÇÎÊÑ ÊŞÑíÑğÇ ãä ÇáŞÇÆãÉ", "Choose a report from the list"
     LangAdd "ÇÎÊÑ ãÓÊäÏğÇ ãä ÇáŞÇÆãÉ", "Choose a document from the list"
-End Sub
-
-Private Sub D4_5()
     LangAdd "ÇÎÊÑ ãßæøäğÇ ãä ÇáŞÇÆãÉ", "Choose a component from the list"
     LangAdd "ÇÓÊÍŞÇŞ ÇáİÇÊæÑÉ ÇáÂÌáÉ", "Due date of a credit invoice"
     LangAdd "ÇÓã ÇáİÊÑÉ (ãËá 2026 Ãæ", "Period name (such as 2026 or"
@@ -557,40 +588,4 @@ Private Sub D4_5()
     LangAdd "Êã ÊÍÕíá ÇáÔíß İí ÇáÈäß", "The cheque was collected in the bank"
     LangAdd "Êã ÍİÙ ÇáÃÕá æŞíÏ ÔÑÇÆå", "The asset and its purchase entry were saved"
     LangAdd "ÊõÓÊÈÏá ÇáãÈÇáÛ ÇáÍÇáíÉ", "The current amounts are replaced"
-    LangAdd "ÍÏ ÇÆÊãÇä ÚãáÇÁ ÇáãäÏæÈ", "Credit limit of the rep customers"
-    LangAdd "ÍĞİ ØáÈ ÇáÕíÇäÉ ÇáãÎÊÇÑ", "Delete the chosen repair request"
-    LangAdd "ÍĞİ ãÓæÏÉ ÇáÚŞÏ ÇáãÎÊÇÑ", "Delete the chosen draft contract"
-    LangAdd "ÍĞİ ãÓæÏÉ ãÓíÑ ÇáÚãæáÇÊ", "Delete the draft of the commission run"
-    LangAdd "ÍÑßÉ ÍÓÇÈ æÏİÊÑ ÇáÃÓÊÇĞ", "Account moves and the general ledger"
-    LangAdd "ÍÕÉ ÇáãæÙİ İí ÇáÊÃãíäÇÊ", "Employee insurance share"
-    LangAdd "ÏæÑÇä ÇáãÎÒæä (12 ÔåÑğÇ", "Stock turnover (12 months"
-    LangAdd "ÑÏ ÛíÑ ãÊæŞÚ ãä ÇáãÕáÍÉ", "Unexpected reply from the Tax Authority"
-    LangAdd "ÑŞã ÇáÅŞÑÇÑ áÏì ÇáãÕáÍÉ", "Return number at the Tax Authority"
-    LangAdd "ÑŞã ãÈäì ÇáãÍá (4 ÃÑŞÇã", "Store building number (4 digits"
-    LangAdd "ÑŞãå¡ æÇáÑÕíÏ ãä ÇáŞíæÏ", "its number, and the balance from the entries"
-    LangAdd "ÔÇãá ÇáÖÑíÈÉ ßÓÚÑ ÇáÕäİ", "VAT included like the product price"
-    LangAdd "ÔíßÇÊ æÇÑÏÉ (ãä ÇáÚãáÇÁ", "Received cheques (from customers"
-    LangAdd "ÕæÑÉ ÇáÒÑ İí ÔÇÔÉ ÇááãÓ", "Button picture on the touch screen"
-    LangAdd "ÚÏÏ ÇáæÍÏÇÊ ÇáÕÛÑì İíåÇ", "Smallest units in it"
-    LangAdd "ÚÑÖ ÇáÓÚÑ (ÇáÃÍÏË ÃæáğÇ", "Quotation (latest first"
-    LangAdd "ÚÑøİ ãßæäÇÊ ÇáÕäİ ÃæáğÇ", "Define the components of the product first"
-    LangAdd "ÚãáíÇÊ áã ÊÙåÑ İí ÇáßÔİ", "Transactions not shown on the statement"
-    LangAdd "İÇÆÖ ÅÚÇÏÉ ÊŞííã ÇáÃÕæá", "Fixed asset revaluation surplus"
-    LangAdd "İí ÔÇÔÉ ÇáÅŞÑÇÑ ÇáÖÑíÈí", "in the VAT return screen"
-    LangAdd "İí ÔÇÔÉ ÇáİÊÑÇÊ ÇáãÇáíÉ", "in the fiscal periods screen"
-    LangAdd "İí İÊÑÉ ãŞİáÉ¡ áã íõäÔÃ", "in a closed period, not created"
-    LangAdd "ŞÈÖ äŞÏíÉ (ÅíÑÇÏÇÊ ÃÎÑì", "Cash receipt (other revenue"
-    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÊŞÇÑíÑ", "You do not have the permission for reports"
-    LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáãæÇÒäÉ", "You do not have the permission for the budget"
-    LangAdd "áÇ Êãáß ÕáÇÍíÉ İÊÍ ÔÇÔÉ", "You do not have the permission to open the screen"
-    LangAdd "áÇ ÊæÌÏ ÊÍæíáÇÊ ÈÇáØÑíŞ", "No transfers in transit"
-    LangAdd "áÇ íõÍÕóøá ŞÈá ÇÓÊÍŞÇŞå", "is not collected before its due date"
-    LangAdd "áã ÊÚãá ãåÇã ÇáãßÊÈ ÈÚÏ", "The office tasks have not run yet"
-    LangAdd "ãÓíÑ ÇáÑæÇÊÈ æÇáÊÃãíäÇÊ", "Payroll and social insurance"
-    LangAdd "ãÚİì ãä ÖÑíÈÉ ßÓÈ ÇáÚãá", "Exempt from the salary tax"
-    LangAdd "ãÛáŞ ÈÚÏ ÇÓÊáÇã ÌÒÁ ãäå", "Closed after part was received"
-    LangAdd "ãä ÇáÚíäÇÊ İÍÕ ÇáÇãÊËÇá", "of the samples in the compliance checks"
-    LangAdd "ãæÇÒäÉ ÇáÓäÉ: ÇáÅíÑÇÏÇÊ", "Budget of the year: revenue"
-    LangAdd "äÊíÌÉ ÇáÒíÇÑÉ ÛíÑ ÕÍíÍÉ", "The visit result is not valid"
-    LangAdd "äÙÇã ÊÔÛíá ÇáÌåÇÒ (İÇÑÛ", "Operating system of the device (empty"
 End Sub

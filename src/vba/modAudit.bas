@@ -255,7 +255,7 @@ Private Function SkippedField(ByVal FieldName As String) As Boolean
 End Function
 
 Private Function IsSecretField(ByVal FieldName As String) As Boolean
-    IsSecretField = (FieldName = "PasswordHash" Or FieldName = "PasswordSalt")
+    IsSecretField = (FieldName = "PasswordHash" Or FieldName = "PasswordSalt" Or FieldName = "MsgSmsToken" Or FieldName = "MsgWaToken")
 End Function
 
 Private Function LabelCaption(ByVal frm As Access.Form, ByVal CtlName As String) As String

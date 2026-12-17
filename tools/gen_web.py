@@ -56,7 +56,7 @@ WEB_SCREENS = [("products", "frmProducts"), ("customers", "frmCustomers"), ("sup
 
 # The Access forms that are a part of a web page, not a page of their own (plan 8, batch 8M, docs/111): the main screen, the
 # login, a dialog of a page or a tab of it. A sub-form (the lines of a document) is on the page of its parent form.
-WEB_PARTS = {"frmMain": "/", "frmLogin": "/account/login", "frmChangePassword": "/account/change-password",
+WEB_PARTS = {"frmMain": "/", "frmMessageSettings": "/messages", "frmLogin": "/account/login", "frmChangePassword": "/account/change-password",
              "frmTouchPay": "/touch", "frmCafeItem": "/cafe", "frmJournalEntry": "/journal",
              "frmOpeningCustomers": "/opening-balances", "frmOpeningSuppliers": "/opening-balances",
              "frmOpeningBoxes": "/opening-balances", "frmOpeningBanks": "/opening-balances",

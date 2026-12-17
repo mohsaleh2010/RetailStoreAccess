@@ -2,7 +2,7 @@
 
 > ملف مُولَّد تلقائيًا من `tools/schema.py` بواسطة `tools/generate.py` – لا تعدّله يدويًا.
 
-عدد الجداول: **122** | عدد الحقول: **1559**
+عدد الجداول: **124** | عدد الحقول: **1584**
 
 ## الفهرس
 
@@ -81,53 +81,55 @@
 73. [`ApprovalRequests`](#approvalrequests) – طلبات الاعتماد
 74. [`ApprovalSteps`](#approvalsteps) – مستويات طلب الاعتماد
 75. [`Attachments`](#attachments) – المرفقات
-76. [`SerialRepairs`](#serialrepairs) – طلبات الصيانة
-77. [`GiftCards`](#giftcards) – بطاقات الهدايا
-78. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
-79. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
-80. [`Expenses`](#expenses) – المصروفات
-81. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
-82. [`CashVouchers`](#cashvouchers) – سندات النقدية
-83. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
-84. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
-85. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
-86. [`JournalEntries`](#journalentries) – قيود اليومية
-87. [`JournalLines`](#journallines) – أسطر القيود
-88. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
-89. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
-90. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
-91. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
-92. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
-93. [`ManualEntries`](#manualentries) – القيود اليدوية
-94. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
-95. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
-96. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
-97. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
-98. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
-99. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
-100. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
-101. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
-102. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
-103. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
-104. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
-105. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
-106. [`SalesOrders`](#salesorders) – طلبيات العملاء
-107. [`Quotations`](#quotations) – عروض الأسعار للعملاء
-108. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
-109. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
-110. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
-111. [`RepDays`](#repdays) – أيام المندوبين
-112. [`RouteStops`](#routestops) – خط سير المندوبين
-113. [`RepVisits`](#repvisits) – زيارات المندوبين
-114. [`RepPrices`](#repprices) – أسعار المندوبين
-115. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
-116. [`StockCounts`](#stockcounts) – جلسات الجرد
-117. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
-118. [`AuditLog`](#auditlog) – سجل العمليات
-119. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
-120. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
-121. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
-122. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
+76. [`MessageTemplates`](#messagetemplates) – قوالب الرسائل
+77. [`Messages`](#messages) – الرسائل
+78. [`SerialRepairs`](#serialrepairs) – طلبات الصيانة
+79. [`GiftCards`](#giftcards) – بطاقات الهدايا
+80. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
+81. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
+82. [`Expenses`](#expenses) – المصروفات
+83. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
+84. [`CashVouchers`](#cashvouchers) – سندات النقدية
+85. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
+86. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
+87. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
+88. [`JournalEntries`](#journalentries) – قيود اليومية
+89. [`JournalLines`](#journallines) – أسطر القيود
+90. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
+91. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
+92. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
+93. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
+94. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
+95. [`ManualEntries`](#manualentries) – القيود اليدوية
+96. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
+97. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
+98. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
+99. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
+100. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
+101. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
+102. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
+103. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
+104. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
+105. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
+106. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
+107. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
+108. [`SalesOrders`](#salesorders) – طلبيات العملاء
+109. [`Quotations`](#quotations) – عروض الأسعار للعملاء
+110. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
+111. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
+112. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
+113. [`RepDays`](#repdays) – أيام المندوبين
+114. [`RouteStops`](#routestops) – خط سير المندوبين
+115. [`RepVisits`](#repvisits) – زيارات المندوبين
+116. [`RepPrices`](#repprices) – أسعار المندوبين
+117. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
+118. [`StockCounts`](#stockcounts) – جلسات الجرد
+119. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
+120. [`AuditLog`](#auditlog) – سجل العمليات
+121. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
+122. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
+123. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
+124. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
 
 ## Settings
 
@@ -224,6 +226,14 @@
 | 87 | HrAlertDays | Number (Integer) |  | ✔ | `30` | `>=0 And <=365` |  | التنبيه قبل انتهاء الوثائق والعقود (أيام) |
 | 88 | HrSelfAttendance | Yes/No |  |  | `True` |  |  | يسجّل الموظف حضوره وانصرافه بنفسه |
 | 89 | AttachMaxKB | Number (Long) |  | ✔ | `2048` | `>=10 And <=10240` |  | الحد الأقصى لحجم المرفق (كيلوبايت) – يغيّره من يملك صلاحية الإعدادات من شاشة المرفقات (docs/126) |
+| 90 | MsgSmsUrl | Short Text | 255 |  |  |  |  | عنوان بوابة الرسائل النصية – https://... بالرموز {PHONE} و{TEXT} و{SENDER}؛ فارغ = لم تُضبط (docs/127) |
+| 91 | MsgSmsBody | Short Text | 255 |  |  |  |  | محتوى طلب الرسائل النصية – فارغ = طلب GET؛ يبدأ بـ { = JSON، وإلا نموذج؛ بالرموز نفسها |
+| 92 | MsgSmsToken | Short Text | 255 |  |  |  |  | مفتاح بوابة الرسائل النصية – سرّي: لا يظهر في سجل التدقيق ولا يخرج من الخادم |
+| 93 | MsgSmsSender | Short Text | 30 |  |  |  |  | اسم المرسل في الرسائل النصية |
+| 94 | MsgWaMode | Short Text | 10 | ✔ | `"LINK"` | `In ("LINK","API")` |  | طريقة واتساب |
+| 95 | MsgWaUrl | Short Text | 255 |  |  |  |  | عنوان بوابة واتساب – للطريقة API فقط، بالرموز نفسها |
+| 96 | MsgWaBody | Short Text | 255 |  |  |  |  | محتوى طلب واتساب |
+| 97 | MsgWaToken | Short Text | 255 |  |  |  |  | مفتاح بوابة واتساب – سرّي مثل مفتاح الرسائل النصية |
 
 - المفتاح الأساسي: `SettingID`
 - بيانات أساسية: 1 سجل
@@ -273,7 +283,7 @@
 | 6 | SortOrder | Number (Integer) |  | ✔ | `0` |  |  | الترتيب |
 
 - المفتاح الأساسي: `PermissionKey`
-- بيانات أساسية: 58 سجل
+- بيانات أساسية: 59 سجل
 
 ## RolePermissions
 
@@ -285,7 +295,7 @@
 | 2 | **PermissionKey** 🔑 | Short Text | 50 | ✔ |  |  | `Permissions.PermissionKey` | الصلاحية |
 
 - المفتاح الأساسي: `RoleID, PermissionKey`
-- بيانات أساسية: 112 سجل
+- بيانات أساسية: 114 سجل
 
 ## Employees
 
@@ -349,7 +359,7 @@
 | 10 | HasDelete | Yes/No |  |  | `False` |  |  | فيها حذف |
 
 - المفتاح الأساسي: `ScreenName`
-- بيانات أساسية: 97 سجل
+- بيانات أساسية: 98 سجل
 
 ## UserScreens
 
@@ -1985,6 +1995,45 @@
 
 - المفتاح الأساسي: `AttachmentID`
 - فهرس عادي: `DocType, DocID`
+- فهرس عادي: `CreatedAt`
+
+## MessageTemplates
+
+**قوالب الرسائل** – نص كل نوع من رسائل العملاء (docs/127) بالرموز {CUSTOMER} و{STORE} و{NUMBER} و{DATE} و{AMOUNT} و{BALANCE} و{CURRENCY}؛ يغيّره من يملك صلاحية الإعدادات.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **MessageKind** 🔑 | Short Text | 20 | ✔ |  | `In ("INVOICE","REMINDER","ORDER_READY")` |  | نوع الرسالة |
+| 2 | TemplateText | Short Text | 255 | ✔ |  |  |  | نص القالب |
+
+- المفتاح الأساسي: `MessageKind`
+- بيانات أساسية: 3 سجل
+
+## Messages
+
+**الرسائل** – رسالة نصية أو واتساب لعميل (docs/127): فاتورة بيع، أو تذكير بالسداد، أو جاهزية طلبية، أو رسالة حرة؛ تُضاف بانتظار الإرسال بنصها النهائي ورقم الجوال الدولي، ثم تُرسل عبر البوابة أو برابط محادثة واتساب، أو تفشل فتُعاد، أو تُلغى.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **MessageID** 🔑 | AutoNumber |  |  |  |  |  | رقم داخلي |
+| 2 | MessageKind | Short Text | 20 | ✔ |  | `In ("INVOICE","REMINDER","ORDER_READY","CUSTOM")` |  | نوع الرسالة |
+| 3 | Channel | Short Text | 10 | ✔ |  | `In ("SMS","WHATSAPP")` |  | القناة |
+| 4 | CustomerID | Number (Long) |  | ✔ |  |  | `Customers.CustomerID` | العميل |
+| 5 | DocID | Number (Long) |  |  |  |  |  | المستند – الفاتورة أو الطلبية؛ بدون علاقة (جدولان)؛ فارغ للتذكير والرسالة الحرة |
+| 6 | DocNumber | Short Text | 30 |  |  |  |  | رقم المستند |
+| 7 | Phone | Short Text | 20 | ✔ |  |  |  | رقم الجوال – أرقام فقط بمفتاح الدولة، مثل 9665xxxxxxxx |
+| 8 | MessageText | Long Text |  |  |  |  |  | نص الرسالة |
+| 9 | Status | Short Text | 10 | ✔ | `"PENDING"` | `In ("PENDING","SENT","FAILED","CANCELLED")` |  | الحالة |
+| 10 | Attempts | Number (Integer) |  | ✔ | `0` |  |  | محاولات الإرسال |
+| 11 | LastError | Short Text | 255 |  |  |  |  | آخر خطأ |
+| 12 | CreatedBy | Number (Long) |  | ✔ |  |  |  | أضافها – بدون علاقة: حد فهارس جدول الموظفين |
+| 13 | CreatedAt | Date/Time |  | ✔ | `Now()` |  |  | وقت الإضافة |
+| 14 | SentBy | Number (Long) |  |  |  |  |  | أرسلها |
+| 15 | SentAt | Date/Time |  |  |  |  |  | وقت الإرسال |
+
+- المفتاح الأساسي: `MessageID`
+- فهرس عادي: `Status`
+- فهرس عادي: `MessageKind, DocID`
 - فهرس عادي: `CreatedAt`
 
 ## SerialRepairs

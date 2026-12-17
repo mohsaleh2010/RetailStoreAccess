@@ -197,6 +197,7 @@ public static class ApiEndpoints
         HrApi.Map(secured);             // module 14 of docs/69 (docs/124)
         ApprovalApi.Map(secured);       // module 18 of docs/69 (docs/125)
         AttachmentsApi.Map(secured);    // module 17 of docs/69 (docs/126)
+        MessagesApi.Map(secured);       // module 16 of docs/69 (docs/127)
         VariantsApi.Map(secured);       // module 11 of docs/69 (docs/120)
         FiscalApi.Map(secured);
         VatApi.Map(secured);

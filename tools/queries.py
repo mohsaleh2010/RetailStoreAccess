@@ -13,6 +13,7 @@ Dialect rules (checked by tests/test_queries.py):
 
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
+import message_reference as MR
 
 
 @dataclass
@@ -51,6 +52,14 @@ def attachment_kind_name(col):
     from attachment_reference import KINDS
     out = f"'{KINDS[-1][1]}'"
     for code, caption, *_ in reversed(KINDS[:-1]):
+        out = f"IIf({col} = '{code}', '{caption}', {out})"
+    return out
+
+
+def message_name(col, pairs):
+    """The name of a code of the messages (docs/127): IIf over its pairs, the last one the default."""
+    out = f"'{pairs[-1][1]}'"
+    for code, caption in reversed(pairs[:-1]):
         out = f"IIf({col} = '{code}', '{caption}', {out})"
     return out
 
@@ -1784,6 +1793,22 @@ SELECT q.AttachmentID, q.DocType, q.DocTypeName, q.DocLabel, q.FileName, q.FileE
 FROM AttachmentListQuery AS q
 WHERE {period("q.CreatedAt")}
 ORDER BY q.CreatedAt, q.AttachmentID""", P),
+
+    # ============================================================= MESSAGES (docs/127)
+    Query("MessageListQuery", "رسائل العملاء: النوع والقناة والعميل والجوال والمستند والنص والحالة ومن أضافها وأرسلها (docs/127)", f"""
+SELECT m.MessageID, m.MessageKind, {message_name("m.MessageKind", MR.KINDS)} AS KindName, m.Channel,
+       {message_name("m.Channel", MR.CHANNELS)} AS ChannelName, m.CustomerID, c.CustomerName, m.DocID, m.DocNumber, m.Phone,
+       m.MessageText, m.Status, {message_name("m.Status", MR.STATUSES)} AS StatusName, m.Attempts, m.LastError,
+       m.CreatedBy, e.EmployeeName AS CreatorName, m.CreatedAt, m.SentAt
+FROM (Messages AS m INNER JOIN [@Customers] AS c ON m.CustomerID = c.CustomerID)
+     INNER JOIN Employees AS e ON m.CreatedBy = e.EmployeeID
+ORDER BY m.MessageID DESC"""),
+    Query("MessageReportQuery", "رسائل العملاء المضافة خلال فترة: النوع والقناة والعميل والجوال والمستند والحالة ووقت الإرسال (docs/127)", f"""
+SELECT q.MessageID, q.KindName, q.ChannelName, q.CustomerName, q.Phone, q.DocNumber, q.StatusName, q.Attempts, q.CreatorName,
+       q.CreatedAt, q.SentAt
+FROM MessageListQuery AS q
+WHERE {period("q.CreatedAt")}
+ORDER BY q.CreatedAt, q.MessageID""", P),
 
     # ============================================================= EXPENSES
     Query("ExpensesQuery", "المصروفات خلال فترة", f"""

@@ -14,6 +14,12 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "حذف مستوى الاعتماد المختار؟ الطلبات السابقة تبقى بمستوياتها", "Delete the chosen approval level? Earlier requests keep their levels"
+    LangAdd "حساب رئيسي أو معطّل: القيود على الحسابات الفرعية النشطة فقط", "A main or inactive account: entries go to active sub-accounts only"
+    LangAdd "صورة الزر في شاشة اللمس: مسار كامل أو اسم ملف في مجلد الصور", "Button picture on the touch screen: a full path or a file name in the pictures folder"
+    LangAdd "عدد الأرقام أكبر من قطع الصنف الباقية بلا أرقام في الفاتورة", "More serials than the pieces of the product left without serials on the invoice"
+    LangAdd "قائمة الدخل والميزانية العمومية من القيود، مع فترة المقارنة", "Income statement and balance sheet from the entries, with a comparison period"
+    LangAdd "لا يوجد برنامج تشغيل SQL Server (ODBC) على هذا الجهاز: ثبّت", "There is no SQL Server ODBC driver on this PC: install"
     LangAdd "لا يوجد جرد. اختر التصنيف (أو اتركه للكل) ثم اضغط «جرد جديد", "No count. Choose the category (or leave it for all), then click New count"
     LangAdd "نسخة من ملف البيانات بالتاريخ والوقت، والاستعادة عند الحاجة", "A copy of the data file with the date and time, and restoring it when needed"
     LangAdd "يوم كل موظف: حاضر بوقتي الحضور والانصراف، أو غائب، أو إجازة", "The day of each employee. Present with check-in and check-out, absent or on leave"
@@ -128,15 +134,15 @@ Private Sub D2_1()
     LangAdd "تاريخ المصروف في المستقبل. هل تريد الحفظ على أي حال", "The expense date is in the future. Do you want to save anyway"
     LangAdd "توجد شهادة محفوظة. هل تريد استبدالها بشهادة تجريبية", "A certificate is saved. Replace it with a test certificate"
     LangAdd "تُحذف المسودة فقط. ألغِ أمر الشراء المعتمد بدل حذفه", "Only a draft is deleted. Cancel an approved purchase order instead"
+End Sub
+
+Private Sub D2_2()
     LangAdd "تُحذف المسودة فقط. ألغِ ترحيل التحويل بالطريق أولًا", "Only a draft is deleted. Unpost the transfer in transit first"
     LangAdd "جهاز نقطة البيع المسجّل في بوابة مصلحة الضرائب (مصر", "The POS device registered on the Egyptian Tax Authority portal (Egypt"
     LangAdd "لأصل في القيد إعادة تقييم أو نقل بعده: احذفها أولًا", "An asset of the entry has a later revaluation or transfer: delete it first"
     LangAdd "لا تملك صلاحية الإضافة في شاشة ربط السداد بالفواتير", "You do not have the permission to add in the payment matching screen"
     LangAdd "لا يوجد سند. اختر النوع والمخزن والجهة ثم «سند جديد", "No voucher. Choose the type, the warehouse and the party, then New voucher"
     LangAdd "للأمر إذن استلام لم يُرحَّل. افتحه من «أذونات الأمر", "The order has a receipt note not posted. Open it from Order notes"
-End Sub
-
-Private Sub D2_2()
     LangAdd "للسيارة تحويل مسودة لم يُرسَل. أرسله أو احذفه أولًا", "The van has a draft transfer not sent. Send it or delete it first"
     LangAdd "لم تُعمل نسخة احتياطية اليوم. هل تريد عمل نسخة الآن", "No backup was made today. Do you want to make a backup now"
     LangAdd "منصة فاتورة ترد عند الإرسال، فلا حاجة لتحديث الحالة", "Fatoora answers when a document is sent, there is no status to refresh"
@@ -179,6 +185,7 @@ Private Sub D2_2()
     LangAdd "لا تملك صلاحية الحذف في شاشة ربط السداد بالفواتير", "You do not have the permission to delete in the payment matching screen"
     LangAdd "لا يمكن حذف هذا السجل لأنه مستخدم في عمليات سابقة", "This record cannot be deleted because it is used in earlier transactions"
     LangAdd "للأمر إذن استلام لم يُرحَّل. رحّله أو احذفه أولًا", "The order has a receipt note not posted. Post or delete it first"
+    LangAdd "لم تُضبط بوابة الرسائل النصية: من إعدادات الرسائل", "The SMS gateway is not set: see the message settings"
     LangAdd "مبيعات هذا المستخدم لعميل بلا مندوب تُنسب للمندوب", "The sales of this user to a customer without a sales rep go to the sales rep"
     LangAdd "من يصرف من كل صندوق ويصفّيه ويستلم التحويلات إليه", "Who pays from each box, closes it and receives the transfers to it"
     LangAdd "ونسب التأمينات، والفاتورة الإلكترونية لهذه الدولة", "the social insurance rates and the e-invoicing of this country"
@@ -250,6 +257,9 @@ Private Sub D2_2()
     LangAdd "اختر نوع الإذن: تسليم لعميل أو استلام من مورد", "Choose the note type: delivery to a customer or receipt from a supplier"
     LangAdd "اكتب كمية التسوية: موجبة للزيادة وسالبة للنقص", "Enter the adjustment quantity: positive to add, negative to remove"
     LangAdd "الباقي من الفاتورة بعد ما رُبط بها ومرتجعاتها", "What remains of the invoice after what was linked to it and its returns"
+End Sub
+
+Private Sub D2_3()
     LangAdd "التقارير المحاسبية تحتاج صلاحية «قيود اليومية", "The accounting reports need the permission Journal entries"
     LangAdd "الحد الأدنى لأجر الاشتراك أكبر من الحد الأعلى", "The minimum insured wage is above the maximum"
     LangAdd "المبيعات المحلية الخاضعة للضريبة بالسعر العام", "Local sales taxed at the general rate"
@@ -257,9 +267,6 @@ Private Sub D2_2()
     LangAdd "الواردات من السلع (المسددة ضريبتها في الجمارك", "Imported goods (VAT paid at customs"
     LangAdd "باركود الميزان: يقرؤه البيع في Access وبرنامج", "Scale barcodes: read by the sale in Access and the"
     LangAdd "برنامج التوقيع (فلاشة التوقيع) في إعداد الربط", "Signing program (USB token) in the connection setup"
-End Sub
-
-Private Sub D2_3()
     LangAdd "بعد الحفظ عيّن كلمة المرور من زر «كلمة المرور", "After saving, set the password with the button Password"
     LangAdd "رصيد الحساب في البنك عند بدء استخدام البرنامج", "The account balance in the bank when the program is first used"
     LangAdd "رُحِّلت تكاليف الاستيراد ووُزِّعت على الأصناف", "The landed costs were posted and spread over the items"
@@ -273,6 +280,7 @@ Private Sub D2_3()
     LangAdd "للعمل في الدولة الأخرى ابدأ ملف بيانات جديدًا", "To work in the other country start a new data file"
     LangAdd "أضف تكاليف الشحن أو الجمارك أو التخليص أولًا", "Add the freight, customs or clearance charges first"
     LangAdd "أضف صنفًا واحدًا على الأقل إلى قائمة الطباعة", "Add at least one item to the print list"
+    LangAdd "إضافة تذكير بالسداد لكل عميل عليه رصيد مستحق", "Add a payment reminder for every customer with a balance due"
     LangAdd "احذف قيود الإهلاك من شهر إعادة التقييم أولًا", "delete the depreciation entries from the month of the revaluation first"
     LangAdd "الأرقام التسلسلية: رقم في كل سطر (أو بالماسح", "Serial numbers: one per line (or by scanner"
     LangAdd "الأقساط الباقية: المتأخرة والمستحقة والقادمة", "Instalments left: late, due and coming"
@@ -282,6 +290,7 @@ Private Sub D2_3()
     LangAdd "تحتاج متابعة (بانتظار الإرسال، مرفوضة، تحذير", "Need follow-up (waiting, rejected, warning"
     LangAdd "تصدر الفاتورة من إذن مُرحَّل لم تصدر فاتورته", "The invoice is made from a posted note not yet invoiced"
     LangAdd "تعود للمسودة الطلبية المعتمدة أو قيد التجهيز", "Only an approved order or one being prepared goes back to draft"
+    LangAdd "توجد رسالة مثلها للعميل نفسه بانتظار الإرسال", "The same message to this customer is already waiting to be sent"
     LangAdd "سطر في الإذن لا يطابق صنف سطره في أمر الشراء", "A note line does not match the product of its purchase order line"
     LangAdd "طُبِّق السعر على الموديل وكل مقاساته وألوانه", "The price was applied to the model and all its sizes and colours"
     LangAdd "عمليات الدفاتر غير المطابقة (حتى تاريخ الكشف", "Book transactions not matched (up to the statement date"
@@ -351,15 +360,4 @@ Private Sub D2_3()
     LangAdd "نسبة من الفاتورة بعد خصومات الأسطر والعروض", "A percent of the invoice after the line and promotion discounts"
     LangAdd "يوجد حقل مطلوب فارغ. أكمل البيانات ثم احفظ", "A required field is empty. Complete the data, then save"
     LangAdd "يُسجَّل إهلاك الشهر في آخر يوم منه أو بعده", "The depreciation of a month is recorded on its last day or later"
-    LangAdd "إجمالي فاتورة البيع لا يساوي مجموع أسطرها", "The sales invoice total does not equal the sum of its lines"
-    LangAdd "إلغاء التحويل يعيد المبلغ للصندوق المرسِل", "cancelling a transfer returns the amount to the sending box"
-    LangAdd "اختر الحساب الرئيسي الذي يتبعه هذا الحساب", "Choose the main account this account belongs to"
-    LangAdd "اعتماد أمر الشراء؟ تُحسب كمياته تحت الطلب", "Approve the purchase order? Its quantities count as on order"
-    LangAdd "اكتب المبالغ، أو انسخها من فعلي سنة سابقة", "Type the amounts, or copy them from the actuals of a previous year"
-    LangAdd "اكتب المبلغ المستلم أو اختر مبلغًا جاهزًا", "Type the amount received or choose a ready amount"
-    LangAdd "اكتب ثمن البيع، أو اختر «استبعاد بدون ثمن", "Type the sale price, or choose Disposal without a price"
-    LangAdd "السطر يكون مدينًا أو دائنًا، وليس الاثنين", "A line is debit or credit, not both"
-    LangAdd "القيد سطران على الأقل: طرف مدين وطرف دائن", "An entry has at least two lines: a debit side and a credit side"
-    LangAdd "الكمية في الإذن أكبر من الباقي في الطلبية", "The note quantity is more than what is left of the order"
-    LangAdd "المبلغ أكبر من تحصيلات مدى التي لم تُسوَّ", "The amount is more than the Mada collections not yet settled"
 End Sub

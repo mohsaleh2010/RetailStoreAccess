@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 4290
+Private Const ENTRY_COUNT As Long = 4359
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean
@@ -239,13 +239,13 @@ Public Function TestLang() As Boolean
     CheckLang MSG_RTL = 0 And UiAlign(1) = 3 And UiAlign(3) = 1 And UiAlign(2) = 2, "English: left to right", _
               passed, failed, report
     CheckLang Tr(12) = 12 And Tr("ABC") = "ABC", "Tr leaves numbers and Latin text", passed, failed, report
-    CheckLang Tr("ExpenseTypes,ExpenseTypeID,ExpenseTypeName,ExpenseTypeNameEn,50,أنواع المصروفات;Accounts,AccountCode,AccountName,AccountNameEn,100,دليل الحسابات (شجرة الحسابات);PaymentMethods,PaymentMethodID,MethodName,MethodNameEn,50,طرق الدفع;Roles,RoleID,RoleName,RoleNameEn,50,الأدوار") = "ExpenseTypes,ExpenseTypeID,ExpenseTypeName,ExpenseTypeNameEn,50,Expense types;Accounts,AccountCode,AccountName,AccountNameEn,100,Chart of accounts (account tree);PaymentMethods,PaymentMethodID,MethodName,MethodNameEn,50,Payment methods;Roles,RoleID,RoleName,RoleNameEn,50,Roles", "Tr sample 1", passed, failed, report
-    CheckLang Tr("إجمالي ضريبة القيمة المضافة المستحقة عن الفترة الحالية") = "Total VAT due for the current period", "Tr sample 2", passed, failed, report
-    CheckLang Tr("الاسم بالعربية") = "Arabic name", "Tr sample 3", passed, failed, report
-    CheckLang Tr("المبيعات للمواطنين (الخدمات الصحية الخاصة والتعليم الأهلي والمسكن الأول)") = "Sales to citizens (private health care, private education and first home)", "Tr sample 4", passed, failed, report
-    CheckLang Tr("تعذّر تشغيل OpenSSL: ") = "Could not run OpenSSL: ", "Tr sample 5", passed, failed, report
-    CheckLang Tr("سحب نقدية من البنك") = "Cash withdrawal from the bank", "Tr sample 6", passed, failed, report
-    CheckLang Tr("لا يمكنك تعطيل حسابك وأنت مسجل الدخول به.") = "You cannot deactivate your own account while logged in with it.", "Tr sample 7", passed, failed, report
+    CheckLang Tr("FREIGHT;شحن;CUSTOMS;جمارك;CLEARANCE;تخليص;INSURANCE;تأمين;OTHER;أخرى") = "FREIGHT;Freight;CUSTOMS;Customs;CLEARANCE;Clearance;INSURANCE;Insurance;OTHER;Other", "Tr sample 1", passed, failed, report
+    CheckLang Tr("إجمالي ضريبة المدخلات") = "Total input VAT", "Tr sample 2", passed, failed, report
+    CheckLang Tr("الاستلام يضيف الأرقام للصنف في المخزون، والربط يجعلها مباعة لعميل الفاتورة ويبدأ ضمانها من تاريخها بمدة ضمان الصنف. عدد الأرقام لا يزيد على قطع الصنف في الفاتورة.") = "Receiving adds the serials to the product in stock, linking sells them to the customer of the invoice and starts their warranty on its date for the warranty of the product. The serials never pass the pieces of the product on the invoice.", "Tr sample 3", passed, failed, report
+    CheckLang Tr("المبيعات المعفاة") = "Exempt sales", "Tr sample 4", passed, failed, report
+    CheckLang Tr("تعذّر تحديث الحالة: ") = "Could not refresh the status: ", "Tr sample 5", passed, failed, report
+    CheckLang Tr("سطر في الإذن لا يطابق سطرًا في أمر الشراء.") = "A note line does not match a line of the purchase order.", "Tr sample 6", passed, failed, report
+    CheckLang Tr("لا يمكنك تغيير صلاحياتك بنفسك.") = "You cannot change your own permissions.", "Tr sample 7", passed, failed, report
     CheckLang Tr("TEST و 12.50: وية") = "TEST and 12.50: وية", "Tr sample 8", passed, failed, report
     UseLanguage "AR"
     CheckLang MSG_RTL = &H180000 And UiAlign(1) = 1 And Tr("رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA بجانب البرنامج. بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية. للتجربة بلا هيئة: «شهادة تجريبية» ثم «ملف XML لفاتورة") = "رمز التحقق من بوابة فاتورة (في البيئة التجريبية أي رقم مثل 123345). الخطوة 1 تنشئ مفتاحًا جديدًا في مجلد ZATCA بجانب البرنامج. بعد الخطوة 3 فعّل الإرسال من شاشة الفاتورة الإلكترونية. للتجربة بلا هيئة: «شهادة تجريبية» ثم «ملف XML لفاتورة", "العربية: من اليمين ولا ترجمة", _

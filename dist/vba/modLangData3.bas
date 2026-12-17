@@ -15,6 +15,18 @@ Public Sub LangData3()
 End Sub
 
 Private Sub D3_1()
+    LangAdd "ÅÌãÇáí İÇÊæÑÉ ÇáÈíÚ áÇ íÓÇæí ãÌãæÚ ÃÓØÑåÇ", "The sales invoice total does not equal the sum of its lines"
+    LangAdd "ÅáÛÇÁ ÇáÊÍæíá íÚíÏ ÇáãÈáÛ ááÕäÏæŞ ÇáãÑÓöá", "cancelling a transfer returns the amount to the sending box"
+    LangAdd "ÇÎÊÑ ÇáÍÓÇÈ ÇáÑÆíÓí ÇáĞí íÊÈÚå åĞÇ ÇáÍÓÇÈ", "Choose the main account this account belongs to"
+    LangAdd "ÇÎÊÑ ØÑíŞÉ æÇÊÓÇÈ: ÑÇÈØ ÇáãÍÇÏËÉ Ãæ ÈæÇÈÉ", "Choose the WhatsApp method: chat link or gateway"
+    LangAdd "ÇÚÊãÇÏ ÃãÑ ÇáÔÑÇÁ¿ ÊõÍÓÈ ßãíÇÊå ÊÍÊ ÇáØáÈ", "Approve the purchase order? Its quantities count as on order"
+    LangAdd "ÇßÊÈ ÇáãÈÇáÛ¡ Ãæ ÇäÓÎåÇ ãä İÚáí ÓäÉ ÓÇÈŞÉ", "Type the amounts, or copy them from the actuals of a previous year"
+    LangAdd "ÇßÊÈ ÇáãÈáÛ ÇáãÓÊáã Ãæ ÇÎÊÑ ãÈáÛğÇ ÌÇåÒğÇ", "Type the amount received or choose a ready amount"
+    LangAdd "ÇßÊÈ Ëãä ÇáÈíÚ¡ Ãæ ÇÎÊÑ «ÇÓÊÈÚÇÏ ÈÏæä Ëãä", "Type the sale price, or choose Disposal without a price"
+    LangAdd "ÇáÓØÑ íßæä ãÏíäğÇ Ãæ ÏÇÆäğÇ¡ æáíÓ ÇáÇËäíä", "A line is debit or credit, not both"
+    LangAdd "ÇáŞíÏ ÓØÑÇä Úáì ÇáÃŞá: ØÑİ ãÏíä æØÑİ ÏÇÆä", "An entry has at least two lines: a debit side and a credit side"
+    LangAdd "ÇáßãíÉ İí ÇáÅĞä ÃßÈÑ ãä ÇáÈÇŞí İí ÇáØáÈíÉ", "The note quantity is more than what is left of the order"
+    LangAdd "ÇáãÈáÛ ÃßÈÑ ãä ÊÍÕíáÇÊ ãÏì ÇáÊí áã ÊõÓæóø", "The amount is more than the Mada collections not yet settled"
     LangAdd "ÇáãæÇÒäÉ áÍÓÇÈÇÊ ÇáÅíÑÇÏÇÊ æÇáãÕÑæİÇÊ İŞØ", "The budget is for revenue and expense accounts only"
     LangAdd "ÈÃßËÑ ãä ÇáãÊæİÑ íÍÊÇÌ ãæÇİŞÉ ãÏíÑ ÇáäÙÇã", "more than the available quantity needs the approval of the system administrator"
     LangAdd "Êã ÖÈØ æÖÚ ÇáÊØæíÑ: ßá ÃÏæÇÊ Access ÙÇåÑÉ", "Developer mode is set: all the Access tools are shown"
@@ -32,6 +44,7 @@ Private Sub D3_1()
     LangAdd "áÇ ÊæÌÏ ãäÊÌÇÊ äÔØÉ ááÌÑÏ İí åĞÇ ÇáÇÎÊíÇÑ", "There are no active products to count in this choice"
     LangAdd "ááÃÕá ÅÚÇÏÉ ÊŞííã ÈÚÏ ÇáäŞá: ÇÍĞİåÇ ÃæáğÇ", "The asset has a revaluation after the transfer: delete it first"
     LangAdd "ááÊÕÍíÍ ÇÍĞİ ŞíæÏ ÇáÅåáÇß ÈÏÁğÇ ãä ÇáÃÎíÑ", "To correct, delete the depreciation entries starting from the last"
+    LangAdd "áã ÊõÖÈØ ÈæÇÈÉ æÇÊÓÇÈ: ãä ÅÚÏÇÏÇÊ ÇáÑÓÇÆá", "The WhatsApp gateway is not set: see the message settings"
     LangAdd "áã íÊã ÇáÚËæÑ Úáì ãäÊÌ ÈÇáÈÇÑßæÏ Ãæ ÇáßæÏ", "No product was found with the barcode or the code"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÃĞæäÇÊ ÇáÊÓáíã æÇáÇÓÊáÇã", "You do not have the delivery and receipt notes permission"
     LangAdd "ãáİ ÇáãİÊÇÍ ÇáÎÇÕ ÛíÑ ãÍÏÏ İí ÅÚÏÇÏ ÇáÑÈØ", "The private key file is not set in the connection setup"
@@ -80,6 +93,7 @@ Private Sub D3_1()
     LangAdd "ÃÑÕÏÉ Ãæá ÇáãÏÉ (İí ÈÏÇíÉ ÊÇÑíÎ ÇáÈÏÇíÉ", "Opening balances (at the start of the start date"
     LangAdd "ÅÚÇÏÉ ÇáØáÈíÉ áãÓæÏÉ¿ íõáÛì ÍÌÒ ßãíÇÊåÇ", "Return the order to draft? Its quantities are no longer reserved"
     LangAdd "ÇÎÊÑ Ãíä ÇÓÊõáã Ëãä ÇáÈíÚ (Èäß Ãæ ÕäÏæŞ", "Choose where the sale price was received (bank or box"
+    LangAdd "ÇÎÊÑ ŞäÇÉ ÇáÅÑÓÇá: ÑÓÇáÉ äÕíÉ Ãæ æÇÊÓÇÈ", "Choose the channel: SMS or WhatsApp"
     LangAdd "ÇÔÊÑö æÇÍÕá: ßãíÉ ÇáÔÑÇÁ ÈÇáæÍÏÉ ÇáÕÛÑì", "Buy and get: the quantity bought in the smallest unit"
     LangAdd "ÇáÃÕäÇİ ÇáãÍÌæÒÉ ááØáÈíÇÊ æÇáãÊÇÍ ááÈíÚ", "Stock reserved for orders and free to sell"
     LangAdd "ÇáãÈíÚÇÊ ÇáÎÇÖÚÉ ááÖÑíÈÉ (ÈÚÏ ÇáãÑÊÌÚÇÊ", "Taxable sales (after returns"
@@ -121,6 +135,9 @@ Private Sub D3_1()
     LangAdd "ÇáÌÑÏ ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå Ãæ ÅáÛÇÄå", "The count does not exist or was posted or cancelled"
     LangAdd "ÇáÑÕíÏ ÇáÏÇÆä ÇáãÑÍóøá ãä ÇáÔåÑ ÇáÓÇÈŞ", "Credit balance carried from the previous month"
     LangAdd "ÇáÑÕíÏ ÕİÑ¡ ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ ãÊæÇÒäÉ", "the balance is zero, the opening balances are balanced"
+End Sub
+
+Private Sub D3_2()
     LangAdd "ÇáÔåÇÏÉ ÇáÊÌÑíÈíÉ ááÈíÆÉ ÇáÊÌÑíÈíÉ İŞØ", "The test certificate is for the test environment only"
     LangAdd "ÇáßãíÉ ÇáãÑÊÌÚÉ ÃßÈÑ ãä ÇáßãíÉ ÇáãÈÇÚÉ", "The returned quantity is more than the quantity sold"
     LangAdd "ÇáßãíÉ ÇáãÑÊÌÚÉ ÃßÈÑ ãä ÇáãÊÇÍ ááÅÑÌÇÚ", "The returned quantity is more than what can be returned"
@@ -135,9 +152,6 @@ Private Sub D3_1()
     LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ ÓØÑğÇ İí ÇáØáÈíÉ", "A note line does not match a line of the order"
     LangAdd "ÓØÑ áÇ íäÊãí Åáì İÇÊæÑÉ ÇáÔÑÇÁ ÇáÃÕáíÉ", "A line that does not belong to the original purchase invoice"
     LangAdd "ÓÚÑ ÇáÍÈÉ İí ÇáŞÇÆãÉ íÌÚá ÓÚÑ ÇáßÑÊæäÉ", "A piece price in the list makes the carton price"
-End Sub
-
-Private Sub D3_2()
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÍĞİ İí ÔÇÔÉ ÇáÊÔÛíáÇÊ", "You may not delete on the batches screen"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÓÌíá ãÑÊÌÚÇÊ ÇáãÔÊÑíÇÊ", "You do not have the permission to record purchase returns"
     LangAdd "áÇ íõÍĞİ ÑŞã ãÈÇÚ: ÃÑÌÚå ááãÎÒæä ÃæáğÇ", "A sold serial cannot be deleted: put it back in stock first"
@@ -244,6 +258,9 @@ Private Sub D3_2()
     LangAdd "ÌÏæá: ÇäŞá ÇáÈíÇäÇÊ Ëã ØÇÈŞåÇ ÃæáğÇ", "tables: transfer the data then compare it first"
     LangAdd "ÍĞİ Çáãßæøä ÇáãÎÊÇÑ ãä ãßæäÇÊ ÇáÕäİ", "Remove the selected component from the product components"
     LangAdd "ÍĞİ ãÓæÏÉ ÊßÇáíİ ÇáÇÓÊíÑÇÏ ÇáãÎÊÇÑÉ", "Delete the selected landed cost draft"
+End Sub
+
+Private Sub D3_3()
     LangAdd "ÍÓÇÈ ÑÆíÓí: íÔãá ßá ÍÓÇÈÇÊå ÇáÊÇÈÚÉ", "Main account: includes all its sub-accounts"
     LangAdd "ÑÈØ ÇáÈÑäÇãÌ Úáì åĞÇ ÇáÌåÇÒ ÈÇáÎÇÏã", "Link the program on this PC to the server"
     LangAdd "ÑÕíÏ ÇáÕäÏæŞ íõÏÎá İí ŞÓã «ÇáÕäÇÏíŞ", "The balance of a cash box is entered in the Cash boxes part"
@@ -258,9 +275,6 @@ Private Sub D3_2()
     LangAdd "ãÈÇáÛ ÇáÑÇÊÈ æÇáÈÏáÇÊ áÇ Êßæä ÓÇáÈÉ", "The salary and allowances cannot be negative"
     LangAdd "ãÈáÛ ÇáäŞØÉ íÌÈ Ãä íßæä ÃßÈÑ ãä ÕİÑ", "The amount of a point must be above zero"
     LangAdd "ãÓÊÍŞÉ ÎáÇá 7 ÃíÇã Ãæ İÇÊ ÇÓÊÍŞÇŞåÇ", "Due within 7 days or overdue"
-End Sub
-
-Private Sub D3_3()
     LangAdd "åĞÇ ÇáãÓÊæì ãÚÑøİ áåĞÇ ÇáäæÚ ãä ŞÈá", "This level is already defined for this type"
     LangAdd "ÃãÑ ÇáÊÌãíÚ ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå", "The assembly order does not exist or was posted"
     LangAdd "Ãæ ãÈáÛ ËÇÈÊ (áÇ íÒíÏ Úáì ÇáİÇÊæÑÉ", "or a fixed amount (never more than the invoice"
@@ -319,6 +333,7 @@ Private Sub D3_3()
     LangAdd "ÇáÈÑäÇãÌ ÛíÑ ãİÚøá Úáì åĞÇ ÇáÌåÇÒ", "The program is not activated on this computer"
     LangAdd "ÇáÈäß ÇáÇİÊÑÇÖí ááÊÍæíáÇÊ ÇáÈäßíÉ", "Default bank for bank transfers"
     LangAdd "ÇáÊÍæíá Åáíå íÍÊÇÌ ÊÃßíÏ ÇáÇÓÊáÇã", "Transfers to it need a confirmed receipt"
+    LangAdd "ÇáİÇÊæÑÉ æÇáÊĞßíÑ æÌÇåÒíÉ ÇáØáÈíÉ", "Invoice, reminder and order ready"
     LangAdd "ÇáßãíÉ æÇáÊßáİÉ áÇ ÊßæäÇä ÓÇáÈÊíä", "The quantity and the cost cannot be negative"
     LangAdd "ÇáãİÊÇÍ ÇáãÔÊÑß (Åä ÃÚØÊå ÇáãÕáÍÉ", "Pre-shared key (if given by the Tax Authority"
     LangAdd "ÇáäŞÇØ æÇáßæÈæäÇÊ æÈØÇŞÇÊ ÇáåÏÇíÇ", "Points, coupons and gift cards"
@@ -332,6 +347,7 @@ Private Sub D3_3()
     LangAdd "Íæøá ÇáÚÑÖ Åáì İÇÊæÑÉ ÈÏá ÇáØáÈíÉ", "Turn the quotation into an invoice instead of an order"
     LangAdd "ÎÕã ÇáÛíÇÈ ÃßÈÑ ãä ÇáÃÓÇÓí æÇáÓßä", "The absence deduction is more than the basic and housing"
     LangAdd "ÑÍøáå Ãæ ÃáÛå ŞÈá ÈÏÁ ÌÑÏ ÌÏíÏ áå", "Post or cancel it before starting a new count for it"
+    LangAdd "ÑÓÇÆá ÇáÚãáÇÁ SMS ææÇÊÓÇÈ æÍÇáÊåÇ", "Customer SMS and WhatsApp messages and their status"
     LangAdd "ÑŞãäÇ (PUR-) Ãæ ÑŞã İÇÊæÑÉ ÇáãæÑÏ", "Our number (PUR-) or the supplier invoice number"
     LangAdd "ÓÈÈ ÇáÊÚÏíá (ÇáäŞÇØ ÈÇáÓÇáÈ ááÎÕã", "Reason of the adjustment (negative points to take off"
     LangAdd "ÓØÑ áÇ íäÊãí Åáì ÇáİÇÊæÑÉ ÇáÃÕáíÉ", "A line that does not belong to the original invoice"
@@ -365,9 +381,13 @@ Private Sub D3_3()
     LangAdd "Êã ÅáÛÇÁ ÇáÍİÙ: ÇáßãíÉ ÛíÑ ßÇİíÉ", "Saving was cancelled: the quantity is not enough"
     LangAdd "Êã ÊİÚíá ÇáÈÑäÇãÌ Úáì åĞÇ ÇáÌåÇÒ", "The program was activated on this computer"
     LangAdd "Êã äÓÎ ÑŞã ÇáÌåÇÒ. ÃÑÓáå ááãÈÑãÌ", "The computer number was copied. Send it to the developer"
+End Sub
+
+Private Sub D3_4()
     LangAdd "ÊõäÓÈ áå İæÇÊíÑ ÇáÚãíá æÊÍÕíáÇÊå", "The invoices and collections of the customer are credited to him"
     LangAdd "ÍÕøá ÇáãÊÃÎÑ ÃæáğÇ¡ Ãæ ÈöÚ äŞÏğÇ", "Collect the overdue amount first, or sell for cash"
     LangAdd "ÑÇÌÚåÇ æÚÏøá ãÇ íáÒã Ëã ÇÖÛØ ÍİÙ", "Review them, correct what is needed, then press Save"
+    LangAdd "ÑŞã ÌæÇá ÇáÚãíá ÛíÑ ÕÍíÍ Ãæ İÇÑÛ", "The customer mobile number is wrong or empty"
     LangAdd "ÚÑÖ ÇáÓÚÑ ÛíÑ ãæÌæÏ Ãæ ÈáÇ ÃÕäÇİ", "The quotation does not exist or has no products"
     LangAdd "İÇÊæÑÉ ÇáÔÑÇÁ ÇáÃÕáíÉ ÛíÑ ãæÌæÏÉ", "The original purchase invoice does not exist"
     LangAdd "ŞÓØ ãÊÃÎÑ Úáì ÇáÚãáÇÁ áã íõÓÏóøÏ", "late instalments of the customers not paid"
@@ -381,9 +401,6 @@ Private Sub D3_3()
     LangAdd "áÇ íõÓÌóøá Ôíß Úáì ÇáÚãíá ÇáäŞÏí", "No cheque is recorded on the cash customer"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÇáãæÇÑÏ ÇáÈÔÑíÉ", "You do not have the human resources permission"
     LangAdd "ãÕÑæİ ãÊßÑÑ ãÓÊÍŞ (ÅíÌÇÑ¡ ßåÑÈÇÁ", "Recurring expense due (rent, electricity"
-End Sub
-
-Private Sub D3_4()
     LangAdd "ãáÁ ßá ÃÔåÑ ÇáãæÇÒäÉ ãä İÚáí ÓäÉ", "Fill every month of the budget from the actuals of a year"
     LangAdd "ãáİÇÊ ÇáãÓÊäÏÇÊ æÇáÚŞæÏ æÇáÔíßÇÊ", "Files of documents, contracts and cheques"
     LangAdd "ãæÌæÏ ŞÈá ÇáÈÑäÇãÌ (ÑÕíÏ ÇİÊÊÇÍí", "Owned before the program (opening balance"
@@ -449,26 +466,4 @@ Private Sub D3_4()
     LangAdd "ÇÎÊÑ ÇáÍÓÇÈ İí ßá ÓØÑ İíå ãÈáÛ", "Choose the account in every line with an amount"
     LangAdd "ÇÎÊÑ ÇáÎÒíäÉ ÇáÊí ÊÓÊáã ÇáãÈáÛ", "Choose the treasury that receives the amount"
     LangAdd "ÇÎÊÑ ÇáãæÙİ áÚÑÖ æËÇÆŞå æÚŞæÏå", "Choose the employee to show his documents and contracts"
-    LangAdd "ÇÎÊÑ ÏİÚ ÇáİÇÊæÑÉ: äŞÏí Ãæ ÂÌá", "Choose the invoice payment: cash or credit"
-    LangAdd "ÇÎÊÑ ÑŞãğÇ ÊÓáÓáíğÇ ãä ÇáŞÇÆãÉ", "Choose a serial number from the list"
-    LangAdd "ÇßÊÈ ÇáÍÏ ÇáÃÏäì áÃÌÑ ÇáÇÔÊÑÇß", "Type the minimum insured wage"
-    LangAdd "ÇáÈÑäÇãÌ (ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ", "Program (e-invoice"
-    LangAdd "ÇáÊÍæíá ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå", "The transfer does not exist or is already posted"
-    LangAdd "ÇáÍÓÇÈ ÇáãŞÇÈá (ÇáÍÑßÇÊ ÇáÃÎÑì", "Contra account (other moves"
-    LangAdd "ÇáÎÒíäÉ æÇáÕäÇÏíŞ (ÇáÑÕíÏ ÇáÂä", "Treasury and boxes (balance now"
-    LangAdd "ÇáÓäÏ æÇáİÇÊæÑÉ áØÑİíä ãÎÊáİíä", "The voucher and the invoice belong to different parties"
-    LangAdd "ÇáÔÇÔÉ ÇáÊí íİÊÍåÇ ÒÑ ÇáãÈíÚÇÊ", "The screen opened by the Sales button"
-    LangAdd "ÇáÚÑÖ ÛíÑ ãæÌæÏ Ãæ ÑİÖå ÇáÚãíá", "The quotation does not exist or the customer rejected it"
-    LangAdd "ÇáÚãíá ãÏíä ááãÍá (Úáíå)¡ ÓÇáÈ", "the customer owes the shop (debit), negative"
-    LangAdd "ÇáŞÑÇÑ İí åĞÇ ÇáãÓÊæì áÏæÑ ÂÎÑ", "The decision at this level belongs to another role"
-    LangAdd "ÇáßãíÉ íÌÈ Ãä Êßæä ÃßÈÑ ãä ÕİÑ", "The quantity must be greater than zero"
-    LangAdd "ÇáãÈáÛ ÃßÈÑ ãä ÑÕíÏ Óáİ ÇáãæÙİ", "The amount is more than the advance balance of the employee"
-    LangAdd "ÇáãÈáÛ íÌÈ Ãä íßæä ÃßÈÑ ãä ÕİÑ", "The amount must be greater than zero"
-    LangAdd "ÇáãÈíÚÇÊ ÇáÔåÑíÉ (ÂÎÑ 12 ÔåÑğÇ", "Monthly sales (last 12 months"
-    LangAdd "ÇáãÈíÚÇÊ ÇáÔåÑíÉ: ÂÎÑ 12 ÔåÑğÇ", "Monthly sales: last 12 months"
-    LangAdd "ÇáãÈíÚÇÊ ÇáíæãíÉ: ÂÎÑ 30 íæãğÇ", "Daily sales: last 30 days"
-    LangAdd "ÇáãÑİŞÇÊ ÇáãÖÇİÉ Úáì ÇáãÓÊäÏÇÊ", "Attachments added to the documents"
-    LangAdd "ÇáãÓÊäÏ ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå", "The document does not exist or is already posted"
-    LangAdd "ÇáãÓíÑ ãÕÑæİ: ÃáÛö ÇáÕÑİ ÃæáğÇ", "The run is paid: cancel the payment first"
-    LangAdd "ÇáãÔÊÑíÇÊ ÇáãÚİÇÉ æÛíÑ ÇáÎÇÖÚÉ", "Exempt and non-taxable purchases"
 End Sub

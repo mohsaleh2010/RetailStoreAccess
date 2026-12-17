@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  122 tables, 1559 fields, 199 indexes, 263 relationships, 512 seed rows
+  124 tables, 1584 fields, 202 indexes, 264 relationships, 519 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -114,6 +114,14 @@ IF OBJECT_ID(N'dbo.Settings', N'U') IS NULL
         [HrAlertDays] SMALLINT NOT NULL CONSTRAINT [DF_Settings_HrAlertDays] DEFAULT (30),
         [HrSelfAttendance] BIT NOT NULL CONSTRAINT [DF_Settings_HrSelfAttendance] DEFAULT (1),
         [AttachMaxKB] INT NOT NULL CONSTRAINT [DF_Settings_AttachMaxKB] DEFAULT (2048),
+        [MsgSmsUrl] NVARCHAR(255) NULL,
+        [MsgSmsBody] NVARCHAR(255) NULL,
+        [MsgSmsToken] NVARCHAR(255) NULL,
+        [MsgSmsSender] NVARCHAR(30) NULL,
+        [MsgWaMode] NVARCHAR(10) NOT NULL CONSTRAINT [DF_Settings_MsgWaMode] DEFAULT (N'LINK'),
+        [MsgWaUrl] NVARCHAR(255) NULL,
+        [MsgWaBody] NVARCHAR(255) NULL,
+        [MsgWaToken] NVARCHAR(255) NULL,
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_Settings] PRIMARY KEY ([SettingID])
     );
@@ -1437,6 +1445,33 @@ IF OBJECT_ID(N'dbo.Attachments', N'U') IS NULL
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_Attachments] PRIMARY KEY ([AttachmentID])
     );
+IF OBJECT_ID(N'dbo.MessageTemplates', N'U') IS NULL
+    CREATE TABLE [dbo].[MessageTemplates] (
+        [MessageKind] NVARCHAR(20) NOT NULL,
+        [TemplateText] NVARCHAR(255) NOT NULL,
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_MessageTemplates] PRIMARY KEY ([MessageKind])
+    );
+IF OBJECT_ID(N'dbo.Messages', N'U') IS NULL
+    CREATE TABLE [dbo].[Messages] (
+        [MessageID] INT IDENTITY(1,1) NOT NULL,
+        [MessageKind] NVARCHAR(20) NOT NULL,
+        [Channel] NVARCHAR(10) NOT NULL,
+        [CustomerID] INT NOT NULL,
+        [DocID] INT NULL,
+        [DocNumber] NVARCHAR(30) NULL,
+        [Phone] NVARCHAR(20) NOT NULL,
+        [MessageText] NVARCHAR(MAX) NULL,
+        [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_Messages_Status] DEFAULT (N'PENDING'),
+        [Attempts] SMALLINT NOT NULL CONSTRAINT [DF_Messages_Attempts] DEFAULT (0),
+        [LastError] NVARCHAR(255) NULL,
+        [CreatedBy] INT NOT NULL,
+        [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_Messages_CreatedAt] DEFAULT (GETDATE()),
+        [SentBy] INT NULL,
+        [SentAt] DATETIME NULL,
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_Messages] PRIMARY KEY ([MessageID])
+    );
 IF OBJECT_ID(N'dbo.SerialRepairs', N'U') IS NULL
     CREATE TABLE [dbo].[SerialRepairs] (
         [RepairID] INT IDENTITY(1,1) NOT NULL,
@@ -2375,6 +2410,22 @@ IF COL_LENGTH(N'dbo.Settings', N'HrSelfAttendance') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [HrSelfAttendance] BIT NOT NULL CONSTRAINT [DF_Settings_HrSelfAttendance] DEFAULT (1);
 IF COL_LENGTH(N'dbo.Settings', N'AttachMaxKB') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [AttachMaxKB] INT NOT NULL CONSTRAINT [DF_Settings_AttachMaxKB] DEFAULT (2048);
+IF COL_LENGTH(N'dbo.Settings', N'MsgSmsUrl') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [MsgSmsUrl] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.Settings', N'MsgSmsBody') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [MsgSmsBody] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.Settings', N'MsgSmsToken') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [MsgSmsToken] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.Settings', N'MsgSmsSender') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [MsgSmsSender] NVARCHAR(30) NULL;
+IF COL_LENGTH(N'dbo.Settings', N'MsgWaMode') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [MsgWaMode] NVARCHAR(10) NOT NULL CONSTRAINT [DF_Settings_MsgWaMode] DEFAULT (N'LINK');
+IF COL_LENGTH(N'dbo.Settings', N'MsgWaUrl') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [MsgWaUrl] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.Settings', N'MsgWaBody') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [MsgWaBody] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.Settings', N'MsgWaToken') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [MsgWaToken] NVARCHAR(255) NULL;
 IF COL_LENGTH(N'dbo.Settings', N'RowVer') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.Sequences', N'SequenceName') IS NULL
@@ -4425,6 +4476,44 @@ IF COL_LENGTH(N'dbo.Attachments', N'CreatedAt') IS NULL
     ALTER TABLE [dbo].[Attachments] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_Attachments_CreatedAt] DEFAULT (GETDATE());
 IF COL_LENGTH(N'dbo.Attachments', N'RowVer') IS NULL
     ALTER TABLE [dbo].[Attachments] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.MessageTemplates', N'MessageKind') IS NULL
+    ALTER TABLE [dbo].[MessageTemplates] ADD [MessageKind] NVARCHAR(20) NOT NULL;
+IF COL_LENGTH(N'dbo.MessageTemplates', N'TemplateText') IS NULL
+    ALTER TABLE [dbo].[MessageTemplates] ADD [TemplateText] NVARCHAR(255) NOT NULL;
+IF COL_LENGTH(N'dbo.MessageTemplates', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[MessageTemplates] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.Messages', N'MessageID') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [MessageID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.Messages', N'MessageKind') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [MessageKind] NVARCHAR(20) NOT NULL;
+IF COL_LENGTH(N'dbo.Messages', N'Channel') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [Channel] NVARCHAR(10) NOT NULL;
+IF COL_LENGTH(N'dbo.Messages', N'CustomerID') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [CustomerID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.Messages', N'DocID') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [DocID] INT NULL;
+IF COL_LENGTH(N'dbo.Messages', N'DocNumber') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [DocNumber] NVARCHAR(30) NULL;
+IF COL_LENGTH(N'dbo.Messages', N'Phone') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [Phone] NVARCHAR(20) NOT NULL;
+IF COL_LENGTH(N'dbo.Messages', N'MessageText') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [MessageText] NVARCHAR(MAX) NULL;
+IF COL_LENGTH(N'dbo.Messages', N'Status') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [Status] NVARCHAR(10) NOT NULL CONSTRAINT [DF_Messages_Status] DEFAULT (N'PENDING');
+IF COL_LENGTH(N'dbo.Messages', N'Attempts') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [Attempts] SMALLINT NOT NULL CONSTRAINT [DF_Messages_Attempts] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Messages', N'LastError') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [LastError] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.Messages', N'CreatedBy') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [CreatedBy] INT NOT NULL;
+IF COL_LENGTH(N'dbo.Messages', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [CreatedAt] DATETIME NOT NULL CONSTRAINT [DF_Messages_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.Messages', N'SentBy') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [SentBy] INT NULL;
+IF COL_LENGTH(N'dbo.Messages', N'SentAt') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [SentAt] DATETIME NULL;
+IF COL_LENGTH(N'dbo.Messages', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[Messages] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairID') IS NULL
     ALTER TABLE [dbo].[SerialRepairs] ADD [RepairID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.SerialRepairs', N'RepairNumber') IS NULL
@@ -5639,6 +5728,9 @@ ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_HrAlertDays]
 IF OBJECT_ID(N'dbo.CK_Settings_AttachMaxKB', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_AttachMaxKB];
 ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_AttachMaxKB] CHECK (([AttachMaxKB] >=10 AND [AttachMaxKB] <=10240));
+IF OBJECT_ID(N'dbo.CK_Settings_MsgWaMode', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Settings] DROP CONSTRAINT [CK_Settings_MsgWaMode];
+ALTER TABLE [dbo].[Settings] WITH CHECK ADD CONSTRAINT [CK_Settings_MsgWaMode] CHECK ([MsgWaMode] IN (N'LINK',N'API'));
 IF OBJECT_ID(N'dbo.CK_Sequences_NextValue', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Sequences] DROP CONSTRAINT [CK_Sequences_NextValue];
 ALTER TABLE [dbo].[Sequences] WITH CHECK ADD CONSTRAINT [CK_Sequences_NextValue] CHECK ([NextValue] >=1);
@@ -6428,6 +6520,18 @@ ALTER TABLE [dbo].[Attachments] WITH CHECK ADD CONSTRAINT [CK_Attachments_DocTyp
 IF OBJECT_ID(N'dbo.CK_Attachments_FileSize', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Attachments] DROP CONSTRAINT [CK_Attachments_FileSize];
 ALTER TABLE [dbo].[Attachments] WITH CHECK ADD CONSTRAINT [CK_Attachments_FileSize] CHECK ([FileSize] >0);
+IF OBJECT_ID(N'dbo.CK_MessageTemplates_MessageKind', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[MessageTemplates] DROP CONSTRAINT [CK_MessageTemplates_MessageKind];
+ALTER TABLE [dbo].[MessageTemplates] WITH CHECK ADD CONSTRAINT [CK_MessageTemplates_MessageKind] CHECK ([MessageKind] IN (N'INVOICE',N'REMINDER',N'ORDER_READY'));
+IF OBJECT_ID(N'dbo.CK_Messages_MessageKind', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Messages] DROP CONSTRAINT [CK_Messages_MessageKind];
+ALTER TABLE [dbo].[Messages] WITH CHECK ADD CONSTRAINT [CK_Messages_MessageKind] CHECK ([MessageKind] IN (N'INVOICE',N'REMINDER',N'ORDER_READY',N'CUSTOM'));
+IF OBJECT_ID(N'dbo.CK_Messages_Channel', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Messages] DROP CONSTRAINT [CK_Messages_Channel];
+ALTER TABLE [dbo].[Messages] WITH CHECK ADD CONSTRAINT [CK_Messages_Channel] CHECK ([Channel] IN (N'SMS',N'WHATSAPP'));
+IF OBJECT_ID(N'dbo.CK_Messages_Status', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[Messages] DROP CONSTRAINT [CK_Messages_Status];
+ALTER TABLE [dbo].[Messages] WITH CHECK ADD CONSTRAINT [CK_Messages_Status] CHECK ([Status] IN (N'PENDING',N'SENT',N'FAILED',N'CANCELLED'));
 IF OBJECT_ID(N'dbo.CK_SerialRepairs_Status', N'C') IS NOT NULL
     ALTER TABLE [dbo].[SerialRepairs] DROP CONSTRAINT [CK_SerialRepairs_Status];
 ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [CK_SerialRepairs_Status] CHECK ([Status] IN (N'OPEN',N'DONE',N'DELIVERED'));
@@ -7042,6 +7146,12 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_DocType_DocID' AND ob
     CREATE INDEX [IX_DocType_DocID] ON [dbo].[Attachments] ([DocType], [DocID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_CreatedAt' AND object_id = OBJECT_ID(N'dbo.Attachments'))
     CREATE INDEX [IX_CreatedAt] ON [dbo].[Attachments] ([CreatedAt]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Status' AND object_id = OBJECT_ID(N'dbo.Messages'))
+    CREATE INDEX [IX_Status] ON [dbo].[Messages] ([Status]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_MessageKind_DocID' AND object_id = OBJECT_ID(N'dbo.Messages'))
+    CREATE INDEX [IX_MessageKind_DocID] ON [dbo].[Messages] ([MessageKind], [DocID]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_CreatedAt' AND object_id = OBJECT_ID(N'dbo.Messages'))
+    CREATE INDEX [IX_CreatedAt] ON [dbo].[Messages] ([CreatedAt]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_RepairNumber' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
     CREATE UNIQUE INDEX [UX_RepairNumber] ON [dbo].[SerialRepairs] ([RepairNumber]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SerialID' AND object_id = OBJECT_ID(N'dbo.SerialRepairs'))
@@ -7308,7 +7418,7 @@ BEGIN
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (2, N'MANAGER', N'مدير', N'المبيعات والمشتريات والمخزون والتقارير');
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (3, N'CASHIER', N'كاشير', N'المبيعات والعملاء فقط');
 END;
--- Permissions: 58 rows (the missing ones)
+-- Permissions: 59 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SALES_POS')
     BEGIN
@@ -7795,6 +7905,15 @@ BEGIN
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'ATTACHMENTS');
         END
     END
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'MESSAGES')
+    BEGIN
+        INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'MESSAGES', N'الرسائل: إرسال الفواتير والتذكير بالسداد وجاهزية الطلبيات برسالة نصية أو واتساب', N'المبيعات', 88);
+        IF EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
+        BEGIN
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'MESSAGES');
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'MESSAGES');
+        END
+    END
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SQL_SERVER')
     BEGIN
         INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'SQL_SERVER', N'قاعدة SQL Server: الاتصال ونقل البيانات وتشغيل البرنامج على الخادم', N'النظام', 84);
@@ -7829,7 +7948,7 @@ BEGIN
         END
     END
 END;
--- RolePermissions: 112 rows (an empty table)
+-- RolePermissions: 114 rows (an empty table)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
 BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SALES_POS');
@@ -7886,6 +8005,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'BACKUP');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'APPROVALS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'ATTACHMENTS');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'MESSAGES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SQL_SERVER');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'OFFICE_SYNC');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'AUDIT_LOG');
@@ -7938,6 +8058,7 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'REPORTS_PROFIT');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'DASHBOARD_FINANCIAL');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'ATTACHMENTS');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'MESSAGES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'EINVOICE');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, N'SALES_POS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, N'SALES_VIEW');
@@ -7952,7 +8073,7 @@ BEGIN
     INSERT INTO [dbo].[Employees] ([EmployeeID], [EmployeeName], [JobTitle], [Username], [RoleID], [MaxDiscountPercent], [MustChangePassword], [IsActive]) VALUES (1, N'مدير النظام', N'مدير النظام', N'admin', 1, 1, 1, 1);
 END;
 SET IDENTITY_INSERT [dbo].[Employees] OFF;
--- Screens: 97 rows (the missing ones)
+-- Screens: 98 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmPOS')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmPOS', N'نقطة البيع (المحلات)', N'المبيعات', 10, N'SALES_POS', 1, 0, 0);
@@ -8148,6 +8269,8 @@ BEGIN
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmProductVariants', N'المقاسات والألوان', N'المخزون', 960, N'PRODUCTS', 1, 1, 0);
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmAttachments')
         INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmAttachments', N'المرفقات', N'النظام', 970, N'ATTACHMENTS', 1, 0, 1);
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Screens] WHERE [ScreenName] = N'frmMessages')
+        INSERT INTO [dbo].[Screens] ([ScreenName], [ScreenTitle], [ModuleName], [SortOrder], [PermissionKey], [HasAdd], [HasEdit], [HasDelete]) VALUES (N'frmMessages', N'الرسائل SMS وواتساب', N'المبيعات', 980, N'MESSAGES', 1, 0, 0);
 END;
 -- Categories: 1 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[Categories] ON;
@@ -8253,6 +8376,13 @@ BEGIN
     INSERT INTO [dbo].[SalaryTaxBrackets] ([BracketID], [UpTo], [TaxRate], [FlatAbove]) VALUES (7, 0, 0.275, 0);
 END;
 SET IDENTITY_INSERT [dbo].[SalaryTaxBrackets] OFF;
+-- MessageTemplates: 3 rows (an empty table)
+IF NOT EXISTS (SELECT 1 FROM [dbo].[MessageTemplates])
+BEGIN
+    INSERT INTO [dbo].[MessageTemplates] ([MessageKind], [TemplateText]) VALUES (N'INVOICE', N'عزيزنا {CUSTOMER}، شكرًا لتعاملكم مع {STORE}. فاتورتكم رقم {NUMBER} بتاريخ {DATE} بمبلغ {AMOUNT} {CURRENCY}.');
+    INSERT INTO [dbo].[MessageTemplates] ([MessageKind], [TemplateText]) VALUES (N'REMINDER', N'عزيزنا {CUSTOMER}، نذكّركم بأن الرصيد المستحق عليكم لدى {STORE} هو {BALANCE} {CURRENCY}. نرجو السداد، وشكرًا.');
+    INSERT INTO [dbo].[MessageTemplates] ([MessageKind], [TemplateText]) VALUES (N'ORDER_READY', N'عزيزنا {CUSTOMER}، طلبيتكم رقم {NUMBER} لدى {STORE} جاهزة للاستلام.');
+END;
 -- ExpenseTypes: 9 rows (an empty table)
 SET IDENTITY_INSERT [dbo].[ExpenseTypes] ON;
 IF NOT EXISTS (SELECT 1 FROM [dbo].[ExpenseTypes])
@@ -8756,6 +8886,7 @@ UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Assembly and manufacturing
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Human resources: employee documents, contracts and attendance' WHERE [PermissionKey] = N'HR' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Approval workflow: the approval levels and every request' WHERE [PermissionKey] = N'APPROVALS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Attachments: attach files to documents, open and delete them' WHERE [PermissionKey] = N'ATTACHMENTS' AND [PermissionNameEn] IS NULL;
+UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Messages: send invoices, payment reminders and order ready notices by SMS or WhatsApp' WHERE [PermissionKey] = N'MESSAGES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase invoices' WHERE [PermissionKey] = N'PURCHASES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase returns' WHERE [PermissionKey] = N'PURCHASE_RETURN' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Purchase orders and the purchase suggestion' WHERE [PermissionKey] = N'PURCHASE_ORDERS' AND [PermissionNameEn] IS NULL;
@@ -8839,6 +8970,7 @@ UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Human resources: documents and co
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Attendance' WHERE [ScreenName] = N'frmAttendance' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Sizes and colours' WHERE [ScreenName] = N'frmProductVariants' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Attachments' WHERE [ScreenName] = N'frmAttachments' AND [ScreenTitleEn] IS NULL;
+UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'SMS and WhatsApp messages' WHERE [ScreenName] = N'frmMessages' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock and manual moves' WHERE [ScreenName] = N'frmInventory' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Stock count' WHERE [ScreenName] = N'frmStockCount' AND [ScreenTitleEn] IS NULL;
 UPDATE [dbo].[Screens] SET [ScreenTitleEn] = N'Barcode labels' WHERE [ScreenName] = N'frmBarcodeLabels' AND [ScreenTitleEn] IS NULL;
@@ -9275,6 +9407,8 @@ IF OBJECT_ID(N'dbo.FK_ApprovalSteps_RequestID', N'F') IS NULL
     ALTER TABLE [dbo].[ApprovalSteps] WITH CHECK ADD CONSTRAINT [FK_ApprovalSteps_RequestID] FOREIGN KEY ([RequestID]) REFERENCES [dbo].[ApprovalRequests] ([RequestID]) ON DELETE CASCADE;
 IF OBJECT_ID(N'dbo.FK_ApprovalSteps_RoleID', N'F') IS NULL
     ALTER TABLE [dbo].[ApprovalSteps] WITH CHECK ADD CONSTRAINT [FK_ApprovalSteps_RoleID] FOREIGN KEY ([RoleID]) REFERENCES [dbo].[Roles] ([RoleID]);
+IF OBJECT_ID(N'dbo.FK_Messages_CustomerID', N'F') IS NULL
+    ALTER TABLE [dbo].[Messages] WITH CHECK ADD CONSTRAINT [FK_Messages_CustomerID] FOREIGN KEY ([CustomerID]) REFERENCES [dbo].[Customers] ([CustomerID]);
 IF OBJECT_ID(N'dbo.FK_SerialRepairs_SerialID', N'F') IS NULL
     ALTER TABLE [dbo].[SerialRepairs] WITH CHECK ADD CONSTRAINT [FK_SerialRepairs_SerialID] FOREIGN KEY ([SerialID]) REFERENCES [dbo].[ProductSerials] ([SerialID]);
 IF OBJECT_ID(N'dbo.FK_GiftCards_CustomerID', N'F') IS NULL
@@ -9552,5 +9686,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (122 tables, 1559 fields, 199 indexes, 263 relationships, 512 seed rows).';
+PRINT N'RetailStore schema: done (124 tables, 1584 fields, 202 indexes, 264 relationships, 519 seed rows).';
 GO

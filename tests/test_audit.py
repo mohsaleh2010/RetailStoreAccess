@@ -109,7 +109,7 @@ class AuditHookTests(unittest.TestCase):
 
     def test_secrets_never_written(self):
         text = read("modAudit")
-        self.assertIn('IsSecretField = (FieldName = "PasswordHash" Or FieldName = "PasswordSalt")',
+        self.assertIn('IsSecretField = (FieldName = "PasswordHash" Or FieldName = "PasswordSalt" Or FieldName = "MsgSmsToken" Or FieldName = "MsgWaToken")',
                       proc(text, "IsSecretField"))
         self.assertIn('changes.Add Array(FieldName, caption, "", "(تغيّرت)")', proc(text, "AddChange"))
         self.assertIn("Not IsSecretField(f.Name)", proc(text, "AuditSnapshot"))
