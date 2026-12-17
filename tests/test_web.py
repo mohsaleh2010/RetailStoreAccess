@@ -386,6 +386,34 @@ class PosAppTests(unittest.TestCase):
         self.assertIn("RetailStore.PosApp.csproj", read("web/src/RetailStore.Pos/RetailStore.Pos.csproj"))
         self.assertIn("<WindowsPackageType>None</WindowsPackageType>", read("web/src/RetailStore.Pos/RetailStore.Pos.csproj"))
 
+    # Names both System.Drawing and a namespace MAUI imports implicitly (Microsoft.Maui.Graphics / .Controls) define.
+    MAUI_DRAWING_CLASHES = ("Color", "Font", "Point", "PointF", "Size", "SizeF", "Image", "Brush")
+
+    def test_gdi_names_are_chosen_in_maui_projects(self):
+        """A MAUI project imports Microsoft.Maui.Graphics implicitly: `Font` / `Color` of System.Drawing are then
+        ambiguous (CS0104, the Windows POS did not build on the owner's PC). A file that uses System.Drawing in a MAUI
+        project names each such type it uses with an alias."""
+        checked = 0
+        for project in ("web/src/RetailStore.Pos", "web/src/RetailStore.App"):
+            if "<UseMaui>true</UseMaui>" not in read(project + "/" + os.path.basename(project) + ".csproj"):
+                continue
+            for folder, _, files in os.walk(os.path.join(ROOT, project)):
+                if os.sep + "obj" in folder or os.sep + "bin" in folder:
+                    continue
+                for name in files:
+                    if not name.endswith(".cs"):
+                        continue
+                    text = open(os.path.join(folder, name), encoding="utf-8").read()
+                    if not re.search(r"^using System\.Drawing;", text, re.M):
+                        continue
+                    checked += 1
+                    code = re.sub(r"^using [^\n]*$", "", text, flags=re.M)
+                    for clash in self.MAUI_DRAWING_CLASHES:
+                        if re.search(r"(?<![\w.])" + clash + r"(?=[\s.(,)>\]])", code):
+                            with self.subTest(file=name, type=clash):
+                                self.assertRegex(text, r"(?m)^using " + clash + r" = System\.Drawing\." + clash + ";")
+        self.assertGreater(checked, 0)
+
     def test_secrets_stay_out_of_the_file_of_the_pc(self):
         session = read(self.APP + "Offline/PosSession.cs")
         self.assertIn("platform.SetSecretAsync(PasswordKey", session)

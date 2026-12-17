@@ -9,6 +9,9 @@ using System.Text;
 using System.Text.Json;
 using RetailStore.Domain.Printing;
 using RetailStore.PosApp;
+// MAUI imports Microsoft.Maui.Graphics (Font, Color ...) implicitly: the GDI+ names are chosen here (CS0104).
+using Color = System.Drawing.Color;
+using Font = System.Drawing.Font;
 
 namespace RetailStore.Pos;
 

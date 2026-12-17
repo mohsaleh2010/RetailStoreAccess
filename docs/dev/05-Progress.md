@@ -12,10 +12,10 @@
 |---|---|
 | فرع العمل | `claude/retail-store-management-access-enwx66` |
 | مكان العمل | **السحابة (claude.ai/code)** بطلب صاحب المشروع، حتى يبلغ بالنقل إلى جهازه. ملفات Markdown تُحدَّث بعد كل عملية في الحالتين |
-| آخر عملية | **تشغيل المشروع على جهاز صاحب المشروع خطوة بخطوة (`D:\RetailStore\RetailStoreAccess`):** الخطوة 1 (Git وPython والتنزيل) والخطوة 2 (`BuildFrontEnd.vbs` بالإنجليزية مع البيانات التجريبية) تمّتا. فشل في `RunAllTests` اختبار واحد: `TestQuotations` «تقرير العروض: منتهي»، لأن `RunAllTests` يشغّل الاختبارات بالعربية (`UseLanguage "AR"`) فيعطي `Tr("منتهي")` «منتهي»، والاستعلام المحفوظ في الملف الإنجليزي يعطي `Expired`. الإصلاح: `modLang.FileLanguage` و`TrSaved` (الترجمة بلغة بناء الملف)، واختبار `test_i18n` يلزم `TrSaved` في هذه المقارنة |
+| آخر عملية | **التشغيل على جهاز صاحب المشروع، الخطوة 4 (نقطة البيع على Windows):** الخطوات 1-3 تمت (Access، والويب على SQLite). `dotnet publish src\RetailStore.Pos` فشل بالخطأ CS0104: `Font` و`Color` في `WindowsPlatform.cs` بين `System.Drawing` و`Microsoft.Maui.Graphics` (يستوردها MAUI ضمنيًا، ولا يُبنى المشروع في السحابة). الإصلاح: اسمان مستعاران، واختبار `test_web.PosAppTests.test_gdi_names_are_chosen_in_maui_projects`. قبلها الخطوة 2: `TrSaved` في `TestQuotations` |
 | بانتظار موافقة صاحب المشروع | لا شيء. اختار صاحب المشروع بعد الخطة 7: **مساعدة التسليم** (لا ميزات جديدة حتى يعمل البرنامج عند العميل) |
-| الخطوة التالية | يستورد صاحب المشروع `modLang` و`modQuotations` الجديدتين ويشغّل `RunAllTests` (أو يعيد `BuildFrontEnd.vbs`)، ثم الخطوة 3: .NET 10 والويب (`cd web/src/RetailStore.Web && dotnet run`)، ثم 4 نقطة البيع على Windows، و5 تطبيق Android، و6 خدمة المكتب، و7 SQL Server اختياريًا |
-| الاختبارات | 1649 اختبار Python: 1634 ناجحة و15 متخطّاة (بتاريخ 2026-12-17، بعد `TrSaved`). قبلها 1645 (2026-11-27). قبلها 1640 (2026-11-26). قبلها: 1607 اختبار Python: 1593 ناجحة و14 متخطّاة (SQL Server حقيقي ومكتبات اختيارية، و`dotnet` داخل `test_web` بـ `RETAIL_SKIP_DOTNET=1` لأنه شُغّل وحده)، و109 اختبار xUnit ناجحة (`dotnet test RetailStore.slnx`، منها 3 جديدة لـ 7د `HostingTests`)، بتاريخ 2026-11-25. برنامج Windows (`RetailStore.Pos`) وتطبيق Android لا يُبنيان في السحابة، والنشر `win-x64` المستقل جُرّب هنا (نحو 135 ميجابايت) |
+| الخطوة التالية | يعيد صاحب المشروع `git pull` و`dotnet publish` لنقطة البيع ويجرّبها خادمًا بعيدًا على `http://localhost:5137` (البيع، وبلا اتصال، والمرتجع والقبض والتصفية)، ثم الخطوة 5: تطبيق Android، و6 خدمة المكتب، و7 SQL Server اختياريًا |
+| الاختبارات | 1650 اختبار Python: 1635 ناجحة و15 متخطّاة (بتاريخ 2026-12-17، بعد إصلاح CS0104 في نقطة البيع). قبلها 1645 (2026-11-27). قبلها 1640 (2026-11-26). قبلها: 1607 اختبار Python: 1593 ناجحة و14 متخطّاة (SQL Server حقيقي ومكتبات اختيارية، و`dotnet` داخل `test_web` بـ `RETAIL_SKIP_DOTNET=1` لأنه شُغّل وحده)، و109 اختبار xUnit ناجحة (`dotnet test RetailStore.slnx`، منها 3 جديدة لـ 7د `HostingTests`)، بتاريخ 2026-11-25. برنامج Windows (`RetailStore.Pos`) وتطبيق Android لا يُبنيان في السحابة، والنشر `win-x64` المستقل جُرّب هنا (نحو 135 ميجابايت) |
 | آخر وثيقة | `docs/88-Delivery-Installation.md`، فالوثيقة التالية `docs/89-...md` |
 | آخر صف في جدول التثبيت في `README.md` | 82 |
 
@@ -119,6 +119,7 @@
 ## 5) سجل العمليات (الأحدث أولًا)
 | العملية | النتيجة |
 |---|---|
+| التشغيل على جهاز صاحب المشروع، الخطوة 4: CS0104 (`Font` / `Color`) في `RetailStore.Pos`، اسمان مستعاران واختبار | ✅ |
 | التشغيل على جهاز صاحب المشروع، الخطوة 2: `TestQuotations` في ملف إنجليزي (`RunAllTests` بالعربية): `TrSaved` بلغة بناء الملف بدل `Tr` | ✅ |
 | `RunAllTests` بالإنجليزية: 3103 في `frmVatReturn` (`[حالة الإقرار]`) و«منتهي» في `TestQuotations` (`Tr`)، وإصلاح `select_lists` في `test_i18n` | ✅ |
 | إصلاح بناء الويب: NU1903 (ثغرتان في حزم NuGet) مع `TreatWarningsAsErrors`، الحزم إلى 10.0.16 وتثبيت `Microsoft.Bcl.Cryptography`، و`PackageVersionTests` | ✅ |
