@@ -194,7 +194,8 @@ VBA is never compiled here, so these are enforced by tests and must be followed 
   (`Format(q.Cost, ...) AS [التكلفة]` becomes `AS [Cost]`: circular reference) - choose a caption whose
   English differs (`[تكلفة الأصل]` = Asset cost; `IIf(Status = ...) AS [حالة الإقرار]` = Return status, not `[الحالة]`).
   `test_i18n` checks it (a caption `[From]` no longer hides the columns after it). A test that reads a text from a saved
-  query compares it with `Tr("...")`: the saved queries of an English front-end are English (`TestQuotations`).
+  query compares it with `TrSaved("...")` (`modLang`: `Tr` in the language the file was built in), never `Tr`: `RunAllTests` runs in Arabic
+  (`UseLanguage "AR"`) while the saved queries of an English front-end are English (`TestQuotations`).
 - Master data names: SQL that shows the name of an account, payment method, journal source or stock move
   type, role, permission, screen, category, unit, expense type, customer, supplier, cash box, bank, cost centre
   or sales rep reads `[@Accounts] AS a` (also `[@PaymentMethods]`, `[@JournalSourceTypes]`, `[@TransactionTypes]`,

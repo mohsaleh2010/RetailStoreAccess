@@ -170,14 +170,27 @@ class CodeTests(unittest.TestCase):
         import queries as Q
         names = {q.name for q in Q.QUERIES}
         self.assertIn("QuotationListQuery", names)
-        pattern = re.compile(r'DbValue\("SELECT [^"]*\bFROM (\w+)\b[^)]*\)(?:, [^)]*\))?\s*(=|<>)\s*"([^"]*)"')
+        pattern = re.compile(r'DbValue\("SELECT [^"]*\bFROM (\w+)\b[^)]*\)(?:, [^)]*\))?\s*(=|<>)\s*(\w+\()?"([^"]*)"')
+        found = 0
         for name in G.STATIC_MODULES:
             for proc, st in statements(read(name)):
                 code = code_of(st).replace(" _\n", " ")
                 for m in pattern.finditer(code):
-                    if m.group(1) in names and i18n.has_arabic(m.group(3)):
+                    if m.group(1) in names and i18n.has_arabic(m.group(4)):
+                        found += 1
                         with self.subTest(module=name, procedure=proc):
-                            self.fail(m.group(0)[:120])
+                            # RunAllTests runs in Arabic (UseLanguage "AR"), so Tr gives the Arabic word while an
+                            # English file's saved query gives English: TrSaved translates in the file language.
+                            self.assertEqual(m.group(3), "TrSaved(", m.group(0)[:120])
+        self.assertGreater(found, 0)
+
+    def test_tr_saved_uses_the_file_language(self):
+        lang = read("modLang")
+        self.assertIn("Public Function FileLanguage() As String", lang)
+        body = lang.split("Public Function TrSaved(", 1)[1].split("End Function", 1)[0]
+        self.assertIn("UseLanguage FileLanguage()", body)
+        self.assertIn("UseLanguage saved", body)
+        self.assertIn('UseLanguage "AR"', read("modTestAll"))
 
     def test_message_boxes_are_translated(self):
         common = read("modCommon")

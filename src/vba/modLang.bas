@@ -72,6 +72,25 @@ Public Sub UseLanguage(ByVal LangCode As String)
     m_lang = UCase$(LangCode)
 End Sub
 
+Public Function FileLanguage() As String
+    ' The language this file was built in (its saved queries, screens and reports), whatever
+    ' UseLanguage set for this session: RunAllTests checks the Arabic texts, also in an English file.
+    FileLanguage = "AR"
+    On Error Resume Next
+    FileLanguage = UCase$(CStr(CurrentDb.Properties("UILanguage").Value))
+    On Error GoTo 0
+    If FileLanguage <> "EN" Then FileLanguage = "AR"
+End Function
+
+Public Function TrSaved(ByVal Text As Variant) As Variant
+    ' A text as a saved query of this file shows it (built through Tr in the file language).
+    Dim saved As String
+    saved = UiLanguage()
+    UseLanguage FileLanguage()
+    TrSaved = Tr(Text)
+    UseLanguage saved
+End Function
+
 Public Function MSG_RTL() As Long
     ' vbMsgBoxRight + vbMsgBoxRtlReading in the Arabic interface
     If UiEnglish() Then
