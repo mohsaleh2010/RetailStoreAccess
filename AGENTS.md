@@ -249,6 +249,12 @@ VBA is never compiled here, so these are enforced by tests and must be followed 
   a new operation the phone records offline is an outbox kind sent by `SyncService` and must be safe to send twice (orders carry
   `ClientRef`); the token stays in the platform secure storage, never in the SQLite file; `RetailStore.App` stays out of
   `RetailStore.slnx` (a machine without the MAUI workload builds and tests the web).
+- **Interface design (plan 8, `docs/89`)**: a design decision of the web, the rep app or the Windows POS (colours, type, spacing,
+  layout pattern, charts, UX checks) starts from the design system of `docs/90-Design-System.md` and the skill
+  `.claude/skills/ui-ux-pro-max` (`python3 scripts/search.py "<query>" --domain ux|chart|color|typography`; its results are
+  recommendations, never rules over this file); it has no Blazor stack, so its guidance is mapped by hand to the MudBlazor theme
+  and components. Its Google Fonts links are never used: fonts are bundled in the package (no CDN, the POS works offline). Every
+  page delivered passes its pre-delivery checklist (contrast, focus, keyboard, touch size, both directions, light and dark).
 - **Delivery (`docs/88`)**: the real `LICENSE_SECRET` lives only in `release/license-secret.txt` and the package `release/RetailStore/` (both ignored by git); the secret in `src/vba/modActivation.bas` is the development one and stays; never print the release secret. Secrets of the site (SQL password, `Api:JwtKey`) go only into `release/web-deploy.json` and the uploaded `appsettings.Production.json`, never the repository; an upload never touches the server `App_Data`. A T-SQL statement that needs more than `db_owner` goes inside `BEGIN TRY ... BEGIN CATCH PRINT ...` (shared hosting); `ALTER DATABASE` runs only when `@@TRANCOUNT = 0` and its `CATCH` rolls back an uncommittable transaction (`XACT_STATE()`, the script has `XACT_ABORT ON`: error 3998); a tool that runs the scripts connects in autocommit, one batch at a time. A shared host refuses `BACKUP DATABASE`: a step that needs a backup before it changes server data (`RemoveDemoData`) asks, then falls back to `modBackup.ServerDataCopy` (every table of `SchemaTableList` into an Access file on this PC, the rows of each counted) and changes nothing unless the copy is complete.
 - **First run on the owner's PC over the hosting server (`RunAllTests`)**: no unbracketed reserved word after `AS` in SQL
   (`AS Currency`: error 3141; `test_schema.ReservedAliasTests`); an `UPDATE ... SET` list holds assignments only, and
