@@ -368,6 +368,10 @@ TABLES: List[Table] = [
             int_("HrAlertDays", "التنبيه قبل انتهاء الوثائق والعقود (أيام)", required=True, default="30", rule=">=0 And <=365",
                  rule_text="من 0 إلى 365 يومًا"),
             bool_("HrSelfAttendance", "يسجّل الموظف حضوره وانصرافه بنفسه", "True"),
+            # attachments (docs/126): the largest file kept in the database
+            Field("AttachMaxKB", "LONG", "الحد الأقصى لحجم المرفق (كيلوبايت)", required=True, default="2048",
+                  rule=">=10 And <=10240", rule_text="من 10 إلى 10240 كيلوبايت",
+                  note="يغيّره من يملك صلاحية الإعدادات من شاشة المرفقات (docs/126)"),
         ],
         pk=["SettingID"],
         seed_columns=["SettingID", "StoreName", "CountryCode", "VATRate", "PricesIncludeVAT",
@@ -527,6 +531,7 @@ TABLES: List[Table] = [
             ("USERS", "المستخدمون والصلاحيات", "النظام", 81),
             ("BACKUP", "النسخ الاحتياطي", "النظام", 82),
             ("APPROVALS", "سير الاعتماد: مستويات الاعتماد ومتابعة كل الطلبات", "النظام", 86),
+            ("ATTACHMENTS", "المرفقات: إرفاق الملفات بالمستندات وفتحها وحذفها", "النظام", 87),
             ("SQL_SERVER", "قاعدة SQL Server: الاتصال ونقل البيانات وتشغيل البرنامج على الخادم", "النظام", 84),
             ("OFFICE_SYNC", "مهام المكتب: تحديث القيود وإرسال الفواتير الإلكترونية لمستندات الويب ونقاط البيع", "النظام", 85),
             ("AUDIT_LOG", "سجل التدقيق: من أضاف أو عدّل أو حذف، والقيم قبل وبعد", "النظام", 83),
@@ -2267,6 +2272,29 @@ TABLES: List[Table] = [
     ),
 
     Table(
+        "Attachments", "المرفقات",
+        "ملف مرفق بمستند أو سجل (docs/126): صورة فاتورة المورد، والعقد، والشيك... يُحفظ داخل قاعدة البيانات نصًّا بترميز "
+        "Base64 فيراه Access والويب وSQL Server معًا؛ بنوع المستند ورقمه الداخلي، وتبقى بعد حذف المستند برقمه المحفوظ.",
+        [
+            auto("AttachmentID", "رقم داخلي"),
+            text("DocType", 15, "نوع المستند", required=True,
+                 rule='In ("PURCHASE","SALE","PURCHASE_ORDER","EXPENSE","CASH_VOUCHER","CHEQUE","MANUAL_ENTRY","ASSET","CONTRACT","EMPLOYEE","CUSTOMER","SUPPLIER")',
+                 rule_text="نوع المستند غير معروف"),
+            long_("DocID", "المستند", required=True, note="الرقم الداخلي للمستند أو السجل في جدوله؛ بدون علاقة (أكثر من جدول)"),
+            text("DocNumber", 30, "رقم المستند", note="رقم المستند يوم الإرفاق؛ فارغ للعميل والمورد والموظف (يظهر اسمه)"),
+            text("FileName", 255, "اسم الملف", required=True),
+            text("FileExt", 10, "امتداد الملف", required=True),
+            long_("FileSize", "حجم الملف (بايت)", required=True, default="0", rule=">0", rule_text="الملف فارغ"),
+            memo("FileData", "محتوى الملف"),
+            text("Description", 255, "الوصف"),
+            long_("CreatedBy", "أضافه", required=True, note="بدون علاقة: حد فهارس جدول الموظفين"),
+            datetime_("CreatedAt", "وقت الإرفاق", required=True, default="Now()"),
+        ],
+        pk=["AttachmentID"],
+        indexes=[ix("DocType", "DocID"), ix("CreatedAt")],
+    ),
+
+    Table(
         "SerialRepairs", "طلبات الصيانة",
         "قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة "
         "عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.",
@@ -3511,6 +3539,7 @@ SCREEN_LIST = [
     ("frmHR", "الموارد البشرية: الوثائق والعقود", "الحسابات", "HR", True, True, True),
     ("frmAttendance", "الحضور والانصراف", "الحسابات", "HR", True, True, True),
     ("frmProductVariants", "المقاسات والألوان", "المخزون", "PRODUCTS", True, True, False),
+    ("frmAttachments", "المرفقات", "النظام", "ATTACHMENTS", True, False, True),
 ]
 
 

@@ -46,6 +46,15 @@ def cash_account(a):
             f"IIf({a}.BankID Is Null, 1200, 120000 + {a}.BankID)), 110000 + {a}.CashBoxID)")
 
 
+def attachment_kind_name(col):
+    """The name of the kind of an attachment (docs/126): IIf over attachment_reference.KINDS, the last one the default."""
+    from attachment_reference import KINDS
+    out = f"'{KINDS[-1][1]}'"
+    for code, caption, *_ in reversed(KINDS[:-1]):
+        out = f"IIf({col} = '{code}', '{caption}', {out})"
+    return out
+
+
 def installment_lines_sql(where: str) -> str:
     """The installments left of every plan with their invoice and customer (docs/115)."""
     return f"""
@@ -1756,6 +1765,25 @@ SELECT q.RequestID, q.RequestNumber, q.DocType, q.DocTypeName, q.DocNumber, q.Am
 FROM ApprovalListQuery AS q
 WHERE {period("q.RequestedAt")}
 ORDER BY q.RequestedAt, q.RequestNumber""", P),
+
+    # ============================================================= ATTACHMENTS (docs/126)
+    Query("AttachmentListQuery", "المرفقات: نوع المستند ورقمه أو اسم صاحبه، واسم الملف وحجمه ووصفه ومن أضافه ومتى، بلا محتوى الملف (docs/126)", f"""
+SELECT a.AttachmentID, a.DocType, {attachment_kind_name("a.DocType")} AS DocTypeName, a.DocID,
+       IIf(a.DocType = 'CUSTOMER', c.CustomerName, IIf(a.DocType = 'SUPPLIER', s.SupplierName,
+           IIf(a.DocType = 'EMPLOYEE', w.EmployeeName, a.DocNumber))) AS DocLabel,
+       a.FileName, a.FileExt, a.FileSize, CCur(a.FileSize) / 1024 AS SizeKB, a.Description, a.CreatedBy, e.EmployeeName AS CreatorName,
+       a.CreatedAt
+FROM (((Attachments AS a INNER JOIN Employees AS e ON a.CreatedBy = e.EmployeeID)
+     LEFT JOIN [@Customers] AS c ON a.DocID = c.CustomerID)
+     LEFT JOIN [@Suppliers] AS s ON a.DocID = s.SupplierID)
+     LEFT JOIN Employees AS w ON a.DocID = w.EmployeeID
+ORDER BY a.AttachmentID DESC"""),
+    Query("AttachmentReportQuery", "المرفقات المضافة خلال فترة: نوع المستند ورقمه واسم الملف وحجمه ومن أضافه ومتى (docs/126)", f"""
+SELECT q.AttachmentID, q.DocType, q.DocTypeName, q.DocLabel, q.FileName, q.FileExt, q.SizeKB, q.Description, q.CreatorName,
+       q.CreatedAt
+FROM AttachmentListQuery AS q
+WHERE {period("q.CreatedAt")}
+ORDER BY q.CreatedAt, q.AttachmentID""", P),
 
     # ============================================================= EXPENSES
     Query("ExpensesQuery", "المصروفات خلال فترة", f"""

@@ -85,6 +85,7 @@ Private Sub D1_1()
     LangAdd "ليس للمندوب صندوق عهدة نشط. أنشئه في «الصناديق» بنوع «عهدة مندوب» واختر المندوب", "The rep has no active custody box. Create it in Cash boxes with the type Rep custody and choose the rep"
     LangAdd "ليس للمندوب مخزن سيارة نشط. أنشئه في «المخازن» بنوع «سيارة مندوب» واختر المندوب", "The rep has no active van warehouse. Create it in Warehouses with the type Rep van and choose the rep"
     LangAdd "هذه هي الوحدة الصغرى للصنف نفسه (من شاشة المنتجات): اختر وحدة أكبر مثل الكرتونة", "This is the smallest unit of the product itself (products screen): choose a bigger unit such as a carton"
+    LangAdd "صورة فاتورة المورد والعقد والشيك وغيرها، محفوظة مع المستند داخل قاعدة البيانات", "The picture of the supplier invoice, the contract, the cheque and more, kept with the document inside the database"
     LangAdd "للصنف بهذه الوحدة سعر في القائمة يبدأ في التاريخ نفسه. عدّله بدل إضافة سعر آخر", "The product in this unit already has a price in the list starting on the same date. Edit it instead of adding another"
     LangAdd "مسير كل شهر: الرواتب والبدلات والإضافي والخصومات والتأمينات، ثم الترحيل والصرف", "A run each month: salaries, allowances, overtime, deductions and social insurance, then posting and payment"
     LangAdd "هذا حساب أساسي تستخدمه القيود الآلية: لا يتغير نوعه، ولا يتحول بين رئيسي وفرعي", "This is a system account used by the automatic entries: its type does not change, and it does not switch between main and sub"
@@ -132,10 +133,10 @@ Private Sub D1_1()
     LangAdd "لكل مندوب هدف واحد في الشهر؛ تقرير «أداء المندوبين» يقارن الفعلي بالهدف", "Each sales rep has one target a month, the report Sales rep performance compares the actual with the target"
     LangAdd "ألغِ العلامة للوجبات والمشروبات التي تُحضَّر عند الطلب: تُباع بلا رصيد", "Clear the mark for meals and drinks prepared on order: they are sold without stock"
     LangAdd "إلغاء تفعيل الجهاز المحدد؟ لن يعمل عليه البرنامج حتى يُفعَّل بكود جديد", "Deactivate the selected computer? The program will not run on it until it is activated with a new code"
-    LangAdd "اكتب التاريخ والبيان، ثم سطرًا لكل حساب: المبلغ في المدين أو في الدائن", "Type the date and the description, then a line for each account: the amount in debit or in credit"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "اكتب التاريخ والبيان، ثم سطرًا لكل حساب: المبلغ في المدين أو في الدائن", "Type the date and the description, then a line for each account: the amount in debit or in credit"
     LangAdd "البيانات داخل هذا الملف نفسه (غير مقسمة)، فلا يمكن استعادتها وهو مفتوح", "The data is inside this same file (not split), so it cannot be restored while it is open"
     LangAdd "ترحيل أمر التجميع: صرف المكونات من المخزن واستلام الصنف بمجموع تكلفتها", "Post the assembly order: issue the components from the warehouse and receive the product at their total cost"
     LangAdd "سجّل الدخول ثم: «نسخة احتياطية» ثم «SQL Server» ثم «التشغيل على الخادم", "Log in, then Backup, then SQL Server, then Run on the server"
@@ -209,6 +210,7 @@ Private Sub D1_2()
     LangAdd "لم يُدخل الرقم الضريبي، ولن تكون الفواتير فواتير ضريبية نظامية", "The VAT number is not entered, and the invoices will not be valid tax invoices"
     LangAdd "معامل كل عملة في تاريخ؛ المستند يأخذ آخر سعر في تاريخه أو قبله", "The rate of each currency on a date, a document takes the last rate on or before its date"
     LangAdd "منصة فاتورة للمنشآت في السعودية فقط (دولة التشغيل في الإعدادات", "The Fatoora platform is for businesses in Saudi Arabia only (operating country in the settings"
+    LangAdd "نوع الملف غير مسموح: صور وPDF ومستندات Word وExcel والنصوص فقط", "This file type is not allowed. Only pictures, PDF, Word, Excel and text files"
     LangAdd "يُفضَّل الجرد والمحل مغلق أو بعد آخر فاتورة، ثم الترحيل مباشرة", "Count preferably while the store is closed or after the last invoice, then post at once"
     LangAdd "التي ليس لها حركات، و«قالب Excel» يصدّرها لتملأها ثم تستوردها", "that have no moves, and Excel template exports them for you to fill and import"
     LangAdd "الجهاز لم يُسجَّل بعد لدى الهيئة (إعداد الربط: الخطوات 1 و2 و", "The device is not registered with ZATCA yet (connection setup: steps 1, 2 and"
@@ -249,6 +251,4 @@ Private Sub D1_2()
     LangAdd "عدد الأرقام أكبر من قطع الصنف الباقية بلا أرقام في الفاتورة", "More serials than the pieces of the product left without serials on the invoice"
     LangAdd "قائمة الدخل والميزانية العمومية من القيود، مع فترة المقارنة", "Income statement and balance sheet from the entries, with a comparison period"
     LangAdd "لا يوجد برنامج تشغيل SQL Server (ODBC) على هذا الجهاز: ثبّت", "There is no SQL Server ODBC driver on this PC: install"
-    LangAdd "لا يوجد جرد. اختر التصنيف (أو اتركه للكل) ثم اضغط «جرد جديد", "No count. Choose the category (or leave it for all), then click New count"
-    LangAdd "نسخة من ملف البيانات بالتاريخ والوقت، والاستعادة عند الحاجة", "A copy of the data file with the date and time, and restoring it when needed"
 End Sub

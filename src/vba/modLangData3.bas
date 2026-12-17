@@ -15,6 +15,11 @@ Public Sub LangData3()
 End Sub
 
 Private Sub D3_1()
+    LangAdd "الموازنة لحسابات الإيرادات والمصروفات فقط", "The budget is for revenue and expense accounts only"
+    LangAdd "بأكثر من المتوفر يحتاج موافقة مدير النظام", "more than the available quantity needs the approval of the system administrator"
+    LangAdd "تم ضبط وضع التطوير: كل أدوات Access ظاهرة", "Developer mode is set: all the Access tools are shown"
+    LangAdd "تُحذف الزيارة التي لم تُسجَّل نتيجتها فقط", "Only a visit without a recorded result can be deleted"
+    LangAdd "تُحذف المسودة فقط. ألغِ ترحيل الإذن أولًا", "Only a draft can be deleted. Unpost the note first"
     LangAdd "تُحذف المسودة فقط. ألغِ ترحيل السند أولًا", "Only a draft is deleted. Unpost the voucher first"
     LangAdd "سطر في الإذن لا يطابق سطرًا في أمر الشراء", "A note line does not match a line of the purchase order"
     LangAdd "سطر في الإذن لا يطابق صنف سطره في الطلبية", "A note line does not match the product of its order line"
@@ -130,14 +135,14 @@ Private Sub D3_1()
     LangAdd "سطر في الإذن لا يطابق سطرًا في الطلبية", "A note line does not match a line of the order"
     LangAdd "سطر لا ينتمي إلى فاتورة الشراء الأصلية", "A line that does not belong to the original purchase invoice"
     LangAdd "سعر الحبة في القائمة يجعل سعر الكرتونة", "A piece price in the list makes the carton price"
+End Sub
+
+Private Sub D3_2()
     LangAdd "لا تملك صلاحية الحذف في شاشة التشغيلات", "You may not delete on the batches screen"
     LangAdd "لا تملك صلاحية تسجيل مرتجعات المشتريات", "You do not have the permission to record purchase returns"
     LangAdd "لا يُحذف رقم مباع: أرجعه للمخزون أولًا", "A sold serial cannot be deleted: put it back in stock first"
     LangAdd "مستويات الاعتماد (بصلاحية سير الاعتماد", "Approval levels (with the approval workflow permission"
     LangAdd "مواطن (التأمينات بحصتي الموظف والمنشأة", "Citizen (social insurance with the employee and employer shares"
-End Sub
-
-Private Sub D3_2()
     LangAdd "وهذا الجهاز يعمل على ملف Access القديم", "and this PC works on the old Access file"
     LangAdd "يحتاج هذا اعتمادًا: أُرسل طلب الاعتماد", "This needs an approval. The approval request was sent"
     LangAdd "أدخل تاريخ اعتماد الإقرار (يوم تقديمه", "Enter the approval date of the return (the day it is filed"
@@ -253,14 +258,14 @@ Private Sub D3_2()
     LangAdd "مبالغ الراتب والبدلات لا تكون سالبة", "The salary and allowances cannot be negative"
     LangAdd "مبلغ النقطة يجب أن يكون أكبر من صفر", "The amount of a point must be above zero"
     LangAdd "مستحقة خلال 7 أيام أو فات استحقاقها", "Due within 7 days or overdue"
+End Sub
+
+Private Sub D3_3()
     LangAdd "هذا المستوى معرّف لهذا النوع من قبل", "This level is already defined for this type"
     LangAdd "أمر التجميع غير موجود أو تم ترحيله", "The assembly order does not exist or was posted"
     LangAdd "أو مبلغ ثابت (لا يزيد على الفاتورة", "or a fixed amount (never more than the invoice"
     LangAdd "اختر حالة اليوم (حاضر، غائب، إجازة", "Choose the status of the day (present, absent, leave"
     LangAdd "اكتب التاريخ والمعامل (أكبر من صفر", "Type the date and the rate (greater than zero"
-End Sub
-
-Private Sub D3_3()
     LangAdd "اكتب تاريخ صلاحية العرض («ساري حتى", "Type the validity date of the quotation (Valid until"
     LangAdd "اكتب سبب تعديل النقاط في الملاحظات", "Type the reason of the points adjustment in the notes"
     LangAdd "الأصل مستبعد: ألغِ الاستبعاد أولًا", "The asset is disposed: cancel the disposal first"
@@ -376,14 +381,15 @@ Private Sub D3_3()
     LangAdd "لا يُسجَّل شيك على العميل النقدي", "No cheque is recorded on the cash customer"
     LangAdd "ليست لديك صلاحية الموارد البشرية", "You do not have the human resources permission"
     LangAdd "مصروف متكرر مستحق (إيجار، كهرباء", "Recurring expense due (rent, electricity"
+End Sub
+
+Private Sub D3_4()
     LangAdd "ملء كل أشهر الموازنة من فعلي سنة", "Fill every month of the budget from the actuals of a year"
+    LangAdd "ملفات المستندات والعقود والشيكات", "Files of documents, contracts and cheques"
     LangAdd "موجود قبل البرنامج (رصيد افتتاحي", "Owned before the program (opening balance"
     LangAdd "نهاية الفترة لا تكون قبل بدايتها", "The end of the period cannot be before its start"
     LangAdd "هذا التحويل ليس بانتظار الاستلام", "This transfer is not waiting for a receipt"
     LangAdd "وثيقة أو عقد انتهى أو ينتهي خلال", "documents or contracts expired or expiring within"
-End Sub
-
-Private Sub D3_4()
     LangAdd "يُتتبع بالتشغيلة وتاريخ الانتهاء", "Tracked by batch and expiry date"
     LangAdd "يُلغى ما قبلها إذا زاد الدخل على", "Brackets before it dropped above an income of"
     LangAdd "يُولَّد تلقائيًا إذا تُرك فارغًا", "Generated automatically if left empty"
@@ -461,16 +467,8 @@ Private Sub D3_4()
     LangAdd "المبيعات الشهرية (آخر 12 شهرًا", "Monthly sales (last 12 months"
     LangAdd "المبيعات الشهرية: آخر 12 شهرًا", "Monthly sales: last 12 months"
     LangAdd "المبيعات اليومية: آخر 30 يومًا", "Daily sales: last 30 days"
+    LangAdd "المرفقات المضافة على المستندات", "Attachments added to the documents"
     LangAdd "المستند غير موجود أو تم ترحيله", "The document does not exist or is already posted"
     LangAdd "المسير مصروف: ألغِ الصرف أولًا", "The run is paid: cancel the payment first"
     LangAdd "المشتريات المعفاة وغير الخاضعة", "Exempt and non-taxable purchases"
-    LangAdd "تاريخ نهاية الكوبون قبل بدايته", "The coupon end date is before its start"
-    LangAdd "تقرير الملصقات غير موجود. شغّل", "The labels report does not exist. Run"
-    LangAdd "حركة الخزينة / الصندوق (تفصيلي", "Treasury / box moves (detailed"
-    LangAdd "حساب إجمالي الأرصدة الافتتاحية", "Total opening balances account"
-    LangAdd "رصيد دائن يُرحَّل للشهر التالي", "a credit balance carried to the next month"
-    LangAdd "فروقات الجرد المرحّلة لكل مخزن", "Posted stock count differences by warehouse"
-    LangAdd "فواتير إلكترونية تنتظر الإرسال", "E-invoices waiting to be sent"
-    LangAdd "قيمة وحدة واحدة بعملة البرنامج", "Value of one unit in the program currency"
-    LangAdd "كل شاشات الحسابات في مكان واحد", "All the accounting screens in one place"
 End Sub

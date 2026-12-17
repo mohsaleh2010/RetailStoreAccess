@@ -85,6 +85,7 @@ Private Sub D1_1()
     LangAdd "áíÓ ááãäÏæÈ ÕäÏæŞ ÚåÏÉ äÔØ. ÃäÔÆå İí «ÇáÕäÇÏíŞ» ÈäæÚ «ÚåÏÉ ãäÏæÈ» æÇÎÊÑ ÇáãäÏæÈ", "The rep has no active custody box. Create it in Cash boxes with the type Rep custody and choose the rep"
     LangAdd "áíÓ ááãäÏæÈ ãÎÒä ÓíÇÑÉ äÔØ. ÃäÔÆå İí «ÇáãÎÇÒä» ÈäæÚ «ÓíÇÑÉ ãäÏæÈ» æÇÎÊÑ ÇáãäÏæÈ", "The rep has no active van warehouse. Create it in Warehouses with the type Rep van and choose the rep"
     LangAdd "åĞå åí ÇáæÍÏÉ ÇáÕÛÑì ááÕäİ äİÓå (ãä ÔÇÔÉ ÇáãäÊÌÇÊ): ÇÎÊÑ æÍÏÉ ÃßÈÑ ãËá ÇáßÑÊæäÉ", "This is the smallest unit of the product itself (products screen): choose a bigger unit such as a carton"
+    LangAdd "ÕæÑÉ İÇÊæÑÉ ÇáãæÑÏ æÇáÚŞÏ æÇáÔíß æÛíÑåÇ¡ ãÍİæÙÉ ãÚ ÇáãÓÊäÏ ÏÇÎá ŞÇÚÏÉ ÇáÈíÇäÇÊ", "The picture of the supplier invoice, the contract, the cheque and more, kept with the document inside the database"
     LangAdd "ááÕäİ ÈåĞå ÇáæÍÏÉ ÓÚÑ İí ÇáŞÇÆãÉ íÈÏÃ İí ÇáÊÇÑíÎ äİÓå. ÚÏøáå ÈÏá ÅÖÇİÉ ÓÚÑ ÂÎÑ", "The product in this unit already has a price in the list starting on the same date. Edit it instead of adding another"
     LangAdd "ãÓíÑ ßá ÔåÑ: ÇáÑæÇÊÈ æÇáÈÏáÇÊ æÇáÅÖÇİí æÇáÎÕæãÇÊ æÇáÊÃãíäÇÊ¡ Ëã ÇáÊÑÍíá æÇáÕÑİ", "A run each month: salaries, allowances, overtime, deductions and social insurance, then posting and payment"
     LangAdd "åĞÇ ÍÓÇÈ ÃÓÇÓí ÊÓÊÎÏãå ÇáŞíæÏ ÇáÂáíÉ: áÇ íÊÛíÑ äæÚå¡ æáÇ íÊÍæá Èíä ÑÆíÓí æİÑÚí", "This is a system account used by the automatic entries: its type does not change, and it does not switch between main and sub"
@@ -132,10 +133,10 @@ Private Sub D1_1()
     LangAdd "áßá ãäÏæÈ åÏİ æÇÍÏ İí ÇáÔåÑº ÊŞÑíÑ «ÃÏÇÁ ÇáãäÏæÈíä» íŞÇÑä ÇáİÚáí ÈÇáåÏİ", "Each sales rep has one target a month, the report Sales rep performance compares the actual with the target"
     LangAdd "ÃáÛö ÇáÚáÇãÉ ááæÌÈÇÊ æÇáãÔÑæÈÇÊ ÇáÊí ÊõÍÖóøÑ ÚäÏ ÇáØáÈ: ÊõÈÇÚ ÈáÇ ÑÕíÏ", "Clear the mark for meals and drinks prepared on order: they are sold without stock"
     LangAdd "ÅáÛÇÁ ÊİÚíá ÇáÌåÇÒ ÇáãÍÏÏ¿ áä íÚãá Úáíå ÇáÈÑäÇãÌ ÍÊì íõİÚóøá ÈßæÏ ÌÏíÏ", "Deactivate the selected computer? The program will not run on it until it is activated with a new code"
-    LangAdd "ÇßÊÈ ÇáÊÇÑíÎ æÇáÈíÇä¡ Ëã ÓØÑğÇ áßá ÍÓÇÈ: ÇáãÈáÛ İí ÇáãÏíä Ãæ İí ÇáÏÇÆä", "Type the date and the description, then a line for each account: the amount in debit or in credit"
 End Sub
 
 Private Sub D1_2()
+    LangAdd "ÇßÊÈ ÇáÊÇÑíÎ æÇáÈíÇä¡ Ëã ÓØÑğÇ áßá ÍÓÇÈ: ÇáãÈáÛ İí ÇáãÏíä Ãæ İí ÇáÏÇÆä", "Type the date and the description, then a line for each account: the amount in debit or in credit"
     LangAdd "ÇáÈíÇäÇÊ ÏÇÎá åĞÇ Çáãáİ äİÓå (ÛíÑ ãŞÓãÉ)¡ İáÇ íãßä ÇÓÊÚÇÏÊåÇ æåæ ãİÊæÍ", "The data is inside this same file (not split), so it cannot be restored while it is open"
     LangAdd "ÊÑÍíá ÃãÑ ÇáÊÌãíÚ: ÕÑİ ÇáãßæäÇÊ ãä ÇáãÎÒä æÇÓÊáÇã ÇáÕäİ ÈãÌãæÚ ÊßáİÊåÇ", "Post the assembly order: issue the components from the warehouse and receive the product at their total cost"
     LangAdd "ÓÌøá ÇáÏÎæá Ëã: «äÓÎÉ ÇÍÊíÇØíÉ» Ëã «SQL Server» Ëã «ÇáÊÔÛíá Úáì ÇáÎÇÏã", "Log in, then Backup, then SQL Server, then Run on the server"
@@ -209,6 +210,7 @@ Private Sub D1_2()
     LangAdd "áã íõÏÎá ÇáÑŞã ÇáÖÑíÈí¡ æáä Êßæä ÇáİæÇÊíÑ İæÇÊíÑ ÖÑíÈíÉ äÙÇãíÉ", "The VAT number is not entered, and the invoices will not be valid tax invoices"
     LangAdd "ãÚÇãá ßá ÚãáÉ İí ÊÇÑíÎº ÇáãÓÊäÏ íÃÎĞ ÂÎÑ ÓÚÑ İí ÊÇÑíÎå Ãæ ŞÈáå", "The rate of each currency on a date, a document takes the last rate on or before its date"
     LangAdd "ãäÕÉ İÇÊæÑÉ ááãäÔÂÊ İí ÇáÓÚæÏíÉ İŞØ (ÏæáÉ ÇáÊÔÛíá İí ÇáÅÚÏÇÏÇÊ", "The Fatoora platform is for businesses in Saudi Arabia only (operating country in the settings"
+    LangAdd "äæÚ Çáãáİ ÛíÑ ãÓãæÍ: ÕæÑ æPDF æãÓÊäÏÇÊ Word æExcel æÇáäÕæÕ İŞØ", "This file type is not allowed. Only pictures, PDF, Word, Excel and text files"
     LangAdd "íõİÖóøá ÇáÌÑÏ æÇáãÍá ãÛáŞ Ãæ ÈÚÏ ÂÎÑ İÇÊæÑÉ¡ Ëã ÇáÊÑÍíá ãÈÇÔÑÉ", "Count preferably while the store is closed or after the last invoice, then post at once"
     LangAdd "ÇáÊí áíÓ áåÇ ÍÑßÇÊ¡ æ«ŞÇáÈ Excel» íÕÏøÑåÇ áÊãáÃåÇ Ëã ÊÓÊæÑÏåÇ", "that have no moves, and Excel template exports them for you to fill and import"
     LangAdd "ÇáÌåÇÒ áã íõÓÌóøá ÈÚÏ áÏì ÇáåíÆÉ (ÅÚÏÇÏ ÇáÑÈØ: ÇáÎØæÇÊ 1 æ2 æ", "The device is not registered with ZATCA yet (connection setup: steps 1, 2 and"
@@ -249,6 +251,4 @@ Private Sub D1_2()
     LangAdd "ÚÏÏ ÇáÃÑŞÇã ÃßÈÑ ãä ŞØÚ ÇáÕäİ ÇáÈÇŞíÉ ÈáÇ ÃÑŞÇã İí ÇáİÇÊæÑÉ", "More serials than the pieces of the product left without serials on the invoice"
     LangAdd "ŞÇÆãÉ ÇáÏÎá æÇáãíÒÇäíÉ ÇáÚãæãíÉ ãä ÇáŞíæÏ¡ ãÚ İÊÑÉ ÇáãŞÇÑäÉ", "Income statement and balance sheet from the entries, with a comparison period"
     LangAdd "áÇ íæÌÏ ÈÑäÇãÌ ÊÔÛíá SQL Server (ODBC) Úáì åĞÇ ÇáÌåÇÒ: ËÈøÊ", "There is no SQL Server ODBC driver on this PC: install"
-    LangAdd "áÇ íæÌÏ ÌÑÏ. ÇÎÊÑ ÇáÊÕäíİ (Ãæ ÇÊÑßå ááßá) Ëã ÇÖÛØ «ÌÑÏ ÌÏíÏ", "No count. Choose the category (or leave it for all), then click New count"
-    LangAdd "äÓÎÉ ãä ãáİ ÇáÈíÇäÇÊ ÈÇáÊÇÑíÎ æÇáæŞÊ¡ æÇáÇÓÊÚÇÏÉ ÚäÏ ÇáÍÇÌÉ", "A copy of the data file with the date and time, and restoring it when needed"
 End Sub

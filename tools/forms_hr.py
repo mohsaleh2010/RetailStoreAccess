@@ -90,6 +90,11 @@ def layout_hr() -> FormModel:
     m.add(Control("list", "lstContracts", cm(0.4), cm(13.0), width - cm(0.8), cm(4.6),
                   {"ColumnCount": 10, "ColumnWidths": "0;2.4;2.8;2.2;2.2;1.6;3.6;2.6;2;6", "ColumnHeads": True},
                   events=["AfterUpdate"]))
+    # the attachments of the contract chosen and of the employee (docs/126)
+    button(m, "btnContractFiles", "مرفقات العقد", cm(0.4), cm(17.9), "secondary", w=cm(3.2), h=cm(0.9),
+           call='OpenAttachments "CONTRACT", Nz(Me!lstContracts.Value, 0)')
+    button(m, "btnEmployeeFiles", "مرفقات الموظف", cm(3.8), cm(17.9), "secondary", w=cm(3.2), h=cm(0.9),
+           call='OpenAttachments "EMPLOYEE", Nz(Me!cboEmployee.Value, 0)')
     button(m, "btnClose", "إغلاق", width - cm(0.4) - cm(2.6), cm(17.9), "secondary", w=cm(2.6), h=cm(0.9),
            call="DoCmd.Close acForm, Me.Name")
     m.form_events = ["Load"]

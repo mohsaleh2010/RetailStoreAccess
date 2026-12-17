@@ -15,6 +15,11 @@ Public Sub LangData3()
 End Sub
 
 Private Sub D3_1()
+    LangAdd "ÇáãæÇÒäÉ áÍÓÇÈÇÊ ÇáÅíÑÇÏÇÊ æÇáãÕÑæİÇÊ İŞØ", "The budget is for revenue and expense accounts only"
+    LangAdd "ÈÃßËÑ ãä ÇáãÊæİÑ íÍÊÇÌ ãæÇİŞÉ ãÏíÑ ÇáäÙÇã", "more than the available quantity needs the approval of the system administrator"
+    LangAdd "Êã ÖÈØ æÖÚ ÇáÊØæíÑ: ßá ÃÏæÇÊ Access ÙÇåÑÉ", "Developer mode is set: all the Access tools are shown"
+    LangAdd "ÊõÍĞİ ÇáÒíÇÑÉ ÇáÊí áã ÊõÓÌóøá äÊíÌÊåÇ İŞØ", "Only a visit without a recorded result can be deleted"
+    LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ. ÃáÛö ÊÑÍíá ÇáÅĞä ÃæáğÇ", "Only a draft can be deleted. Unpost the note first"
     LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ. ÃáÛö ÊÑÍíá ÇáÓäÏ ÃæáğÇ", "Only a draft is deleted. Unpost the voucher first"
     LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ ÓØÑğÇ İí ÃãÑ ÇáÔÑÇÁ", "A note line does not match a line of the purchase order"
     LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ Õäİ ÓØÑå İí ÇáØáÈíÉ", "A note line does not match the product of its order line"
@@ -130,14 +135,14 @@ Private Sub D3_1()
     LangAdd "ÓØÑ İí ÇáÅĞä áÇ íØÇÈŞ ÓØÑğÇ İí ÇáØáÈíÉ", "A note line does not match a line of the order"
     LangAdd "ÓØÑ áÇ íäÊãí Åáì İÇÊæÑÉ ÇáÔÑÇÁ ÇáÃÕáíÉ", "A line that does not belong to the original purchase invoice"
     LangAdd "ÓÚÑ ÇáÍÈÉ İí ÇáŞÇÆãÉ íÌÚá ÓÚÑ ÇáßÑÊæäÉ", "A piece price in the list makes the carton price"
+End Sub
+
+Private Sub D3_2()
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÍĞİ İí ÔÇÔÉ ÇáÊÔÛíáÇÊ", "You may not delete on the batches screen"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÓÌíá ãÑÊÌÚÇÊ ÇáãÔÊÑíÇÊ", "You do not have the permission to record purchase returns"
     LangAdd "áÇ íõÍĞİ ÑŞã ãÈÇÚ: ÃÑÌÚå ááãÎÒæä ÃæáğÇ", "A sold serial cannot be deleted: put it back in stock first"
     LangAdd "ãÓÊæíÇÊ ÇáÇÚÊãÇÏ (ÈÕáÇÍíÉ ÓíÑ ÇáÇÚÊãÇÏ", "Approval levels (with the approval workflow permission"
     LangAdd "ãæÇØä (ÇáÊÃãíäÇÊ ÈÍÕÊí ÇáãæÙİ æÇáãäÔÃÉ", "Citizen (social insurance with the employee and employer shares"
-End Sub
-
-Private Sub D3_2()
     LangAdd "æåĞÇ ÇáÌåÇÒ íÚãá Úáì ãáİ Access ÇáŞÏíã", "and this PC works on the old Access file"
     LangAdd "íÍÊÇÌ åĞÇ ÇÚÊãÇÏğÇ: ÃõÑÓá ØáÈ ÇáÇÚÊãÇÏ", "This needs an approval. The approval request was sent"
     LangAdd "ÃÏÎá ÊÇÑíÎ ÇÚÊãÇÏ ÇáÅŞÑÇÑ (íæã ÊŞÏíãå", "Enter the approval date of the return (the day it is filed"
@@ -253,14 +258,14 @@ Private Sub D3_2()
     LangAdd "ãÈÇáÛ ÇáÑÇÊÈ æÇáÈÏáÇÊ áÇ Êßæä ÓÇáÈÉ", "The salary and allowances cannot be negative"
     LangAdd "ãÈáÛ ÇáäŞØÉ íÌÈ Ãä íßæä ÃßÈÑ ãä ÕİÑ", "The amount of a point must be above zero"
     LangAdd "ãÓÊÍŞÉ ÎáÇá 7 ÃíÇã Ãæ İÇÊ ÇÓÊÍŞÇŞåÇ", "Due within 7 days or overdue"
+End Sub
+
+Private Sub D3_3()
     LangAdd "åĞÇ ÇáãÓÊæì ãÚÑøİ áåĞÇ ÇáäæÚ ãä ŞÈá", "This level is already defined for this type"
     LangAdd "ÃãÑ ÇáÊÌãíÚ ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå", "The assembly order does not exist or was posted"
     LangAdd "Ãæ ãÈáÛ ËÇÈÊ (áÇ íÒíÏ Úáì ÇáİÇÊæÑÉ", "or a fixed amount (never more than the invoice"
     LangAdd "ÇÎÊÑ ÍÇáÉ Çáíæã (ÍÇÖÑ¡ ÛÇÆÈ¡ ÅÌÇÒÉ", "Choose the status of the day (present, absent, leave"
     LangAdd "ÇßÊÈ ÇáÊÇÑíÎ æÇáãÚÇãá (ÃßÈÑ ãä ÕİÑ", "Type the date and the rate (greater than zero"
-End Sub
-
-Private Sub D3_3()
     LangAdd "ÇßÊÈ ÊÇÑíÎ ÕáÇÍíÉ ÇáÚÑÖ («ÓÇÑí ÍÊì", "Type the validity date of the quotation (Valid until"
     LangAdd "ÇßÊÈ ÓÈÈ ÊÚÏíá ÇáäŞÇØ İí ÇáãáÇÍÙÇÊ", "Type the reason of the points adjustment in the notes"
     LangAdd "ÇáÃÕá ãÓÊÈÚÏ: ÃáÛö ÇáÇÓÊÈÚÇÏ ÃæáğÇ", "The asset is disposed: cancel the disposal first"
@@ -376,14 +381,15 @@ Private Sub D3_3()
     LangAdd "áÇ íõÓÌóøá Ôíß Úáì ÇáÚãíá ÇáäŞÏí", "No cheque is recorded on the cash customer"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÇáãæÇÑÏ ÇáÈÔÑíÉ", "You do not have the human resources permission"
     LangAdd "ãÕÑæİ ãÊßÑÑ ãÓÊÍŞ (ÅíÌÇÑ¡ ßåÑÈÇÁ", "Recurring expense due (rent, electricity"
+End Sub
+
+Private Sub D3_4()
     LangAdd "ãáÁ ßá ÃÔåÑ ÇáãæÇÒäÉ ãä İÚáí ÓäÉ", "Fill every month of the budget from the actuals of a year"
+    LangAdd "ãáİÇÊ ÇáãÓÊäÏÇÊ æÇáÚŞæÏ æÇáÔíßÇÊ", "Files of documents, contracts and cheques"
     LangAdd "ãæÌæÏ ŞÈá ÇáÈÑäÇãÌ (ÑÕíÏ ÇİÊÊÇÍí", "Owned before the program (opening balance"
     LangAdd "äåÇíÉ ÇáİÊÑÉ áÇ Êßæä ŞÈá ÈÏÇíÊåÇ", "The end of the period cannot be before its start"
     LangAdd "åĞÇ ÇáÊÍæíá áíÓ ÈÇäÊÙÇÑ ÇáÇÓÊáÇã", "This transfer is not waiting for a receipt"
     LangAdd "æËíŞÉ Ãæ ÚŞÏ ÇäÊåì Ãæ íäÊåí ÎáÇá", "documents or contracts expired or expiring within"
-End Sub
-
-Private Sub D3_4()
     LangAdd "íõÊÊÈÚ ÈÇáÊÔÛíáÉ æÊÇÑíÎ ÇáÇäÊåÇÁ", "Tracked by batch and expiry date"
     LangAdd "íõáÛì ãÇ ŞÈáåÇ ÅĞÇ ÒÇÏ ÇáÏÎá Úáì", "Brackets before it dropped above an income of"
     LangAdd "íõæáóøÏ ÊáŞÇÆíğÇ ÅĞÇ ÊõÑß İÇÑÛğÇ", "Generated automatically if left empty"
@@ -461,16 +467,8 @@ Private Sub D3_4()
     LangAdd "ÇáãÈíÚÇÊ ÇáÔåÑíÉ (ÂÎÑ 12 ÔåÑğÇ", "Monthly sales (last 12 months"
     LangAdd "ÇáãÈíÚÇÊ ÇáÔåÑíÉ: ÂÎÑ 12 ÔåÑğÇ", "Monthly sales: last 12 months"
     LangAdd "ÇáãÈíÚÇÊ ÇáíæãíÉ: ÂÎÑ 30 íæãğÇ", "Daily sales: last 30 days"
+    LangAdd "ÇáãÑİŞÇÊ ÇáãÖÇİÉ Úáì ÇáãÓÊäÏÇÊ", "Attachments added to the documents"
     LangAdd "ÇáãÓÊäÏ ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå", "The document does not exist or is already posted"
     LangAdd "ÇáãÓíÑ ãÕÑæİ: ÃáÛö ÇáÕÑİ ÃæáğÇ", "The run is paid: cancel the payment first"
     LangAdd "ÇáãÔÊÑíÇÊ ÇáãÚİÇÉ æÛíÑ ÇáÎÇÖÚÉ", "Exempt and non-taxable purchases"
-    LangAdd "ÊÇÑíÎ äåÇíÉ ÇáßæÈæä ŞÈá ÈÏÇíÊå", "The coupon end date is before its start"
-    LangAdd "ÊŞÑíÑ ÇáãáÕŞÇÊ ÛíÑ ãæÌæÏ. ÔÛøá", "The labels report does not exist. Run"
-    LangAdd "ÍÑßÉ ÇáÎÒíäÉ / ÇáÕäÏæŞ (ÊİÕíáí", "Treasury / box moves (detailed"
-    LangAdd "ÍÓÇÈ ÅÌãÇáí ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ", "Total opening balances account"
-    LangAdd "ÑÕíÏ ÏÇÆä íõÑÍóøá ááÔåÑ ÇáÊÇáí", "a credit balance carried to the next month"
-    LangAdd "İÑæŞÇÊ ÇáÌÑÏ ÇáãÑÍøáÉ áßá ãÎÒä", "Posted stock count differences by warehouse"
-    LangAdd "İæÇÊíÑ ÅáßÊÑæäíÉ ÊäÊÙÑ ÇáÅÑÓÇá", "E-invoices waiting to be sent"
-    LangAdd "ŞíãÉ æÍÏÉ æÇÍÏÉ ÈÚãáÉ ÇáÈÑäÇãÌ", "Value of one unit in the program currency"
-    LangAdd "ßá ÔÇÔÇÊ ÇáÍÓÇÈÇÊ İí ãßÇä æÇÍÏ", "All the accounting screens in one place"
 End Sub

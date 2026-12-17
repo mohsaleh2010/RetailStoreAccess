@@ -149,7 +149,8 @@ class CodeTests(unittest.TestCase):
         self.assertIn('HasPermission("SQL_SERVER")', body)
         copy = proc(VBA, "CopyTable")
         self.assertIn("TableHasIdentity", copy)
-        self.assertIn("SqlLiteral(f.Value, f.Type)", copy)
+        self.assertIn("SqlLiteral(v, f.Type)", copy)
+        self.assertIn("AppendLongTexts(Connect, TableName, tails)", copy)          # a long text in parts (docs/126)
         self.assertIn("InsertBatchSql(TableName, cols, rows, hasIdentity)", copy)
 
     def test_link_only_after_a_clean_comparison(self):

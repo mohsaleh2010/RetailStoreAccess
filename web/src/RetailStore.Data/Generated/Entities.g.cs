@@ -182,6 +182,8 @@ public partial class Settings
     public short HrAlertDays { get; set; } = (short)30;
     /// <summary>يسجّل الموظف حضوره وانصرافه بنفسه</summary>
     public bool HrSelfAttendance { get; set; } = true;
+    /// <summary>الحد الأقصى لحجم المرفق (كيلوبايت)</summary>
+    public int AttachMaxKB { get; set; } = 2048;
 }
 
 /// <summary>عدّادات الترقيم: يولّد أرقامًا تسلسلية بدون فجوات للفواتير والسندات (يُزاد داخل نفس معاملة الحفظ).</summary>
@@ -2425,6 +2427,33 @@ public partial class ApprovalSteps
     public DateTime? DecidedAt { get; set; }
     /// <summary>التعليق</summary>
     public string? Comment { get; set; }
+}
+
+/// <summary>المرفقات: ملف مرفق بمستند أو سجل (docs/126): صورة فاتورة المورد، والعقد، والشيك... يُحفظ داخل قاعدة البيانات نصًّا بترميز Base64 فيراه Access والويب وSQL Server معًا؛ بنوع المستند ورقمه الداخلي، وتبقى بعد حذف المستند برقمه المحفوظ.</summary>
+public partial class Attachments
+{
+    /// <summary>رقم داخلي</summary>
+    public int AttachmentID { get; set; }
+    /// <summary>نوع المستند</summary>
+    public string DocType { get; set; } = "";
+    /// <summary>المستند</summary>
+    public int DocID { get; set; }
+    /// <summary>رقم المستند</summary>
+    public string? DocNumber { get; set; }
+    /// <summary>اسم الملف</summary>
+    public string FileName { get; set; } = "";
+    /// <summary>امتداد الملف</summary>
+    public string FileExt { get; set; } = "";
+    /// <summary>حجم الملف (بايت)</summary>
+    public int FileSize { get; set; } = 0;
+    /// <summary>محتوى الملف</summary>
+    public string? FileData { get; set; }
+    /// <summary>الوصف</summary>
+    public string? Description { get; set; }
+    /// <summary>أضافه</summary>
+    public int CreatedBy { get; set; }
+    /// <summary>وقت الإرفاق</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
 /// <summary>طلبات الصيانة: قطعة برقمها التسلسلي جاءت للصيانة (docs/119): داخل الضمان أو خارجه يوم الاستلام، والعطل، ثم النتيجة والتكلفة عند الإنهاء، ثم التسليم للعميل. التكلفة خارج الضمان تُحصَّل بفاتورة بيع لصنف خدمة.</summary>

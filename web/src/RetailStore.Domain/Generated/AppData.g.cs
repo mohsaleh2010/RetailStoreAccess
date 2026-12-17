@@ -19,6 +19,7 @@ public static partial class AppData
         ["frmAssembly"] = "ASSEMBLY",
         ["frmAssetChanges"] = "FIXED_ASSETS",
         ["frmAssets"] = "FIXED_ASSETS",
+        ["frmAttachments"] = "ATTACHMENTS",
         ["frmAttendance"] = "HR",
         ["frmAuditLog"] = "AUDIT_LOG",
         ["frmBackup"] = "BACKUP",
@@ -153,6 +154,7 @@ public static partial class AppData
         new("RepDays", "يوم المندوب", "البيع من السيارة وتسويته", "frmRepDay"),
         new("RepVisits", "زيارات المندوبين", "خط السير وخطة اليوم والأسعار", "frmRepVisits"),
         new("Audit", "سجل التدقيق", "من أضاف أو عدّل أو حذف", "frmAuditLog"),
+        new("Attachments", "المرفقات", "ملفات المستندات والعقود والشيكات", "frmAttachments"),
     ];
 
     public const int AdminRoleId = 1;

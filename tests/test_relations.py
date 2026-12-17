@@ -94,11 +94,12 @@ class RelationDefinitionTests(unittest.TestCase):
         # to an invoice or a return (DocKind), so it has no relationship either (docs/45); FiscalPeriods is linked to
         # the closings by the year of its end (docs/54); OfficeSyncLog is a log of runs with no relationship (docs/84);
         # SalaryTaxBrackets is read by the payroll as a whole (docs/117); ProductComponents points twice to Products,
-        # which has no index left for a relationship (docs/123)
+        # which has no index left for a relationship (docs/123); Attachments.DocID points to a record of one of many tables
+        # (DocType), like EInvoiceLog (docs/126)
         self.assertEqual({t.name for t in TABLES} - connected,
                          {"Sequences", "LabelSettings", "PeriodClosings", "EInvoiceLog", "FiscalPeriods", "OfficeSyncLog",
                           "SalaryTaxBrackets", "ProductComponents",
-                          "EmployeeDocuments", "EmployeeContracts", "Attendance"})
+                          "EmployeeDocuments", "EmployeeContracts", "Attendance", "Attachments"})
 
     def test_attribute_values(self):
         by_name = {r.name: r for r in self.rels}

@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (121 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (122 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -86,6 +86,7 @@ public partial class RetailDbContext : DbContext
     public DbSet<ApprovalRules> ApprovalRules => Set<ApprovalRules>();
     public DbSet<ApprovalRequests> ApprovalRequests => Set<ApprovalRequests>();
     public DbSet<ApprovalSteps> ApprovalSteps => Set<ApprovalSteps>();
+    public DbSet<Attachments> Attachments => Set<Attachments>();
     public DbSet<SerialRepairs> SerialRepairs => Set<SerialRepairs>();
     public DbSet<GiftCards> GiftCards => Set<GiftCards>();
     public DbSet<SupplierAllocations> SupplierAllocations => Set<SupplierAllocations>();
@@ -1459,6 +1460,20 @@ public partial class RetailDbContext : DbContext
             if (!sqlServer) e.HasIndex(x => new { x.RequestID, x.LevelNo }).HasDatabaseName("ApprovalSteps_UX_RequestID_LevelNo").IsUnique();
             e.HasOne<ApprovalRequests>().WithMany().HasForeignKey(x => x.RequestID).HasConstraintName("FK_ApprovalSteps_RequestID").OnDelete(DeleteBehavior.Cascade);
             e.HasOne<Roles>().WithMany().HasForeignKey(x => x.RoleID).HasConstraintName("FK_ApprovalSteps_RoleID").OnDelete(DeleteBehavior.Restrict);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<Attachments>(e =>
+        {
+            e.ToTable("Attachments");
+            e.HasKey(x => x.AttachmentID);
+            e.Property(x => x.AttachmentID).ValueGeneratedOnAdd();
+            e.Property(x => x.DocType).HasMaxLength(15).IsRequired();
+            e.Property(x => x.DocNumber).HasMaxLength(30);
+            e.Property(x => x.FileName).HasMaxLength(255).IsRequired();
+            e.Property(x => x.FileExt).HasMaxLength(10).IsRequired();
+            e.Property(x => x.Description).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => new { x.DocType, x.DocID }).HasDatabaseName("Attachments_IX_DocType_DocID");
+            if (!sqlServer) e.HasIndex(x => x.CreatedAt).HasDatabaseName("Attachments_IX_CreatedAt");
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<SerialRepairs>(e =>

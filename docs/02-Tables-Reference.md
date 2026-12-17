@@ -2,7 +2,7 @@
 
 > ملف مُولَّد تلقائيًا من `tools/schema.py` بواسطة `tools/generate.py` – لا تعدّله يدويًا.
 
-عدد الجداول: **121** | عدد الحقول: **1547**
+عدد الجداول: **122** | عدد الحقول: **1559**
 
 ## الفهرس
 
@@ -80,53 +80,54 @@
 72. [`ApprovalRules`](#approvalrules) – مستويات الاعتماد
 73. [`ApprovalRequests`](#approvalrequests) – طلبات الاعتماد
 74. [`ApprovalSteps`](#approvalsteps) – مستويات طلب الاعتماد
-75. [`SerialRepairs`](#serialrepairs) – طلبات الصيانة
-76. [`GiftCards`](#giftcards) – بطاقات الهدايا
-77. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
-78. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
-79. [`Expenses`](#expenses) – المصروفات
-80. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
-81. [`CashVouchers`](#cashvouchers) – سندات النقدية
-82. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
-83. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
-84. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
-85. [`JournalEntries`](#journalentries) – قيود اليومية
-86. [`JournalLines`](#journallines) – أسطر القيود
-87. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
-88. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
-89. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
-90. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
-91. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
-92. [`ManualEntries`](#manualentries) – القيود اليدوية
-93. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
-94. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
-95. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
-96. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
-97. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
-98. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
-99. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
-100. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
-101. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
-102. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
-103. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
-104. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
-105. [`SalesOrders`](#salesorders) – طلبيات العملاء
-106. [`Quotations`](#quotations) – عروض الأسعار للعملاء
-107. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
-108. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
-109. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
-110. [`RepDays`](#repdays) – أيام المندوبين
-111. [`RouteStops`](#routestops) – خط سير المندوبين
-112. [`RepVisits`](#repvisits) – زيارات المندوبين
-113. [`RepPrices`](#repprices) – أسعار المندوبين
-114. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
-115. [`StockCounts`](#stockcounts) – جلسات الجرد
-116. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
-117. [`AuditLog`](#auditlog) – سجل العمليات
-118. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
-119. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
-120. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
-121. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
+75. [`Attachments`](#attachments) – المرفقات
+76. [`SerialRepairs`](#serialrepairs) – طلبات الصيانة
+77. [`GiftCards`](#giftcards) – بطاقات الهدايا
+78. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
+79. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
+80. [`Expenses`](#expenses) – المصروفات
+81. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
+82. [`CashVouchers`](#cashvouchers) – سندات النقدية
+83. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
+84. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
+85. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
+86. [`JournalEntries`](#journalentries) – قيود اليومية
+87. [`JournalLines`](#journallines) – أسطر القيود
+88. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
+89. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
+90. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
+91. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
+92. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
+93. [`ManualEntries`](#manualentries) – القيود اليدوية
+94. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
+95. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
+96. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
+97. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
+98. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
+99. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
+100. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
+101. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
+102. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
+103. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
+104. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
+105. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
+106. [`SalesOrders`](#salesorders) – طلبيات العملاء
+107. [`Quotations`](#quotations) – عروض الأسعار للعملاء
+108. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
+109. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
+110. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
+111. [`RepDays`](#repdays) – أيام المندوبين
+112. [`RouteStops`](#routestops) – خط سير المندوبين
+113. [`RepVisits`](#repvisits) – زيارات المندوبين
+114. [`RepPrices`](#repprices) – أسعار المندوبين
+115. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
+116. [`StockCounts`](#stockcounts) – جلسات الجرد
+117. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
+118. [`AuditLog`](#auditlog) – سجل العمليات
+119. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
+120. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
+121. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
+122. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
 
 ## Settings
 
@@ -222,6 +223,7 @@
 | 86 | HrGraceMinutes | Number (Integer) |  | ✔ | `15` | `>=0 And <=240` |  | سماح التأخير (دقيقة) |
 | 87 | HrAlertDays | Number (Integer) |  | ✔ | `30` | `>=0 And <=365` |  | التنبيه قبل انتهاء الوثائق والعقود (أيام) |
 | 88 | HrSelfAttendance | Yes/No |  |  | `True` |  |  | يسجّل الموظف حضوره وانصرافه بنفسه |
+| 89 | AttachMaxKB | Number (Long) |  | ✔ | `2048` | `>=10 And <=10240` |  | الحد الأقصى لحجم المرفق (كيلوبايت) – يغيّره من يملك صلاحية الإعدادات من شاشة المرفقات (docs/126) |
 
 - المفتاح الأساسي: `SettingID`
 - بيانات أساسية: 1 سجل
@@ -271,7 +273,7 @@
 | 6 | SortOrder | Number (Integer) |  | ✔ | `0` |  |  | الترتيب |
 
 - المفتاح الأساسي: `PermissionKey`
-- بيانات أساسية: 57 سجل
+- بيانات أساسية: 58 سجل
 
 ## RolePermissions
 
@@ -283,7 +285,7 @@
 | 2 | **PermissionKey** 🔑 | Short Text | 50 | ✔ |  |  | `Permissions.PermissionKey` | الصلاحية |
 
 - المفتاح الأساسي: `RoleID, PermissionKey`
-- بيانات أساسية: 110 سجل
+- بيانات أساسية: 112 سجل
 
 ## Employees
 
@@ -347,7 +349,7 @@
 | 10 | HasDelete | Yes/No |  |  | `False` |  |  | فيها حذف |
 
 - المفتاح الأساسي: `ScreenName`
-- بيانات أساسية: 96 سجل
+- بيانات أساسية: 97 سجل
 
 ## UserScreens
 
@@ -1962,6 +1964,28 @@
 
 - المفتاح الأساسي: `StepID`
 - فهرس فريد: `RequestID, LevelNo`
+
+## Attachments
+
+**المرفقات** – ملف مرفق بمستند أو سجل (docs/126): صورة فاتورة المورد، والعقد، والشيك... يُحفظ داخل قاعدة البيانات نصًّا بترميز Base64 فيراه Access والويب وSQL Server معًا؛ بنوع المستند ورقمه الداخلي، وتبقى بعد حذف المستند برقمه المحفوظ.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **AttachmentID** 🔑 | AutoNumber |  |  |  |  |  | رقم داخلي |
+| 2 | DocType | Short Text | 15 | ✔ |  | `In ("PURCHASE","SALE","PURCHASE_ORDER","EXPENSE","CASH_VOUCHER","CHEQUE","MANUAL_ENTRY","ASSET","CONTRACT","EMPLOYEE","CUSTOMER","SUPPLIER")` |  | نوع المستند |
+| 3 | DocID | Number (Long) |  | ✔ |  |  |  | المستند – الرقم الداخلي للمستند أو السجل في جدوله؛ بدون علاقة (أكثر من جدول) |
+| 4 | DocNumber | Short Text | 30 |  |  |  |  | رقم المستند – رقم المستند يوم الإرفاق؛ فارغ للعميل والمورد والموظف (يظهر اسمه) |
+| 5 | FileName | Short Text | 255 | ✔ |  |  |  | اسم الملف |
+| 6 | FileExt | Short Text | 10 | ✔ |  |  |  | امتداد الملف |
+| 7 | FileSize | Number (Long) |  | ✔ | `0` | `>0` |  | حجم الملف (بايت) |
+| 8 | FileData | Long Text |  |  |  |  |  | محتوى الملف |
+| 9 | Description | Short Text | 255 |  |  |  |  | الوصف |
+| 10 | CreatedBy | Number (Long) |  | ✔ |  |  |  | أضافه – بدون علاقة: حد فهارس جدول الموظفين |
+| 11 | CreatedAt | Date/Time |  | ✔ | `Now()` |  |  | وقت الإرفاق |
+
+- المفتاح الأساسي: `AttachmentID`
+- فهرس عادي: `DocType, DocID`
+- فهرس عادي: `CreatedAt`
 
 ## SerialRepairs
 

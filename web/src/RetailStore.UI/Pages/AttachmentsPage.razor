@@ -1,0 +1,322 @@
+@page "/attachments"
+@attribute [Authorize]
+@inject AttachmentService Attachments
+@inject UiLanguage L
+@inject IDialogService Dialogs
+
+@* Template B (docs/ui-inventory.md section 8) for frmAttachments (docs/126, module 17 of docs/69): PageHeader (the report) -> the kind
+   of document and its record -> StatCards (the files, their size, the largest file allowed) -> attach a file with its description
+   -> EntityGrid of the files of the record (open in the browser, download, delete) -> the largest file (SETTINGS). The work is
+   AttachmentService = modAttachments with the permission of frmAttachments (ATTACHMENTS); ?kind=&id= opens a record as the OpenArgs
+   "KIND|ID" of Access. The files come from /attachment-files/{id} (AttachmentDownload), never through the page. *@
+<PageHeader Title="@L.T("المرفقات")"
+            Description="@L.T("صورة فاتورة المورد والعقد والشيك وغيرها، محفوظة مع المستند داخل قاعدة البيانات")"
+            Icon="@NavGroups.IconOf("attachments")" Group="@L.T("الحسابات")">
+    <Actions>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Assessment" Href="/reports?report=ATTACHMENTS">
+                @L.T("تقرير المرفقات")
+            </MudButton>
+        }
+    </Actions>
+</PageHeader>
+
+@if (!allowed)
+{
+    @if (loaded)
+    {
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" role="alert">@L.T(denied)</MudAlert>
+    }
+}
+else
+{
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@severity" Variant="Variant.Outlined" Class="mb-4" role="status" ShowCloseIcon="true"
+                  CloseIconClicked="() => message = string.Empty">@message</MudAlert>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="4">
+                <MudSelect T="string" Value="kind" ValueChanged="KindChanged" Label="@L.T("نوع المستند")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" ToStringFunc="@(k => L.T(AttachmentService.KindName(k ?? "")))">
+                    @foreach (var k in AttachmentService.Kinds)
+                    {
+                        <MudSelectItem T="string" Value="@k.Code">@L.T(k.Caption)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" md="8">
+                <LookupField T="AttachRecordChoice" Label="@L.T("المستند أو السجل")" Items="records" Value="record" ValueChanged="RecordChanged"
+                             NameOf="r => r.Text" MaxItems="50" />
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (record is not null)
+    {
+        <MudGrid Spacing="3" Class="mb-4">
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("المرفقات")" Icon="@Icons.Material.Outlined.AttachFile"
+                          Value="@summary.Count.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)" />
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("الحجم (كيلوبايت)")" Icon="@Icons.Material.Outlined.Storage" Color="Color.Secondary"
+                          Value="@((summary.TotalBytes / 1024m).ToString("#,##0.0", System.Globalization.CultureInfo.InvariantCulture))" />
+            </MudItem>
+            <MudItem xs="12" sm="4">
+                <StatCard Title="@L.T("الحد الأقصى للملف (كيلوبايت)")" Icon="@Icons.Material.Outlined.Rule"
+                          Value="@summary.MaxKB.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)" />
+            </MudItem>
+        </MudGrid>
+
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="8">
+                    <MudTextField T="string" @bind-Value="description" Label="@L.T("وصف الملف الجديد")" Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" MaxLength="255" />
+                </MudItem>
+                <MudItem xs="12" md="4" Class="d-flex align-center">
+                    <MudFileUpload T="IBrowserFile" Accept="@accept" FilesChanged="Upload" Disabled="busy">
+                        <CustomContent>
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.UploadFile"
+                                       Disabled="busy" OnClick="@context.OpenFilePickerAsync">
+                                @L.T("إرفاق ملف")
+                            </MudButton>
+                        </CustomContent>
+                    </MudFileUpload>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+
+        <EntityGrid T="AttachmentRow" Items="files" Title="@L.T("ملفات المستند")" Loading="busy" Filterable="false" Class="mb-4"
+                    SearchText="@(r => r.FileName + " " + r.Description + " " + r.CreatorName)"
+                    EmptyText="@L.T("لا توجد مرفقات لهذا المستند.")">
+            <Columns>
+                <PropertyColumn T="AttachmentRow" TProperty="string" Property="r => r.FileName" Title="@L.T("اسم الملف")" />
+                <PropertyColumn T="AttachmentRow" TProperty="string" Property="r => r.FileExt" Title="@L.T("النوع")" />
+                <TemplateColumn T="AttachmentRow" Title="@L.T("كيلوبايت")" SortBy="r => r.FileSize">
+                    <CellTemplate><QtyText Value="context.Item.SizeKB" /></CellTemplate>
+                </TemplateColumn>
+                <PropertyColumn T="AttachmentRow" TProperty="string" Property="r => r.Description ?? string.Empty" Title="@L.T("الوصف")" />
+                <PropertyColumn T="AttachmentRow" TProperty="string" Property="r => r.CreatorName" Title="@L.T("أضافه")" />
+                <TemplateColumn T="AttachmentRow" Title="@L.T("وقت الإرفاق")" SortBy="r => r.CreatedAt">
+                    <CellTemplate>@context.Item.CreatedAt.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)</CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="AttachmentRow" Title="" Sortable="false">
+                    <CellTemplate>
+                        <MudIconButton Icon="@Icons.Material.Outlined.OpenInNew" Size="Size.Small" aria-label="@L.T("فتح")"
+                                       Href="@($"{FileRoute}/{context.Item.AttachmentID}")" Target="_blank" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.Download" Size="Size.Small" aria-label="@L.T("تنزيل")"
+                                       Href="@($"{FileRoute}/{context.Item.AttachmentID}?download=true")" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" Color="Color.Error" aria-label="@L.T("حذف")"
+                                       OnClick="() => Delete(context.Item)" Disabled="busy" />
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </EntityGrid>
+    }
+
+    @if (canSettings)
+    {
+        <MudPaper Outlined="true" Class="pa-4 mb-4">
+            <MudGrid Spacing="3">
+                <MudItem xs="8" sm="4" md="3">
+                    <MudNumericField T="decimal?" @bind-Value="maxKb" Label="@L.T("الحد الأقصى للملف (كيلوبايت)")" Variant="Variant.Outlined"
+                                     Margin="Margin.Dense" HideSpinButtons="true" Class="erp-cell-num" />
+                </MudItem>
+                <MudItem xs="4" sm="3" Class="d-flex align-center">
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Save" OnClick="SaveLimit" Disabled="busy">
+                        @L.T("حفظ الحد")
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    }
+}
+
+@code {
+    private const string FileRoute = "/attachment-files";
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "kind")] public string? KindArg { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? IdArg { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, loaded, busy, canSettings;
+    private string denied = "", message = "", kind = "PURCHASE";
+    private string? description;
+    private decimal? maxKb;
+    private Severity severity = Severity.Warning;
+    private AttachRecordChoice? record;
+    private List<AttachRecordChoice> records = [];
+    private List<AttachmentRow> files = [];
+    private AttachmentSummary summary = new(0, 0, 0);
+    private readonly string accept = string.Join(",", AttachmentService.Extensions.Select(e => "." + e));
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        int me = UserInfo.EmployeeId(user);
+        denied = await Attachments.OpenProblemAsync(me);
+        allowed = denied.Length == 0;
+        loaded = true;
+        if (!allowed)
+        {
+            return;
+        }
+        canSettings = await Attachments.CanSettingsAsync(me);
+        maxKb = (await Attachments.SummaryAsync("", 0)).MaxKB;
+        if (AttachmentService.KindOk(KindArg?.ToUpperInvariant()))
+        {
+            kind = KindArg!.ToUpperInvariant();
+        }
+        records = await Attachments.RecordsAsync(kind, L.English);
+        if (IdArg is > 0)
+        {
+            await RecordChanged(records.FirstOrDefault(r => r.Id == IdArg.Value));
+        }
+    }
+
+    /// <summary>AttachmentsKindChanged: the records of the kind, none chosen.</summary>
+    private async Task KindChanged(string value)
+    {
+        kind = value;
+        record = null;
+        message = "";
+        files = [];
+        records = await Attachments.RecordsAsync(kind, L.English);
+    }
+
+    private async Task RecordChanged(AttachRecordChoice? value)
+    {
+        record = value;
+        message = "";
+        await Refresh();
+    }
+
+    /// <summary>AttachmentsRefresh: the files of the record, their count and size.</summary>
+    private async Task Refresh()
+    {
+        if (record is null)
+        {
+            files = [];
+            return;
+        }
+        busy = true;
+        try
+        {
+            files = await Attachments.ListAsync(kind, record.Id, L.English);
+            summary = await Attachments.SummaryAsync(kind, record.Id);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void Show(string text, Severity type)
+    {
+        message = text;
+        severity = type;
+    }
+
+    /// <summary>AttachmentAdd: the checks on the name and size first, then the file read and kept.</summary>
+    private async Task Upload(IBrowserFile? file)
+    {
+        if (file is null || record is null)
+        {
+            return;
+        }
+        busy = true;
+        StockResult r;
+        try
+        {
+            string problem = await Attachments.AttachProblemAsync(UserInfo.EmployeeId(user), kind, record.Id, file.Name, file.Size);
+            if (problem.Length > 0)
+            {
+                Show(L.T(problem), Severity.Error);
+                return;
+            }
+            byte[] content;
+            try
+            {
+                using var buffer = new MemoryStream();
+                await using (var stream = file.OpenReadStream(file.Size))
+                {
+                    await stream.CopyToAsync(buffer);
+                }
+                content = buffer.ToArray();
+            }
+            catch (IOException ex)
+            {
+                Show(L.T(WorkPages.FileReadError) + " " + ex.Message, Severity.Error);
+                return;
+            }
+            r = await Attachments.AddAsync(UserInfo.Acting(user), kind, record.Id, file.Name, content, description);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        Show(L.T("أُرفق الملف."), Severity.Success);
+        description = null;
+        await Refresh();
+    }
+
+    private async Task Delete(AttachmentRow row)
+    {
+        if (!await ConfirmDialog.AskAsync(Dialogs, L.T("حذف المرفق"), L.T("حذف المرفق المختار نهائيًا؟"), L.T("حذف")))
+        {
+            return;
+        }
+        busy = true;
+        StockResult r;
+        try
+        {
+            r = await Attachments.DeleteAsync(UserInfo.Acting(user), row.AttachmentID);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        Show(L.T("حُذف المرفق."), Severity.Success);
+        await Refresh();
+    }
+
+    private async Task SaveLimit()
+    {
+        busy = true;
+        StockResult r;
+        try
+        {
+            r = await Attachments.SaveLimitAsync(UserInfo.Acting(user), maxKb);
+        }
+        finally
+        {
+            busy = false;
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Show(L.T(r.Message), Severity.Error);
+            return;
+        }
+        Show(L.T("حُفظ الحد الأقصى لحجم المرفق."), Severity.Success);
+        if (record is not null)
+        {
+            summary = await Attachments.SummaryAsync(kind, record.Id);
+        }
+    }
+}

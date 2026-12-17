@@ -66,7 +66,7 @@ public static partial class SeedData
             new Roles { RoleID = 2, RoleCode = "MANAGER", RoleName = "مدير", Description = "المبيعات والمشتريات والمخزون والتقارير", RoleNameEn = "Manager" },
             new Roles { RoleID = 3, RoleCode = "CASHIER", RoleName = "كاشير", Description = "المبيعات والعملاء فقط", RoleNameEn = "Cashier" }
         );
-        // Permissions: 57 rows
+        // Permissions: 58 rows
         db.Permissions.AddRange(
             new Permissions { PermissionKey = "SALES_POS", PermissionName = "نقطة البيع", ModuleName = "المبيعات", SortOrder = (short)10, PermissionNameEn = "Point of sale", ModuleNameEn = "Sales" },
             new Permissions { PermissionKey = "SALES_VIEW", PermissionName = "عرض وإعادة طباعة الفواتير", ModuleName = "المبيعات", SortOrder = (short)11, PermissionNameEn = "View and reprint invoices", ModuleNameEn = "Sales" },
@@ -121,12 +121,13 @@ public static partial class SeedData
             new Permissions { PermissionKey = "USERS", PermissionName = "المستخدمون والصلاحيات", ModuleName = "النظام", SortOrder = (short)81, PermissionNameEn = "Users and permissions", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "BACKUP", PermissionName = "النسخ الاحتياطي", ModuleName = "النظام", SortOrder = (short)82, PermissionNameEn = "Backup", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "APPROVALS", PermissionName = "سير الاعتماد: مستويات الاعتماد ومتابعة كل الطلبات", ModuleName = "النظام", SortOrder = (short)86, PermissionNameEn = "Approval workflow: the approval levels and every request", ModuleNameEn = "System" },
+            new Permissions { PermissionKey = "ATTACHMENTS", PermissionName = "المرفقات: إرفاق الملفات بالمستندات وفتحها وحذفها", ModuleName = "النظام", SortOrder = (short)87, PermissionNameEn = "Attachments: attach files to documents, open and delete them", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "SQL_SERVER", PermissionName = "قاعدة SQL Server: الاتصال ونقل البيانات وتشغيل البرنامج على الخادم", ModuleName = "النظام", SortOrder = (short)84, PermissionNameEn = "SQL Server database: connection, data transfer and running on the server", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "OFFICE_SYNC", PermissionName = "مهام المكتب: تحديث القيود وإرسال الفواتير الإلكترونية لمستندات الويب ونقاط البيع", ModuleName = "النظام", SortOrder = (short)85, PermissionNameEn = "Office tasks: journal update and e-invoice sending for web and POS documents", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "AUDIT_LOG", PermissionName = "سجل التدقيق: من أضاف أو عدّل أو حذف، والقيم قبل وبعد", ModuleName = "النظام", SortOrder = (short)83, PermissionNameEn = "Audit trail: who added, edited or deleted, with the values before and after", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "EINVOICE", PermissionName = "الفاتورة الإلكترونية: المتابعة وإعادة الإرسال", ModuleName = "المبيعات", SortOrder = (short)16, PermissionNameEn = "E-invoicing: follow-up and resending", ModuleNameEn = "Sales" }
         );
-        // RolePermissions: 110 rows
+        // RolePermissions: 112 rows
         db.RolePermissions.AddRange(
             new RolePermissions { RoleID = 1, PermissionKey = "SALES_POS" },
             new RolePermissions { RoleID = 1, PermissionKey = "SALES_VIEW" },
@@ -181,6 +182,7 @@ public static partial class SeedData
             new RolePermissions { RoleID = 1, PermissionKey = "USERS" },
             new RolePermissions { RoleID = 1, PermissionKey = "BACKUP" },
             new RolePermissions { RoleID = 1, PermissionKey = "APPROVALS" },
+            new RolePermissions { RoleID = 1, PermissionKey = "ATTACHMENTS" },
             new RolePermissions { RoleID = 1, PermissionKey = "SQL_SERVER" },
             new RolePermissions { RoleID = 1, PermissionKey = "OFFICE_SYNC" },
             new RolePermissions { RoleID = 1, PermissionKey = "AUDIT_LOG" },
@@ -232,6 +234,7 @@ public static partial class SeedData
             new RolePermissions { RoleID = 2, PermissionKey = "REPORTS" },
             new RolePermissions { RoleID = 2, PermissionKey = "REPORTS_PROFIT" },
             new RolePermissions { RoleID = 2, PermissionKey = "DASHBOARD_FINANCIAL" },
+            new RolePermissions { RoleID = 2, PermissionKey = "ATTACHMENTS" },
             new RolePermissions { RoleID = 2, PermissionKey = "EINVOICE" },
             new RolePermissions { RoleID = 3, PermissionKey = "SALES_POS" },
             new RolePermissions { RoleID = 3, PermissionKey = "SALES_VIEW" },
@@ -243,7 +246,7 @@ public static partial class SeedData
         db.Employees.AddRange(
             new Employees { EmployeeID = 1, EmployeeName = "مدير النظام", JobTitle = "مدير النظام", Username = "admin", RoleID = 1, MaxDiscountPercent = 1m, MustChangePassword = true, IsActive = true }
         );
-        // Screens: 96 rows
+        // Screens: 97 rows
         db.Screens.AddRange(
             new Screens { ScreenName = "frmPOS", ScreenTitle = "نقطة البيع (المحلات)", ModuleName = "المبيعات", SortOrder = (short)10, PermissionKey = "SALES_POS", HasAdd = true, HasEdit = false, HasDelete = false, ScreenTitleEn = "Point of sale (shops)", ModuleNameEn = "Sales" },
             new Screens { ScreenName = "frmTouchPOS", ScreenTitle = "نقطة البيع (المطاعم)", ModuleName = "المبيعات", SortOrder = (short)20, PermissionKey = "SALES_POS", HasAdd = true, HasEdit = false, HasDelete = false, ScreenTitleEn = "Point of sale (restaurants)", ModuleNameEn = "Sales" },
@@ -340,7 +343,8 @@ public static partial class SeedData
             new Screens { ScreenName = "frmAssembly", ScreenTitle = "التجميع والتصنيع", ModuleName = "المخزون", SortOrder = (short)930, PermissionKey = "ASSEMBLY", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Assembly and manufacturing", ModuleNameEn = "Inventory" },
             new Screens { ScreenName = "frmHR", ScreenTitle = "الموارد البشرية: الوثائق والعقود", ModuleName = "الحسابات", SortOrder = (short)940, PermissionKey = "HR", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Human resources: documents and contracts", ModuleNameEn = "Accounting" },
             new Screens { ScreenName = "frmAttendance", ScreenTitle = "الحضور والانصراف", ModuleName = "الحسابات", SortOrder = (short)950, PermissionKey = "HR", HasAdd = true, HasEdit = true, HasDelete = true, ScreenTitleEn = "Attendance", ModuleNameEn = "Accounting" },
-            new Screens { ScreenName = "frmProductVariants", ScreenTitle = "المقاسات والألوان", ModuleName = "المخزون", SortOrder = (short)960, PermissionKey = "PRODUCTS", HasAdd = true, HasEdit = true, HasDelete = false, ScreenTitleEn = "Sizes and colours", ModuleNameEn = "Inventory" }
+            new Screens { ScreenName = "frmProductVariants", ScreenTitle = "المقاسات والألوان", ModuleName = "المخزون", SortOrder = (short)960, PermissionKey = "PRODUCTS", HasAdd = true, HasEdit = true, HasDelete = false, ScreenTitleEn = "Sizes and colours", ModuleNameEn = "Inventory" },
+            new Screens { ScreenName = "frmAttachments", ScreenTitle = "المرفقات", ModuleName = "النظام", SortOrder = (short)970, PermissionKey = "ATTACHMENTS", HasAdd = true, HasEdit = false, HasDelete = true, ScreenTitleEn = "Attachments", ModuleNameEn = "System" }
         );
         // Categories: 1 rows
         db.Categories.AddRange(

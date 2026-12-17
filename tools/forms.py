@@ -798,7 +798,7 @@ SCREEN_PERMISSIONS = {
     "frmPeriodClosing": "PERIOD_CLOSE", "frmFiscalPeriods": "PERIOD_CLOSE", "frmVatReturn": "VAT_RETURN", "frmOpeningBalances": "OPENING_BALANCES",
     "frmOpeningCustomers": "OPENING_BALANCES", "frmOpeningSuppliers": "OPENING_BALANCES",
     "frmOpeningBoxes": "OPENING_BALANCES", "frmOpeningBanks": "OPENING_BALANCES", "frmOpeningStock": "OPENING_BALANCES",
-    "frmAging": "REPORTS", "frmAllocation": "CUSTOMER_PAYMENTS", "frmInstallments": "INSTALLMENTS", "frmLoyalty": "LOYALTY", "frmSerials": "SERIALS", "frmBatches": "BATCHES", "frmLandedCosts": "LANDED_COSTS", "frmAssembly": "ASSEMBLY", "frmHR": "HR", "frmAttendance": "HR", "frmMyAttendance": "", "frmApprovals": "", "frmProductVariants": "PRODUCTS",
+    "frmAging": "REPORTS", "frmAllocation": "CUSTOMER_PAYMENTS", "frmInstallments": "INSTALLMENTS", "frmLoyalty": "LOYALTY", "frmSerials": "SERIALS", "frmBatches": "BATCHES", "frmLandedCosts": "LANDED_COSTS", "frmAssembly": "ASSEMBLY", "frmHR": "HR", "frmAttendance": "HR", "frmMyAttendance": "", "frmApprovals": "", "frmAttachments": "ATTACHMENTS", "frmProductVariants": "PRODUCTS",
     "frmBanks": "BANKS", "frmBankTx": "BANKS", "frmBankRecon": "BANKS", "frmCheques": "CHEQUES",
     "frmAssets": "FIXED_ASSETS", "frmDepreciation": "FIXED_ASSETS", "frmAssetChanges": "FIXED_ASSETS",
     "frmPayroll": "PAYROLL", "frmEmployeePay": "PAYROLL", "frmSalaryTaxBrackets": "PAYROLL", "frmCostCenters": "JOURNAL", "frmBudget": "BUDGET",
@@ -929,6 +929,7 @@ REPORTS: List[ReportEntry] = [
     ReportEntry("HR_EXPIRING", "الوثائق والعقود المنتهية وقريبة الانتهاء", "HrExpiringQuery", "rptHrExpiring"),
     ReportEntry("HR_ATTENDANCE", "ملخص الحضور والانصراف لكل موظف", "AttendanceSummaryQuery", "rptAttendanceSummary", "P"),
     ReportEntry("APPROVAL_REQUESTS", "طلبات الاعتماد وقراراتها", "ApprovalReportQuery", "rptApprovalRequests", "P"),
+    ReportEntry("ATTACHMENTS", "المرفقات المضافة على المستندات", "AttachmentReportQuery", "rptAttachments", "P"),
     ReportEntry("STOCK_COUNT_DIFF", "فروقات الجرد المرحّلة لكل مخزن", "StockCountDiffQuery", "rptStockCountDiff",
                 "Dw", "CountDate"),
     ReportEntry("LOW_STOCK", "المنتجات منخفضة المخزون", "LowStockQuery", "rptLowStock"),
@@ -1001,7 +1002,7 @@ REPORT_GROUPS: List[Tuple[str, List[str]]] = [
                   "INCOME_STATEMENT", "BALANCE_SHEET", "OPENING_BALANCES", "COST_CENTER_PROFIT", "COST_CENTER_ACCOUNTS",
                   "BUDGET_VS_ACTUAL", "FIXED_ASSETS", "INSURANCE", "SALARY_TAX", "HR_EXPIRING", "HR_ATTENDANCE"]),
     ("الضريبة والفاتورة الإلكترونية", ["VAT_SUMMARY", "EINVOICE_DOCS"]),
-    ("الرقابة", ["AUDIT_TRAIL", "INTEGRITY", "APPROVAL_REQUESTS"]),
+    ("الرقابة", ["AUDIT_TRAIL", "INTEGRITY", "APPROVAL_REQUESTS", "ATTACHMENTS"]),
 ]
 
 
@@ -1668,6 +1669,7 @@ def all_forms() -> List[FormModel]:
     from forms_assembly import assembly_forms
     from forms_hr import hr_forms
     from forms_approvals import approval_forms
+    from forms_attachments import attachment_forms
     from forms_variants import variant_forms
     return ([layout_main()] + [layout_data_screen(s) for s in DATA_SCREENS]
             + [layout_search(), layout_report_center()] + sales_forms() + purchase_forms()
@@ -1675,4 +1677,4 @@ def all_forms() -> List[FormModel]:
             + bank_forms() + asset_forms() + payroll_forms() + budget_forms() + accounting_forms()
             + audit_forms() + sales_rep_forms() + names_forms() + einvoice_forms() + [layout_zatca_setup(), layout_eta_setup()]
             + opening_forms() + order_forms() + sql_forms() + office_forms() + installment_forms() + loyalty_forms()
-            + serial_forms() + batch_forms() + landed_forms() + assembly_forms() + hr_forms() + approval_forms() + variant_forms())
+            + serial_forms() + batch_forms() + landed_forms() + assembly_forms() + hr_forms() + approval_forms() + attachment_forms() + variant_forms())

@@ -27,14 +27,14 @@ Private Const QUERY_NAMES As String = "qryLocAccounts1,qryLocAccounts,qryLocPaym
     "erStatementQuery,qryCustomerAllocSums,qryCustomerPaymentFree,qryCustomerInvoiceAlloc,qryCustomerInvoiceReturns,qryCustomerInvoiceFree,qrySupplierAllocSums,qrySupplierPaymentFree,qrySupplierInvoiceAlloc,qrySupplierInvoiceReturns,qrySupplierInvoiceFree,qryAgingDebits,qryAgingCredits,qryAgingAllocations,qryInstallmentUpTo,qryInstallmentPlanPaid,qryInstallmentStatus,qryInstallmentPlanDue,InstallmentPl" & _
     "anQuery,InstallmentScheduleQuery,InstallmentLateQuery,qryLoyaltyReturns,qryLoyaltyBalance,LoyaltyBalanceQuery,GiftCardQuery,qrySerialSaleLines,qrySerialSoldCount,SerialsMissingQuery,SerialListQuery,SerialRepairQuery,VariantStockQuery,qryBatchBalance,qryBatchState,BatchListQuery,BatchStockQuery,NearExpiryQuery,qryBatchFirstReceived,qryBatchSaleTaken,qryBatchSaleLines,qryBatchReturnBack,BatchMoveQue" & _
     "ry,BatchesMissingQuery,qryLandedCostStock,qryLandedCostStockTotal,LandedCostListQuery,LandedCostChargeQuery,LandedCostLineQuery,LandedCostReportQuery,LandedCostItemsQuery,ProductComponentQuery,AssemblyListQuery,AssemblyLineQuery,AssemblyReportQuery,qryEmployeeDocState,EmployeeDocQuery,ContractListQuery,HrExpiringQuery,AttendanceListQuery,AttendanceSummaryQuery,ApprovalRuleQuery,ApprovalListQuery,A" & _
-    "pprovalStepQuery,ApprovalReportQuery,ExpensesQuery,ExpensesByTypeQuery,qryProfitSales,qryProfitAdjustments,qryProfitExpenses,ProfitQuery,qryVatOutput,qryVatInputPurchases,qryVatInputExpenses,VatSummaryQuery,qryVatReturnLines,qryVatReturnTotals,qryVatReturnHead,VatReturnQuery,VatReturnQueryEG,DashboardQuery,qryRepDocs,qryRepPeriodTotals,qryRepTargetTotals,qryRepCommissionPaid,qryRepCommissionPosted" & _
-    ",RepPerformanceQuery,RepCustomersQuery,RepCommissionBalanceQuery,CommissionSheetQuery,qryIndicatorLines,FinancialIndicatorsQuery,qryDashboardTopProducts,qryEInvoiceDocs,EInvoiceReportQuery,qrySalesDocPrint,qryPurchaseDocPrint,qryVoucherPrint,qryCashMovements,qryCashBoxTotals,CashBoxBalanceQuery,CashStatementQuery,qryCashDays,qryCashDayOpening,CashDailyQuery,qryCashBoxMoves,qryCashBoxDays,qryCashBo" & _
-    "xDayOpening,qryCashBoxDayClosings,CashDayBookQuery,CashClosingsQuery,qryCashClosingPrint,qryCashVoucherPrint,qrySaleCost,qryReturnCost,qryStockCountValue,qryStockTransferValue,qryStockNoteValue,qryInvoicedNotes,NotesNotInvoicedQuery,qryOrderLineNotes,qrySalesOrderLineStatus,qryReservedStock,ReservedStockQuery,PendingOrdersQuery,qryPurchaseOrderLineNotes,qryPurchaseOrderLineStatus,qryOnOrderStock,P" & _
-    "urchaseSuggestQuery,PendingPurchaseOrdersQuery,QuotationListQuery,qryQuotationPrint,qryRepDayStock,qryRepDaySales,qryRepDayReturns,qryRepDayCollections,RepDaySummaryQuery,RepVisitListQuery,RouteExecutionQuery,PriceListQuery,RepVanStockQuery,qryJournalStockTransfer,qryJournalStockNote,TransfersInTransitQuery,qryStockPartyAccounts,qryStockDocumentValue,qryJournalStockDocument,qryJournalSale,qryJourn" & _
-    "alSalesReturn,qryJournalPurchase,qryJournalPurchaseReturn,qryJournalPayments,qryJournalExpense,qryJournalCashVoucher,qryJournalStock,qryJournalOpening,qryManualEntryLines,qryJournalManual,qryYearCloseLines,qryJournalYearClose,qryJournalVatReturn,qryJournalCheque,qryAssetRevalTotals,qryAssetLastReval,qryAssetFirstCenter,qryJournalAsset,qryJournalAssetReval,qryJournalAssetTransfer,qryJournalRepShort" & _
-    "age,qryJournalLandedCost,qryDepreciationLines,qryJournalDepreciation,qryPayrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBankTx,qryBankItemSums,qryBankItems,qryBankTotals,BankBalanceQuery,qryAssetDepTotals,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals,AdvanceBalanceQuery,PayrollSheetQuery,InsuranceContributionsQuery" & _
-    ",SalaryTaxQuery,ChequesQuery,JournalLinesQuery,qryJournalEntryPrint,qryTrialBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollup,TrialBalanceTreeQuery,qryIncomeMoves,qryCompareMoves,qryIncomeAccounts,IncomeStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCenterProfitQuery,CostCenterAccountsQuery,qryBudgetMonths,qryBudgetPla" & _
-    "nned,qryBudgetActual,BudgetVsActualQuery,qryBalanceAt,qryBalanceCompare,qryBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,AccountTreeQuery,qrySalesInvoiceLineTotals,qryPurchaseInvoiceLineTotals,qrySalesReturnedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
+    "pprovalStepQuery,ApprovalReportQuery,AttachmentListQuery,AttachmentReportQuery,ExpensesQuery,ExpensesByTypeQuery,qryProfitSales,qryProfitAdjustments,qryProfitExpenses,ProfitQuery,qryVatOutput,qryVatInputPurchases,qryVatInputExpenses,VatSummaryQuery,qryVatReturnLines,qryVatReturnTotals,qryVatReturnHead,VatReturnQuery,VatReturnQueryEG,DashboardQuery,qryRepDocs,qryRepPeriodTotals,qryRepTargetTotals,q" & _
+    "ryRepCommissionPaid,qryRepCommissionPosted,RepPerformanceQuery,RepCustomersQuery,RepCommissionBalanceQuery,CommissionSheetQuery,qryIndicatorLines,FinancialIndicatorsQuery,qryDashboardTopProducts,qryEInvoiceDocs,EInvoiceReportQuery,qrySalesDocPrint,qryPurchaseDocPrint,qryVoucherPrint,qryCashMovements,qryCashBoxTotals,CashBoxBalanceQuery,CashStatementQuery,qryCashDays,qryCashDayOpening,CashDailyQuer" & _
+    "y,qryCashBoxMoves,qryCashBoxDays,qryCashBoxDayOpening,qryCashBoxDayClosings,CashDayBookQuery,CashClosingsQuery,qryCashClosingPrint,qryCashVoucherPrint,qrySaleCost,qryReturnCost,qryStockCountValue,qryStockTransferValue,qryStockNoteValue,qryInvoicedNotes,NotesNotInvoicedQuery,qryOrderLineNotes,qrySalesOrderLineStatus,qryReservedStock,ReservedStockQuery,PendingOrdersQuery,qryPurchaseOrderLineNotes,qr" & _
+    "yPurchaseOrderLineStatus,qryOnOrderStock,PurchaseSuggestQuery,PendingPurchaseOrdersQuery,QuotationListQuery,qryQuotationPrint,qryRepDayStock,qryRepDaySales,qryRepDayReturns,qryRepDayCollections,RepDaySummaryQuery,RepVisitListQuery,RouteExecutionQuery,PriceListQuery,RepVanStockQuery,qryJournalStockTransfer,qryJournalStockNote,TransfersInTransitQuery,qryStockPartyAccounts,qryStockDocumentValue,qryJo" & _
+    "urnalStockDocument,qryJournalSale,qryJournalSalesReturn,qryJournalPurchase,qryJournalPurchaseReturn,qryJournalPayments,qryJournalExpense,qryJournalCashVoucher,qryJournalStock,qryJournalOpening,qryManualEntryLines,qryJournalManual,qryYearCloseLines,qryJournalYearClose,qryJournalVatReturn,qryJournalCheque,qryAssetRevalTotals,qryAssetLastReval,qryAssetFirstCenter,qryJournalAsset,qryJournalAssetReval," & _
+    "qryJournalAssetTransfer,qryJournalRepShortage,qryJournalLandedCost,qryDepreciationLines,qryJournalDepreciation,qryPayrollTotals,qryPayrollCenterTotals,qryJournalPayroll,qryCommissionCenterTotals,qryJournalCommission,qryJournalBankTx,qryBankItemSums,qryBankItems,qryBankTotals,BankBalanceQuery,qryAssetDepTotals,FixedAssetsQuery,AuditTrailQuery,qryAdvanceMoves,qryAdvanceTotals,AdvanceBalanceQuery,Pay" & _
+    "rollSheetQuery,InsuranceContributionsQuery,SalaryTaxQuery,ChequesQuery,JournalLinesQuery,qryJournalEntryPrint,qryTrialBefore,qryTrialPeriod,TrialBalanceQuery,qryStatementBefore,AccountStatementQuery,GeneralLedgerQuery,qryTreeRollup,TrialBalanceTreeQuery,qryIncomeMoves,qryCompareMoves,qryIncomeAccounts,IncomeStatementQuery,qryCenterMoves,qryCenterNames,qryCenterSums,CostCenterProfitQuery,CostCenter" & _
+    "AccountsQuery,qryBudgetMonths,qryBudgetPlanned,qryBudgetActual,BudgetVsActualQuery,qryBalanceAt,qryBalanceCompare,qryBalanceAccounts,qryProfitAt,qryProfitCompare,qryBalanceItems,BalanceSheetQuery,OpeningBalancesReportQuery,AccountTreeQuery,qrySalesInvoiceLineTotals,qryPurchaseInvoiceLineTotals,qrySalesReturnedQty,qryPurchaseReturnedQty,IntegrityCheckQuery"
 
 Private m_db As DAO.Database
 Private m_created As Long
@@ -821,6 +821,8 @@ Private Sub CreateAllQueries()
     Q_ApprovalListQuery
     Q_ApprovalStepQuery
     Q_ApprovalReportQuery
+    Q_AttachmentListQuery
+    Q_AttachmentReportQuery
     Q_ExpensesQuery
     Q_ExpensesByTypeQuery
     Q_qryProfitSales
@@ -2587,6 +2589,31 @@ Private Sub Q_ApprovalReportQuery()
     s = s & "WHERE q.RequestedAt >= QDate('PeriodStart') AND q.RequestedAt < QDate('PeriodEnd')" & vbCrLf
     s = s & "ORDER BY q.RequestedAt, q.RequestNumber" & vbCrLf
     SaveQuery "ApprovalReportQuery", "ØáÈÇÊ ÇáÇÚÊãÇÏ ÎáÇá ÝÊÑÉ: ÇáäæÚ æÇáãÓÊäÏ æÇáãÈáÛ æÕÇÍÈ ÇáØáÈ æÇáÍÇáÉ æÃíä ÇÓÊõÚãá (docs/125)", s
+End Sub
+
+Private Sub Q_AttachmentListQuery()
+    Dim s As String
+    s = "SELECT a.AttachmentID, a.DocType, IIf(a.DocType = 'PURCHASE', 'ÝÇÊæÑÉ ÔÑÇÁ', IIf(a.DocType = 'SALE', 'ÝÇÊæÑÉ ÈíÚ', IIf(a.DocType = 'PURCHASE_ORDER', 'ÃãÑ ÔÑÇÁ', IIf(a.DocType = 'EXPENSE', 'ãÕÑæÝ', IIf(a.DocType = 'CASH_VOUCHER', 'ÓäÏ äÞÏíÉ', IIf(a.DocType = 'CHEQUE', 'Ôíß', IIf(a.DocType = 'MANUAL_ENTRY', 'ÞíÏ íÏæí', IIf(a.DocType = 'ASSET', 'ÃÕá ËÇÈÊ', IIf(a.DocType = 'CONTRACT', 'ÚÞÏ ãæÙÝ', IIf(a.DocType = 'EMPLOYEE', 'ãæÙÝ', IIf(a.DocType = 'CUSTOMER', 'Úãíá', 'ãæÑÏ'))))))))))) AS DocTypeName, a.DocID," & vbCrLf
+    s = s & "       IIf(a.DocType = 'CUSTOMER', c.CustomerName, IIf(a.DocType = 'SUPPLIER', s.SupplierName," & vbCrLf
+    s = s & "           IIf(a.DocType = 'EMPLOYEE', w.EmployeeName, a.DocNumber))) AS DocLabel," & vbCrLf
+    s = s & "       a.FileName, a.FileExt, a.FileSize, CCur(a.FileSize) / 1024 AS SizeKB, a.Description, a.CreatedBy, e.EmployeeName AS CreatorName," & vbCrLf
+    s = s & "       a.CreatedAt" & vbCrLf
+    s = s & "FROM (((Attachments AS a INNER JOIN Employees AS e ON a.CreatedBy = e.EmployeeID)" & vbCrLf
+    s = s & "     LEFT JOIN [@Customers] AS c ON a.DocID = c.CustomerID)" & vbCrLf
+    s = s & "     LEFT JOIN [@Suppliers] AS s ON a.DocID = s.SupplierID)" & vbCrLf
+    s = s & "     LEFT JOIN Employees AS w ON a.DocID = w.EmployeeID" & vbCrLf
+    s = s & "ORDER BY a.AttachmentID DESC" & vbCrLf
+    SaveQuery "AttachmentListQuery", "ÇáãÑÝÞÇÊ: äæÚ ÇáãÓÊäÏ æÑÞãå Ãæ ÇÓã ÕÇÍÈå¡ æÇÓã ÇáãáÝ æÍÌãå ææÕÝå æãä ÃÖÇÝå æãÊì¡ ÈáÇ ãÍÊæì ÇáãáÝ (docs/126)", s
+End Sub
+
+Private Sub Q_AttachmentReportQuery()
+    Dim s As String
+    s = "SELECT q.AttachmentID, q.DocType, q.DocTypeName, q.DocLabel, q.FileName, q.FileExt, q.SizeKB, q.Description, q.CreatorName," & vbCrLf
+    s = s & "       q.CreatedAt" & vbCrLf
+    s = s & "FROM AttachmentListQuery AS q" & vbCrLf
+    s = s & "WHERE q.CreatedAt >= QDate('PeriodStart') AND q.CreatedAt < QDate('PeriodEnd')" & vbCrLf
+    s = s & "ORDER BY q.CreatedAt, q.AttachmentID" & vbCrLf
+    SaveQuery "AttachmentReportQuery", "ÇáãÑÝÞÇÊ ÇáãÖÇÝÉ ÎáÇá ÝÊÑÉ: äæÚ ÇáãÓÊäÏ æÑÞãå æÇÓã ÇáãáÝ æÍÌãå æãä ÃÖÇÝå æãÊì (docs/126)", s
 End Sub
 
 Private Sub Q_ExpensesQuery()

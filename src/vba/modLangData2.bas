@@ -14,6 +14,8 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "لا يوجد جرد. اختر التصنيف (أو اتركه للكل) ثم اضغط «جرد جديد", "No count. Choose the category (or leave it for all), then click New count"
+    LangAdd "نسخة من ملف البيانات بالتاريخ والوقت، والاستعادة عند الحاجة", "A copy of the data file with the date and time, and restoring it when needed"
     LangAdd "يوم كل موظف: حاضر بوقتي الحضور والانصراف، أو غائب، أو إجازة", "The day of each employee. Present with check-in and check-out, absent or on leave"
     LangAdd "أُلغي المستند لدى المصلحة. سجّل مرتجعًا في البرنامج إن لزم", "The document was cancelled at the Tax Authority. Record a return in the program if needed"
     LangAdd "ابحث بالاسم أو الكود أو الباركود أو رقم الفاتورة أو الجوال", "Search by name, code, barcode, invoice number or mobile"
@@ -132,11 +134,11 @@ Private Sub D2_1()
     LangAdd "لا تملك صلاحية الإضافة في شاشة ربط السداد بالفواتير", "You do not have the permission to add in the payment matching screen"
     LangAdd "لا يوجد سند. اختر النوع والمخزن والجهة ثم «سند جديد", "No voucher. Choose the type, the warehouse and the party, then New voucher"
     LangAdd "للأمر إذن استلام لم يُرحَّل. افتحه من «أذونات الأمر", "The order has a receipt note not posted. Open it from Order notes"
-    LangAdd "للسيارة تحويل مسودة لم يُرسَل. أرسله أو احذفه أولًا", "The van has a draft transfer not sent. Send it or delete it first"
-    LangAdd "لم تُعمل نسخة احتياطية اليوم. هل تريد عمل نسخة الآن", "No backup was made today. Do you want to make a backup now"
 End Sub
 
 Private Sub D2_2()
+    LangAdd "للسيارة تحويل مسودة لم يُرسَل. أرسله أو احذفه أولًا", "The van has a draft transfer not sent. Send it or delete it first"
+    LangAdd "لم تُعمل نسخة احتياطية اليوم. هل تريد عمل نسخة الآن", "No backup was made today. Do you want to make a backup now"
     LangAdd "منصة فاتورة ترد عند الإرسال، فلا حاجة لتحديث الحالة", "Fatoora answers when a document is sent, there is no status to refresh"
     LangAdd "هذا الصنف مقاس أو لون لموديل آخر: اختر الموديل نفسه", "This product is a size or colour of another model: choose the model itself"
     LangAdd "هل تريد إلغاء الفاتورة الحالية والبدء بفاتورة جديدة", "Do you want to cancel the current invoice and start a new one"
@@ -201,6 +203,7 @@ Private Sub D2_2()
     LangAdd "مدير النظام يفتح كل الشاشات بكل الصلاحيات دائمًا", "The system administrator always opens every screen with every permission"
     LangAdd "مستندات الفاتورة الإلكترونية (المقبولة والمرفوضة", "E-invoicing documents (accepted and rejected"
     LangAdd "هذا الصنف لا يتابع المخزون، فلا يُصرف ولا يُستلم", "This item does not track stock, so it is not issued or received"
+    LangAdd "يحذف المرفق من أضافه أو من يملك صلاحية الإعدادات", "An attachment is deleted by the user who added it or by a user with the settings permission"
     LangAdd "إذا لم تكن عليه قيود ألغِ «حساب فرعي» فيه أولًا", "If it has no entries, clear Sub-account on it first"
     LangAdd "إلغاء الجرد الحالي؟ لن تتغير أي كمية في المخزون", "Cancel the current count? No stock quantity will change"
     LangAdd "اكتب المبلغ مدينًا أو دائنًا في كل سطر فيه حساب", "Type the amount as debit or credit in every line with an account"
@@ -254,12 +257,12 @@ Private Sub D2_2()
     LangAdd "الواردات من السلع (المسددة ضريبتها في الجمارك", "Imported goods (VAT paid at customs"
     LangAdd "باركود الميزان: يقرؤه البيع في Access وبرنامج", "Scale barcodes: read by the sale in Access and the"
     LangAdd "برنامج التوقيع (فلاشة التوقيع) في إعداد الربط", "Signing program (USB token) in the connection setup"
-    LangAdd "بعد الحفظ عيّن كلمة المرور من زر «كلمة المرور", "After saving, set the password with the button Password"
-    LangAdd "رصيد الحساب في البنك عند بدء استخدام البرنامج", "The account balance in the bank when the program is first used"
-    LangAdd "رُحِّلت تكاليف الاستيراد ووُزِّعت على الأصناف", "The landed costs were posted and spread over the items"
 End Sub
 
 Private Sub D2_3()
+    LangAdd "بعد الحفظ عيّن كلمة المرور من زر «كلمة المرور", "After saving, set the password with the button Password"
+    LangAdd "رصيد الحساب في البنك عند بدء استخدام البرنامج", "The account balance in the bank when the program is first used"
+    LangAdd "رُحِّلت تكاليف الاستيراد ووُزِّعت على الأصناف", "The landed costs were posted and spread over the items"
     LangAdd "كل مبيعات الأصناف المتتبعة أُخذت من تشغيلاتها", "Every sale of the tracked products was taken from its batches"
     LangAdd "لا تملك صلاحية الإضافة في شاشة البيع بالتقسيط", "You may not add in the instalment sales screen"
     LangAdd "لا تملك صلاحية الفترات المالية (إقفال الفترات", "You do not have the permission for the fiscal periods (period closing"
@@ -297,6 +300,7 @@ Private Sub D2_3()
     LangAdd "اتركه فارغًا للطباعة على الطابعة الافتراضية", "Leave it empty to print on the default printer"
     LangAdd "اختر المشروب: الحجم والإضافات تظهر تلقائيًا", "Choose the drink: the size and extras appear automatically"
     LangAdd "اكتب الإعفاء الشخصي السنوي لضريبة كسب العمل", "Type the yearly personal exemption of the salary tax"
+    LangAdd "الحد الأقصى للمرفق من 10 إلى 10240 كيلوبايت", "The largest attachment is from 10 to 10240 KB"
     LangAdd "السعر والخصم لا يمكن أن يكونا سالبين (السطر", "The price and the discount cannot be negative (line"
     LangAdd "القيمة الجديدة أقل من القيمة المتبقية للأصل", "The new value is below the salvage value of the asset"
     LangAdd "تاريخ النهاية يجب أن يكون بعد تاريخ البداية", "The end date must be after the start date"
@@ -358,9 +362,4 @@ Private Sub D2_3()
     LangAdd "القيد سطران على الأقل: طرف مدين وطرف دائن", "An entry has at least two lines: a debit side and a credit side"
     LangAdd "الكمية في الإذن أكبر من الباقي في الطلبية", "The note quantity is more than what is left of the order"
     LangAdd "المبلغ أكبر من تحصيلات مدى التي لم تُسوَّ", "The amount is more than the Mada collections not yet settled"
-    LangAdd "الموازنة لحسابات الإيرادات والمصروفات فقط", "The budget is for revenue and expense accounts only"
-    LangAdd "بأكثر من المتوفر يحتاج موافقة مدير النظام", "more than the available quantity needs the approval of the system administrator"
-    LangAdd "تم ضبط وضع التطوير: كل أدوات Access ظاهرة", "Developer mode is set: all the Access tools are shown"
-    LangAdd "تُحذف الزيارة التي لم تُسجَّل نتيجتها فقط", "Only a visit without a recorded result can be deleted"
-    LangAdd "تُحذف المسودة فقط. ألغِ ترحيل الإذن أولًا", "Only a draft can be deleted. Unpost the note first"
 End Sub

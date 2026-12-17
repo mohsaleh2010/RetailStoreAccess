@@ -19,6 +19,37 @@ Public Sub LangData6()
 End Sub
 
 Private Sub D6_1()
+    LangAdd "تعذر إصدار العرض", "Could not issue the quotation"
+    LangAdd "تعذر إقفال السنة", "The year could not be closed"
+    LangAdd "تعذر إنشاء الجرد", "The count could not be created"
+    LangAdd "تعذر إنشاء العرض", "Could not make the quotation"
+    LangAdd "تعذر ترحيل الإذن", "Could not post the note"
+    LangAdd "تعذر ترحيل الجرد", "Could not post the count"
+    LangAdd "تعذر ترحيل السند", "The voucher could not be posted"
+    LangAdd "تعذر تفعيل العقد", "Could not activate the contract"
+    LangAdd "تعذر حفظ التصفية", "Could not save the closing"
+    LangAdd "تعذر حفظ المرتجع", "Could not save the return"
+    LangAdd "تعذر فتح التقرير", "Could not open the report"
+    LangAdd "تعذر قراءة الملف", "Could not read the file"
+    LangAdd "تفعيل هذا الجهاز", "Activate this computer"
+    LangAdd "تكاليف الاستيراد", "Landed costs"
+    LangAdd "تم تجهيز القاعدة", "The database is set up"
+    LangAdd "تم حفظ القالب في", "The template was saved in"
+    LangAdd "تم حفظ سند الصرف", "The payment voucher was saved"
+    LangAdd "تم حفظ سند القبض", "The receipt voucher was saved"
+    LangAdd "تم فك قفل الحساب", "The account was unlocked"
+    LangAdd "تمت إضافة الفترة", "Added the period"
+    LangAdd "توجد موازنة لسنة", "A budget for the year"
+    LangAdd "توزيع على الأشهر", "Spread over the months"
+    LangAdd "جزءًا من السكربت", "parts of the script"
+    LangAdd "حذف مسودة المسير", "Delete the draft of the run"
+    LangAdd "حركة بنكية جديدة", "New bank transaction"
+    LangAdd "خصم على الفاتورة", "Invoice discount"
+    LangAdd "خط سير المندوبين", "Rep routes"
+    LangAdd "راجع مدير النظام", "Ask the system administrator"
+    LangAdd "رصيد المنتج سالب", "The product balance is negative"
+    LangAdd "رصيد دائن مرحَّل", "Carried credit balance"
+    LangAdd "رقم أو اسم السجل", "Number or name of the record"
     LangAdd "رقم فاتورة البيع", "Sales invoice number"
     LangAdd "زيادة في الصندوق", "Overage in the box"
     LangAdd "زيارات المندوبين", "Rep visits"
@@ -52,6 +83,7 @@ Private Sub D6_1()
     LangAdd "نوع السند الجديد", "New voucher type"
     LangAdd "هل تريد المتابعة", "Do you want to continue"
     LangAdd "وتاريخ الاستحقاق", "and the due date"
+    LangAdd "وصف الملف الجديد", "Description of the new file"
     LangAdd "يظهر للمبرمج فقط", "Shown to the developer only"
     LangAdd "آخر مصروف أُنشئ", "Last expense created"
     LangAdd "أرصدة أول المدة", "Opening balances"
@@ -86,6 +118,7 @@ Private Sub D6_1()
     LangAdd "البنك الافتراضي", "Default bank"
     LangAdd "التسوية البنكية", "Bank reconciliation"
     LangAdd "التصفية: الفعلي", "Closing: counted"
+    LangAdd "الحجم (كيلوبايت", "Size (KB"
     LangAdd "الحركات البنكية", "Bank transactions"
     LangAdd "الحركات المسجلة", "Recorded moves"
     LangAdd "الحساب مقفل حتى", "The account is locked until"
@@ -106,6 +139,9 @@ Private Sub D6_1()
     LangAdd "القيد غير موجود", "The entry does not exist"
     LangAdd "القيمة الدفترية", "Book value"
     LangAdd "القيمة المتبقية", "Residual value"
+End Sub
+
+Private Sub D6_2()
     LangAdd "القيمة بالتكلفة", "Value at cost"
     LangAdd "الكل في القائمة", "All in the list"
     LangAdd "الكمية المرتجعة", "Quantity returned"
@@ -139,9 +175,6 @@ Private Sub D6_1()
     LangAdd "تم حفظ الفاتورة", "The invoice was saved"
     LangAdd "حذف مسودة الإذن", "Delete the draft note"
     LangAdd "حذف مسودة السند", "Delete the voucher draft"
-End Sub
-
-Private Sub D6_2()
     LangAdd "حذف مسودة العرض", "Delete the draft quotation"
     LangAdd "حذف يوم المندوب", "Delete the rep day"
     LangAdd "رصيد الصندوق في", "Box balance on"
@@ -229,6 +262,9 @@ Private Sub D6_2()
     LangAdd "الحساب الرئيسي", "Main account"
     LangAdd "الخاضع للضريبة", "Taxable"
     LangAdd "الدخول والخروج", "Login and logout"
+End Sub
+
+Private Sub D6_3()
     LangAdd "الراتب الأساسي", "Basic salary"
     LangAdd "الربح التشغيلي", "Operating profit"
     LangAdd "الرجوع إلى ملف", "Back to the file"
@@ -262,9 +298,6 @@ Private Sub D6_2()
     LangAdd "المستخدم (فارغ", "User (empty"
     LangAdd "المسمى الوظيفي", "Job title"
     LangAdd "المعمول بها في", "applied in"
-End Sub
-
-Private Sub D6_3()
     LangAdd "المندوب (سيارة", "Sales rep (van"
     LangAdd "الموظف غير نشط", "The employee is inactive"
     LangAdd "النسبة السنوية", "Yearly rate"
@@ -296,6 +329,7 @@ Private Sub D6_3()
     LangAdd "تقرير البطاقات", "Cards report"
     LangAdd "تقرير التكاليف", "Charges report"
     LangAdd "تقرير الزيارات", "Visits report"
+    LangAdd "تقرير المرفقات", "Attachments report"
     LangAdd "تقرير المكونات", "Components report"
     LangAdd "تكاليف استيراد", "Landed costs"
     LangAdd "تكلفة المبيعات", "Cost of sales"
@@ -351,6 +385,9 @@ Private Sub D6_3()
     LangAdd "مستحق للموردين", "Due to suppliers"
     LangAdd "مصروف (سند صرف", "Expense (payment voucher"
     LangAdd "معتمدة ومحجوزة", "Approved and reserved"
+End Sub
+
+Private Sub D6_4()
     LangAdd "مقبول مع تحذير", "Accepted with a warning"
     LangAdd "ملاحظات الحركة", "Move notes"
     LangAdd "من مسار النظام", "from the system path"
@@ -385,9 +422,6 @@ Private Sub D6_3()
     LangAdd "إجمالي الداخل", "Total in"
     LangAdd "إجمالي الراتب", "Total salary"
     LangAdd "إجمالي المدين", "Total debit"
-End Sub
-
-Private Sub D6_4()
     LangAdd "إرجاع للمخزون", "Back to stock"
     LangAdd "إرسال المختار", "Send selected"
     LangAdd "إضافة / تعديل", "Add / change"
@@ -474,6 +508,9 @@ Private Sub D6_4()
     LangAdd "حفظ الإعدادات", "Save the settings"
     LangAdd "حفظ الصلاحيات", "Save the permissions"
     LangAdd "خارج خط السير", "Off the route"
+End Sub
+
+Private Sub D6_5()
     LangAdd "دقائق الإضافي", "Overtime minutes"
     LangAdd "دقائق التأخير", "Late minutes"
     LangAdd "دليل الحسابات", "Chart of accounts"
@@ -508,9 +545,6 @@ Private Sub D6_4()
     LangAdd "فات استحقاقها", "Overdue"
     LangAdd "فاتورة الشراء", "Purchase invoice"
     LangAdd "فاتورة المورد", "Supplier invoice"
-End Sub
-
-Private Sub D6_5()
     LangAdd "فاتورة ضريبية", "Tax invoice"
     LangAdd "فاتورة متأخرة", "has an invoice late by"
     LangAdd "فتح قيد محفوظ", "Open a saved entry"
@@ -534,6 +568,7 @@ Private Sub D6_5()
     LangAdd "مراكز التكلفة", "Cost centers"
     LangAdd "مرتجع مشتريات", "Purchase return"
     LangAdd "مرحَّل ومصروف", "Posted and paid"
+    LangAdd "مرفقات الموظف", "Employee files"
     LangAdd "مركز التقارير", "Report center"
     LangAdd "مسودة الإقرار", "Draft return"
     LangAdd "مصروف بإجمالي", "expenses totalling"
@@ -596,6 +631,9 @@ Private Sub D6_5()
     LangAdd "الربط المسجل", "Recorded link"
     LangAdd "الربع الماضي", "Last quarter"
     LangAdd "الرصيد بعدها", "Balance after it"
+End Sub
+
+Private Sub D6_6()
     LangAdd "السعر للعميل", "Price for the customer"
     LangAdd "الشهر الماضي", "Last month"
     LangAdd "الضمان (شهور", "Warranty (months"
@@ -631,9 +669,6 @@ Private Sub D6_5()
     LangAdd "تجربة الدخول", "Test login"
     LangAdd "تحديث الحالة", "Refresh status"
     LangAdd "تحديث القيود", "Refresh entries"
-End Sub
-
-Private Sub D6_6()
     LangAdd "ترحيل (إرسال", "Post (send"
     LangAdd "ترحيل الرصيد", "Post the stock"
     LangAdd "ترحيل المسير", "Post the run"
@@ -719,6 +754,9 @@ Private Sub D6_6()
     LangAdd "قيمة البطاقة", "Card value"
     LangAdd "قيمة المخزون", "Stock value"
     LangAdd "قيمة المرتجع", "Return value"
+End Sub
+
+Private Sub D6_7()
     LangAdd "قيمة المنصرف", "Value out"
     LangAdd "قيود اليومية", "Journal entries"
     LangAdd "لا توجد قيود", "There are no entries"
@@ -738,6 +776,7 @@ Private Sub D6_6()
     LangAdd "مربوط ومرتجع", "Linked and returned"
     LangAdd "مرتجع سابقًا", "Returned before"
     LangAdd "مرتجع مبيعات", "Sales return"
+    LangAdd "مرفقات العقد", "Contract files"
     LangAdd "مركز التكلفة", "Cost center"
     LangAdd "مستلم جزئيًا", "Partly received"
     LangAdd "مستلم ومفوتر", "Received and invoiced"
@@ -754,9 +793,6 @@ Private Sub D6_6()
     LangAdd "نسبة العمولة", "Commission rate"
     LangAdd "نقل البيانات", "Transfer the data"
     LangAdd "نهاية الدوام", "Work ends"
-End Sub
-
-Private Sub D6_7()
     LangAdd "نهاية الفترة", "End of the period"
     LangAdd "نوع الاعتماد", "Approval type"
     LangAdd "هل أنت متأكد", "Are you sure"
@@ -790,6 +826,7 @@ Private Sub D6_7()
     LangAdd "اختر العميل", "Choose the customer"
     LangAdd "اختر المجلد", "Choose the folder"
     LangAdd "اختر المخزن", "Choose the warehouse"
+    LangAdd "اختر المرفق", "Choose the attachment"
     LangAdd "اختر المنتج", "Choose the product"
     LangAdd "اختر المورد", "Choose the supplier"
     LangAdd "اختر الموظف", "Choose the employee"
@@ -840,6 +877,9 @@ Private Sub D6_7()
     LangAdd "تكلفة الأصل", "Asset cost"
     LangAdd "تكلفة السطر", "Cost of the line"
     LangAdd "تم الحفظ في", "Saved in"
+End Sub
+
+Private Sub D6_8()
     LangAdd "تنبيه: يوجد", "Warning: there are"
     LangAdd "توليد الكود", "Generate the code"
     LangAdd "جرد السيارة", "Van count"
@@ -877,9 +917,6 @@ Private Sub D6_7()
     LangAdd "رقم التحويل", "Transfer number"
     LangAdd "رقم التصفية", "Closing number"
     LangAdd "رقم الطاولة", "Table number"
-End Sub
-
-Private Sub D6_8()
     LangAdd "رقم الطلبية", "Order number"
     LangAdd "رقم المستند", "Document number"
     LangAdd "رقم المصروف", "Expense number"
@@ -930,60 +967,10 @@ Private Sub D6_8()
     LangAdd "قيود معدّلة", "Changed entries"
     LangAdd "كل الصناديق", "All boxes"
     LangAdd "كل العمليات", "All transactions"
+    LangAdd "كل المرفقات", "All attachments"
     LangAdd "كل المنتجات", "All products"
     LangAdd "كلمة المرور", "Password"
     LangAdd "كمية الحركة", "Move quantity"
     LangAdd "كمية الشراء", "Quantity bought"
     LangAdd "كمية الهدية", "Free quantity"
-    LangAdd "كوبون الخصم", "Discount coupon"
-    LangAdd "كود البطاقة", "Card code"
-    LangAdd "كود التفعيل", "Activation code"
-    LangAdd "كود الكوبون", "Coupon code"
-    LangAdd "كود المكوّن", "Code of the component"
-    LangAdd "كود المندوب", "Sales rep code"
-    LangAdd "كود الموديل", "Model code"
-    LangAdd "لم يبدأ بعد", "Not started"
-    LangAdd "لوحة التحكم", "Dashboard"
-    LangAdd "مبلغ الأساس", "Base amount"
-    LangAdd "مبلغ الحركة", "Move amount"
-    LangAdd "مبلغ النقطة", "Amount of a point"
-    LangAdd "مثال: 25 أو", "Example: 25 or"
-    LangAdd "مدة التكرار", "Repeats"
-    LangAdd "مدى / بطاقة", "Mada / card"
-    LangAdd "مدين الفترة", "Period debit"
-    LangAdd "مدينة المحل", "Store city"
-    LangAdd "مسار الشعار", "Logo path"
-    LangAdd "مستحق اليوم", "Due today"
-    LangAdd "مسح القائمة", "Clear the list"
-    LangAdd "مصدر الشراء", "Purchase source"
-    LangAdd "مكان المنتج", "Product location"
-    LangAdd "من خط السير", "From the route"
-    LangAdd "منخفض: الحد", "Low: level"
-    LangAdd "مهام المكتب", "Office tasks"
-    LangAdd "مورد الخدمة", "Service supplier"
-    LangAdd "نتيجة الطلب", "Request result"
-    LangAdd "نقاط الولاء", "Loyalty points"
-    LangAdd "نهاية العقد", "Contract end"
-    LangAdd "نوع التكلفة", "Charge type"
-    LangAdd "نوع العملية", "Transaction type"
-    LangAdd "نوع المستند", "Document type"
-    LangAdd "نوع المصروف", "Expense type"
-    LangAdd "نوع الوثيقة", "Document type"
-    LangAdd "وحدات الصنف", "Product units"
-    LangAdd "وصف الكوبون", "Coupon description"
-    LangAdd "وضع المطوّر", "Developer mode"
-    LangAdd "وقت التسجيل", "Recorded at"
-    LangAdd "يوم الزيارة", "Visit day"
-    LangAdd "يوم المندوب", "Rep day"
-    LangAdd "يُحتفظ بآخر", "Keeps the last"
-    LangAdd "آخر فاتورة", "Last invoice"
-    LangAdd "أسطر الجرد", "Count lines"
-    LangAdd "أسطر الطلب", "Order lines"
-    LangAdd "أقصى تأخير", "Longest delay"
-    LangAdd "أقفل السنة", "Close the year"
-    LangAdd "أمر الشراء", "Purchase order"
-    LangAdd "إرجاع الكل", "Return all"
-    LangAdd "إشعار دائن", "Credit note"
-    LangAdd "إقفال فترة", "Close a period"
-    LangAdd "إلغاء الكل", "Clear all"
 End Sub

@@ -11,7 +11,7 @@ public sealed record AuditChange(string Field, string Caption, string OldValue, 
 public static class Audit
 {
     public const int MaxText = 255;
-    public static readonly string[] SkippedFields = ["CreatedAt", "UpdatedAt", "PasswordSalt"];
+    public static readonly string[] SkippedFields = ["CreatedAt", "UpdatedAt", "PasswordSalt", "FileData"];   // FileData: the content of an attachment (docs/126)
     public static readonly string[] SecretFields = ["PasswordHash", "PasswordSalt"];
 
     private static string Left(string? s, int n) => s is null ? "" : (s.Length <= n ? s : s[..n]);

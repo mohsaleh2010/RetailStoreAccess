@@ -16,12 +16,23 @@ Public Sub LangData4()
 End Sub
 
 Private Sub D4_1()
+    LangAdd "ÊÇÑíÎ äåÇíÉ ÇáßæÈæä ŞÈá ÈÏÇíÊå", "The coupon end date is before its start"
+    LangAdd "ÊŞÑíÑ ÇáãáÕŞÇÊ ÛíÑ ãæÌæÏ. ÔÛøá", "The labels report does not exist. Run"
+    LangAdd "ÍÌã Çáãáİ ÃßÈÑ ãä ÇáÍÏ ÇáãÓãæÍ", "The file is larger than the size allowed"
+    LangAdd "ÍÑßÉ ÇáÎÒíäÉ / ÇáÕäÏæŞ (ÊİÕíáí", "Treasury / box moves (detailed"
+    LangAdd "ÍÓÇÈ ÅÌãÇáí ÇáÃÑÕÏÉ ÇáÇİÊÊÇÍíÉ", "Total opening balances account"
+    LangAdd "ÑÕíÏ ÏÇÆä íõÑÍóøá ááÔåÑ ÇáÊÇáí", "a credit balance carried to the next month"
+    LangAdd "İÑæŞÇÊ ÇáÌÑÏ ÇáãÑÍøáÉ áßá ãÎÒä", "Posted stock count differences by warehouse"
+    LangAdd "İæÇÊíÑ ÅáßÊÑæäíÉ ÊäÊÙÑ ÇáÅÑÓÇá", "E-invoices waiting to be sent"
+    LangAdd "ŞíãÉ æÍÏÉ æÇÍÏÉ ÈÚãáÉ ÇáÈÑäÇãÌ", "Value of one unit in the program currency"
+    LangAdd "ßá ÔÇÔÇÊ ÇáÍÓÇÈÇÊ İí ãßÇä æÇÍÏ", "All the accounting screens in one place"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÅÏÇÑÉ ÇáÕáÇÍíÇÊ", "You do not have the permission to manage permissions"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÅŞÑÇÑ ÇáÖÑíÈí", "You do not have the permission for the VAT return"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáäÓÎ ÇáÇÍÊíÇØí", "You do not have the permission for backups"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÊÚÏíá ÓÚÑ ÇáÈíÚ", "You do not have the permission to change the sale price"
     LangAdd "áÇ ÊæÌÏ ØáÈÇÊ ÇÚÊãÇÏ İí ÇáİÊÑÉ", "No approval requests in the period"
     LangAdd "áÇ ÊæÌÏ İÇÊæÑÉ ÔÑÇÁ ÈåĞÇ ÇáÑŞã", "There is no purchase invoice with this number"
+    LangAdd "áÇ ÊæÌÏ ãÑİŞÇÊ ãÖÇİÉ İí ÇáİÊÑÉ", "No attachments were added in the period"
     LangAdd "áÇ íæÌÏ ÓÏÇÏ ãÓÌá áåĞÇ ÇáÅŞÑÇÑ", "No payment is recorded for this return"
     LangAdd "ááÈíÚ ÇáÂÌá ÇÎÊÑ ÚãíáğÇ ãÓÌáğÇ", "For a credit sale choose a registered customer"
     LangAdd "ááÑŞã ØáÈ ÕíÇäÉ áã íõÓáóøã ÈÚÏ", "The serial has a repair request not delivered yet"
@@ -125,6 +136,9 @@ Private Sub D4_1()
     LangAdd "ÇÎÊÑ İÇÊæÑÉ ÂÌáÉ ÚáíåÇ ãÊÈŞò", "Choose a credit invoice with an amount remaining"
     LangAdd "ÇÎÊÑ äæÚ ÇáÔíß: æÇÑÏ Ãæ ÕÇÏÑ", "Choose the cheque type: received or issued"
     LangAdd "ÇÓÊÈÚÇÏ ÈÏæä Ëãä (Êáİ Ãæ İŞÏ", "Disposal without a price (damage or loss"
+End Sub
+
+Private Sub D4_2()
     LangAdd "ÇÓÊÍŞÇŞ İÇÊæÑÉ ÇáÔÑÇÁ ÇáÂÌáÉ", "Due date of a credit purchase invoice"
     LangAdd "ÇßÊÈ ÇáÓäÉ ÇáÊí íõäÓÎ İÚáíåÇ", "Type the year whose actuals are copied"
     LangAdd "ÇáÃŞÓÇØ ÇáãÊÃÎÑÉ Úáì ÇáÚãáÇÁ", "Late instalments of the customers"
@@ -136,9 +150,6 @@ Private Sub D4_1()
     LangAdd "ÇáÑãÒ ÇáÈÑíÏí ááãÍá (5 ÃÑŞÇã", "Store postal code (5 digits"
     LangAdd "ÇáÓäÏ ÛíÑ ãæÌæÏ Ãæ Êã ÊÑÍíáå", "The voucher does not exist or is already posted"
     LangAdd "ÇáÚŞÏ ÛíÑ ãæÌæÏ Ãæ áíÓ ãÓæÏÉ", "The contract does not exist or is not a draft"
-End Sub
-
-Private Sub D4_2()
     LangAdd "ÇáÚãÑ ÇáÅäÊÇÌí ÔåÑ Úáì ÇáÃŞá", "The useful life is at least one month"
     LangAdd "ÇáİæÇÊíÑ ÇáÅáßÊÑæäíÉ: ÃõÑÓáÊ", "E-invoices: sent"
     LangAdd "ÇáßãíÉ ÃßÈÑ ãä ÑÕíÏ ÇáÊÔÛíáÉ", "The quantity is more than the quantity of the batch"
@@ -155,6 +166,7 @@ Private Sub D4_2()
     LangAdd "ÌåÇÊ ÇáÕÑİ æÇáÇÓÊáÇã ÇáãÎÒäí", "Stock issue and receipt parties"
     LangAdd "ÍÊì áÇ ÊÊÛíÑ ãÓÊäÏÇÊ ÇáÅŞÑÇÑ", "so that the documents of the return do not change"
     LangAdd "ÍÑßÉ íÏæíÉ Úáì ÇáãäÊÌ ÇáãÍÏÏ", "A manual move on the selected product"
+    LangAdd "ÍõİÙ ÇáÍÏ ÇáÃŞÕì áÍÌã ÇáãÑİŞ", "The largest attachment size was saved"
     LangAdd "ÎÕã ÇáÓáİÉ ÃßÈÑ ãä ÑÕíÏ Óáİå", "The advance deduction is more than his advance balance"
     LangAdd "ÎÕã Úáì ÇáİÇÊæÑÉ (ÈÏæä ÖÑíÈÉ", "Invoice discount (without VAT"
     LangAdd "ÎØ ÇáÓíÑ æÎØÉ Çáíæã æÇáÃÓÚÇÑ", "Route, day plan and prices"
@@ -199,6 +211,7 @@ Private Sub D4_2()
     LangAdd "ÇáÅÍÕÇÆíÇÊ æÇáÑÓæã ÇáÈíÇäíÉ", "Statistics and charts"
     LangAdd "ÇáÈÇŞí ÛíÑ ÇáãÑÈæØ ãä ÇáÓäÏ", "The unlinked remainder of the voucher"
     LangAdd "ÇáÊÕİíÉ: ÇáİÑŞ (ÚÌÒ ÈÇáÓÇáÈ", "Closing: difference (shortage negative"
+    LangAdd "ÇáÍÏ ÇáÃŞÕì ááãáİ (ßíáæÈÇíÊ", "Largest file (KB"
     LangAdd "ÇáÎÏãÇÊ ÇáãÓÊæÑÏÉ ãä ÇáÎÇÑÌ", "Services imported from abroad"
     LangAdd "ÇáÚãíá ÛíÑ ãæÌæÏ Ãæ ÛíÑ äÔØ", "The customer does not exist or is inactive"
     LangAdd "ÇáİÇÊæÑÉ ÇáÃÕáíÉ ÛíÑ ãæÌæÏÉ", "The original invoice does not exist"
@@ -246,6 +259,9 @@ Private Sub D4_2()
     LangAdd "ÃÏÎá ÈÏÇíÉ ÇáİÊÑÉ æäåÇíÊåÇ", "Enter the start and the end of the period"
     LangAdd "ÃÖİ ÇáÃÕäÇİ æßãíÇÊåÇ ÃæáğÇ", "Add the products and their quantities first"
     LangAdd "ÃÖİ ÕäİğÇ æÇÍÏğÇ Úáì ÇáÃŞá", "Add at least one item"
+End Sub
+
+Private Sub D4_3()
     LangAdd "ÃŞÕì ÎÕã ÈÏæä ãæÇİŞÉ (ãËÇá", "Maximum discount without approval (example"
     LangAdd "ÃáÛö ÇÚÊãÇÏ ÇáÅŞÑÇÑ ÇááÇÍŞ", "Cancel the approval of the later return"
     LangAdd "ÃíÇã ÇáÊäÈíå áÇ Êßæä ÓÇáÈÉ", "The alert days cannot be negative"
@@ -259,9 +275,6 @@ Private Sub D4_2()
     LangAdd "ÇÎÊÑ ŞíãÉ ÕÍíÍÉ ãä ÇáŞÇÆãÉ", "Choose a valid value from the list"
     LangAdd "ÇáÈÑäÇãÌ íÚãá ÇáÂä Úáì ãáİ", "The program now works on the file"
     LangAdd "ÇáÈÑíÏ ÇáÅáßÊÑæäí ÛíÑ ÕÍíÍ", "The e-mail is not valid"
-End Sub
-
-Private Sub D4_3()
     LangAdd "ÇáÊÃãíäÇÊ Úáì ÃÌÑ ÇáÇÔÊÑÇß", "Social insurance on the insured wage"
     LangAdd "ÇáÊÔÛíáÇÊ æÊæÇÑíÎ ÇáÇäÊåÇÁ", "Batches and expiry dates"
     LangAdd "ÇáÑŞã ÇáÓÑí áİáÇÔÉ ÇáÊæŞíÚ", "PIN of the signing token"
@@ -275,6 +288,7 @@ Private Sub D4_3()
     LangAdd "ÇáãÌãæÚ ŞÈá ÇáÎÕã æÇáÖÑíÈÉ", "Total before discount and VAT"
     LangAdd "ÇáãÎÒä ÇáãÓÊáã ÛíÑ ÇáãÑÓöá", "The receiving warehouse must differ from the sending one"
     LangAdd "ÇáãÑÊÌÚÇÊ Úáì åĞå ÇáİÇÊæÑÉ", "Returns on this invoice"
+    LangAdd "ÇáãÓÊäÏ Ãæ ÇáÓÌá ÛíÑ ãæÌæÏ", "The document or record does not exist"
     LangAdd "ÇáãÓíÑ ÛíÑ ãæÌæÏ Ãæ ãÑÍóøá", "The run does not exist or is posted"
     LangAdd "ÇáäŞÇØ ÃßÈÑ ãä ÑÕíÏ ÇáÚãíá", "The points are above the customer balance"
     LangAdd "ÈÚÏ ÇÚÊãÇÏ ÇáÅŞÑÇÑ ÇáÖÑíÈí", "after the VAT return is approved"
@@ -291,6 +305,7 @@ Private Sub D4_3()
     LangAdd "ÊßÇáíİ ÇáÇÓÊíÑÇÏ ÇáãÑÍóøáÉ", "Posted landed costs"
     LangAdd "ÊßáİÉ ÇáæÍÏÉ áÇ Êßæä ÓÇáÈÉ", "The unit cost cannot be negative"
     LangAdd "ÍĞİ ÇáÑŞã ÇáÊÓáÓáí ÇáãÎÊÇÑ", "Delete the chosen serial number"
+    LangAdd "ÍĞİ ÇáãÑİŞ ÇáãÎÊÇÑ äåÇÆíğÇ", "Delete the chosen attachment for good"
     LangAdd "Ííä íÈíÚ åæ Ãæ íõÈÇÚ ÈÇÓãå", "When he sells or a sale is made in his name"
     LangAdd "ÏÇÆä ÇáİÊÑÉ (ÇáãÓÊæì ÇáÃæá", "Period credit (first level"
     LangAdd "ÑŞã ÇáÌåÇÒ 16 ÍÑİğÇ ÈÇáÔßá", "The computer number has 16 characters in the form"
@@ -306,6 +321,7 @@ Private Sub D4_3()
     LangAdd "áßá İÊÑÉ ÖÑíÈíÉ ÅŞÑÇÑ æÇÍÏ", "One return for each tax period"
     LangAdd "ááİÊÑÉ ÇáãÎÊÇÑÉ İí ÇáŞÇÆãÉ", "For the period chosen in the list"
     LangAdd "áã íõËÈóøÊ ÈÚÏ İí ÇáÈÑäÇãÌ", "is not installed in the program yet"
+    LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÇáÅÚÏÇÏÇÊ", "You do not have the settings permission"
     LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÇáãÕÑæİÇÊ", "You do not have the permission for expenses"
     LangAdd "ãÏíä ÇáİÊÑÉ (ÇáãÓÊæì ÇáÃæá", "Period debit (first level"
     LangAdd "ãÕÑ: ßæÏ ÇáÕäİ áÏì ÇáãÕáÍÉ", "Egypt: Tax Authority product code"
@@ -366,6 +382,9 @@ Private Sub D4_3()
     LangAdd "ÑİÖÊ ÇáãÕáÍÉ ÇáÅáÛÇÁ (ÑãÒ", "The Tax Authority refused the cancellation (code"
     LangAdd "ÑŞã ÇáåæíÉ / ÇáÑŞã ÇáŞæãí", "ID / national ID number"
     LangAdd "ÒíÇÑÇÊ ÇáãäÏæÈíä ÈÇáÊİÕíá", "Rep visits in detail"
+End Sub
+
+Private Sub D4_4()
     LangAdd "ÓÌøá ÍÖæÑß æÇäÕÑÇİß Çáíæã", "Record your check-in and check-out today"
     LangAdd "ÓÏÇÏ ÖÑíÈÉ ÇáŞíãÉ ÇáãÖÇİÉ", "VAT payment"
     LangAdd "ÓõÌöøá ÍÖæÑß Çáíæã ãä ŞÈá", "Your check-in today is already recorded"
@@ -382,10 +401,8 @@ Private Sub D4_3()
     LangAdd "áÇ ÊæÌÏ İÇÊæÑÉ ÈíÚ ÈÇáÑŞã", "No sales invoice has the number"
     LangAdd "áÇ ÊæÌÏ İÇÊæÑÉ ÔÑÇÁ ÓÇÈŞÉ", "There is no previous purchase invoice"
     LangAdd "áÇ íãßäß ÊÛííÑ ÏæÑß ÈäİÓß", "You cannot change your own role"
-End Sub
-
-Private Sub D4_4()
     LangAdd "áã ÊõÚÑóøİ ãßæäÇÊ áÃí Õäİ", "No product has components yet"
+    LangAdd "áíÓÊ áÏíß ÕáÇÍíÉ ÇáãÑİŞÇÊ", "You do not have the attachments permission"
     LangAdd "ãÓÇÑ ÈÑäÇãÌ OpenSSL (İÇÑÛ", "OpenSSL program path (empty"
     LangAdd "ãÕÑ: EA ááÍÈÉ¡ KGM ááßíáæ", "Egypt: EA for a piece, KGM for a kilo"
     LangAdd "ãÕÑæİ (íõÓÌá İí ÇáãÕÑæİÇÊ", "Expense (recorded in the expenses"
@@ -488,6 +505,9 @@ Private Sub D4_4()
     LangAdd "ÇÎÊÑ ÇáãæÙİ ÕÇÍÈ ÇáÓáİÉ", "Choose the employee who takes the advance"
     LangAdd "ÇÎÊÑ ÊŞÑíÑğÇ ãä ÇáŞÇÆãÉ", "Choose a report from the list"
     LangAdd "ÇÎÊÑ ãÓÊäÏğÇ ãä ÇáŞÇÆãÉ", "Choose a document from the list"
+End Sub
+
+Private Sub D4_5()
     LangAdd "ÇÎÊÑ ãßæøäğÇ ãä ÇáŞÇÆãÉ", "Choose a component from the list"
     LangAdd "ÇÓÊÍŞÇŞ ÇáİÇÊæÑÉ ÇáÂÌáÉ", "Due date of a credit invoice"
     LangAdd "ÇÓã ÇáİÊÑÉ (ãËá 2026 Ãæ", "Period name (such as 2026 or"
@@ -505,9 +525,6 @@ Private Sub D4_4()
     LangAdd "ÇáÔåÑ ÇáÊÇáí ááÅåáÇß åæ", "The next month to depreciate is"
     LangAdd "ÇáãÈáÛ (ÇáãÑÊÌÚ ÈÇáÓÇáÈ", "Amount (returns negative"
     LangAdd "ÇáãÌáÏ ÇáÇİÊÑÇÖí ááÎÇÏã", "The default folder of the server"
-End Sub
-
-Private Sub D4_5()
     LangAdd "ÇáãÑİæÖÉ Ãæ ÛíÑ ÇáÕÇáÍÉ", "Rejected or invalid"
     LangAdd "ÇáãÓÇİÉ Èíä ÇáÃÚãÏÉ (ãã", "Space between columns (mm"
     LangAdd "ÇáãÕÑæİÇÊ (ÈÏæä ÇáÖÑíÈÉ", "Expenses (without VAT"
@@ -576,24 +593,4 @@ Private Sub D4_5()
     LangAdd "ãæÇÒäÉ ÇáÓäÉ: ÇáÅíÑÇÏÇÊ", "Budget of the year: revenue"
     LangAdd "äÊíÌÉ ÇáÒíÇÑÉ ÛíÑ ÕÍíÍÉ", "The visit result is not valid"
     LangAdd "äÙÇã ÊÔÛíá ÇáÌåÇÒ (İÇÑÛ", "Operating system of the device (empty"
-    LangAdd "äåÇíÉ ÇáÏæÇã ÈÚÏ ÈÏÇíÊå", "The working day ends after it starts"
-    LangAdd "åĞÇ ÇáÊÍæíá áíÓ ÈÇáØÑíŞ", "This transfer is not in transit"
-    LangAdd "æÓíÕÈÍ ááÚãíá ÑÕíÏ ÏÇÆä", "and the customer will have a credit balance"
-    LangAdd "íãßäß ÊÕİíÉ ÕäÇÏíŞß İŞØ", "You can close your own boxes only"
-    LangAdd "íæãíÉ ÇáÕäÏæŞ ÇáÊİÕíáíÉ", "Detailed cash box day book"
-    LangAdd "íõÍĞİ ÇáÚŞÏ ÇáãÓæÏÉ İŞØ", "Only a draft contract can be deleted"
-    LangAdd "íõÍĞİ Çáíæã ÇáãİÊæÍ İŞØ", "Only an open day is deleted"
-    LangAdd "ÃÏÎá ÊÇÑíÎ ÈÏÁ ÇáÊÔÛíá", "Enter the start-up date"
-    LangAdd "ÃÑÕÏÉ ÇáÃÕäÇİ áßá ãÎÒä", "Product balances per warehouse"
-    LangAdd "ÃŞá ãä ÅÌãÇáí ÇáİÇÊæÑÉ", "less than the invoice total"
-    LangAdd "ÃßÈÑ ãä ÇáÑÕíÏ ÇáãÓÊÍŞ", "more than the balance due"
-    LangAdd "ÃßÈÑ ãä ÇáãÓÊÍŞ ááãæÑÏ", "more than what is due to the supplier"
-    LangAdd "ÅÚÇÏÉ ØÈÇÚÉ ÂÎÑ İÇÊæÑÉ", "Reprint the last invoice"
-    LangAdd "ÅŞİÇá ßá ÇáãÓÊäÏÇÊ ÍÊì", "Close all documents up to"
-    LangAdd "ÇÎÊÑ ÇáÌåÇÒ ãä ÇáŞÇÆãÉ", "Choose the computer from the list"
-    LangAdd "ÇÎÊÑ ÇáÍÑßÉ ãä ÇáŞÇÆãÉ", "Choose the move from the list"
-    LangAdd "ÇÎÊÑ ÇáÍÓÇÈ¡ Ëã ÇáİÊÑÉ", "Choose the account, then the period"
-    LangAdd "ÇÎÊÑ ÇáãÎÒä ÇáĞí íÓÊáã", "Choose the receiving warehouse"
-    LangAdd "ÇÎÊÑ ÊÔÛíáÉ ãä ÇáŞÇÆãÉ", "Select a batch from the list"
-    LangAdd "ÇÎÊÑ ÓØÑğÇ ãä ÇáãæÇÒäÉ", "Choose a budget line"
 End Sub

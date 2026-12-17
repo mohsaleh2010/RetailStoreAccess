@@ -526,6 +526,17 @@ public static partial class ReportCatalog
                 new("استُعمل في", "", false, false, r => r.Value("UsedDocNumber"))],
             [("RequestedAt", false), ("RequestNumber", false)], [],
             []),
+        new("ATTACHMENTS", "المرفقات المضافة على المستندات", "AttachmentReportQuery", "P", "", "", "لا توجد مرفقات مضافة في الفترة.", "",
+            [
+                new("الوقت", "", false, false, r => (object)ReportRow.GDate(r.Value("CreatedAt"), false)),
+                new("النوع", "", false, false, r => r.Value("DocTypeName")),
+                new("المستند", "", false, false, r => r.Value("DocLabel")),
+                new("اسم الملف", "", false, false, r => r.Value("FileName")),
+                new("الحجم (كيلوبايت)", "qty", true, false, r => r.Value("SizeKB")),
+                new("الوصف", "", false, false, r => r.Value("Description")),
+                new("أضافه", "", false, false, r => r.Value("CreatorName"))],
+            [("CreatedAt", false), ("AttachmentID", false)], [],
+            []),
         new("STOCK_COUNT_DIFF", "فروقات الجرد المرحّلة لكل مخزن", "StockCountDiffQuery", "Dw", "CountDate", "", "لا توجد فروقات جرد مرحّلة في هذه الفترة.", "",
             [
                 new("رقم الجرد", "", false, false, r => r.Value("CountNumber")),
@@ -976,6 +987,6 @@ public static partial class ReportCatalog
         ("الخزينة والمصروفات", ["EXPENSES", "EXPENSES_BY_TYPE", "CASH_STATEMENT", "CASH_DAILY", "CASH_DAYBOOK", "CASH_BALANCES", "CASH_CLOSINGS"]),
         ("الحسابات", ["HR_EXPIRING", "HR_ATTENDANCE", "PROFIT", "JOURNAL", "TRIAL_BALANCE", "TRIAL_BALANCE_TREE", "ACCOUNT_TREE", "GENERAL_LEDGER", "INCOME_STATEMENT", "BALANCE_SHEET", "OPENING_BALANCES", "COST_CENTER_PROFIT", "COST_CENTER_ACCOUNTS", "BUDGET_VS_ACTUAL", "FIXED_ASSETS", "INSURANCE", "SALARY_TAX"]),
         ("الضريبة والفاتورة الإلكترونية", ["VAT_SUMMARY", "EINVOICE_DOCS"]),
-        ("الرقابة", ["APPROVAL_REQUESTS", "AUDIT_TRAIL", "INTEGRITY"])
+        ("الرقابة", ["APPROVAL_REQUESTS", "ATTACHMENTS", "AUDIT_TRAIL", "INTEGRITY"])
     ];
 }

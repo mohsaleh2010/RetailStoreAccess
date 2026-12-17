@@ -262,6 +262,11 @@ LIST_SPECS: List[ListSpec] = [
         Col("المستند", "DocNumber", 2.6), Col("المبلغ", "Amount", 2.6, MONEY, True), Col("صاحب الطلب", "RequesterName", 4.0, grow=True),
         Col("الحالة", "StatusName", 2.0), Col("ينتظر دور", "WaitingRoleName", 2.8), Col("استُعمل في", "UsedDocNumber", 2.6)],
         [("RequestedAt", False), ("RequestNumber", False)], landscape=True, no_data="لا توجد طلبات اعتماد في الفترة."),
+    ListSpec("ATTACHMENTS", [
+        Col("الوقت", "=GDate([CreatedAt])", 2.4), Col("النوع", "DocTypeName", 2.4), Col("المستند", "DocLabel", 4.0, grow=True),
+        Col("اسم الملف", "FileName", 5.6, grow=True), Col("الحجم (كيلوبايت)", "SizeKB", 2.6, QTY, True),
+        Col("الوصف", "Description", 4.6), Col("أضافه", "CreatorName", 3.4)],
+        [("CreatedAt", False), ("AttachmentID", False)], landscape=True, no_data="لا توجد مرفقات مضافة في الفترة."),
     ListSpec("VARIANT_STOCK", [
         Col("الموديل", "ModelName", 5.0, grow=True), Col("المقاس", "VariantSize", 2.2), Col("اللون", "VariantColor", 2.6),
         Col("الكود", "ProductCode", 2.8), Col("الرصيد", "CurrentQuantity", 2.2, QTY, True),

@@ -60,7 +60,7 @@ Public Function SearchColumnWidths(ByVal Kind As String) As String
 End Function
 
 Public Function ReportCount() As Long
-    ReportCount = 81
+    ReportCount = 82
 End Function
 
 Public Function ScreenPermission(ByVal FormName As String) As String
@@ -145,6 +145,7 @@ Public Function ScreenPermission(ByVal FormName As String) As String
         Case "frmAssembly": ScreenPermission = "ASSEMBLY"
         Case "frmHR": ScreenPermission = "HR"
         Case "frmAttendance": ScreenPermission = "HR"
+        Case "frmAttachments": ScreenPermission = "ATTACHMENTS"
         Case "frmProductVariants": ScreenPermission = "PRODUCTS"
         Case "frmBanks": ScreenPermission = "BANKS"
         Case "frmBankTx": ScreenPermission = "BANKS"
@@ -216,45 +217,46 @@ Public Function ReportRow(ByVal Index As Long) As Variant
         Case 39: ReportRow = Array("HR_EXPIRING", "«·ÊÀ«∆ﬁ Ê«·⁄ﬁÊœ «·„‰ ÂÌ… Êﬁ—Ì»… «·«‰ Â«¡", "HrExpiringQuery", "rptHrExpiring", "", "")
         Case 40: ReportRow = Array("HR_ATTENDANCE", "„·Œ’ «·Õ÷Ê— Ê«·«‰’—«› ·ﬂ· „ÊŸ›", "AttendanceSummaryQuery", "rptAttendanceSummary", "P", "")
         Case 41: ReportRow = Array("APPROVAL_REQUESTS", "ÿ·»«  «·«⁄ „«œ Êﬁ—«—« Â«", "ApprovalReportQuery", "rptApprovalRequests", "P", "")
-        Case 42: ReportRow = Array("STOCK_COUNT_DIFF", "›—Êﬁ«  «·Ã—œ «·„—Õ¯·… ·ﬂ· „Œ“‰", "StockCountDiffQuery", "rptStockCountDiff", "Dw", "CountDate")
-        Case 43: ReportRow = Array("LOW_STOCK", "«·„‰ Ã«  „‰Œ›÷… «·„Œ“Ê‰", "LowStockQuery", "rptLowStock", "", "")
-        Case 44: ReportRow = Array("ITEM_CARD", "ﬂ«—  «·’‰› («·ﬂ„Ì… Ê«·ﬁÌ„… ·ﬂ· „Œ“‰)", "ItemCardQuery", "rptItemCard", "PRW", "")
-        Case 45: ReportRow = Array("PRODUCT_MOVEMENT", "Õ—ﬂ… „‰ Ã", "ProductMovementQuery", "rptProductMovement", "PR", "")
-        Case 46: ReportRow = Array("CUSTOMER_STATEMENT", "ﬂ‘› Õ”«» ⁄„Ì·", "CustomerStatementQuery", "rptCustomerStatement", "PC", "")
-        Case 47: ReportRow = Array("SUPPLIER_STATEMENT", "ﬂ‘› Õ”«» „Ê—œ", "SupplierStatementQuery", "rptSupplierStatement", "PS", "")
-        Case 48: ReportRow = Array("EXPENSES", "«·„’—Ê›«  ( ›’Ì·Ì)", "ExpensesQuery", "rptExpenses", "Pe", "")
-        Case 49: ReportRow = Array("EXPENSES_BY_TYPE", "«·„’—Ê›«  (≈Ã„«·Ì Õ”» «·‰Ê⁄)", "ExpensesByTypeQuery", "rptExpensesByType", "P", "")
-        Case 50: ReportRow = Array("CASH_STATEMENT", "Õ—ﬂ… «·Œ“Ì‰… / «·’‰œÊﬁ ( ›’Ì·Ì)", "CashStatementQuery", "rptCashStatement", "Pb#", "")
-        Case 51: ReportRow = Array("CASH_DAILY", "Õ—ﬂ… «·Œ“Ì‰… «·ÌÊ„Ì… (√Ê· «·ÌÊ„ Ê¬Œ—Â)", "CashDailyQuery", "rptCashDaily", "Pb#", "")
-        Case 52: ReportRow = Array("CASH_DAYBOOK", "ÌÊ„Ì… «·’‰œÊﬁ «· ›’Ì·Ì… (’›Õ… ·ﬂ· ’‰œÊﬁ ÊÌÊ„)", "CashDayBookQuery", "rptCashDayBook", "Pb#", "")
-        Case 53: ReportRow = Array("CASH_BALANCES", "√—’œ… «·Œ“Ì‰… Ê«·’‰«œÌﬁ", "CashBoxBalanceQuery", "rptCashBalances", "#", "")
-        Case 54: ReportRow = Array("CASH_CLOSINGS", " ’›Ì«  ÌÊ„Ì… «·ﬂ«‘Ì—", "CashClosingsQuery", "rptCashClosings", "Pb#", "")
-        Case 55: ReportRow = Array("PROFIT", "«·√—»«Õ", "ProfitQuery", "rptProfit", "P$", "")
-        Case 56: ReportRow = Array("JOURNAL", "ﬁÌÊœ «·ÌÊ„Ì…", "JournalLinesQuery", "rptJournal", "PJ", "")
-        Case 57: ReportRow = Array("TRIAL_BALANCE", "„Ì“«‰ «·„—«Ã⁄…", "TrialBalanceQuery", "rptTrialBalance", "PJ", "")
-        Case 58: ReportRow = Array("TRIAL_BALANCE_TREE", "„Ì“«‰ «·„—«Ã⁄… »«·„” ÊÌ« ", "TrialBalanceTreeQuery", "rptTrialBalanceTree", "PJ", "")
-        Case 59: ReportRow = Array("ACCOUNT_TREE", "œ·Ì· «·Õ”«»«  (‘Ã—… «·Õ”«»« )", "AccountTreeQuery", "rptAccountTree", "J", "")
-        Case 60: ReportRow = Array("GENERAL_LEDGER", "œ› — «·√” «– (ﬂ· «·Õ”«»« )", "GeneralLedgerQuery", "rptGeneralLedger", "PJ", "")
-        Case 61: ReportRow = Array("INCOME_STATEMENT", "ﬁ«∆„… «·œŒ·", "IncomeStatementQuery", "rptIncomeStatement", "PJ$F", "")
-        Case 62: ReportRow = Array("BALANCE_SHEET", "«·„Ì“«‰Ì… «·⁄„Ê„Ì…", "BalanceSheetQuery", "rptBalanceSheet", "PJ$F", "")
-        Case 63: ReportRow = Array("OPENING_BALANCES", "√—’œ… √Ê· «·„œ… (›Ì »œ«Ì…  «—ÌŒ «·»œ«Ì…)", "OpeningBalancesReportQuery", "rptOpeningBalances", "PJ", "")
-        Case 64: ReportRow = Array("COST_CENTER_PROFIT", "ﬁ«∆„… «·œŒ· Õ”» „—ﬂ“ «· ﬂ·›…", "CostCenterProfitQuery", "rptCostCenterProfit", "PJ", "")
-        Case 65: ReportRow = Array("COST_CENTER_ACCOUNTS", "≈Ì—«œ«  Ê„’—Ê›«  ﬂ· „—ﬂ“  ﬂ·›…", "CostCenterAccountsQuery", "rptCostCenterAccounts", "PJ", "")
-        Case 66: ReportRow = Array("BUDGET_VS_ACTUAL", "«·„Ê«“‰… „ﬁ«»· «·›⁄·Ì", "BudgetVsActualQuery", "rptBudgetVsActual", "PJ", "")
-        Case 67: ReportRow = Array("FIXED_ASSETS", "”Ã· «·√’Ê· «·À«» …", "FixedAssetsQuery", "rptFixedAssets", "J", "")
-        Case 68: ReportRow = Array("INSURANCE", "«‘ —«ﬂ«  «· √„Ì‰«  «·«Ã „«⁄Ì… (Õ’… «·„ÊŸ› Ê«·„‰‘√…)", "InsuranceContributionsQuery", "rptInsurance", "P", "")
-        Case 69: ReportRow = Array("SALARY_TAX", "÷—Ì»… ﬂ”» «·⁄„· ⁄·Ï «·„— »« ", "SalaryTaxQuery", "rptSalaryTax", "P", "")
-        Case 70: ReportRow = Array("AUDIT_TRAIL", "”Ã· «· œﬁÌﬁ", "AuditTrailQuery", "rptAuditTrail", "DA", "LogDate")
-        Case 71: ReportRow = Array("SLOW_MOVING", "«·„‰ Ã«  €Ì— «·„ Õ—ﬂ…", "SlowMovingProductsQuery", "rptSlowMoving", "", "")
-        Case 72: ReportRow = Array("STOCK_BY_CATEGORY", "«·„Œ“Ê‰ Õ”» «· ’‰Ì›", "StockByCategoryQuery", "rptStockByCategory", "", "")
-        Case 73: ReportRow = Array("VAT_SUMMARY", "„·Œ’ ÷—Ì»… «·ﬁÌ„… «·„÷«›…", "VatSummaryQuery", "rptVatSummary", "P$", "")
-        Case 74: ReportRow = Array("EINVOICE_DOCS", "„” ‰œ«  «·›« Ê—… «·≈·ﬂ —Ê‰Ì… («·„ﬁ»Ê·… Ê«·„—›Ê÷…)", "EInvoiceReportQuery", "rptEInvoiceDocs", "D", "DocDate")
-        Case 75: ReportRow = Array("CUSTOMER_BALANCES", "√—’œ… «·⁄„·«¡", "CustomerBalanceQuery", "rptCustomerBalances", "", "")
-        Case 76: ReportRow = Array("SUPPLIER_BALANCES", "√—’œ… «·„Ê—œÌ‰", "SupplierBalanceQuery", "rptSupplierBalances", "", "")
-        Case 77: ReportRow = Array("SUPPLIER_FX", "√—’œ… «·„Ê—œÌ‰ »«·⁄„·«  Ê›—Êﬁ «·⁄„·…", "SupplierFxBalanceQuery", "rptSupplierFx", "", "")
-        Case 78: ReportRow = Array("REP_PERFORMANCE", "√œ«¡ «·„‰œÊ»Ì‰: «·„»Ì⁄«  Ê«· Õ’Ì· Ê«·Âœ› Ê«·⁄„Ê·…", "RepPerformanceQuery", "rptRepPerformance", "P", "")
-        Case 79: ReportRow = Array("REP_CUSTOMERS", "⁄„·«¡ «·„‰œÊ»Ì‰ Ê√—’œ Â„", "RepCustomersQuery", "rptRepCustomers", "", "")
-        Case 80: ReportRow = Array("REP_COMMISSION_BALANCE", "⁄„Ê·«  «·„‰œÊ»Ì‰ «·„” Õﬁ…", "RepCommissionBalanceQuery", "rptRepCommissionBalance", "", "")
-        Case 81: ReportRow = Array("INTEGRITY", "›Õ’ ”·«„… «·»Ì«‰« ", "IntegrityCheckQuery", "rptIntegrityCheck", "", "")
+        Case 42: ReportRow = Array("ATTACHMENTS", "«·„—›ﬁ«  «·„÷«›… ⁄·Ï «·„” ‰œ« ", "AttachmentReportQuery", "rptAttachments", "P", "")
+        Case 43: ReportRow = Array("STOCK_COUNT_DIFF", "›—Êﬁ«  «·Ã—œ «·„—Õ¯·… ·ﬂ· „Œ“‰", "StockCountDiffQuery", "rptStockCountDiff", "Dw", "CountDate")
+        Case 44: ReportRow = Array("LOW_STOCK", "«·„‰ Ã«  „‰Œ›÷… «·„Œ“Ê‰", "LowStockQuery", "rptLowStock", "", "")
+        Case 45: ReportRow = Array("ITEM_CARD", "ﬂ«—  «·’‰› («·ﬂ„Ì… Ê«·ﬁÌ„… ·ﬂ· „Œ“‰)", "ItemCardQuery", "rptItemCard", "PRW", "")
+        Case 46: ReportRow = Array("PRODUCT_MOVEMENT", "Õ—ﬂ… „‰ Ã", "ProductMovementQuery", "rptProductMovement", "PR", "")
+        Case 47: ReportRow = Array("CUSTOMER_STATEMENT", "ﬂ‘› Õ”«» ⁄„Ì·", "CustomerStatementQuery", "rptCustomerStatement", "PC", "")
+        Case 48: ReportRow = Array("SUPPLIER_STATEMENT", "ﬂ‘› Õ”«» „Ê—œ", "SupplierStatementQuery", "rptSupplierStatement", "PS", "")
+        Case 49: ReportRow = Array("EXPENSES", "«·„’—Ê›«  ( ›’Ì·Ì)", "ExpensesQuery", "rptExpenses", "Pe", "")
+        Case 50: ReportRow = Array("EXPENSES_BY_TYPE", "«·„’—Ê›«  (≈Ã„«·Ì Õ”» «·‰Ê⁄)", "ExpensesByTypeQuery", "rptExpensesByType", "P", "")
+        Case 51: ReportRow = Array("CASH_STATEMENT", "Õ—ﬂ… «·Œ“Ì‰… / «·’‰œÊﬁ ( ›’Ì·Ì)", "CashStatementQuery", "rptCashStatement", "Pb#", "")
+        Case 52: ReportRow = Array("CASH_DAILY", "Õ—ﬂ… «·Œ“Ì‰… «·ÌÊ„Ì… (√Ê· «·ÌÊ„ Ê¬Œ—Â)", "CashDailyQuery", "rptCashDaily", "Pb#", "")
+        Case 53: ReportRow = Array("CASH_DAYBOOK", "ÌÊ„Ì… «·’‰œÊﬁ «· ›’Ì·Ì… (’›Õ… ·ﬂ· ’‰œÊﬁ ÊÌÊ„)", "CashDayBookQuery", "rptCashDayBook", "Pb#", "")
+        Case 54: ReportRow = Array("CASH_BALANCES", "√—’œ… «·Œ“Ì‰… Ê«·’‰«œÌﬁ", "CashBoxBalanceQuery", "rptCashBalances", "#", "")
+        Case 55: ReportRow = Array("CASH_CLOSINGS", " ’›Ì«  ÌÊ„Ì… «·ﬂ«‘Ì—", "CashClosingsQuery", "rptCashClosings", "Pb#", "")
+        Case 56: ReportRow = Array("PROFIT", "«·√—»«Õ", "ProfitQuery", "rptProfit", "P$", "")
+        Case 57: ReportRow = Array("JOURNAL", "ﬁÌÊœ «·ÌÊ„Ì…", "JournalLinesQuery", "rptJournal", "PJ", "")
+        Case 58: ReportRow = Array("TRIAL_BALANCE", "„Ì“«‰ «·„—«Ã⁄…", "TrialBalanceQuery", "rptTrialBalance", "PJ", "")
+        Case 59: ReportRow = Array("TRIAL_BALANCE_TREE", "„Ì“«‰ «·„—«Ã⁄… »«·„” ÊÌ« ", "TrialBalanceTreeQuery", "rptTrialBalanceTree", "PJ", "")
+        Case 60: ReportRow = Array("ACCOUNT_TREE", "œ·Ì· «·Õ”«»«  (‘Ã—… «·Õ”«»« )", "AccountTreeQuery", "rptAccountTree", "J", "")
+        Case 61: ReportRow = Array("GENERAL_LEDGER", "œ› — «·√” «– (ﬂ· «·Õ”«»« )", "GeneralLedgerQuery", "rptGeneralLedger", "PJ", "")
+        Case 62: ReportRow = Array("INCOME_STATEMENT", "ﬁ«∆„… «·œŒ·", "IncomeStatementQuery", "rptIncomeStatement", "PJ$F", "")
+        Case 63: ReportRow = Array("BALANCE_SHEET", "«·„Ì“«‰Ì… «·⁄„Ê„Ì…", "BalanceSheetQuery", "rptBalanceSheet", "PJ$F", "")
+        Case 64: ReportRow = Array("OPENING_BALANCES", "√—’œ… √Ê· «·„œ… (›Ì »œ«Ì…  «—ÌŒ «·»œ«Ì…)", "OpeningBalancesReportQuery", "rptOpeningBalances", "PJ", "")
+        Case 65: ReportRow = Array("COST_CENTER_PROFIT", "ﬁ«∆„… «·œŒ· Õ”» „—ﬂ“ «· ﬂ·›…", "CostCenterProfitQuery", "rptCostCenterProfit", "PJ", "")
+        Case 66: ReportRow = Array("COST_CENTER_ACCOUNTS", "≈Ì—«œ«  Ê„’—Ê›«  ﬂ· „—ﬂ“  ﬂ·›…", "CostCenterAccountsQuery", "rptCostCenterAccounts", "PJ", "")
+        Case 67: ReportRow = Array("BUDGET_VS_ACTUAL", "«·„Ê«“‰… „ﬁ«»· «·›⁄·Ì", "BudgetVsActualQuery", "rptBudgetVsActual", "PJ", "")
+        Case 68: ReportRow = Array("FIXED_ASSETS", "”Ã· «·√’Ê· «·À«» …", "FixedAssetsQuery", "rptFixedAssets", "J", "")
+        Case 69: ReportRow = Array("INSURANCE", "«‘ —«ﬂ«  «· √„Ì‰«  «·«Ã „«⁄Ì… (Õ’… «·„ÊŸ› Ê«·„‰‘√…)", "InsuranceContributionsQuery", "rptInsurance", "P", "")
+        Case 70: ReportRow = Array("SALARY_TAX", "÷—Ì»… ﬂ”» «·⁄„· ⁄·Ï «·„— »« ", "SalaryTaxQuery", "rptSalaryTax", "P", "")
+        Case 71: ReportRow = Array("AUDIT_TRAIL", "”Ã· «· œﬁÌﬁ", "AuditTrailQuery", "rptAuditTrail", "DA", "LogDate")
+        Case 72: ReportRow = Array("SLOW_MOVING", "«·„‰ Ã«  €Ì— «·„ Õ—ﬂ…", "SlowMovingProductsQuery", "rptSlowMoving", "", "")
+        Case 73: ReportRow = Array("STOCK_BY_CATEGORY", "«·„Œ“Ê‰ Õ”» «· ’‰Ì›", "StockByCategoryQuery", "rptStockByCategory", "", "")
+        Case 74: ReportRow = Array("VAT_SUMMARY", "„·Œ’ ÷—Ì»… «·ﬁÌ„… «·„÷«›…", "VatSummaryQuery", "rptVatSummary", "P$", "")
+        Case 75: ReportRow = Array("EINVOICE_DOCS", "„” ‰œ«  «·›« Ê—… «·≈·ﬂ —Ê‰Ì… («·„ﬁ»Ê·… Ê«·„—›Ê÷…)", "EInvoiceReportQuery", "rptEInvoiceDocs", "D", "DocDate")
+        Case 76: ReportRow = Array("CUSTOMER_BALANCES", "√—’œ… «·⁄„·«¡", "CustomerBalanceQuery", "rptCustomerBalances", "", "")
+        Case 77: ReportRow = Array("SUPPLIER_BALANCES", "√—’œ… «·„Ê—œÌ‰", "SupplierBalanceQuery", "rptSupplierBalances", "", "")
+        Case 78: ReportRow = Array("SUPPLIER_FX", "√—’œ… «·„Ê—œÌ‰ »«·⁄„·«  Ê›—Êﬁ «·⁄„·…", "SupplierFxBalanceQuery", "rptSupplierFx", "", "")
+        Case 79: ReportRow = Array("REP_PERFORMANCE", "√œ«¡ «·„‰œÊ»Ì‰: «·„»Ì⁄«  Ê«· Õ’Ì· Ê«·Âœ› Ê«·⁄„Ê·…", "RepPerformanceQuery", "rptRepPerformance", "P", "")
+        Case 80: ReportRow = Array("REP_CUSTOMERS", "⁄„·«¡ «·„‰œÊ»Ì‰ Ê√—’œ Â„", "RepCustomersQuery", "rptRepCustomers", "", "")
+        Case 81: ReportRow = Array("REP_COMMISSION_BALANCE", "⁄„Ê·«  «·„‰œÊ»Ì‰ «·„” Õﬁ…", "RepCommissionBalanceQuery", "rptRepCommissionBalance", "", "")
+        Case 82: ReportRow = Array("INTEGRITY", "›Õ’ ”·«„… «·»Ì«‰« ", "IntegrityCheckQuery", "rptIntegrityCheck", "", "")
     End Select
 End Function

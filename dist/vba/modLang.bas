@@ -23,7 +23,7 @@ Attribute VB_Name = "modLang"
 Option Compare Database
 Option Explicit
 
-Private Const ENTRY_COUNT As Long = 4245
+Private Const ENTRY_COUNT As Long = 4290
 
 Private m_lang As String              ' "" = not read yet
 Private m_loaded As Boolean
@@ -239,13 +239,13 @@ Public Function TestLang() As Boolean
     CheckLang MSG_RTL = 0 And UiAlign(1) = 3 And UiAlign(3) = 1 And UiAlign(2) = 2, "English: left to right", _
               passed, failed, report
     CheckLang Tr(12) = 12 And Tr("ABC") = "ABC", "Tr leaves numbers and Latin text", passed, failed, report
-    CheckLang Tr("EInvoicesFailed AS [áã ÊõÑÓá], Nz(Problem, 'ÈáÇ ãÔßáÉ') AS [äÊíÌÉ ÇáÊÔÛíá] FROM OfficeSyncLog ") = "EInvoicesFailed AS [Not sent], Nz(Problem, 'No problem') AS [Run result] FROM OfficeSyncLog ", "Tr sample 1", passed, failed, report
-    CheckLang Tr("ÅÌãÇáí ÇáãÕÑæİÇÊ") = "Total paid", "Tr sample 2", passed, failed, report
-    CheckLang Tr("ÇáÇÓã ÇáãÎÊÕÑ ááãÍá") = "Short store name", "Tr sample 3", passed, failed, report
-    CheckLang Tr("ÇáãÈíÚÇÊ ÍÓÈ ÇáÊÕäíİ") = "Sales by category", "Tr sample 4", passed, failed, report
-    CheckLang Tr("ÊÚĞøÑ ÊÓáíã ÇáØáÈ: ") = "Could not deliver the request: ", "Tr sample 5", passed, failed, report
-    CheckLang Tr("ÓÌøá ÍÖæÑß æÇäÕÑÇİß Çáíæã") = "Record your check-in and check-out today", "Tr sample 6", passed, failed, report
-    CheckLang Tr("áÇ íãßä ÊÛííÑ ÏæáÉ ÇáÊÔÛíá ÈÚÏ ÊÓÌíá ÚãáíÇÊ İí ÇáÈÑäÇãÌ.") = "The operating country cannot change after operations are recorded.", "Tr sample 7", passed, failed, report
+    CheckLang Tr("ExpenseTypes,ExpenseTypeID,ExpenseTypeName,ExpenseTypeNameEn,50,ÃäæÇÚ ÇáãÕÑæİÇÊ;Accounts,AccountCode,AccountName,AccountNameEn,100,Ïáíá ÇáÍÓÇÈÇÊ (ÔÌÑÉ ÇáÍÓÇÈÇÊ);PaymentMethods,PaymentMethodID,MethodName,MethodNameEn,50,ØÑŞ ÇáÏİÚ;Roles,RoleID,RoleName,RoleNameEn,50,ÇáÃÏæÇÑ") = "ExpenseTypes,ExpenseTypeID,ExpenseTypeName,ExpenseTypeNameEn,50,Expense types;Accounts,AccountCode,AccountName,AccountNameEn,100,Chart of accounts (account tree);PaymentMethods,PaymentMethodID,MethodName,MethodNameEn,50,Payment methods;Roles,RoleID,RoleName,RoleNameEn,50,Roles", "Tr sample 1", passed, failed, report
+    CheckLang Tr("ÅÌãÇáí ÖÑíÈÉ ÇáŞíãÉ ÇáãÖÇİÉ ÇáãÓÊÍŞÉ Úä ÇáİÊÑÉ ÇáÍÇáíÉ") = "Total VAT due for the current period", "Tr sample 2", passed, failed, report
+    CheckLang Tr("ÇáÇÓã ÈÇáÚÑÈíÉ") = "Arabic name", "Tr sample 3", passed, failed, report
+    CheckLang Tr("ÇáãÈíÚÇÊ ááãæÇØäíä (ÇáÎÏãÇÊ ÇáÕÍíÉ ÇáÎÇÕÉ æÇáÊÚáíã ÇáÃåáí æÇáãÓßä ÇáÃæá)") = "Sales to citizens (private health care, private education and first home)", "Tr sample 4", passed, failed, report
+    CheckLang Tr("ÊÚĞøÑ ÊÔÛíá OpenSSL: ") = "Could not run OpenSSL: ", "Tr sample 5", passed, failed, report
+    CheckLang Tr("ÓÍÈ äŞÏíÉ ãä ÇáÈäß") = "Cash withdrawal from the bank", "Tr sample 6", passed, failed, report
+    CheckLang Tr("áÇ íãßäß ÊÚØíá ÍÓÇÈß æÃäÊ ãÓÌá ÇáÏÎæá Èå.") = "You cannot deactivate your own account while logged in with it.", "Tr sample 7", passed, failed, report
     CheckLang Tr("TEST æ 12.50: æíÉ") = "TEST and 12.50: æíÉ", "Tr sample 8", passed, failed, report
     UseLanguage "AR"
     CheckLang MSG_RTL = &H180000 And UiAlign(1) = 1 And Tr("ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ") = "ÑãÒ ÇáÊÍŞŞ ãä ÈæÇÈÉ İÇÊæÑÉ (İí ÇáÈíÆÉ ÇáÊÌÑíÈíÉ Ãí ÑŞã ãËá 123345). ÇáÎØæÉ 1 ÊäÔÆ ãİÊÇÍğÇ ÌÏíÏğÇ İí ãÌáÏ ZATCA ÈÌÇäÈ ÇáÈÑäÇãÌ. ÈÚÏ ÇáÎØæÉ 3 İÚøá ÇáÅÑÓÇá ãä ÔÇÔÉ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ. ááÊÌÑÈÉ ÈáÇ åíÆÉ: «ÔåÇÏÉ ÊÌÑíÈíÉ» Ëã «ãáİ XML áİÇÊæÑÉ", "ÇáÚÑÈíÉ: ãä Çáíãíä æáÇ ÊÑÌãÉ", _

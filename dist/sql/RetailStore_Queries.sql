@@ -1300,6 +1300,24 @@ SELECT q.RequestID, q.RequestNumber, q.DocType, q.DocTypeName, q.DocNumber, q.Am
 FROM [dbo].[ApprovalListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE q.RequestedAt >= qp.[qp_PeriodStart] AND q.RequestedAt < qp.[qp_PeriodEnd];
 GO
+CREATE OR ALTER VIEW [dbo].[AttachmentListQuery] AS
+-- المرفقات: نوع المستند ورقمه أو اسم صاحبه، واسم الملف وحجمه ووصفه ومن أضافه ومتى، بلا محتوى الملف (docs/126)
+SELECT a.AttachmentID, a.DocType, IIF(a.DocType = N'PURCHASE', N'فاتورة شراء', IIF(a.DocType = N'SALE', N'فاتورة بيع', IIF(a.DocType = N'PURCHASE_ORDER', N'أمر شراء', IIF(a.DocType = N'EXPENSE', N'مصروف', IIF(a.DocType = N'CASH_VOUCHER', N'سند نقدية', IIF(a.DocType = N'CHEQUE', N'شيك', IIF(a.DocType = N'MANUAL_ENTRY', N'قيد يدوي', IIF(a.DocType = N'ASSET', N'أصل ثابت', IIF(a.DocType = N'CONTRACT', N'عقد موظف', IIF(a.DocType = N'EMPLOYEE', N'موظف', IIF(a.DocType = N'CUSTOMER', N'عميل', N'مورد'))))))))))) AS DocTypeName, a.DocID,
+       IIF(a.DocType = N'CUSTOMER', c.CustomerName, IIF(a.DocType = N'SUPPLIER', s.SupplierName, IIF(a.DocType = N'EMPLOYEE', w.EmployeeName, a.DocNumber))) AS DocLabel,
+       a.FileName, a.FileExt, a.FileSize, CAST(a.FileSize AS MONEY) * 1e0 / 1024 AS SizeKB, a.Description, a.CreatedBy, e.EmployeeName AS CreatorName,
+       a.CreatedAt
+FROM ((([dbo].[Attachments] AS a INNER JOIN [dbo].[Employees] AS e ON a.CreatedBy = e.EmployeeID)
+     LEFT JOIN [dbo].[Customers] AS c ON a.DocID = c.CustomerID)
+     LEFT JOIN [dbo].[Suppliers] AS s ON a.DocID = s.SupplierID)
+     LEFT JOIN [dbo].[Employees] AS w ON a.DocID = w.EmployeeID;
+GO
+CREATE OR ALTER VIEW [dbo].[AttachmentReportQuery] AS
+-- المرفقات المضافة خلال فترة: نوع المستند ورقمه واسم الملف وحجمه ومن أضافه ومتى (docs/126)
+SELECT q.AttachmentID, q.DocType, q.DocTypeName, q.DocLabel, q.FileName, q.FileExt, q.SizeKB, q.Description, q.CreatorName,
+       q.CreatedAt
+FROM [dbo].[AttachmentListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE q.CreatedAt >= qp.[qp_PeriodStart] AND q.CreatedAt < qp.[qp_PeriodEnd];
+GO
 CREATE OR ALTER VIEW [dbo].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -4773,6 +4791,24 @@ SELECT q.RequestID, q.RequestNumber, q.DocType, q.DocTypeName, q.DocNumber, q.Am
 FROM [en].[ApprovalListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
 WHERE q.RequestedAt >= qp.[qp_PeriodStart] AND q.RequestedAt < qp.[qp_PeriodEnd];
 GO
+CREATE OR ALTER VIEW [en].[AttachmentListQuery] AS
+-- المرفقات: نوع المستند ورقمه أو اسم صاحبه، واسم الملف وحجمه ووصفه ومن أضافه ومتى، بلا محتوى الملف (docs/126)
+SELECT a.AttachmentID, a.DocType, IIF(a.DocType = N'PURCHASE', N'Purchase invoice', IIF(a.DocType = N'SALE', N'Sales invoice', IIF(a.DocType = N'PURCHASE_ORDER', N'Purchase order', IIF(a.DocType = N'EXPENSE', N'Expense', IIF(a.DocType = N'CASH_VOUCHER', N'Cash voucher', IIF(a.DocType = N'CHEQUE', N'Cheque', IIF(a.DocType = N'MANUAL_ENTRY', N'Manual entry', IIF(a.DocType = N'ASSET', N'Fixed asset', IIF(a.DocType = N'CONTRACT', N'Employee contract', IIF(a.DocType = N'EMPLOYEE', N'Employee', IIF(a.DocType = N'CUSTOMER', N'Customer', N'Supplier'))))))))))) AS DocTypeName, a.DocID,
+       IIF(a.DocType = N'CUSTOMER', c.CustomerName, IIF(a.DocType = N'SUPPLIER', s.SupplierName, IIF(a.DocType = N'EMPLOYEE', w.EmployeeName, a.DocNumber))) AS DocLabel,
+       a.FileName, a.FileExt, a.FileSize, CAST(a.FileSize AS MONEY) * 1e0 / 1024 AS SizeKB, a.Description, a.CreatedBy, e.EmployeeName AS CreatorName,
+       a.CreatedAt
+FROM ((([dbo].[Attachments] AS a INNER JOIN [dbo].[Employees] AS e ON a.CreatedBy = e.EmployeeID)
+     LEFT JOIN [en].[qryLocCustomers] AS c ON a.DocID = c.CustomerID)
+     LEFT JOIN [en].[qryLocSuppliers] AS s ON a.DocID = s.SupplierID)
+     LEFT JOIN [dbo].[Employees] AS w ON a.DocID = w.EmployeeID;
+GO
+CREATE OR ALTER VIEW [en].[AttachmentReportQuery] AS
+-- المرفقات المضافة خلال فترة: نوع المستند ورقمه واسم الملف وحجمه ومن أضافه ومتى (docs/126)
+SELECT q.AttachmentID, q.DocType, q.DocTypeName, q.DocLabel, q.FileName, q.FileExt, q.SizeKB, q.Description, q.CreatorName,
+       q.CreatedAt
+FROM [en].[AttachmentListQuery] AS q CROSS JOIN [dbo].[QueryParamsNow] AS qp
+WHERE q.CreatedAt >= qp.[qp_PeriodStart] AND q.CreatedAt < qp.[qp_PeriodEnd];
+GO
 CREATE OR ALTER VIEW [en].[ExpensesQuery] AS
 -- المصروفات خلال فترة
 SELECT e.ExpenseID, e.ExpenseNumber, e.ExpenseDate, t.ExpenseTypeName, e.Amount, e.Tax,
@@ -7008,5 +7044,5 @@ WHERE q.QtyReturned > o.Quantity;
 GO
 CREATE OR ALTER VIEW [dbo].[QueriesVersion] AS
 -- the version of these views: the front-end links to them only when it is its own
-SELECT N'1c250fe92479' AS Version;
+SELECT N'b82e6e48d2fe' AS Version;
 GO

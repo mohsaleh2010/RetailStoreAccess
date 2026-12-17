@@ -249,7 +249,7 @@ End Function
 
 Private Function SkippedField(ByVal FieldName As String) As Boolean
     Select Case FieldName
-        Case "CreatedAt", "UpdatedAt", "PasswordSalt"
+        Case "CreatedAt", "UpdatedAt", "PasswordSalt", "FileData"     ' FileData: the content of an attachment (docs/126)
             SkippedField = True
     End Select
 End Function

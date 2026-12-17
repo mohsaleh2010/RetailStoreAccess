@@ -31,9 +31,9 @@ Private m_report As String
 Private m_passed As Long
 Private Const REPORT_NAMES As String = "rptSalesReceipt,rptSalesInvoiceA4,rptPurchaseDocument,rptQuotation,rptVoucher,rptStockCount,rptBarcodeLabels,rptStatistics,rptCashVoucher,rptCashClosing,rptCashDayBook,rptJournalEntry,rptAccountStatement,rptGeneralLedger,rptIncomeStatement,rptBalanceSheet,rptVatReturn,rptVatReturnEG,rptAging,rptPayroll,rptCommissionRun,rptDailySales,rptMonthlySales,rptSalesByPeriod,rptSalesByProduct,rptBestSelling," & _
     "rptLeastSelling,rptPurchases,rptStockBalance,rptStockByWarehouse,rptStockValueByWarehouse,rptTransfersInTransit,rptNotesNotInvoiced,rptPendingOrders,rptInstallments,rptInstallmentsLate,rptLoyaltyPoints,rptGiftCards,rptSerials,rptSerialsMissing,rptSerialRepairs,rptBatchStock,rptNearExpiry,rptBatchesMissing,rptLandedCosts,rptLandedCostItems,rptAssemblyOrders,rptProductComponents,rptHrExpiring," & _
-    "rptAttendanceSummary,rptApprovalRequests,rptVariantStock,rptReservedStock,rptRepDays,rptRouteExecution,rptRepVisits,rptRepVanStock,rptPurchaseSuggest,rptPendingPurchaseOrders,rptQuotations,rptPriceLists,rptStockCountDiff,rptLowStock,rptItemCard,rptProductMovement,rptCustomerStatement,rptSupplierStatement,rptExpenses,rptInsurance,rptSalaryTax,rptExpensesByType,rptCashStatement,rptCashDaily," & _
-    "rptCostCenterProfit,rptCostCenterAccounts,rptBudgetVsActual,rptEInvoiceDocs,rptAuditTrail,rptFixedAssets,rptCashBalances,rptCashClosings,rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving,rptStockByCategory,rptCustomerBalances,rptSupplierBalances,rptSupplierFx,rptRepPerformance,rptRepCustomers,rptRepCommissionBalance,rptIntegrityCheck,rptProfit," & _
-    "rptVatSummary"
+    "rptAttendanceSummary,rptApprovalRequests,rptAttachments,rptVariantStock,rptReservedStock,rptRepDays,rptRouteExecution,rptRepVisits,rptRepVanStock,rptPurchaseSuggest,rptPendingPurchaseOrders,rptQuotations,rptPriceLists,rptStockCountDiff,rptLowStock,rptItemCard,rptProductMovement,rptCustomerStatement,rptSupplierStatement,rptExpenses,rptInsurance,rptSalaryTax,rptExpensesByType,rptCashStatement," & _
+    "rptCashDaily,rptCostCenterProfit,rptCostCenterAccounts,rptBudgetVsActual,rptEInvoiceDocs,rptAuditTrail,rptFixedAssets,rptCashBalances,rptCashClosings,rptJournal,rptOpeningBalances,rptTrialBalance,rptTrialBalanceTree,rptAccountTree,rptSlowMoving,rptStockByCategory,rptCustomerBalances,rptSupplierBalances,rptSupplierFx,rptRepPerformance,rptRepCustomers,rptRepCommissionBalance,rptIntegrityCheck," & _
+    "rptProfit,rptVatSummary"
 
 Public Function BuildReports() As Boolean
     Dim i As Long
@@ -94,6 +94,7 @@ Public Function BuildReports() As Boolean
     BuildReport_rptHrExpiring
     BuildReport_rptAttendanceSummary
     BuildReport_rptApprovalRequests
+    BuildReport_rptAttachments
     BuildReport_rptVariantStock
     BuildReport_rptReservedStock
     BuildReport_rptRepDays
@@ -3628,6 +3629,57 @@ Private Sub BuildReport_rptApprovalRequests()
     Exit Sub
 EH:
     AbortReport "rptApprovalRequests", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildReport_rptAttachments()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartReport "rptAttachments", "«·„—›ﬁ«  «·„÷«›… ⁄·Ï «·„” ‰œ« ", "AttachmentReportQuery", 15536, "", "CreatedAt,AttachmentID", True, True
+    SetSection 3, 1673
+    SetSection 4, 340
+    SetSection 2, 454
+    SetSection 0, 318
+    HideSection 1
+    Set c = RText(3, "txtStoreName", "=Nz(SettingValue(""StoreName""),"""")", 0, 28, 7768, 340, 11, True, 0)
+    Set c = RText(3, "txtStoreVat", "=IIf(Len(Nz(SettingValue(""VATNumber""),""""))>0,""«·—ﬁ„ «·÷—Ì»Ì: "" & SettingValue(""VATNumber""),"""")", 7768, 28, 7768, 340, 9, False, 1)
+    Set c = RLabel(3, "lblTitle", "«·„—›ﬁ«  «·„÷«›… ⁄·Ï «·„” ‰œ« ", 0, 397, 15536, 482, 16, True, 2)
+    Set c = RText(3, "txtCriteria", "=ReportCriteria()", 0, 907, 15536, 284, 10, False, 2)
+    Set c = RBox(3, "boxColumns", 0, 1247, 15536, 369)
+    SetCtl c, "BackStyle", 1
+    SetCtl c, "BackColor", CLR_SECONDARY
+    Set c = RLabel(3, "lblCol1", "«·Êﬁ ", 0, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol2", "«·‰Ê⁄", 1361, 1292, 1361, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol3", "«·„” ‰œ", 2722, 1292, 2268, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol4", "«”„ «·„·›", 4990, 1292, 3175, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol5", "«·ÕÃ„ (ﬂÌ·Ê»«Ì )", 8165, 1292, 1474, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol6", "«·Ê’›", 9639, 1292, 2608, 284, 8, True, 2)
+    Set c = RLabel(3, "lblCol7", "√÷«›Â", 12247, 1292, 3289, 284, 8, True, 2)
+    Set c = RText(4, "txtPrinted", "=ReportPrintedAt()", 0, 57, 9321, 255, 8, False, 0)
+    Set c = RText(4, "txtPage", "=""’›Õ… "" & [Page] & "" „‰ "" & [Pages]", 9321, 57, 6215, 255, 8, False, 1)
+    Set c = RText(2, "txtTotal5", "=Sum([SizeKB])", 8165, 85, 1474, 284, 8, True, 2)
+    SetCtl c, "Format", "#,##0.###"
+    Set c = RLine(2, "lnTotals", 28, 15536)
+    Set c = RText(2, "txtCount", "=""«·≈Ã„«·Ì ("" & Count(*) & "" ”Ã·)""", 0, 85, 8165, 284, 8, True, 0)
+    Set c = RText(0, "txtCol1", "=GDate([CreatedAt])", 0, 17, 1361, 284, 8, False, 0)
+    Set c = RText(0, "txtCol2", "DocTypeName", 1361, 17, 1361, 284, 8, False, 0)
+    Set c = RText(0, "txtCol3", "DocLabel", 2722, 17, 2268, 284, 8, False, 0)
+    SetCtl c, "CanGrow", True
+    Set c = RText(0, "txtCol4", "FileName", 4990, 17, 3175, 284, 8, False, 0)
+    SetCtl c, "CanGrow", True
+    Set c = RText(0, "txtCol5", "SizeKB", 8165, 17, 1474, 284, 8, False, 2)
+    SetCtl c, "Format", "#,##0.###"
+    Set c = RText(0, "txtCol6", "Description", 9639, 17, 2608, 284, 8, False, 0)
+    Set c = RText(0, "txtCol7", "CreatorName", 12247, 17, 3289, 284, 8, False, 0)
+    m_rpt.OnNoData = EP
+    SetSecProp 0, "AlternateBackColor", 15921906
+    s = ""
+    s = s & "Private Sub Report_NoData(Cancel As Integer)" & vbCrLf
+    s = s & "    ReportNoData Cancel, ""·«  ÊÃœ „—›ﬁ«  „÷«›… ›Ì «·› —….""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishReport "rptAttachments", s
+    Exit Sub
+EH:
+    AbortReport "rptAttachments", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildReport_rptVariantStock()

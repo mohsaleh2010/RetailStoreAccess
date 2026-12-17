@@ -29,7 +29,7 @@ Private Const FORM_NAMES As String = "frmMain,frmProducts,frmCustomers,frmSuppli
     "frmAccounts,frmSettings,frmLabelSettings,frmSearch,frmReportCenter,frmPOSLines,frmPOS,frmReturnLines,frmSalesReturn,frmCustomerPayment,frmSalesInvoice,frmPurchaseLines,frmPurchaseInvoice,frmPurchaseReturnLines,frmPurchaseReturn,frmSupplierPayment,frmPurchaseView,frmInventory,frmStockCountLines,frmStockCount,frmStockTransferLines,frmStockTransfer,frmStockDocumentLines,frmStockDocument," & _
     "frmStockNoteLines,frmStockNote,frmLogin,frmChangePassword,frmRolePermLines,frmRoles,frmUserScreenLines,frmUserScreens,frmActivation,frmBackup,frmLabelLines,frmBarcodeLabels,frmTouchLines,frmTouchPOS,frmTouchPay,frmCafePOS,frmCafeItem,frmTreasury,frmCashVoucher,frmCashClosing,frmCashTransfers,frmJournal,frmJournalEntry,frmManualLines,frmManualEntry,frmLedger,frmFinancials,frmPeriodClosing," & _
     "frmFiscalPeriods,frmVatReturn,frmAging,frmAllocation,frmBankTx,frmBankRecon,frmCheques,frmAssets,frmDepreciation,frmAssetChanges,frmPayrollLines,frmPayroll,frmBudgetLines,frmBudget,frmAccounting,frmAuditLog,frmCommissionLines,frmCommissions,frmEnglishNameLines,frmEnglishNames,frmEInvoices,frmZatcaSetup,frmEtaSetup,frmOpeningAccountLines,frmOpeningCustomers,frmOpeningSuppliers,frmOpeningBoxes," & _
-    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials,frmBatches,frmLandedCosts,frmAssembly,frmHR,frmAttendance,frmMyAttendance,frmApprovals,frmProductVariants"
+    "frmOpeningBanks,frmOpeningStock,frmOpeningBalances,frmSalesOrderLines,frmSalesOrder,frmPurchaseOrderLines,frmPurchaseOrder,frmQuotationLines,frmQuotation,frmRepDay,frmRepVisits,frmSqlServer,frmOfficeSync,frmInstallments,frmLoyalty,frmSerials,frmBatches,frmLandedCosts,frmAssembly,frmHR,frmAttendance,frmMyAttendance,frmApprovals,frmAttachments,frmProductVariants"
 
 Private m_frm As Access.Form
 Private m_tmpName As String
@@ -707,6 +707,7 @@ Private Sub BuildAllForms()
     BuildForm_frmAttendance
     BuildForm_frmMyAttendance
     BuildForm_frmApprovals
+    BuildForm_frmAttachments
     BuildForm_frmProductVariants
 End Sub
 
@@ -6383,6 +6384,8 @@ Private Sub BuildForm_frmPurchaseView()
     c.OnClick = EP
     Set c = AddButton("btnLandedCosts", "تكاليف الاستيراد", 7143, 7881, 1928, 567, "secondary")
     c.OnClick = EP
+    Set c = AddButton("btnAttachments", "المرفقات", 9184, 7881, 1474, 567, "secondary")
+    c.OnClick = EP
     Set c = AddButton("btnClose", "إغلاق", 13608, 7881, 1474, 567, "secondary")
     c.OnClick = EP
     m_frm.OnLoad = EP
@@ -6407,6 +6410,9 @@ Private Sub BuildForm_frmPurchaseView()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnLandedCosts_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmLandedCosts"", 0, ""P"" & Me!txtInvoiceID.Value" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnAttachments_Click()" & vbCrLf
+    s = s & "    OpenAttachments ""PURCHASE"", Me!txtInvoiceID.Value" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnClose_Click()" & vbCrLf
     s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
@@ -10348,6 +10354,8 @@ Private Sub BuildForm_frmCheques()
     c.OnClick = EP
     Set c = AddButton("btnDelete", "حذف", 9638, 9242, 1021, 454, "danger")
     c.OnClick = EP
+    Set c = AddButton("btnAttachments", "المرفقات", 10772, 9242, 1474, 454, "secondary")
+    c.OnClick = EP
     Set c = AddButton("btnClose", "إغلاق", 13608, 9866, 1474, 510, "secondary")
     c.OnClick = EP
     m_frm.OnLoad = EP
@@ -10375,6 +10383,9 @@ Private Sub BuildForm_frmCheques()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnDelete_Click()" & vbCrLf
     s = s & "    DeleteSelectedCheque Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnAttachments_Click()" & vbCrLf
+    s = s & "    OpenAttachments ""CHEQUE"", Nz(Me!lstCheques.Value, 0)" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnClose_Click()" & vbCrLf
     s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
@@ -11297,6 +11308,14 @@ Private Sub BuildForm_frmAccounting()
     SetCtlProp c, "Transparent", True
     SetCtlProp c, "Tag", "frmAuditLog"
     c.OnClick = EP
+    Set c = AddRect("boxNavAttachments", 7484, 7514, 3402, 1106, RGB(93, 64, 55))
+    Set c = AddIcon("icoTileAttachments", ChrW(&HE8FD), 7484, 7571, 3402, 454, 18, False, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblTileAttachments", "المرفقات", 7484, 8013, 3402, 312, 12, True, CLR_SURFACE, "", 2)
+    Set c = AddLabel("lblHintAttachments", "ملفات المستندات والعقود والشيكات", 7484, 8319, 3402, 255, 8, False, CLR_SURFACE, "", 2)
+    Set c = AddButton("btnTileAttachments", "المرفقات", 7484, 7514, 3402, 1106, "secondary")
+    SetCtlProp c, "Transparent", True
+    SetCtlProp c, "Tag", "frmAttachments"
+    c.OnClick = EP
     Set c = AddButton("btnClose", "رجوع", 16669, 8903, 1361, 454, "secondary")
     c.OnClick = EP
     m_frm.OnLoad = EP
@@ -11385,6 +11404,9 @@ Private Sub BuildForm_frmAccounting()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnTileAudit_Click()" & vbCrLf
     s = s & "    OpenScreen ""frmAuditLog"", 0" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnTileAttachments_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmAttachments""" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnClose_Click()" & vbCrLf
     s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
@@ -13904,6 +13926,10 @@ Private Sub BuildForm_frmHR()
     c.OnClick = EP
     Set c = AddList("lstContracts", 227, 7371, 15762, 2608, 10, "0;1361;1588;1247;1247;907;2041;1474;1134;3402", True)
     c.AfterUpdate = EP
+    Set c = AddButton("btnContractFiles", "مرفقات العقد", 227, 10149, 1814, 510, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnEmployeeFiles", "مرفقات الموظف", 2155, 10149, 1814, 510, "secondary")
+    c.OnClick = EP
     Set c = AddButton("btnClose", "إغلاق", 14515, 10149, 1474, 510, "secondary")
     c.OnClick = EP
     m_frm.OnLoad = EP
@@ -13949,6 +13975,12 @@ Private Sub BuildForm_frmHR()
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnContractDelete_Click()" & vbCrLf
     s = s & "    HrContractDelete Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnContractFiles_Click()" & vbCrLf
+    s = s & "    OpenAttachments ""CONTRACT"", Nz(Me!lstContracts.Value, 0)" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnEmployeeFiles_Click()" & vbCrLf
+    s = s & "    OpenAttachments ""EMPLOYEE"", Nz(Me!cboEmployee.Value, 0)" & vbCrLf
     s = s & "End Sub" & vbCrLf
     s = s & "Private Sub btnClose_Click()" & vbCrLf
     s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
@@ -14190,6 +14222,87 @@ Private Sub BuildForm_frmApprovals()
     Exit Sub
 EH:
     AbortForm "frmApprovals", Err.Number, Err.Description
+End Sub
+
+Private Sub BuildForm_frmAttachments()
+    Dim c As Access.Control, s As String
+    On Error GoTo EH
+    StartForm "frmAttachments", "المرفقات", "", 15309, 9979, True, False, True, _
+              ""
+    Set c = AddRect("boxTitle", 0, 0, 15309, 850, CLR_PRIMARY)
+    Set c = AddIcon("icoTitle", ChrW(&HE8FD), 227, 170, 510, 510, 20, False, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblTitle", "المرفقات", 850, 102, 7938, 425, 16, True, CLR_SURFACE, "", 0)
+    Set c = AddLabel("lblSubtitle", "صورة فاتورة المورد والعقد والشيك وغيرها، محفوظة مع المستند داخل قاعدة البيانات", 850, 510, 7938, 284, 9, False, CLR_SIDEBAR_TEXT, "", 0)
+    Set c = AddCombo("cboKind", "", 227, 1304, 2381, 454, "PURCHASE;فاتورة شراء;SALE;فاتورة بيع;PURCHASE_ORDER;أمر شراء;EXPENSE;مصروف;CASH_VOUCHER;سند نقدية;CHEQUE;شيك;MANUAL_ENTRY;قيد يدوي;ASSET;أصل ثابت;CONTRACT;عقد موظف;EMPLOYEE;موظف;CUSTOMER;عميل;SUPPLIER;مورد", 2, "0;2268")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblKind", "نوع المستند *", 227, 992, 2381, 284, 9, False, CLR_MUTED, "cboKind", 0)
+    Set c = AddCombo("cboRecord", "", 2722, 1304, 4196, 454, "", 2, "0;3969")
+    SetCtlProp c, "LimitToList", True
+    c.AfterUpdate = EP
+    Set c = AddLabel("lblRecord", "المستند أو السجل *", 2722, 992, 4196, 284, 9, False, CLR_MUTED, "cboRecord", 0)
+    Set c = AddLabel("lblInfo", " ", 7031, 1304, 5783, 454, 10, True, CLR_PRIMARY, "", 0)
+    Set c = AddButton("btnReport", "تقرير المرفقات", 12928, 1304, 2155, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddList("lstFiles", 227, 1928, 14855, 4876, 7, "0;4309;907;1247;3969;1928;2041", True)
+    c.OnDblClick = EP
+    Set c = AddText("txtDescription", "", 227, 7144, 4990, 454)
+    Set c = AddLabel("lblDescription", "وصف الملف الجديد", 227, 6832, 4990, 284, 9, False, CLR_MUTED, "txtDescription", 0)
+    Set c = AddButton("btnAdd", "إرفاق ملف", 5330, 7144, 1814, 454, "primary")
+    c.OnClick = EP
+    Set c = AddButton("btnOpen", "فتح", 7257, 7144, 1361, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnSaveAs", "حفظ نسخة", 8731, 7144, 1588, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddButton("btnDelete", "حذف", 10432, 7144, 1247, 454, "danger")
+    c.OnClick = EP
+    Set c = AddText("txtMaxKB", "", 227, 8278, 1814, 454)
+    SetCtlProp c, "Format", "#,##0"
+    Set c = AddLabel("lblMaxKB", "الحد الأقصى للملف (كيلوبايت)", 227, 7966, 1814, 284, 9, False, CLR_MUTED, "txtMaxKB", 0)
+    Set c = AddButton("btnSaveLimit", "حفظ الحد", 2155, 8278, 1474, 454, "secondary")
+    c.OnClick = EP
+    Set c = AddLabel("lblTotal", " ", 3742, 8278, 6804, 454, 10, False, CLR_MUTED, "", 0)
+    Set c = AddButton("btnClose", "إغلاق", 13608, 9242, 1474, 510, "secondary")
+    c.OnClick = EP
+    m_frm.OnLoad = EP
+    s = ""
+    s = s & "Private Sub Form_Load()" & vbCrLf
+    s = s & "    AttachmentsLoad Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboKind_AfterUpdate()" & vbCrLf
+    s = s & "    AttachmentsKindChanged Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub cboRecord_AfterUpdate()" & vbCrLf
+    s = s & "    AttachmentsRefresh Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub lstFiles_DblClick(Cancel As Integer)" & vbCrLf
+    s = s & "    AttachmentOpen Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnReport_Click()" & vbCrLf
+    s = s & "    OpenScreen ""frmReportCenter"", 0, ""ATTACHMENTS""" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnAdd_Click()" & vbCrLf
+    s = s & "    AttachmentAdd Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnOpen_Click()" & vbCrLf
+    s = s & "    AttachmentOpen Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSaveAs_Click()" & vbCrLf
+    s = s & "    AttachmentSaveAs Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnDelete_Click()" & vbCrLf
+    s = s & "    AttachmentDelete Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnSaveLimit_Click()" & vbCrLf
+    s = s & "    AttachmentSaveLimit Me" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    s = s & "Private Sub btnClose_Click()" & vbCrLf
+    s = s & "    DoCmd.Close acForm, Me.Name" & vbCrLf
+    s = s & "End Sub" & vbCrLf
+    FinishForm "frmAttachments", s
+    Exit Sub
+EH:
+    AbortForm "frmAttachments", Err.Number, Err.Description
 End Sub
 
 Private Sub BuildForm_frmProductVariants()

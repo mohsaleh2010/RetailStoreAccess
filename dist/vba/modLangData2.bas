@@ -14,6 +14,8 @@ Public Sub LangData2()
 End Sub
 
 Private Sub D2_1()
+    LangAdd "áÇ íæÌÏ ÌÑÏ. ÇÎÊÑ ÇáÊÕäíİ (Ãæ ÇÊÑßå ááßá) Ëã ÇÖÛØ «ÌÑÏ ÌÏíÏ", "No count. Choose the category (or leave it for all), then click New count"
+    LangAdd "äÓÎÉ ãä ãáİ ÇáÈíÇäÇÊ ÈÇáÊÇÑíÎ æÇáæŞÊ¡ æÇáÇÓÊÚÇÏÉ ÚäÏ ÇáÍÇÌÉ", "A copy of the data file with the date and time, and restoring it when needed"
     LangAdd "íæã ßá ãæÙİ: ÍÇÖÑ ÈæŞÊí ÇáÍÖæÑ æÇáÇäÕÑÇİ¡ Ãæ ÛÇÆÈ¡ Ãæ ÅÌÇÒÉ", "The day of each employee. Present with check-in and check-out, absent or on leave"
     LangAdd "ÃõáÛí ÇáãÓÊäÏ áÏì ÇáãÕáÍÉ. ÓÌøá ãÑÊÌÚğÇ İí ÇáÈÑäÇãÌ Åä áÒã", "The document was cancelled at the Tax Authority. Record a return in the program if needed"
     LangAdd "ÇÈÍË ÈÇáÇÓã Ãæ ÇáßæÏ Ãæ ÇáÈÇÑßæÏ Ãæ ÑŞã ÇáİÇÊæÑÉ Ãæ ÇáÌæÇá", "Search by name, code, barcode, invoice number or mobile"
@@ -132,11 +134,11 @@ Private Sub D2_1()
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÅÖÇİÉ İí ÔÇÔÉ ÑÈØ ÇáÓÏÇÏ ÈÇáİæÇÊíÑ", "You do not have the permission to add in the payment matching screen"
     LangAdd "áÇ íæÌÏ ÓäÏ. ÇÎÊÑ ÇáäæÚ æÇáãÎÒä æÇáÌåÉ Ëã «ÓäÏ ÌÏíÏ", "No voucher. Choose the type, the warehouse and the party, then New voucher"
     LangAdd "ááÃãÑ ÅĞä ÇÓÊáÇã áã íõÑÍóøá. ÇİÊÍå ãä «ÃĞæäÇÊ ÇáÃãÑ", "The order has a receipt note not posted. Open it from Order notes"
-    LangAdd "ááÓíÇÑÉ ÊÍæíá ãÓæÏÉ áã íõÑÓóá. ÃÑÓáå Ãæ ÇÍĞİå ÃæáğÇ", "The van has a draft transfer not sent. Send it or delete it first"
-    LangAdd "áã ÊõÚãá äÓÎÉ ÇÍÊíÇØíÉ Çáíæã. åá ÊÑíÏ Úãá äÓÎÉ ÇáÂä", "No backup was made today. Do you want to make a backup now"
 End Sub
 
 Private Sub D2_2()
+    LangAdd "ááÓíÇÑÉ ÊÍæíá ãÓæÏÉ áã íõÑÓóá. ÃÑÓáå Ãæ ÇÍĞİå ÃæáğÇ", "The van has a draft transfer not sent. Send it or delete it first"
+    LangAdd "áã ÊõÚãá äÓÎÉ ÇÍÊíÇØíÉ Çáíæã. åá ÊÑíÏ Úãá äÓÎÉ ÇáÂä", "No backup was made today. Do you want to make a backup now"
     LangAdd "ãäÕÉ İÇÊæÑÉ ÊÑÏ ÚäÏ ÇáÅÑÓÇá¡ İáÇ ÍÇÌÉ áÊÍÏíË ÇáÍÇáÉ", "Fatoora answers when a document is sent, there is no status to refresh"
     LangAdd "åĞÇ ÇáÕäİ ãŞÇÓ Ãæ áæä áãæÏíá ÂÎÑ: ÇÎÊÑ ÇáãæÏíá äİÓå", "This product is a size or colour of another model: choose the model itself"
     LangAdd "åá ÊÑíÏ ÅáÛÇÁ ÇáİÇÊæÑÉ ÇáÍÇáíÉ æÇáÈÏÁ ÈİÇÊæÑÉ ÌÏíÏÉ", "Do you want to cancel the current invoice and start a new one"
@@ -201,6 +203,7 @@ Private Sub D2_2()
     LangAdd "ãÏíÑ ÇáäÙÇã íİÊÍ ßá ÇáÔÇÔÇÊ Èßá ÇáÕáÇÍíÇÊ ÏÇÆãğÇ", "The system administrator always opens every screen with every permission"
     LangAdd "ãÓÊäÏÇÊ ÇáİÇÊæÑÉ ÇáÅáßÊÑæäíÉ (ÇáãŞÈæáÉ æÇáãÑİæÖÉ", "E-invoicing documents (accepted and rejected"
     LangAdd "åĞÇ ÇáÕäİ áÇ íÊÇÈÚ ÇáãÎÒæä¡ İáÇ íõÕÑİ æáÇ íõÓÊáã", "This item does not track stock, so it is not issued or received"
+    LangAdd "íÍĞİ ÇáãÑİŞ ãä ÃÖÇİå Ãæ ãä íãáß ÕáÇÍíÉ ÇáÅÚÏÇÏÇÊ", "An attachment is deleted by the user who added it or by a user with the settings permission"
     LangAdd "ÅĞÇ áã Êßä Úáíå ŞíæÏ ÃáÛö «ÍÓÇÈ İÑÚí» İíå ÃæáğÇ", "If it has no entries, clear Sub-account on it first"
     LangAdd "ÅáÛÇÁ ÇáÌÑÏ ÇáÍÇáí¿ áä ÊÊÛíÑ Ãí ßãíÉ İí ÇáãÎÒæä", "Cancel the current count? No stock quantity will change"
     LangAdd "ÇßÊÈ ÇáãÈáÛ ãÏíäğÇ Ãæ ÏÇÆäğÇ İí ßá ÓØÑ İíå ÍÓÇÈ", "Type the amount as debit or credit in every line with an account"
@@ -254,12 +257,12 @@ Private Sub D2_2()
     LangAdd "ÇáæÇÑÏÇÊ ãä ÇáÓáÚ (ÇáãÓÏÏÉ ÖÑíÈÊåÇ İí ÇáÌãÇÑß", "Imported goods (VAT paid at customs"
     LangAdd "ÈÇÑßæÏ ÇáãíÒÇä: íŞÑÄå ÇáÈíÚ İí Access æÈÑäÇãÌ", "Scale barcodes: read by the sale in Access and the"
     LangAdd "ÈÑäÇãÌ ÇáÊæŞíÚ (İáÇÔÉ ÇáÊæŞíÚ) İí ÅÚÏÇÏ ÇáÑÈØ", "Signing program (USB token) in the connection setup"
-    LangAdd "ÈÚÏ ÇáÍİÙ Úíøä ßáãÉ ÇáãÑæÑ ãä ÒÑ «ßáãÉ ÇáãÑæÑ", "After saving, set the password with the button Password"
-    LangAdd "ÑÕíÏ ÇáÍÓÇÈ İí ÇáÈäß ÚäÏ ÈÏÁ ÇÓÊÎÏÇã ÇáÈÑäÇãÌ", "The account balance in the bank when the program is first used"
-    LangAdd "ÑõÍöøáÊ ÊßÇáíİ ÇáÇÓÊíÑÇÏ ææõÒöøÚÊ Úáì ÇáÃÕäÇİ", "The landed costs were posted and spread over the items"
 End Sub
 
 Private Sub D2_3()
+    LangAdd "ÈÚÏ ÇáÍİÙ Úíøä ßáãÉ ÇáãÑæÑ ãä ÒÑ «ßáãÉ ÇáãÑæÑ", "After saving, set the password with the button Password"
+    LangAdd "ÑÕíÏ ÇáÍÓÇÈ İí ÇáÈäß ÚäÏ ÈÏÁ ÇÓÊÎÏÇã ÇáÈÑäÇãÌ", "The account balance in the bank when the program is first used"
+    LangAdd "ÑõÍöøáÊ ÊßÇáíİ ÇáÇÓÊíÑÇÏ ææõÒöøÚÊ Úáì ÇáÃÕäÇİ", "The landed costs were posted and spread over the items"
     LangAdd "ßá ãÈíÚÇÊ ÇáÃÕäÇİ ÇáãÊÊÈÚÉ ÃõÎĞÊ ãä ÊÔÛíáÇÊåÇ", "Every sale of the tracked products was taken from its batches"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáÅÖÇİÉ İí ÔÇÔÉ ÇáÈíÚ ÈÇáÊŞÓíØ", "You may not add in the instalment sales screen"
     LangAdd "áÇ Êãáß ÕáÇÍíÉ ÇáİÊÑÇÊ ÇáãÇáíÉ (ÅŞİÇá ÇáİÊÑÇÊ", "You do not have the permission for the fiscal periods (period closing"
@@ -297,6 +300,7 @@ Private Sub D2_3()
     LangAdd "ÇÊÑßå İÇÑÛğÇ ááØÈÇÚÉ Úáì ÇáØÇÈÚÉ ÇáÇİÊÑÇÖíÉ", "Leave it empty to print on the default printer"
     LangAdd "ÇÎÊÑ ÇáãÔÑæÈ: ÇáÍÌã æÇáÅÖÇİÇÊ ÊÙåÑ ÊáŞÇÆíğÇ", "Choose the drink: the size and extras appear automatically"
     LangAdd "ÇßÊÈ ÇáÅÚİÇÁ ÇáÔÎÕí ÇáÓäæí áÖÑíÈÉ ßÓÈ ÇáÚãá", "Type the yearly personal exemption of the salary tax"
+    LangAdd "ÇáÍÏ ÇáÃŞÕì ááãÑİŞ ãä 10 Åáì 10240 ßíáæÈÇíÊ", "The largest attachment is from 10 to 10240 KB"
     LangAdd "ÇáÓÚÑ æÇáÎÕã áÇ íãßä Ãä íßæäÇ ÓÇáÈíä (ÇáÓØÑ", "The price and the discount cannot be negative (line"
     LangAdd "ÇáŞíãÉ ÇáÌÏíÏÉ ÃŞá ãä ÇáŞíãÉ ÇáãÊÈŞíÉ ááÃÕá", "The new value is below the salvage value of the asset"
     LangAdd "ÊÇÑíÎ ÇáäåÇíÉ íÌÈ Ãä íßæä ÈÚÏ ÊÇÑíÎ ÇáÈÏÇíÉ", "The end date must be after the start date"
@@ -358,9 +362,4 @@ Private Sub D2_3()
     LangAdd "ÇáŞíÏ ÓØÑÇä Úáì ÇáÃŞá: ØÑİ ãÏíä æØÑİ ÏÇÆä", "An entry has at least two lines: a debit side and a credit side"
     LangAdd "ÇáßãíÉ İí ÇáÅĞä ÃßÈÑ ãä ÇáÈÇŞí İí ÇáØáÈíÉ", "The note quantity is more than what is left of the order"
     LangAdd "ÇáãÈáÛ ÃßÈÑ ãä ÊÍÕíáÇÊ ãÏì ÇáÊí áã ÊõÓæóø", "The amount is more than the Mada collections not yet settled"
-    LangAdd "ÇáãæÇÒäÉ áÍÓÇÈÇÊ ÇáÅíÑÇÏÇÊ æÇáãÕÑæİÇÊ İŞØ", "The budget is for revenue and expense accounts only"
-    LangAdd "ÈÃßËÑ ãä ÇáãÊæİÑ íÍÊÇÌ ãæÇİŞÉ ãÏíÑ ÇáäÙÇã", "more than the available quantity needs the approval of the system administrator"
-    LangAdd "Êã ÖÈØ æÖÚ ÇáÊØæíÑ: ßá ÃÏæÇÊ Access ÙÇåÑÉ", "Developer mode is set: all the Access tools are shown"
-    LangAdd "ÊõÍĞİ ÇáÒíÇÑÉ ÇáÊí áã ÊõÓÌóøá äÊíÌÊåÇ İŞØ", "Only a visit without a recorded result can be deleted"
-    LangAdd "ÊõÍĞİ ÇáãÓæÏÉ İŞØ. ÃáÛö ÊÑÍíá ÇáÅĞä ÃæáğÇ", "Only a draft can be deleted. Unpost the note first"
 End Sub

@@ -132,6 +132,7 @@ app.MapStaticAssets();
 app.MapHealth();                    // GET /health: the site answers and reaches its database (docs/88)
 app.MapAccountEndpoints();
 app.MapBackupDownload();   // the data copies of the backup page (docs/109)
+app.MapAttachmentDownload();   // the files of the attachments page (docs/126)
 app.MapRetailApiDocs();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()

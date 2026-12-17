@@ -870,6 +870,11 @@ WEB_EN = {
     'لا توجد مستويات: لا يحتاج شيء اعتمادًا': 'No levels. Nothing needs an approval',
     'مستويات الاعتماد': 'Approval levels',
     'مستويات الطلب': 'Request levels',
+    'أُرفق الملف': 'The file was attached',
+    'حذف المرفق': 'Delete the attachment',
+    'حُذف المرفق': 'The attachment was deleted',
+    'لا توجد مرفقات لهذا المستند': 'This document has no attachments',
+    'ملفات المستند': 'Files of the document',
 }
 
 _CS_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

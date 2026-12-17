@@ -20,6 +20,7 @@ from schema import TABLES
 DAO_TYPE = {"BOOL": 1, "BYTE": 2, "INT": 3, "LONG": 4, "AUTO": 4, "MONEY": 5, "QTY": 5, "RATE": 5,
             "DATE": 8, "DATETIME": 8, "TEXT": 10, "MEMO": 12}
 BATCH_ROWS = 200
+LONG_CHUNK = 30000          # CopyTable: a longer text (an attachment, docs/126) goes in parts (AppendLongTexts)
 
 
 def _str_number(v) -> str:
@@ -136,14 +137,24 @@ def transfer(source: sqlite3.Connection, server: sqlite3.Connection) -> Dict[str
         names = [d[0] for d in cur.description]
         identity = any(kinds.get(n) == "AUTO" for n in names)
         cols = ", ".join(f"[{n}]" for n in names)
-        rows, n = [], 0
+        rows, tails, n = [], [], 0
         for rec in cur.fetchall():
-            rows.append("(" + ", ".join(sql_literal(v, DAO_TYPE[kinds[c]]) for c, v in zip(names, rec)) + ")")
+            values = []
+            for c, v in zip(names, rec):
+                if DAO_TYPE[kinds[c]] == 12 and v is not None and len(v) > LONG_CHUNK:
+                    tails.append((c, names[0], sql_literal(rec[0], DAO_TYPE[kinds[names[0]]]), v[LONG_CHUNK:]))
+                    v = v[:LONG_CHUNK]
+                values.append(sql_literal(v, DAO_TYPE[kinds[c]]))
+            rows.append("(" + ", ".join(values) + ")")
             n += 1
         for i in range(0, len(rows), BATCH_ROWS):
             sql = insert_batch_sql(t.name, cols, ",\n".join(rows[i:i + BATCH_ROWS]), identity)
             body = "\n".join(line for line in sql.split("\n") if not line.startswith("SET IDENTITY_INSERT"))
             server.execute(to_sqlite(body))
+        for field_name, key, key_literal, rest in tails:        # AppendLongTexts (SQLite || for the T-SQL +)
+            for pos in range(0, len(rest), LONG_CHUNK):
+                server.execute(to_sqlite(f"UPDATE [{t.name}] SET [{field_name}] = [{field_name}] || "
+                                         f"{sql_literal(rest[pos:pos + LONG_CHUNK], 12)} WHERE [{key}] = {key_literal}"))
         copied[t.name] = n
     return copied
 

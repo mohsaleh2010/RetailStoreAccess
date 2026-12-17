@@ -24,6 +24,7 @@ Option Explicit
 
 Private Const BATCH_ROWS As Long = 200          ' rows in one INSERT ... VALUES (SQL Server allows 1000)
 Private Const BATCH_CHARS As Long = 400000      ' and at most this many characters
+Private Const LONG_CHUNK As Long = 30000        ' a longer text (an attachment, docs/126) goes in parts of this size
 Private m_lastError As String
 
 '------------------------------------------------------------------------------
@@ -396,25 +397,36 @@ End Function
 ' Moving the data
 '------------------------------------------------------------------------------
 Public Function CopyTable(ByVal Connect As String, ByVal TableName As String, ByRef Copied As Long) As String
-    ' Every row of the Access table to the (empty) server table, with the same numbers.
+    ' Every row of the Access table to the (empty) server table, with the same numbers. A text longer than LONG_CHUNK (the
+    ' content of an attachment, docs/126) goes with its first part in the INSERT, then the rest part by part with UPDATE on
+    ' the first field (the key of the table), so no statement is too long for the ODBC driver.
     Dim rs As DAO.Recordset, f As DAO.Field, cols As String, row As String, rows As String, n As Long
-    Dim hasIdentity As Boolean, msg As String
+    Dim hasIdentity As Boolean, msg As String, v As Variant, tails As Collection
     Copied = 0
     hasIdentity = (Nz(ServerValue(Connect, "SELECT OBJECTPROPERTY(OBJECT_ID(N'dbo." & TableName & "'), 'TableHasIdentity')"), 0) = 1)
     Set rs = CurrentDb.OpenRecordset("SELECT * FROM [" & TableName & "]", dbOpenSnapshot)
     For Each f In rs.Fields
         cols = cols & IIf(Len(cols) > 0, ", ", "") & "[" & f.Name & "]"
     Next
+    Set tails = New Collection
     Do Until rs.EOF
         row = ""
         For Each f In rs.Fields
-            row = row & IIf(Len(row) > 0, ", ", "") & SqlLiteral(f.Value, f.Type)
+            v = f.Value
+            If f.Type = dbMemo Then
+                If Len(Nz(v, "")) > LONG_CHUNK Then
+                    tails.Add Array(f.Name, rs.Fields(0).Name, SqlLiteral(rs.Fields(0).Value, rs.Fields(0).Type), Mid$(v, LONG_CHUNK + 1))
+                    v = Left$(v, LONG_CHUNK)
+                End If
+            End If
+            row = row & IIf(Len(row) > 0, ", ", "") & SqlLiteral(v, f.Type)
         Next
         rows = rows & IIf(Len(rows) > 0, "," & vbLf, "") & "(" & row & ")"
         n = n + 1
         rs.MoveNext
         If n = BATCH_ROWS Or Len(rows) > BATCH_CHARS Or rs.EOF Then
             msg = ServerExec(Connect, InsertBatchSql(TableName, cols, rows, hasIdentity))
+            If Len(msg) = 0 Then msg = AppendLongTexts(Connect, TableName, tails)
             If Len(msg) > 0 Then
                 CopyTable = TableName & ": " & msg
                 rs.Close
@@ -423,9 +435,25 @@ Public Function CopyTable(ByVal Connect As String, ByVal TableName As String, By
             Copied = Copied + n
             n = 0
             rows = ""
+            Set tails = New Collection
         End If
     Loop
     rs.Close
+End Function
+
+Public Function AppendLongTexts(ByVal Connect As String, ByVal TableName As String, ByVal Tails As Collection) As String
+    ' The rest of each long text after its row was inserted: Array(field, key field, key literal, rest), part by part.
+    Dim t As Variant, pos As Long, msg As String
+    For Each t In Tails
+        For pos = 1 To Len(t(3)) Step LONG_CHUNK
+            msg = ServerExec(Connect, "UPDATE [dbo].[" & TableName & "] SET [" & t(0) & "] = [" & t(0) & "] + " & _
+                             SqlLiteral(Mid$(t(3), pos, LONG_CHUNK), dbMemo) & " WHERE [" & t(1) & "] = " & t(2) & ";")
+            If Len(msg) > 0 Then
+                AppendLongTexts = msg
+                Exit Function
+            End If
+        Next
+    Next
 End Function
 
 Public Function TransferAllData(ByVal Connect As String, ByRef Report As String) As String

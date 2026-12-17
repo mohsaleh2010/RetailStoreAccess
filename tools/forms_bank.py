@@ -187,7 +187,9 @@ def layout_cheques() -> FormModel:
     for name, caption, style, w, call in [("btnCollect", "تحصيل في البنك", "primary", 3.4, "CollectCheque Me"),
                                           ("btnBounce", "ارتداد", "danger", 2.2, "BounceCheque Me"),
                                           ("btnUndo", "إلغاء الحالة", "secondary", 2.8, "UndoCheque Me"),
-                                          ("btnDelete", "حذف", "danger", 1.8, "DeleteSelectedCheque Me")]:
+                                          ("btnDelete", "حذف", "danger", 1.8, "DeleteSelectedCheque Me"),
+                                          ("btnAttachments", "المرفقات", "secondary", 2.6,
+                                           'OpenAttachments "CHEQUE", Nz(Me!lstCheques.Value, 0)')]:
         button(m, name, caption, x, y, style, w=cm(w), h=cm(0.8), call=call)
         x += cm(w) + cm(0.2)
     button(m, "btnClose", "إغلاق", width - cm(0.4) - cm(2.6), cm(17.4), "secondary", w=cm(2.6), h=cm(0.9),
