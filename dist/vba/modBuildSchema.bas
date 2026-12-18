@@ -26,15 +26,15 @@ Private Const DB_VERSION_120 As Long = 128      ' dbVersion120 (.accdb format)
 Private Const DISPLAY_CHECKBOX As Integer = 106 ' acCheckBox
 Private Const MSG_RTL As Long = &H180000        ' vbMsgBoxRight + vbMsgBoxRtlReading
 
-Private Const SCHEMA_TABLES As String = "Settings,Sequences,Roles,Permissions,RolePermissions,Employees,Screens,UserScreens,UserPreferences,SavedViews,DocumentDrafts,UserSessions,Activations,Categories,Units,PaymentMethods,Currencies,CurrencyRates,CashBoxes,CashBoxUsers,Warehouses,Suppliers,PriceLists,Customers,Products,ProductUnits,PriceListItems,SalesInvoices,SalesInvoiceDetails,SalesReturns,SalesReturnDetails,PurchaseInvoices," & _
-    "PurchaseInvoiceDetails,PurchaseReturns,PurchaseReturnDetails,CustomerPayments,SupplierPayments,Banks,BankTransactions,Cheques,FixedAssets,DepreciationRuns,AssetDepreciations,AssetRevaluations,AssetTransfers,CostCenters,SalesReps,SalesRepTargets,CommissionRuns,CommissionLines,Budgets,BudgetLines,PayrollRuns,PayrollLines,BankReconciliations,BankClearings,CustomerAllocations,SupplierAllocations," & _
-    "ExpenseTypes,Expenses,RecurringExpenses,CashVouchers,CashClosings,Accounts,JournalSourceTypes,JournalEntries,JournalLines,PeriodClosings,FiscalPeriods,FiscalYearClosings,FiscalYearClosingLines,VatReturns,ManualEntries,ManualEntryLines,OpeningBalances,OpeningStock,TransactionTypes,InventoryTransactions,StockTransfers,StockTransferLines,StockParties,StockDocuments,StockDocumentLines,StockNotes," & _
-    "StockNoteLines,SalesOrders,Quotations,QuotationLines,PurchaseOrders,PurchaseOrderLines,RepDays,RouteStops,RepVisits,RepPrices,SalesOrderLines,StockCounts,StockCountDetails,AuditLog,AuditChanges,LabelSettings,EInvoiceLog,OfficeSyncLog"
-Private Const EXPECTED_FIELD_COUNTS As String = "Settings=76;Sequences=5;Roles=5;Permissions=6;RolePermissions=2;Employees=35;Screens=10;UserScreens=6;UserPreferences=4;SavedViews=8;DocumentDrafts=6;UserSessions=12;Activations=6;Categories=9;Units=6;PaymentMethods=6;Currencies=7;CurrencyRates=6;CashBoxes=11;CashBoxUsers=4;Warehouses=12;Suppliers=18;PriceLists=7;Customers=26;Products=26;ProductUnits=9;PriceListItems=8;SalesInvoices=48;" & _
-    "SalesInvoiceDetails=16;SalesReturns=41;SalesReturnDetails=16;PurchaseInvoices=24;PurchaseInvoiceDetails=13;PurchaseReturns=23;PurchaseReturnDetails=13;CustomerPayments=17;SupplierPayments=15;Banks=10;BankTransactions=15;Cheques=16;FixedAssets=29;DepreciationRuns=6;AssetDepreciations=6;AssetRevaluations=14;AssetTransfers=11;CostCenters=8;SalesReps=15;SalesRepTargets=5;CommissionRuns=9;" & _
-    "CommissionLines=13;Budgets=6;BudgetLines=17;PayrollRuns=12;PayrollLines=19;BankReconciliations=12;BankClearings=7;CustomerAllocations=6;SupplierAllocations=6;ExpenseTypes=4;Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;Accounts=15;JournalSourceTypes=4;JournalEntries=16;JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;VatReturns=28;" & _
-    "ManualEntries=13;ManualEntryLines=10;OpeningBalances=6;OpeningStock=7;TransactionTypes=6;InventoryTransactions=14;StockTransfers=12;StockTransferLines=6;StockParties=10;StockDocuments=10;StockDocumentLines=6;StockNotes=15;StockNoteLines=9;SalesOrders=14;Quotations=16;QuotationLines=9;PurchaseOrders=11;PurchaseOrderLines=6;RepDays=17;RouteStops=8;RepVisits=11;RepPrices=5;SalesOrderLines=6;" & _
-    "StockCounts=10;StockCountDetails=9;AuditLog=9;AuditChanges=7;LabelSettings=22;EInvoiceLog=15;OfficeSyncLog=12"
+Private Const SCHEMA_TABLES As String = "Settings,Sequences,Roles,Permissions,RolePermissions,Employees,Screens,UserScreens,UserPreferences,SavedViews,DocumentDrafts,Notifications,UserSessions,Activations,Categories,Units,PaymentMethods,Currencies,CurrencyRates,CashBoxes,CashBoxUsers,Warehouses,Suppliers,PriceLists,Customers,Products,ProductUnits,PriceListItems,SalesInvoices,SalesInvoiceDetails,SalesReturns,SalesReturnDetails," & _
+    "PurchaseInvoices,PurchaseInvoiceDetails,PurchaseReturns,PurchaseReturnDetails,CustomerPayments,SupplierPayments,Banks,BankTransactions,Cheques,FixedAssets,DepreciationRuns,AssetDepreciations,AssetRevaluations,AssetTransfers,CostCenters,SalesReps,SalesRepTargets,CommissionRuns,CommissionLines,Budgets,BudgetLines,PayrollRuns,PayrollLines,BankReconciliations,BankClearings,CustomerAllocations," & _
+    "SupplierAllocations,ExpenseTypes,Expenses,RecurringExpenses,CashVouchers,CashClosings,Accounts,JournalSourceTypes,JournalEntries,JournalLines,PeriodClosings,FiscalPeriods,FiscalYearClosings,FiscalYearClosingLines,VatReturns,ManualEntries,ManualEntryLines,OpeningBalances,OpeningStock,TransactionTypes,InventoryTransactions,StockTransfers,StockTransferLines,StockParties,StockDocuments," & _
+    "StockDocumentLines,StockNotes,StockNoteLines,SalesOrders,Quotations,QuotationLines,PurchaseOrders,PurchaseOrderLines,RepDays,RouteStops,RepVisits,RepPrices,SalesOrderLines,StockCounts,StockCountDetails,AuditLog,AuditChanges,LabelSettings,EInvoiceLog,OfficeSyncLog"
+Private Const EXPECTED_FIELD_COUNTS As String = "Settings=76;Sequences=5;Roles=5;Permissions=6;RolePermissions=2;Employees=35;Screens=10;UserScreens=6;UserPreferences=4;SavedViews=8;DocumentDrafts=6;Notifications=10;UserSessions=12;Activations=6;Categories=9;Units=6;PaymentMethods=6;Currencies=7;CurrencyRates=6;CashBoxes=11;CashBoxUsers=4;Warehouses=12;Suppliers=18;PriceLists=7;Customers=26;Products=26;ProductUnits=9;PriceListItems=8;" & _
+    "SalesInvoices=48;SalesInvoiceDetails=16;SalesReturns=41;SalesReturnDetails=16;PurchaseInvoices=24;PurchaseInvoiceDetails=13;PurchaseReturns=23;PurchaseReturnDetails=13;CustomerPayments=17;SupplierPayments=15;Banks=10;BankTransactions=15;Cheques=16;FixedAssets=29;DepreciationRuns=6;AssetDepreciations=6;AssetRevaluations=14;AssetTransfers=11;CostCenters=8;SalesReps=15;SalesRepTargets=5;" & _
+    "CommissionRuns=9;CommissionLines=13;Budgets=6;BudgetLines=17;PayrollRuns=12;PayrollLines=19;BankReconciliations=12;BankClearings=7;CustomerAllocations=6;SupplierAllocations=6;ExpenseTypes=4;Expenses=20;RecurringExpenses=18;CashVouchers=20;CashClosings=19;Accounts=15;JournalSourceTypes=4;JournalEntries=16;JournalLines=8;PeriodClosings=8;FiscalPeriods=6;FiscalYearClosings=8;FiscalYearClosingLines=7;" & _
+    "VatReturns=28;ManualEntries=13;ManualEntryLines=10;OpeningBalances=6;OpeningStock=7;TransactionTypes=6;InventoryTransactions=14;StockTransfers=12;StockTransferLines=6;StockParties=10;StockDocuments=10;StockDocumentLines=6;StockNotes=15;StockNoteLines=9;SalesOrders=14;Quotations=16;QuotationLines=9;PurchaseOrders=11;PurchaseOrderLines=6;RepDays=17;RouteStops=8;RepVisits=11;RepPrices=5;" & _
+    "SalesOrderLines=6;StockCounts=10;StockCountDetails=9;AuditLog=9;AuditChanges=7;LabelSettings=22;EInvoiceLog=15;OfficeSyncLog=12"
 Private Const EXPECTED_SEED_COUNTS As String = "Settings=1;Sequences=36;Roles=3;Permissions=52;RolePermissions=101;Employees=1;Screens=84;Categories=1;Units=8;PaymentMethods=4;Currencies=11;CurrencyRates=5;CashBoxes=2;Warehouses=1;Customers=1;ExpenseTypes=9;Accounts=89;JournalSourceTypes=38;TransactionTypes=14;StockParties=1;LabelSettings=1"
 
 Private m_db As DAO.Database
@@ -641,6 +641,7 @@ Private Sub CreateAllTables()
     CreateTable_UserPreferences
     CreateTable_SavedViews
     CreateTable_DocumentDrafts
+    CreateTable_Notifications
     CreateTable_UserSessions
     CreateTable_Activations
     CreateTable_Categories
@@ -1139,6 +1140,35 @@ Private Sub CreateTable_DocumentDrafts()
     AddIndex tdf, "PrimaryKey", "DraftID", True, True, False
     AddIndex tdf, "UX_EmployeeID_DocKind_DocKey", "EmployeeID,DocKind,DocKey", False, True, False
     EndTable tdf, "„”Êœ«  «·„” ‰œ« : „« ﬂ »Â «·„” Œœ„ ›Ì „” ‰œ ⁄·Ï «·ÊÌ» Ê·„ ÌÕ›ŸÂ »⁄œ (docs/93): ÌıÕ›Ÿ  ·ﬁ«∆Ì«° ÊÌı⁄—÷ ⁄·ÌÂ ≈ﬂ„«·Â ≈‰ √ı€·ﬁ «·„ ’›Õ √Ê «‰ﬁÿ⁄ «·« ’«·° ÊÌıÕ–› »⁄œ «·Õ›Ÿ √Ê «·≈·€«¡.", "", ""
+End Sub
+
+Private Sub CreateTable_Notifications()
+    Dim tdf As DAO.TableDef
+    If Not BeginTable(tdf, "Notifications") Then Exit Sub
+    AddField tdf, "NotificationID", "AUTO", 0, False, "", _
+             "", "", "—ﬁ„ «·≈‘⁄«—", ""
+    AddField tdf, "EmployeeID", "LONG", 0, True, "", _
+             "", "", "«·„” Œœ„", ""
+    AddField tdf, "Kind", "TEXT", 30, True, "", _
+             "", "", "«·‰Ê⁄", ""
+    AddField tdf, "SourceKey", "TEXT", 100, True, "", _
+             "", "", "„’œ— «·ÕœÀ", "«·‰Ê⁄ Ê—ﬁ„ „« Ê—«¡Â° ›·« Ì ﬂ—— «·≈‘⁄«— ‰›”Â"
+    AddField tdf, "Title", "TEXT", 255, True, "", _
+             "", "", "«·⁄‰Ê«‰", ""
+    AddField tdf, "Link", "TEXT", 255, False, "", _
+             "", "", "«·—«»ÿ", "’›Õ… «·ÊÌ» «· Ì  › Õ „« Ê—«¡ «·≈‘⁄«—"
+    AddField tdf, "CreatedAt", "DATETIME", 0, False, "Now()", _
+             "", "", "«·Êﬁ ", ""
+    AddField tdf, "IsRead", "BOOL", 0, False, "False", _
+             "", "", "„ﬁ—Ê¡", ""
+    AddField tdf, "ReadAt", "DATETIME", 0, False, "", _
+             "", "", "Êﬁ  «·ﬁ—«¡…", ""
+    AddField tdf, "Emailed", "BOOL", 0, False, "False", _
+             "", "", "√ı—”· »«·»—Ìœ", ""
+    AddIndex tdf, "PrimaryKey", "NotificationID", True, True, False
+    AddIndex tdf, "UX_EmployeeID_SourceKey", "EmployeeID,SourceKey", False, True, False
+    AddIndex tdf, "IX_EmployeeID_IsRead", "EmployeeID,IsRead", False, False, False
+    EndTable tdf, "«·≈‘⁄«—« : „—ﬂ“ ≈‘⁄«—«  «·ÊÌ» (docs/94): „« Ì’· ﬂ· „” Œœ„ „‰ √Õœ«À «·»—‰«„Ã (√’‰«›  Õ  Õœ «·ÿ·»° ›Ê« Ì— ≈·ﬂ —Ê‰Ì… „—›Ê÷…°  ÕÊÌ·«  »«‰ Ÿ«— «·«” ·«„° ÿ·»Ì«  »«‰ Ÿ«— «·«⁄ „«œ° ‘Ìﬂ«  „” Õﬁ… ...) ·„‰ Ì„·ﬂ ’·«ÕÌ… „Ê÷Ê⁄Â ›ﬁÿ° »«·„ﬁ—Ê¡ Ê€Ì— «·„ﬁ—Ê¡.  ı‰‘∆Â« Œœ„… ›Ì «·Œ·›Ì…° Ê·« Ì ﬂ—— «·ÕœÀ ‰›”Â ··„” Œœ„.", "", ""
 End Sub
 
 Private Sub CreateTable_UserSessions()

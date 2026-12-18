@@ -7,10 +7,12 @@ public sealed record Shortcut(string Keys, string Command, string Caption, strin
 public static class Shortcuts
 {
     public const string New = "new", Save = "save", SaveNew = "save-new", Search = "search", Filters = "filters",
-        Previous = "previous", Next = "next", Close = "close", Help = "help", Print = "print", Export = "export";
+        Previous = "previous", Next = "next", Close = "close", Help = "help", Print = "print", Export = "export",
+        Palette = "palette";
 
     public static readonly IReadOnlyList<Shortcut> All =
     [
+        new("ctrl+k", Palette, "البحث العام والأوامر", "الكل"),
         new("alt+n", New, "جديد", "القوائم والسجلات"),
         new("ctrl+s", Save, "حفظ", "النماذج"),
         new("ctrl+enter", SaveNew, "حفظ وجديد", "النماذج"),

@@ -1,19 +1,29 @@
 @page "/"
 @attribute [Authorize]
+@using RetailStore.Domain.Dashboard
 @inject PermissionService Permissions
 @inject DashboardService Dashboard
+@inject DashboardWidgetService Widgets
 @inject IndicatorsService Indicators
+@inject PreferenceService Prefs
+@inject Notifier Notify
 @inject UiLanguage L
 
+@* The dashboard (docs/89 4.5, docs/94): the cards each user chose, in his order (decision 3 of docs/89 9: chosen and ordered from
+   a list), each shown only with the permission of its screen; the amounts only with DASHBOARD_FINANCIAL (counts and quantities
+   take their place). *@
 <PageTitle>@L.T("الرئيسية")</PageTitle>
 
-<section class="screen">
+<section class="screen rs-dashboard">
     <header class="screen-head">
         <div>
             <h1>@L.T("مرحبًا") @UserInfo.Name(user)</h1>
-            <p class="subtitle">@L.T("نسخة الويب: البيانات الأساسية والمبيعات على نفس قاعدة بيانات البرنامج")</p>
+            <p class="subtitle">@L.T("لوحة التحكم: اختر الكروت التي تظهر لك وترتيبها")</p>
         </div>
-        <MudButton Variant="Variant.Outlined" OnClick="Refresh">@L.T("تحديث")</MudButton>
+        <div class="rs-row rs-dash-tools">
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Tune" OnClick="OpenCustomize">@L.T("تخصيص اللوحة")</MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Refresh" OnClick="Refresh">@L.T("تحديث")</MudButton>
+        </div>
     </header>
     @if (office is { NeedsAttention: true } o)
     {
@@ -35,113 +45,391 @@
             @L.T("افتح شاشة مهام المكتب في Access.")
         </MudAlert>
     }
-    @if (figures is { } f)
+
+    @if (loaded && shown.Count == 0)
     {
-        <div class="tiles dashboard">
-            <div class="tile"><span>@L.T("مبيعات اليوم")</span><strong>@Money(f.TodaySales)</strong><span>@f.TodayInvoices @L.T("فاتورة اليوم")</span></div>
-            <div class="tile">
-                <span>@L.T("مبيعات الشهر")</span><strong>@Money(f.MonthSales)</strong>
-                <span>@(f.Financial ? L.T("منها ضريبة") + " " + WorkPages.Money(f.MonthVAT ?? 0) : f.MonthInvoices + " " + L.T("فاتورة"))</span>
-            </div>
-            <div class="tile">
-                <span>@L.T("صافي ربح الشهر")</span><strong class="@((f.MonthNetProfit ?? 0) < 0 ? "negative" : "")">@Money(f.MonthNetProfit)</strong>
-                <span>@(f.Financial ? L.T("بعد المصروفات وفروقات المخزون") : L.T("يتطلب صلاحية الأرقام المالية"))</span>
-            </div>
-            <a class="tile" href="stock"><span>@L.T("أصناف تحت حد الطلب")</span><strong class="@(f.LowStockCount > 0 ? "negative" : "")">@f.LowStockCount</strong>
-                <span>@(f.LowStockCount > 0 ? L.T("اضغط لعرض الأصناف") : L.T("لا توجد نواقص"))</span></a>
-            <div class="tile"><span>@L.T("ديون العملاء")</span><strong>@Money(f.CustomerDebt)</strong><span>@f.DebtorCount @L.T("عميل عليه رصيد")</span></div>
-            <div class="tile"><span>@L.T("مستحق للموردين")</span><strong>@Money(f.SupplierDue)</strong></div>
-            <div class="tile"><span>@L.T("قيمة المخزون")</span><strong>@Money(f.StockValue)</strong><span>@L.T("بمتوسط التكلفة")</span></div>
-            <div class="tile"><span>@L.T("مصروفات الشهر")</span><strong>@Money(f.MonthExpenses)</strong><span>@L.T("بدون الضريبة")</span></div>
-            <div class="tile"><span>@L.T("النقدية في الصناديق")</span><strong>@Money(f.CashBalance)</strong></div>
-            <div class="tile"><span>@L.T("أرصدة البنوك")</span><strong>@Money(f.BankBalance)</strong><span>@L.T("من القيود")</span></div>
+        <div class="rs-empty">
+            <p>@L.T("لا توجد كروت في لوحتك.")</p>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="OpenCustomize">@L.T("تخصيص اللوحة")</MudButton>
         </div>
     }
-    @if (indicators is { } ind)
-    {
-        @* the financial indicators (modIndicators, docs/34 and docs/82): from the journal, like the financial statements *@
-        <h2 class="section-title">@L.T("المؤشرات المالية")</h2>
-        <div class="tiles dashboard indicators">
-            <a class="tile ind-@ind.Cards[0].Tone" href="financials"><span>@L.T("هامش الربح الإجمالي (الشهر)")</span>
-                <strong>@L.T(ind.Cards[0].Value)</strong><span>@L.T(ind.Cards[0].Sub)</span></a>
-            <a class="tile ind-@ind.Cards[1].Tone" href="reports?report=STOCK"><span>@L.T("دوران المخزون (12 شهرًا)")</span>
-                <strong>@L.T(ind.Cards[1].Value)</strong><span>@L.T(ind.Cards[1].Sub)</span></a>
-            <a class="tile ind-@ind.Cards[2].Tone" href="reports?report=CUSTOMER_BALANCES"><span>@L.T("متوسط فترة التحصيل")</span>
-                <strong>@L.T(ind.Cards[2].Value)</strong><span>@L.T(ind.Cards[2].Sub)</span></a>
-            <a class="tile ind-@ind.Cards[3].Tone" href="financials"><span>@L.T("نسبة السيولة (التداول)")</span>
-                <strong>@L.T(ind.Cards[3].Value)</strong><span>@L.T(ind.Cards[3].Sub)</span></a>
-        </div>
-        @if (ind.JournalMessage.Length > 0)
+
+    <div class="rs-dash">
+        @foreach (var w in shown)
         {
-            <p class="hint">@L.T(ind.JournalMessage)</p>
-        }
-    }
-    <div class="tiles">
-        @foreach (var s in screens)
-        {
-            <a class="tile" href="@s.Route">
-                <strong>@L.T(s.Caption)</strong>
-                <span>@L.T(s.Subtitle)</span>
-            </a>
-        }
-        @foreach (var w in work)
-        {
-            <a class="tile" href="@w.Route">
-                <strong>@L.T(w.Caption)</strong>
-                <span>@L.T(w.Subtitle)</span>
-            </a>
+            <section class="@("rs-card span-" + w.Span)" aria-labelledby="@("w-" + Id(w.Key))" @key="w.Key">
+                <header class="rs-card-head">
+                    <h2 id="@("w-" + Id(w.Key))">@L.T(w.Caption)</h2>
+                    @if (MoreLink(w.Key) is { } more)
+                    {
+                        <a href="@more" class="rs-card-more">@L.T("عرض الكل")</a>
+                    }
+                </header>
+                @switch (w.Key)
+                {
+                    case DashboardWidgets.Figures:
+                        @Figures
+                        break;
+                    case DashboardWidgets.Indicators:
+                        @IndicatorCards
+                        break;
+                    case DashboardWidgets.SalesChart:
+                        @Chart(sales, ChartType.Line, "rs-chart-wide")
+                        break;
+                    case DashboardWidgets.PaymentChart:
+                        @Chart(payment, ChartType.Donut, "")
+                        break;
+                    case DashboardWidgets.TopProducts:
+                        @Chart(top, ChartType.Bar, "rs-chart-wide")
+                        break;
+                    case DashboardWidgets.AgingChart:
+                        @Chart(aging, ChartType.Bar, "")
+                        break;
+                    case DashboardWidgets.LowStock:
+                        @Rows(low, ErpTexts.NoShortage)
+                        break;
+                    case DashboardWidgets.LastInvoices:
+                        @Rows(invoices, ErpTexts.NoInvoicesYet)
+                        break;
+                    case DashboardWidgets.PendingOrders:
+                        @Rows(orders, ErpTexts.NoPendingOrders)
+                        break;
+                    case DashboardWidgets.TransfersIn:
+                        @Rows(transfers, ErpTexts.NoTransfersIn)
+                        break;
+                    case DashboardWidgets.EInvoices:
+                        @Rows(einvoices, ErpTexts.NoRejected)
+                        break;
+                    case DashboardWidgets.Shortcuts:
+                        @ScreenTiles
+                        break;
+                }
+            </section>
         }
     </div>
-    @if (screens.Count == 0 && work.Count == 0)
-    {
-        <p class="empty">@L.T("لا توجد شاشات متاحة لك على الويب بعد. راجع مدير النظام.")</p>
-    }
 </section>
+
+<MudDialog @bind-Visible="customizing" Options="dialogOptions">
+    <TitleContent>@L.T("تخصيص اللوحة")</TitleContent>
+    <DialogContent>
+        <p class="rs-muted">@L.T("اختر الكروت التي تظهر لك، ورتّبها بالسهمين.")</p>
+        <ul class="rs-customize" role="list">
+            @for (int n = 0; n < choice.Count; n++)
+            {
+                var item = choice[n];
+                int index = n;
+                <li>
+                    <MudCheckBox T="bool" Value="item.Shown" ValueChanged="v => item.Shown = v" Label="@L.T(item.Widget.Caption)" Dense="true" />
+                    <MudSpacer />
+                    <MudIconButton Icon="@Icons.Material.Outlined.ArrowUpward" Size="Size.Small" Disabled="@(index == 0)" OnClick="() => Move(index, -1)"
+                                   aria-label="@(L.T("لأعلى") + ": " + L.T(item.Widget.Caption))" title="@L.T("لأعلى")" />
+                    <MudIconButton Icon="@Icons.Material.Outlined.ArrowDownward" Size="Size.Small" Disabled="@(index == choice.Count - 1)" OnClick="() => Move(index, 1)"
+                                   aria-label="@(L.T("لأسفل") + ": " + L.T(item.Widget.Caption))" title="@L.T("لأسفل")" />
+                </li>
+            }
+        </ul>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="ResetLayout">@L.T("الترتيب الافتراضي")</MudButton>
+        <MudSpacer />
+        <MudButton Variant="Variant.Text" OnClick="() => customizing = false">@L.T("إلغاء")</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveLayout">@L.T("حفظ")</MudButton>
+    </DialogActions>
+</MudDialog>
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     private ClaimsPrincipal? user;
+    private int employeeId;
+    private bool loaded, customizing;
+    private List<DashboardWidget> shown = [];
+    private List<Choice> choice = [];
     private List<IScreenSpec> screens = [];
     private List<WorkPage> work = [];
     private DashboardFigures? figures;
     private IndicatorsView? indicators;
     private OfficeSyncStatus? office;
+    private ChartData? sales, payment, top, aging;
+    private List<WidgetRow> low = [], invoices = [], orders = [], transfers = [], einvoices = [];
+    private readonly DialogOptions dialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true };
+
+    private sealed class Choice(DashboardWidget widget, bool shown)
+    {
+        public DashboardWidget Widget { get; } = widget;
+        public bool Shown { get; set; } = shown;
+    }
+
+    /// <summary>docs/90 3.4: the series colours, readable on the light and the dark surface.</summary>
+    private static readonly string[] Palette = ["#3B82F6", "#8B5CF6", "#EC4899", "#F97316", "#10B981", "#64748B", "#EAB308", "#06B6D4"];
+
+    private static string Id(string key) => key.Replace('.', '-');
 
     /// <summary>modDashboard.Money: the amount, or hidden without the financial figures.</summary>
     private static string Money(decimal? v) => v is { } x ? WorkPages.Money(x) : "••••";
 
-    private async Task LoadFigures(bool force = false)
+    private static string? MoreLink(string key) => key switch
     {
-        if (UserInfo.EmployeeId(user) > 0)
-        {
-            figures = await Dashboard.FiguresAsync(UserInfo.EmployeeId(user), DateTime.Today);
-            var ind = await Indicators.IndicatorsAsync(UserInfo.Acting(user), DateTime.Today, force);
-            indicators = ind.Financial ? ind : null;          // without DASHBOARD_FINANCIAL the cards are not shown
-            office = await Permissions.HasPermissionAsync(UserInfo.EmployeeId(user), "OFFICE_SYNC")
-                ? await Dashboard.OfficeSyncAsync(DateTime.Now) : null;   // only who may run the office tasks is warned
-        }
-    }
-
-    /// <summary>The Refresh button: the indicators are computed again at once (not from the 10 minutes kept).</summary>
-    private Task Refresh() => LoadFigures(true);
+        DashboardWidgets.SalesChart or DashboardWidgets.LastInvoices or DashboardWidgets.PaymentChart => "sales",
+        DashboardWidgets.TopProducts => "reports",
+        DashboardWidgets.AgingChart => "reports?report=CUSTOMER_BALANCES",
+        DashboardWidgets.LowStock => "stock",
+        DashboardWidgets.TransfersIn => "transfers",
+        DashboardWidgets.Indicators => "financials",
+        _ => null,
+    };
 
     protected override async Task OnInitializedAsync()
     {
         user = AuthState is null ? null : (await AuthState).User;
-        await LoadFigures();
+        employeeId = UserInfo.EmployeeId(user);
+        await LoadAsync(false);
+    }
+
+    private async Task LoadAsync(bool force)
+    {
+        if (employeeId <= 0)
+        {
+            return;
+        }
+        var prefs = await Prefs.LoadAsync(employeeId);
+        shown = await Widgets.VisibleAsync(employeeId, DashboardWidgets.Read(prefs.GetValueOrDefault(DashboardWidgets.PrefKey)));
+        office = await Permissions.HasPermissionAsync(employeeId, "OFFICE_SYNC")
+            ? await Dashboard.OfficeSyncAsync(DateTime.Now) : null;     // only who may run the office tasks is warned
+        var today = DateTime.Today;
+        foreach (var w in shown)
+        {
+            switch (w.Key)
+            {
+                case DashboardWidgets.Figures:
+                    figures = await Dashboard.FiguresAsync(employeeId, today);
+                    break;
+                case DashboardWidgets.Indicators:
+                    var ind = await Indicators.IndicatorsAsync(UserInfo.Acting(user), today, force);
+                    indicators = ind.Financial ? ind : null;          // without DASHBOARD_FINANCIAL the cards are not shown
+                    break;
+                case DashboardWidgets.SalesChart:
+                    sales = await Widgets.SalesByDayAsync(employeeId, today);
+                    break;
+                case DashboardWidgets.PaymentChart:
+                    payment = await Widgets.SalesByPaymentAsync(employeeId, today, L.English);
+                    break;
+                case DashboardWidgets.TopProducts:
+                    top = await Widgets.TopProductsAsync(employeeId, today, L.English);
+                    break;
+                case DashboardWidgets.AgingChart:
+                    aging = await Widgets.AgingAsync(employeeId, today);
+                    break;
+                case DashboardWidgets.LowStock:
+                    low = await Widgets.LowStockAsync(L.English);
+                    break;
+                case DashboardWidgets.LastInvoices:
+                    invoices = await Widgets.LastInvoicesAsync(employeeId);
+                    break;
+                case DashboardWidgets.PendingOrders:
+                    orders = await Widgets.PendingOrdersAsync();
+                    break;
+                case DashboardWidgets.TransfersIn:
+                    transfers = await Widgets.TransfersInAsync(employeeId, L.English);
+                    break;
+                case DashboardWidgets.EInvoices:
+                    einvoices = await Widgets.RejectedEInvoicesAsync();
+                    break;
+                case DashboardWidgets.Shortcuts:
+                    await LoadScreensAsync();
+                    break;
+            }
+        }
+        loaded = true;
+    }
+
+    private async Task LoadScreensAsync()
+    {
+        screens = [];
+        work = [];
         foreach (var s in ScreenSpecs.All)
         {
-            if (await Permissions.CanOpenScreenAsync(UserInfo.EmployeeId(user), s.Name))
+            if (await Permissions.CanOpenScreenAsync(employeeId, s.Name))
             {
                 screens.Add(s);
             }
         }
         foreach (var w in WorkPages.All)
         {
-            if (await Permissions.CanOpenScreenAsync(UserInfo.EmployeeId(user), w.FormName))
+            if (await Permissions.CanOpenScreenAsync(employeeId, w.FormName))
             {
                 work.Add(w);
             }
         }
     }
+
+    /// <summary>The Refresh button: the indicators are computed again at once (not from the 10 minutes kept).</summary>
+    private Task Refresh() => LoadAsync(true);
+
+    private async Task OpenCustomize()
+    {
+        var available = await Widgets.AvailableAsync(employeeId);
+        var mine = shown.Select(w => w.Key).ToList();
+        choice = shown.Select(w => new Choice(w, true))
+            .Concat(available.Where(w => !mine.Contains(w.Key)).Select(w => new Choice(w, false))).ToList();
+        customizing = true;
+    }
+
+    private void Move(int index, int step)
+    {
+        int j = index + step;
+        if (j >= 0 && j < choice.Count)
+        {
+            (choice[index], choice[j]) = (choice[j], choice[index]);
+        }
+    }
+
+    private async Task SaveLayout()
+    {
+        var keys = choice.Where(c => c.Shown).Select(c => c.Widget.Key).ToList();
+        string msg = await Prefs.SetAsync(employeeId, DashboardWidgets.PrefKey, keys.Count == 0 ? "-" : string.Join('|', keys));
+        if (msg.Length > 0)
+        {
+            Notify.Error(msg);
+            return;
+        }
+        customizing = false;
+        Notify.Success(ErpTexts.LayoutSaved);
+        await LoadAsync(false);
+    }
+
+    private async Task ResetLayout()
+    {
+        await Prefs.SetAsync(employeeId, DashboardWidgets.PrefKey, null);
+        customizing = false;
+        Notify.Success(ErpTexts.LayoutReset);
+        await LoadAsync(false);
+    }
+
+    private RenderFragment Figures => __builder =>
+    {
+        if (figures is { } f)
+        {
+            <div class="tiles dashboard">
+                <div class="tile"><span>@L.T("مبيعات اليوم")</span><strong>@Money(f.TodaySales)</strong><span>@f.TodayInvoices @L.T("فاتورة اليوم")</span></div>
+                <div class="tile">
+                    <span>@L.T("مبيعات الشهر")</span><strong>@Money(f.MonthSales)</strong>
+                    <span>@(f.Financial ? L.T("منها ضريبة") + " " + WorkPages.Money(f.MonthVAT ?? 0) : f.MonthInvoices + " " + L.T("فاتورة"))</span>
+                </div>
+                <div class="tile">
+                    <span>@L.T("صافي ربح الشهر")</span><strong class="@((f.MonthNetProfit ?? 0) < 0 ? "negative" : "")">@Money(f.MonthNetProfit)</strong>
+                    <span>@(f.Financial ? L.T("بعد المصروفات وفروقات المخزون") : L.T("يتطلب صلاحية الأرقام المالية"))</span>
+                </div>
+                <a class="tile" href="stock"><span>@L.T("أصناف تحت حد الطلب")</span><strong class="@(f.LowStockCount > 0 ? "negative" : "")">@f.LowStockCount</strong>
+                    <span>@(f.LowStockCount > 0 ? L.T("اضغط لعرض الأصناف") : L.T("لا توجد نواقص"))</span></a>
+                <div class="tile"><span>@L.T("ديون العملاء")</span><strong>@Money(f.CustomerDebt)</strong><span>@f.DebtorCount @L.T("عميل عليه رصيد")</span></div>
+                <div class="tile"><span>@L.T("مستحق للموردين")</span><strong>@Money(f.SupplierDue)</strong></div>
+                <div class="tile"><span>@L.T("قيمة المخزون")</span><strong>@Money(f.StockValue)</strong><span>@L.T("بمتوسط التكلفة")</span></div>
+                <div class="tile"><span>@L.T("مصروفات الشهر")</span><strong>@Money(f.MonthExpenses)</strong><span>@L.T("بدون الضريبة")</span></div>
+                <div class="tile"><span>@L.T("النقدية في الصناديق")</span><strong>@Money(f.CashBalance)</strong></div>
+                <div class="tile"><span>@L.T("أرصدة البنوك")</span><strong>@Money(f.BankBalance)</strong><span>@L.T("من القيود")</span></div>
+            </div>
+        }
+    };
+
+    private RenderFragment IndicatorCards => __builder =>
+    {
+        if (indicators is { } ind)
+        {
+            @* the financial indicators (modIndicators, docs/34 and docs/82): from the journal, like the financial statements *@
+            <div class="tiles dashboard indicators">
+                <a class="tile ind-@ind.Cards[0].Tone" href="financials"><span>@L.T("هامش الربح الإجمالي (الشهر)")</span>
+                    <strong>@L.T(ind.Cards[0].Value)</strong><span>@L.T(ind.Cards[0].Sub)</span></a>
+                <a class="tile ind-@ind.Cards[1].Tone" href="reports?report=STOCK"><span>@L.T("دوران المخزون (12 شهرًا)")</span>
+                    <strong>@L.T(ind.Cards[1].Value)</strong><span>@L.T(ind.Cards[1].Sub)</span></a>
+                <a class="tile ind-@ind.Cards[2].Tone" href="reports?report=CUSTOMER_BALANCES"><span>@L.T("متوسط فترة التحصيل")</span>
+                    <strong>@L.T(ind.Cards[2].Value)</strong><span>@L.T(ind.Cards[2].Sub)</span></a>
+                <a class="tile ind-@ind.Cards[3].Tone" href="financials"><span>@L.T("نسبة السيولة (التداول)")</span>
+                    <strong>@L.T(ind.Cards[3].Value)</strong><span>@L.T(ind.Cards[3].Sub)</span></a>
+            </div>
+            @if (ind.JournalMessage.Length > 0)
+            {
+                <p class="hint">@L.T(ind.JournalMessage)</p>
+            }
+        }
+        else
+        {
+            <p class="rs-muted">@L.T("يتطلب صلاحية الأرقام المالية")</p>
+        }
+    };
+
+    /// <summary>A chart and, for a screen reader, the same values as a list.</summary>
+    private RenderFragment Chart(ChartData? data, ChartType type, string css) => __builder =>
+    {
+        if (data is null || data.Points.Count == 0 || data.Points.All(p => p.Value == 0))
+        {
+            <p class="rs-empty">@L.T("لا توجد بيانات لهذه الفترة")</p>
+            return;
+        }
+        // a day axis of 30 points keeps one label in five (the last day included), else they run into each other
+        int count = data.Points.Count;
+        var labels = data.Points.Select((p, i) => count <= 10 || (count - 1 - i) % 5 == 0 ? L.T(p.Label) : "").ToArray();
+        var series = new List<ChartSeries<double>>
+        {
+            new() { Name = data.Amounts ? L.T("المبلغ") : L.T("العدد"), Data = data.Points.Select(p => Math.Round(p.Value, 2)).ToArray() },
+        };
+        var options = new ChartOptions { ChartPalette = Palette, ShowLegend = type == ChartType.Donut };
+        <div class="@("rs-chart " + css)" aria-hidden="true">
+            <MudChart T="double" ChartType="type" ChartSeries="series" ChartLabels="labels" ChartOptions="options"
+                      Width="100%" Height="@(type == ChartType.Donut ? "220px" : "240px")" />
+        </div>
+        <ul class="rs-sr">
+            @foreach (var p in data.Points)
+            {
+                <li>@L.T(p.Label): @(data.Amounts ? WorkPages.Money((decimal)p.Value) : p.Value.ToString("0.###"))</li>
+            }
+        </ul>
+        @if (!data.Amounts)
+        {
+            <p class="rs-muted rs-chart-note">@L.T("بالعدد: المبالغ تتطلب صلاحية الأرقام المالية")</p>
+        }
+    };
+
+    private RenderFragment Rows(List<WidgetRow> rows, string empty) => __builder =>
+    {
+        if (rows.Count == 0)
+        {
+            <p class="rs-empty">@L.T(empty)</p>
+            return;
+        }
+        <ul class="rs-widget-list" role="list">
+            @foreach (var r in rows)
+            {
+                <li class="@(r.Warning ? "warn" : "")">
+                    @if (r.Route is not null)
+                    {
+                        <a href="@r.Route"><bdi>@r.Title</bdi></a>
+                    }
+                    else
+                    {
+                        <span><bdi>@r.Title</bdi></span>
+                    }
+                    <small><bdi>@r.Sub</bdi></small>
+                    <span class="rs-widget-value"><bdi>@L.T(r.Value)</bdi></span>
+                </li>
+            }
+        </ul>
+    };
+
+    private RenderFragment ScreenTiles => __builder =>
+    {
+        <div class="tiles">
+            @foreach (var s in screens)
+            {
+                <a class="tile" href="@s.Route"><strong>@L.T(s.Caption)</strong><span>@L.T(s.Subtitle)</span></a>
+            }
+            @foreach (var w in work)
+            {
+                <a class="tile" href="@w.Route"><strong>@L.T(w.Caption)</strong><span>@L.T(w.Subtitle)</span></a>
+            }
+        </div>
+        @if (screens.Count == 0 && work.Count == 0)
+        {
+            <p class="empty">@L.T("لا توجد شاشات متاحة لك على الويب بعد. راجع مدير النظام.")</p>
+        }
+    };
 }

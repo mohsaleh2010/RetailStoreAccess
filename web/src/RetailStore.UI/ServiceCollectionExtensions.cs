@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using MudBlazor;
 using MudBlazor.Services;
@@ -51,6 +52,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AccountingService>();
         services.AddScoped<DashboardService>();
         services.AddScoped<IndicatorsService>();
+        services.AddScoped<NotificationService>();          // docs/94: notifications, search, dashboard cards
+        services.TryAddSingleton<NotificationBus>();
+        services.TryAddSingleton<INotificationMailer, NoMailer>();
+        services.AddScoped<SearchService>();
+        services.AddScoped<DashboardWidgetService>();
         services.AddScoped<ReportService>();
         return services;
     }

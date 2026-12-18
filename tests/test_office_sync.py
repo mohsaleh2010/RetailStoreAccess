@@ -145,7 +145,9 @@ class CodeTests(unittest.TestCase):
 class WebTests(unittest.TestCase):
     def test_web_warns_who_may_run_the_tasks(self):
         home = read("web", "src", "RetailStore.UI", "Pages", "Home.razor")
-        self.assertIn('HasPermissionAsync(UserInfo.EmployeeId(user), "OFFICE_SYNC")', home)
+        # docs/94: the dashboard keeps the user's id in employeeId (= UserInfo.EmployeeId(user))
+        self.assertIn("employeeId = UserInfo.EmployeeId(user);", home)
+        self.assertIn('HasPermissionAsync(employeeId, "OFFICE_SYNC")', home)
         self.assertIn("NeedsAttention", home)
         api = read("web", "src", "RetailStore.Web", "Api", "TreasuryApi.cs")
         self.assertIn('"/dashboard/office-sync"', api)

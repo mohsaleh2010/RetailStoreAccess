@@ -624,11 +624,11 @@ Private Function RetiredRelations() As Variant
     RetiredRelations = Array("FK_AssetRevaluations_EmployeeID", "FK_AssetTransfers_EmployeeID", "FK_AuditLog_EmployeeID", _
                              "FK_BankReconciliations_EmployeeID", "FK_Budgets_EmployeeID", "FK_CashVouchers_ReceivedByID", _
                              "FK_CommissionRuns_EmployeeID", "FK_CustomerAllocations_EmployeeID", "FK_DepreciationRuns_EmployeeID", _
-                             "FK_DocumentDrafts_EmployeeID", "FK_FiscalYearClosings_EmployeeID", "FK_PeriodClosings_EmployeeID", _
-                             "FK_PurchaseOrders_EmployeeID", "FK_Quotations_EmployeeID", "FK_RepDays_AdvanceEmployeeID", _
-                             "FK_RepDays_EmployeeID", "FK_RepVisits_EmployeeID", "FK_SalesOrders_EmployeeID", _
-                             "FK_SavedViews_EmployeeID", "FK_StockCounts_PostedByID", "FK_StockDocuments_EmployeeID", _
-                             "FK_StockNotes_EmployeeID", "FK_StockTransfers_EmployeeID", "FK_StockTransfers_ReceivedByID", _
-                             "FK_SupplierAllocations_EmployeeID", "FK_UserPreferences_EmployeeID", "FK_UserSessions_EmployeeID", _
-                             "FK_VatReturns_EmployeeID", "FK_Warehouses_KeeperID")
+                             "FK_DocumentDrafts_EmployeeID", "FK_FiscalYearClosings_EmployeeID", "FK_Notifications_EmployeeID", _
+                             "FK_PeriodClosings_EmployeeID", "FK_PurchaseOrders_EmployeeID", "FK_Quotations_EmployeeID", _
+                             "FK_RepDays_AdvanceEmployeeID", "FK_RepDays_EmployeeID", "FK_RepVisits_EmployeeID", _
+                             "FK_SalesOrders_EmployeeID", "FK_SavedViews_EmployeeID", "FK_StockCounts_PostedByID", _
+                             "FK_StockDocuments_EmployeeID", "FK_StockNotes_EmployeeID", "FK_StockTransfers_EmployeeID", _
+                             "FK_StockTransfers_ReceivedByID", "FK_SupplierAllocations_EmployeeID", "FK_UserPreferences_EmployeeID", _
+                             "FK_UserSessions_EmployeeID", "FK_VatReturns_EmployeeID", "FK_Warehouses_KeeperID")
 End Function

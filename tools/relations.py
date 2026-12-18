@@ -52,6 +52,7 @@ UNENFORCED = {
     ("UserSessions", "EmployeeID"),      # docs/92: the same
     ("SavedViews", "EmployeeID"),        # docs/93: the same
     ("DocumentDrafts", "EmployeeID"),    # docs/93: the same
+    ("Notifications", "EmployeeID"),     # docs/94: the same
     ("StockCounts", "PostedByID"),
     ("CustomerAllocations", "EmployeeID"),
     ("SupplierAllocations", "EmployeeID"),

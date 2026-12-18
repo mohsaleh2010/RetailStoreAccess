@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (102 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (103 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -23,6 +23,7 @@ public partial class RetailDbContext : DbContext
     public DbSet<UserPreferences> UserPreferences => Set<UserPreferences>();
     public DbSet<SavedViews> SavedViews => Set<SavedViews>();
     public DbSet<DocumentDrafts> DocumentDrafts => Set<DocumentDrafts>();
+    public DbSet<Notifications> Notifications => Set<Notifications>();
     public DbSet<UserSessions> UserSessions => Set<UserSessions>();
     public DbSet<Activations> Activations => Set<Activations>();
     public DbSet<Categories> Categories => Set<Categories>();
@@ -295,6 +296,19 @@ public partial class RetailDbContext : DbContext
             e.Property(x => x.DocKind).HasMaxLength(30).IsRequired();
             e.Property(x => x.DocKey).HasMaxLength(30).IsRequired();
             if (!sqlServer) e.HasIndex(x => new { x.EmployeeID, x.DocKind, x.DocKey }).HasDatabaseName("DocumentDrafts_UX_EmployeeID_DocKind_DocKey").IsUnique();
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<Notifications>(e =>
+        {
+            e.ToTable("Notifications");
+            e.HasKey(x => x.NotificationID);
+            e.Property(x => x.NotificationID).ValueGeneratedOnAdd();
+            e.Property(x => x.Kind).HasMaxLength(30).IsRequired();
+            e.Property(x => x.SourceKey).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Title).HasMaxLength(255).IsRequired();
+            e.Property(x => x.Link).HasMaxLength(255);
+            if (!sqlServer) e.HasIndex(x => new { x.EmployeeID, x.SourceKey }).HasDatabaseName("Notifications_UX_EmployeeID_SourceKey").IsUnique();
+            if (!sqlServer) e.HasIndex(x => new { x.EmployeeID, x.IsRead }).HasDatabaseName("Notifications_IX_EmployeeID_IsRead");
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<UserSessions>(e =>

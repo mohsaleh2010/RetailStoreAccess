@@ -2,7 +2,7 @@
 
 > ملف مُولَّد تلقائيًا من `tools/schema.py` بواسطة `tools/generate.py` – لا تعدّله يدويًا.
 
-عدد الجداول: **102** | عدد الحقول: **1296**
+عدد الجداول: **103** | عدد الحقول: **1306**
 
 ## الفهرس
 
@@ -17,97 +17,98 @@
 9. [`UserPreferences`](#userpreferences) – تفضيلات المستخدم
 10. [`SavedViews`](#savedviews) – العروض المحفوظة
 11. [`DocumentDrafts`](#documentdrafts) – مسودات المستندات
-12. [`UserSessions`](#usersessions) – جلسات المستخدمين
-13. [`Activations`](#activations) – تفعيل البرنامج
-14. [`Categories`](#categories) – التصنيفات
-15. [`Units`](#units) – وحدات القياس
-16. [`PaymentMethods`](#paymentmethods) – طرق الدفع
-17. [`Currencies`](#currencies) – العملات
-18. [`CurrencyRates`](#currencyrates) – أسعار العملات
-19. [`CashBoxes`](#cashboxes) – الخزينة والصناديق
-20. [`CashBoxUsers`](#cashboxusers) – أمناء الصناديق
-21. [`Warehouses`](#warehouses) – المخازن
-22. [`Suppliers`](#suppliers) – الموردون
-23. [`PriceLists`](#pricelists) – قوائم الأسعار
-24. [`Customers`](#customers) – العملاء
-25. [`Products`](#products) – المنتجات
-26. [`ProductUnits`](#productunits) – وحدات الأصناف
-27. [`PriceListItems`](#pricelistitems) – أسعار قوائم الأسعار
-28. [`SalesInvoices`](#salesinvoices) – فواتير المبيعات
-29. [`SalesInvoiceDetails`](#salesinvoicedetails) – تفاصيل فواتير المبيعات
-30. [`SalesReturns`](#salesreturns) – مرتجعات المبيعات
-31. [`SalesReturnDetails`](#salesreturndetails) – تفاصيل مرتجعات المبيعات
-32. [`PurchaseInvoices`](#purchaseinvoices) – فواتير المشتريات
-33. [`PurchaseInvoiceDetails`](#purchaseinvoicedetails) – تفاصيل فواتير المشتريات
-34. [`PurchaseReturns`](#purchasereturns) – مرتجعات المشتريات
-35. [`PurchaseReturnDetails`](#purchasereturndetails) – تفاصيل مرتجعات المشتريات
-36. [`CustomerPayments`](#customerpayments) – دفعات العملاء (سندات القبض)
-37. [`SupplierPayments`](#supplierpayments) – دفعات الموردين (سندات الصرف)
-38. [`Banks`](#banks) – البنوك
-39. [`BankTransactions`](#banktransactions) – الحركات البنكية
-40. [`Cheques`](#cheques) – الشيكات الواردة والصادرة
-41. [`FixedAssets`](#fixedassets) – الأصول الثابتة
-42. [`DepreciationRuns`](#depreciationruns) – قيود الإهلاك الشهرية
-43. [`AssetDepreciations`](#assetdepreciations) – إهلاك كل أصل في كل شهر
-44. [`AssetRevaluations`](#assetrevaluations) – إعادة تقييم الأصول الثابتة
-45. [`AssetTransfers`](#assettransfers) – نقل الأصول الثابتة بين مراكز التكلفة
-46. [`CostCenters`](#costcenters) – مراكز التكلفة والفروع
-47. [`SalesReps`](#salesreps) – المندوبين
-48. [`SalesRepTargets`](#salesreptargets) – أهداف المندوبين
-49. [`CommissionRuns`](#commissionruns) – مسيرات العمولات
-50. [`CommissionLines`](#commissionlines) – أسطر مسير العمولات
-51. [`Budgets`](#budgets) – الموازنات التقديرية
-52. [`BudgetLines`](#budgetlines) – أسطر الموازنة
-53. [`PayrollRuns`](#payrollruns) – مسيرات الرواتب
-54. [`PayrollLines`](#payrolllines) – أسطر مسير الرواتب
-55. [`BankReconciliations`](#bankreconciliations) – التسويات البنكية
-56. [`BankClearings`](#bankclearings) – حركات الدفاتر المطابقة لكشف البنك
-57. [`CustomerAllocations`](#customerallocations) – ربط سندات القبض بالفواتير
-58. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
-59. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
-60. [`Expenses`](#expenses) – المصروفات
-61. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
-62. [`CashVouchers`](#cashvouchers) – سندات النقدية
-63. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
-64. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
-65. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
-66. [`JournalEntries`](#journalentries) – قيود اليومية
-67. [`JournalLines`](#journallines) – أسطر القيود
-68. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
-69. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
-70. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
-71. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
-72. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
-73. [`ManualEntries`](#manualentries) – القيود اليدوية
-74. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
-75. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
-76. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
-77. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
-78. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
-79. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
-80. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
-81. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
-82. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
-83. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
-84. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
-85. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
-86. [`SalesOrders`](#salesorders) – طلبيات العملاء
-87. [`Quotations`](#quotations) – عروض الأسعار للعملاء
-88. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
-89. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
-90. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
-91. [`RepDays`](#repdays) – أيام المندوبين
-92. [`RouteStops`](#routestops) – خط سير المندوبين
-93. [`RepVisits`](#repvisits) – زيارات المندوبين
-94. [`RepPrices`](#repprices) – أسعار المندوبين
-95. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
-96. [`StockCounts`](#stockcounts) – جلسات الجرد
-97. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
-98. [`AuditLog`](#auditlog) – سجل العمليات
-99. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
-100. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
-101. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
-102. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
+12. [`Notifications`](#notifications) – الإشعارات
+13. [`UserSessions`](#usersessions) – جلسات المستخدمين
+14. [`Activations`](#activations) – تفعيل البرنامج
+15. [`Categories`](#categories) – التصنيفات
+16. [`Units`](#units) – وحدات القياس
+17. [`PaymentMethods`](#paymentmethods) – طرق الدفع
+18. [`Currencies`](#currencies) – العملات
+19. [`CurrencyRates`](#currencyrates) – أسعار العملات
+20. [`CashBoxes`](#cashboxes) – الخزينة والصناديق
+21. [`CashBoxUsers`](#cashboxusers) – أمناء الصناديق
+22. [`Warehouses`](#warehouses) – المخازن
+23. [`Suppliers`](#suppliers) – الموردون
+24. [`PriceLists`](#pricelists) – قوائم الأسعار
+25. [`Customers`](#customers) – العملاء
+26. [`Products`](#products) – المنتجات
+27. [`ProductUnits`](#productunits) – وحدات الأصناف
+28. [`PriceListItems`](#pricelistitems) – أسعار قوائم الأسعار
+29. [`SalesInvoices`](#salesinvoices) – فواتير المبيعات
+30. [`SalesInvoiceDetails`](#salesinvoicedetails) – تفاصيل فواتير المبيعات
+31. [`SalesReturns`](#salesreturns) – مرتجعات المبيعات
+32. [`SalesReturnDetails`](#salesreturndetails) – تفاصيل مرتجعات المبيعات
+33. [`PurchaseInvoices`](#purchaseinvoices) – فواتير المشتريات
+34. [`PurchaseInvoiceDetails`](#purchaseinvoicedetails) – تفاصيل فواتير المشتريات
+35. [`PurchaseReturns`](#purchasereturns) – مرتجعات المشتريات
+36. [`PurchaseReturnDetails`](#purchasereturndetails) – تفاصيل مرتجعات المشتريات
+37. [`CustomerPayments`](#customerpayments) – دفعات العملاء (سندات القبض)
+38. [`SupplierPayments`](#supplierpayments) – دفعات الموردين (سندات الصرف)
+39. [`Banks`](#banks) – البنوك
+40. [`BankTransactions`](#banktransactions) – الحركات البنكية
+41. [`Cheques`](#cheques) – الشيكات الواردة والصادرة
+42. [`FixedAssets`](#fixedassets) – الأصول الثابتة
+43. [`DepreciationRuns`](#depreciationruns) – قيود الإهلاك الشهرية
+44. [`AssetDepreciations`](#assetdepreciations) – إهلاك كل أصل في كل شهر
+45. [`AssetRevaluations`](#assetrevaluations) – إعادة تقييم الأصول الثابتة
+46. [`AssetTransfers`](#assettransfers) – نقل الأصول الثابتة بين مراكز التكلفة
+47. [`CostCenters`](#costcenters) – مراكز التكلفة والفروع
+48. [`SalesReps`](#salesreps) – المندوبين
+49. [`SalesRepTargets`](#salesreptargets) – أهداف المندوبين
+50. [`CommissionRuns`](#commissionruns) – مسيرات العمولات
+51. [`CommissionLines`](#commissionlines) – أسطر مسير العمولات
+52. [`Budgets`](#budgets) – الموازنات التقديرية
+53. [`BudgetLines`](#budgetlines) – أسطر الموازنة
+54. [`PayrollRuns`](#payrollruns) – مسيرات الرواتب
+55. [`PayrollLines`](#payrolllines) – أسطر مسير الرواتب
+56. [`BankReconciliations`](#bankreconciliations) – التسويات البنكية
+57. [`BankClearings`](#bankclearings) – حركات الدفاتر المطابقة لكشف البنك
+58. [`CustomerAllocations`](#customerallocations) – ربط سندات القبض بالفواتير
+59. [`SupplierAllocations`](#supplierallocations) – ربط سندات الصرف بفواتير الشراء
+60. [`ExpenseTypes`](#expensetypes) – أنواع المصروفات
+61. [`Expenses`](#expenses) – المصروفات
+62. [`RecurringExpenses`](#recurringexpenses) – المصروفات المتكررة
+63. [`CashVouchers`](#cashvouchers) – سندات النقدية
+64. [`CashClosings`](#cashclosings) – تصفية يومية الكاشير
+65. [`Accounts`](#accounts) – دليل الحسابات (شجرة الحسابات)
+66. [`JournalSourceTypes`](#journalsourcetypes) – أنواع مصادر القيود
+67. [`JournalEntries`](#journalentries) – قيود اليومية
+68. [`JournalLines`](#journallines) – أسطر القيود
+69. [`PeriodClosings`](#periodclosings) – سجل إقفال الفترات
+70. [`FiscalPeriods`](#fiscalperiods) – الفترات المالية
+71. [`FiscalYearClosings`](#fiscalyearclosings) – إقفال السنوات المالية
+72. [`FiscalYearClosingLines`](#fiscalyearclosinglines) – أسطر قيود إقفال السنوات
+73. [`VatReturns`](#vatreturns) – إقرارات ضريبة القيمة المضافة
+74. [`ManualEntries`](#manualentries) – القيود اليدوية
+75. [`ManualEntryLines`](#manualentrylines) – أسطر القيود اليدوية
+76. [`OpeningBalances`](#openingbalances) – الأرصدة الافتتاحية للحسابات
+77. [`OpeningStock`](#openingstock) – الرصيد الافتتاحي للمخزون
+78. [`TransactionTypes`](#transactiontypes) – أنواع حركات المخزون
+79. [`InventoryTransactions`](#inventorytransactions) – حركة المخزون
+80. [`StockTransfers`](#stocktransfers) – التحويل بين المخازن
+81. [`StockTransferLines`](#stocktransferlines) – أسطر التحويل بين المخازن
+82. [`StockParties`](#stockparties) – جهات الصرف والاستلام المخزني
+83. [`StockDocuments`](#stockdocuments) – سندات الصرف والاستلام المخزني
+84. [`StockDocumentLines`](#stockdocumentlines) – أسطر سندات الصرف والاستلام المخزني
+85. [`StockNotes`](#stocknotes) – أذونات التسليم والاستلام
+86. [`StockNoteLines`](#stocknotelines) – أسطر أذونات التسليم والاستلام
+87. [`SalesOrders`](#salesorders) – طلبيات العملاء
+88. [`Quotations`](#quotations) – عروض الأسعار للعملاء
+89. [`QuotationLines`](#quotationlines) – أسطر عروض الأسعار
+90. [`PurchaseOrders`](#purchaseorders) – أوامر الشراء
+91. [`PurchaseOrderLines`](#purchaseorderlines) – أسطر أوامر الشراء
+92. [`RepDays`](#repdays) – أيام المندوبين
+93. [`RouteStops`](#routestops) – خط سير المندوبين
+94. [`RepVisits`](#repvisits) – زيارات المندوبين
+95. [`RepPrices`](#repprices) – أسعار المندوبين
+96. [`SalesOrderLines`](#salesorderlines) – أسطر طلبيات العملاء
+97. [`StockCounts`](#stockcounts) – جلسات الجرد
+98. [`StockCountDetails`](#stockcountdetails) – تفاصيل الجرد
+99. [`AuditLog`](#auditlog) – سجل العمليات
+100. [`AuditChanges`](#auditchanges) – تفاصيل سجل التدقيق
+101. [`LabelSettings`](#labelsettings) – إعدادات ملصقات الباركود
+102. [`EInvoiceLog`](#einvoicelog) – سجل الفاتورة الإلكترونية
+103. [`OfficeSyncLog`](#officesynclog) – سجل مهام المكتب
 
 ## Settings
 
@@ -381,6 +382,27 @@
 
 - المفتاح الأساسي: `DraftID`
 - فهرس فريد: `EmployeeID, DocKind, DocKey`
+
+## Notifications
+
+**الإشعارات** – مركز إشعارات الويب (docs/94): ما يصل كل مستخدم من أحداث البرنامج (أصناف تحت حد الطلب، فواتير إلكترونية مرفوضة، تحويلات بانتظار الاستلام، طلبيات بانتظار الاعتماد، شيكات مستحقة ...) لمن يملك صلاحية موضوعه فقط، بالمقروء وغير المقروء. تُنشئها خدمة في الخلفية، ولا يتكرر الحدث نفسه للمستخدم.
+
+| # | الحقل | النوع | الحجم | إلزامي | افتراضي | قاعدة التحقق | يرتبط بـ | الوصف |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **NotificationID** 🔑 | AutoNumber |  |  |  |  |  | رقم الإشعار |
+| 2 | EmployeeID | Number (Long) |  | ✔ |  |  | `Employees.EmployeeID` | المستخدم |
+| 3 | Kind | Short Text | 30 | ✔ |  |  |  | النوع |
+| 4 | SourceKey | Short Text | 100 | ✔ |  |  |  | مصدر الحدث – النوع ورقم ما وراءه، فلا يتكرر الإشعار نفسه |
+| 5 | Title | Short Text | 255 | ✔ |  |  |  | العنوان |
+| 6 | Link | Short Text | 255 |  |  |  |  | الرابط – صفحة الويب التي تفتح ما وراء الإشعار |
+| 7 | CreatedAt | Date/Time |  |  | `Now()` |  |  | الوقت |
+| 8 | IsRead | Yes/No |  |  | `False` |  |  | مقروء |
+| 9 | ReadAt | Date/Time |  |  |  |  |  | وقت القراءة |
+| 10 | Emailed | Yes/No |  |  | `False` |  |  | أُرسل بالبريد |
+
+- المفتاح الأساسي: `NotificationID`
+- فهرس فريد: `EmployeeID, SourceKey`
+- فهرس عادي: `EmployeeID, IsRead`
 
 ## UserSessions
 

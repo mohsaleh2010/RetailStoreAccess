@@ -25,7 +25,8 @@ public static class AppearanceRules
     public const string KeyDensity = "theme.density";
     public const string KeyDrawer = "nav.drawer";
     public const string KeyFavorites = "nav.favorites";
-    public static readonly string[] Keys = [KeyMode, KeyColor, KeyFont, KeyDensity, KeyDrawer, KeyFavorites];
+    public const string KeyRecent = "nav.recent";
+    public static readonly string[] Keys = [KeyMode, KeyColor, KeyFont, KeyDensity, KeyDrawer, KeyFavorites, KeyRecent];
 
     public const string ModeLight = "light", ModeDark = "dark", ModeSystem = "system";
     public const string FontPlex = "plex", FontCairo = "cairo";
@@ -33,6 +34,7 @@ public static class AppearanceRules
     public const string DrawerOpen = "open", DrawerMini = "mini";
     public const string DefaultColor = "blue";
     public const int MaxFavorites = 12;
+    public const int MaxRecent = 8;
 
     /// <summary>docs/90 3.2, in its order (blue first: the default).</summary>
     public static readonly IReadOnlyList<BrandColor> Colors =
@@ -195,14 +197,34 @@ public static class AppearanceRules
             KeyDensity => v is DensityComfortable or DensityCompact ? v : null,
             KeyDrawer => v is DrawerOpen or DrawerMini ? v : null,
             KeyFavorites => JoinRoutes(SplitRoutes(v)) is var f && f.Length <= 255 ? f : null,
-            _ => null,
+            KeyRecent => JoinRoutes(SplitRoutes(v, MaxRecent)) is var r && r.Length <= 255 ? r : null,
+            Dashboard.DashboardWidgets.PrefKey => Dashboard.DashboardWidgets.Validate(v),
+            _ => Notifications.NotificationRules.Validate(key, v),
         };
     }
 
     /// <summary>The favourite routes stored as "a|b|c" (no duplicates, at most MaxFavorites).</summary>
-    public static List<string> SplitRoutes(string? value) =>
+    public static List<string> SplitRoutes(string? value, int max = MaxFavorites) =>
         (value ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(r => r.Trim('/')).Where(r => r.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxFavorites).ToList();
+            .Select(r => r.Trim('/')).Where(r => r.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Take(max).ToList();
+
+    /// <summary>The pages opened last (docs/94): the path opened first, without its query, the same path once, at most
+    /// MaxRecent, and short enough for the 255 characters of PrefValue.</summary>
+    public static List<string> AddRecent(IEnumerable<string> recent, string path)
+    {
+        string p = path.Split('?', '#')[0].Trim('/');
+        var list = recent.Where(r => !string.Equals(r, p, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (p.Length > 0 && p.Length <= 80 && !p.Contains('|'))
+        {
+            list.Insert(0, p);
+        }
+        list = list.Take(MaxRecent).ToList();
+        while (JoinRoutes(list).Length > 255)
+        {
+            list.RemoveAt(list.Count - 1);
+        }
+        return list;
+    }
 
     public static string JoinRoutes(IEnumerable<string> routes) => string.Join('|', routes);
 }

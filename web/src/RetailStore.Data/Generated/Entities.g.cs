@@ -384,6 +384,31 @@ public partial class DocumentDrafts
     public DateTime? SavedAt { get; set; } = DateTime.Now;
 }
 
+/// <summary>الإشعارات: مركز إشعارات الويب (docs/94): ما يصل كل مستخدم من أحداث البرنامج (أصناف تحت حد الطلب، فواتير إلكترونية مرفوضة، تحويلات بانتظار الاستلام، طلبيات بانتظار الاعتماد، شيكات مستحقة ...) لمن يملك صلاحية موضوعه فقط، بالمقروء وغير المقروء. تُنشئها خدمة في الخلفية، ولا يتكرر الحدث نفسه للمستخدم.</summary>
+public partial class Notifications
+{
+    /// <summary>رقم الإشعار</summary>
+    public int NotificationID { get; set; }
+    /// <summary>المستخدم</summary>
+    public int EmployeeID { get; set; }
+    /// <summary>النوع</summary>
+    public string Kind { get; set; } = "";
+    /// <summary>مصدر الحدث</summary>
+    public string SourceKey { get; set; } = "";
+    /// <summary>العنوان</summary>
+    public string Title { get; set; } = "";
+    /// <summary>الرابط</summary>
+    public string? Link { get; set; }
+    /// <summary>الوقت</summary>
+    public DateTime? CreatedAt { get; set; } = DateTime.Now;
+    /// <summary>مقروء</summary>
+    public bool IsRead { get; set; }
+    /// <summary>وقت القراءة</summary>
+    public DateTime? ReadAt { get; set; }
+    /// <summary>أُرسل بالبريد</summary>
+    public bool Emailed { get; set; }
+}
+
 /// <summary>جلسات المستخدمين: كل دخول إلى الموقع أو الـ API (docs/92): الجهاز والعنوان ووقت البداية وآخر نشاط؛ إنهاء الجلسة يُخرج صاحبها ويُبطل رمز الـ API الخاص بها.</summary>
 public partial class UserSessions
 {

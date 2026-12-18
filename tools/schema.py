@@ -652,6 +652,27 @@ TABLES: List[Table] = [
     ),
 
     Table(
+        "Notifications", "الإشعارات",
+        "مركز إشعارات الويب (docs/94): ما يصل كل مستخدم من أحداث البرنامج (أصناف تحت حد الطلب، فواتير إلكترونية "
+        "مرفوضة، تحويلات بانتظار الاستلام، طلبيات بانتظار الاعتماد، شيكات مستحقة ...) لمن يملك صلاحية موضوعه فقط، "
+        "بالمقروء وغير المقروء. تُنشئها خدمة في الخلفية، ولا يتكرر الحدث نفسه للمستخدم.",
+        [
+            auto("NotificationID", "رقم الإشعار"),
+            long_("EmployeeID", "المستخدم", required=True, fk="Employees.EmployeeID"),
+            text("Kind", 30, "النوع", required=True),
+            text("SourceKey", 100, "مصدر الحدث", required=True, note="النوع ورقم ما وراءه، فلا يتكرر الإشعار نفسه"),
+            text("Title", 255, "العنوان", required=True),
+            text("Link", 255, "الرابط", note="صفحة الويب التي تفتح ما وراء الإشعار"),
+            datetime_("CreatedAt", "الوقت", default="Now()"),
+            bool_("IsRead", "مقروء", "False"),
+            datetime_("ReadAt", "وقت القراءة"),
+            bool_("Emailed", "أُرسل بالبريد", "False"),
+        ],
+        pk=["NotificationID"],
+        indexes=[ux("EmployeeID", "SourceKey"), ix("EmployeeID", "IsRead")],
+    ),
+
+    Table(
         "UserSessions", "جلسات المستخدمين",
         "كل دخول إلى الموقع أو الـ API (docs/92): الجهاز والعنوان ووقت البداية وآخر نشاط؛ إنهاء الجلسة يُخرج صاحبها "
         "ويُبطل رمز الـ API الخاص بها.",

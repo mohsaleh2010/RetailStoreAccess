@@ -10,6 +10,9 @@ public sealed class ShortcutHub
 
     public event Action? HelpRequested;
 
+    /// <summary>Ctrl+K: the global search of the frame (docs/94).</summary>
+    public event Action? PaletteRequested;
+
     public IDisposable Register(object owner, Dictionary<string, Func<Task>> commands)
     {
         stack.Add((owner, commands));
@@ -24,6 +27,11 @@ public sealed class ShortcutHub
             HelpRequested?.Invoke();
             return true;
         }
+        if (command == Shortcuts.Palette)
+        {
+            PaletteRequested?.Invoke();
+            return true;
+        }
         for (int i = stack.Count - 1; i >= 0; i--)
         {
             if (stack[i].Commands.TryGetValue(command, out var run))
@@ -35,7 +43,7 @@ public sealed class ShortcutHub
         return false;
     }
 
-    public bool Has(string command) => command == Shortcuts.Help || stack.Any(s => s.Commands.ContainsKey(command));
+    public bool Has(string command) => command is Shortcuts.Help or Shortcuts.Palette || stack.Any(s => s.Commands.ContainsKey(command));
 
     private sealed class Remover(Action remove) : IDisposable
     {

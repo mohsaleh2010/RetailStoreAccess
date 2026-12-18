@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  102 tables, 1296 fields, 157 indexes, 231 relationships, 463 seed rows
+  103 tables, 1306 fields, 159 indexes, 231 relationships, 463 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -240,6 +240,21 @@ IF OBJECT_ID(N'dbo.DocumentDrafts', N'U') IS NULL
         [SavedAt] DATETIME NULL CONSTRAINT [DF_DocumentDrafts_SavedAt] DEFAULT (GETDATE()),
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_DocumentDrafts] PRIMARY KEY ([DraftID])
+    );
+IF OBJECT_ID(N'dbo.Notifications', N'U') IS NULL
+    CREATE TABLE [dbo].[Notifications] (
+        [NotificationID] INT IDENTITY(1,1) NOT NULL,
+        [EmployeeID] INT NOT NULL,
+        [Kind] NVARCHAR(30) NOT NULL,
+        [SourceKey] NVARCHAR(100) NOT NULL,
+        [Title] NVARCHAR(255) NOT NULL,
+        [Link] NVARCHAR(255) NULL,
+        [CreatedAt] DATETIME NULL CONSTRAINT [DF_Notifications_CreatedAt] DEFAULT (GETDATE()),
+        [IsRead] BIT NOT NULL CONSTRAINT [DF_Notifications_IsRead] DEFAULT (0),
+        [ReadAt] DATETIME NULL,
+        [Emailed] BIT NOT NULL CONSTRAINT [DF_Notifications_Emailed] DEFAULT (0),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_Notifications] PRIMARY KEY ([NotificationID])
     );
 IF OBJECT_ID(N'dbo.UserSessions', N'U') IS NULL
     CREATE TABLE [dbo].[UserSessions] (
@@ -2182,6 +2197,28 @@ IF COL_LENGTH(N'dbo.DocumentDrafts', N'SavedAt') IS NULL
     ALTER TABLE [dbo].[DocumentDrafts] ADD [SavedAt] DATETIME NULL CONSTRAINT [DF_DocumentDrafts_SavedAt] DEFAULT (GETDATE());
 IF COL_LENGTH(N'dbo.DocumentDrafts', N'RowVer') IS NULL
     ALTER TABLE [dbo].[DocumentDrafts] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.Notifications', N'NotificationID') IS NULL
+    ALTER TABLE [dbo].[Notifications] ADD [NotificationID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.Notifications', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[Notifications] ADD [EmployeeID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.Notifications', N'Kind') IS NULL
+    ALTER TABLE [dbo].[Notifications] ADD [Kind] NVARCHAR(30) NOT NULL;
+IF COL_LENGTH(N'dbo.Notifications', N'SourceKey') IS NULL
+    ALTER TABLE [dbo].[Notifications] ADD [SourceKey] NVARCHAR(100) NOT NULL;
+IF COL_LENGTH(N'dbo.Notifications', N'Title') IS NULL
+    ALTER TABLE [dbo].[Notifications] ADD [Title] NVARCHAR(255) NOT NULL;
+IF COL_LENGTH(N'dbo.Notifications', N'Link') IS NULL
+    ALTER TABLE [dbo].[Notifications] ADD [Link] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.Notifications', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[Notifications] ADD [CreatedAt] DATETIME NULL CONSTRAINT [DF_Notifications_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.Notifications', N'IsRead') IS NULL
+    ALTER TABLE [dbo].[Notifications] ADD [IsRead] BIT NOT NULL CONSTRAINT [DF_Notifications_IsRead] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Notifications', N'ReadAt') IS NULL
+    ALTER TABLE [dbo].[Notifications] ADD [ReadAt] DATETIME NULL;
+IF COL_LENGTH(N'dbo.Notifications', N'Emailed') IS NULL
+    ALTER TABLE [dbo].[Notifications] ADD [Emailed] BIT NOT NULL CONSTRAINT [DF_Notifications_Emailed] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Notifications', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[Notifications] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.UserSessions', N'SessionID') IS NULL
     ALTER TABLE [dbo].[UserSessions] ADD [SessionID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.UserSessions', N'EmployeeID') IS NULL
@@ -5632,6 +5669,10 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_EmployeeID_ScreenKey_
     CREATE UNIQUE INDEX [UX_EmployeeID_ScreenKey_ViewName] ON [dbo].[SavedViews] ([EmployeeID], [ScreenKey], [ViewName]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_EmployeeID_DocKind_DocKey' AND object_id = OBJECT_ID(N'dbo.DocumentDrafts'))
     CREATE UNIQUE INDEX [UX_EmployeeID_DocKind_DocKey] ON [dbo].[DocumentDrafts] ([EmployeeID], [DocKind], [DocKey]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_EmployeeID_SourceKey' AND object_id = OBJECT_ID(N'dbo.Notifications'))
+    CREATE UNIQUE INDEX [UX_EmployeeID_SourceKey] ON [dbo].[Notifications] ([EmployeeID], [SourceKey]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_EmployeeID_IsRead' AND object_id = OBJECT_ID(N'dbo.Notifications'))
+    CREATE INDEX [IX_EmployeeID_IsRead] ON [dbo].[Notifications] ([EmployeeID], [IsRead]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_SessionKey' AND object_id = OBJECT_ID(N'dbo.UserSessions'))
     CREATE UNIQUE INDEX [UX_SessionKey] ON [dbo].[UserSessions] ([SessionKey]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_MachineID' AND object_id = OBJECT_ID(N'dbo.Activations'))
@@ -8013,6 +8054,8 @@ IF OBJECT_ID(N'dbo.FK_DocumentDrafts_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[DocumentDrafts] DROP CONSTRAINT [FK_DocumentDrafts_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_FiscalYearClosings_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[FiscalYearClosings] DROP CONSTRAINT [FK_FiscalYearClosings_EmployeeID];
+IF OBJECT_ID(N'dbo.FK_Notifications_EmployeeID', N'F') IS NOT NULL
+    ALTER TABLE [dbo].[Notifications] DROP CONSTRAINT [FK_Notifications_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_PeriodClosings_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[PeriodClosings] DROP CONSTRAINT [FK_PeriodClosings_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_PurchaseOrders_EmployeeID', N'F') IS NOT NULL
@@ -8070,5 +8113,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (102 tables, 1296 fields, 157 indexes, 231 relationships, 463 seed rows).';
+PRINT N'RetailStore schema: done (103 tables, 1306 fields, 159 indexes, 231 relationships, 463 seed rows).';
 GO

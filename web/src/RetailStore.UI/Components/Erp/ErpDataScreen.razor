@@ -108,6 +108,16 @@ else if (ready)
             lookups[f.Name] = await Service.LookupAsync(f.Lookup!, L.English);
         }
         ready = true;
+        // a record asked for by the link (the global search, a notification, docs/94): ?open=<key>
+        var query = System.Web.HttpUtility.ParseQueryString(new Uri(Nav.Uri).Query);
+        if (int.TryParse(query["open"], out int key) && key > 0)
+        {
+            await Open(key);
+        }
+        else if (query["new"] == "1" && canAdd)
+        {
+            await NewRecord();
+        }
     }
 
     private Task<ListResult<ErpRow>> LoadPage(ListQuery q) => Lists.PageAsync(Spec, q, EmployeeId, L.English);

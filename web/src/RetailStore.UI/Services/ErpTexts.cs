@@ -41,4 +41,16 @@ public static class ErpTexts
     public const string Paid = "مدفوعة";
     public const string PartlyPaid = "مدفوعة جزئياً";
     public const string Unpaid = "غير مدفوعة";
+
+    // docs/94: the dashboard and the notification centre
+    public const string NoShortage = "لا توجد نواقص";
+    public const string NoInvoicesYet = "لا توجد فواتير";
+    public const string NoPendingOrders = "لا توجد طلبيات معلقة";
+    public const string NoTransfersIn = "لا توجد تحويلات بانتظارك";
+    public const string NoRejected = "لا توجد فواتير مرفوضة";
+    public const string LayoutSaved = "حُفظت لوحتك.";
+    public const string LayoutReset = "رجعت اللوحة إلى ترتيبها الافتراضي.";
+    public const string NothingNew = "لا جديد.";
+    public const string PrefSaved = "حُفظ التفضيل.";
+    public const string BadEmail = "البريد الإلكتروني غير صحيح.";
 }

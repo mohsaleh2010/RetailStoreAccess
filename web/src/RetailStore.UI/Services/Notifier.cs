@@ -35,6 +35,23 @@ public sealed class Notifier(ISnackbar snackbar, UiLanguage l, IDialogService di
         }, ListRules.UndoSeconds * 1000);
     }
 
+    /// <summary>A new notification (docs/94): its title already in the user's language, with "فتح" when it has a page.</summary>
+    public void Notice(string shownTitle, Func<Task>? open)
+    {
+        snackbar.Add(shownTitle, Severity.Info, o =>
+        {
+            o.VisibleStateDuration = 8000;
+            o.ShowCloseIcon = true;
+            o.CloseAfterNavigation = false;
+            if (open is not null)
+            {
+                o.Action = l.T("فتح");
+                o.ActionColor = Color.Inherit;
+                o.OnClick = async _ => await open();
+            }
+        });
+    }
+
     /// <summary>A kind of DataScreen message ("error", "warning", "success", else info).</summary>
     public void Show(string message, string kind)
     {

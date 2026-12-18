@@ -1,0 +1,174 @@
+@page "/account/notifications"
+@attribute [Authorize]
+@using RetailStore.Domain.Notifications
+@using RetailStore.UI.Components
+@inject NotificationService Notifications
+@inject PreferenceService Prefs
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* The notification centre of the user (docs/94, docs/89 4.6 and 4.7 item 1): his notifications read and unread, and where each kind
+   reaches him (in the program, and by e-mail too, or not at all). A kind is offered only when the screen of its subject is open
+   to him. *@
+<PageTitle>@L.T("الإشعارات")</PageTitle>
+
+<section class="screen">
+    <header class="screen-head">
+        <div>
+            <h1>@L.T("الإشعارات")</h1>
+            <p class="subtitle">@L.T("ما يحتاج انتباهك في البرنامج، وتفضيلات وصوله")</p>
+        </div>
+        <div class="rs-row">
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Refresh" OnClick="RefreshNow">@L.T("تحديث")</MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.DoneAll" OnClick="ReadAll" Disabled="@(unread == 0)">@L.T("تحديد الكل كمقروء")</MudButton>
+        </div>
+    </header>
+
+    <MudTabs Elevation="0" Rounded="true" ApplyEffectsToContainer="true" TabPanelsClass="rs-tab-panel" @bind-ActivePanelIndex="tab">
+        <MudTabPanel Text="@(L.T("الكل"))">
+            @List(false)
+        </MudTabPanel>
+        <MudTabPanel Text="@(L.T("غير المقروء") + (unread > 0 ? " (" + unread + ")" : ""))">
+            @List(true)
+        </MudTabPanel>
+        <MudTabPanel Text="@L.T("التفضيلات")">
+            <p class="rs-muted">@L.T("اختر أين يصلك كل نوع من الإشعارات. لا يظهر إلا ما تملك صلاحية شاشته.")</p>
+            <MudSimpleTable Dense="true" Class="list rs-prefs">
+                <thead><tr><th>@L.T("النوع")</th><th>@L.T("الوصول")</th></tr></thead>
+                <tbody>
+                    @foreach (var k in kinds)
+                    {
+                        <tr>
+                            <td><MudIcon Icon="@NotificationIcons.For(k.Key)" Size="Size.Small" /> @L.T(k.Caption)</td>
+                            <td>
+                                <MudToggleGroup T="string" Value="@channels.GetValueOrDefault(k.Key, NotificationRules.ChannelApp)"
+                                                ValueChanged="v => SaveChannel(k.Key, v)" Size="Size.Small" Color="Color.Primary" Outlined="true" CheckMark="false">
+                                    <MudToggleItem Value="@NotificationRules.ChannelApp" Text="@L.T("داخل البرنامج")" />
+                                    <MudToggleItem Value="@NotificationRules.ChannelBoth" Text="@L.T("والبريد أيضًا")" Disabled="@(!mailReady)" />
+                                    <MudToggleItem Value="@NotificationRules.ChannelOff" Text="@L.T("لا يصلني")" />
+                                </MudToggleGroup>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+            @if (kinds.Count == 0)
+            {
+                <p class="rs-empty">@L.T("لا توجد إشعارات تخص صلاحياتك.")</p>
+            }
+            <div class="rs-row rs-email">
+                <MudTextField T="string" @bind-Value="email" Label="@L.T("البريد الإلكتروني للإشعارات")" InputType="InputType.Email"
+                              Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="@(!mailReady)" dir="ltr"
+                              HelperText="@(mailReady ? "" : L.T("إرسال البريد غير مُعد على الموقع (Notifications:Smtp)."))" />
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveEmail" Disabled="@(!mailReady)">@L.T("حفظ")</MudButton>
+            </div>
+        </MudTabPanel>
+    </MudTabs>
+</section>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private int employeeId, unread, tab;
+    private List<NotificationRow> rows = [];
+    private List<NotificationKind> kinds = [];
+    private Dictionary<string, string> channels = [];
+    private string email = "";
+    private bool mailReady;
+
+    protected override async Task OnInitializedAsync()
+    {
+        employeeId = UserInfo.EmployeeId(AuthState is null ? null : (await AuthState).User);
+        await Notifications.RefreshAsync(employeeId, DateTime.Now);
+        await LoadAsync();
+        var (k, p) = await Notifications.PrefsAsync(employeeId);
+        kinds = k;
+        channels = p.Channels.ToDictionary();
+        email = p.Email;
+        mailReady = p.MailReady;
+    }
+
+    private async Task LoadAsync()
+    {
+        rows = await Notifications.ListAsync(employeeId, false, 0, 200);
+        unread = rows.Count(r => !r.IsRead);
+    }
+
+    private RenderFragment List(bool unreadOnly) => __builder =>
+    {
+        var list = rows.Where(r => !unreadOnly || !r.IsRead).ToList();
+        if (list.Count == 0)
+        {
+            <p class="rs-empty">@(unreadOnly ? L.T("لا توجد إشعارات غير مقروءة") : L.T("لا توجد إشعارات"))</p>
+            return;
+        }
+        <ul class="rs-notifications" role="list">
+            @foreach (var n in list)
+            {
+                <li class="@(n.IsRead ? "" : "unread")">
+                    <MudIcon Icon="@NotificationIcons.For(n.Kind)" />
+                    <div class="rs-notification-text">
+                        @if (n.Link is not null)
+                        {
+                            <a href="@(n.Link.Length == 0 ? "/" : n.Link)" @onclick="() => MarkAsync(n, true)">@NotificationRules.Show(n.Title, L.T)</a>
+                        }
+                        else
+                        {
+                            <span>@NotificationRules.Show(n.Title, L.T)</span>
+                        }
+                        <small>@L.T(NotificationRules.Kind(n.Kind)?.Caption ?? "") · <span dir="ltr">@n.CreatedAt.ToString("yyyy-MM-dd HH:mm")</span></small>
+                    </div>
+                    <MudIconButton Icon="@(n.IsRead ? Icons.Material.Outlined.MarkEmailUnread : Icons.Material.Outlined.MarkEmailRead)" Size="Size.Small"
+                                   OnClick="() => MarkAsync(n, !n.IsRead)"
+                                   aria-label="@(n.IsRead ? L.T("تحديد كغير مقروء") : L.T("تحديد كمقروء"))"
+                                   title="@(n.IsRead ? L.T("تحديد كغير مقروء") : L.T("تحديد كمقروء"))" />
+                </li>
+            }
+        </ul>
+    };
+
+    private async Task MarkAsync(NotificationRow n, bool read)
+    {
+        await Notifications.MarkReadAsync(employeeId, n.Id, read);
+        await LoadAsync();
+    }
+
+    private async Task ReadAll()
+    {
+        await Notifications.MarkAllReadAsync(employeeId);
+        await LoadAsync();
+    }
+
+    private async Task RefreshNow()
+    {
+        int added = await Notifications.RefreshAsync(employeeId, DateTime.Now);
+        await LoadAsync();
+        if (added == 0)
+        {
+            Notify.Info(ErpTexts.NothingNew);
+        }
+    }
+
+    private async Task SaveChannel(string kind, string value)
+    {
+        string msg = await Prefs.SetAsync(employeeId, NotificationRules.KeyOf(kind), value);
+        if (msg.Length > 0)
+        {
+            Notify.Error(msg);
+            return;
+        }
+        channels[kind] = value;
+        Notify.Success(ErpTexts.PrefSaved);
+    }
+
+    private async Task SaveEmail()
+    {
+        string msg = await Prefs.SetAsync(employeeId, NotificationRules.KeyEmail, email);
+        if (msg.Length > 0)
+        {
+            Notify.Error(ErpTexts.BadEmail);
+            return;
+        }
+        Notify.Success(ErpTexts.PrefSaved);
+    }
+}

@@ -323,7 +323,10 @@ class ApiTests(unittest.TestCase):
         """Each mapped operation of the secured group names its permission (.Needs), except the user's own ones."""
         own = {"/auth/token", "/auth/password", "/me", "/profile", "/dashboard",
                "/me/sessions", "/me/sessions/{id:int}", "/me/logins", "/me/two-factor",     # docs/92: the user's own account
-               "/me/views/{screen}", "/me/views/{id:int}", "/me/drafts", "/me/drafts/{kind}/{key}"}   # docs/93: his views and drafts
+               "/me/views/{screen}", "/me/views/{id:int}", "/me/drafts", "/me/drafts/{kind}/{key}",  # docs/93: his views and drafts
+               "/me/notifications", "/me/notifications/count", "/me/notifications/{id:int}/read",   # docs/94: his notifications,
+               "/me/notifications/read-all", "/me/notification-prefs", "/me/search",                 # search, dashboard and
+               "/me/dashboard", "/me/recent"}                                                        # recent pages
         names = sorted(f for f in os.listdir(os.path.join(ROOT, self.API)) if f.endswith("Api.cs") or f == "ApiEndpoints.cs")
         self.assertTrue({"ApiEndpoints.cs", "RepApi.cs", "SalesApi.cs", "PurchaseApi.cs", "StockApi.cs",
                 "TreasuryApi.cs"} <= set(names))

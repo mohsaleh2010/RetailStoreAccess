@@ -1,0 +1,140 @@
+@* The bell of the top bar (docs/89 4.1, 4.7 item 1, docs/94): the number of unread notifications, the latest of them in a list,
+   and a new one shown at once (NotificationBus over the open Blazor connection) without reloading the page. *@
+@implements IDisposable
+@using RetailStore.Domain.Notifications
+@inject NotificationService Notifications
+@inject NotificationBus Bus
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+<div class="rs-bell">
+    <MudBadge Content="@BadgeText" Visible="@(unread > 0)" Color="Color.Error" Overlap="true" Bordered="true" Class="rs-bell-badge">
+        <MudIconButton Icon="@(unread > 0 ? Icons.Material.Filled.Notifications : Icons.Material.Outlined.Notifications)" Color="Color.Inherit"
+                       OnClick="Toggle" aria-haspopup="true" aria-expanded="@(open ? "true" : "false")"
+                       aria-label="@(L.T("الإشعارات") + (unread > 0 ? " (" + unread + ")" : ""))" title="@L.T("الإشعارات")" />
+    </MudBadge>
+    <MudPopover Open="@open" AnchorOrigin="Origin.BottomCenter" TransformOrigin="Origin.TopCenter" Class="rs-bell-pop" Fixed="true">
+        <div class="rs-bell-head">
+            <strong>@L.T("الإشعارات")</strong>
+            <MudSpacer />
+            @if (unread > 0)
+            {
+                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="ReadAll">@L.T("تحديد الكل كمقروء")</MudButton>
+            }
+            <MudIconButton Icon="@Icons.Material.Outlined.Close" Size="Size.Small" OnClick="() => open = false" aria-label="@L.T("إغلاق")" />
+        </div>
+        @if (rows.Count == 0)
+        {
+            <p class="rs-empty rs-bell-empty">@L.T("لا توجد إشعارات")</p>
+        }
+        else
+        {
+            <ul class="rs-bell-list" role="list">
+                @foreach (var n in rows)
+                {
+                    <li class="@(n.IsRead ? "" : "unread")">
+                        <button type="button" class="rs-bell-item" @onclick="() => OpenAsync(n)">
+                            <MudIcon Icon="@NotificationIcons.For(n.Kind)" Size="Size.Small" />
+                            <span class="rs-bell-text">
+                                <span>@NotificationRules.Show(n.Title, L.T)</span>
+                                <small dir="ltr">@n.CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
+                            </span>
+                            @if (!n.IsRead)
+                            {
+                                <span class="rs-dot" aria-label="@L.T("غير مقروء")"></span>
+                            }
+                        </button>
+                    </li>
+                }
+            </ul>
+        }
+        <div class="rs-bell-foot">
+            <MudButton Href="account/notifications" Variant="Variant.Text" Size="Size.Small" OnClick="() => open = false">@L.T("كل الإشعارات والتفضيلات")</MudButton>
+        </div>
+    </MudPopover>
+    <MudOverlay Visible="@open" OnClick="() => open = false" AutoClose="true" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public int EmployeeId { get; set; }
+
+    private int unread, lastSeenId;
+    private bool open;
+    private List<NotificationRow> rows = [];
+
+    private string BadgeText => unread > 99 ? "99+" : unread.ToString();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Bus.Arrived += OnArrived;
+        if (EmployeeId <= 0)
+        {
+            return;
+        }
+        await Notifications.RefreshAsync(EmployeeId, DateTime.Now);      // the user opened the program: what is new for him now
+        await LoadAsync(false);
+    }
+
+    private async Task LoadAsync(bool announce)
+    {
+        unread = await Notifications.UnreadCountAsync(EmployeeId);
+        rows = await Notifications.ListAsync(EmployeeId, false, 0, 8);
+        int newest = rows.Count > 0 ? rows.Max(r => r.Id) : 0;
+        if (announce && newest > lastSeenId)
+        {
+            foreach (var n in rows.Where(r => r.Id > lastSeenId && !r.IsRead).Take(3))
+            {
+                var row = n;
+                Notify.Notice(NotificationRules.Show(row.Title, L.T), string.IsNullOrEmpty(row.Link) ? null : () => OpenAsync(row));
+            }
+        }
+        lastSeenId = Math.Max(lastSeenId, newest);
+    }
+
+    private void OnArrived(int employeeId)
+    {
+        if (employeeId == EmployeeId)
+        {
+            _ = InvokeAsync(async () =>
+            {
+                await LoadAsync(true);
+                StateHasChanged();
+            });
+        }
+    }
+
+    private async Task Toggle()
+    {
+        open = !open;
+        if (open)
+        {
+            await LoadAsync(false);
+        }
+    }
+
+    private async Task OpenAsync(NotificationRow n)
+    {
+        open = false;
+        if (!n.IsRead)
+        {
+            await Notifications.MarkReadAsync(EmployeeId, n.Id);
+        }
+        if (n.Link is not null)
+        {
+            Nav.NavigateTo(n.Link.Length == 0 ? "" : n.Link);
+        }
+        else
+        {
+            Nav.NavigateTo("account/notifications");
+        }
+    }
+
+    private async Task ReadAll()
+    {
+        await Notifications.MarkAllReadAsync(EmployeeId);
+        await LoadAsync(false);
+    }
+
+    public void Dispose() => Bus.Arrived -= OnArrived;
+}

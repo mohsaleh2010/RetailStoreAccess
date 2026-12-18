@@ -1,0 +1,184 @@
+@* The global search (Ctrl+K, docs/89 4.1 and 4.7 item 5, docs/94): commands (a new sales invoice ...) and screens the user may open,
+   products (by barcode too), customers, suppliers, invoices and vouchers; empty, it shows the pages opened last. The arrows
+   choose, Enter opens, Escape closes. *@
+@implements IDisposable
+@using RetailStore.Domain.Search
+@inject SearchService Search
+@inject ShortcutHub Hub
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject UiLanguage L
+
+<MudIconButton Icon="@Icons.Material.Outlined.Search" Color="Color.Inherit" OnClick="Show" Class="rs-search-btn"
+               aria-label="@L.T("البحث العام والأوامر")" title="@(L.T("البحث العام والأوامر") + " (Ctrl+K)")" />
+
+@* the input keeps no value="@text": a render after a slow search would put back an older text and lose what was typed since;
+   the dialog content is created again at each opening, so the input starts empty *@
+<MudDialog @bind-Visible="visible" Options="options" Class="rs-palette" aria-label="@L.T("البحث العام والأوامر")">
+    <DialogContent>
+        <div class="rs-palette-box" role="combobox" aria-expanded="@(hits.Count > 0 ? "true" : "false")" aria-owns="rs-palette-list" aria-haspopup="listbox">
+            <MudIcon Icon="@Icons.Material.Outlined.Search" />
+            <input id="rs-palette-input" class="rs-palette-input" type="search" autocomplete="off"
+                   placeholder="@L.T("ابحث عن صنف أو عميل أو فاتورة، أو اكتب أمرًا مثل: فاتورة جديدة")"
+                   aria-label="@L.T("البحث العام والأوامر")" aria-controls="rs-palette-list"
+                   aria-activedescendant="@(selected >= 0 && selected < hits.Count ? "rs-hit-" + selected : null)"
+                   @oninput="OnInput" @onkeydown="OnKey" />
+            <kbd class="rs-hide-sm">Esc</kbd>
+        </div>
+        @if (busy && hits.Count == 0)
+        {
+            <MudProgressLinear Indeterminate="true" Color="Color.Primary" Size="Size.Small" />
+        }
+        <div id="rs-palette-list" class="rs-palette-list" role="listbox" aria-label="@L.T("النتائج")">
+            @foreach (var g in hits.Select((h, n) => (Hit: h, Index: n)).GroupBy(x => x.Hit.Group)
+                                   .OrderBy(g => IndexOfGroup(g.Key)))
+            {
+                <div class="rs-palette-group" role="presentation">@L.T(g.Key)</div>
+                @foreach (var x in g)
+                {
+                    int n = x.Index;
+                    <div id="@("rs-hit-" + n)" role="option" aria-selected="@(n == selected ? "true" : "false")"
+                         class="@("rs-palette-hit" + (n == selected ? " selected" : ""))" @onclick="() => Go(x.Hit)"
+                         @onmouseenter="() => selected = n">
+                        <MudIcon Icon="@IconOf(x.Hit.Group)" Size="Size.Small" />
+                        <span class="rs-palette-title"><bdi>@TitleOf(x.Hit)</bdi></span>
+                        @if (x.Hit.Sub.Length > 0)
+                        {
+                            <span class="rs-palette-sub"><bdi>@SubOf(x.Hit)</bdi></span>
+                        }
+                    </div>
+                }
+            }
+            @if (!busy && text.Trim().Length >= SearchRules.MinLength && hits.Count == 0)
+            {
+                <p class="rs-empty">@L.T("لا توجد نتائج")</p>
+            }
+        </div>
+        <div class="rs-palette-foot rs-hide-sm">
+            <span><kbd>↑</kbd><kbd>↓</kbd> @L.T("للتنقل")</span>
+            <span><kbd>Enter</kbd> @L.T("للفتح")</span>
+            <span><kbd>Esc</kbd> @L.T("للإغلاق")</span>
+        </div>
+    </DialogContent>
+</MudDialog>
+
+@code {
+    /// <summary>The pages opened last (the frame keeps them): shown while nothing is typed.</summary>
+    [Parameter] public IReadOnlyList<(string Route, string Title)> Recent { get; set; } = [];
+    [Parameter] public int EmployeeId { get; set; }
+
+    private bool visible, busy;
+    private string text = "";
+    private int selected;
+    private List<SearchHit> hits = [];
+    private CancellationTokenSource? typing;
+    private readonly DialogOptions options = new()
+    {
+        MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true, Position = DialogPosition.TopCenter, NoHeader = true,
+    };
+
+    protected override void OnInitialized() => Hub.PaletteRequested += OnPalette;
+
+    private void OnPalette() => _ = InvokeAsync(Show);
+
+    private async Task Show()
+    {
+        text = "";
+        selected = 0;
+        hits = RecentHits();
+        visible = true;
+        StateHasChanged();
+        await Task.Delay(50);
+        try
+        {
+            await JS.InvokeVoidAsync("rsKeys.focus", "#rs-palette-input");
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private List<SearchHit> RecentHits() => Recent.Select(r => new SearchHit(SearchRules.Recent, r.Title, "", r.Route)).ToList();
+
+    private static int IndexOfGroup(string group) => SearchRules.GroupOrder.ToList().IndexOf(group) is var n and >= 0 ? n : 99;
+
+    private bool Translated(SearchHit h) => h.Group is SearchRules.Commands or SearchRules.Screens or SearchRules.Recent;
+
+    private string TitleOf(SearchHit h) => Translated(h) && h.Group != SearchRules.Recent ? L.T(h.Title) : h.Title;
+
+    private string SubOf(SearchHit h) => h.Group == SearchRules.Screens ? L.T(h.Sub) : h.Sub;
+
+    private static string IconOf(string group) => group switch
+    {
+        SearchRules.Commands => Icons.Material.Outlined.Bolt,
+        SearchRules.Screens => Icons.Material.Outlined.Dashboard,
+        SearchRules.Products => Icons.Material.Outlined.Inventory2,
+        SearchRules.Customers => Icons.Material.Outlined.Person,
+        SearchRules.Suppliers => Icons.Material.Outlined.LocalShipping,
+        SearchRules.SalesInvoices => Icons.Material.Outlined.Receipt,
+        SearchRules.PurchaseInvoices => Icons.Material.Outlined.ShoppingCart,
+        SearchRules.Vouchers => Icons.Material.Outlined.Payments,
+        _ => Icons.Material.Outlined.History,
+    };
+
+    private async Task OnInput(ChangeEventArgs e)
+    {
+        text = e.Value as string ?? "";
+        typing?.Cancel();
+        var cts = typing = new CancellationTokenSource();
+        if (text.Trim().Length < SearchRules.MinLength)
+        {
+            hits = text.Trim().Length == 0 ? RecentHits() : [];
+            selected = 0;
+            busy = false;
+            return;
+        }
+        busy = true;
+        try
+        {
+            await Task.Delay(250, cts.Token);                  // the search waits for the user to stop typing
+            var found = await Search.SearchAsync(EmployeeId, text, L.English);
+            if (!cts.IsCancellationRequested)
+            {
+                // the order of the groups is the order shown, so the arrows follow the screen
+                hits = found.OrderBy(h => IndexOfGroup(h.Group)).ToList();
+                selected = 0;
+                busy = false;
+            }
+        }
+        catch (TaskCanceledException)
+        {
+        }
+    }
+
+    private void OnKey(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowDown":
+                selected = hits.Count == 0 ? 0 : (selected + 1) % hits.Count;
+                break;
+            case "ArrowUp":
+                selected = hits.Count == 0 ? 0 : (selected - 1 + hits.Count) % hits.Count;
+                break;
+            case "Enter":
+                if (selected >= 0 && selected < hits.Count)
+                {
+                    Go(hits[selected]);
+                }
+                break;
+        }
+    }
+
+    private void Go(SearchHit hit)
+    {
+        visible = false;
+        Nav.NavigateTo(hit.Route);
+    }
+
+    public void Dispose()
+    {
+        Hub.PaletteRequested -= OnPalette;
+        typing?.Cancel();
+    }
+}

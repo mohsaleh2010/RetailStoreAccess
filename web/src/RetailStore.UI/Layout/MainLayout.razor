@@ -19,11 +19,16 @@
                            aria-label="@L.T("القائمة")" title="@L.T("القائمة")" aria-expanded="@(DrawerShown ? "true" : "false")" />
             <a class="rs-brand" href="">@storeName</a>
             <MudSpacer />
+            @if (employeeId > 0)
+            {
+                <GlobalSearch EmployeeId="employeeId" Recent="recentItems" />
+                <NotificationBell EmployeeId="employeeId" />
+            }
             <MudButton Href="@LanguageLink" Variant="Variant.Text" Color="Color.Inherit" Class="rs-lang"
                        StartIcon="@Icons.Material.Outlined.Translate" lang="@(L.English ? "ar" : "en")">@(L.English ? "العربية" : "English")</MudButton>
             <MudIconButton Icon="@(dark ? Icons.Material.Outlined.LightMode : Icons.Material.Outlined.DarkMode)" Color="Color.Inherit"
                            OnClick="ToggleDark" aria-label="@(dark ? L.T("الوضع الفاتح") : L.T("الوضع الداكن"))"
-                           title="@(dark ? L.T("الوضع الفاتح") : L.T("الوضع الداكن"))" />
+                           title="@(dark ? L.T("الوضع الفاتح") : L.T("الوضع الداكن"))" Class="rs-hide-sm" />
             <MudIconButton Icon="@Icons.Material.Outlined.Keyboard" Color="Color.Inherit" OnClick="() => Shortcuts.RunAsync(RetailStore.Domain.Lists.Shortcuts.Help)"
                            aria-label="@L.T("اختصارات لوحة المفاتيح")" title="@(L.T("اختصارات لوحة المفاتيح") + " (?)")" Class="rs-hide-sm" />
             <MudIconButton Icon="@Icons.Material.Outlined.Palette" Color="Color.Inherit" OnClick="() => appearanceOpen = true"
@@ -38,6 +43,7 @@
                         <ChildContent>
                             <MudMenuItem Icon="@Icons.Material.Outlined.Key" Href="account/change-password" ForceLoad="true">@L.T("تغيير كلمة المرور")</MudMenuItem>
                             <MudMenuItem Icon="@Icons.Material.Outlined.Security" Href="account/security">@L.T("أمان الحساب")</MudMenuItem>
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Notifications" Href="account/notifications">@L.T("الإشعارات")</MudMenuItem>
                             <MudMenuItem Icon="@Icons.Material.Outlined.Palette" OnClick="() => appearanceOpen = true">@L.T("المظهر")</MudMenuItem>
                             <MudDivider />
                             <form method="post" action="account/logout">
@@ -62,6 +68,16 @@
                         @foreach (var f in favoriteLinks)
                         {
                             <MudNavLink Href="@f.Route" Match="NavLinkMatch.Prefix">@L.T(f.Caption)</MudNavLink>
+                        }
+                    </MudNavGroup>
+                }
+                @if (recentItems.Count > 0)
+                {
+                    <MudNavGroup Title="@L.T("آخر ما فُتح")" Icon="@Icons.Material.Outlined.History" Expanded="@(recentOpen && !DrawerMiniShown)"
+                                 ExpandedChanged="v => OnSectionExpanded(RecentKey, v)">
+                        @foreach (var r in recentItems.Take(5))
+                        {
+                            <MudNavLink Href="@r.Route" Match="NavLinkMatch.All"><bdi>@r.Title</bdi></MudNavLink>
                         }
                     </MudNavGroup>
                 }
@@ -211,9 +227,11 @@
     private string appColor = "";
     private List<string> favorites = [];
     private List<NavLinkItem> favoriteLinks = [];
+    private List<string> recent = [];
+    private List<(string Route, string Title)> recentItems = [];
     private IReadOnlyList<NavSection> menu = [];
     private (NavSection Section, NavLinkItem Link)? here;
-    private bool atLink, dark, mobile, mobileOpen, appearanceOpen, canSetAppColor, favoritesOpen = true;
+    private bool atLink, dark, mobile, mobileOpen, appearanceOpen, canSetAppColor, favoritesOpen = true, recentOpen;
     private string? openSection;
     private string problem = "";
 
@@ -256,11 +274,14 @@
             look = a.Look;
             color = a.Color;
             favorites = a.Favorites.ToList();
+            var prefs = await Prefs.LoadAsync(employeeId);
+            recent = AppearanceRules.SplitRoutes(prefs.GetValueOrDefault(AppearanceRules.KeyRecent), AppearanceRules.MaxRecent);
             canSetAppColor = await Permissions.HasPermissionAsync(employeeId, "SETTINGS");
         }
         appColor = await Prefs.AppColorAsync();
         FillFavorites();
         Locate();
+        await RememberAsync();
         Nav.LocationChanged += OnLocationChanged;
         MenuChanges.Changed += ReloadMenuAsync;
     }
@@ -270,6 +291,7 @@
     {
         menu = await Permissions.MenuAsync(employeeId);
         FillFavorites();
+        FillRecent();
         await InvokeAsync(StateHasChanged);
     }
 
@@ -296,7 +318,11 @@
     {
         mobileOpen = false;                 // on a phone the menu closes when a link is chosen
         Locate();
-        InvokeAsync(StateHasChanged);
+        InvokeAsync(async () =>
+        {
+            await RememberAsync();
+            StateHasChanged();
+        });
     }
 
     /// <summary>The section and link of the page shown: the breadcrumbs and the open section of the menu.</summary>
@@ -315,7 +341,48 @@
             .OfType<NavLinkItem>().ToList();
     }
 
-    private const string FavoritesKey = "*";
+    private const string FavoritesKey = "*", RecentKey = "~";
+
+    /// <summary>The page opened goes first in the recent pages (docs/94): a page of the menu or a record under it, never the home page
+    /// or the account pages; kept in UserPreferences so it follows the user.</summary>
+    private async Task RememberAsync()
+    {
+        string path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/');
+        if (employeeId <= 0 || here is null || path.Length == 0)
+        {
+            FillRecent();
+            return;
+        }
+        var list = AppearanceRules.AddRecent(recent, path);
+        if (!list.SequenceEqual(recent, StringComparer.OrdinalIgnoreCase))
+        {
+            recent = list;
+            await Prefs.SetAsync(employeeId, AppearanceRules.KeyRecent, AppearanceRules.JoinRoutes(recent));
+        }
+        FillRecent();
+    }
+
+    /// <summary>The recent pages the user may still open, with their caption (the link, then the record: "Sales invoices › 12").</summary>
+    private void FillRecent()
+    {
+        var allowed = menu.SelectMany(s => s.Links).Select(l => l.Route).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        recentItems = [];
+        foreach (string r in recent)
+        {
+            if (NavTree.Find(r) is not { } at || !allowed.Contains(at.Link.Route))
+            {
+                continue;
+            }
+            string rest = r.Length > at.Link.Route.Length ? r[(at.Link.Route.Length + 1)..] : "";
+            string tail = string.Join(" › ", rest.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(part => part switch
+            {
+                "new" => L.T("جديد"),
+                "edit" => L.T("تعديل"),
+                _ => part,
+            }));
+            recentItems.Add((r, L.T(at.Link.Caption) + (tail.Length > 0 ? " › " + tail : "")));
+        }
+    }
 
     /// <summary>A section opened or closed; in the small menu (icons only) opening one opens the menu.</summary>
     private async Task OnSectionExpanded(string key, bool expanded)
@@ -324,11 +391,15 @@
         {
             favoritesOpen = expanded;
         }
+        if (key == RecentKey)
+        {
+            recentOpen = expanded;
+        }
         if (expanded && DrawerMiniShown)
         {
             await SaveAsync(AppearanceRules.KeyDrawer, AppearanceRules.DrawerOpen);
         }
-        if (key == FavoritesKey)
+        if (key is FavoritesKey or RecentKey)
         {
             return;
         }

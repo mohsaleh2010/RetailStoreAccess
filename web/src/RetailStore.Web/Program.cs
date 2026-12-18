@@ -67,6 +67,9 @@ builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider, SessionRevalidatingStateProvider>();
 builder.Services.AddRetailStoreUi();
 builder.Services.AddSingleton<RetailStore.Data.Services.ISecretProtector, DataProtectionSecretProtector>();
+// docs/94: the notifications e-mailed through Notifications:Smtp, and the scheduled task that brings them up to date
+builder.Services.AddSingleton<RetailStore.Data.Services.INotificationMailer, SmtpNotificationMailer>();
+builder.Services.AddHostedService<NotificationWorker>();
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();

@@ -23,6 +23,7 @@ public sealed class ApiHost(int loginsPerMinute = 1000) : WebApplicationFactory<
         builder.UseEnvironment("Development");
         builder.UseSetting("Api:JwtKey", "test-key-of-the-api-tokens-0123456789-abcdef");
         builder.UseSetting("Api:LoginsPerMinute", loginsPerMinute.ToString());
+        builder.UseSetting("Notifications:Minutes", "0");     // docs/94: no scheduled run while a test works
         builder.ConfigureServices(s =>
         {
             s.RemoveAll<IDbContextFactory<RetailDbContext>>();
@@ -437,7 +438,10 @@ public class ApiTests
                                          "/api/v1/dashboard", "/api/v1/me/sessions", "/api/v1/me/sessions/{id}",
                                          "/api/v1/me/logins", "/api/v1/me/two-factor",
                                          "/api/v1/me/views/{screen}", "/api/v1/me/views/{id}", "/api/v1/me/drafts",
-                                         "/api/v1/me/drafts/{kind}/{key}" };
+                                         "/api/v1/me/drafts/{kind}/{key}",
+                                         "/api/v1/me/notifications", "/api/v1/me/notifications/count", "/api/v1/me/notifications/{id}/read",
+                                         "/api/v1/me/notifications/read-all", "/api/v1/me/notification-prefs", "/api/v1/me/search",
+                                         "/api/v1/me/dashboard", "/api/v1/me/recent" };
         int operations = 0;
         foreach (var path in doc.GetProperty("paths").EnumerateObject())
         {
@@ -450,7 +454,7 @@ public class ApiTests
                 Assert.Equal(path.Name != "/api/v1/auth/token", op.Value.TryGetProperty("security", out _));
             }
         }
-        Assert.Equal(3 + 5 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2 + 19 + 7, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87, the users (docs/92), docs/93
+        Assert.Equal(3 + 5 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2 + 19 + 7 + 10, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87, the users (docs/92), docs/93, docs/94
         Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/api/docs")).StatusCode);
     }
 }
