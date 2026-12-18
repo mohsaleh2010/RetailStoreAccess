@@ -1,0 +1,286 @@
+@* A data screen on the pattern of docs/89 4.2 / 4.4 (docs/93), generated from its Access screen (gen_web.WEB_SCREENS): the list page
+   (ErpListPage over DataScreenListService: every simple field a column, the look-ups and yes/no fields as filters, active /
+   inactive tabs), the form in the side panel (DataForm) or, for a large record, its own page (FullPageRoute), the save, delete
+   and deactivation of modForms with their checks, questions, messages and audit (DataScreenService), the edit of a number in its
+   cell, and the undo of a deactivation for ListRules.UndoSeconds seconds. *@
+@typeparam T where T : class, new()
+@inject DataScreenService Service
+@inject DataScreenListService Lists
+@inject PermissionService Permissions
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@if (!allowed)
+{
+    <PageTitle>@L.T(Spec.Caption)</PageTitle>
+    <section class="screen">
+        <header class="screen-head"><h1>@L.T(Spec.Caption)</h1></header>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
+    </section>
+}
+else if (ready)
+{
+    <ErpListPage @ref="list" TRow="ErpRow" Title="@Spec.Caption" Subtitle="@Spec.Subtitle" ScreenKey="@Spec.Route" Columns="columns"
+                 DefaultColumns="Spec.DefaultColumns" Filters="filters" Load="LoadPage" LoadAll="LoadAll" Text="TextOf" Value="ValueOf"
+                 KeyOf="r => r.Key" RowClass="@(r => r.Active ? null : "inactive")" OnOpen="r => Open(r.Key)" CanNew="canAdd"
+                 OnNew="NewRecord" EditCell="@(canEdit ? SaveCell : null)" ExportName="@Spec.Route" EmptyText="@ErpTexts.NoRecords">
+        <RowMenu Context="row">
+            @if (canEdit && Spec.ActiveField is not null && row.Active)
+            {
+                <MudMenuItem Icon="@Icons.Material.Outlined.Block" OnClick="() => Deactivate(row.Key)">@L.T("إيقاف")</MudMenuItem>
+            }
+            @if (canDelete)
+            {
+                <MudMenuItem Icon="@Icons.Material.Outlined.Delete" OnClick="() => AskDelete(row.Key)">@L.T("حذف")</MudMenuItem>
+            }
+        </RowMenu>
+    </ErpListPage>
+
+    <SidePanel Open="@panelOpen" OpenChanged="v => panelOpen = v" Title="@(isNew ? L.T("جديد") + " - " + L.T(Spec.Caption) : L.T(Spec.Caption))">
+        @if (current is not null)
+        {
+            <form @onsubmit="() => Save(false)" @onsubmit:preventDefault>
+                <DataForm @ref="form" T="T" Spec="Spec" Record="current" Lookups="lookups" Hidden="hidden" Locked="state.LockedFields"
+                          ProblemField="@problemField" ProblemMessage="@problemMessage" ReadOnly="@(!(isNew ? canAdd : canEdit))" />
+                <div class="rs-row rs-panel-actions">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@busy">@L.T("حفظ")</MudButton>
+                    @if (canAdd)
+                    {
+                        <MudButton Variant="Variant.Outlined" OnClick="SaveAndNew" Disabled="@busy">@L.T("حفظ وجديد")</MudButton>
+                    }
+                    @if (!isNew && canDelete)
+                    {
+                        <MudSpacer />
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="() => AskDelete(currentKey)" Disabled="@busy">@L.T("حذف")</MudButton>
+                    }
+                </div>
+            </form>
+            @if (Extra is not null && !isNew && currentKey > 0)
+            {
+                <div class="screen-extra" @key="(currentKey, saves)">@Extra(currentKey)</div>
+            }
+        }
+    </SidePanel>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [Parameter, EditorRequired] public ScreenSpec<T> Spec { get; set; } = default!;
+    /// <summary>What a screen shows under the form of a saved record (frmUsers: the account and its security, docs/92).</summary>
+    [Parameter] public RenderFragment<int>? Extra { get; set; }
+    /// <summary>A large record opens its own page (route/{key}, route/new) instead of the side panel (docs/89 4.4).</summary>
+    [Parameter] public string? FullPageRoute { get; set; }
+
+    private ErpListPage<ErpRow>? list;
+    private DataForm<T>? form;
+    private ClaimsPrincipal? user;
+    private bool allowed, ready, canAdd, canEdit, canDelete, panelOpen, isNew, busy;
+    private string denied = "";
+    private List<ListColumn> columns = [];
+    private List<ListFilter> filters = [];
+    private IReadOnlySet<string> hidden = new HashSet<string>();
+    private readonly Dictionary<string, List<LookupItem>> lookups = [];
+    private T? current;
+    private int currentKey, saves;
+    private RecordState state = new(new HashSet<string>());
+    private string problemField = "", problemMessage = "";
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(EmployeeId, Spec.Name);
+        allowed = denied.Length == 0;
+        if (!allowed)
+        {
+            return;
+        }
+        canAdd = (await Permissions.ActionProblemAsync(EmployeeId, Spec.Name, ScreenAction.Add)).Length == 0;
+        canEdit = (await Permissions.ActionProblemAsync(EmployeeId, Spec.Name, ScreenAction.Edit)).Length == 0;
+        canDelete = (await Permissions.ActionProblemAsync(EmployeeId, Spec.Name, ScreenAction.Delete)).Length == 0;
+        hidden = await Service.HiddenFieldsAsync(Spec, EmployeeId);
+        columns = await Lists.ColumnsAsync(Spec, EmployeeId);
+        filters = await Lists.FiltersAsync(Spec, L.English);
+        foreach (var f in Spec.Fields.Where(f => f.Lookup is not null))
+        {
+            lookups[f.Name] = await Service.LookupAsync(f.Lookup!, L.English);
+        }
+        ready = true;
+    }
+
+    private Task<ListResult<ErpRow>> LoadPage(ListQuery q) => Lists.PageAsync(Spec, q, EmployeeId, L.English);
+
+    private async Task<IReadOnlyList<ErpRow>> LoadAll(ListQuery q) => await Lists.AllAsync(Spec, q, EmployeeId, L.English);
+
+    private static string TextOf(ErpRow r, string key) => r.Texts.GetValueOrDefault(key) ?? "";
+
+    private static object? ValueOf(ErpRow r, ListColumn c) => DataScreenListService.Cell(r, c);
+
+    private async Task Open(int key)
+    {
+        if (FullPageRoute is not null)
+        {
+            Nav.NavigateTo(FullPageRoute + "/" + key);
+            return;
+        }
+        current = await Service.LoadAsync(Spec, key);
+        if (current is null)
+        {
+            Notify.Error(ErpTexts.RecordNotFound);
+            return;
+        }
+        isNew = false;
+        currentKey = key;
+        problemField = problemMessage = "";
+        state = await Service.StateAsync(Spec, current, false);
+        panelOpen = true;
+    }
+
+    private async Task NewRecord()
+    {
+        if (FullPageRoute is not null)
+        {
+            Nav.NavigateTo(FullPageRoute + "/new");
+            return;
+        }
+        current = await Service.NewAsync(Spec);
+        isNew = true;
+        currentKey = 0;
+        problemField = problemMessage = "";
+        state = new(new HashSet<string>());
+        panelOpen = true;
+    }
+
+    private async Task<bool> Save(bool confirmed)
+    {
+        if (current is null || busy || (form is not null && !form.Valid()))
+        {
+            return false;
+        }
+        busy = true;
+        try
+        {
+            var r = await Service.SaveAsync(Spec, current, isNew, UserInfo.Acting(user), confirmed);
+            if (r.Status == SaveStatus.NeedsConfirmation)
+            {
+                busy = false;
+                return await Notify.ConfirmAsync(r.Message) && await Save(true);
+            }
+            problemField = r.Field;
+            problemMessage = r.Status == SaveStatus.Refused && r.Field.Length > 0 ? r.Message : "";
+            if (r.Status == SaveStatus.Refused)
+            {
+                Notify.Error(r.Message);
+                return false;
+            }
+            saves++;
+            Notify.Success(r.Message);
+            if (list is not null)
+            {
+                await list.Reload();
+            }
+            await Open(r.Key);
+            return true;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task SaveAndNew()
+    {
+        if (await Save(false))
+        {
+            await NewRecord();
+        }
+    }
+
+    private async Task<bool> SaveCell(ErpRow row, ListColumn col, string value)
+    {
+        var r = await Lists.SaveCellAsync(Spec, row.Key, col.Key, value, UserInfo.Acting(user));
+        if (r.Status == SaveStatus.NeedsConfirmation && await Notify.ConfirmAsync(r.Message))
+        {
+            r = await Lists.SaveCellAsync(Spec, row.Key, col.Key, value, UserInfo.Acting(user), confirmed: true);
+        }
+        if (r.Status == SaveStatus.Saved)
+        {
+            Notify.Success(r.Message);
+            return true;
+        }
+        if (r.Status == SaveStatus.Refused)
+        {
+            Notify.Error(r.Message);
+        }
+        return false;
+    }
+
+    private async Task Deactivate(int key)
+    {
+        var r = await Service.DeleteAsync(Spec, key, UserInfo.Acting(user), deactivate: true);
+        if (r.Status != SaveStatus.Saved)
+        {
+            Notify.Error(r.Message);
+            return;
+        }
+        await AfterDeactivate(key, r.Message);
+    }
+
+    private async Task AfterDeactivate(int key, string message)
+    {
+        if (list is not null)
+        {
+            await list.Reload();
+        }
+        Notify.WithUndo(message, UndoKind.MasterDeactivate, async () =>
+        {
+            var back = await Lists.ReactivateAsync(Spec, key, UserInfo.Acting(user));
+            Notify.Show(back.Message, back.Status == SaveStatus.Saved ? "success" : "error");
+            if (list is not null)
+            {
+                await InvokeAsync(list.Reload);
+            }
+        });
+    }
+
+    private async Task AskDelete(int key)
+    {
+        if (!await Notify.ConfirmAsync(ErpTexts.AskDelete, ErpTexts.Delete, ErpTexts.Cancel, danger: true))
+        {
+            return;
+        }
+        var r = await Service.DeleteAsync(Spec, key, UserInfo.Acting(user));
+        if (r.Status == SaveStatus.NeedsConfirmation)
+        {
+            // used by earlier operations: Access offers to deactivate it instead
+            if (await Notify.ConfirmAsync(r.Message))
+            {
+                var d = await Service.DeleteAsync(Spec, key, UserInfo.Acting(user), deactivate: true);
+                if (d.Status == SaveStatus.Saved)
+                {
+                    panelOpen = false;
+                    await AfterDeactivate(key, d.Message);
+                }
+                else
+                {
+                    Notify.Error(d.Message);
+                }
+            }
+            return;
+        }
+        if (r.Status == SaveStatus.Refused)
+        {
+            Notify.Error(r.Message);
+            return;
+        }
+        panelOpen = false;
+        current = null;
+        Notify.Success(r.Message);
+        if (list is not null)
+        {
+            await list.Reload();
+        }
+    }
+}

@@ -1,0 +1,235 @@
+@* The lines of a document (docs/89 4.4 LineEditor, docs/93): a product found by its code, barcode or name (the suggestions show
+   the price and the stock), its unit, quantity, price and discount; Enter moves to the next field and from the last one back to
+   the product search; a product chosen again in the same unit adds to its line, as the cart of Access does. The lines are the
+   page's (it posts them through its service with every check of Access). *@
+@inject UiLanguage L
+@inject IJSRuntime JS
+
+<div class="rs-lines" role="group" aria-label="@L.T("البنود")">
+    <div class="rs-line-search">
+        <MudAutocomplete T="SaleProduct" @ref="search" Value="@pick" ValueChanged="Picked" SearchFunc="Find" DebounceInterval="250"
+                         ToStringFunc="@(p => p is null ? "" : p.ProductCode + " - " + p.ProductName)" Label="@L.T("الصنف: الكود أو الباركود أو الاسم")"
+                         Variant="Variant.Outlined" Margin="Margin.Dense" ResetValueOnEmptyText="true" CoerceText="false" MaxItems="20"
+                         AdornmentIcon="@Icons.Material.Outlined.QrCodeScanner" Adornment="Adornment.Start" InputId="@SearchId"
+                         Disabled="@ReadOnly" SelectValueOnTab="true">
+            <ItemTemplate Context="p">
+                <div class="rs-suggest">
+                    <span class="num">@p.ProductCode</span>
+                    <span>@p.ProductName</span>
+                    <span class="rs-muted">@p.UnitName</span>
+                    <span class="num">@ErpFormat.Number(p.Price, ColumnKind.Money)</span>
+                    @if (p.TrackStock)
+                    {
+                        <span class="num @(p.Available <= 0 ? "rs-low" : "rs-muted")">@L.T("الرصيد") @ErpFormat.Number(p.Available, ColumnKind.Quantity)</span>
+                    }
+                </div>
+            </ItemTemplate>
+            <NoItemsTemplate>
+                <span class="rs-muted">@L.T("لا يوجد صنف بهذا الكود أو الاسم")</span>
+            </NoItemsTemplate>
+        </MudAutocomplete>
+    </div>
+
+    <MudSimpleTable Dense="true" Class="list rs-line-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>@L.T("الصنف")</th>
+                <th>@L.T("الوحدة")</th>
+                <th class="num">@L.T("الكمية")</th>
+                <th class="num">@L.T("السعر")</th>
+                @if (ShowDiscount)
+                {
+                    <th class="num">@L.T("الخصم")</th>
+                }
+                <th class="num">@L.T("الإجمالي")</th>
+                <th><span class="rs-sr">@L.T("حذف")</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Lines.Count; i++)
+            {
+                var line = Lines[i];
+                int row = i;
+                <tr @key="line">
+                    <td class="num">@(row + 1)</td>
+                    <td>
+                        <div>@line.ProductName</div>
+                        <small class="rs-muted num">@line.ProductCode</small>
+                        @if (line.TrackStock && line.Quantity * line.Factor > line.Available)
+                        {
+                            <small class="rs-low">@L.T("أكثر من الرصيد") (@ErpFormat.Number(line.Available, ColumnKind.Quantity))</small>
+                        }
+                    </td>
+                    <td>
+                        <select id="@Cell(row, 0)" class="rs-cell-input" aria-label="@L.T("الوحدة")" disabled="@ReadOnly"
+                                @onchange="e => UnitChanged(line, e.Value?.ToString())" @onkeydown="e => Key(e, row, 0)">
+                            @foreach (var u in line.Units)
+                            {
+                                <option value="@u.UnitID" selected="@(u.UnitID == line.UnitID)">@u.UnitName</option>
+                            }
+                        </select>
+                    </td>
+                    <td class="num">
+                        <input id="@Cell(row, 1)" class="rs-cell-input num" type="number" step="any" min="0" value="@Plain(line.Quantity)"
+                               aria-label="@L.T("الكمية")" disabled="@ReadOnly" @onchange="e => Number(line, 1, e.Value)" @onkeydown="e => Key(e, row, 1)" />
+                    </td>
+                    <td class="num">
+                        <input id="@Cell(row, 2)" class="rs-cell-input num" type="number" step="any" min="0" value="@Plain(line.UnitPrice)"
+                               aria-label="@L.T("السعر")" disabled="@(ReadOnly || !CanChangePrice)" @onchange="e => Number(line, 2, e.Value)"
+                               @onkeydown="e => Key(e, row, 2)" />
+                    </td>
+                    @if (ShowDiscount)
+                    {
+                        <td class="num">
+                            <input id="@Cell(row, 3)" class="rs-cell-input num" type="number" step="any" min="0" value="@Plain(line.Discount)"
+                                   aria-label="@L.T("الخصم")" disabled="@ReadOnly" @onchange="e => Number(line, 3, e.Value)" @onkeydown="e => Key(e, row, 3)" />
+                        </td>
+                    }
+                    <td class="num">@ErpFormat.Number(line.Total, ColumnKind.Money)</td>
+                    <td>
+                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" Disabled="@ReadOnly"
+                                       OnClick="() => Remove(line)" aria-label="@(L.T("حذف البند") + " " + (row + 1))" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="@(ShowDiscount ? 6 : 5)">@L.T("الإجمالي") (<span class="num">@Lines.Count</span>)</td>
+                <td class="num">@ErpFormat.Number(Lines.Sum(l => l.Total), ColumnKind.Money)</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </MudSimpleTable>
+    @if (Lines.Count == 0)
+    {
+        <p class="empty">@L.T("ابحث عن صنف بالكود أو الباركود أو الاسم لإضافة أول بند")</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public List<EditorLine> Lines { get; set; } = [];
+    /// <summary>The products of a text (SalesService.FindProductsAsync: a barcode gives its unit and price).</summary>
+    [Parameter, EditorRequired] public Func<string, Task<IReadOnlyList<SaleProduct>>> FindProducts { get; set; } = default!;
+    /// <summary>The units of a product (SalesService.UnitsAsync) and the price of a unit.</summary>
+    [Parameter, EditorRequired] public Func<int, Task<IReadOnlyList<UnitChoice>>> UnitsOf { get; set; } = default!;
+    [Parameter] public Func<int, int, Task<decimal>>? PriceOf { get; set; }
+    [Parameter] public bool ShowDiscount { get; set; } = true;
+    [Parameter] public bool CanChangePrice { get; set; } = true;
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private static int counter;
+    private readonly string uid = "le" + Interlocked.Increment(ref counter);
+    private string SearchId => uid + "-search";
+    private MudAutocomplete<SaleProduct>? search;
+    private SaleProduct? pick;
+
+    private int Columns => ShowDiscount ? 4 : 3;
+    private string Cell(int row, int col) => uid + "-" + row + "-" + col;
+
+    private static string Plain(decimal v) => v.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+
+    private async Task<IEnumerable<SaleProduct>> Find(string? text, CancellationToken token) =>
+        string.IsNullOrWhiteSpace(text) ? [] : await FindProducts(text.Trim());
+
+    private async Task Picked(SaleProduct? p)
+    {
+        if (p is null)
+        {
+            return;
+        }
+        int unit = p.UnitID ?? 0;
+        var same = Lines.FirstOrDefault(l => l.ProductID == p.ProductID && l.UnitID == unit && l.UnitPrice == p.Price);
+        int row;
+        if (same is not null)
+        {
+            same.Quantity += 1;
+            row = Lines.IndexOf(same);
+        }
+        else
+        {
+            var units = await UnitsOf(p.ProductID);
+            if (unit == 0 && units.Count > 0)
+            {
+                unit = units[0].UnitID;
+            }
+            Lines.Add(new EditorLine
+            {
+                ProductID = p.ProductID, ProductCode = p.ProductCode, ProductName = p.ProductName, UnitID = unit,
+                Factor = units.FirstOrDefault(u => u.UnitID == unit)?.Factor ?? 1, Units = units, Quantity = 1, UnitPrice = p.Price,
+                Available = p.Available, TrackStock = p.TrackStock,
+            });
+            row = Lines.Count - 1;
+        }
+        pick = null;
+        if (search is not null)
+        {
+            await search.ClearAsync();
+        }
+        await Changed.InvokeAsync();
+        await Focus(Cell(row, 1));
+    }
+
+    private async Task UnitChanged(EditorLine line, string? value)
+    {
+        if (!int.TryParse(value, out int unit))
+        {
+            return;
+        }
+        line.UnitID = unit;
+        line.Factor = line.Units.FirstOrDefault(u => u.UnitID == unit)?.Factor ?? 1;
+        if (PriceOf is not null)
+        {
+            line.UnitPrice = await PriceOf(line.ProductID, unit);
+        }
+        await Changed.InvokeAsync();
+    }
+
+    private async Task Number(EditorLine line, int col, object? value)
+    {
+        if (!decimal.TryParse(value?.ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var d) || d < 0)
+        {
+            return;
+        }
+        switch (col)
+        {
+            case 1: line.Quantity = d; break;
+            case 2: line.UnitPrice = d; break;
+            default: line.Discount = d; break;
+        }
+        await Changed.InvokeAsync();
+    }
+
+    private async Task Remove(EditorLine line)
+    {
+        Lines.Remove(line);
+        await Changed.InvokeAsync();
+    }
+
+    /// <summary>Enter: the next field of the line, then the product search for the next line.</summary>
+    private Task Key(KeyboardEventArgs e, int row, int col)
+    {
+        if (e.Key != "Enter")
+        {
+            return Task.CompletedTask;
+        }
+        return col + 1 < Columns ? Focus(Cell(row, col + 1)) : Focus(SearchId);
+    }
+
+    private async Task Focus(string id)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("rsKeys.focus", "#" + id);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    /// <summary>The lines as the services take them (CartLine: the price and discount of the line in its unit).</summary>
+    public static List<CartLine> ToCart(IEnumerable<EditorLine> lines) =>
+        lines.Select(l => new CartLine(l.ProductID, l.Quantity, l.UnitPrice, l.Discount, l.UnitID == 0 ? null : l.UnitID)).ToList();
+}

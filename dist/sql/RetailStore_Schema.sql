@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  100 tables, 1282 fields, 155 indexes, 231 relationships, 463 seed rows
+  102 tables, 1296 fields, 157 indexes, 231 relationships, 463 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -216,6 +216,30 @@ IF OBJECT_ID(N'dbo.UserPreferences', N'U') IS NULL
         [UpdatedAt] DATETIME NULL CONSTRAINT [DF_UserPreferences_UpdatedAt] DEFAULT (GETDATE()),
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_UserPreferences] PRIMARY KEY ([EmployeeID], [PrefKey])
+    );
+IF OBJECT_ID(N'dbo.SavedViews', N'U') IS NULL
+    CREATE TABLE [dbo].[SavedViews] (
+        [ViewID] INT IDENTITY(1,1) NOT NULL,
+        [EmployeeID] INT NOT NULL,
+        [ScreenKey] NVARCHAR(50) NOT NULL,
+        [ViewName] NVARCHAR(50) NOT NULL,
+        [Content] NVARCHAR(MAX) NULL,
+        [IsShared] BIT NOT NULL CONSTRAINT [DF_SavedViews_IsShared] DEFAULT (0),
+        [CreatedAt] DATETIME NULL CONSTRAINT [DF_SavedViews_CreatedAt] DEFAULT (GETDATE()),
+        [UpdatedAt] DATETIME NULL CONSTRAINT [DF_SavedViews_UpdatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_SavedViews] PRIMARY KEY ([ViewID])
+    );
+IF OBJECT_ID(N'dbo.DocumentDrafts', N'U') IS NULL
+    CREATE TABLE [dbo].[DocumentDrafts] (
+        [DraftID] INT IDENTITY(1,1) NOT NULL,
+        [EmployeeID] INT NOT NULL,
+        [DocKind] NVARCHAR(30) NOT NULL,
+        [DocKey] NVARCHAR(30) NOT NULL CONSTRAINT [DF_DocumentDrafts_DocKey] DEFAULT (N'new'),
+        [Content] NVARCHAR(MAX) NULL,
+        [SavedAt] DATETIME NULL CONSTRAINT [DF_DocumentDrafts_SavedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_DocumentDrafts] PRIMARY KEY ([DraftID])
     );
 IF OBJECT_ID(N'dbo.UserSessions', N'U') IS NULL
     CREATE TABLE [dbo].[UserSessions] (
@@ -2126,6 +2150,38 @@ IF COL_LENGTH(N'dbo.UserPreferences', N'UpdatedAt') IS NULL
     ALTER TABLE [dbo].[UserPreferences] ADD [UpdatedAt] DATETIME NULL CONSTRAINT [DF_UserPreferences_UpdatedAt] DEFAULT (GETDATE());
 IF COL_LENGTH(N'dbo.UserPreferences', N'RowVer') IS NULL
     ALTER TABLE [dbo].[UserPreferences] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.SavedViews', N'ViewID') IS NULL
+    ALTER TABLE [dbo].[SavedViews] ADD [ViewID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.SavedViews', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[SavedViews] ADD [EmployeeID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.SavedViews', N'ScreenKey') IS NULL
+    ALTER TABLE [dbo].[SavedViews] ADD [ScreenKey] NVARCHAR(50) NOT NULL;
+IF COL_LENGTH(N'dbo.SavedViews', N'ViewName') IS NULL
+    ALTER TABLE [dbo].[SavedViews] ADD [ViewName] NVARCHAR(50) NOT NULL;
+IF COL_LENGTH(N'dbo.SavedViews', N'Content') IS NULL
+    ALTER TABLE [dbo].[SavedViews] ADD [Content] NVARCHAR(MAX) NULL;
+IF COL_LENGTH(N'dbo.SavedViews', N'IsShared') IS NULL
+    ALTER TABLE [dbo].[SavedViews] ADD [IsShared] BIT NOT NULL CONSTRAINT [DF_SavedViews_IsShared] DEFAULT (0);
+IF COL_LENGTH(N'dbo.SavedViews', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[SavedViews] ADD [CreatedAt] DATETIME NULL CONSTRAINT [DF_SavedViews_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.SavedViews', N'UpdatedAt') IS NULL
+    ALTER TABLE [dbo].[SavedViews] ADD [UpdatedAt] DATETIME NULL CONSTRAINT [DF_SavedViews_UpdatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.SavedViews', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[SavedViews] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.DocumentDrafts', N'DraftID') IS NULL
+    ALTER TABLE [dbo].[DocumentDrafts] ADD [DraftID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.DocumentDrafts', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[DocumentDrafts] ADD [EmployeeID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.DocumentDrafts', N'DocKind') IS NULL
+    ALTER TABLE [dbo].[DocumentDrafts] ADD [DocKind] NVARCHAR(30) NOT NULL;
+IF COL_LENGTH(N'dbo.DocumentDrafts', N'DocKey') IS NULL
+    ALTER TABLE [dbo].[DocumentDrafts] ADD [DocKey] NVARCHAR(30) NOT NULL CONSTRAINT [DF_DocumentDrafts_DocKey] DEFAULT (N'new');
+IF COL_LENGTH(N'dbo.DocumentDrafts', N'Content') IS NULL
+    ALTER TABLE [dbo].[DocumentDrafts] ADD [Content] NVARCHAR(MAX) NULL;
+IF COL_LENGTH(N'dbo.DocumentDrafts', N'SavedAt') IS NULL
+    ALTER TABLE [dbo].[DocumentDrafts] ADD [SavedAt] DATETIME NULL CONSTRAINT [DF_DocumentDrafts_SavedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.DocumentDrafts', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[DocumentDrafts] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.UserSessions', N'SessionID') IS NULL
     ALTER TABLE [dbo].[UserSessions] ADD [SessionID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.UserSessions', N'EmployeeID') IS NULL
@@ -5572,6 +5628,10 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_RoleCode' AND object_
     CREATE UNIQUE INDEX [UX_RoleCode] ON [dbo].[Roles] ([RoleCode]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_Username' AND object_id = OBJECT_ID(N'dbo.Employees'))
     CREATE UNIQUE INDEX [UX_Username] ON [dbo].[Employees] ([Username]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_EmployeeID_ScreenKey_ViewName' AND object_id = OBJECT_ID(N'dbo.SavedViews'))
+    CREATE UNIQUE INDEX [UX_EmployeeID_ScreenKey_ViewName] ON [dbo].[SavedViews] ([EmployeeID], [ScreenKey], [ViewName]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_EmployeeID_DocKind_DocKey' AND object_id = OBJECT_ID(N'dbo.DocumentDrafts'))
+    CREATE UNIQUE INDEX [UX_EmployeeID_DocKind_DocKey] ON [dbo].[DocumentDrafts] ([EmployeeID], [DocKind], [DocKey]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_SessionKey' AND object_id = OBJECT_ID(N'dbo.UserSessions'))
     CREATE UNIQUE INDEX [UX_SessionKey] ON [dbo].[UserSessions] ([SessionKey]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_MachineID' AND object_id = OBJECT_ID(N'dbo.Activations'))
@@ -7949,6 +8009,8 @@ IF OBJECT_ID(N'dbo.FK_CustomerAllocations_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[CustomerAllocations] DROP CONSTRAINT [FK_CustomerAllocations_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_DepreciationRuns_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[DepreciationRuns] DROP CONSTRAINT [FK_DepreciationRuns_EmployeeID];
+IF OBJECT_ID(N'dbo.FK_DocumentDrafts_EmployeeID', N'F') IS NOT NULL
+    ALTER TABLE [dbo].[DocumentDrafts] DROP CONSTRAINT [FK_DocumentDrafts_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_FiscalYearClosings_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[FiscalYearClosings] DROP CONSTRAINT [FK_FiscalYearClosings_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_PeriodClosings_EmployeeID', N'F') IS NOT NULL
@@ -7965,6 +8027,8 @@ IF OBJECT_ID(N'dbo.FK_RepVisits_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[RepVisits] DROP CONSTRAINT [FK_RepVisits_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_SalesOrders_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[SalesOrders] DROP CONSTRAINT [FK_SalesOrders_EmployeeID];
+IF OBJECT_ID(N'dbo.FK_SavedViews_EmployeeID', N'F') IS NOT NULL
+    ALTER TABLE [dbo].[SavedViews] DROP CONSTRAINT [FK_SavedViews_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_StockCounts_PostedByID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[StockCounts] DROP CONSTRAINT [FK_StockCounts_PostedByID];
 IF OBJECT_ID(N'dbo.FK_StockDocuments_EmployeeID', N'F') IS NOT NULL
@@ -8006,5 +8070,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (100 tables, 1282 fields, 155 indexes, 231 relationships, 463 seed rows).';
+PRINT N'RetailStore schema: done (102 tables, 1296 fields, 157 indexes, 231 relationships, 463 seed rows).';
 GO

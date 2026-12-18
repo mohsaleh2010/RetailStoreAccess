@@ -160,6 +160,7 @@ public static class ApiEndpoints
         MapScreen(secured, ScreenSpecs.Warehouses, "PRODUCTS");
         MapScreen(secured, ScreenSpecs.Employees, "USERS");        // frmUsers (docs/92): never the programmer, never a password
         UsersApi.Map(secured);
+        ListsApi.Map(secured);
 
         // ---------------------------------------------------------------- sales and receipts (docs/79)
         SalesApi.Map(secured);

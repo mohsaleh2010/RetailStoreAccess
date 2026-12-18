@@ -1,0 +1,756 @@
+@* The list page of docs/89 4.2 (docs/93): the indicator cards, the status tabs with their counts, the ready periods, the search,
+   the advanced filters and their chips, the saved views, the table read page by page from the server (MudDataGrid ServerData)
+   with the sort, the columns the user chooses and orders, the total row, the edit of a simple cell, the actions of each row,
+   the selection of rows for the bulk actions, the export (CSV and Excel) and a clear empty state. Shortcuts: Alt+N new,
+   "/" search, Alt+F filters, Alt+E export. *@
+@typeparam TRow
+@implements IDisposable
+@inject UiLanguage L
+@inject SavedViewService Views
+@inject ListState State
+@inject ShortcutHub Hub
+@inject Notifier Notify
+@inject IJSRuntime JS
+
+<PageTitle>@L.T(Title)</PageTitle>
+
+<section class="screen rs-list-page" aria-labelledby="@HeadingId">
+    <header class="screen-head">
+        <div>
+            <h1 id="@HeadingId">@L.T(Title)</h1>
+            @if (Subtitle.Length > 0)
+            {
+                <p class="subtitle">@L.T(Subtitle)</p>
+            }
+        </div>
+        <div class="rs-row rs-head-actions">
+            @if (ScreenKey.Length > 0)
+            {
+                <MudMenu Label="@ViewLabel" StartIcon="@Icons.Material.Outlined.Bookmarks" Variant="Variant.Outlined" Size="Size.Medium"
+                         AriaLabel="@L.T("العروض المحفوظة")" Dense="true">
+                    @foreach (var v in views)
+                    {
+                        <MudMenuItem OnClick="() => ApplyView(v)" Icon="@(v.IsShared ? Icons.Material.Outlined.Group : Icons.Material.Outlined.Person)">
+                            <span class="rs-row">
+                                <span>@v.ViewName</span>
+                                @if (v.Mine || isAdmin)
+                                {
+                                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.Delete" aria-label="@(L.T("حذف العرض") + " " + v.ViewName)"
+                                                   title="@L.T("حذف العرض")" OnClick="() => DeleteView(v)" />
+                                }
+                            </span>
+                        </MudMenuItem>
+                    }
+                    @if (views.Count > 0)
+                    {
+                        <MudDivider />
+                    }
+                    <MudMenuItem Icon="@Icons.Material.Outlined.Restore" OnClick="ResetView">@L.T("العرض الافتراضي")</MudMenuItem>
+                    <MudMenuItem Icon="@Icons.Material.Outlined.Save" OnClick="() => saveViewOpen = true">@L.T("حفظ العرض الحالي")</MudMenuItem>
+                </MudMenu>
+            }
+            <MudMenu Label="@L.T("تصدير")" StartIcon="@Icons.Material.Outlined.Download" Variant="Variant.Outlined" Disabled="@(total == 0)"
+                     AriaLabel="@L.T("تصدير")" Dense="true">
+                <MudMenuItem OnClick="() => Export(false, false)">CSV</MudMenuItem>
+                <MudMenuItem OnClick="() => Export(true, false)">Excel</MudMenuItem>
+            </MudMenu>
+            @if (CanNew)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="New"
+                           title="@(L.T(NewText) + " (Alt+N)")">@L.T(NewText)</MudButton>
+            }
+        </div>
+    </header>
+
+    @if (result.Kpis.Count > 0)
+    {
+        <div class="rs-kpis" role="list" aria-label="@L.T("المؤشرات")">
+            @foreach (var k in result.Kpis)
+            {
+                <button type="button" role="listitem" class="rs-kpi @(k.Tab is not null && k.Tab == query.Tab ? "active" : "")"
+                        disabled="@(k.Tab is null)" @onclick="() => KpiClicked(k)">
+                    <span class="rs-kpi-caption">@L.T(k.Caption)</span>
+                    <strong class="num">@KpiText(k)</strong>
+                </button>
+            }
+        </div>
+    }
+
+    <div class="list-pane rs-list">
+        @if (result.Tabs.Count > 0)
+        {
+            <div class="rs-tabs" role="tablist" aria-label="@L.T("الحالة")">
+                @foreach (var t in result.Tabs)
+                {
+                    <button type="button" role="tab" aria-selected="@(t.Key == query.Tab ? "true" : "false")"
+                            class="rs-tab @(t.Key == query.Tab ? "active" : "")" @onclick="() => TabClicked(t.Key)">
+                        @L.T(t.Caption) <span class="rs-count num">@t.Count</span>
+                    </button>
+                }
+            </div>
+        }
+
+        <div class="list-tools rs-tools">
+            <MudTextField T="string" Value="@query.Search" ValueChanged="SearchChanged" Immediate="true" DebounceInterval="300"
+                          Placeholder="@L.T("بحث")" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search"
+                          Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Class="rs-search" InputId="@SearchId"
+                          aria-label="@L.T("بحث")" />
+            @if (ShowPeriod)
+            {
+                <MudSelect T="string" Value="@query.Period" ValueChanged="PeriodChanged" Label="@L.T("الفترة")" Variant="Variant.Outlined"
+                           Margin="Margin.Dense" Dense="true" Class="rs-period">
+                    @foreach (var p in Periods.Items)
+                    {
+                        <MudSelectItem Value="@p.Key">@L.T(p.Caption)</MudSelectItem>
+                    }
+                </MudSelect>
+                @if (query.Period == Periods.Custom)
+                {
+                    <MudDatePicker Date="@query.From" DateChanged="d => DatesChanged(d, query.To)" Label="@L.T("من")" Variant="Variant.Outlined"
+                                   Margin="Margin.Dense" DateFormat="yyyy-MM-dd" Class="rs-date" />
+                    <MudDatePicker Date="@query.To" DateChanged="d => DatesChanged(query.From, d)" Label="@L.T("إلى")" Variant="Variant.Outlined"
+                                   Margin="Margin.Dense" DateFormat="yyyy-MM-dd" Class="rs-date" />
+                }
+            }
+            @if (Filters.Count > 0)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.FilterList" OnClick="() => filtersOpen = true"
+                           title="@(L.T("الفلاتر المتقدمة") + " (Alt+F)")">
+                    @L.T("الفلاتر") @if (query.Filters.Count > 0) { <span class="rs-count num">@query.Filters.Count</span> }
+                </MudButton>
+            }
+            <MudMenu Icon="@Icons.Material.Outlined.ViewColumn" AriaLabel="@L.T("الأعمدة")" title="@L.T("الأعمدة")" Dense="true">
+                @for (int i = 0; i < ordered.Count; i++)
+                {
+                    var c = ordered[i];
+                    int at = i;
+                    <div class="rs-col-item" role="group" aria-label="@L.T(c.Header)">
+                        <MudCheckBox T="bool" Value="@visible.Contains(c.Key)" ValueChanged="v => ToggleColumn(c, v)" Disabled="@(!c.Hideable)"
+                                     Label="@L.T(c.Header)" Dense="true" />
+                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.ArrowUpward" Disabled="@(at == 0)"
+                                       OnClick="() => Move(at, -1)" aria-label="@(L.T("تحريك لأعلى") + " " + L.T(c.Header))" />
+                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.ArrowDownward" Disabled="@(at == ordered.Count - 1)"
+                                       OnClick="() => Move(at, 1)" aria-label="@(L.T("تحريك لأسفل") + " " + L.T(c.Header))" />
+                    </div>
+                }
+            </MudMenu>
+            <MudIconButton Icon="@Icons.Material.Outlined.Refresh" OnClick="Reload" aria-label="@L.T("تحديث")" title="@L.T("تحديث")" />
+        </div>
+
+        @if (chips.Count > 0)
+        {
+            <div class="rs-chips" aria-label="@L.T("الفلاتر المطبقة")">
+                @foreach (var c in chips)
+                {
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" OnClose="() => RemoveChip(c.Key)"
+                             CloseIcon="@Icons.Material.Outlined.Close">@L.T(c.Caption): @L.T(c.Value)</MudChip>
+                }
+                <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="ClearFilters">@L.T("مسح الكل")</MudButton>
+            </div>
+        }
+
+        @if (selected.Count > 0)
+        {
+            <div class="rs-bulk" role="region" aria-label="@L.T("الإجراءات الجماعية")">
+                <span>@L.T("المحدد"): <span class="num">@selected.Count</span></span>
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Download" OnClick="() => Export(false, true)">CSV</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.GridOn" OnClick="() => Export(true, true)">Excel</MudButton>
+                @if (Bulk is not null)
+                {
+                    @Bulk(selected.ToList())
+                }
+                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="ClearSelection">@L.T("إلغاء التحديد")</MudButton>
+            </div>
+        }
+
+        <MudDataGrid @ref="grid" T="TRow" ServerData="ServerReload" RowsPerPage="@query.PageSize" Hover="true" Dense="true"
+                     MultiSelection="@(true)" SelectOnRowClick="false" SelectedItems="selected" SelectedItemsChanged="SelectionChanged"
+                     RowClick="RowClicked" RowClassFunc="RowClassOf" Class="rs-grid" Elevation="0" FixedHeader="true"
+                     SortMode="SortMode.None" Filterable="false" ColumnResizeMode="ResizeMode.None" ShowColumnOptions="false">
+            <Columns>
+                <SelectColumn T="TRow" />
+                @foreach (var c in ShownColumns)
+                {
+                    var col = c;
+                    <TemplateColumn T="TRow" Title="@L.T(col.Header)" Sortable="false" @key="col.Key"
+                                    HeaderClass="@(IsNumber(col) ? "num" : "")" CellClass="@(IsNumber(col) ? "num" : "")"
+                                    FooterClass="@(IsNumber(col) ? "num" : "")">
+                        <HeaderTemplate>
+                            @if (col.Sortable)
+                            {
+                                <button type="button" class="rs-sort" @onclick="() => SortBy(col.Key)" @onclick:stopPropagation
+                                        aria-sort="@AriaSort(col.Key)" title="@L.T("ترتيب")">
+                                    @L.T(col.Header)
+                                    @if (query.SortBy == col.Key)
+                                    {
+                                        <MudIcon Icon="@(query.Descending ? Icons.Material.Outlined.ArrowDownward : Icons.Material.Outlined.ArrowUpward)" Size="Size.Small" />
+                                    }
+                                </button>
+                            }
+                            else
+                            {
+                                <span>@L.T(col.Header)</span>
+                            }
+                        </HeaderTemplate>
+                        <CellTemplate>
+                            @CellOf(context.Item, col)
+                        </CellTemplate>
+                        <FooterTemplate>
+                            @if (result.Totals.TryGetValue(col.Key, out var sum))
+                            {
+                                <strong class="num">@Format(sum, col.Kind)</strong>
+                            }
+                            else if (ReferenceEquals(col, ShownColumns.FirstOrDefault()))
+                            {
+                                <strong>@L.T("الإجمالي") (@total)</strong>
+                            }
+                        </FooterTemplate>
+                    </TemplateColumn>
+                }
+                <TemplateColumn T="TRow" Title="" Sortable="false" CellClass="rs-row-menu">
+                    <CellTemplate>
+                        <MudMenu Icon="@Icons.Material.Outlined.MoreVert" Size="Size.Small" Dense="true" AriaLabel="@L.T("إجراءات")"
+                                 @onclick:stopPropagation>
+                            <MudMenuItem Icon="@Icons.Material.Outlined.OpenInNew" OnClick="() => OnOpen.InvokeAsync(context.Item)">@L.T("فتح")</MudMenuItem>
+                            @if (RowMenu is not null)
+                            {
+                                @RowMenu(context.Item)
+                            }
+                        </MudMenu>
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+            <NoRecordsContent>
+                <div class="rs-empty" role="status">
+                    <MudIcon Icon="@Icons.Material.Outlined.Inbox" Size="Size.Large" />
+                    <p>@L.T(chips.Count > 0 || query.Tab.Length > 0 ? ErpTexts.NoResults : EmptyText)</p>
+                    @if (chips.Count > 0)
+                    {
+                        <MudButton Variant="Variant.Outlined" OnClick="ClearFilters">@L.T("مسح الفلاتر")</MudButton>
+                    }
+                    else if (CanNew)
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="New">@L.T(NewText)</MudButton>
+                    }
+                </div>
+            </NoRecordsContent>
+            <PagerContent>
+                <MudDataGridPager T="TRow" PageSizeOptions="ListQuery.PageSizes" RowsPerPageString="@L.T("صفوف في الصفحة")"
+                                  InfoFormat="@("{first_item}-{last_item} / {all_items}")" />
+            </PagerContent>
+        </MudDataGrid>
+    </div>
+
+    <MudDrawer @bind-Open="filtersOpen" Anchor="Anchor.End" Variant="DrawerVariant.Temporary" Elevation="2" Width="360px"
+               aria-label="@L.T("الفلاتر المتقدمة")">
+        <div class="rs-side">
+            <div class="rs-row">
+                <h2>@L.T("الفلاتر المتقدمة")</h2>
+                <MudSpacer />
+                <MudIconButton Icon="@Icons.Material.Outlined.Close" Size="Size.Small" OnClick="() => filtersOpen = false"
+                               aria-label="@L.T("إغلاق")" title="@L.T("إغلاق")" />
+            </div>
+            @foreach (var f in Filters)
+            {
+                var filter = f;
+                switch (filter.Kind)
+                {
+                    case FilterKind.Choice:
+                        <MudSelect T="string" Label="@L.T(filter.Caption)" Value="@Draft(filter.Key)" ValueChanged="v => SetDraft(filter.Key, v)"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Dense="true">
+                            @foreach (var c in filter.Choices ?? [])
+                            {
+                                <MudSelectItem Value="@c.Value">@L.T(c.Text)</MudSelectItem>
+                            }
+                        </MudSelect>
+                        break;
+                    case FilterKind.AmountFrom:
+                    case FilterKind.AmountTo:
+                        <MudTextField T="string" Label="@L.T(filter.Caption)" Value="@Draft(filter.Key)" ValueChanged="v => SetDraft(filter.Key, v)"
+                                      InputType="InputType.Number" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                        break;
+                    default:
+                        <MudTextField T="string" Label="@L.T(filter.Caption)" Value="@Draft(filter.Key)" ValueChanged="v => SetDraft(filter.Key, v)"
+                                      Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" />
+                        break;
+                }
+            }
+            <div class="rs-row">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ApplyFilters">@L.T("تطبيق")</MudButton>
+                <MudButton Variant="Variant.Outlined" OnClick="ClearFilters">@L.T("مسح الكل")</MudButton>
+            </div>
+        </div>
+    </MudDrawer>
+
+    <MudDialog @bind-Visible="saveViewOpen" Options="dialogOptions">
+        <TitleContent>@L.T("حفظ العرض الحالي")</TitleContent>
+        <DialogContent>
+            <MudTextField T="string" @bind-Value="viewName" Label="@L.T("اسم العرض")" MaxLength="@ListRules.ViewNameMax" Required="true"
+                          Variant="Variant.Outlined" AutoFocus="true" />
+            @if (isAdmin)
+            {
+                <MudSwitch T="bool" @bind-Value="viewShared" Label="@L.T("للجميع")" Color="Color.Primary" />
+            }
+        </DialogContent>
+        <DialogActions>
+            <MudButton Variant="Variant.Outlined" OnClick="() => saveViewOpen = false">@L.T("إلغاء")</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveView">@L.T("حفظ")</MudButton>
+        </DialogActions>
+    </MudDialog>
+</section>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Subtitle { get; set; } = "";
+    /// <summary>The key of the screen for the saved views and the list left by the user ("" = no views).</summary>
+    [Parameter] public string ScreenKey { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<ListColumn> Columns { get; set; } = [];
+    [Parameter] public IReadOnlyList<string> DefaultColumns { get; set; } = [];
+    [Parameter] public IReadOnlyList<ListFilter> Filters { get; set; } = [];
+    [Parameter] public bool ShowPeriod { get; set; }
+    /// <summary>The query the page starts with (the list left by the user when he comes back).</summary>
+    [Parameter] public ListQuery? Query { get; set; }
+    [Parameter, EditorRequired] public Func<ListQuery, Task<ListResult<TRow>>> Load { get; set; } = default!;
+    [Parameter] public Func<ListQuery, Task<IReadOnlyList<TRow>>>? LoadAll { get; set; }
+    [Parameter, EditorRequired] public Func<TRow, string, string> Text { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<TRow, ListColumn, object?> Value { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<TRow, int> KeyOf { get; set; } = default!;
+    [Parameter] public Func<TRow, string?>? RowClass { get; set; }
+    /// <summary>A cell drawn by the page (a status chip); null = the text.</summary>
+    [Parameter] public Func<TRow, ListColumn, RenderFragment?>? Cell { get; set; }
+    [Parameter] public EventCallback<TRow> OnOpen { get; set; }
+    [Parameter] public bool CanNew { get; set; }
+    [Parameter] public string NewText { get; set; } = ErpTexts.New;
+    [Parameter] public EventCallback OnNew { get; set; }
+    /// <summary>The edit of a cell marked Editable: (row, column, value typed) -> saved.</summary>
+    [Parameter] public Func<TRow, ListColumn, string, Task<bool>>? EditCell { get; set; }
+    [Parameter] public RenderFragment<TRow>? RowMenu { get; set; }
+    [Parameter] public RenderFragment<IReadOnlyList<TRow>>? Bulk { get; set; }
+    [Parameter] public string EmptyText { get; set; } = ErpTexts.NoRecords;
+    /// <summary>The file name of the export, without its extension.</summary>
+    [Parameter] public string ExportName { get; set; } = "list";
+
+    private static int counter;
+    private readonly string uid = "erp" + Interlocked.Increment(ref counter);
+    private string HeadingId => uid + "-title";
+    private string SearchId => uid + "-search";
+
+    private MudDataGrid<TRow>? grid;
+    private ListQuery query = new();
+    private ListResult<TRow> result = new([], 0, new Dictionary<string, decimal>(), [], []);
+    private int total;
+    private List<ListColumn> ordered = [];
+    private HashSet<string> visible = [];
+    private List<FilterChip> chips = [];
+    private HashSet<TRow> selected = [];
+    private Dictionary<string, string> draft = [];
+    private List<SavedViewItem> views = [];
+    private string? viewShown;
+    private bool filtersOpen, saveViewOpen, viewShared, isAdmin;
+    private string viewName = "";
+    private ActingUser? user;
+    private IDisposable? keys;
+    private (int Key, string Column)? editing;
+    private string editValue = "";
+    private readonly DialogOptions dialogOptions = new() { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true };
+
+    private IEnumerable<ListColumn> ShownColumns => ordered.Where(c => visible.Contains(c.Key));
+    private string ViewLabel => viewShown ?? L.T("العروض");
+
+    [Inject] private PermissionService Permissions { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var principal = AuthState is null ? null : (await AuthState).User;
+        user = UserInfo.Acting(principal);
+        isAdmin = user.EmployeeID > 0 && await Permissions.IsAdministratorAsync(user.EmployeeID);
+        query = (ScreenKey.Length > 0 ? State.Get(ScreenKey) : null) ?? Query?.Copy() ?? new ListQuery();
+        ordered = Columns.ToList();
+        visible = (DefaultColumns.Count > 0 ? DefaultColumns : Columns.Select(c => c.Key)).Where(k => Columns.Any(c => c.Key == k)).ToHashSet();
+        if (ScreenKey.Length > 0)
+        {
+            views = await Views.ListAsync(user.EmployeeID, ScreenKey);
+            if (State.Get(ScreenKey + ".columns") is { } cols && cols.Filters.TryGetValue("columns", out var list))
+            {
+                SetColumns(list.Split(',', StringSplitOptions.RemoveEmptyEntries));
+            }
+        }
+        chips = query.Chips(Filters);
+        keys = Hub.Register(this, new Dictionary<string, Func<Task>>
+        {
+            [Shortcuts.New] = () => CanNew ? New() : Task.CompletedTask,
+            [Shortcuts.Search] = () => JS.InvokeVoidAsync("rsKeys.focus", "#" + SearchId).AsTask(),
+            [Shortcuts.Filters] = () => { filtersOpen = Filters.Count > 0; StateHasChanged(); return Task.CompletedTask; },
+            [Shortcuts.Export] = () => Export(true, false),
+            [Shortcuts.Close] = () => { filtersOpen = false; saveViewOpen = false; editing = null; StateHasChanged(); return Task.CompletedTask; },
+        });
+    }
+
+    protected override void OnParametersSet()
+    {
+        // the columns may change once the page knows the user's permissions (costs hidden)
+        var keysNow = Columns.Select(c => c.Key).ToHashSet();
+        if (!ordered.Select(c => c.Key).ToHashSet().SetEquals(keysNow))
+        {
+            ordered = Columns.ToList();
+            visible.IntersectWith(keysNow);
+        }
+    }
+
+    public void Dispose() => keys?.Dispose();
+
+    /// <summary>Reads the list again (after a save or a delete made outside the list).</summary>
+    public Task Reload() => grid?.ReloadServerData() ?? Task.CompletedTask;
+
+    public ListQuery CurrentQuery => query.Copy();
+
+    private async Task<GridData<TRow>> ServerReload(GridState<TRow> state, CancellationToken token)
+    {
+        query.Page = state.Page;
+        query.PageSize = state.PageSize;
+        result = await Load(query);
+        total = result.Total;
+        chips = query.Chips(Filters);
+        if (ScreenKey.Length > 0)
+        {
+            State.Keep(ScreenKey, query);
+        }
+        StateHasChanged();
+        return new GridData<TRow> { Items = result.Rows, TotalItems = result.Total };
+    }
+
+    private async Task Requery(bool firstPage = true)
+    {
+        selected.Clear();
+        if (firstPage && grid is not null && grid.CurrentPage != 0)
+        {
+            query.Page = 0;
+            grid.NavigateTo(Page.First);    // reads the first page itself
+            return;
+        }
+        await Reload();
+    }
+
+    private Task SearchChanged(string? v)
+    {
+        query.Search = v ?? "";
+        return Requery();
+    }
+
+    private Task PeriodChanged(string v)
+    {
+        query.Period = v;
+        if (v == Periods.Custom)
+        {
+            query.From ??= DateTime.Today;
+            query.To ??= DateTime.Today;
+        }
+        return Requery();
+    }
+
+    private Task DatesChanged(DateTime? from, DateTime? to)
+    {
+        query.From = from;
+        query.To = to;
+        return Requery();
+    }
+
+    private Task TabClicked(string key)
+    {
+        query.Tab = key;
+        return Requery();
+    }
+
+    private Task KpiClicked(ListKpi k) => k.Tab is null ? Task.CompletedTask : TabClicked(k.Tab);
+
+    private Task SortBy(string key)
+    {
+        if (query.SortBy == key)
+        {
+            query.Descending = !query.Descending;
+        }
+        else
+        {
+            query.SortBy = key;
+            query.Descending = Columns.First(c => c.Key == key).Kind is ColumnKind.Date or ColumnKind.DateTime or ColumnKind.Money;
+        }
+        return Requery(false);
+    }
+
+    private string AriaSort(string key) => query.SortBy != key ? "none" : query.Descending ? "descending" : "ascending";
+
+    private string? Draft(string key) => draft.TryGetValue(key, out var v) ? v : null;
+
+    private void SetDraft(string key, string? v)
+    {
+        if (string.IsNullOrWhiteSpace(v))
+        {
+            draft.Remove(key);
+        }
+        else
+        {
+            draft[key] = v.Trim();
+        }
+    }
+
+    private Task ApplyFilters()
+    {
+        query.Filters = new(draft);
+        filtersOpen = false;
+        return Requery();
+    }
+
+    private Task ClearFilters()
+    {
+        draft.Clear();
+        query.Filters.Clear();
+        query.Search = "";
+        query.Tab = "";
+        filtersOpen = false;
+        return Requery();
+    }
+
+    private Task RemoveChip(string key)
+    {
+        query.Remove(key);
+        draft.Remove(key);
+        return Requery();
+    }
+
+    private void SelectionChanged(HashSet<TRow> items) => selected = items;
+
+    private void ClearSelection() => selected = [];
+
+    private Task RowClicked(DataGridRowClickEventArgs<TRow> e) =>
+        editing is null ? OnOpen.InvokeAsync(e.Item) : Task.CompletedTask;
+
+    private string RowClassOf(TRow row, int index) => RowClass?.Invoke(row) ?? "";
+
+    private Task New() => OnNew.InvokeAsync();
+
+    private static bool IsNumber(ListColumn c) => c.Kind is ColumnKind.Money or ColumnKind.Quantity or ColumnKind.Number;
+
+    private static string Format(decimal v, ColumnKind kind) => ErpFormat.Number(v, kind);
+
+    private string KpiText(ListKpi k) => k.Value is { } v ? Format(v, k.Kind) : "—";
+
+    // ------------------------------------------------------------------ the cells
+
+    private RenderFragment CellOf(TRow row, ListColumn col) => builder =>
+    {
+        int key = KeyOf(row);
+        if (EditCell is not null && col.Editable && editing is { } e && e.Key == key && e.Column == col.Key)
+        {
+            builder.OpenElement(0, "input");
+            builder.AddAttribute(1, "class", "rs-cell-edit num");
+            builder.AddAttribute(2, "type", "number");
+            builder.AddAttribute(3, "step", "any");
+            builder.AddAttribute(4, "value", editValue);
+            builder.AddAttribute(5, "aria-label", L.T(col.Header));
+            builder.AddAttribute(6, "autofocus", true);
+            builder.AddAttribute(7, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => { }));
+            builder.AddEventStopPropagationAttribute(8, "onclick", true);
+            builder.AddAttribute(9, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, a => editValue = a.Value?.ToString() ?? ""));
+            builder.AddAttribute(10, "onkeydown", EventCallback.Factory.Create<KeyboardEventArgs>(this, a => EditKey(row, col, a)));
+            builder.AddAttribute(11, "onblur", EventCallback.Factory.Create<FocusEventArgs>(this, () => CommitEdit(row, col)));
+            builder.CloseElement();
+            return;
+        }
+        if (EditCell is not null && col.Editable)
+        {
+            builder.OpenElement(20, "button");
+            builder.AddAttribute(21, "type", "button");
+            builder.AddAttribute(22, "class", "rs-cell-editable num");
+            builder.AddAttribute(23, "title", L.T("اضغط للتعديل"));
+            builder.AddAttribute(24, "aria-label", L.T("تعديل") + " " + L.T(col.Header) + ": " + Text(row, col.Key));
+            builder.AddAttribute(25, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => StartEdit(row, col)));
+            builder.AddEventStopPropagationAttribute(26, "onclick", true);
+            builder.AddContent(27, Text(row, col.Key));
+            builder.CloseElement();
+            return;
+        }
+        if (Cell?.Invoke(row, col) is { } custom)
+        {
+            builder.AddContent(30, custom);
+            return;
+        }
+        if (col.Kind == ColumnKind.Bool)
+        {
+            bool yes = Value(row, col) is true;
+            builder.OpenComponent<MudIcon>(40);
+            builder.AddAttribute(41, "Icon", yes ? Icons.Material.Outlined.Check : "");
+            builder.AddAttribute(42, "Size", Size.Small);
+            builder.AddAttribute(43, "aria-label", yes ? L.T("نعم") : L.T("لا"));
+            builder.CloseComponent();
+            return;
+        }
+        builder.AddContent(50, col.Kind == ColumnKind.Status ? L.T(Text(row, col.Key)) : Text(row, col.Key));
+    };
+
+    private void StartEdit(TRow row, ListColumn col)
+    {
+        editing = (KeyOf(row), col.Key);
+        editValue = Value(row, col) is decimal d ? d.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                  : Convert.ToString(Value(row, col), System.Globalization.CultureInfo.InvariantCulture) ?? "";
+    }
+
+    private async Task EditKey(TRow row, ListColumn col, KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await CommitEdit(row, col);
+        }
+        else if (e.Key == "Escape")
+        {
+            editing = null;
+        }
+    }
+
+    private bool committing;
+
+    private async Task CommitEdit(TRow row, ListColumn col)
+    {
+        if (editing is null || committing || EditCell is null)
+        {
+            return;
+        }
+        committing = true;
+        try
+        {
+            string typed = editValue;
+            editing = null;
+            if (await EditCell(row, col, typed))
+            {
+                await Reload();
+            }
+        }
+        finally
+        {
+            committing = false;
+        }
+    }
+
+    // ------------------------------------------------------------------ the columns
+
+    private void ToggleColumn(ListColumn c, bool on)
+    {
+        if (on)
+        {
+            visible.Add(c.Key);
+        }
+        else if (c.Hideable && visible.Count > 1)
+        {
+            visible.Remove(c.Key);
+        }
+        KeepColumns();
+    }
+
+    private void Move(int at, int by)
+    {
+        int to = at + by;
+        if (to < 0 || to >= ordered.Count)
+        {
+            return;
+        }
+        (ordered[at], ordered[to]) = (ordered[to], ordered[at]);
+        KeepColumns();
+    }
+
+    private List<string> ColumnsShown() => ShownColumns.Select(c => c.Key).ToList();
+
+    private void SetColumns(IEnumerable<string> keysShown)
+    {
+        var list = keysShown.Where(k => Columns.Any(c => c.Key == k)).ToList();
+        if (list.Count == 0)
+        {
+            return;
+        }
+        visible = list.ToHashSet();
+        ordered = list.Select(k => Columns.First(c => c.Key == k)).Concat(Columns.Where(c => !list.Contains(c.Key))).ToList();
+    }
+
+    private void KeepColumns()
+    {
+        if (ScreenKey.Length > 0)
+        {
+            State.Keep(ScreenKey + ".columns", new ListQuery { Filters = new() { ["columns"] = string.Join(",", ColumnsShown()) } });
+        }
+    }
+
+    // ------------------------------------------------------------------ the saved views
+
+    private async Task ApplyView(SavedViewItem v)
+    {
+        query = v.Content.ToQuery();
+        draft = new(query.Filters);
+        if (v.Content.Columns.Count > 0)
+        {
+            SetColumns(v.Content.Columns);
+            KeepColumns();
+        }
+        viewShown = v.ViewName;
+        await Requery();
+    }
+
+    private async Task ResetView()
+    {
+        query = Query?.Copy() ?? new ListQuery();
+        draft.Clear();
+        ordered = Columns.ToList();
+        visible = (DefaultColumns.Count > 0 ? DefaultColumns : Columns.Select(c => c.Key)).ToHashSet();
+        KeepColumns();
+        viewShown = null;
+        await Requery();
+    }
+
+    private async Task SaveView()
+    {
+        if (user is null)
+        {
+            return;
+        }
+        var (message, id) = await Views.SaveAsync(user, ScreenKey, viewName, SavedViewContent.Of(query, ColumnsShown()), viewShared);
+        if (id == 0)
+        {
+            Notify.Error(message);
+            return;
+        }
+        Notify.Success(message);
+        viewShown = viewName.Trim();
+        saveViewOpen = false;
+        views = await Views.ListAsync(user.EmployeeID, ScreenKey);
+    }
+
+    private async Task DeleteView(SavedViewItem v)
+    {
+        if (user is null || !await Notify.ConfirmAsync(L.T("حذف العرض") + " «" + v.ViewName + "»؟", danger: true))
+        {
+            return;
+        }
+        string message = await Views.DeleteAsync(user, v.ViewID);
+        Notify.Show(message, message == ListRules.MsgViewDeleted ? "success" : "error");
+        views = await Views.ListAsync(user.EmployeeID, ScreenKey);
+        if (viewShown == v.ViewName)
+        {
+            viewShown = null;
+        }
+    }
+
+    // ------------------------------------------------------------------ the export
+
+    private async Task Export(bool excel, bool onlySelected)
+    {
+        IReadOnlyList<TRow> rows = onlySelected ? selected.ToList()
+                                 : LoadAll is not null ? await LoadAll(query.Copy()) : result.Rows;
+        var cols = ShownColumns.ToList();
+        var headers = cols.Select(c => L.T(c.Header)).ToList();
+        var data = rows.Select(r => (IReadOnlyList<object?>)cols.Select(c => Value(r, c) is string s ? L.T(s) : Value(r, c)).ToList());
+        byte[] bytes = excel ? TableExport.Xlsx(headers, data.ToList(), !L.English) : TableExport.Csv(headers, data.ToList());
+        string name = ExportName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmm", System.Globalization.CultureInfo.InvariantCulture) + (excel ? ".xlsx" : ".csv");
+        string mime = excel ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "text/csv";
+        await JS.InvokeVoidAsync("rsKeys.download", name, mime, Convert.ToBase64String(bytes));
+        Notify.Success(L.T("تم التصدير") + ": " + rows.Count);
+    }
+}

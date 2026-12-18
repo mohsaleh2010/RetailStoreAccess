@@ -50,6 +50,8 @@ UNENFORCED = {
     ("AuditLog", "EmployeeID"),
     ("UserPreferences", "EmployeeID"),   # docs/91: keeps Employees at 28 of the 32 indexes
     ("UserSessions", "EmployeeID"),      # docs/92: the same
+    ("SavedViews", "EmployeeID"),        # docs/93: the same
+    ("DocumentDrafts", "EmployeeID"),    # docs/93: the same
     ("StockCounts", "PostedByID"),
     ("CustomerAllocations", "EmployeeID"),
     ("SupplierAllocations", "EmployeeID"),

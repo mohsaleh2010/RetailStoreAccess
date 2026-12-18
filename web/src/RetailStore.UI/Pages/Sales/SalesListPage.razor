@@ -1,103 +1,98 @@
 @page "/sales"
 @attribute [Authorize]
-@inject SalesService Sales
+@inject SalesListService Sales
 @inject PermissionService Permissions
+@inject ReportService Reports
 @inject NavigationManager Nav
 @inject UiLanguage L
 
-<PageTitle>@L.T("فواتير المبيعات")</PageTitle>
+@* frmSalesInvoice on the web (docs/79), on the list pattern of docs/89 4.2 (docs/93): the cards of the period, the tabs cash / credit /
+   unpaid / e-invoice not accepted, the periods, the filters (customer, rep, warehouse, box, method, amount, a product inside),
+   the saved views, the columns, the total row, the export and the selection; "new" opens the POS for who may sell. *@
 
-<section class="screen">
-    <header class="screen-head">
-        <div>
-            <h1>@L.T("فواتير المبيعات")</h1>
-            <p class="subtitle">@L.T("الفواتير بتاريخها وطباعتها مع رمز الفاتورة الإلكترونية")</p>
-        </div>
-    </header>
-
-    @if (!allowed)
-    {
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T("فواتير المبيعات")</PageTitle>
+    <section class="screen">
+        <header class="screen-head"><h1>@L.T("فواتير المبيعات")</h1></header>
         <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
-    }
-    else
-    {
-        <div class="list-pane">
-            <form class="list-tools" @onsubmit="Load" @onsubmit:preventDefault>
-                <label class="check">@L.T("من") <input type="date" @bind="from" /></label>
-                <label class="check">@L.T("إلى") <input type="date" @bind="to" /></label>
-                <input type="search" class="search" placeholder="@L.T("بحث")" aria-label="@L.T("بحث")" @bind="search" />
-                <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
-            </form>
-            <MudSimpleTable Hover="true" Class="list">
-                <thead>
-                    <tr>
-                        <th>@L.T("رقم الفاتورة")</th>
-                        <th>@L.T("التاريخ")</th>
-                        <th>@L.T("العميل")</th>
-                        <th>@L.T("نوع الدفع")</th>
-                        <th>@L.T("الإجمالي")</th>
-                        <th>@L.T("المتبقي")</th>
-                        <th>@L.T("الفاتورة الإلكترونية")</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var r in rows)
-                    {
-                        <tr tabindex="0" @onclick="() => Open(r.SalesInvoiceID)" @onkeydown="e => Key(e, r.SalesInvoiceID)">
-                            <td data-label="@L.T("رقم الفاتورة")">@r.InvoiceNumber</td>
-                            <td data-label="@L.T("التاريخ")">@r.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</td>
-                            <td data-label="@L.T("العميل")">@r.CustomerName</td>
-                            <td data-label="@L.T("نوع الدفع")">@L.T(WorkPages.PaymentTypeName(r.PaymentType))</td>
-                            <td data-label="@L.T("الإجمالي")">@WorkPages.Money(r.TotalAmount)</td>
-                            <td data-label="@L.T("المتبقي")">@WorkPages.Money(r.RemainingAmount)</td>
-                            <td data-label="@L.T("الفاتورة الإلكترونية")">@L.T(WorkPages.StatusName(r.ZatcaStatus))</td>
-                        </tr>
-                    }
-                </tbody>
-            </MudSimpleTable>
-            @if (rows.Count == 0)
+    </section>
+}
+else if (ready)
+{
+    <ErpListPage TRow="SalesListRow" Title="@ErpTexts.SalesInvoices" Subtitle="@ErpTexts.SalesSubtitle"
+                 ScreenKey="@SalesListService.Screen" Columns="SalesListService.Columns" DefaultColumns="SalesListService.DefaultColumns"
+                 Filters="filters" ShowPeriod="true" Query="start" Load="LoadPage" LoadAll="LoadAll" Text="TextOf" Value="ValueOf"
+                 KeyOf="r => r.SalesInvoiceID" Cell="CellOf" OnOpen="r => Nav.NavigateTo(Route(r))" CanNew="canSell" NewText="@ErpTexts.NewInvoice"
+                 OnNew="@(() => Nav.NavigateTo("pos"))" ExportName="sales-invoices" EmptyText="@ErpTexts.NoInvoices">
+        <RowMenu Context="row">
+            <MudMenuItem Icon="@Icons.Material.Outlined.Print" Href="@(Route(row) + "?print=1")">@L.T("طباعة")</MudMenuItem>
+            @if (canReturn)
             {
-                <p class="empty">@L.T("لا توجد سجلات")</p>
+                <MudMenuItem Icon="@Icons.Material.Outlined.AssignmentReturn" Href="@($"sales-returns?invoice={Uri.EscapeDataString(row.InvoiceNumber)}")">@L.T("مرتجع")</MudMenuItem>
             }
-            else
+            @if (canCollect && row.RemainingAmount > 0)
             {
-                <p class="hint">@L.T("المجموع"): @WorkPages.Money(rows.Sum(r => r.TotalAmount)) (@rows.Count)</p>
+                <MudMenuItem Icon="@Icons.Material.Outlined.Payments" Href="payments">@L.T("تحصيل")</MudMenuItem>
             }
-        </div>
-    }
-</section>
+        </RowMenu>
+    </ErpListPage>
+}
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
-    private bool allowed;
     private string denied = "";
-    private string? search;
-    private DateTime from = DateTime.Today, to = DateTime.Today;
-    private List<InvoiceRow> rows = [];
+    private bool ready, canSell, canReturn, canCollect;
+    private int? only;
+    private DateTime fiscal = new(DateTime.Today.Year, 1, 1);
+    private List<ListFilter> filters = [];
+    private readonly ListQuery start = new() { Period = Periods.Month };
 
     protected override async Task OnInitializedAsync()
     {
-        var user = AuthState is null ? null : (await AuthState).User;
-        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmSalesInvoice");
-        allowed = denied.Length == 0;
-        if (allowed)
+        int employee = UserInfo.EmployeeId(AuthState is null ? null : (await AuthState).User);
+        denied = await Permissions.OpenProblemAsync(employee, "frmSalesInvoice");
+        if (denied.Length > 0)
         {
-            only = (await Permissions.ScopeAsync(UserInfo.EmployeeId(user))).Warehouse;   // docs/92: ALL_WAREHOUSES
-            await Load();
+            return;
         }
+        only = (await Permissions.ScopeAsync(employee)).Warehouse;   // docs/92: ALL_WAREHOUSES
+        fiscal = (await Reports.FiscalPeriodOfAsync(DateTime.Today)).Start;
+        filters = await Sales.FiltersAsync(L.English, only);
+        canSell = (await Permissions.OpenProblemAsync(employee, "frmPOS")).Length == 0;
+        canReturn = (await Permissions.OpenProblemAsync(employee, "frmSalesReturn")).Length == 0;
+        canCollect = (await Permissions.OpenProblemAsync(employee, "frmCustomerPayment")).Length == 0;
+        ready = true;
     }
 
-    private int? only;
+    private static string Route(SalesListRow r) => "sales/" + r.SalesInvoiceID;
 
-    private async Task Load() => rows = await Sales.InvoicesAsync(from, to, search, L.English, onlyWarehouse: only);
+    private Task<ListResult<SalesListRow>> LoadPage(ListQuery q) => Sales.PageAsync(q, L.English, only, fiscal);
 
-    private void Open(int id) => Nav.NavigateTo("sales/" + id);
+    private async Task<IReadOnlyList<SalesListRow>> LoadAll(ListQuery q) => await Sales.AllAsync(q, L.English, only, fiscal);
 
-    private void Key(KeyboardEventArgs e, int id)
+    private static object? ValueOf(SalesListRow r, ListColumn c) => c.Key switch
     {
-        if (e.Key == "Enter")
-        {
-            Open(id);
-        }
-    }
+        "einvoice" => WorkPages.StatusName(r.ZatcaStatus),
+        _ => SalesListService.Cell(r, c.Key),
+    };
+
+    private static string TextOf(SalesListRow r, string key) => key switch
+    {
+        "date" => r.InvoiceDate.ToString("yyyy-MM-dd HH:mm"),
+        "total" => WorkPages.Money(r.TotalAmount),
+        "paid" => WorkPages.Money(r.PaidAmount),
+        "remaining" => WorkPages.Money(r.RemainingAmount),
+        "payment" => WorkPages.PaymentTypeName(r.PaymentType),
+        "einvoice" => WorkPages.StatusName(r.ZatcaStatus),
+        _ => SalesListService.Cell(r, key)?.ToString() ?? "",
+    };
+
+    private RenderFragment? CellOf(SalesListRow r, ListColumn c) => c.Key switch
+    {
+        "einvoice" => @<MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@StatusColors.EInvoice(r.ZatcaStatus)">@L.T(WorkPages.StatusName(r.ZatcaStatus))</MudChip>,
+        "payment" => @<MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@(r.PaymentType == "CREDIT" ? Color.Warning : Color.Default)">@L.T(WorkPages.PaymentTypeName(r.PaymentType))</MudChip>,
+        "number" => @<bdi class="num">@r.InvoiceNumber</bdi>,
+        _ => null,
+    };
 }

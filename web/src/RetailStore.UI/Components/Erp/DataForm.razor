@@ -1,0 +1,237 @@
+@* The fields of a data screen (docs/89 14.3, docs/93): each FieldSpec of the generated screen as its MudBlazor input with its
+   visible label, its hint (the note of schema.py) and its check next to it (required, length, the limits of its rule); the
+   final word is the service's (DataScreenService.SaveAsync), whose message is shown on its field. A long look-up (products,
+   customers, suppliers, accounts) is an autocomplete, a short one a select. *@
+@typeparam T where T : class, new()
+@inject UiLanguage L
+
+@if (ReadOnly)
+{
+    @* the page of a record shows its values, not disabled inputs (a disabled switch hides whether it is on) *@
+    <dl class="rs-view">
+        @foreach (var f in Spec.Fields.Where(f => f.IsData && !Hidden.Contains(f.Name)))
+        {
+            <div class="@(f.Kind == FieldKind.Memo ? "span-2" : "")">
+                <dt>@L.T(f.Label)</dt>
+                <dd class="@(f.Kind is FieldKind.Money or FieldKind.Quantity or FieldKind.Rate or FieldKind.Integer or FieldKind.Date or FieldKind.DateTime ? "num" : "")">@Shown(f)</dd>
+            </div>
+        }
+    </dl>
+    return;
+}
+<div class="rs-form">
+    @foreach (var f in Spec.Fields.Where(f => !Hidden.Contains(f.Name)))
+    {
+        var field = f;
+        if (field.Kind == FieldKind.Info)
+        {
+            if (field.Label.Trim().Length > 0)
+            {
+                <p class="info span-2">@L.T(field.Label)</p>
+            }
+            continue;
+        }
+        bool locked = ReadOnly || field.Locked || Locked.Contains(field.Name);
+        string? error = ErrorOf(field);
+        <div class="field @(field.Span > 1 || field.Kind == FieldKind.Memo ? "span-2" : "")">
+            @switch (field.Kind)
+            {
+                case FieldKind.Bool:
+                    <MudSwitch T="bool" Value="@(field.Get(Record) is true)" ValueChanged="v => Set(field, v)" Disabled="@locked"
+                               Label="@L.T(field.Label)" Color="Color.Primary" />
+                    break;
+                case FieldKind.Memo:
+                    <MudTextField T="string" Value="@(field.Get(Record)?.ToString())" ValueChanged="v => Set(field, v)" Lines="3"
+                                  Label="@L.T(field.Label)" Disabled="@locked" Variant="Variant.Outlined" Error="@(error is not null)"
+                                  ErrorText="@error" HelperText="@L.T(field.Hint)" InputId="@Id(field)" />
+                    break;
+                case FieldKind.Choice:
+                    <MudSelect T="string" Value="@(field.Get(Record)?.ToString())" ValueChanged="v => Set(field, v)" Label="@Label(field)"
+                               Disabled="@locked" Variant="Variant.Outlined" Clearable="@(!field.Required)" Error="@(error is not null)"
+                               ErrorText="@error" HelperText="@L.T(field.Hint)" Dense="true">
+                        @foreach (var o in field.Options ?? [])
+                        {
+                            <MudSelectItem Value="@o.Value">@L.T(o.Text)</MudSelectItem>
+                        }
+                    </MudSelect>
+                    break;
+                case FieldKind.Lookup:
+                    var items = Items(field);
+                    var chosen = items.FirstOrDefault(i => i.Key.ToString() == field.Get(Record)?.ToString());
+                    if (items.Count > 30)
+                    {
+                        <MudAutocomplete T="LookupItem" Value="@chosen" ValueChanged="v => Set(field, v?.Key)" Label="@Label(field)"
+                                         SearchFunc="(text, _) => Search(items, text)" ToStringFunc="@(i => i?.Text ?? "")"
+                                         Disabled="@locked" Variant="Variant.Outlined" Clearable="@(!field.Required)" ResetValueOnEmptyText="true"
+                                         Error="@(error is not null)" ErrorText="@error" HelperText="@L.T(field.Hint)" MaxItems="50" />
+                    }
+                    else
+                    {
+                        <MudSelect T="LookupItem" Value="@chosen" ValueChanged="v => Set(field, v?.Key)" Label="@Label(field)"
+                                   ToStringFunc="@(i => i?.Text ?? "")" Disabled="@locked" Variant="Variant.Outlined" Clearable="@(!field.Required)"
+                                   Error="@(error is not null)" ErrorText="@error" HelperText="@L.T(field.Hint)" Dense="true">
+                            @foreach (var i in items)
+                            {
+                                <MudSelectItem Value="@i">@i.Text</MudSelectItem>
+                            }
+                        </MudSelect>
+                    }
+                    break;
+                case FieldKind.Money:
+                case FieldKind.Quantity:
+                case FieldKind.Rate:
+                case FieldKind.Integer:
+                    <MudTextField T="string" Value="@Number(field.Get(Record))" ValueChanged="v => Set(field, v)" Label="@Label(field)"
+                                  InputType="InputType.Number" Disabled="@locked" Variant="Variant.Outlined" Error="@(error is not null)"
+                                  ErrorText="@error" HelperText="@L.T(field.Hint)" InputId="@Id(field)" Class="num" />
+                    break;
+                case FieldKind.Date:
+                case FieldKind.DateTime:
+                    <MudDatePicker Date="@(field.Get(Record) as DateTime?)" DateChanged="d => Set(field, d)" Label="@Label(field)"
+                                   Disabled="@locked" Variant="Variant.Outlined" DateFormat="yyyy-MM-dd" Error="@(error is not null)"
+                                   ErrorText="@error" HelperText="@L.T(field.Hint)" />
+                    break;
+                default:
+                    <MudTextField T="string" Value="@(field.Get(Record)?.ToString())" ValueChanged="v => Set(field, v)" Label="@Label(field)"
+                                  MaxLength="@(field.MaxLength > 0 ? field.MaxLength : 255)" Disabled="@locked" Variant="Variant.Outlined"
+                                  Error="@(error is not null)" ErrorText="@error" HelperText="@L.T(field.Hint)" InputId="@Id(field)" />
+                    break;
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ScreenSpec<T> Spec { get; set; } = default!;
+    [Parameter, EditorRequired] public T Record { get; set; } = default!;
+    [Parameter] public IReadOnlyDictionary<string, List<LookupItem>> Lookups { get; set; } = new Dictionary<string, List<LookupItem>>();
+    [Parameter] public IReadOnlySet<string> Hidden { get; set; } = new HashSet<string>();
+    [Parameter] public IReadOnlySet<string> Locked { get; set; } = new HashSet<string>();
+    [Parameter] public bool ReadOnly { get; set; }
+    /// <summary>The field the service refused and its message (shown under that field).</summary>
+    [Parameter] public string ProblemField { get; set; } = "";
+    [Parameter] public string ProblemMessage { get; set; } = "";
+    /// <summary>Told after each change (the form is dirty, the draft is kept).</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private readonly Dictionary<string, string> errors = [];
+
+    /// <summary>The value of a field as the read-only page shows it: the text of a look-up or a choice, yes / no, a dash when empty.</summary>
+    private string Shown(FieldSpec<T> f)
+    {
+        object? v = f.Get(Record);
+        string text = f.Kind switch
+        {
+            FieldKind.Bool => v is true ? L.T("نعم") : L.T("لا"),
+            FieldKind.Lookup => Items(f).FirstOrDefault(i => i.Key.ToString() == v?.ToString())?.Text ?? "",
+            FieldKind.Choice => (f.Options ?? []).FirstOrDefault(o => o.Value == v?.ToString()) is { } o ? L.T(o.Text) : v?.ToString() ?? "",
+            FieldKind.Money => v is decimal m ? ErpFormat.Number(m, ColumnKind.Money) : "",
+            FieldKind.Quantity or FieldKind.Rate or FieldKind.Integer => Number(v),
+            FieldKind.Date => v is DateTime d ? d.ToString("yyyy-MM-dd") : "",
+            FieldKind.DateTime => v is DateTime t ? t.ToString("yyyy-MM-dd HH:mm") : "",
+            _ => v?.ToString() ?? "",
+        };
+        return text.Length == 0 ? "—" : text;
+    }
+
+    private string Id(FieldSpec<T> f) => "f_" + Spec.Name + "_" + f.Name;
+
+    private string Label(FieldSpec<T> f) => L.T(f.Label) + (f.Required ? " *" : "");
+
+    private List<LookupItem> Items(FieldSpec<T> f)
+    {
+        var all = Lookups.TryGetValue(f.Name, out var list) ? list : [];
+        string? current = f.Get(Record)?.ToString();
+        var shown = all.Where(i => i.Active || i.Key.ToString() == current).ToList();
+        if (current is not null && shown.All(i => i.Key.ToString() != current))
+        {
+            shown.Add(new LookupItem(current, "(" + current + ")", false));
+        }
+        return shown;
+    }
+
+    private static Task<IEnumerable<LookupItem>> Search(List<LookupItem> items, string? text) =>
+        Task.FromResult(string.IsNullOrWhiteSpace(text) ? items.Take(50)
+            : items.Where(i => i.Text.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase)).Take(50));
+
+    private static string Number(object? v) => v switch
+    {
+        decimal d => d.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture),
+        IFormattable n => n.ToString(null, System.Globalization.CultureInfo.InvariantCulture),
+        _ => "",
+    };
+
+    private string? ErrorOf(FieldSpec<T> f)
+    {
+        if (f.Name == ProblemField && ProblemMessage.Length > 0)
+        {
+            return L.T(ProblemMessage);
+        }
+        return errors.TryGetValue(f.Name, out var e) ? e : null;
+    }
+
+    /// <summary>The checks of a field before the service (docs/89 4.4): required, length, the limits of its rule.</summary>
+    public static string FieldProblem(FieldSpec<T> f, object? value)
+    {
+        bool empty = value is null || (value is string s && s.Trim().Length == 0);
+        if (empty)
+        {
+            return f.Required ? ErpTexts.Required : "";
+        }
+        if (value is string text && f.MaxLength > 0 && text.Length > f.MaxLength)
+        {
+            return ErpTexts.TooLong;
+        }
+        if (value is decimal d)
+        {
+            if (f.Min is { } min && (f.MinExclusive ? d <= min : d < min))
+            {
+                return ErpTexts.TooSmall;
+            }
+            if (f.Max is { } max && (f.MaxExclusive ? d >= max : d > max))
+            {
+                return ErpTexts.TooLarge;
+            }
+        }
+        return "";
+    }
+
+    private async Task Set(FieldSpec<T> f, object? value)
+    {
+        errors.Remove(f.Name);
+        try
+        {
+            if (value is string s && f.Kind is FieldKind.Money or FieldKind.Quantity or FieldKind.Rate or FieldKind.Integer)
+            {
+                value = s.Trim().Length == 0 ? null : decimal.Parse(s, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture);
+            }
+            string problem = FieldProblem(f, value);
+            if (problem.Length > 0)
+            {
+                errors[f.Name] = L.T(problem);
+            }
+            f.Set(Record, value);
+        }
+        catch (Exception ex) when (ex is FormatException or OverflowException or InvalidCastException)
+        {
+            errors[f.Name] = L.T("القيمة غير صحيحة.");
+        }
+        await Changed.InvokeAsync();
+    }
+
+    /// <summary>True when every field passes its own checks (the service still checks everything).</summary>
+    public bool Valid()
+    {
+        errors.Clear();
+        foreach (var f in Spec.Fields.Where(f => f.IsData && !Hidden.Contains(f.Name) && !f.Locked))
+        {
+            string problem = FieldProblem(f, f.Get(Record));
+            if (problem.Length > 0)
+            {
+                errors[f.Name] = L.T(problem);
+            }
+        }
+        StateHasChanged();
+        return errors.Count == 0;
+    }
+}

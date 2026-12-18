@@ -435,7 +435,9 @@ public class ApiTests
         Assert.True(doc.GetProperty("components").GetProperty("securitySchemes").TryGetProperty("Bearer", out _));
         var open = new HashSet<string> { "/api/v1/auth/token", "/api/v1/auth/password", "/api/v1/me", "/api/v1/rep/profile",
                                          "/api/v1/dashboard", "/api/v1/me/sessions", "/api/v1/me/sessions/{id}",
-                                         "/api/v1/me/logins", "/api/v1/me/two-factor" };
+                                         "/api/v1/me/logins", "/api/v1/me/two-factor",
+                                         "/api/v1/me/views/{screen}", "/api/v1/me/views/{id}", "/api/v1/me/drafts",
+                                         "/api/v1/me/drafts/{kind}/{key}" };
         int operations = 0;
         foreach (var path in doc.GetProperty("paths").EnumerateObject())
         {
@@ -448,7 +450,7 @@ public class ApiTests
                 Assert.Equal(path.Name != "/api/v1/auth/token", op.Value.TryGetProperty("security", out _));
             }
         }
-        Assert.Equal(3 + 5 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2 + 19, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87, the users (docs/92)
+        Assert.Equal(3 + 5 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2 + 19 + 7, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87, the users (docs/92), docs/93
         Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/api/docs")).StatusCode);
     }
 }

@@ -134,7 +134,8 @@ CONVERSION: Dict[str, Tuple[str, str, List[Tuple[str, object]], str]] = {
 
 # Screens finished in the new design (docs/89 14.4): form -> the phase that finished it. The other pages on the web work
 # inside the new frame and are redesigned in their phase.
-DONE: Dict[str, str] = {"frmUsers": "8ب", "frmRoles": "8ب", "frmUserScreens": "8ب"}
+DONE: Dict[str, str] = {"frmUsers": "8ب", "frmRoles": "8ب", "frmUserScreens": "8ب",
+                        "frmSalesInvoice": "8ج", "frmProducts": "8ج"}
 
 
 def _data_captions() -> Dict[str, str]:

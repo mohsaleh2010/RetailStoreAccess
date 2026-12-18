@@ -1,4 +1,6 @@
 @page "/products"
 @attribute [Authorize]
 
-<DataScreen T="Products" Spec="ScreenSpecs.Products" />
+@* frmProducts on the web (docs/93): the list page generated from the Access screen; a product opens its own page (tabs) and is
+   added or changed on a full page (docs/89 4.4: a large master record). *@
+<ErpDataScreen T="Products" Spec="ScreenSpecs.Products" FullPageRoute="products" />

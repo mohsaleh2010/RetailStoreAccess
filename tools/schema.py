@@ -618,6 +618,40 @@ TABLES: List[Table] = [
     ),
 
     Table(
+        "SavedViews", "العروض المحفوظة",
+        "عروض القوائم على الويب (docs/93): الفلاتر والأعمدة والترتيب باسم يختاره المستخدم، له وحده أو للجميع "
+        "إن كان مديرًا.",
+        [
+            auto("ViewID", "رقم العرض"),
+            long_("EmployeeID", "المستخدم", required=True, fk="Employees.EmployeeID"),
+            text("ScreenKey", 50, "الشاشة", required=True),
+            text("ViewName", 50, "اسم العرض", required=True),
+            memo("Content", "محتوى العرض"),
+            bool_("IsShared", "للجميع", "False"),
+            datetime_("CreatedAt", "تاريخ الإنشاء", default="Now()"),
+            datetime_("UpdatedAt", "آخر تعديل", default="Now()"),
+        ],
+        pk=["ViewID"],
+        indexes=[ux("EmployeeID", "ScreenKey", "ViewName")],
+    ),
+
+    Table(
+        "DocumentDrafts", "مسودات المستندات",
+        "ما كتبه المستخدم في مستند على الويب ولم يحفظه بعد (docs/93): يُحفظ تلقائيًا، ويُعرض عليه إكماله إن أُغلق "
+        "المتصفح أو انقطع الاتصال، ويُحذف بعد الحفظ أو الإلغاء.",
+        [
+            auto("DraftID", "رقم المسودة"),
+            long_("EmployeeID", "المستخدم", required=True, fk="Employees.EmployeeID"),
+            text("DocKind", 30, "نوع المستند", required=True),
+            text("DocKey", 30, "المستند", required=True, default='"new"', note="new لمستند جديد، أو رقم السجل"),
+            memo("Content", "المحتوى"),
+            datetime_("SavedAt", "وقت الحفظ", default="Now()"),
+        ],
+        pk=["DraftID"],
+        indexes=[ux("EmployeeID", "DocKind", "DocKey")],
+    ),
+
+    Table(
         "UserSessions", "جلسات المستخدمين",
         "كل دخول إلى الموقع أو الـ API (docs/92): الجهاز والعنوان ووقت البداية وآخر نشاط؛ إنهاء الجلسة يُخرج صاحبها "
         "ويُبطل رمز الـ API الخاص بها.",

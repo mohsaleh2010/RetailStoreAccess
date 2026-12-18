@@ -10,6 +10,7 @@
 @inject IStoreInfo Store
 @inject IBrowserViewportService Viewport
 @inject MenuRefresh MenuChanges
+@inject ShortcutHub Shortcuts
 
 <ThemeRoot Color="@color" Font="@look.Font" Mode="@look.Mode" Compact="@look.Compact" Rtl="@(!L.English)" DarkChanged="OnDarkChanged">
     <MudLayout>
@@ -23,6 +24,8 @@
             <MudIconButton Icon="@(dark ? Icons.Material.Outlined.LightMode : Icons.Material.Outlined.DarkMode)" Color="Color.Inherit"
                            OnClick="ToggleDark" aria-label="@(dark ? L.T("الوضع الفاتح") : L.T("الوضع الداكن"))"
                            title="@(dark ? L.T("الوضع الفاتح") : L.T("الوضع الداكن"))" />
+            <MudIconButton Icon="@Icons.Material.Outlined.Keyboard" Color="Color.Inherit" OnClick="() => Shortcuts.RunAsync(RetailStore.Domain.Lists.Shortcuts.Help)"
+                           aria-label="@L.T("اختصارات لوحة المفاتيح")" title="@(L.T("اختصارات لوحة المفاتيح") + " (?)")" Class="rs-hide-sm" />
             <MudIconButton Icon="@Icons.Material.Outlined.Palette" Color="Color.Inherit" OnClick="() => appearanceOpen = true"
                            aria-label="@L.T("المظهر")" title="@L.T("المظهر")" />
             <AuthorizeView>
@@ -183,6 +186,7 @@
                                        aria-pressed="@(isFav ? "true" : "false")" OnClick="() => ToggleFavoriteAsync(fav.Link.Route)" />
                     }
                 </nav>
+                <KeyboardShortcuts />
                 <MustChangePasswordGuard />
                 <TwoFactorGuard />
                 @Body
@@ -225,9 +229,16 @@
     {
         get
         {
+            // the part after the link (docs/93): a record number, "new" or "<number>/edit" shown in the user's language
             string path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/');
-            int slash = path.LastIndexOf('/');
-            return slash >= 0 ? path[(slash + 1)..] : path;
+            string rest = here is { } h && path.StartsWith(h.Link.Route + "/", StringComparison.OrdinalIgnoreCase)
+                ? path[(h.Link.Route.Length + 1)..] : path[(path.LastIndexOf('/') + 1)..];
+            return string.Join(" › ", rest.Split('/').Select(part => part switch
+            {
+                "new" => L.T("جديد"),
+                "edit" => L.T("تعديل"),
+                _ => part,
+            }));
         }
     }
 

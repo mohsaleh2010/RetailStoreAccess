@@ -94,7 +94,7 @@ KIND=LIST|TABLE=Products|PK=ProductID|LIST=SELECT ...|SEARCH=t.ProductName,t.Bar
   - `ApplyNavPermissions` يعطّل أزرار ومربعات الشاشات الممنوعة ويلوّنها بالرمادي.
 
 ## 7) خطوات إضافة شاشة
-1. **شاشة بيانات:** أضف `DataScreen` إلى `DATA_SCREENS`.
+1. **شاشة بيانات:** أضف `DataScreen` إلى `DATA_SCREENS`. وعلى الويب: صف في `gen_web.WEB_SCREENS` وصفحة فيها `<ErpDataScreen T="..." Spec="ScreenSpecs.X" />`؛ أعمدة القائمة وإجمالياتها وتعديل الخلية وفلاترها تأتي من المولّد (`docs/93`)، والسجل الكبير بصفحة كاملة (`FullPageRoute`) مثل المنتجات.
 2. **أي شاشة أخرى:** اكتب `layout_x()` في `forms_*.py`، وأضفها إلى `all_forms()`.
 3. **الصلاحية:** أضف الشاشة إلى `SCREEN_PERMISSIONS` وإلى `SCREEN_LIST`.
 4. **طريق الوصول:** القائمة الجانبية، أو مربع في شاشة المحاسبة، أو زر في شاشة قريبة.

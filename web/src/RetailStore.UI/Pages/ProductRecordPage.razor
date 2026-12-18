@@ -1,0 +1,256 @@
+@page "/products/{Id:int}"
+@attribute [Authorize]
+@inject DataScreenService Screens
+@inject DataScreenListService Lists
+@inject ProductRecordService Products
+@inject StockService Stock
+@inject PermissionService Permissions
+@inject ListState State
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* The page of a product (docs/89 4.3, docs/93): general (the fields of frmProducts), units and prices and price lists, the stock
+   in each warehouse (available, reserved, on order), the item card, the sales and purchases of the last twelve months with a small
+   chart, and the history of its changes. The costs follow VIEW_COST and the warehouses ALL_WAREHOUSES (docs/92). *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T("المنتجات")</PageTitle>
+    <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
+}
+else if (header is null || record is null)
+{
+    @if (loaded)
+    {
+        <p class="empty">@L.T("السجل غير موجود")</p>
+    }
+}
+else
+{
+    <ErpRecordPage Title="@ErpTexts.Product" Number="@header.ProductCode" StatusText="@(header.IsActive ? ErpTexts.Active : ErpTexts.Inactive)"
+                   StatusColor="@(header.IsActive ? Color.Success : Color.Default)" PartyCaption="@ErpTexts.ProductName" Party="@header.ProductName"
+                   Amount="header.SellingPrice" AmountCaption="@ErpTexts.SellingPrice" BackHref="products" BackText="@ErpTexts.Products" RouteBase="products/"
+                   PreviousId="nav.Previous" NextId="nav.Next" Position="nav.Position" Count="nav.Count">
+        <Facts>
+            <div><dt>@L.T("التصنيف")</dt><dd>@header.CategoryName</dd></div>
+            <div><dt>@L.T("الوحدة")</dt><dd>@header.UnitName</dd></div>
+            @if (header.TrackStock)
+            {
+                <div><dt>@L.T("الكمية")</dt><dd class="num @(header.CurrentQuantity <= header.MinimumQuantity ? "rs-low" : "")">@WorkPages.Qty(header.CurrentQuantity)</dd></div>
+            }
+        </Facts>
+        <Actions>
+            @if (canEdit)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Edit" Href="@($"products/{Id}/edit")">@L.T("تعديل")</MudButton>
+            }
+            @if (canEdit && header.IsActive)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Block" OnClick="Deactivate">@L.T("إيقاف")</MudButton>
+            }
+            @if (canAdd)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Add" Href="products/new">@L.T("جديد")</MudButton>
+            }
+        </Actions>
+        <ChildContent>
+            <MudTabs Elevation="0" Rounded="true" ApplyEffectsToContainer="true" TabPanelsClass="rs-tab-panel" KeepPanelsAlive="false">
+                <MudTabPanel Text="@L.T("عام")">
+                    <DataForm T="Products" Spec="ScreenSpecs.Products" Record="record" Lookups="lookups" Hidden="hidden" ReadOnly="true" />
+                </MudTabPanel>
+                <MudTabPanel Text="@L.T("الوحدات والأسعار")" OnClick="LoadPrices">
+                    @if (units is not null)
+                    {
+                        <h2 class="rs-h2">@L.T("الوحدات")</h2>
+                        <MudSimpleTable Dense="true" Class="list">
+                            <thead><tr><th>@L.T("الوحدة")</th><th class="num">@L.T("المعامل")</th><th>@L.T("الباركود")</th>
+                                <th class="num">@L.T("سعر البيع")</th>@if (showCost) {<th class="num">@L.T("سعر الشراء")</th>}<th>@L.T("نشط")</th></tr></thead>
+                            <tbody>
+                                @foreach (var u in units)
+                                {
+                                    <tr><td>@u.UnitName</td><td class="num">@WorkPages.Qty(u.UnitFactor)</td><td><bdi>@u.Barcode</bdi></td>
+                                        <td class="num">@WorkPages.Money(u.SellingPrice)</td>
+                                        @if (showCost) {<td class="num">@(u.PurchasePrice is { } pp ? WorkPages.Money(pp) : "")</td>}
+                                        <td>@(u.IsActive ? L.T("نعم") : L.T("لا"))</td></tr>
+                                }
+                            </tbody>
+                        </MudSimpleTable>
+                        <h2 class="rs-h2">@L.T("قوائم الأسعار")</h2>
+                        @if (prices!.Count == 0)
+                        {
+                            <p class="empty">@L.T("لا يوجد سعر لهذا الصنف في قوائم الأسعار")</p>
+                        }
+                        else
+                        {
+                            <MudSimpleTable Dense="true" Class="list">
+                                <thead><tr><th>@L.T("قائمة الأسعار")</th><th>@L.T("الوحدة")</th><th class="num">@L.T("السعر")</th><th>@L.T("من")</th><th>@L.T("إلى")</th></tr></thead>
+                                <tbody>
+                                    @foreach (var p in prices)
+                                    {
+                                        <tr><td>@p.ListName</td><td>@p.UnitName</td><td class="num">@WorkPages.Money(p.UnitPrice)</td>
+                                            <td class="num">@p.ValidFrom?.ToString("yyyy-MM-dd")</td><td class="num">@p.ValidTo?.ToString("yyyy-MM-dd")</td></tr>
+                                    }
+                                </tbody>
+                            </MudSimpleTable>
+                        }
+                    }
+                </MudTabPanel>
+                <MudTabPanel Text="@L.T("المخزون")" OnClick="LoadStock">
+                    @if (stock is not null)
+                    {
+                        <MudSimpleTable Dense="true" Class="list">
+                            <thead><tr><th>@L.T("المخزن")</th><th class="num">@L.T("الكمية")</th><th class="num">@L.T("المحجوز")</th>
+                                <th class="num">@L.T("المتاح")</th><th class="num">@L.T("تحت الطلب")</th></tr></thead>
+                            <tbody>
+                                @foreach (var s in stock)
+                                {
+                                    <tr><td>@s.WarehouseName</td><td class="num">@WorkPages.Qty(s.Quantity)</td><td class="num">@WorkPages.Qty(s.Reserved)</td>
+                                        <td class="num @(s.Available <= 0 ? "rs-low" : "")">@WorkPages.Qty(s.Available)</td><td class="num">@WorkPages.Qty(s.OnOrder)</td></tr>
+                                }
+                            </tbody>
+                            <tfoot><tr><th>@L.T("الإجمالي")</th><th class="num">@WorkPages.Qty(stock.Sum(s => s.Quantity))</th>
+                                <th class="num">@WorkPages.Qty(stock.Sum(s => s.Reserved))</th><th class="num">@WorkPages.Qty(stock.Sum(s => s.Available))</th>
+                                <th class="num">@WorkPages.Qty(stock.Sum(s => s.OnOrder))</th></tr></tfoot>
+                        </MudSimpleTable>
+                    }
+                </MudTabPanel>
+                <MudTabPanel Text="@L.T("كارت الصنف")" OnClick="LoadCard">
+                    @if (card is not null)
+                    {
+                        <p class="hint">@L.T("آخر ثلاثة أشهر") - <a href="stock">@L.T("المخزون")</a></p>
+                        <MudSimpleTable Dense="true" Class="list">
+                            <thead><tr><th>@L.T("التاريخ")</th><th>@L.T("الحركة")</th><th>@L.T("المرجع")</th><th>@L.T("الطرف")</th>
+                                <th class="num">@L.T("وارد")</th><th class="num">@L.T("صادر")</th><th class="num">@L.T("الرصيد")</th></tr></thead>
+                            <tbody>
+                                @foreach (var c in card)
+                                {
+                                    <tr><td class="num">@c.MovementDate.ToString("yyyy-MM-dd")</td><td>@L.T(c.MovementType)</td><td><bdi>@c.ReferenceNumber</bdi></td>
+                                        <td>@c.PartyName</td><td class="num">@WorkPages.Qty(c.QtyIn)</td><td class="num">@WorkPages.Qty(c.QtyOut)</td>
+                                        <td class="num">@WorkPages.Qty(c.Balance)</td></tr>
+                                }
+                            </tbody>
+                        </MudSimpleTable>
+                    }
+                </MudTabPanel>
+                <MudTabPanel Text="@L.T("المبيعات والمشتريات")" OnClick="LoadMonths">
+                    @if (months is not null)
+                    {
+                        decimal top = Math.Max(months.Max(m => Math.Max(m.SalesNet, m.PurchasesNet)), 1);
+                        <figure class="rs-bars" aria-label="@L.T("المبيعات والمشتريات بالشهر")">
+                            @foreach (var m in months)
+                            {
+                                <div class="rs-bar-month" title="@($"{m.Year}-{m.Month:00}")">
+                                    <div class="rs-bar-pair">
+                                        <span class="rs-bar sales" style="height:@Pct(m.SalesNet, top)%"></span>
+                                        <span class="rs-bar buys" style="height:@Pct(m.PurchasesNet, top)%"></span>
+                                    </div>
+                                    <small class="num">@m.Month.ToString("00")</small>
+                                </div>
+                            }
+                            <figcaption class="rs-row">
+                                <span class="rs-key sales"></span>@L.T("صافي المبيعات")
+                                <span class="rs-key buys"></span>@L.T("المشتريات")
+                            </figcaption>
+                        </figure>
+                        <MudSimpleTable Dense="true" Class="list">
+                            <thead><tr><th>@L.T("الشهر")</th><th class="num">@L.T("الكمية المباعة")</th><th class="num">@L.T("صافي المبيعات")</th>
+                                <th class="num">@L.T("الكمية المشتراة")</th><th class="num">@L.T("المشتريات")</th></tr></thead>
+                            <tbody>
+                                @foreach (var m in months.AsEnumerable().Reverse())
+                                {
+                                    <tr><td class="num">@($"{m.Year}-{m.Month:00}")</td><td class="num">@WorkPages.Qty(m.SoldQty)</td>
+                                        <td class="num">@WorkPages.Money(m.SalesNet)</td><td class="num">@WorkPages.Qty(m.BoughtQty)</td>
+                                        <td class="num">@WorkPages.Money(m.PurchasesNet)</td></tr>
+                                }
+                            </tbody>
+                        </MudSimpleTable>
+                    }
+                </MudTabPanel>
+                <MudTabPanel Text="@L.T("سجل التغييرات")">
+                    <ActivityTimeline Table="Products" Key="Id" />
+                </MudTabPanel>
+            </MudTabs>
+        </ChildContent>
+    </ErpRecordPage>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private ClaimsPrincipal? user;
+    private string denied = "";
+    private bool loaded, canEdit, canAdd, showCost;
+    private int? only;
+    private ProductHeader? header;
+    private Products? record;
+    private IReadOnlySet<string> hidden = new HashSet<string>();
+    private readonly Dictionary<string, List<LookupItem>> lookups = [];
+    private (int? Previous, int? Next, int Position, int Count) nav;
+    private List<ProductUnitRow>? units;
+    private List<ProductListPrice>? prices;
+    private List<ProductWarehouseStock>? stock;
+    private List<ItemCardLine>? card;
+    private List<ProductMonth>? months;
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(EmployeeId, ScreenSpecs.Products.Name);
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        canEdit = (await Permissions.ActionProblemAsync(EmployeeId, ScreenSpecs.Products.Name, ScreenAction.Edit)).Length == 0;
+        canAdd = (await Permissions.ActionProblemAsync(EmployeeId, ScreenSpecs.Products.Name, ScreenAction.Add)).Length == 0;
+        var scope = await Permissions.ScopeAsync(EmployeeId);
+        showCost = scope.Cost;
+        only = scope.Warehouse;
+        hidden = await Screens.HiddenFieldsAsync(ScreenSpecs.Products, EmployeeId);
+        if (lookups.Count == 0)
+        {
+            foreach (var f in ScreenSpecs.Products.Fields.Where(f => f.Lookup is not null))
+            {
+                lookups[f.Name] = await Screens.LookupAsync(f.Lookup!, L.English);
+            }
+        }
+        header = await Products.HeaderAsync(Id, L.English);
+        record = await Screens.LoadAsync(ScreenSpecs.Products, Id);
+        var q = State.Get(ScreenSpecs.Products.Route) ?? new ListQuery();
+        nav = await Lists.NeighboursAsync(ScreenSpecs.Products, q, Id);
+        units = null; prices = null; stock = null; card = null; months = null;
+        loaded = true;
+    }
+
+    private async Task LoadPrices() => (units, prices) = await Products.PricesAsync(Id, L.English, showCost);
+
+    private async Task LoadStock() => stock = await Products.StockAsync(Id, L.English, only);
+
+    private async Task LoadCard() =>
+        card = await Stock.ItemCardAsync(Id, only ?? 0, DateTime.Today.AddMonths(-3), DateTime.Today, L.English, showCost);
+
+    private async Task LoadMonths() => months = await Products.MonthsAsync(Id, 12, only);
+
+    private static string Pct(decimal v, decimal top) =>
+        Math.Round(Math.Max(v, 0) / top * 100, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private async Task Deactivate()
+    {
+        var r = await Screens.DeleteAsync(ScreenSpecs.Products, Id, UserInfo.Acting(user), deactivate: true);
+        if (r.Status != SaveStatus.Saved)
+        {
+            Notify.Error(r.Message);
+            return;
+        }
+        Notify.WithUndo(r.Message, UndoKind.MasterDeactivate, async () =>
+        {
+            var back = await Lists.ReactivateAsync(ScreenSpecs.Products, Id, UserInfo.Acting(user));
+            Notify.Show(back.Message, back.Status == SaveStatus.Saved ? "success" : "error");
+            await InvokeAsync(async () => { await OnParametersSetAsync(); StateHasChanged(); });
+        });
+        await OnParametersSetAsync();
+    }
+}

@@ -117,6 +117,8 @@
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     private ClaimsPrincipal? user;
+    /// <summary>The customer from the sales list or the invoice page (docs/93: the collect action): chosen at once.</summary>
+    [SupplyParameterFromQuery(Name = "customer")] public int? CustomerParam { get; set; }
     private bool allowed, busy;
     private string denied = "", notes = "", message = "", messageKind = "", currency = "";
     private string? search, question;
@@ -139,6 +141,10 @@
         (_, _, cashCustomer, currency) = await Sales.SaleSettingsAsync();
         customers = await Sales.CustomersAsync(L.English);
         methods = await Sales.PaymentMethodsAsync(L.English);
+        if (CustomerParam is { } c && customers.Any(x => x.Id == c))
+        {
+            customerId = c;
+        }
         await Load();
     }
 

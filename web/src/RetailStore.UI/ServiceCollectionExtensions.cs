@@ -25,6 +25,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IStoreInfo, StoreInfo>();
         services.AddScoped<PermissionService>();
         services.AddScoped<DataScreenService>();
+        services.AddScoped<DataScreenListService>();     // docs/93: the list pages
+        services.AddScoped<SavedViewService>();
+        services.AddScoped<DraftService>();
+        services.AddScoped<ActivityService>();
+        services.AddScoped<SalesListService>();
+        services.AddScoped<ProductRecordService>();
         services.AddScoped<SalesService>();
         services.AddScoped<PosService>();
         services.AddScoped<PurchaseService>();
@@ -33,6 +39,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AccountSecurityService>();       // docs/92 (the host registers ISecretProtector)
         services.AddScoped<UserAdminService>();
         services.AddScoped<MenuRefresh>();
+        services.AddScoped<Notifier>();          // docs/93: messages, shortcuts, the list left by the user
+        services.AddScoped<ShortcutHub>();
+        services.AddScoped<ListState>();
         services.AddScoped<IJournalSourceReader, ServerViewJournalReader>();
         services.AddScoped<JournalService>();
         services.AddScoped<TreasuryService>();

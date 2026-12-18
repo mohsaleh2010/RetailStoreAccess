@@ -1,0 +1,81 @@
+@* The keys of the web (docs/89 4.7 item 5): listens once per page in the frame, runs the command of the open page through
+   ShortcutHub, and "?" shows every shortcut. *@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject ShortcutHub Hub
+@inject UiLanguage L
+
+<MudDialog @bind-Visible="helpOpen" Options="options">
+    <TitleContent>@L.T("اختصارات لوحة المفاتيح")</TitleContent>
+    <DialogContent>
+        <MudSimpleTable Dense="true" Class="list rs-shortcuts">
+            <thead><tr><th>@L.T("المفتاح")</th><th>@L.T("الأمر")</th><th>@L.T("مكانه")</th></tr></thead>
+            <tbody>
+                @foreach (var s in Shortcuts.All)
+                {
+                    <tr><td><kbd dir="ltr">@Shortcuts.Display(s.Keys)</kbd></td><td>@L.T(s.Caption)</td><td>@L.T(s.Scope)</td></tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => helpOpen = false">@L.T("إغلاق")</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private DotNetObjectReference<KeyboardShortcuts>? self;
+    private bool helpOpen;
+    private readonly DialogOptions options = new() { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true };
+
+    protected override void OnInitialized() => Hub.HelpRequested += ShowHelp;
+
+    private void ShowHelp()
+    {
+        helpOpen = true;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            self = DotNetObjectReference.Create(this);
+            try
+            {
+                await JS.InvokeVoidAsync("rsKeys.register", self, Shortcuts.All.Select(s => s.Keys).ToArray());
+            }
+            catch (JSException)
+            {
+            }
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnShortcut(string key, bool ctrl, bool alt, bool shift, bool inField)
+    {
+        if (Shortcuts.CommandOf(key, ctrl, alt, shift, inField) is { } command)
+        {
+            if (command == Shortcuts.Close && helpOpen)
+            {
+                helpOpen = false;
+                await InvokeAsync(StateHasChanged);
+                return;
+            }
+            await InvokeAsync(() => Hub.RunAsync(command));
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Hub.HelpRequested -= ShowHelp;
+        try
+        {
+            await JS.InvokeVoidAsync("rsKeys.unregister");
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or JSException or TaskCanceledException or InvalidOperationException)
+        {
+        }
+        self?.Dispose();
+    }
+}

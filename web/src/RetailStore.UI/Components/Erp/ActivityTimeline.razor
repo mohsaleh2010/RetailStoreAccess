@@ -1,0 +1,61 @@
+@* The history of a record (docs/89 4.3, the history tab; docs/93): the audit trail of its table and key or number as a timeline,
+   newest first, each event with who, when, the action and the fields it changed (old -> new). *@
+@inject ActivityService Activity
+@inject UiLanguage L
+
+@if (events is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else if (events.Count == 0)
+{
+    <p class="empty">@L.T("لا توجد تغييرات مسجلة")</p>
+}
+else
+{
+    <MudTimeline TimelinePosition="TimelinePosition.Start" Class="rs-timeline">
+        @foreach (var e in events)
+        {
+            <MudTimelineItem Size="Size.Small" Color="@ColorOf(e.Action)">
+                <div class="rs-event">
+                    <div class="rs-row">
+                        <strong>@L.T(ActivityService.ActionName(e.Action))</strong>
+                        <span class="rs-muted">@e.Who</span>
+                        <span class="rs-muted num">@e.When.ToString("yyyy-MM-dd HH:mm")</span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(e.Details))
+                    {
+                        <div class="rs-muted"><bdi>@e.Details</bdi></div>
+                    }
+                    @if (e.Changes.Count > 0)
+                    {
+                        <ul class="rs-changes">
+                            @foreach (var c in e.Changes)
+                            {
+                                <li>@L.T(c.FieldCaption): <del><bdi>@c.OldValue</bdi></del> ← <ins><bdi>@c.NewValue</bdi></ins></li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </MudTimelineItem>
+        }
+    </MudTimeline>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Table { get; set; } = "";
+    [Parameter, EditorRequired] public int Key { get; set; }
+    [Parameter] public string? Number { get; set; }
+
+    private List<ActivityEvent>? events;
+
+    protected override async Task OnParametersSetAsync() => events = await Activity.TimelineAsync(Table, Key, Number);
+
+    private static Color ColorOf(string action) => action switch
+    {
+        "ADD" or "SALE" or "PURCHASE" => Color.Success,
+        "DELETE" => Color.Error,
+        "DEACTIVATE" => Color.Warning,
+        _ => Color.Primary,
+    };
+}

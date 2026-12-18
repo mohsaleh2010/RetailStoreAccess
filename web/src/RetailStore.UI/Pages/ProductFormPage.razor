@@ -1,0 +1,154 @@
+@page "/products/new"
+@page "/products/{Id:int}/edit"
+@attribute [Authorize]
+@using System.Text.Json
+@inject DataScreenService Screens
+@inject PermissionService Permissions
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* The page that adds or changes a product (docs/89 4.4, docs/93): the fields of frmProducts in their sections (DataForm), the checks,
+   questions, messages and audit of modForms (DataScreenService.SaveAsync), the draft kept by itself (DocumentDrafts, kind RECORD,
+   key Products:new / Products:<id>) and save and new. *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T("المنتجات")</PageTitle>
+    <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
+}
+else if (record is not null)
+{
+    <ErpFormPage @ref="page" Title="@(Id is null ? ErpTexts.NewProduct : ErpTexts.EditProduct)" Subtitle="@(Id is null ? "" : code)"
+                 Cancel="@(Id is null ? "products" : $"products/{Id}")" OnSave="Save" DraftKind="RECORD" DraftKey="@DraftKey"
+                 DraftContent="DraftText" Restore="RestoreDraft" CanSaveNew="canAdd">
+        <form @onsubmit="() => Save(FormSave.Save)" @onsubmit:preventDefault>
+            <DataForm @ref="form" T="Products" Spec="ScreenSpecs.Products" Record="record" Lookups="lookups" Hidden="hidden"
+                      Locked="state.LockedFields" ProblemField="@problemField" ProblemMessage="@problemMessage" Changed="Changed" />
+        </form>
+    </ErpFormPage>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private ClaimsPrincipal? user;
+    private string denied = "", code = "", problemField = "", problemMessage = "";
+    private bool canAdd;
+    private Products? record;
+    private ErpFormPage? page;
+    private DataForm<Products>? form;
+    private RecordState state = new(new HashSet<string>());
+    private IReadOnlySet<string> hidden = new HashSet<string>();
+    private readonly Dictionary<string, List<LookupItem>> lookups = [];
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+    private string DraftKey => "Products:" + (Id?.ToString() ?? ListRules.NewDocKey);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(EmployeeId, ScreenSpecs.Products.Name);
+        if (denied.Length == 0)
+        {
+            denied = await Permissions.ActionProblemAsync(EmployeeId, ScreenSpecs.Products.Name, Id is null ? ScreenAction.Add : ScreenAction.Edit);
+        }
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        canAdd = (await Permissions.ActionProblemAsync(EmployeeId, ScreenSpecs.Products.Name, ScreenAction.Add)).Length == 0;
+        hidden = await Screens.HiddenFieldsAsync(ScreenSpecs.Products, EmployeeId);
+        if (lookups.Count == 0)
+        {
+            foreach (var f in ScreenSpecs.Products.Fields.Where(f => f.Lookup is not null))
+            {
+                lookups[f.Name] = await Screens.LookupAsync(f.Lookup!, L.English);
+            }
+        }
+        await Fill();
+    }
+
+    private async Task Fill()
+    {
+        problemField = problemMessage = "";
+        if (Id is { } id)
+        {
+            record = await Screens.LoadAsync(ScreenSpecs.Products, id);
+            if (record is null)
+            {
+                denied = ErpTexts.NotFound;
+                return;
+            }
+            code = record.ProductCode ?? "";
+            state = await Screens.StateAsync(ScreenSpecs.Products, record, false);
+        }
+        else
+        {
+            record = await Screens.NewAsync(ScreenSpecs.Products);
+            state = new(new HashSet<string>());
+        }
+        page?.MarkClean();
+    }
+
+    private void Changed() => page?.MarkDirty();
+
+    private string DraftText() => record is null ? "{}" : JsonSerializer.Serialize(RecordJson.ToJson(ScreenSpecs.Products, record, hidden));
+
+    private Task RestoreDraft(string content)
+    {
+        if (record is not null)
+        {
+            var values = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(content) ?? [];
+            foreach (var locked in state.LockedFields)
+            {
+                values.Remove(locked);
+            }
+            values.Remove(ScreenSpecs.Products.Key);
+            RecordJson.Apply(ScreenSpecs.Products, record, values);
+        }
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task<bool> Save(FormSave how) => await Save(how, false);
+
+    private async Task<bool> Save(FormSave how, bool confirmed)
+    {
+        if (record is null || (form is not null && !form.Valid()))
+        {
+            return false;
+        }
+        var r = await Screens.SaveAsync(ScreenSpecs.Products, record, Id is null, UserInfo.Acting(user), confirmed);
+        if (r.Status == SaveStatus.NeedsConfirmation)
+        {
+            return await Notify.ConfirmAsync(r.Message) && await Save(how, true);
+        }
+        problemField = r.Field;
+        problemMessage = r.Status == SaveStatus.Refused && r.Field.Length > 0 ? r.Message : "";
+        if (r.Status == SaveStatus.Refused)
+        {
+            Notify.Error(r.Message);
+            return false;
+        }
+        Notify.Success(r.Message);
+        page?.MarkClean();
+        if (how == FormSave.SaveNew)
+        {
+            if (Id is null)
+            {
+                await Fill();
+            }
+            else
+            {
+                Nav.NavigateTo("products/new");
+            }
+        }
+        else
+        {
+            Nav.NavigateTo($"products/{r.Key}");
+        }
+        return true;
+    }
+}

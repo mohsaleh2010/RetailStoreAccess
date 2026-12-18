@@ -388,6 +388,65 @@ def _field_spec(s: F.DataScreen, t: Table, item) -> str:
 SCREEN_FILTERS = {"Employees": "!e.IsDeveloper"}
 
 
+# docs/93: the list page of a data screen (ErpListPage). Every simple field of the screen is a column (the Access list columns are
+# the ones shown before the user chooses), with its kind; a balance or a quantity is added up in the total row; a number the
+# user may change is edited in its cell (through the same checks as the form) unless it is an opening balance; a look-up, a
+# value list or a yes/no field is an advanced filter (the active field is the tabs).
+COLUMN_KIND = {"TEXT": "Text", "MONEY": "Money", "QTY": "Quantity", "RATE": "Number", "INT": "Number", "LONG": "Number",
+               "BYTE": "Number", "BOOL": "Bool", "DATE": "Date", "DATETIME": "DateTime"}
+
+
+def erp_columns(s: F.DataScreen, t: Table, cols) -> List[Tuple[str, str, str, bool, bool]]:
+    """(field, header, kind, total, editable) of each column of the list page, the Access list columns first."""
+    fld_by_name = {f.name: f for f in t.fields}
+    seq_field = s.seq.split(":")[1] if s.seq else ""
+    labels = {i.field: (i.label or fld_by_name[i.field].caption) for i in s.fields if isinstance(i, F.Fld)}
+    locked = {i.field for i in s.fields if isinstance(i, F.Fld) and i.locked}
+    order = [fld for _h, fld, _w in cols] + [i.field for i in s.fields if isinstance(i, F.Fld)]
+    headers = {fld: h for h, fld, _w in cols}
+    out, seen = [], set()
+    for name in order:
+        f = fld_by_name[name]
+        if name in seen or f.kind in ("MEMO", "AUTO") or name.endswith("En") and name[:-2] in fld_by_name:
+            continue
+        seen.add(name)
+        item = next((i for i in s.fields if isinstance(i, F.Fld) and i.field == name), None)
+        kind = COLUMN_KIND[f.kind]
+        if f.fk or (item is not None and _value_list(item.rows)):
+            kind = "Status" if f.kind == "TEXT" else "Text"
+        total = f.kind in ("MONEY", "QTY") and ("Balance" in name or "Quantity" == name[-8:]) and "Minimum" not in name \
+            and "Reorder" not in name
+        editable = (f.kind in ("MONEY", "QTY", "RATE", "INT", "LONG") and not f.fk and name not in locked
+                    and name != seq_field and "Opening" not in name and item is not None)
+        out.append((name, headers.get(name, labels.get(name, f.caption)), kind, total, editable))
+    return out
+
+
+def erp_filters(s: F.DataScreen, t: Table, active: Optional[str]) -> List[str]:
+    fld_by_name = {f.name: f for f in t.fields}
+    out = []
+    for i in s.fields:
+        if not isinstance(i, F.Fld) or i.field == active:
+            continue
+        f = fld_by_name[i.field]
+        if f.fk or _value_list(i.rows) or f.kind == "BOOL":
+            out.append(i.field)
+    return out
+
+
+def _erp_list(s: F.DataScreen, t: Table, cols, active: Optional[str]) -> List[str]:
+    items = []
+    for name, header, kind, total, editable in erp_columns(s, t, cols):
+        extra = (", Total: true" if total else "") + (", Editable: true" if editable else "")
+        items.append(f"new({cs_str(name)}, {cs_str(header)}, ColumnKind.{kind}{extra})")
+    lines = ["        ListColumns =", "        ["]
+    lines += [f"            {x}," for x in items]
+    lines.append("        ],")
+    lines.append("        DefaultColumns = [" + ", ".join(cs_str(fld) for _h, fld, _w in cols) + "],")
+    lines.append("        FilterFields = [" + ", ".join(cs_str(x) for x in erp_filters(s, t, active)) + "],")
+    return lines
+
+
 def _screen_spec(route: str, s: F.DataScreen) -> str:
     t = table(s.table)
     fld_by_name = {f.name: f for f in t.fields}
@@ -415,6 +474,7 @@ def _screen_spec(route: str, s: F.DataScreen) -> str:
         lines.append(f'        NameField = "{name_ar}", NameEnField = "{name_en}",')
     lines.append("        Columns = [" + ", ".join(
         f"new({cs_str(h)}, {cs_str(fld)}, {w}m)" for h, fld, w in cols) + "],")
+    lines += _erp_list(s, t, cols, active)
     lines.append("        Fields =\n        [")
     lines += [_field_spec(s, t, item) for item in s.fields]
     lines.append("        ],")
@@ -459,6 +519,7 @@ def build_screens() -> str:
     return f"""{HEADER}#nullable enable
 using Microsoft.EntityFrameworkCore;
 using RetailStore.Data.Entities;
+using RetailStore.Domain.Lists;
 
 namespace RetailStore.Data.DataScreens;
 

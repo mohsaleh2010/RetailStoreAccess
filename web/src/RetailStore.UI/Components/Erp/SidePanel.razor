@@ -1,0 +1,44 @@
+@* The side panel of small data (docs/89 4.4: a unit, a category, a warehouse ...): opens over the list from the end side,
+   Escape closes it. *@
+@implements IDisposable
+@inject UiLanguage L
+@inject ShortcutHub Hub
+
+<MudDrawer Open="@Open" OpenChanged="OpenChanged" Anchor="Anchor.End" Variant="DrawerVariant.Temporary" Elevation="2" Width="@Width"
+           aria-label="@L.T(Title)" Class="rs-side-panel">
+    <div class="rs-side">
+        <div class="rs-row rs-side-head">
+            <h2>@L.T(Title)</h2>
+            <MudSpacer />
+            <MudIconButton Icon="@Icons.Material.Outlined.Close" Size="Size.Small" OnClick="Close" aria-label="@L.T("إغلاق")" title="@L.T("إغلاق")" />
+        </div>
+        @ChildContent
+    </div>
+</MudDrawer>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Width { get; set; } = "520px";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private IDisposable? keys;
+
+    protected override void OnParametersSet()
+    {
+        if (Open && keys is null)
+        {
+            keys = Hub.Register(this, new Dictionary<string, Func<Task>> { [Shortcuts.Close] = Close });
+        }
+        else if (!Open && keys is not null)
+        {
+            keys.Dispose();
+            keys = null;
+        }
+    }
+
+    private Task Close() => OpenChanged.InvokeAsync(false);
+
+    public void Dispose() => keys?.Dispose();
+}

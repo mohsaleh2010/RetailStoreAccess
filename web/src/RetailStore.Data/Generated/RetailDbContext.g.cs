@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (100 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (102 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -21,6 +21,8 @@ public partial class RetailDbContext : DbContext
     public DbSet<Screens> Screens => Set<Screens>();
     public DbSet<UserScreens> UserScreens => Set<UserScreens>();
     public DbSet<UserPreferences> UserPreferences => Set<UserPreferences>();
+    public DbSet<SavedViews> SavedViews => Set<SavedViews>();
+    public DbSet<DocumentDrafts> DocumentDrafts => Set<DocumentDrafts>();
     public DbSet<UserSessions> UserSessions => Set<UserSessions>();
     public DbSet<Activations> Activations => Set<Activations>();
     public DbSet<Categories> Categories => Set<Categories>();
@@ -273,6 +275,26 @@ public partial class RetailDbContext : DbContext
             e.HasKey(x => new { x.EmployeeID, x.PrefKey });
             e.Property(x => x.PrefKey).HasMaxLength(50).IsRequired();
             e.Property(x => x.PrefValue).HasMaxLength(255);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<SavedViews>(e =>
+        {
+            e.ToTable("SavedViews");
+            e.HasKey(x => x.ViewID);
+            e.Property(x => x.ViewID).ValueGeneratedOnAdd();
+            e.Property(x => x.ScreenKey).HasMaxLength(50).IsRequired();
+            e.Property(x => x.ViewName).HasMaxLength(50).IsRequired();
+            if (!sqlServer) e.HasIndex(x => new { x.EmployeeID, x.ScreenKey, x.ViewName }).HasDatabaseName("SavedViews_UX_EmployeeID_ScreenKey_ViewName").IsUnique();
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<DocumentDrafts>(e =>
+        {
+            e.ToTable("DocumentDrafts");
+            e.HasKey(x => x.DraftID);
+            e.Property(x => x.DraftID).ValueGeneratedOnAdd();
+            e.Property(x => x.DocKind).HasMaxLength(30).IsRequired();
+            e.Property(x => x.DocKey).HasMaxLength(30).IsRequired();
+            if (!sqlServer) e.HasIndex(x => new { x.EmployeeID, x.DocKind, x.DocKey }).HasDatabaseName("DocumentDrafts_UX_EmployeeID_DocKind_DocKey").IsUnique();
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<UserSessions>(e =>

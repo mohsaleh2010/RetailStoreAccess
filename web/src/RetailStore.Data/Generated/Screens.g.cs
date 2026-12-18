@@ -2,6 +2,7 @@
 #nullable enable
 using Microsoft.EntityFrameworkCore;
 using RetailStore.Data.Entities;
+using RetailStore.Domain.Lists;
 
 namespace RetailStore.Data.DataScreens;
 
@@ -22,6 +23,32 @@ public static partial class ScreenSpecs
         Sequence = "PRODUCT_CODE", SequenceField = "ProductCode",
         Unique = ["ProductCode", "Barcode"],
         Columns = [new("الكود", "ProductCode", 2.0m), new("المنتج", "ProductName", 4.9m), new("الكمية", "CurrentQuantity", 1.5m)],
+        ListColumns =
+        [
+            new("ProductCode", "الكود", ColumnKind.Text),
+            new("ProductName", "المنتج", ColumnKind.Text),
+            new("CurrentQuantity", "الكمية", ColumnKind.Quantity, Total: true),
+            new("Barcode", "الباركود", ColumnKind.Text),
+            new("CategoryID", "التصنيف", ColumnKind.Text),
+            new("UnitID", "الوحدة", ColumnKind.Text),
+            new("SupplierID", "المورد الافتراضي", ColumnKind.Text),
+            new("VATCategory", "الفئة الضريبية", ColumnKind.Status),
+            new("SellingPrice", "سعر البيع", ColumnKind.Money, Editable: true),
+            new("PurchasePrice", "آخر سعر شراء", ColumnKind.Money, Editable: true),
+            new("AverageCost", "متوسط التكلفة", ColumnKind.Money),
+            new("MinimumQuantity", "حد إعادة الطلب", ColumnKind.Quantity, Editable: true),
+            new("ProductLocation", "مكان المنتج", ColumnKind.Text),
+            new("IsActive", "نشط", ColumnKind.Bool),
+            new("ReorderQuantity", "كمية إعادة الطلب", ColumnKind.Quantity, Editable: true),
+            new("TrackStock", "يتابع المخزون", ColumnKind.Bool),
+            new("SizePriceM", "سعر الحجم الوسط", ColumnKind.Money, Editable: true),
+            new("SizePriceL", "سعر الحجم الكبير", ColumnKind.Money, Editable: true),
+            new("ImagePath", "صورة المنتج", ColumnKind.Text),
+            new("EtaItemType", "مصر: نوع كود الصنف", ColumnKind.Text),
+            new("EtaItemCode", "مصر: كود الصنف لدى المصلحة", ColumnKind.Text),
+        ],
+        DefaultColumns = ["ProductCode", "ProductName", "CurrentQuantity"],
+        FilterFields = ["CategoryID", "UnitID", "SupplierID", "VATCategory", "TrackStock"],
         Fields =
         [
             new FieldSpec<Products> { Name = "ProductCode", Kind = FieldKind.Text, Label = "كود المنتج", Caption = "كود المنتج", Hint = "يُولَّد تلقائيًا إذا تُرك فارغًا", MaxLength = 30, Get = e => e.ProductCode, Set = (e, v) => e.ProductCode = ValueConvert.Text(v) },
@@ -63,6 +90,32 @@ public static partial class ScreenSpecs
         ActiveField = "IsActive",
         NameField = "CustomerName", NameEnField = "CustomerNameEn",
         Columns = [new("العميل", "CustomerName", 4.4m), new("الجوال", "Mobile", 2.4m), new("الرصيد", "CurrentBalance", 1.6m)],
+        ListColumns =
+        [
+            new("CustomerName", "العميل", ColumnKind.Text),
+            new("Mobile", "الجوال", ColumnKind.Text),
+            new("CurrentBalance", "الرصيد", ColumnKind.Money, Total: true),
+            new("Phone", "الهاتف", ColumnKind.Text),
+            new("Email", "البريد الإلكتروني", ColumnKind.Text),
+            new("VATNumber", "الرقم الضريبي", ColumnKind.Text),
+            new("CRNumber", "السجل التجاري", ColumnKind.Text),
+            new("City", "المدينة", ColumnKind.Text),
+            new("District", "الحي", ColumnKind.Text),
+            new("StreetName", "الشارع", ColumnKind.Text),
+            new("BuildingNo", "رقم المبنى", ColumnKind.Text),
+            new("PostalCode", "الرمز البريدي", ColumnKind.Text),
+            new("Address", "العنوان", ColumnKind.Text),
+            new("NationalID", "رقم الهوية / الرقم القومي", ColumnKind.Text),
+            new("OpeningBalance", "الرصيد الافتتاحي", ColumnKind.Money, Total: true),
+            new("AllowCredit", "يسمح بالبيع الآجل", ColumnKind.Bool),
+            new("CreditLimit", "حد الائتمان", ColumnKind.Money, Editable: true),
+            new("PaymentTermsDays", "مدة السداد (يوم)", ColumnKind.Number, Editable: true),
+            new("SalesRepID", "المندوب", ColumnKind.Text),
+            new("PriceListID", "قائمة الأسعار", ColumnKind.Text),
+            new("IsActive", "نشط", ColumnKind.Bool),
+        ],
+        DefaultColumns = ["CustomerName", "Mobile", "CurrentBalance"],
+        FilterFields = ["AllowCredit", "SalesRepID", "PriceListID"],
         Fields =
         [
             new FieldSpec<Customers> { Name = "CustomerName", Kind = FieldKind.Text, Label = "اسم العميل", Caption = "اسم العميل", Span = 2, Required = true, MaxLength = 150, Get = e => e.CustomerName, Set = (e, v) => e.CustomerName = ValueConvert.Text(v) },
@@ -104,6 +157,25 @@ public static partial class ScreenSpecs
         ActiveField = "IsActive",
         NameField = "SupplierName", NameEnField = "SupplierNameEn",
         Columns = [new("المورد", "SupplierName", 4.4m), new("الجوال", "Mobile", 2.4m), new("الرصيد", "CurrentBalance", 1.6m)],
+        ListColumns =
+        [
+            new("SupplierName", "المورد", ColumnKind.Text),
+            new("Mobile", "الجوال", ColumnKind.Text),
+            new("CurrentBalance", "الرصيد", ColumnKind.Money, Total: true),
+            new("ContactPerson", "الشخص المسؤول", ColumnKind.Text),
+            new("Phone", "الهاتف", ColumnKind.Text),
+            new("Email", "البريد الإلكتروني", ColumnKind.Text),
+            new("VATNumber", "الرقم الضريبي", ColumnKind.Text),
+            new("CRNumber", "السجل التجاري", ColumnKind.Text),
+            new("City", "المدينة", ColumnKind.Text),
+            new("Address", "العنوان", ColumnKind.Text),
+            new("OpeningBalance", "الرصيد الافتتاحي", ColumnKind.Money, Total: true),
+            new("PaymentTermsDays", "مدة السداد (يوم)", ColumnKind.Number, Editable: true),
+            new("CurrencyCode", "عملة التعامل", ColumnKind.Status),
+            new("IsActive", "نشط", ColumnKind.Bool),
+        ],
+        DefaultColumns = ["SupplierName", "Mobile", "CurrentBalance"],
+        FilterFields = ["CurrencyCode"],
         Fields =
         [
             new FieldSpec<Suppliers> { Name = "SupplierName", Kind = FieldKind.Text, Label = "اسم المورد", Caption = "اسم المورد", Span = 2, Required = true, MaxLength = 150, Get = e => e.SupplierName, Set = (e, v) => e.SupplierName = ValueConvert.Text(v) },
@@ -140,6 +212,20 @@ public static partial class ScreenSpecs
         Unique = ["WarehouseName"],
         NameField = "WarehouseName", NameEnField = "WarehouseNameEn",
         Columns = [new("كود المخزن", "WarehouseCode", 2.2m), new("المخزن", "WarehouseName", 4.2m), new("نوع المخزن", "WarehouseType", 2.4m)],
+        ListColumns =
+        [
+            new("WarehouseCode", "كود المخزن", ColumnKind.Text),
+            new("WarehouseName", "المخزن", ColumnKind.Text),
+            new("WarehouseType", "نوع المخزن", ColumnKind.Status),
+            new("KeeperID", "أمين المخزن", ColumnKind.Text),
+            new("CostCenterID", "مركز التكلفة", ColumnKind.Text),
+            new("SalesRepID", "المندوب (سيارة)", ColumnKind.Text),
+            new("ConfirmReceipt", "التحويل إليه يحتاج تأكيد الاستلام", ColumnKind.Bool),
+            new("IsActive", "نشط", ColumnKind.Bool),
+            new("Notes", "ملاحظات", ColumnKind.Text),
+        ],
+        DefaultColumns = ["WarehouseCode", "WarehouseName", "WarehouseType"],
+        FilterFields = ["WarehouseType", "KeeperID", "CostCenterID", "SalesRepID", "ConfirmReceipt"],
         Fields =
         [
             new FieldSpec<Warehouses> { Name = "WarehouseCode", Kind = FieldKind.Text, Label = "كود المخزن", Caption = "كود المخزن", MaxLength = 20, Get = e => e.WarehouseCode, Set = (e, v) => e.WarehouseCode = ValueConvert.TextN(v) },
@@ -168,6 +254,24 @@ public static partial class ScreenSpecs
         ActiveField = "IsActive",
         Unique = ["Username"],
         Columns = [new("المستخدم", "Username", 2.4m), new("الاسم", "EmployeeName", 3.8m), new("الدور", "RoleID", 2.2m)],
+        ListColumns =
+        [
+            new("Username", "المستخدم", ColumnKind.Text),
+            new("EmployeeName", "الاسم", ColumnKind.Text),
+            new("RoleID", "الدور", ColumnKind.Text),
+            new("JobTitle", "المسمى الوظيفي", ColumnKind.Text),
+            new("Mobile", "الجوال", ColumnKind.Text),
+            new("MaxDiscountPercent", "أقصى نسبة خصم", ColumnKind.Number, Editable: true),
+            new("IsActive", "نشط", ColumnKind.Bool),
+            new("CashBoxID", "صندوق النقدية", ColumnKind.Text),
+            new("WarehouseID", "مخزن المستخدم", ColumnKind.Text),
+            new("MustChangePassword", "يجب تغيير كلمة المرور", ColumnKind.Bool),
+            new("LastLoginAt", "آخر دخول", ColumnKind.DateTime),
+            new("FailedLoginCount", "محاولات الدخول الفاشلة", ColumnKind.Number),
+            new("LockedUntil", "مقفل حتى", ColumnKind.DateTime),
+        ],
+        DefaultColumns = ["Username", "EmployeeName", "RoleID"],
+        FilterFields = ["RoleID", "CashBoxID", "WarehouseID", "MustChangePassword"],
         Fields =
         [
             new FieldSpec<Employees> { Name = "EmployeeName", Kind = FieldKind.Text, Label = "اسم الموظف", Caption = "اسم الموظف", Span = 2, Required = true, MaxLength = 100, Get = e => e.EmployeeName, Set = (e, v) => e.EmployeeName = ValueConvert.Text(v) },

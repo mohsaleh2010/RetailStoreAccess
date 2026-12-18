@@ -1,0 +1,206 @@
+@* The page that creates or changes a document or a large record (docs/89 4.4, docs/93): its sections, the totals fixed at the
+   bottom with save, save and print, save and new (Ctrl+S, Ctrl+Enter); a warning before leaving with unsaved changes
+   (NavigationLock, also when the browser closes); the draft kept by itself every few seconds (DocumentDrafts) and offered again
+   when the user comes back; deleted once the document is saved or given up. *@
+@implements IAsyncDisposable
+@inject UiLanguage L
+@inject DraftService Drafts
+@inject ShortcutHub Hub
+@inject Notifier Notify
+
+<PageTitle>@L.T(Title)</PageTitle>
+<NavigationLock ConfirmExternalNavigation="@dirty" OnBeforeInternalNavigation="BeforeLeave" />
+
+<section class="screen rs-form-page" aria-labelledby="form-title">
+    <header class="screen-head">
+        <div>
+            <h1 id="form-title">@L.T(Title)</h1>
+            @if (Subtitle.Length > 0)
+            {
+                <p class="subtitle">@L.T(Subtitle)</p>
+            }
+        </div>
+        @if (savedAt is { } at)
+        {
+            <span class="rs-muted rs-draft-state" aria-live="polite">@L.T("حُفظت المسودة") <span class="num">@at.ToString("HH:mm:ss")</span></span>
+        }
+    </header>
+
+    @if (offered is not null)
+    {
+        <MudAlert Severity="Severity.Info" Class="message" role="status">
+            <div class="rs-row">
+                <span>@L.T("لديك مسودة لم تُحفظ من") <span class="num">@offered.SavedAt.ToString("yyyy-MM-dd HH:mm")</span></span>
+                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" OnClick="RestoreDraft">@L.T("إكمال المسودة")</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="DiscardDraft">@L.T("تجاهلها")</MudButton>
+            </div>
+        </MudAlert>
+    }
+
+    <div class="rs-form-sections">@ChildContent</div>
+
+    <footer class="rs-form-bar" role="toolbar" aria-label="@L.T("الحفظ")">
+        <div class="rs-form-totals">@Totals</div>
+        <div class="rs-row">
+            @if (Cancel is not null)
+            {
+                <MudButton Variant="Variant.Text" Href="@Cancel" Disabled="@busy">@L.T("إلغاء")</MudButton>
+            }
+            @if (CanSaveNew)
+            {
+                <MudButton Variant="Variant.Outlined" OnClick="() => Save(FormSave.SaveNew)" Disabled="@busy"
+                           title="@(L.T("حفظ وجديد") + " (Ctrl+Enter)")">@L.T("حفظ وجديد")</MudButton>
+            }
+            @if (CanSavePrint)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Print" OnClick="() => Save(FormSave.SavePrint)"
+                           Disabled="@busy">@L.T("حفظ وطباعة")</MudButton>
+            }
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="() => Save(FormSave.Save)"
+                       Disabled="@busy" title="@(L.T("حفظ") + " (Ctrl+S)")">@L.T("حفظ")</MudButton>
+        </div>
+    </footer>
+</section>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Subtitle { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Totals { get; set; }
+    [Parameter] public string? Cancel { get; set; }
+    [Parameter] public bool CanSaveNew { get; set; } = true;
+    [Parameter] public bool CanSavePrint { get; set; }
+    /// <summary>The save: true when it was saved (the draft then goes and the page may leave).</summary>
+    [Parameter, EditorRequired] public Func<FormSave, Task<bool>> OnSave { get; set; } = default!;
+    /// <summary>The kind of the draft (ListRules.DraftKinds; "" = no draft) and the document ("new" or its key).</summary>
+    [Parameter] public string DraftKind { get; set; } = "";
+    [Parameter] public string DraftKey { get; set; } = ListRules.NewDocKey;
+    /// <summary>What the page has typed, as JSON (the draft).</summary>
+    [Parameter] public Func<string>? DraftContent { get; set; }
+    /// <summary>Puts a draft back into the page.</summary>
+    [Parameter] public Func<string, Task>? Restore { get; set; }
+    public const int AutosaveSeconds = 5;
+
+    private int employeeId;
+    private bool dirty, busy, pending;
+    private DateTime? savedAt;
+    private DraftItem? offered;
+    private Timer? timer;
+    private IDisposable? keys;
+
+    public bool Dirty => dirty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        employeeId = UserInfo.EmployeeId(AuthState is null ? null : (await AuthState).User);
+        if (DraftKind.Length > 0 && employeeId > 0)
+        {
+            offered = await Drafts.LoadAsync(employeeId, DraftKind, DraftKey);
+            timer = new Timer(_ => _ = InvokeAsync(KeepDraft), null, AutosaveSeconds * 1000, AutosaveSeconds * 1000);
+        }
+        keys = Hub.Register(this, new Dictionary<string, Func<Task>>
+        {
+            [Shortcuts.Save] = () => Save(FormSave.Save),
+            [Shortcuts.SaveNew] = () => CanSaveNew ? Save(FormSave.SaveNew) : Task.CompletedTask,
+        });
+    }
+
+    /// <summary>The page tells that something changed: the draft is kept at the next tick, leaving asks first.</summary>
+    public void MarkDirty()
+    {
+        dirty = true;
+        pending = true;
+    }
+
+    /// <summary>The page was filled again from the database (after a save or a new record): nothing to keep.</summary>
+    public void MarkClean()
+    {
+        dirty = false;
+        pending = false;
+    }
+
+    private async Task KeepDraft()
+    {
+        if (!pending || DraftContent is null || busy)
+        {
+            return;
+        }
+        pending = false;
+        string problem = await Drafts.SaveAsync(employeeId, DraftKind, DraftKey, DraftContent());
+        if (problem.Length == 0)
+        {
+            savedAt = DateTime.Now;
+            StateHasChanged();
+        }
+    }
+
+    private async Task RestoreDraft()
+    {
+        if (offered is not null && Restore is not null)
+        {
+            await Restore(offered.Content);
+            offered = null;
+            dirty = true;
+        }
+    }
+
+    private async Task DiscardDraft()
+    {
+        var gone = await Drafts.DeleteAsync(employeeId, DraftKind, DraftKey);
+        offered = null;
+        if (gone is not null)
+        {
+            Notify.WithUndo(ErpTexts.DraftDeleted, UndoKind.DraftDelete, async () =>
+            {
+                await Drafts.SaveAsync(employeeId, gone.DocKind, gone.DocKey, gone.Content);
+                offered = gone;
+                await InvokeAsync(StateHasChanged);
+            });
+        }
+    }
+
+    private async Task Save(FormSave how)
+    {
+        if (busy)
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            if (await OnSave(how))
+            {
+                if (DraftKind.Length > 0)
+                {
+                    await Drafts.DeleteAsync(employeeId, DraftKind, DraftKey);
+                }
+                MarkClean();
+                savedAt = null;
+                offered = null;
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task BeforeLeave(LocationChangingContext context)
+    {
+        if (dirty && !await Notify.ConfirmAsync(ErpTexts.AskLeave, ErpTexts.Leave, ErpTexts.Stay))
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        keys?.Dispose();
+        if (timer is not null)
+        {
+            await timer.DisposeAsync();
+        }
+    }
+}

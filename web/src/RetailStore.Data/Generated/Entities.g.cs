@@ -346,6 +346,44 @@ public partial class UserPreferences
     public DateTime? UpdatedAt { get; set; } = DateTime.Now;
 }
 
+/// <summary>العروض المحفوظة: عروض القوائم على الويب (docs/93): الفلاتر والأعمدة والترتيب باسم يختاره المستخدم، له وحده أو للجميع إن كان مديرًا.</summary>
+public partial class SavedViews
+{
+    /// <summary>رقم العرض</summary>
+    public int ViewID { get; set; }
+    /// <summary>المستخدم</summary>
+    public int EmployeeID { get; set; }
+    /// <summary>الشاشة</summary>
+    public string ScreenKey { get; set; } = "";
+    /// <summary>اسم العرض</summary>
+    public string ViewName { get; set; } = "";
+    /// <summary>محتوى العرض</summary>
+    public string? Content { get; set; }
+    /// <summary>للجميع</summary>
+    public bool IsShared { get; set; }
+    /// <summary>تاريخ الإنشاء</summary>
+    public DateTime? CreatedAt { get; set; } = DateTime.Now;
+    /// <summary>آخر تعديل</summary>
+    public DateTime? UpdatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>مسودات المستندات: ما كتبه المستخدم في مستند على الويب ولم يحفظه بعد (docs/93): يُحفظ تلقائيًا، ويُعرض عليه إكماله إن أُغلق المتصفح أو انقطع الاتصال، ويُحذف بعد الحفظ أو الإلغاء.</summary>
+public partial class DocumentDrafts
+{
+    /// <summary>رقم المسودة</summary>
+    public int DraftID { get; set; }
+    /// <summary>المستخدم</summary>
+    public int EmployeeID { get; set; }
+    /// <summary>نوع المستند</summary>
+    public string DocKind { get; set; } = "";
+    /// <summary>المستند</summary>
+    public string DocKey { get; set; } = "new";
+    /// <summary>المحتوى</summary>
+    public string? Content { get; set; }
+    /// <summary>وقت الحفظ</summary>
+    public DateTime? SavedAt { get; set; } = DateTime.Now;
+}
+
 /// <summary>جلسات المستخدمين: كل دخول إلى الموقع أو الـ API (docs/92): الجهاز والعنوان ووقت البداية وآخر نشاط؛ إنهاء الجلسة يُخرج صاحبها ويُبطل رمز الـ API الخاص بها.</summary>
 public partial class UserSessions
 {

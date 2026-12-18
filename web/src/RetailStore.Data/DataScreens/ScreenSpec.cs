@@ -1,4 +1,5 @@
 using System.Globalization;
+using RetailStore.Domain.Lists;
 
 namespace RetailStore.Data.DataScreens;
 
@@ -74,6 +75,12 @@ public sealed class ScreenSpec<T> : IScreenSpec where T : class, new()
     public string? NameField { get; init; }
     public string? NameEnField { get; init; }
     public required ColumnSpec[] Columns { get; init; }
+    /// <summary>The columns of the list page (docs/93): every simple field with its kind, total and cell edit.</summary>
+    public ListColumn[] ListColumns { get; init; } = [];
+    /// <summary>The columns shown before the user chooses (the Access list).</summary>
+    public string[] DefaultColumns { get; init; } = [];
+    /// <summary>The fields offered as advanced filters (a look-up, a value list, a yes/no).</summary>
+    public string[] FilterFields { get; init; } = [];
     public required FieldSpec<T>[] Fields { get; init; }
 
     public FieldSpec<T>? Field(string name) => Fields.FirstOrDefault(f => f.Name == name);

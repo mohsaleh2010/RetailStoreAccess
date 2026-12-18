@@ -1,0 +1,21 @@
+@* The question of a save (docs/89 4.7 item 2): it states the result; Escape and "no" answer no. *@
+<MudDialog>
+    <DialogContent>
+        <p class="rs-confirm" role="alertdialog">@Message</p>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="No">@NoText</MudButton>
+        <MudButton Variant="Variant.Filled" Color="@(Danger ? Color.Error : Color.Primary)" OnClick="Yes" autofocus>@YesText</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance? Dialog { get; set; }
+    [Parameter] public string Message { get; set; } = "";
+    [Parameter] public string YesText { get; set; } = "";
+    [Parameter] public string NoText { get; set; } = "";
+    [Parameter] public bool Danger { get; set; }
+
+    private void Yes() => Dialog?.Close(DialogResult.Ok(true));
+    private void No() => Dialog?.Close(DialogResult.Ok(false));
+}

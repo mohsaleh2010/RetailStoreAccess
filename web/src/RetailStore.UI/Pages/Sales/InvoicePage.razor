@@ -1,108 +1,349 @@
 @page "/sales/{Id:int}"
 @attribute [Authorize]
 @inject SalesService Sales
+@inject SalesListService List
+@inject AccountingService Accounting
 @inject PermissionService Permissions
+@inject ReportService Reports
+@inject ListState State
 @inject IStoreInfo Store
+@inject NavigationManager Nav
 @inject UiLanguage L
 @inject IJSRuntime JS
 
-<PageTitle>@L.T("فاتورة") @(invoice?.InvoiceNumber)</PageTitle>
+@* The page of a sales invoice (docs/89 4.3, docs/93): the head (number, payment state, customer, date, the total), the actions the
+   permissions allow (print, return, collect), previous / next in the list as the user left it, and the tabs: the invoice as printed
+   (lines, totals, QR), the related documents, the journal entry (after SyncJournal), the e-invoice (status, QR, attempts) and the
+   history of the invoice in the audit trail. ?print=1 prints it at once (the print action of the list). *@
 
-<section class="screen invoice-screen">
-    <header class="screen-head no-print">
-        <div>
-            <h1>@L.T("فاتورة") @(invoice?.InvoiceNumber)</h1>
-            <p class="subtitle"><a href="sales">@L.T("فواتير المبيعات")</a></p>
-        </div>
-        @if (invoice is not null)
-        {
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => JS.InvokeVoidAsync("print").AsTask())">@L.T("طباعة")</MudButton>
-        }
-    </header>
-
-    @if (denied.Length > 0)
-    {
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T("فاتورة")</PageTitle>
+    <section class="screen">
         <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
-    }
-    else if (invoice is null)
+    </section>
+}
+else if (invoice is null)
+{
+    @if (loaded)
     {
-        <p class="empty">@L.T("السجل غير موجود")</p>
+        <PageTitle>@L.T("فاتورة")</PageTitle>
+        <section class="screen">
+            <p class="empty">@L.T("السجل غير موجود")</p>
+            <MudButton Variant="Variant.Text" Href="sales">@L.T("فواتير المبيعات")</MudButton>
+        </section>
     }
-    else
-    {
-        <article class="invoice">
-            <header class="invoice-head">
-                <div>
-                    <h2>@storeName</h2>
-                    <p>@L.T(WorkPages.SubTypeName(invoice.InvoiceSubType))</p>
-                    <p>@L.T("رقم الفاتورة"): @invoice.InvoiceNumber - @invoice.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</p>
-                    <p>@L.T("العميل"): @invoice.CustomerName @(string.IsNullOrEmpty(invoice.CustomerVAT) ? "" : " - " + invoice.CustomerVAT)</p>
-                    <p>@L.T("نوع الدفع"): @L.T(WorkPages.PaymentTypeName(invoice.PaymentType)) @(invoice.MethodName is null ? "" : " - " + invoice.MethodName)</p>
-                </div>
-                <QrImage Text="@invoice.QRCodeData" Label="@L.T("رمز الفاتورة الإلكترونية")" />
-            </header>
-            <MudSimpleTable Hover="true" Class="list invoice-lines">
-                <thead>
-                    <tr>
-                        <th>@L.T("الصنف")</th>
-                        <th>@L.T("الوحدة")</th>
-                        <th>@L.T("الكمية")</th>
-                        <th>@L.T("السعر قبل الضريبة")</th>
-                        <th>@L.T("الخصم")</th>
-                        <th>@L.T("الضريبة")</th>
-                        <th>@L.T("الإجمالي")</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var l in invoice.Lines)
+}
+else
+{
+    <ErpRecordPage Title="@ErpTexts.Invoice" Number="@invoice.InvoiceNumber" StatusText="@PayState" StatusColor="@PayColor" Party="@invoice.CustomerName"
+                   Date="invoice.InvoiceDate" Amount="invoice.TotalAmount" BackHref="sales" BackText="@ErpTexts.SalesInvoices" RouteBase="sales/"
+                   PreviousId="nav.Previous" NextId="nav.Next" Position="nav.Position" Count="nav.Count" OnPrint="Print">
+        <Facts>
+            <div><dt>@L.T("نوع الدفع")</dt><dd>@L.T(WorkPages.PaymentTypeName(invoice.PaymentType))@(invoice.MethodName is null ? "" : " - " + invoice.MethodName)</dd></div>
+            @if (invoice.RemainingAmount != 0)
+            {
+                <div><dt>@L.T("المتبقي")</dt><dd class="num">@WorkPages.Money(invoice.RemainingAmount)</dd></div>
+            }
+            <div><dt>@L.T("الفاتورة الإلكترونية")</dt>
+                <dd><MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@StatusColors.EInvoice(invoice.ZatcaStatus)">@L.T(WorkPages.StatusName(invoice.ZatcaStatus))</MudChip></dd></div>
+        </Facts>
+        <Actions>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Print" OnClick="Print"
+                       title="@(L.T("طباعة") + " (Alt+P)")">@L.T("طباعة")</MudButton>
+            @if (canReturn)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AssignmentReturn"
+                           Href="@($"sales-returns?invoice={Uri.EscapeDataString(invoice.InvoiceNumber)}")">@L.T("مرتجع")</MudButton>
+            }
+            @if (canCollect && invoice.RemainingAmount > 0)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Payments" Href="@($"payments?customer={invoice.CustomerID}")">@L.T("تحصيل")</MudButton>
+            }
+            @if (canSell)
+            {
+                <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Add" Href="pos">@L.T("فاتورة جديدة")</MudButton>
+            }
+        </Actions>
+        <ChildContent>
+            <MudTabs Elevation="0" Rounded="true" ApplyEffectsToContainer="true" TabPanelsClass="rs-tab-panel" @bind-ActivePanelIndex="tab">
+                <MudTabPanel Text="@L.T("الفاتورة")">
+                    <article class="invoice">
+                        <header class="invoice-head">
+                            <div>
+                                <h2>@storeName</h2>
+                                <p>@L.T(WorkPages.SubTypeName(invoice.InvoiceSubType))</p>
+                                <p>@L.T("رقم الفاتورة"): <bdi>@invoice.InvoiceNumber</bdi> - <span class="num">@invoice.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</span></p>
+                                <p>@L.T("العميل"): @invoice.CustomerName @(string.IsNullOrEmpty(invoice.CustomerVAT) ? "" : " - " + invoice.CustomerVAT)</p>
+                                <p>@L.T("نوع الدفع"): @L.T(WorkPages.PaymentTypeName(invoice.PaymentType)) @(invoice.MethodName is null ? "" : " - " + invoice.MethodName)</p>
+                            </div>
+                            <QrImage Text="@invoice.QRCodeData" Label="@L.T("رمز الفاتورة الإلكترونية")" />
+                        </header>
+                        <MudSimpleTable Hover="true" Dense="true" Class="list invoice-lines">
+                            <thead>
+                                <tr>
+                                    <th>@L.T("الصنف")</th>
+                                    <th>@L.T("الوحدة")</th>
+                                    <th class="num">@L.T("الكمية")</th>
+                                    <th class="num">@L.T("السعر قبل الضريبة")</th>
+                                    <th class="num">@L.T("الخصم")</th>
+                                    <th class="num">@L.T("الضريبة")</th>
+                                    <th class="num">@L.T("الإجمالي")</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var l in invoice.Lines)
+                                {
+                                    <tr>
+                                        <td data-label="@L.T("الصنف")">
+                                            @if (canProducts)
+                                            {
+                                                <a href="@($"products/{l.ProductID}")" class="no-print-link">@l.ProductName</a>
+                                            }
+                                            else
+                                            {
+                                                @l.ProductName
+                                            }
+                                        </td>
+                                        <td data-label="@L.T("الوحدة")">@l.UnitName</td>
+                                        <td class="num" data-label="@L.T("الكمية")">@WorkPages.Qty(l.Quantity)</td>
+                                        <td class="num" data-label="@L.T("السعر قبل الضريبة")">@l.UnitPrice.ToString("0.00##", System.Globalization.CultureInfo.InvariantCulture)</td>
+                                        <td class="num" data-label="@L.T("الخصم")">@WorkPages.Money(l.Discount)</td>
+                                        <td class="num" data-label="@L.T("الضريبة")">@WorkPages.Money(l.Tax)</td>
+                                        <td class="num" data-label="@L.T("الإجمالي")">@WorkPages.Money(l.LineTotal)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </MudSimpleTable>
+                        <dl class="totals">
+                            <dt>@L.T("الإجمالي قبل الخصم")</dt><dd class="num">@WorkPages.Money(invoice.SubTotal)</dd>
+                            <dt>@L.T("الخصم")</dt><dd class="num">@WorkPages.Money(invoice.Discount)</dd>
+                            <dt>@L.T("قبل الضريبة")</dt><dd class="num">@WorkPages.Money(invoice.TaxableAmount)</dd>
+                            <dt>@L.T("ضريبة القيمة المضافة")</dt><dd class="num">@WorkPages.Money(invoice.Tax)</dd>
+                            <dt class="grand">@L.T("الإجمالي")</dt><dd class="grand num">@WorkPages.Money(invoice.TotalAmount)</dd>
+                            <dt>@L.T("المدفوع")</dt><dd class="num">@WorkPages.Money(invoice.PaidAmount)</dd>
+                            @if (invoice.RemainingAmount != 0)
+                            {
+                                <dt>@L.T("المتبقي")</dt><dd class="num">@WorkPages.Money(invoice.RemainingAmount) @(invoice.DueDate is { } due ? "(" + due.ToString("yyyy-MM-dd") + ")" : "")</dd>
+                            }
+                            @if (invoice.ChangeDue > 0)
+                            {
+                                <dt>@L.T("الباقي للعميل")</dt><dd class="num">@WorkPages.Money(invoice.ChangeDue)</dd>
+                            }
+                        </dl>
+                        <p class="hint">@L.T("الكاشير"): @invoice.EmployeeName
+                            @if (invoice.WarehouseName is not null)
+                            {
+                                <span> - @L.T("المخزن"): @invoice.WarehouseName</span>
+                            }
+                            @if (invoice.RepName is not null)
+                            {
+                                <span> - @L.T("المندوب"): @invoice.RepName</span>
+                            }
+                        </p>
+                        @if (!string.IsNullOrWhiteSpace(invoice.Notes))
+                        {
+                            <p class="hint">@L.T("ملاحظات"): @invoice.Notes</p>
+                        }
+                    </article>
+                </MudTabPanel>
+
+                <MudTabPanel Text="@L.T("المستندات المرتبطة")" BadgeData="@(related is { Count: > 0 } ? related.Count : null)" OnClick="LoadRelated">
+                    @if (related is not null)
                     {
-                        <tr>
-                            <td data-label="@L.T("الصنف")">@l.ProductName</td>
-                            <td data-label="@L.T("الوحدة")">@l.UnitName</td>
-                            <td data-label="@L.T("الكمية")">@WorkPages.Qty(l.Quantity)</td>
-                            <td data-label="@L.T("السعر قبل الضريبة")">@l.UnitPrice.ToString("0.00##")</td>
-                            <td data-label="@L.T("الخصم")">@WorkPages.Money(l.Discount)</td>
-                            <td data-label="@L.T("الضريبة")">@WorkPages.Money(l.Tax)</td>
-                            <td data-label="@L.T("الإجمالي")">@WorkPages.Money(l.LineTotal)</td>
-                        </tr>
+                        @if (related.Count == 0)
+                        {
+                            <p class="empty">@L.T("لا توجد مستندات مرتبطة بهذه الفاتورة")</p>
+                        }
+                        else
+                        {
+                            <MudSimpleTable Dense="true" Class="list">
+                                <thead><tr><th>@L.T("المستند")</th><th>@L.T("الرقم")</th><th>@L.T("التاريخ")</th><th class="num">@L.T("المبلغ")</th><th>@L.T("الحالة")</th></tr></thead>
+                                <tbody>
+                                    @foreach (var d in related)
+                                    {
+                                        <tr>
+                                            <td>@L.T(d.Kind)</td>
+                                            <td>
+                                                @if (d.Route is not null)
+                                                {
+                                                    <a href="@d.Route"><bdi>@d.Number</bdi></a>
+                                                }
+                                                else
+                                                {
+                                                    <bdi>@d.Number</bdi>
+                                                }
+                                            </td>
+                                            <td class="num">@d.Date.ToString("yyyy-MM-dd")</td>
+                                            <td class="num">@(d.Amount is { } a ? WorkPages.Money(a) : "")</td>
+                                            <td>@(d.Status is null ? "" : L.T(WorkPages.StatusName(d.Status)))</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </MudSimpleTable>
+                        }
                     }
-                </tbody>
-            </MudSimpleTable>
-            <dl class="totals">
-                <dt>@L.T("الإجمالي قبل الخصم")</dt><dd>@WorkPages.Money(invoice.SubTotal)</dd>
-                <dt>@L.T("الخصم")</dt><dd>@WorkPages.Money(invoice.Discount)</dd>
-                <dt>@L.T("قبل الضريبة")</dt><dd>@WorkPages.Money(invoice.TaxableAmount)</dd>
-                <dt>@L.T("ضريبة القيمة المضافة")</dt><dd>@WorkPages.Money(invoice.Tax)</dd>
-                <dt class="grand">@L.T("الإجمالي")</dt><dd class="grand">@WorkPages.Money(invoice.TotalAmount)</dd>
-                <dt>@L.T("المدفوع")</dt><dd>@WorkPages.Money(invoice.PaidAmount)</dd>
-                @if (invoice.RemainingAmount != 0)
+                </MudTabPanel>
+
+                @if (canJournal)
                 {
-                    <dt>@L.T("المتبقي")</dt><dd>@WorkPages.Money(invoice.RemainingAmount) @(invoice.DueDate is { } due ? "(" + due.ToString("yyyy-MM-dd") + ")" : "")</dd>
+                    <MudTabPanel Text="@L.T("القيد")" OnClick="LoadEntry">
+                        @if (entryLoaded)
+                        {
+                            @if (entry is null)
+                            {
+                                <p class="empty">@L.T("لم يُنشأ قيد هذه الفاتورة بعد؛ تنشئه مهام المكتب (مزامنة القيود).")</p>
+                            }
+                            else
+                            {
+                                <p class="hint">@L.T("رقم القيد"): <bdi>@entry.Entry.EntryNumber</bdi> - <span class="num">@entry.Entry.EntryDate.ToString("yyyy-MM-dd")</span>
+                                    - <a href="journal">@L.T("القيود اليومية")</a></p>
+                                <MudSimpleTable Dense="true" Class="list">
+                                    <thead><tr><th>@L.T("الحساب")</th><th class="num">@L.T("مدين")</th><th class="num">@L.T("دائن")</th><th>@L.T("البيان")</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var j in entry.Lines)
+                                        {
+                                            <tr><td><span class="num">@j.AccountCode</span> @j.AccountName</td><td class="num">@(j.Debit == 0 ? "" : WorkPages.Money(j.Debit))</td>
+                                                <td class="num">@(j.Credit == 0 ? "" : WorkPages.Money(j.Credit))</td><td>@j.LineText</td></tr>
+                                        }
+                                    </tbody>
+                                    <tfoot><tr><th>@L.T("الإجمالي")</th><th class="num">@WorkPages.Money(entry.Lines.Sum(x => x.Debit))</th>
+                                        <th class="num">@WorkPages.Money(entry.Lines.Sum(x => x.Credit))</th><th></th></tr></tfoot>
+                                </MudSimpleTable>
+                            }
+                        }
+                    </MudTabPanel>
                 }
-                @if (invoice.ChangeDue > 0)
-                {
-                    <dt>@L.T("الباقي للعميل")</dt><dd>@WorkPages.Money(invoice.ChangeDue)</dd>
-                }
-            </dl>
-            <p class="hint">@L.T("الفاتورة الإلكترونية"): @L.T(WorkPages.StatusName(invoice.ZatcaStatus)) - @L.T("الكاشير"): @invoice.EmployeeName</p>
-        </article>
-    }
-</section>
+
+                <MudTabPanel Text="@L.T("الفاتورة الإلكترونية")" OnClick="LoadAttempts">
+                    <div class="rs-row rs-einvoice">
+                        <dl class="rs-record-facts">
+                            <div><dt>@L.T("الحالة")</dt><dd><MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@StatusColors.EInvoice(invoice.ZatcaStatus)">@L.T(WorkPages.StatusName(invoice.ZatcaStatus))</MudChip></dd></div>
+                            @if (invoice.InvoiceUUID is not null)
+                            {
+                                <div><dt>UUID</dt><dd><bdi class="num">@invoice.InvoiceUUID</bdi></dd></div>
+                            }
+                            @if (invoice.ICV is { } icv)
+                            {
+                                <div><dt>ICV</dt><dd class="num">@icv</dd></div>
+                            }
+                        </dl>
+                        <QrImage Text="@invoice.QRCodeData" Label="@L.T("رمز الفاتورة الإلكترونية")" />
+                    </div>
+                    @if (attempts is not null)
+                    {
+                        @if (attempts.Count == 0)
+                        {
+                            <p class="empty">@L.T("لم تُرسل الفاتورة إلى منصة الفوترة بعد؛ ترسلها مهام المكتب.")</p>
+                        }
+                        else
+                        {
+                            <MudSimpleTable Dense="true" Class="list">
+                                <thead><tr><th>@L.T("الوقت")</th><th>@L.T("العملية")</th><th>@L.T("النتيجة")</th><th class="num">HTTP</th><th>@L.T("الرسالة")</th></tr></thead>
+                                <tbody>
+                                    @foreach (var a in attempts)
+                                    {
+                                        <tr><td class="num">@a.LoggedAt.ToString("yyyy-MM-dd HH:mm")</td><td>@a.Action</td><td>@L.T(WorkPages.StatusName(a.Result))</td>
+                                            <td class="num">@a.HttpStatus</td><td class="rs-wrap">@a.Message</td></tr>
+                                    }
+                                </tbody>
+                            </MudSimpleTable>
+                        }
+                    }
+                </MudTabPanel>
+
+                <MudTabPanel Text="@L.T("سجل التغييرات")">
+                    <ActivityTimeline Table="SalesInvoices" Key="Id" Number="@invoice.InvoiceNumber" />
+                </MudTabPanel>
+            </MudTabs>
+        </ChildContent>
+    </ErpRecordPage>
+}
 
 @code {
     [Parameter] public int Id { get; set; }
+    [SupplyParameterFromQuery(Name = "print")] public int? PrintNow { get; set; }
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
     private InvoiceView? invoice;
     private string denied = "", storeName = "";
+    private bool loaded, canReturn, canCollect, canSell, canJournal, canProducts, entryLoaded, printPending;
+    private int tab;
+    private (int? Previous, int? Next, int Position, int Count) nav;
+    private List<RelatedDoc>? related;
+    private JournalEntryView? entry;
+    private List<EInvoiceAttempt>? attempts;
+
+    private string PayState => invoice is null ? "" : invoice.RemainingAmount <= 0 ? ErpTexts.Paid : invoice.PaidAmount > 0 ? ErpTexts.PartlyPaid : ErpTexts.Unpaid;
+
+    private Color PayColor => invoice is null ? Color.Default : invoice.RemainingAmount <= 0 ? Color.Success : invoice.PaidAmount > 0 ? Color.Warning : Color.Error;
 
     protected override async Task OnParametersSetAsync()
     {
         var user = AuthState is null ? null : (await AuthState).User;
-        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmSalesInvoice");
-        if (denied.Length == 0)
+        int employee = UserInfo.EmployeeId(user);
+        denied = await Permissions.OpenProblemAsync(employee, "frmSalesInvoice");
+        if (denied.Length > 0)
         {
-            invoice = await Sales.InvoiceAsync(Id, L.English);
+            return;
+        }
+        canReturn = (await Permissions.OpenProblemAsync(employee, "frmSalesReturn")).Length == 0;
+        canCollect = (await Permissions.OpenProblemAsync(employee, "frmCustomerPayment")).Length == 0;
+        canSell = (await Permissions.OpenProblemAsync(employee, "frmPOS")).Length == 0;
+        canJournal = (await Permissions.OpenProblemAsync(employee, "frmJournal")).Length == 0;
+        canProducts = (await Permissions.OpenProblemAsync(employee, ScreenSpecs.Products.Name)).Length == 0;
+        int? only = (await Permissions.ScopeAsync(employee)).Warehouse;   // docs/92: ALL_WAREHOUSES
+        invoice = await List.VisibleAsync(Id, only) ? await Sales.InvoiceAsync(Id, L.English) : null;
+        related = null;
+        entry = null;
+        entryLoaded = false;
+        attempts = null;
+        tab = 0;
+        if (invoice is not null)
+        {
             storeName = await Store.StoreNameAsync(L.English);
+            var fiscal = (await Reports.FiscalPeriodOfAsync(DateTime.Today)).Start;
+            var q = State.Get(SalesListService.Screen) ?? new ListQuery { Period = Periods.Month };
+            nav = await List.NeighboursAsync(q, Id, only, fiscal);
+            related = await List.RelatedAsync(Id);
+            printPending = PrintNow == 1;
+        }
+        loaded = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (printPending && invoice is not null)
+        {
+            printPending = false;
+            await JS.InvokeVoidAsync("rsKeys.print");
         }
     }
+
+    /// <summary>The printed invoice is the first tab: show it, then print once it is drawn.</summary>
+    private async Task Print()
+    {
+        if (tab != 0)
+        {
+            tab = 0;
+            printPending = true;
+            StateHasChanged();
+            return;
+        }
+        await JS.InvokeVoidAsync("rsKeys.print");
+    }
+
+    private async Task LoadRelated() => related ??= await List.RelatedAsync(Id);
+
+    private async Task LoadEntry()
+    {
+        if (!entryLoaded)
+        {
+            entry = await List.JournalEntryIdAsync(Id) is { } e ? await Accounting.EntryAsync(e, L.English) : null;
+            entryLoaded = true;
+        }
+    }
+
+    private async Task LoadAttempts() => attempts ??= await List.EInvoiceAttemptsAsync(Id);
+
 }

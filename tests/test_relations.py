@@ -88,7 +88,7 @@ class RelationDefinitionTests(unittest.TestCase):
         # UserPreferences points only to Employees, unenforced, to keep Employees under the index limit (docs/91)
         self.assertEqual({t.name for t in TABLES} - connected,
                          {"Sequences", "LabelSettings", "PeriodClosings", "EInvoiceLog", "FiscalPeriods", "OfficeSyncLog",
-                          "UserPreferences", "UserSessions"})
+                          "UserPreferences", "UserSessions", "SavedViews", "DocumentDrafts"})
 
     def test_attribute_values(self):
         by_name = {r.name: r for r in self.rels}

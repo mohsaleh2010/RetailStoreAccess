@@ -138,6 +138,8 @@
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    /// <summary>The invoice number from the sales list or the invoice page (docs/93: the return action): found at once.</summary>
+    [SupplyParameterFromQuery(Name = "invoice")] public string? InvoiceNumber { get; set; }
     private ClaimsPrincipal? user;
     private bool allowed, busy;
     private string denied = "", message = "", messageKind = "", number = "", reason = "", refund = "CREDIT";
@@ -160,6 +162,11 @@
         methods = await Sales.PaymentMethodsAsync(L.English);
         only = (await Permissions.ScopeAsync(UserInfo.EmployeeId(user))).Warehouse;   // docs/92: ALL_WAREHOUSES
         await LoadListAsync();
+        if (!string.IsNullOrWhiteSpace(InvoiceNumber))
+        {
+            number = InvoiceNumber.Trim();
+            await FindAsync();
+        }
     }
 
     private int? only;

@@ -1,0 +1,107 @@
+@* The page of a document or a record (docs/89 4.3, docs/93): the head (number, status, party, date, the total in large type),
+   the action bar (only what the status and the permission allow: the page passes it), previous / next inside the same list
+   (Alt+→ / Alt+←), back to the list as it was left, and the tabs the page gives (lines, payments, entry, e-invoice, related
+   documents, history). *@
+@implements IDisposable
+@inject UiLanguage L
+@inject NavigationManager Nav
+@inject ShortcutHub Hub
+
+<PageTitle>@L.T(Title) @Number</PageTitle>
+
+<section class="screen rs-record" aria-labelledby="rec-title">
+    <div class="rs-record-nav no-print">
+        <MudButton Variant="Variant.Text" StartIcon="@(L.English ? Icons.Material.Outlined.ArrowBack : Icons.Material.Outlined.ArrowForward)"
+                   Href="@BackHref">@L.T(BackText)</MudButton>
+        <MudSpacer />
+        @if (Count > 0)
+        {
+            <span class="rs-muted num" aria-live="polite">@Position / @Count</span>
+        }
+        <MudIconButton Icon="@(L.English ? Icons.Material.Outlined.ChevronLeft : Icons.Material.Outlined.ChevronRight)"
+                       Href="@(PreviousId is { } p ? RouteBase + p : null)" Disabled="@(PreviousId is null)"
+                       aria-label="@L.T("السجل السابق")" title="@(L.T("السجل السابق") + " (Alt+→)")" />
+        <MudIconButton Icon="@(L.English ? Icons.Material.Outlined.ChevronRight : Icons.Material.Outlined.ChevronLeft)"
+                       Href="@(NextId is { } n ? RouteBase + n : null)" Disabled="@(NextId is null)"
+                       aria-label="@L.T("السجل التالي")" title="@(L.T("السجل التالي") + " (Alt+←)")" />
+    </div>
+
+    <header class="rs-record-head">
+        <div class="rs-record-id">
+            <h1 id="rec-title">@L.T(Title) <bdi class="num">@Number</bdi></h1>
+            @if (StatusText.Length > 0)
+            {
+                <MudChip T="string" Size="Size.Small" Color="@StatusColor" Variant="Variant.Outlined">@L.T(StatusText)</MudChip>
+            }
+            <dl class="rs-record-facts">
+                @if (Party.Length > 0)
+                {
+                    <div><dt>@L.T(PartyCaption)</dt><dd>@Party</dd></div>
+                }
+                @if (Date is { } d)
+                {
+                    <div><dt>@L.T("التاريخ")</dt><dd class="num">@d.ToString(d.TimeOfDay == TimeSpan.Zero ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm")</dd></div>
+                }
+                @Facts
+            </dl>
+        </div>
+        @if (Amount is { } a)
+        {
+            <div class="rs-record-amount">
+                <span>@L.T(AmountCaption)</span>
+                <strong class="num">@ErpFormat.Number(a, ColumnKind.Money)</strong>
+            </div>
+        }
+    </header>
+
+    @if (Actions is not null)
+    {
+        <div class="rs-actions no-print" role="toolbar" aria-label="@L.T("الإجراءات")">@Actions</div>
+    }
+
+    @ChildContent
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Number { get; set; } = "";
+    [Parameter] public string StatusText { get; set; } = "";
+    [Parameter] public Color StatusColor { get; set; } = Color.Default;
+    [Parameter] public string PartyCaption { get; set; } = ErpTexts.Customer;
+    [Parameter] public string Party { get; set; } = "";
+    [Parameter] public DateTime? Date { get; set; }
+    [Parameter] public decimal? Amount { get; set; }
+    [Parameter] public string AmountCaption { get; set; } = ErpTexts.Total;
+    [Parameter] public RenderFragment? Facts { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string BackHref { get; set; } = "";
+    [Parameter] public string BackText { get; set; } = ErpTexts.List;
+    /// <summary>The route of a record without its key ("sales/"), for previous / next.</summary>
+    [Parameter] public string RouteBase { get; set; } = "";
+    [Parameter] public int? PreviousId { get; set; }
+    [Parameter] public int? NextId { get; set; }
+    [Parameter] public int Position { get; set; }
+    [Parameter] public int Count { get; set; }
+    [Parameter] public EventCallback OnPrint { get; set; }
+
+    private IDisposable? keys;
+
+    protected override void OnInitialized() => keys = Hub.Register(this, new Dictionary<string, Func<Task>>
+    {
+        [Shortcuts.Previous] = () => Go(PreviousId),
+        [Shortcuts.Next] = () => Go(NextId),
+        [Shortcuts.Print] = () => OnPrint.HasDelegate ? OnPrint.InvokeAsync() : Task.CompletedTask,
+    });
+
+    private Task Go(int? id)
+    {
+        if (id is { } k)
+        {
+            Nav.NavigateTo(RouteBase + k);
+        }
+        return Task.CompletedTask;
+    }
+
+    public void Dispose() => keys?.Dispose();
+}

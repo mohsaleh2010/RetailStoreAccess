@@ -86,7 +86,7 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         return (total, rows);
     }
 
-    private static Expression<Func<T, bool>> SearchPredicate<T>(IEnumerable<string> fields, string text)
+    internal static Expression<Func<T, bool>> SearchPredicate<T>(IEnumerable<string> fields, string text)
     {
         var e = Expression.Parameter(typeof(T), "e");
         var property = typeof(EF).GetMethod(nameof(EF.Property))!.MakeGenericMethod(typeof(string));
