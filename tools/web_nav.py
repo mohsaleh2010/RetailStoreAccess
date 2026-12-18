@@ -43,6 +43,8 @@ PHASES = ["8ب", "8ج", "8د", "8هـ", "8و", "8ز", "8ح"]
 # Access form -> (kind, phase, [(route, caption)], service). The routes are the pages on the web today; the caption is
 # the one of the menu (the data screens take the caption of their DataScreen, written as None here).
 CONVERSION: Dict[str, Tuple[str, str, List[Tuple[str, object]], str]] = {
+    # two designs, each its own screen (docs/89 section 9, decision 7): the invoice design /pos in 8هـ, the touch
+    # design /pos-touch in 8ز with the restaurant and cafe POS; its route is added here with its page
     "frmPOS": (TOUCH, "8هـ", [("pos", "نقطة البيع")], "SalesService"),
     "frmTouchPOS": (TOUCH, "8ز", [], ""),
     "frmCafePOS": (TOUCH, "8ز", [], ""),
