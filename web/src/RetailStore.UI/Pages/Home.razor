@@ -13,12 +13,12 @@
             <h1>@L.T("مرحبًا") @UserInfo.Name(user)</h1>
             <p class="subtitle">@L.T("نسخة الويب: البيانات الأساسية والمبيعات على نفس قاعدة بيانات البرنامج")</p>
         </div>
-        <button class="btn" @onclick="Refresh">@L.T("تحديث")</button>
+        <MudButton Variant="Variant.Outlined" OnClick="Refresh">@L.T("تحديث")</MudButton>
     </header>
     @if (office is { NeedsAttention: true } o)
     {
         @* the office tasks of Access (modOfficeSync, docs/84): the journal and the e-invoices of the web documents *@
-        <div class="message warning" role="alert">
+        <MudAlert Severity="Severity.Warning" Class="message" role="alert">
             @if (o.Stale)
             {
                 @L.T("توقفت مهام المكتب في Access: آخر تشغيل") @(" " + (o.LastAt is { } t ? t.ToString("yyyy-MM-dd HH:mm") : "-") + " ")
@@ -33,7 +33,7 @@
                 @L.T("لا يعمل جهاز مهام المكتب تلقائيًا، وتنتظر فواتير إلكترونية الإرسال:") @(" " + o.PendingEInvoices + " ")
             }
             @L.T("افتح شاشة مهام المكتب في Access.")
-        </div>
+        </MudAlert>
     }
     @if (figures is { } f)
     {

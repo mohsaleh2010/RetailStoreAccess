@@ -4,6 +4,7 @@
 @inject ReportService Reports
 @inject PermissionService Permissions
 @inject UiLanguage L
+@inject IJSRuntime JS
 
 <PageTitle>@L.T("مركز التقارير")</PageTitle>
 
@@ -16,15 +17,15 @@
         @if (result is { Ok: true } && result.Report is { Link.Length: 0 })
         {
             <div class="actions">
-                <button class="btn" onclick="window.print()">@L.T("طباعة")</button>
-                <a class="btn" href="@CsvLink()" download="@(result.Report.Key + ".csv")">@L.T("تصدير إلى Excel")</a>
+                <MudButton Variant="Variant.Outlined" OnClick="@(() => JS.InvokeVoidAsync("print").AsTask())">@L.T("طباعة")</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="@CsvLink()" download="@(result.Report.Key + ".csv")">@L.T("تصدير إلى Excel")</MudButton>
             </div>
         }
     </header>
 
     @if (!allowed)
     {
-        <div class="message error" role="alert">@L.T(denied)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
     }
     else
     {
@@ -45,10 +46,10 @@
                 <div class="field"><label for="from">@L.T("من")</label><input id="from" type="date" @bind="from" /></div>
                 <div class="field"><label for="to">@L.T("إلى")</label><input id="to" type="date" @bind="to" /></div>
                 <div class="field span-2 quick">
-                    <button type="button" class="btn" @onclick="@(() => Quick("TODAY"))">@L.T("اليوم")</button>
-                    <button type="button" class="btn" @onclick="@(() => Quick("MONTH"))">@L.T("هذا الشهر")</button>
-                    <button type="button" class="btn" @onclick="@(() => Quick("LASTMONTH"))">@L.T("الشهر الماضي")</button>
-                    <button type="button" class="btn" @onclick="@(() => Quick("YEAR"))">@L.T("هذه السنة")</button>
+                    <MudButton Variant="Variant.Outlined" OnClick="@(() => Quick("TODAY"))">@L.T("اليوم")</MudButton>
+                    <MudButton Variant="Variant.Outlined" OnClick="@(() => Quick("MONTH"))">@L.T("هذا الشهر")</MudButton>
+                    <MudButton Variant="Variant.Outlined" OnClick="@(() => Quick("LASTMONTH"))">@L.T("الشهر الماضي")</MudButton>
+                    <MudButton Variant="Variant.Outlined" OnClick="@(() => Quick("YEAR"))">@L.T("هذه السنة")</MudButton>
                 </div>
             }
             @if (lists is { } x && current is { } sel)
@@ -91,19 +92,19 @@
                 }
             }
             <div class="span-2">
-                <button type="submit" class="btn primary" disabled="@(current is null || busy)">@L.T("عرض التقرير")</button>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@(current is null || busy)">@L.T("عرض التقرير")</MudButton>
             </div>
         </form>
 
         @if (message.Length > 0)
         {
-            <div class="message error" role="alert">@L.T(message)</div>
+            <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(message)</MudAlert>
         }
         @if (result is { Ok: true, Report: { } rep })
         {
             @if (result.Warning.Length > 0)
             {
-                <div class="message error" role="status">@L.T(result.Warning)</div>
+                <MudAlert Severity="Severity.Error" Class="message" role="status">@L.T(result.Warning)</MudAlert>
             }
             <article class="report">
                 <h2>@L.T(rep.Title)</h2>
@@ -114,7 +115,7 @@
                 @if (rep.Link.Length > 0)
                 {
                     <p>@L.T("يُعرض هذا التقرير في صفحة القوائم المالية مع فترة المقارنة.")</p>
-                    <a class="btn primary" href="@rep.Link">@L.T("القوائم المالية")</a>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@rep.Link">@L.T("القوائم المالية")</MudButton>
                 }
                 else if (result.Rows.Count == 0)
                 {
@@ -122,7 +123,7 @@
                 }
                 else if (rep.Card.Count > 0)
                 {
-                    <table class="list card-report">
+                    <MudSimpleTable Hover="true" Class="list card-report">
                         <tbody>
                             @foreach (var cr in rep.Card)
                             {
@@ -132,7 +133,7 @@
                                 </tr>
                             }
                         </tbody>
-                    </table>
+                    </MudSimpleTable>
                     @if (rep.Note.Length > 0)
                     {
                         <p class="hint">@L.T(rep.Note)</p>
@@ -141,7 +142,7 @@
                 else
                 {
                     <div class="table-wrap">
-                        <table class="list report-table">
+                        <MudSimpleTable Hover="true" Class="list report-table">
                             <thead>
                                 <tr>
                                     @foreach (var c in rep.Columns)
@@ -172,18 +173,18 @@
                                     }
                                 </tr>
                             </tfoot>
-                        </table>
+                        </MudSimpleTable>
                     </div>
                     @if (rep.Summary.Count > 0)
                     {
-                        <table class="list summary">
+                        <MudSimpleTable Hover="true" Class="list summary">
                             <tbody>
                                 @foreach (var sm in rep.Summary)
                                 {
                                     <tr><th>@L.T(sm.Caption)</th><td class="num">@ReportRow.Cell(sm.Value(result.Rows), "money")</td></tr>
                                 }
                             </tbody>
-                        </table>
+                        </MudSimpleTable>
                     }
                 }
             </article>

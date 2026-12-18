@@ -8,17 +8,24 @@
 
 <PageTitle>@L.T("تسجيل الدخول")</PageTitle>
 
-<EditForm Model="Input" method="post" OnSubmit="SignIn" FormName="login" class="card">
-    <h1>@L.T("تسجيل الدخول")</h1>
-    <label for="username">@L.T("اسم المستخدم")</label>
-    <InputText id="username" @bind-Value="Input.Username" autocomplete="username" autofocus />
-    <label for="password">@L.T("كلمة المرور")</label>
-    <InputText id="password" type="password" @bind-Value="Input.Password" autocomplete="current-password" />
-    <button type="submit" class="btn primary">@L.T("دخول")</button>
+<EditForm Model="Input" method="post" OnSubmit="SignIn" FormName="login" class="stack">
+    <div>
+        <h1>@L.T("تسجيل الدخول")</h1>
+        <p>@L.T("أدخل اسم المستخدم وكلمة المرور.")</p>
+    </div>
     @if (message.Length > 0)
     {
-        <div class="message error" role="alert">@L.T(message)</div>
+        <MudAlert Severity="Severity.Error" Dense="true" role="alert">@L.T(message)</MudAlert>
     }
+    <div class="field">
+        <label for="username">@L.T("اسم المستخدم")</label>
+        <InputText id="username" @bind-Value="Input.Username" autocomplete="username" autofocus />
+    </div>
+    <div class="field">
+        <label for="password">@L.T("كلمة المرور")</label>
+        <InputText id="password" type="password" @bind-Value="Input.Password" autocomplete="current-password" />
+    </div>
+    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large">@L.T("دخول")</MudButton>
 </EditForm>
 
 @code {

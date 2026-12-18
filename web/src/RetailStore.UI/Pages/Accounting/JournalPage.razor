@@ -14,13 +14,13 @@
         </div>
         @if (allowed)
         {
-            <button class="btn" disabled="@busy" @onclick="Sync">@L.T("تحديث القيود")</button>
+            <MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="Sync">@L.T("تحديث القيود")</MudButton>
         }
     </header>
 
     @if (!allowed)
     {
-        <div class="message error" role="alert">@L.T(denied)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
     }
     else
     {
@@ -37,9 +37,9 @@
                         }
                     </select>
                     <input type="search" class="search" placeholder="@L.T("بحث")" aria-label="@L.T("بحث")" @bind="search" />
-                    <button type="submit" class="btn">@L.T("عرض")</button>
+                    <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
                 </form>
-                <table class="list">
+                <MudSimpleTable Hover="true" Class="list">
                     <thead>
                         <tr>
                             <th>@L.T("القيد")</th>
@@ -64,7 +64,7 @@
                             </tr>
                         }
                     </tbody>
-                </table>
+                </MudSimpleTable>
                 @if (rows.Count == 0)
                 {
                     <p class="empty">@L.T("لا توجد سجلات")</p>
@@ -80,7 +80,7 @@
                 {
                     <h2>@L.T("القيد") @entry.Entry.EntryNumber</h2>
                     <p class="hint">@entry.Entry.KindName @entry.Entry.SourceNumber - @entry.Entry.EntryDate.ToString("yyyy-MM-dd")</p>
-                    <table class="list">
+                    <MudSimpleTable Hover="true" Class="list">
                         <thead>
                             <tr>
                                 <th>@L.T("الحساب")</th>
@@ -102,7 +102,7 @@
                                 </tr>
                             }
                         </tbody>
-                    </table>
+                    </MudSimpleTable>
                     <dl class="totals">
                         <dt>@L.T("مدين")</dt><dd>@WorkPages.Money(entry.Entry.TotalDebit)</dd>
                         <dt>@L.T("دائن")</dt><dd>@WorkPages.Money(entry.Entry.TotalCredit)</dd>
@@ -114,7 +114,7 @@
 
     @if (message.Length > 0)
     {
-        <div class="message @messageKind" role="status">@L.T(message)</div>
+        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">@L.T(message)</MudAlert>
     }
 </section>
 

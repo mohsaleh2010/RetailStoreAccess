@@ -156,6 +156,8 @@ public partial class Settings
     public DateTime? OfficeSyncLastAt { get; set; }
     /// <summary>نتيجة آخر تشغيل لمهام المكتب</summary>
     public string? OfficeSyncLastResult { get; set; }
+    /// <summary>لون البرنامج للجميع (الويب)</summary>
+    public string? UiColor { get; set; }
 }
 
 /// <summary>عدّادات الترقيم: يولّد أرقامًا تسلسلية بدون فجوات للفواتير والسندات (يُزاد داخل نفس معاملة الحفظ).</summary>
@@ -321,6 +323,19 @@ public partial class UserScreens
     public bool CanEdit { get; set; }
     /// <summary>حذف</summary>
     public bool CanDelete { get; set; }
+}
+
+/// <summary>تفضيلات المستخدم: تفضيلات كل مستخدم على الويب (docs/91): المظهر (الوضع واللون والخط والكثافة)، وحالة القائمة الجانبية، والمفضلة. مفتاح وقيمة لكل تفضيل، فيتبع المستخدم على كل جهاز.</summary>
+public partial class UserPreferences
+{
+    /// <summary>المستخدم</summary>
+    public int EmployeeID { get; set; }
+    /// <summary>التفضيل</summary>
+    public string PrefKey { get; set; } = "";
+    /// <summary>القيمة</summary>
+    public string? PrefValue { get; set; }
+    /// <summary>آخر تعديل</summary>
+    public DateTime? UpdatedAt { get; set; } = DateTime.Now;
 }
 
 /// <summary>تفعيل البرنامج: الأجهزة المفعّل عليها البرنامج: رقم الجهاز وكود التفعيل الصادر من المبرمج.</summary>

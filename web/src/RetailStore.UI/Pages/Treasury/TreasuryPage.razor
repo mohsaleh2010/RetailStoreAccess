@@ -16,13 +16,13 @@
 
     @if (!allowed)
     {
-        <div class="message error" role="alert">@L.T(denied)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
     }
     else
     {
         <div class="stack">
             <div class="list-pane">
-                <table class="list">
+                <MudSimpleTable Hover="true" Class="list">
                     <thead>
                         <tr>
                             <th>@L.T("الصندوق")</th>
@@ -45,7 +45,7 @@
                             </tr>
                         }
                     </tbody>
-                </table>
+                </MudSimpleTable>
                 <p class="hint">@L.T("إجمالي النقدية"): @WorkPages.Money(boxes.Sum(b => b.Balance))</p>
 
                 <h2>@L.T("تحويلات بانتظار الاستلام")</h2>
@@ -55,7 +55,7 @@
                 }
                 else
                 {
-                    <table class="list">
+                    <MudSimpleTable Hover="true" Class="list">
                         <thead>
                             <tr>
                                 <th>@L.T("رقم السند")</th>
@@ -76,13 +76,13 @@
                                     <td data-label="@L.T("إلى")">@v.ToBoxName</td>
                                     <td data-label="@L.T("المبلغ")">@WorkPages.Money(v.Amount)</td>
                                     <td class="actions">
-                                        <button class="btn primary" disabled="@busy" @onclick="() => Receive(v.CashVoucherID)">@L.T("تأكيد الاستلام")</button>
-                                        <button class="btn" disabled="@busy" @onclick="() => Cancel(v.CashVoucherID)">@L.T("إلغاء التحويل")</button>
+                                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@busy" OnClick="() => Receive(v.CashVoucherID)">@L.T("تأكيد الاستلام")</MudButton>
+                                        <MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="() => Cancel(v.CashVoucherID)">@L.T("إلغاء التحويل")</MudButton>
                                     </td>
                                 </tr>
                             }
                         </tbody>
-                    </table>
+                    </MudSimpleTable>
                 }
             </div>
 
@@ -91,9 +91,9 @@
                 <form class="list-tools" @onsubmit="LoadStatement" @onsubmit:preventDefault>
                     <label class="check">@L.T("من") <input type="date" @bind="from" /></label>
                     <label class="check">@L.T("إلى") <input type="date" @bind="to" /></label>
-                    <button type="submit" class="btn">@L.T("عرض")</button>
+                    <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
                 </form>
-                <table class="list">
+                <MudSimpleTable Hover="true" Class="list">
                     <thead>
                         <tr>
                             <th>@L.T("التاريخ")</th>
@@ -119,14 +119,14 @@
                             </tr>
                         }
                     </tbody>
-                </table>
+                </MudSimpleTable>
             </div>
         </div>
     }
 
     @if (message.Length > 0)
     {
-        <div class="message @messageKind" role="status">@L.T(message)</div>
+        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">@L.T(message)</MudAlert>
     }
 </section>
 

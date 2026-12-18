@@ -1,32 +1,192 @@
+@* The frame of the web (docs/89 4.1, docs/90 12, docs/91): the side menu of NavTree filtered by the permissions, the top
+   bar (language, mode, appearance, user), the breadcrumbs and the page. The look of each user is read from
+   UserPreferences and saved there when he changes it. *@
 @inherits LayoutComponentBase
+@implements IAsyncDisposable
 @inject UiLanguage L
 @inject NavigationManager Nav
+@inject PermissionService Permissions
+@inject PreferenceService Prefs
+@inject IStoreInfo Store
+@inject IBrowserViewportService Viewport
 
-<div class="app" dir="@L.Dir" lang="@L.Code">
-    <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-hidden="true" />
-    <header class="topbar">
-        <label for="menu-toggle" class="menu-button" aria-label="@L.T("القائمة")">&#9776;</label>
-        <a class="brand" href="">@storeName</a>
-        <AuthorizeView>
-            <Authorized>
-                <span class="user">@context.User.Identity?.Name</span>
-                <a class="topbar-link" href="account/change-password">@L.T("تغيير كلمة المرور")</a>
-                <form method="post" action="account/logout" class="inline">
-                    <AntiforgeryToken />
-                    <button type="submit" class="topbar-link">@L.T("تسجيل الخروج")</button>
-                </form>
-            </Authorized>
-        </AuthorizeView>
-        <a class="topbar-link" href="@LanguageLink">@(L.English ? "العربية" : "English")</a>
-    </header>
-    <nav class="sidebar">
-        <NavMenu />
-    </nav>
-    <main class="content">
-        <MustChangePasswordGuard />
-        @Body
-    </main>
-</div>
+<ThemeRoot Color="@color" Font="@look.Font" Mode="@look.Mode" Compact="@look.Compact" Rtl="@(!L.English)" DarkChanged="OnDarkChanged">
+    <MudLayout>
+        <MudAppBar Elevation="0" Class="rs-appbar" Fixed="true">
+            <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="ToggleDrawer"
+                           aria-label="@L.T("القائمة")" title="@L.T("القائمة")" aria-expanded="@(DrawerShown ? "true" : "false")" />
+            <a class="rs-brand" href="">@storeName</a>
+            <MudSpacer />
+            <MudButton Href="@LanguageLink" Variant="Variant.Text" Color="Color.Inherit" Class="rs-lang"
+                       StartIcon="@Icons.Material.Outlined.Translate" lang="@(L.English ? "ar" : "en")">@(L.English ? "العربية" : "English")</MudButton>
+            <MudIconButton Icon="@(dark ? Icons.Material.Outlined.LightMode : Icons.Material.Outlined.DarkMode)" Color="Color.Inherit"
+                           OnClick="ToggleDark" aria-label="@(dark ? L.T("الوضع الفاتح") : L.T("الوضع الداكن"))"
+                           title="@(dark ? L.T("الوضع الفاتح") : L.T("الوضع الداكن"))" />
+            <MudIconButton Icon="@Icons.Material.Outlined.Palette" Color="Color.Inherit" OnClick="() => appearanceOpen = true"
+                           aria-label="@L.T("المظهر")" title="@L.T("المظهر")" />
+            <AuthorizeView>
+                <Authorized Context="auth">
+                    <MudMenu AnchorOrigin="Origin.BottomCenter" TransformOrigin="Origin.TopCenter" AriaLabel="@L.T("المستخدم")">
+                        <ActivatorContent Context="menuContext">
+                            <MudAvatar Size="Size.Small" Color="Color.Primary">@Initial(auth.User.Identity?.Name)</MudAvatar>
+                            <span class="rs-user rs-hide-sm">@auth.User.Identity?.Name</span>
+                        </ActivatorContent>
+                        <ChildContent>
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Key" Href="account/change-password" ForceLoad="true">@L.T("تغيير كلمة المرور")</MudMenuItem>
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Palette" OnClick="() => appearanceOpen = true">@L.T("المظهر")</MudMenuItem>
+                            <MudDivider />
+                            <form method="post" action="account/logout">
+                                <AntiforgeryToken />
+                                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Text" FullWidth="true" Class="justify-start px-4"
+                                           StartIcon="@Icons.Material.Outlined.Logout">@L.T("تسجيل الخروج")</MudButton>
+                            </form>
+                        </ChildContent>
+                    </MudMenu>
+                </Authorized>
+            </AuthorizeView>
+        </MudAppBar>
+
+        <MudDrawer Open="@DrawerShown" OpenChanged="OnDrawerOpenChanged" Variant="@(mobile ? DrawerVariant.Temporary : DrawerVariant.Mini)"
+                   Elevation="0" Class="rs-drawer" ClipMode="DrawerClipMode.Always" aria-label="@L.T("القائمة الرئيسية")">
+            <MudNavMenu Rounded="true" Margin="Margin.None">
+                <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@NavIcons.For(NavTree.Home.Icon)">@L.T(NavTree.Home.Caption)</MudNavLink>
+                @if (favoriteLinks.Count > 0)
+                {
+                    <MudNavGroup Title="@L.T("المفضلة")" Icon="@Icons.Material.Outlined.Star" Expanded="@(favoritesOpen && !DrawerMiniShown)"
+                                 ExpandedChanged="v => OnSectionExpanded(FavoritesKey, v)">
+                        @foreach (var f in favoriteLinks)
+                        {
+                            <MudNavLink Href="@f.Route" Match="NavLinkMatch.Prefix">@L.T(f.Caption)</MudNavLink>
+                        }
+                    </MudNavGroup>
+                }
+                @foreach (var s in menu)
+                {
+                    <MudNavGroup Title="@L.T(s.Caption)" Icon="@NavIcons.For(s.Icon)" Expanded="@(openSection == s.Key && !DrawerMiniShown)"
+                                 ExpandedChanged="v => OnSectionExpanded(s.Key, v)">
+                        @foreach (var l in s.Links)
+                        {
+                            <MudNavLink Href="@l.Route" Match="NavLinkMatch.Prefix">@L.T(l.Caption)</MudNavLink>
+                        }
+                    </MudNavGroup>
+                }
+            </MudNavMenu>
+        </MudDrawer>
+
+        <MudDrawer @bind-Open="appearanceOpen" Anchor="Anchor.End" Variant="DrawerVariant.Temporary" Elevation="2"
+                   Width="340px" aria-label="@L.T("المظهر")">
+            <div class="rs-appearance">
+                <div class="rs-row">
+                    <h2>@L.T("المظهر")</h2>
+                    <MudSpacer />
+                    <MudIconButton Icon="@Icons.Material.Outlined.Close" Size="Size.Small" OnClick="() => appearanceOpen = false"
+                                   aria-label="@L.T("إغلاق")" title="@L.T("إغلاق")" />
+                </div>
+                <section>
+                    <h3>@L.T("الوضع")</h3>
+                    <MudToggleGroup T="string" Value="@look.Mode" ValueChanged="v => SaveAsync(AppearanceRules.KeyMode, v)"
+                                    Size="Size.Small" Color="Color.Primary" Outlined="true" CheckMark="false">
+                        <MudToggleItem Value="@AppearanceRules.ModeLight" Text="@L.T("فاتح")" />
+                        <MudToggleItem Value="@AppearanceRules.ModeDark" Text="@L.T("داكن")" />
+                        <MudToggleItem Value="@AppearanceRules.ModeSystem" Text="@L.T("حسب الجهاز")" />
+                    </MudToggleGroup>
+                </section>
+                <section>
+                    <h3>@L.T("اللون")</h3>
+                    <div class="rs-swatches" role="group" aria-label="@L.T("اللون")">
+                        @foreach (var c in AppearanceRules.Colors)
+                        {
+                            <button type="button" class="rs-swatch" style="background:@(dark ? c.Dark : c.Light)"
+                                    aria-pressed="@(color == c.Key ? "true" : "false")" aria-label="@L.T(c.Name)" title="@L.T(c.Name)"
+                                    @onclick="() => SaveAsync(AppearanceRules.KeyColor, c.Key)"></button>
+                        }
+                    </div>
+                    <div class="rs-row" style="margin-block-start: 8px">
+                        <label for="free-color" class="rs-muted">@L.T("لون حر")</label>
+                        <input id="free-color" type="color" value="@FreeColor" @onchange="e => SaveAsync(AppearanceRules.KeyColor, e.Value as string)" />
+                        @if (look.Color.Length > 0)
+                        {
+                            <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="() => SaveAsync(AppearanceRules.KeyColor, null)">@L.T("لون البرنامج")</MudButton>
+                        }
+                    </div>
+                </section>
+                <section>
+                    <h3>@L.T("الخط")</h3>
+                    <MudToggleGroup T="string" Value="@look.Font" ValueChanged="v => SaveAsync(AppearanceRules.KeyFont, v)"
+                                    Size="Size.Small" Color="Color.Primary" Outlined="true" CheckMark="false">
+                        <MudToggleItem Value="@AppearanceRules.FontPlex" Text="IBM Plex Sans Arabic" Style="font-family:'IBM Plex Sans Arabic'" />
+                        <MudToggleItem Value="@AppearanceRules.FontCairo" Text="Cairo" Style="font-family:'Cairo'" />
+                    </MudToggleGroup>
+                </section>
+                <section>
+                    <h3>@L.T("الكثافة")</h3>
+                    <MudToggleGroup T="string" Value="@look.Density" ValueChanged="v => SaveAsync(AppearanceRules.KeyDensity, v)"
+                                    Size="Size.Small" Color="Color.Primary" Outlined="true" CheckMark="false">
+                        <MudToggleItem Value="@AppearanceRules.DensityComfortable" Text="@L.T("مريحة")" />
+                        <MudToggleItem Value="@AppearanceRules.DensityCompact" Text="@L.T("مضغوطة")" />
+                    </MudToggleGroup>
+                </section>
+                @if (canSetAppColor)
+                {
+                    <section>
+                        <h3>@L.T("لون البرنامج للجميع")</h3>
+                        <p class="rs-muted" style="margin:0 0 8px">@L.T("يظهر لكل مستخدم لم يختر لونه لنفسه.")</p>
+                        <div class="rs-swatches" role="group" aria-label="@L.T("لون البرنامج للجميع")">
+                            @foreach (var c in AppearanceRules.Colors)
+                            {
+                                <button type="button" class="rs-swatch" style="background:@(dark ? c.Dark : c.Light)"
+                                        aria-pressed="@(AppColorShown == c.Key ? "true" : "false")" aria-label="@L.T(c.Name)" title="@L.T(c.Name)"
+                                        @onclick="() => SaveAppColorAsync(c.Key)"></button>
+                            }
+                        </div>
+                    </section>
+                }
+                @if (problem.Length > 0)
+                {
+                    <MudAlert Severity="Severity.Error" Dense="true">@L.T(problem)</MudAlert>
+                }
+            </div>
+        </MudDrawer>
+
+        <MudMainContent Class="rs-main">
+            <div class="rs-content">
+                <nav class="rs-crumbs" aria-label="@L.T("مسار الصفحة")">
+                    <ol>
+                        @if (here is { } h)
+                        {
+                            <li><a href="">@L.T(NavTree.Home.Caption)</a></li>
+                            <li>@L.T(h.Section.Caption)</li>
+                            @if (atLink)
+                            {
+                                <li aria-current="page">@L.T(h.Link.Caption)</li>
+                            }
+                            else
+                            {
+                                <li><a href="@h.Link.Route">@L.T(h.Link.Caption)</a></li>
+                                <li aria-current="page"><bdi>@CurrentTail</bdi></li>
+                            }
+                        }
+                        else
+                        {
+                            <li aria-current="page">@L.T(NavTree.Home.Caption)</li>
+                        }
+                    </ol>
+                    @if (here is { } fav && atLink)
+                    {
+                        bool isFav = favorites.Contains(fav.Link.Route, StringComparer.OrdinalIgnoreCase);
+                        <MudIconButton Class="rs-star" Size="Size.Small" Color="@(isFav ? Color.Warning : Color.Default)"
+                                       Icon="@(isFav ? Icons.Material.Filled.Star : Icons.Material.Outlined.StarBorder)"
+                                       aria-label="@(isFav ? L.T("إزالة من المفضلة") : L.T("إضافة إلى المفضلة"))"
+                                       title="@(isFav ? L.T("إزالة من المفضلة") : L.T("إضافة إلى المفضلة"))"
+                                       aria-pressed="@(isFav ? "true" : "false")" OnClick="() => ToggleFavoriteAsync(fav.Link.Route)" />
+                    }
+                </nav>
+                <MustChangePasswordGuard />
+                @Body
+            </div>
+        </MudMainContent>
+    </MudLayout>
+</ThemeRoot>
 
 <div id="blazor-error-ui" data-nosnippet>
     @L.T("حدث خطأ غير متوقع.")
@@ -34,11 +194,196 @@
 </div>
 
 @code {
-    [Inject] private IStoreInfo Store { get; set; } = default!;
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private readonly Guid viewportId = Guid.NewGuid();
     private string storeName = "";
+    private int employeeId;
+    private UserAppearance look = UserAppearance.Default;
+    private string color = AppearanceRules.DefaultColor;
+    private string appColor = "";
+    private List<string> favorites = [];
+    private List<NavLinkItem> favoriteLinks = [];
+    private IReadOnlyList<NavSection> menu = [];
+    private (NavSection Section, NavLinkItem Link)? here;
+    private bool atLink, dark, mobile, mobileOpen, appearanceOpen, canSetAppColor, favoritesOpen = true;
+    private string? openSection;
+    private string problem = "";
+
+    private bool DrawerMiniShown => !mobile && look.DrawerMini;
+    private bool DrawerShown => mobile ? mobileOpen : !look.DrawerMini;
+    private string AppColorShown => appColor.Length > 0 ? appColor : AppearanceRules.DefaultColor;
+    private string FreeColor => AppearanceRules.PrimaryFor(color, false);
 
     private string LanguageLink =>
         "lang/" + (L.English ? "ar" : "en") + "?returnUrl=" + Uri.EscapeDataString("/" + Nav.ToBaseRelativePath(Nav.Uri));
 
-    protected override async Task OnInitializedAsync() => storeName = await Store.StoreNameAsync(L.English);
+    private string CurrentTail
+    {
+        get
+        {
+            string path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/');
+            int slash = path.LastIndexOf('/');
+            return slash >= 0 ? path[(slash + 1)..] : path;
+        }
+    }
+
+    private static string Initial(string? name) => string.IsNullOrWhiteSpace(name) ? "?" : name.Trim()[..1];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = AuthState is null ? null : (await AuthState).User;
+        employeeId = UserInfo.EmployeeId(user);
+        storeName = await Store.StoreNameAsync(L.English);
+        menu = await Permissions.MenuAsync(employeeId);
+        if (employeeId > 0)
+        {
+            var a = await Prefs.AppearanceAsync(employeeId);
+            look = a.Look;
+            color = a.Color;
+            favorites = a.Favorites.ToList();
+            canSetAppColor = await Permissions.HasPermissionAsync(employeeId, "SETTINGS");
+        }
+        appColor = await Prefs.AppColorAsync();
+        FillFavorites();
+        Locate();
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Viewport.SubscribeAsync(viewportId, OnViewport, fireImmediately: true);
+        }
+    }
+
+    private void OnViewport(BrowserViewportEventArgs e)
+    {
+        bool small = e.BrowserWindowSize.Width < 1024;
+        if (small != mobile)
+        {
+            mobile = small;
+            mobileOpen = false;
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        mobileOpen = false;                 // on a phone the menu closes when a link is chosen
+        Locate();
+        InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>The section and link of the page shown: the breadcrumbs and the open section of the menu.</summary>
+    private void Locate()
+    {
+        string path = Nav.ToBaseRelativePath(Nav.Uri);
+        here = NavTree.Find(path);
+        atLink = here is { } h && string.Equals(path.Split('?', '#')[0].Trim('/'), h.Link.Route, StringComparison.OrdinalIgnoreCase);
+        openSection = here?.Section.Key ?? openSection;
+    }
+
+    private void FillFavorites()
+    {
+        var allowed = menu.SelectMany(s => s.Links).ToList();
+        favoriteLinks = favorites.Select(r => allowed.FirstOrDefault(l => string.Equals(l.Route, r, StringComparison.OrdinalIgnoreCase)))
+            .OfType<NavLinkItem>().ToList();
+    }
+
+    private const string FavoritesKey = "*";
+
+    /// <summary>A section opened or closed; in the small menu (icons only) opening one opens the menu.</summary>
+    private async Task OnSectionExpanded(string key, bool expanded)
+    {
+        if (key == FavoritesKey)
+        {
+            favoritesOpen = expanded;
+        }
+        if (expanded && DrawerMiniShown)
+        {
+            await SaveAsync(AppearanceRules.KeyDrawer, AppearanceRules.DrawerOpen);
+        }
+        if (key == FavoritesKey)
+        {
+            return;
+        }
+        if (expanded)
+        {
+            openSection = key;
+        }
+        else if (openSection == key)
+        {
+            openSection = null;
+        }
+    }
+
+    private async Task ToggleDrawer()
+    {
+        if (mobile)
+        {
+            mobileOpen = !mobileOpen;
+            return;
+        }
+        await SaveAsync(AppearanceRules.KeyDrawer, look.DrawerMini ? AppearanceRules.DrawerOpen : AppearanceRules.DrawerMini);
+    }
+
+    private void OnDrawerOpenChanged(bool open)
+    {
+        if (mobile)
+        {
+            mobileOpen = open;
+        }
+    }
+
+    private void OnDarkChanged(bool value)
+    {
+        dark = value;
+        StateHasChanged();
+    }
+
+    private Task ToggleDark() => SaveAsync(AppearanceRules.KeyMode, dark ? AppearanceRules.ModeLight : AppearanceRules.ModeDark);
+
+    /// <summary>Saves a preference of the look and shows it at once.</summary>
+    private async Task SaveAsync(string key, string? value)
+    {
+        problem = employeeId > 0 ? await Prefs.SetAsync(employeeId, key, value) : "";
+        if (problem.Length > 0)
+        {
+            return;
+        }
+        var a = await Prefs.AppearanceAsync(employeeId);
+        look = a.Look;
+        color = a.Color;
+    }
+
+    private async Task SaveAppColorAsync(string value)
+    {
+        problem = await Prefs.SetAppColorAsync(UserInfo.Acting(AuthState is null ? null : (await AuthState).User), value);
+        if (problem.Length == 0)
+        {
+            appColor = await Prefs.AppColorAsync();
+            color = AppearanceRules.Effective(look.Color, appColor);
+        }
+    }
+
+    private async Task ToggleFavoriteAsync(string route)
+    {
+        favorites = (await Prefs.ToggleFavoriteAsync(employeeId, route)).ToList();
+        FillFavorites();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        try
+        {
+            await Viewport.UnsubscribeAsync(viewportId);
+        }
+        catch (Exception e) when (e is JSDisconnectedException or ObjectDisposedException or InvalidOperationException)
+        {
+            // the circuit is gone: nothing to stop
+        }
+    }
 }

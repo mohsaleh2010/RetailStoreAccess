@@ -18,7 +18,7 @@
 
     @if (!allowed)
     {
-        <div class="message error" role="alert">@L.T(denied)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
     }
     else
     {
@@ -36,14 +36,14 @@
                     </label>
                     <label class="check">@L.T("تاريخ الكشف") <input type="date" @bind="statementDate" /></label>
                     <label class="check">@L.T("رصيد الكشف") <input type="number" step="any" @bind="statementBalance" /></label>
-                    <button type="submit" class="btn primary" disabled="@busy">@L.T("بدء التسوية")</button>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@busy">@L.T("بدء التسوية")</MudButton>
                 </form>
 
                 @if (view is { } v)
                 {
                     <p class="hint">@L.T(BankReconService.StateText(v))</p>
                     <h2>@L.T("عمليات لم تظهر في كشف بعد")</h2>
-                    <table class="list">
+                    <MudSimpleTable Hover="true" Class="list">
                         <thead><tr><th></th><th>@L.T("التاريخ")</th><th>@L.T("العملية")</th><th>@L.T("الرقم")</th><th>@L.T("البيان")</th><th>@L.T("وارد")</th><th>@L.T("صادر")</th></tr></thead>
                         <tbody>
                             @foreach (var i in v.Open)
@@ -59,13 +59,13 @@
                                 </tr>
                             }
                         </tbody>
-                    </table>
+                    </MudSimpleTable>
                     @if (isOpen)
                     {
-                        <div class="actions"><button class="btn" disabled="@busy" @onclick="() => ApplyAsync(true)">@L.T("مطابقة")</button></div>
+                        <div class="actions"><MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="() => ApplyAsync(true)">@L.T("مطابقة")</MudButton></div>
                     }
                     <h2>@L.T("عمليات ظهرت في هذا الكشف")</h2>
-                    <table class="list">
+                    <MudSimpleTable Hover="true" Class="list">
                         <thead><tr><th></th><th>@L.T("التاريخ")</th><th>@L.T("العملية")</th><th>@L.T("الرقم")</th><th>@L.T("وارد")</th><th>@L.T("صادر")</th></tr></thead>
                         <tbody>
                             @foreach (var i in v.Cleared)
@@ -80,10 +80,10 @@
                                 </tr>
                             }
                         </tbody>
-                    </table>
+                    </MudSimpleTable>
                     @if (isOpen)
                     {
-                        <div class="actions"><button class="btn" disabled="@busy" @onclick="() => ApplyAsync(false)">@L.T("إلغاء المطابقة")</button></div>
+                        <div class="actions"><MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="() => ApplyAsync(false)">@L.T("إلغاء المطابقة")</MudButton></div>
                     }
                 }
                 else
@@ -96,7 +96,7 @@
                 @if (view is { } f)
                 {
                     <h2>@f.Recon.ReconNumber</h2>
-                    <table class="list">
+                    <MudSimpleTable Hover="true" Class="list">
                         <tbody>
                             <tr><td>@L.T("رصيد الكشف")</td><td>@WorkPages.Money(f.Recon.StatementBalance)</td></tr>
                             <tr><td>@L.T("الرصيد في الدفاتر")</td><td>@WorkPages.Money(f.Figures.Book)</td></tr>
@@ -104,22 +104,22 @@
                             <tr><td>@L.T("الرصيد المعدل")</td><td>@WorkPages.Money(f.Figures.Adjusted)</td></tr>
                             <tr><th>@L.T("الفرق")</th><th class="@(f.Figures.Difference == 0 ? "ok" : "bad")">@WorkPages.Money(f.Figures.Difference)</th></tr>
                         </tbody>
-                    </table>
+                    </MudSimpleTable>
                     <div class="actions">
                         @if (isOpen)
                         {
-                            <button class="btn primary" disabled="@busy" @onclick="FinishAsync">@L.T("اعتماد التسوية")</button>
-                            <button class="btn" disabled="@busy" @onclick="@(() => asking = "DELETE")">@L.T("حذف التسوية")</button>
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@busy" OnClick="FinishAsync">@L.T("اعتماد التسوية")</MudButton>
+                            <MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="@(() => asking = "DELETE")">@L.T("حذف التسوية")</MudButton>
                         }
                         else
                         {
-                            <button class="btn" disabled="@busy" @onclick="@(() => asking = "REOPEN")">@L.T("إعادة فتح")</button>
+                            <MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="@(() => asking = "REOPEN")">@L.T("إعادة فتح")</MudButton>
                         }
-                        <a class="btn" href="bank-transactions">@L.T("حركة بنكية")</a>
+                        <MudButton Variant="Variant.Outlined" Href="bank-transactions">@L.T("حركة بنكية")</MudButton>
                     </div>
                 }
                 <h2>@L.T("التسويات")</h2>
-                <table class="list">
+                <MudSimpleTable Hover="true" Class="list">
                     <thead><tr><th>@L.T("التسوية")</th><th>@L.T("تاريخ الكشف")</th><th>@L.T("رصيد الكشف")</th><th>@L.T("حالة التسوية")</th></tr></thead>
                     <tbody>
                         @foreach (var r in recons)
@@ -132,14 +132,14 @@
                             </tr>
                         }
                     </tbody>
-                </table>
+                </MudSimpleTable>
             </div>
         </div>
     }
 
     @if (message.Length > 0)
     {
-        <div class="message @messageKind" role="status">@L.T(message)</div>
+        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">@L.T(message)</MudAlert>
     }
 
     @if (asking.Length > 0)
@@ -148,8 +148,8 @@
             <div class="dialog" role="dialog" aria-modal="true">
                 <p>@(asking == "DELETE" ? L.T("حذف التسوية الجارية وكل مطابقاتها؟") : L.T("إعادة فتح التسوية المعتمدة؟"))</p>
                 <div class="actions">
-                    <button class="btn primary" @onclick="AnswerAsync">@L.T("نعم")</button>
-                    <button class="btn" @onclick="@(() => asking = "")">@L.T("لا")</button>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="AnswerAsync">@L.T("نعم")</MudButton>
+                    <MudButton Variant="Variant.Outlined" OnClick="@(() => asking = "")">@L.T("لا")</MudButton>
                 </div>
             </div>
         </div>

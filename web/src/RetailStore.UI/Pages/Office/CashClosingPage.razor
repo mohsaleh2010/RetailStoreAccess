@@ -18,7 +18,7 @@
 
     @if (!allowed)
     {
-        <div class="message error" role="alert">@L.T(denied)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
     }
     else
     {
@@ -39,15 +39,15 @@
                     <p class="hint">@(p.PeriodStart is { } since
                         ? L.T("من آخر تصفية") + ": " + since.ToString("yyyy-MM-dd HH:mm")
                         : L.T("من بداية الصندوق (لا توجد تصفية سابقة)")) · @L.T("حتى الآن")</p>
-                    <table class="list">
+                    <MudSimpleTable Hover="true" Class="list">
                         <tbody>
                             <tr><td>@L.T("رصيد البداية")</td><td>@WorkPages.Money(p.Opening)</td></tr>
                             <tr><td>@L.T("المقبوضات")</td><td>@WorkPages.Money(p.CashIn)</td></tr>
                             <tr><td>@L.T("المدفوعات")</td><td>@WorkPages.Money(p.CashOut)</td></tr>
                             <tr><th>@L.T("الرصيد الدفتري")</th><th>@WorkPages.Money(p.Expected)</th></tr>
                         </tbody>
-                    </table>
-                    <table class="list">
+                    </MudSimpleTable>
+                    <MudSimpleTable Hover="true" Class="list">
                         <thead><tr><th>@L.T("البند")</th><th>@L.T("العدد")</th><th>@L.T("مقبوض")</th><th>@L.T("مدفوع")</th></tr></thead>
                         <tbody>
                             @foreach (var line in p.Breakdown)
@@ -60,7 +60,7 @@
                                 </tr>
                             }
                         </tbody>
-                    </table>
+                    </MudSimpleTable>
                 }
             </div>
 
@@ -110,7 +110,7 @@
                             <input id="cc-notes" type="text" maxlength="255" @bind="notes" />
                         </div>
                         <div class="actions span-2">
-                            <button type="submit" class="btn primary" disabled="@(busy || counted is null)">@L.T("حفظ التصفية")</button>
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@(busy || counted is null)">@L.T("حفظ التصفية")</MudButton>
                         </div>
                     </form>
                 }
@@ -120,7 +120,7 @@
 
     @if (message.Length > 0)
     {
-        <div class="message @messageKind" role="status">@L.T(message)</div>
+        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">@L.T(message)</MudAlert>
     }
 
     @if (asking)
@@ -129,8 +129,8 @@
             <div class="dialog" role="dialog" aria-modal="true">
                 <p>@(L.T("حفظ تصفية") + " " + preview?.BoxName + "؟")<br />@DiffText<br />@L.T("لا يمكن تعديل التصفية بعد الحفظ.")</p>
                 <div class="actions">
-                    <button class="btn primary" @onclick="SaveAsync">@L.T("نعم")</button>
-                    <button class="btn" @onclick="() => asking = false">@L.T("لا")</button>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync">@L.T("نعم")</MudButton>
+                    <MudButton Variant="Variant.Outlined" OnClick="() => asking = false">@L.T("لا")</MudButton>
                 </div>
             </div>
         </div>

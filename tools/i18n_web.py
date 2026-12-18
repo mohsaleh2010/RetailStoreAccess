@@ -18,6 +18,37 @@ WEB_SRC = os.path.join(ROOT, "web", "src")
 LANGUAGE_NAMES = {"العربية"}           # the link to the Arabic interface is written in Arabic in both languages
 
 WEB_EN = {
+    # the frame of plan 8 (docs/91): the menu, the appearance, the preferences
+    'أدخل اسم المستخدم وكلمة المرور': 'Enter your user name and password',
+    'إزالة من المفضلة': 'Remove from favourites',
+    'إضافة إلى المفضلة': 'Add to favourites',
+    'الخط': 'Font',
+    'القائمة الرئيسية': 'Main menu',
+    'الكثافة': 'Density',
+    'اللون': 'Colour',
+    'المظهر': 'Appearance',
+    'المفضلة': 'Favourites',
+    'الوضع الداكن': 'Dark mode',
+    'الوضع الفاتح': 'Light mode',
+    'الوضع': 'Mode',
+    'حسب الجهاز': 'As the device',
+    'داكن': 'Dark',
+    'رمادي داكن': 'Graphite',
+    'عنابي': 'Burgundy',
+    'فاتح': 'Light',
+    'قيمة غير صحيحة لهذا التفضيل': 'Not a valid value for this preference',
+    'لا تملك صلاحية «إعدادات المحل». راجع مدير النظام': 'You do not have the permission Store settings. Ask the system administrator',
+    'لون البرنامج للجميع': 'Colour of the program for everyone',
+    'لون البرنامج': 'Colour of the program',
+    'لون حر': 'Any colour',
+    'مريحة': 'Comfortable',
+    'مسار الصفحة': 'Breadcrumbs',
+    'مضغوطة': 'Compact',
+    'نحاسي': 'Copper',
+    'يظهر لكل مستخدم لم يختر لونه لنفسه': 'Shown to every user who has not chosen his own colour',
+    'أخضر مزرق': 'Teal',
+    'الخزينة والبنوك': 'Treasury and banks',
+    'النظام': 'System',
     # the rest of the web and the invoice and receipt of the rep app (docs/87)
     'أضف أصناف الفاتورة': 'Add the items of the invoice',
     'إرجاع أصناف فاتورة شراء للمورد: نقدًا أو خصمًا من المستحق له': 'Return the items of a purchase invoice to the supplier: in cash or off what is owed to him',
@@ -352,9 +383,16 @@ def screen_strings() -> List[str]:
     return [x for x in out if i18n.has_arabic(x)]
 
 
+def nav_strings() -> List[str]:
+    """The captions of the side menu (web_nav, NavTree.g.cs)."""
+    import web_nav
+    out = [web_nav.HOME[1]] + [c for _k, c, _i in web_nav.SECTIONS] + [c for _s, _r, _f, c in web_nav.links()]
+    return [x for x in out if i18n.has_arabic(x)]
+
+
 def strings() -> List[str]:
     import gen_web_reports
-    return code_strings() + screen_strings() + gen_web_reports.report_strings()
+    return code_strings() + screen_strings() + gen_web_reports.report_strings() + nav_strings()
 
 
 def keys() -> set:

@@ -1,0 +1,76 @@
+@* The root of every screen (docs/91): the MudBlazor theme of the user (colour, font, mode), the direction of the language,
+   the providers of popovers, dialogs and snackbars, and the wrapper the stylesheet reads (font, density). *@
+
+<MudThemeProvider @ref="provider" Theme="theme" IsDarkMode="dark" />
+<MudPopoverProvider />
+<MudDialogProvider CloseOnEscapeKey="true" BackdropClick="false" />
+<MudSnackbarProvider />
+<MudRTLProvider RightToLeft="Rtl">
+    <div class="@RootClass" dir="@(Rtl ? "rtl" : "ltr")">
+        @ChildContent
+    </div>
+</MudRTLProvider>
+
+@code {
+    /// <summary>The colour (a ready key or #RRGGBB), as AppearanceRules.Effective gives it.</summary>
+    [Parameter] public string Color { get; set; } = AppearanceRules.DefaultColor;
+    [Parameter] public string Font { get; set; } = AppearanceRules.FontPlex;
+    /// <summary>light, dark or system (the computer's choice, followed while the page is open).</summary>
+    [Parameter] public string Mode { get; set; } = AppearanceRules.ModeSystem;
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public bool Rtl { get; set; } = true;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Told when the mode shown changes (the dark-mode button shows the other one).</summary>
+    [Parameter] public EventCallback<bool> DarkChanged { get; set; }
+
+    private MudThemeProvider? provider;
+    private MudTheme theme = AppThemes.Build(AppearanceRules.DefaultColor, AppearanceRules.FontPlex);
+    private string builtFor = "";
+    private bool dark, systemDark;
+
+    private string RootClass => "rs-root rs-font-" + Font + (Compact ? " rs-compact" : "") + (dark ? " rs-dark" : "");
+
+    protected override async Task OnParametersSetAsync()
+    {
+        string key = Color + "|" + Font;
+        if (key != builtFor)
+        {
+            theme = AppThemes.Build(Color, Font);
+            builtFor = key;
+        }
+        await SetDarkAsync(Mode == AppearanceRules.ModeDark || (Mode == AppearanceRules.ModeSystem && systemDark));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && provider is not null)
+        {
+            systemDark = await provider.GetSystemDarkModeAsync();
+            await provider.WatchSystemDarkModeAsync(OnSystemDarkChanged);
+            if (Mode == AppearanceRules.ModeSystem && systemDark != dark)
+            {
+                await SetDarkAsync(systemDark);
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task OnSystemDarkChanged(bool value)
+    {
+        systemDark = value;
+        if (Mode == AppearanceRules.ModeSystem)
+        {
+            await SetDarkAsync(value);
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task SetDarkAsync(bool value)
+    {
+        if (value != dark)
+        {
+            dark = value;
+            await DarkChanged.InvokeAsync(value);
+        }
+    }
+}

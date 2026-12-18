@@ -12,13 +12,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.13" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.13" />
     <PackageReference Include="QRCoder" Version="1.6.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\RetailStore.Data\RetailStore.Data.csproj" />
+    <ProjectReference Include="..\RetailStore.Theme\RetailStore.Theme.csproj" />
   </ItemGroup>
 
 </Project>

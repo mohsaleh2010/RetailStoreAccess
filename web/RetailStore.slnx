@@ -5,6 +5,7 @@
     <Project Path="src/RetailStore.OfficeService/RetailStore.OfficeService.csproj" />
     <Project Path="src/RetailStore.PosApp/RetailStore.PosApp.csproj" />
     <Project Path="src/RetailStore.RepApp/RetailStore.RepApp.csproj" />
+    <Project Path="src/RetailStore.Theme/RetailStore.Theme.csproj" />
     <Project Path="src/RetailStore.UI/RetailStore.UI.csproj" />
     <Project Path="src/RetailStore.Web/RetailStore.Web.csproj" />
   </Folder>

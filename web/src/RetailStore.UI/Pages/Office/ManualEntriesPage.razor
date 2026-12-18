@@ -17,7 +17,7 @@
 
     @if (!allowed)
     {
-        <div class="message error" role="alert">@L.T(denied)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
     }
     else
     {
@@ -26,10 +26,10 @@
                 <form class="list-tools" @onsubmit="LoadAsync" @onsubmit:preventDefault>
                     <label class="check">@L.T("من") <input type="date" @bind="from" /></label>
                     <label class="check">@L.T("إلى") <input type="date" @bind="to" /></label>
-                    <button type="submit" class="btn">@L.T("عرض")</button>
-                    <button type="button" class="btn" @onclick="New">@L.T("قيد جديد")</button>
+                    <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
+                    <MudButton Variant="Variant.Outlined" OnClick="New">@L.T("قيد جديد")</MudButton>
                 </form>
-                <table class="list">
+                <MudSimpleTable Hover="true" Class="list">
                     <thead><tr><th>@L.T("رقم القيد")</th><th>@L.T("التاريخ")</th><th>@L.T("البيان")</th><th>@L.T("المبلغ")</th></tr></thead>
                     <tbody>
                         @foreach (var r in rows)
@@ -42,7 +42,7 @@
                             </tr>
                         }
                     </tbody>
-                </table>
+                </MudSimpleTable>
                 @if (rows.Count == 0)
                 {
                     <p class="empty">@L.T("لا توجد سجلات")</p>
@@ -66,7 +66,7 @@
                         <input id="me-desc" type="text" maxlength="255" @bind="description" />
                     </div>
                     <div class="span-2">
-                        <table class="list">
+                        <MudSimpleTable Hover="true" Class="list">
                             <thead><tr><th>@L.T("الحساب")</th><th>@L.T("مدين")</th><th>@L.T("دائن")</th><th>@L.T("البيان")</th><th>@L.T("مركز التكلفة")</th><th></th></tr></thead>
                             <tbody>
                                 @foreach (var l in lines)
@@ -93,20 +93,20 @@
                                                 }
                                             </select>
                                         </td>
-                                        <td><button type="button" class="btn" @onclick="() => lines.Remove(l)">×</button></td>
+                                        <td><MudButton Variant="Variant.Outlined" OnClick="() => lines.Remove(l)">×</MudButton></td>
                                     </tr>
                                 }
                             </tbody>
-                        </table>
-                        <button type="button" class="btn" @onclick="() => lines.Add(new Row())">@L.T("سطر جديد")</button>
+                        </MudSimpleTable>
+                        <MudButton Variant="Variant.Outlined" OnClick="() => lines.Add(new Row())">@L.T("سطر جديد")</MudButton>
                         <p class="hint">@L.T(ManualEntryService.TotalsText(Inputs()))</p>
                     </div>
                     <div class="actions span-2">
-                        <button type="submit" class="btn primary" disabled="@busy">@L.T("حفظ القيد")</button>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@busy">@L.T("حفظ القيد")</MudButton>
                         @if (entryId > 0)
                         {
-                            <button type="button" class="btn" disabled="@busy" @onclick="Reverse">@L.T("قيد عكسي")</button>
-                            <button type="button" class="btn" disabled="@busy" @onclick="@(() => asking = true)">@L.T("حذف")</button>
+                            <MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="Reverse">@L.T("قيد عكسي")</MudButton>
+                            <MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="@(() => asking = true)">@L.T("حذف")</MudButton>
                         }
                     </div>
                 </form>
@@ -116,7 +116,7 @@
 
     @if (message.Length > 0)
     {
-        <div class="message @messageKind" role="status">@L.T(message)</div>
+        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">@L.T(message)</MudAlert>
     }
 
     @if (asking)
@@ -125,8 +125,8 @@
             <div class="dialog" role="dialog" aria-modal="true">
                 <p>@(L.T("حذف القيد") + " " + number + " " + L.T("نهائيًا؟ يُحذف قيده من اليومية أيضًا."))</p>
                 <div class="actions">
-                    <button class="btn primary" @onclick="DeleteAsync">@L.T("نعم")</button>
-                    <button class="btn" @onclick="() => asking = false">@L.T("لا")</button>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="DeleteAsync">@L.T("نعم")</MudButton>
+                    <MudButton Variant="Variant.Outlined" OnClick="() => asking = false">@L.T("لا")</MudButton>
                 </div>
             </div>
         </div>

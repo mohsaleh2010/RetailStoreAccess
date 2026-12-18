@@ -48,6 +48,7 @@ class Relation:
 # The program writes the logged-in user to them, and users are deactivated, never deleted.
 UNENFORCED = {
     ("AuditLog", "EmployeeID"),
+    ("UserPreferences", "EmployeeID"),   # docs/91: keeps Employees at 28 of the 32 indexes
     ("StockCounts", "PostedByID"),
     ("CustomerAllocations", "EmployeeID"),
     ("SupplierAllocations", "EmployeeID"),

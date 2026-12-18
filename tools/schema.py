@@ -344,6 +344,9 @@ TABLES: List[Table] = [
                  rule=">=0 And <=1440", rule_text="من 0 إلى 1440 دقيقة؛ 0 = يدويًا فقط"),
             datetime_("OfficeSyncLastAt", "آخر تشغيل لمهام المكتب"),
             text("OfficeSyncLastResult", 255, "نتيجة آخر تشغيل لمهام المكتب", note="فارغ = بلا مشكلة"),
+            text("UiColor", 7, "لون البرنامج للجميع (الويب)",
+                 note="مفتاح أحد الألوان الستة (blue، teal، violet، graphite، burgundy، copper) أو لون حر #RRGGBB؛ "
+                      "فارغ = الأزرق. لكل مستخدم أن يغيّر لونه لنفسه (docs/90، docs/91)"),
         ],
         pk=["SettingID"],
         seed_columns=["SettingID", "StoreName", "CountryCode", "VATRate", "PricesIncludeVAT",
@@ -590,6 +593,19 @@ TABLES: List[Table] = [
             bool_("CanDelete", "حذف", "False"),
         ],
         pk=["EmployeeID", "ScreenName"],
+    ),
+
+    Table(
+        "UserPreferences", "تفضيلات المستخدم",
+        "تفضيلات كل مستخدم على الويب (docs/91): المظهر (الوضع واللون والخط والكثافة)، وحالة القائمة الجانبية، والمفضلة. "
+        "مفتاح وقيمة لكل تفضيل، فيتبع المستخدم على كل جهاز.",
+        [
+            long_("EmployeeID", "المستخدم", required=True, fk="Employees.EmployeeID"),
+            text("PrefKey", 50, "التفضيل", required=True),
+            text("PrefValue", 255, "القيمة"),
+            datetime_("UpdatedAt", "آخر تعديل", default="Now()"),
+        ],
+        pk=["EmployeeID", "PrefKey"],
     ),
 
     Table(

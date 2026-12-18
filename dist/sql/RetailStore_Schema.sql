@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  98 tables, 1261 fields, 154 indexes, 231 relationships, 454 seed rows
+  99 tables, 1266 fields, 154 indexes, 231 relationships, 454 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -100,6 +100,7 @@ IF OBJECT_ID(N'dbo.Settings', N'U') IS NULL
         [OfficeSyncMinutes] SMALLINT NULL CONSTRAINT [DF_Settings_OfficeSyncMinutes] DEFAULT (15),
         [OfficeSyncLastAt] DATETIME NULL,
         [OfficeSyncLastResult] NVARCHAR(255) NULL,
+        [UiColor] NVARCHAR(7) NULL,
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_Settings] PRIMARY KEY ([SettingID])
     );
@@ -202,6 +203,15 @@ IF OBJECT_ID(N'dbo.UserScreens', N'U') IS NULL
         [CanDelete] BIT NOT NULL CONSTRAINT [DF_UserScreens_CanDelete] DEFAULT (0),
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_UserScreens] PRIMARY KEY ([EmployeeID], [ScreenName])
+    );
+IF OBJECT_ID(N'dbo.UserPreferences', N'U') IS NULL
+    CREATE TABLE [dbo].[UserPreferences] (
+        [EmployeeID] INT NOT NULL,
+        [PrefKey] NVARCHAR(50) NOT NULL,
+        [PrefValue] NVARCHAR(255) NULL,
+        [UpdatedAt] DATETIME NULL CONSTRAINT [DF_UserPreferences_UpdatedAt] DEFAULT (GETDATE()),
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_UserPreferences] PRIMARY KEY ([EmployeeID], [PrefKey])
     );
 IF OBJECT_ID(N'dbo.Activations', N'U') IS NULL
     CREATE TABLE [dbo].[Activations] (
@@ -1929,6 +1939,8 @@ IF COL_LENGTH(N'dbo.Settings', N'OfficeSyncLastAt') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [OfficeSyncLastAt] DATETIME NULL;
 IF COL_LENGTH(N'dbo.Settings', N'OfficeSyncLastResult') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [OfficeSyncLastResult] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.Settings', N'UiColor') IS NULL
+    ALTER TABLE [dbo].[Settings] ADD [UiColor] NVARCHAR(7) NULL;
 IF COL_LENGTH(N'dbo.Settings', N'RowVer') IS NULL
     ALTER TABLE [dbo].[Settings] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.Sequences', N'SequenceName') IS NULL
@@ -2075,6 +2087,16 @@ IF COL_LENGTH(N'dbo.UserScreens', N'CanDelete') IS NULL
     ALTER TABLE [dbo].[UserScreens] ADD [CanDelete] BIT NOT NULL CONSTRAINT [DF_UserScreens_CanDelete] DEFAULT (0);
 IF COL_LENGTH(N'dbo.UserScreens', N'RowVer') IS NULL
     ALTER TABLE [dbo].[UserScreens] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.UserPreferences', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[UserPreferences] ADD [EmployeeID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.UserPreferences', N'PrefKey') IS NULL
+    ALTER TABLE [dbo].[UserPreferences] ADD [PrefKey] NVARCHAR(50) NOT NULL;
+IF COL_LENGTH(N'dbo.UserPreferences', N'PrefValue') IS NULL
+    ALTER TABLE [dbo].[UserPreferences] ADD [PrefValue] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.UserPreferences', N'UpdatedAt') IS NULL
+    ALTER TABLE [dbo].[UserPreferences] ADD [UpdatedAt] DATETIME NULL CONSTRAINT [DF_UserPreferences_UpdatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.UserPreferences', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[UserPreferences] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.Activations', N'ActivationID') IS NULL
     ALTER TABLE [dbo].[Activations] ADD [ActivationID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.Activations', N'MachineID') IS NULL
@@ -7859,6 +7881,8 @@ IF OBJECT_ID(N'dbo.FK_StockTransfers_ReceivedByID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[StockTransfers] DROP CONSTRAINT [FK_StockTransfers_ReceivedByID];
 IF OBJECT_ID(N'dbo.FK_SupplierAllocations_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[SupplierAllocations] DROP CONSTRAINT [FK_SupplierAllocations_EmployeeID];
+IF OBJECT_ID(N'dbo.FK_UserPreferences_EmployeeID', N'F') IS NOT NULL
+    ALTER TABLE [dbo].[UserPreferences] DROP CONSTRAINT [FK_UserPreferences_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_VatReturns_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[VatReturns] DROP CONSTRAINT [FK_VatReturns_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_Warehouses_KeeperID', N'F') IS NOT NULL
@@ -7884,5 +7908,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (98 tables, 1261 fields, 154 indexes, 231 relationships, 454 seed rows).';
+PRINT N'RetailStore schema: done (99 tables, 1266 fields, 154 indexes, 231 relationships, 454 seed rows).';
 GO

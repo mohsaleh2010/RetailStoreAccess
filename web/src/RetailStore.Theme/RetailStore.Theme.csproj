@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- MIT; the version is pinned (docs/89 section 11): an upgrade is a phase of its own -->
+    <PackageReference Include="MudBlazor" Version="9.16.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+    <!-- MudBlazor brings 10.0.1, which has a known vulnerability (NU1903): the patched one -->
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- the theme never reaches the database: the rep app uses it too and stays without RetailStore.Data (docs/78) -->
+    <ProjectReference Include="..\RetailStore.Domain\RetailStore.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

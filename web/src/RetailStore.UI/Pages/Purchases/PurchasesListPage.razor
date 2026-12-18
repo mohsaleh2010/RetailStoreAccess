@@ -17,7 +17,7 @@
 
     @if (!allowed)
     {
-        <div class="message error" role="alert">@L.T(denied)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
     }
     else
     {
@@ -26,9 +26,9 @@
                 <label class="check">@L.T("من") <input type="date" @bind="from" /></label>
                 <label class="check">@L.T("إلى") <input type="date" @bind="to" /></label>
                 <input type="search" class="search" placeholder="@L.T("بحث")" aria-label="@L.T("بحث")" @bind="search" />
-                <button type="submit" class="btn">@L.T("عرض")</button>
+                <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
             </form>
-            <table class="list">
+            <MudSimpleTable Hover="true" Class="list">
                 <thead>
                     <tr>
                         <th>@L.T("رقم الفاتورة")</th>
@@ -56,7 +56,7 @@
                         </tr>
                     }
                 </tbody>
-            </table>
+            </MudSimpleTable>
             @if (rows.Count == 0)
             {
                 <p class="empty">@L.T("لا توجد سجلات")</p>

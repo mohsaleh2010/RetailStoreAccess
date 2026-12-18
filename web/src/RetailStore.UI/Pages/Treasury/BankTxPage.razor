@@ -16,13 +16,13 @@
 
     @if (!allowed)
     {
-        <div class="message error" role="alert">@L.T(denied)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
     }
     else
     {
         <div class="pos">
             <div class="list-pane">
-                <table class="list">
+                <MudSimpleTable Hover="true" Class="list">
                     <thead>
                         <tr>
                             <th>@L.T("البنك")</th>
@@ -42,15 +42,15 @@
                             </tr>
                         }
                     </tbody>
-                </table>
+                </MudSimpleTable>
                 <p class="hint">@L.T("الرصيد من القيود: يتحدث بعد تحديث القيود.")</p>
 
                 <form class="list-tools" @onsubmit="Load" @onsubmit:preventDefault>
                     <label class="check">@L.T("من") <input type="date" @bind="from" /></label>
                     <label class="check">@L.T("إلى") <input type="date" @bind="to" /></label>
-                    <button type="submit" class="btn">@L.T("عرض")</button>
+                    <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
                 </form>
-                <table class="list">
+                <MudSimpleTable Hover="true" Class="list">
                     <thead>
                         <tr>
                             <th>@L.T("الرقم")</th>
@@ -72,11 +72,11 @@
                                 <td data-label="@L.T("البنك")">@r.BankName</td>
                                 <td data-label="@L.T("الطرف الآخر")">@r.OtherName</td>
                                 <td data-label="@L.T("المبلغ")">@WorkPages.Money(r.Amount)</td>
-                                <td class="actions"><button class="btn" disabled="@busy" @onclick="() => Delete(r)">@L.T("حذف")</button></td>
+                                <td class="actions"><MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="() => Delete(r)">@L.T("حذف")</MudButton></td>
                             </tr>
                         }
                     </tbody>
-                </table>
+                </MudSimpleTable>
                 @if (rows.Count == 0)
                 {
                     <p class="empty">@L.T("لا توجد سجلات")</p>
@@ -175,7 +175,7 @@
                         <input id="bt-desc" type="text" maxlength="255" @bind="description" />
                     </div>
                     <div class="actions span-2">
-                        <button type="submit" class="btn primary" disabled="@busy">@L.T("حفظ الحركة")</button>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@busy">@L.T("حفظ الحركة")</MudButton>
                     </div>
                 </form>
             </div>
@@ -184,7 +184,7 @@
 
     @if (message.Length > 0)
     {
-        <div class="message @messageKind" role="status">@L.T(message)</div>
+        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">@L.T(message)</MudAlert>
     }
 
     @if (toDelete is not null)
@@ -193,8 +193,8 @@
             <div class="dialog" role="dialog" aria-modal="true">
                 <p>@L.T("حذف الحركة") @(toDelete.TxNumber)؟</p>
                 <div class="actions">
-                    <button class="btn primary" @onclick="() => Answer(true)">@L.T("نعم")</button>
-                    <button class="btn" @onclick="() => Answer(false)">@L.T("لا")</button>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => Answer(true)">@L.T("نعم")</MudButton>
+                    <MudButton Variant="Variant.Outlined" OnClick="() => Answer(false)">@L.T("لا")</MudButton>
                 </div>
             </div>
         </div>

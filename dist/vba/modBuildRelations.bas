@@ -628,6 +628,6 @@ Private Function RetiredRelations() As Variant
                              "FK_Quotations_EmployeeID", "FK_RepDays_AdvanceEmployeeID", "FK_RepDays_EmployeeID", _
                              "FK_RepVisits_EmployeeID", "FK_SalesOrders_EmployeeID", "FK_StockCounts_PostedByID", _
                              "FK_StockDocuments_EmployeeID", "FK_StockNotes_EmployeeID", "FK_StockTransfers_EmployeeID", _
-                             "FK_StockTransfers_ReceivedByID", "FK_SupplierAllocations_EmployeeID", "FK_VatReturns_EmployeeID", _
-                             "FK_Warehouses_KeeperID")
+                             "FK_StockTransfers_ReceivedByID", "FK_SupplierAllocations_EmployeeID", "FK_UserPreferences_EmployeeID", _
+                             "FK_VatReturns_EmployeeID", "FK_Warehouses_KeeperID")
 End Function

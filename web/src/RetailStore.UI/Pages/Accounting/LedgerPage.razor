@@ -16,7 +16,7 @@
 
     @if (!allowed)
     {
-        <div class="message error" role="alert">@L.T(denied)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
     }
     else
     {
@@ -30,7 +30,7 @@
             </select>
             <label class="check">@L.T("من") <input type="date" @bind="from" /></label>
             <label class="check">@L.T("إلى") <input type="date" @bind="to" /></label>
-            <button type="submit" class="btn">@L.T("عرض")</button>
+            <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
         </form>
 
         @if (ledger is not null)
@@ -42,7 +42,7 @@
                 <dt class="grand">@L.T("الرصيد")</dt><dd class="grand">@L.T(AccountingService.BalanceText(ledger.Closing))</dd>
             </dl>
             <p class="hint">@ledger.LineCount @L.T("سطر قيد")@(ledger.IsMain ? "   (" + L.T("حساب رئيسي: يشمل كل حساباته التابعة") + ")" : "")</p>
-            <table class="list">
+            <MudSimpleTable Hover="true" Class="list">
                 <thead>
                     <tr>
                         <th>@L.T("التاريخ")</th>
@@ -72,13 +72,13 @@
                         </tr>
                     }
                 </tbody>
-            </table>
+            </MudSimpleTable>
         }
     }
 
     @if (message.Length > 0)
     {
-        <div class="message error" role="status">@L.T(message)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="status">@L.T(message)</MudAlert>
     }
 </section>
 

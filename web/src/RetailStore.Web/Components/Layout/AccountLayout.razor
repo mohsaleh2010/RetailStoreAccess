@@ -1,7 +1,39 @@
+@* The login and password pages (docs/91): plain forms (they write the cookie) in the colours of the program. *@
 @inherits LayoutComponentBase
 @inject UiLanguage L
+@inject PreferenceService Prefs
+@inject IStoreInfo Store
+@inject NavigationManager Nav
 
-<main class="account" dir="@L.Dir">
-    @Body
-    <p><a href="@("lang/" + (L.English ? "ar" : "en") + "?returnUrl=/account/login")">@(L.English ? "العربية" : "English")</a></p>
-</main>
+<ThemeRoot Color="@color" Mode="@AppearanceRules.ModeLight" Rtl="@(!L.English)">
+    <main class="rs-auth">
+        <div class="rs-auth-card">
+            <div class="rs-auth-brand">
+                <span class="rs-auth-logo" aria-hidden="true">@Initial</span>
+                <div>
+                    <strong>@storeName</strong>
+                </div>
+            </div>
+            @Body
+            <div class="rs-auth-foot">
+                <a href="@LanguageLink" lang="@(L.English ? "ar" : "en")">@(L.English ? "العربية" : "English")</a>
+            </div>
+        </div>
+    </main>
+</ThemeRoot>
+
+@code {
+    private string color = AppearanceRules.DefaultColor;
+    private string storeName = "";
+
+    private string Initial => storeName.Trim() is { Length: > 0 } n ? n[..1] : "R";
+
+    private string LanguageLink =>
+        "lang/" + (L.English ? "ar" : "en") + "?returnUrl=" + Uri.EscapeDataString("/" + Nav.ToBaseRelativePath(Nav.Uri));
+
+    protected override async Task OnInitializedAsync()
+    {
+        color = AppearanceRules.Effective(null, await Prefs.AppColorAsync());
+        storeName = await Store.StoreNameAsync(L.English);
+    }
+}

@@ -58,6 +58,7 @@
 | VBA ينفّذ **طرفي `And`/`Or`** و**فرعي `IIf`** دائمًا. لا تكتب `IsDate(x) And DateValue(x)` ولا `IIf(IsNull(x), …, SqlDate(x))` | Type mismatch و Invalid use of Null (إعادة فتح الفترة) |
 | إجراء `Private` لا يُستدعى من وحدة أخرى | Sub or Function not defined (فشل الترجمة) |
 | لا اسم متغير يطابق دالة أو كلمة محجوزة: `left` و`month` و`line` و`text` و`now` و`dir` و`sub`، ولا اسم `Public` مكرر في وحدتين | أخطاء ترجمة أو نتائج خاطئة |
+| الويب (`docs/91`): `MudNavLink` بلا `OnClick`، و`onclick="window.print()"` على مكوّن MudBlazor لا يُترجم (خاصية المكوّن كود C#): الطباعة بـ `IJSRuntime`؛ وداخل `L.T(...)` نص واحد | رابط القائمة يصير `<div>` بلا تمييز الصفحة الحالية؛ وخطأ CS0103 `window` في البناء |
 | `If … End If` كتلة كاملة بدل السطر الواحد مع `Else`. ولا تستخدم `Switch()` | أخطاء ترجمة |
 | السطر أقل من 1000 حرف، وأقل من 24 سطر استمرار `_` | Line too long |
 | الضرب يسبق القسمة الصحيحة في VBA: اكتب `(n \ 4) * 3` لا `n \ 4 * 3` (= `n \ 12`) | مصفوفة أصغر من اللازم (Index out of range) |
@@ -142,3 +143,5 @@
 | أضيف شاشة بيانات إلى الويب | سطر في `gen_web.WEB_SCREENS` (شاشة `DataScreen` موجودة في Access) وصفحتها في `web/src/RetailStore.UI/Pages` |
 | أترجم نصًا يخص الويب وحده | `tools/i18n_web.py` (`test_web` يذكر الناقص) |
 | أضيف عملية إلى الـ API | `.MapGet/Post/...` في `RetailStore.Web/Api` مع `.Needs("صلاحية")` و`.WithSummary(...)`، والمنطق في خدمة من `RetailStore.Data` تتبع VBA؛ اختبار في `ApiTests.cs` (`test_web` يرفض عملية بلا صلاحية) |
+| أضيف صفحة ويب إلى القائمة الجانبية | مسارها في `tools/web_nav.CONVERSION` ثم `generate.py` (يكتب `NavTree.g.cs` و`docs/dev/Web-Conversion.md`)، لا رابط يُكتب في `MainLayout`؛ و`test_web_nav` يرفض صفحة بلا رابط أو رابطًا بلا صفحة (`docs/91`) |
+| أعلّم شاشة «تمّ تحويلها» | اسم نموذجها في `web_nav.DONE` بعد تعريف الانتهاء (`docs/89` القسم 14.4) |

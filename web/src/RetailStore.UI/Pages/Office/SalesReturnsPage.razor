@@ -17,7 +17,7 @@
 
     @if (!allowed)
     {
-        <div class="message error" role="alert">@L.T(denied)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
     }
     else
     {
@@ -25,12 +25,12 @@
             <div class="list-pane">
                 <form class="list-tools" @onsubmit="FindAsync" @onsubmit:preventDefault>
                     <input type="search" class="search" placeholder="@L.T("رقم الفاتورة")" aria-label="@L.T("رقم الفاتورة")" @bind="number" />
-                    <button type="submit" class="btn">@L.T("بحث")</button>
+                    <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("بحث")</MudButton>
                 </form>
                 @if (invoice is { } inv)
                 {
                     <p class="hint">@inv.InvoiceNumber · @inv.InvoiceDate.ToString("yyyy-MM-dd") · @inv.CustomerName · @WorkPages.Money(inv.TotalAmount) · @L.T(WorkPages.PaymentTypeName(inv.PaymentType))</p>
-                    <table class="list">
+                    <MudSimpleTable Hover="true" Class="list">
                         <thead>
                             <tr>
                                 <th>@L.T("الصنف")</th>
@@ -58,13 +58,13 @@
                                 </tr>
                             }
                         </tbody>
-                    </table>
+                    </MudSimpleTable>
                     <div class="actions">
-                        <button class="btn" @onclick="All">@L.T("إرجاع الكل")</button>
+                        <MudButton Variant="Variant.Outlined" OnClick="All">@L.T("إرجاع الكل")</MudButton>
                     </div>
                 }
                 <h2>@L.T("المرتجعات")</h2>
-                <table class="list">
+                <MudSimpleTable Hover="true" Class="list">
                     <thead><tr><th>@L.T("المرتجع")</th><th>@L.T("التاريخ")</th><th>@L.T("العميل")</th><th>@L.T("الفاتورة")</th><th>@L.T("القيمة")</th></tr></thead>
                     <tbody>
                         @foreach (var r in rows)
@@ -78,7 +78,7 @@
                             </tr>
                         }
                     </tbody>
-                </table>
+                </MudSimpleTable>
                 @if (rows.Count == 0)
                 {
                     <p class="empty">@L.T("لا توجد سجلات")</p>
@@ -118,7 +118,7 @@
                             <p class="total">@WorkPages.Money(h.Lines.Sum(Amount))</p>
                         </div>
                         <div class="actions span-2">
-                            <button type="submit" class="btn primary" disabled="@busy">@L.T("حفظ المرتجع")</button>
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@busy">@L.T("حفظ المرتجع")</MudButton>
                         </div>
                     </form>
                 }
@@ -132,7 +132,7 @@
 
     @if (message.Length > 0)
     {
-        <div class="message @messageKind" role="status">@L.T(message)</div>
+        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">@L.T(message)</MudAlert>
     }
 </section>
 

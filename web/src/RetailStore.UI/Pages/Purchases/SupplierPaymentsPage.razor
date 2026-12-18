@@ -17,7 +17,7 @@
 
     @if (!allowed)
     {
-        <div class="message error" role="alert">@L.T(denied)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
     }
     else
     {
@@ -27,9 +27,9 @@
                     <label class="check">@L.T("من") <input type="date" @bind="from" /></label>
                     <label class="check">@L.T("إلى") <input type="date" @bind="to" /></label>
                     <input type="search" class="search" placeholder="@L.T("بحث")" aria-label="@L.T("بحث")" @bind="search" />
-                    <button type="submit" class="btn">@L.T("عرض")</button>
+                    <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
                 </form>
-                <table class="list">
+                <MudSimpleTable Hover="true" Class="list">
                     <thead>
                         <tr>
                             <th>@L.T("رقم السند")</th>
@@ -51,7 +51,7 @@
                             </tr>
                         }
                     </tbody>
-                </table>
+                </MudSimpleTable>
                 @if (rows.Count == 0)
                 {
                     <p class="empty">@L.T("لا توجد سجلات")</p>
@@ -89,7 +89,7 @@
                         <input id="pay-notes" type="text" maxlength="255" @bind="notes" />
                     </div>
                     <div class="actions span-2">
-                        <button type="submit" class="btn primary" disabled="@busy">@L.T("حفظ السند")</button>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@busy">@L.T("حفظ السند")</MudButton>
                     </div>
                 </form>
             </div>
@@ -98,7 +98,7 @@
 
     @if (message.Length > 0)
     {
-        <div class="message @messageKind" role="status">@L.T(message)</div>
+        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">@L.T(message)</MudAlert>
     }
 
     @if (question is not null)
@@ -107,8 +107,8 @@
             <div class="dialog" role="dialog" aria-modal="true">
                 <p>@L.T(question)</p>
                 <div class="actions">
-                    <button class="btn primary" @onclick="() => Answer(true)">@L.T("نعم")</button>
-                    <button class="btn" @onclick="() => Answer(false)">@L.T("لا")</button>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => Answer(true)">@L.T("نعم")</MudButton>
+                    <MudButton Variant="Variant.Outlined" OnClick="() => Answer(false)">@L.T("لا")</MudButton>
                 </div>
             </div>
         </div>

@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (98 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (99 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -20,6 +20,7 @@ public partial class RetailDbContext : DbContext
     public DbSet<Employees> Employees => Set<Employees>();
     public DbSet<Screens> Screens => Set<Screens>();
     public DbSet<UserScreens> UserScreens => Set<UserScreens>();
+    public DbSet<UserPreferences> UserPreferences => Set<UserPreferences>();
     public DbSet<Activations> Activations => Set<Activations>();
     public DbSet<Categories> Categories => Set<Categories>();
     public DbSet<Units> Units => Set<Units>();
@@ -172,6 +173,7 @@ public partial class RetailDbContext : DbContext
             e.Property(x => x.EInvoiceEnvironment).HasMaxLength(12).IsRequired();
             e.Property(x => x.OfficeSyncComputer).HasMaxLength(64);
             e.Property(x => x.OfficeSyncLastResult).HasMaxLength(255);
+            e.Property(x => x.UiColor).HasMaxLength(7);
             e.HasOne<Customers>().WithMany().HasForeignKey(x => x.DefaultCustomerID).HasConstraintName("FK_Settings_DefaultCustomerID").OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Banks>().WithMany().HasForeignKey(x => x.DefaultBankID).HasConstraintName("FK_Settings_DefaultBankID").OnDelete(DeleteBehavior.ClientSetNull);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
@@ -261,6 +263,14 @@ public partial class RetailDbContext : DbContext
             e.Property(x => x.ScreenName).HasMaxLength(64).IsRequired();
             e.HasOne<Employees>().WithMany().HasForeignKey(x => x.EmployeeID).HasConstraintName("FK_UserScreens_EmployeeID").OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Screens>().WithMany().HasForeignKey(x => x.ScreenName).HasConstraintName("FK_UserScreens_ScreenName").OnDelete(DeleteBehavior.Restrict);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<UserPreferences>(e =>
+        {
+            e.ToTable("UserPreferences");
+            e.HasKey(x => new { x.EmployeeID, x.PrefKey });
+            e.Property(x => x.PrefKey).HasMaxLength(50).IsRequired();
+            e.Property(x => x.PrefValue).HasMaxLength(255);
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<Activations>(e =>

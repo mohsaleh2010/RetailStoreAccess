@@ -16,7 +16,7 @@
 
     @if (!allowed)
     {
-        <div class="message error" role="alert">@L.T(denied)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
     }
     else
     {
@@ -27,7 +27,7 @@
             </select>
             <label class="check">@L.T("من") <input type="date" @bind="from" /></label>
             <label class="check">@L.T("إلى") <input type="date" @bind="to" /></label>
-            <button type="submit" class="btn">@L.T("عرض")</button>
+            <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
         </form>
 
         @if (view is not null)
@@ -42,7 +42,7 @@
                 }
             </div>
             <p class="hint">@L.T("المقارنة"): @L.T("من") <bdi>@view.CompareFrom.ToString("yyyy-MM-dd")</bdi> @L.T("إلى") <bdi>@view.CompareTo.ToString("yyyy-MM-dd")</bdi></p>
-            <table class="list statement">
+            <MudSimpleTable Hover="true" Class="list statement">
                 <thead>
                     <tr>
                         <th>@L.T("البند")</th>
@@ -75,13 +75,13 @@
                         </tr>
                     }
                 </tbody>
-            </table>
+            </MudSimpleTable>
         }
     }
 
     @if (message.Length > 0)
     {
-        <div class="message error" role="status">@L.T(message)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="status">@L.T(message)</MudAlert>
     }
 </section>
 

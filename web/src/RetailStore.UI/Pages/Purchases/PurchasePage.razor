@@ -17,13 +17,13 @@
         </div>
         @if (allowed && lines.Count > 0)
         {
-            <button class="btn" @onclick="Clear">@L.T("فاتورة جديدة")</button>
+            <MudButton Variant="Variant.Outlined" OnClick="Clear">@L.T("فاتورة جديدة")</MudButton>
         }
     </header>
 
     @if (!allowed)
     {
-        <div class="message error" role="alert">@L.T(denied)</div>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
     }
     else
     {
@@ -32,18 +32,18 @@
                 <form class="pos-scan" @onsubmit="Find" @onsubmit:preventDefault>
                     <input type="search" class="search" placeholder="@L.T("ابحث عن صنف أو اكتب الباركود")"
                            aria-label="@L.T("ابحث عن صنف أو اكتب الباركود")" @bind="code" @bind:event="oninput" autofocus />
-                    <button type="submit" class="btn">@L.T("إضافة")</button>
+                    <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("إضافة")</MudButton>
                 </form>
                 @if (choices.Count > 0)
                 {
                     <ul class="pos-choices">
                         @foreach (var p in choices)
                         {
-                            <li><button class="btn link" @onclick="() => Add(p)">@p.ProductName (@p.ProductCode) - @WorkPages.Money(p.Cost)</button></li>
+                            <li><MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="() => Add(p)">@p.ProductName (@p.ProductCode) - @WorkPages.Money(p.Cost)</MudButton></li>
                         }
                     </ul>
                 }
-                <table class="list pos-lines">
+                <MudSimpleTable Hover="true" Class="list pos-lines">
                     <thead>
                         <tr>
                             <th>@L.T("الصنف")</th>
@@ -83,11 +83,11 @@
                                 <td data-label="@L.T("الخصم")"><input type="number" step="any" min="0" aria-label="@L.T("الخصم")" @bind="line.Discount" @bind:after="Recalc" /></td>
                                 <td data-label="@L.T("سعر البيع الجديد")"><input type="number" step="any" min="0" aria-label="@L.T("سعر البيع الجديد")" placeholder="@WorkPages.Money(line.SellingPrice)" @bind="line.NewPrice" /></td>
                                 <td data-label="@L.T("الإجمالي")">@WorkPages.Money(LineTotal(index))</td>
-                                <td><button class="btn link" aria-label="@L.T("حذف")" @onclick="() => Remove(index)">&#10005;</button></td>
+                                <td><MudButton Variant="Variant.Text" Color="Color.Primary" aria-label="@L.T("حذف")" OnClick="() => Remove(index)">&#10005;</MudButton></td>
                             </tr>
                         }
                     </tbody>
-                </table>
+                </MudSimpleTable>
                 @if (lines.Count == 0)
                 {
                     <p class="empty">@L.T("امسح الباركود أو ابحث عن صنف لإضافته")</p>
@@ -167,10 +167,10 @@
                 </dl>
                 @if (calc is { Ok: false } && lines.Count > 0)
                 {
-                    <div class="message warning">@L.T(calc.Problem)</div>
+                    <MudAlert Severity="Severity.Warning" Class="message">@L.T(calc.Problem)</MudAlert>
                 }
                 <div class="actions">
-                    <button class="btn primary" disabled="@(busy || lines.Count == 0)" @onclick="Save">@L.T("حفظ الفاتورة")</button>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(busy || lines.Count == 0)" OnClick="Save">@L.T("حفظ الفاتورة")</MudButton>
                 </div>
             </div>
         </div>
@@ -178,13 +178,13 @@
 
     @if (message.Length > 0)
     {
-        <div class="message @messageKind" role="status">
+        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">
             @L.T(message)
             @if (savedId > 0)
             {
                 <a href="purchases/@savedId">@L.T("عرض الفاتورة")</a>
             }
-        </div>
+        </MudAlert>
     }
 </section>
 
