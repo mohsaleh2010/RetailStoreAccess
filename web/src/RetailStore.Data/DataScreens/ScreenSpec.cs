@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using RetailStore.Domain.Lists;
 
 namespace RetailStore.Data.DataScreens;
@@ -63,6 +65,9 @@ public sealed class ScreenSpec<T> : IScreenSpec where T : class, new()
     public required string Caption { get; init; }
     public string Subtitle { get; init; } = "";
     public required Func<T, int> KeyOf { get; init; }
+    /// <summary>A text key (Currencies.CurrencyCode): the text itself, kept by the audit trail as Access keeps it; KeyOf is then
+    /// TextKeys.Of of it. Null for a number key.</summary>
+    public Func<T, string>? KeyTextOf { get; init; }
     public required Func<RetailDbContext, object, Task<T?>> FindAsync { get; init; }
     public required Func<RetailDbContext, IQueryable<T>> Query { get; init; }
     public required Func<IQueryable<T>, IOrderedQueryable<T>> OrderBy { get; init; }
@@ -84,6 +89,51 @@ public sealed class ScreenSpec<T> : IScreenSpec where T : class, new()
     public required FieldSpec<T>[] Fields { get; init; }
 
     public FieldSpec<T>? Field(string name) => Fields.FirstOrDefault(f => f.Name == name);
+
+    /// <summary>The key of a record as the audit trail writes it (AuditLog.RecordKey): the text of a text key, else the number.</summary>
+    public string AuditKey(T e) => KeyTextOf?.Invoke(e) ?? KeyOf(e).ToString(CultureInfo.InvariantCulture);
+}
+
+/// <summary>The int that stands on the web for a text key (the lists, the pages and the side panel carry an int): a text of up to
+/// four printable ASCII characters is written in base 95 (one int per text, never the same for two); another text gets a stable
+/// hash above them. The record is found again by comparing the int of each key, so a table with a text key is a small one
+/// (Currencies).</summary>
+public static class TextKeys
+{
+    private const int Base = 95, AsciiLimit = 95 * 95 * 95 * 95 + 95 * 95 * 95 + 95 * 95 + 95 + 1;
+
+    public static int Of(string? key)
+    {
+        string k = key ?? "";
+        if (k.Length <= 4 && k.All(c => c >= ' ' && c <= '~'))
+        {
+            int n = 0;
+            foreach (char c in k)
+            {
+                n = n * Base + (c - ' ' + 1);       // 1..95: "A" and " A" stay apart
+            }
+            return n;
+        }
+        uint h = 2166136261;                           // FNV-1a over the UTF-16 units
+        foreach (char c in k)
+        {
+            h = (h ^ c) * 16777619;
+        }
+        return AsciiLimit + (int)(h % (uint)(int.MaxValue - AsciiLimit));
+    }
+
+    public static async Task<T?> FindAsync<T>(IQueryable<T> rows, Expression<Func<T, string>> key, int id) where T : class
+    {
+        var keyOf = key.Compile();
+        foreach (var e in await rows.ToListAsync())
+        {
+            if (Of(keyOf(e)) == id)
+            {
+                return e;
+            }
+        }
+        return null;
+    }
 }
 
 /// <summary>The conversions of the generated setters: a value typed on a screen -> the type of the field.</summary>

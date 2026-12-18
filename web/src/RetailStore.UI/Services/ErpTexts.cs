@@ -35,6 +35,12 @@ public static class ErpTexts
     public const string Active = "نشط";
     public const string Inactive = "غير نشط";
 
+    public const string PriceList = "قائمة أسعار";
+    public const string PriceLists = "قوائم الأسعار";
+    public const string ListName = "القائمة";
+    public const string ListDiscount = "خصم القائمة";
+    public const string Units = "الوحدات";
+
     public const string Invoice = "فاتورة";
     public const string SalesInvoices = "فواتير المبيعات";
     public const string SalesSubtitle = "الفواتير بتاريخها وطباعتها مع رمز الفاتورة الإلكترونية";

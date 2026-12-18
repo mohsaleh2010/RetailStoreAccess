@@ -13,7 +13,9 @@ public static partial class NavTree
             [
                 new("pos", "frmPOS", "نقطة البيع"),
                 new("sales", "frmSalesInvoice", "فواتير المبيعات"),
-                new("sales-returns", "frmSalesReturn", "مرتجعات المبيعات")
+                new("sales-returns", "frmSalesReturn", "مرتجعات المبيعات"),
+                new("price-lists", "frmPriceLists", "قوائم الأسعار"),
+                new("price-list-items", "frmPriceListItems", "أسعار قوائم الأسعار")
             ]),
         new("العملاء", "العملاء", "People",
             [
@@ -34,9 +36,13 @@ public static partial class NavTree
         new("المخزون", "المخزون", "Inventory2",
             [
                 new("products", "frmProducts", "المنتجات"),
+                new("categories", "frmCategories", "التصنيفات"),
+                new("units", "frmUnits", "وحدات القياس"),
+                new("product-units", "frmProductUnits", "وحدات الأصناف"),
                 new("stock", "frmInventory", "المخزون"),
                 new("warehouses", "frmWarehouses", "المخازن"),
-                new("transfers", "frmStockTransfer", "التحويل بين المخازن")
+                new("transfers", "frmStockTransfer", "التحويل بين المخازن"),
+                new("stock-parties", "frmStockParties", "جهات الصرف والاستلام المخزني")
             ]),
         new("الخزينة", "الخزينة والبنوك", "AccountBalance",
             [
@@ -44,18 +50,27 @@ public static partial class NavTree
                 new("cash-vouchers", "frmCashVoucher", "سندات النقدية والتحويل"),
                 new("cash-closing", "frmCashClosing", "تصفية يومية الكاشير"),
                 new("cash-closings", "frmCashClosing", "تصفيات الكاشير"),
+                new("cash-boxes", "frmCashBoxes", "الصناديق"),
+                new("cash-box-users", "frmCashBoxUsers", "أمناء الصناديق"),
                 new("cash-transfers", "frmCashTransfers", "استلام التحويلات بين الصناديق"),
+                new("banks", "frmBanks", "البنوك"),
                 new("bank-transactions", "frmBankTx", "الحركات البنكية"),
                 new("bank-reconciliation", "frmBankRecon", "التسوية البنكية")
             ]),
-        new("المصروفات", "المصروفات", "Receipt", []),
+        new("المصروفات", "المصروفات", "Receipt",
+            [
+                new("expense-types", "frmExpenseTypes", "أنواع المصروفات")
+            ]),
         new("الحسابات", "الحسابات", "Calculate",
             [
                 new("journal", "frmJournal", "قيود اليومية"),
                 new("manual-entries", "frmManualEntry", "القيود اليدوية"),
                 new("ledger", "frmLedger", "كشف حساب ودفتر الأستاذ"),
                 new("trial-balance", "frmLedger", "ميزان المراجعة"),
-                new("financials", "frmFinancials", "القوائم المالية")
+                new("financials", "frmFinancials", "القوائم المالية"),
+                new("cost-centers", "frmCostCenters", "مراكز التكلفة"),
+                new("currencies", "frmCurrencies", "العملات"),
+                new("currency-rates", "frmCurrencyRates", "أسعار العملات")
             ]),
         new("التقارير", "التقارير", "BarChart",
             [

@@ -11,7 +11,11 @@
 @inject NavigationManager Nav
 @inject UiLanguage L
 
-@if (!allowed)
+@if (!allowed && Embedded)
+{
+    @* a child table the user may not open: the parent page shows without it *@
+}
+else if (!allowed)
 {
     <PageTitle>@L.T(Spec.Caption)</PageTitle>
     <section class="screen">
@@ -21,7 +25,8 @@
 }
 else if (ready)
 {
-    <ErpListPage @ref="list" TRow="ErpRow" Title="@Spec.Caption" Subtitle="@Spec.Subtitle" ScreenKey="@Spec.Route" Columns="columns"
+    <ErpListPage @ref="list" TRow="ErpRow" Title="@(Title ?? Spec.Caption)" Subtitle="@(Embedded ? "" : Spec.Subtitle)"
+                 ScreenKey="@(Embedded ? "" : Spec.Route)" Embedded="Embedded" Columns="columns"
                  DefaultColumns="Spec.DefaultColumns" Filters="filters" Load="LoadPage" LoadAll="LoadAll" Text="TextOf" Value="ValueOf"
                  KeyOf="r => r.Key" RowClass="@(r => r.Active ? null : "inactive")" OnOpen="r => OpenRow(r.Key)" CanNew="canAdd"
                  OnNew="NewRecord" EditCell="@(canEdit ? SaveCell : null)" ExportName="@Spec.Route" EmptyText="@ErpTexts.NoRecords">
@@ -45,7 +50,7 @@ else if (ready)
         @if (current is not null)
         {
             <form @onsubmit="() => Save(false)" @onsubmit:preventDefault>
-                <DataForm @ref="form" T="T" Spec="Spec" Record="current" Lookups="lookups" Hidden="hidden" Locked="state.LockedFields"
+                <DataForm @ref="form" T="T" Spec="Spec" Record="current" Lookups="lookups" Hidden="hidden" Locked="LockedNow"
                           ProblemField="@problemField" ProblemMessage="@problemMessage" ReadOnly="@(!(isNew ? canAdd : canEdit))" />
                 <div class="rs-row rs-panel-actions">
                     <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@busy">@L.T("حفظ")</MudButton>
@@ -64,6 +69,10 @@ else if (ready)
             {
                 <div class="screen-extra" @key="(currentKey, saves)">@Extra(currentKey)</div>
             }
+            @if (ExtraRecord is not null && !isNew && currentKey > 0)
+            {
+                <div class="screen-extra" @key="(currentKey, saves)">@ExtraRecord(current)</div>
+            }
         }
     </SidePanel>
 }
@@ -78,6 +87,15 @@ else if (ready)
     /// <summary>A record with a page of its own (docs/95: a customer, a supplier): a row opens RecordRoute/{key}, the form stays in the
     /// side panel (the row menu, ?open=key from the record page, a new record).</summary>
     [Parameter] public string? RecordRoute { get; set; }
+    /// <summary>The rows of a child table that belong to one parent record (docs/96, the child table of docs/89 14.1): the list keeps only
+    /// the rows whose ParentField is ParentValue, a new row starts on it and the field is locked, its column and filter are not
+    /// shown. Set with Embedded inside the tab of the parent page.</summary>
+    [Parameter] public string? ParentField { get; set; }
+    [Parameter] public object? ParentValue { get; set; }
+    [Parameter] public bool Embedded { get; set; }
+    [Parameter] public string? Title { get; set; }
+    /// <summary>Under the form of a saved record, with the record itself (a text key cannot be read back from its int).</summary>
+    [Parameter] public RenderFragment<T>? ExtraRecord { get; set; }
 
     private ErpListPage<ErpRow>? list;
     private DataForm<T>? form;
@@ -110,11 +128,20 @@ else if (ready)
         hidden = await Service.HiddenFieldsAsync(Spec, EmployeeId);
         columns = await Lists.ColumnsAsync(Spec, EmployeeId);
         filters = await Lists.FiltersAsync(Spec, L.English);
+        if (ParentField is not null)
+        {
+            columns = columns.Where(c => c.Key != ParentField).ToList();
+            filters = filters.Where(f => f.Key != ParentField).ToList();
+        }
         foreach (var f in Spec.Fields.Where(f => f.Lookup is not null))
         {
             lookups[f.Name] = await Service.LookupAsync(f.Lookup!, L.English);
         }
         ready = true;
+        if (Embedded)
+        {
+            return;                            // ?open= and ?new= belong to the page around it
+        }
         // a record asked for by the link (the global search, a notification, docs/94): ?open=<key>
         var query = System.Web.HttpUtility.ParseQueryString(new Uri(Nav.Uri).Query);
         if (int.TryParse(query["open"], out int key) && key > 0)
@@ -127,9 +154,24 @@ else if (ready)
         }
     }
 
-    private Task<ListResult<ErpRow>> LoadPage(ListQuery q) => Lists.PageAsync(Spec, q, EmployeeId, L.English);
+    private Task<ListResult<ErpRow>> LoadPage(ListQuery q) => Lists.PageAsync(Spec, OfParent(q), EmployeeId, L.English);
 
-    private async Task<IReadOnlyList<ErpRow>> LoadAll(ListQuery q) => await Lists.AllAsync(Spec, q, EmployeeId, L.English);
+    private async Task<IReadOnlyList<ErpRow>> LoadAll(ListQuery q) => await Lists.AllAsync(Spec, OfParent(q), EmployeeId, L.English);
+
+    /// <summary>The query with the parent of a child table as one of its filters (the field is a look-up, so a filter field).</summary>
+    private ListQuery OfParent(ListQuery q)
+    {
+        if (ParentField is null)
+        {
+            return q;
+        }
+        var copy = q.Copy();
+        copy.Filters[ParentField] = Convert.ToString(ParentValue, System.Globalization.CultureInfo.InvariantCulture) ?? "";
+        return copy;
+    }
+
+    private IReadOnlySet<string> LockedNow => ParentField is null ? state.LockedFields
+        : state.LockedFields.Append(ParentField).ToHashSet();
 
     private static string TextOf(ErpRow r, string key) => r.Texts.GetValueOrDefault(key) ?? "";
 
@@ -173,6 +215,10 @@ else if (ready)
             return;
         }
         current = await Service.NewAsync(Spec);
+        if (ParentField is not null && Spec.Field(ParentField) is { } parent)
+        {
+            parent.Set(current, ParentValue);
+        }
         isNew = true;
         currentKey = 0;
         problemField = problemMessage = "";

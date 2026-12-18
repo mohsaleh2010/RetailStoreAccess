@@ -159,6 +159,19 @@ public static class ApiEndpoints
         MapScreen(secured, ScreenSpecs.Suppliers, "SUPPLIERS");
         MapScreen(secured, ScreenSpecs.Warehouses, "PRODUCTS");
         MapScreen(secured, ScreenSpecs.Employees, "USERS");        // frmUsers (docs/92): never the programmer, never a password
+        // the master data of plan 8F-1 (docs/96); on the web pages only: the currencies (a text key) and the banks (GET /banks is
+        // already their balances, TreasuryApi)
+        MapScreen(secured, ScreenSpecs.Categories, "PRODUCTS");
+        MapScreen(secured, ScreenSpecs.Units, "PRODUCTS");
+        MapScreen(secured, ScreenSpecs.ProductUnits, "PRODUCTS");
+        MapScreen(secured, ScreenSpecs.PriceLists, "PRODUCTS");
+        MapScreen(secured, ScreenSpecs.PriceListItems, "PRODUCTS");
+        MapScreen(secured, ScreenSpecs.ExpenseTypes, "EXPENSES");
+        MapScreen(secured, ScreenSpecs.CashBoxes, "CASH_BOX", "CashBoxRecords");
+        MapScreen(secured, ScreenSpecs.CashBoxUsers, "CASH_ALL_BOXES");
+        MapScreen(secured, ScreenSpecs.StockParties, "STOCK_DOCS");
+        MapScreen(secured, ScreenSpecs.CostCenters, "JOURNAL");
+        MapScreen(secured, ScreenSpecs.CurrencyRates, "CURRENCIES");
         UsersApi.Map(secured);
         ListsApi.Map(secured);
         NotificationsApi.Map(secured);      // docs/94: notifications, search, dashboard layout under /me/
@@ -187,10 +200,11 @@ public static class ApiEndpoints
     /// <summary>The operations of a data screen: list (search, inactive, pages), one record, look-ups, add, change,
     /// delete or deactivate. The permission of the screen (SCREEN_PERMISSIONS) and the actions of a user with his own
     /// screens (frmUserScreens) apply to each.</summary>
-    private static void MapScreen<T>(RouteGroupBuilder secured, ScreenSpec<T> spec, string permission) where T : class, new()
+    private static void MapScreen<T>(RouteGroupBuilder secured, ScreenSpec<T> spec, string permission, string? name = null)
+        where T : class, new()
     {
         var g = secured.MapGroup("/" + spec.Route).WithTags(spec.Route);
-        string what = spec.Table;
+        string what = name ?? spec.Table;          // the names of the operations are unique (ListCashBoxes = the treasury's)
 
         g.MapGet("", async (HttpContext http, DataScreenService screens, string? search, bool? includeInactive, int? skip, int? take) =>
         {

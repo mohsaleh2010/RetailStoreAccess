@@ -1,0 +1,6 @@
+@page "/price-lists"
+@attribute [Authorize]
+
+@* The price lists (frmPriceLists, docs/96): a large record (docs/89 14.1): a row opens its page with the prices of the list
+   (/price-lists/{id}); the form stays in the side panel. *@
+<ErpDataScreen T="PriceLists" Spec="ScreenSpecs.PriceLists" RecordRoute="price-lists" />

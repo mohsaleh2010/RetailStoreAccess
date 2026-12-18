@@ -293,7 +293,453 @@ public static partial class ScreenSpecs
         ],
     };
 
-    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses, Employees];
+    public static readonly ScreenSpec<Categories> Categories = new()
+    {
+        Name = "frmCategories", Table = "Categories", Key = "CategoryID", Route = "categories", Icon = "category",
+        Caption = "التصنيفات", Subtitle = "تصنيفات المنتجات",
+        KeyOf = e => e.CategoryID,
+        FindAsync = (db, id) => db.Categories.FirstOrDefaultAsync(e => e.CategoryID == (int)id),
+        Query = db => db.Categories,
+        OrderBy = q => q.OrderBy(e => e.CategoryName),
+        Search = ["CategoryName", "Description"],
+        ActiveField = "IsActive",
+        Unique = ["CategoryName"],
+        NameField = "CategoryName", NameEnField = "CategoryNameEn",
+        Columns = [new("التصنيف", "CategoryName", 8.4m)],
+        ListColumns =
+        [
+            new("CategoryName", "التصنيف", ColumnKind.Text),
+            new("Description", "الوصف", ColumnKind.Text),
+            new("IsActive", "نشط", ColumnKind.Bool),
+            new("SortOrder", "ترتيب العرض", ColumnKind.Number, Editable: true),
+            new("IsAddOn", "فئة إضافات", ColumnKind.Bool),
+            new("TileColor", "لون الزر", ColumnKind.Status),
+            new("ImagePath", "صورة التصنيف", ColumnKind.Text),
+        ],
+        DefaultColumns = ["CategoryName"],
+        FilterFields = ["IsAddOn", "TileColor"],
+        Fields =
+        [
+            new FieldSpec<Categories> { Name = "CategoryName", Kind = FieldKind.Text, Label = "اسم التصنيف", Caption = "اسم التصنيف", Span = 2, Required = true, MaxLength = 100, Get = e => e.CategoryName, Set = (e, v) => e.CategoryName = ValueConvert.Text(v) },
+            new FieldSpec<Categories> { Name = "CategoryNameEn", Kind = FieldKind.Text, Label = "الاسم بالإنجليزية", Caption = "الاسم بالإنجليزية", Span = 2, MaxLength = 100, Get = e => e.CategoryNameEn, Set = (e, v) => e.CategoryNameEn = ValueConvert.TextN(v) },
+            new FieldSpec<Categories> { Name = "Description", Kind = FieldKind.Text, Label = "الوصف", Caption = "الوصف", Span = 2, MaxLength = 255, Get = e => e.Description, Set = (e, v) => e.Description = ValueConvert.TextN(v) },
+            new FieldSpec<Categories> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+            new FieldSpec<Categories> { Name = "SortOrder", Kind = FieldKind.Integer, Label = "ترتيب العرض", Caption = "ترتيب العرض", Hint = "ترتيب الزر في شاشة اللمس (الأصغر أولًا)", Required = true, Get = e => e.SortOrder, Set = (e, v) => e.SortOrder = ValueConvert.Short(v) },
+            new FieldSpec<Categories> { Name = "IsAddOn", Kind = FieldKind.Bool, Label = "فئة إضافات", Caption = "فئة إضافات", Hint = "الكافيه: أصناف هذه الفئة تظهر كإضافات للمشروب (حليب، شوت إضافي...)", Get = e => e.IsAddOn, Set = (e, v) => e.IsAddOn = ValueConvert.Bool(v) },
+            new FieldSpec<Categories> { Name = "TileColor", Kind = FieldKind.Choice, Label = "لون الزر", Caption = "لون الزر", Required = true, MaxLength = 10, Options = [new("BLUE", "أزرق"), new("GREEN", "أخضر"), new("ORANGE", "برتقالي"), new("PURPLE", "بنفسجي"), new("RED", "أحمر"), new("INDIGO", "نيلي"), new("TEAL", "فيروزي"), new("PINK", "وردي"), new("BROWN", "بني"), new("GREY", "رمادي")], Get = e => e.TileColor, Set = (e, v) => e.TileColor = ValueConvert.Text(v) },
+            new FieldSpec<Categories> { Name = "ImagePath", Kind = FieldKind.Text, Label = "صورة التصنيف", Caption = "صورة التصنيف", Hint = "صورة الزر في شاشة اللمس", MaxLength = 255, Get = e => e.ImagePath, Set = (e, v) => e.ImagePath = ValueConvert.TextN(v) },
+        ],
+    };
+
+    public static readonly ScreenSpec<Units> Units = new()
+    {
+        Name = "frmUnits", Table = "Units", Key = "UnitID", Route = "units", Icon = "category",
+        Caption = "وحدات القياس", Subtitle = "وحدات بيع المنتجات",
+        KeyOf = e => e.UnitID,
+        FindAsync = (db, id) => db.Units.FirstOrDefaultAsync(e => e.UnitID == (int)id),
+        Query = db => db.Units,
+        OrderBy = q => q.OrderBy(e => e.UnitName),
+        Search = ["UnitName", "ZatcaUnitCode"],
+        ActiveField = "IsActive",
+        Unique = ["UnitName"],
+        NameField = "UnitName", NameEnField = "UnitNameEn",
+        Columns = [new("الوحدة", "UnitName", 5.4m), new("الرمز", "ZatcaUnitCode", 3.0m)],
+        ListColumns =
+        [
+            new("UnitName", "الوحدة", ColumnKind.Text),
+            new("ZatcaUnitCode", "الرمز", ColumnKind.Text),
+            new("EtaUnitCode", "رمز الوحدة لدى مصلحة الضرائب المصرية", ColumnKind.Text),
+            new("IsActive", "نشط", ColumnKind.Bool),
+        ],
+        DefaultColumns = ["UnitName", "ZatcaUnitCode"],
+        FilterFields = [],
+        Fields =
+        [
+            new FieldSpec<Units> { Name = "UnitName", Kind = FieldKind.Text, Label = "اسم الوحدة", Caption = "اسم الوحدة", Required = true, MaxLength = 30, Get = e => e.UnitName, Set = (e, v) => e.UnitName = ValueConvert.Text(v) },
+            new FieldSpec<Units> { Name = "UnitNameEn", Kind = FieldKind.Text, Label = "الاسم بالإنجليزية", Caption = "الاسم بالإنجليزية", MaxLength = 30, Get = e => e.UnitNameEn, Set = (e, v) => e.UnitNameEn = ValueConvert.TextN(v) },
+            new FieldSpec<Units> { Name = "ZatcaUnitCode", Kind = FieldKind.Text, Label = "رمز الوحدة (UN/ECE)", Caption = "رمز الوحدة (UN/ECE)", Hint = "مثال: PCE للحبة، KGM للكيلو", MaxLength = 10, Get = e => e.ZatcaUnitCode, Set = (e, v) => e.ZatcaUnitCode = ValueConvert.TextN(v) },
+            new FieldSpec<Units> { Name = "EtaUnitCode", Kind = FieldKind.Text, Label = "رمز الوحدة لدى مصلحة الضرائب المصرية", Caption = "رمز الوحدة لدى مصلحة الضرائب المصرية", Hint = "مصر: EA للحبة، KGM للكيلو", MaxLength = 10, Get = e => e.EtaUnitCode, Set = (e, v) => e.EtaUnitCode = ValueConvert.TextN(v) },
+            new FieldSpec<Units> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+        ],
+    };
+
+    public static readonly ScreenSpec<ProductUnits> ProductUnits = new()
+    {
+        Name = "frmProductUnits", Table = "ProductUnits", Key = "ProductUnitID", Route = "product-units", Icon = "category",
+        Caption = "وحدات الأصناف", Subtitle = "كرتونة أو علبة لها عدد من الوحدة الصغرى للصنف، وباركود وسعر: تُباع وتُشترى بها، والمخزون بالوحدة الصغرى",
+        KeyOf = e => e.ProductUnitID,
+        FindAsync = (db, id) => db.ProductUnits.FirstOrDefaultAsync(e => e.ProductUnitID == (int)id),
+        Query = db => db.ProductUnits,
+        OrderBy = q => q.OrderBy(e => e.ProductID).ThenBy(e => e.UnitFactor),
+        Search = ["p.ProductName", "p.ProductCode", "Barcode", "p.ProductNameEn"],
+        ActiveField = "IsActive",
+        Unique = ["Barcode"],
+        Columns = [new("الصنف", "ProductID", 3.8m), new("الوحدة", "UnitID", 1.8m), new("العدد", "UnitFactor", 1.2m), new("الباركود", "Barcode", 2.6m)],
+        ListColumns =
+        [
+            new("ProductID", "الصنف", ColumnKind.Text),
+            new("UnitID", "الوحدة", ColumnKind.Text),
+            new("UnitFactor", "العدد", ColumnKind.Quantity, Editable: true),
+            new("Barcode", "الباركود", ColumnKind.Text),
+            new("SellingPrice", "سعر بيع الوحدة", ColumnKind.Money, Editable: true),
+            new("PurchasePrice", "سعر شراء الوحدة", ColumnKind.Money, Editable: true),
+            new("IsActive", "نشط", ColumnKind.Bool),
+        ],
+        DefaultColumns = ["ProductID", "UnitID", "UnitFactor", "Barcode"],
+        FilterFields = ["ProductID", "UnitID"],
+        Fields =
+        [
+            new FieldSpec<ProductUnits> { Name = "ProductID", Kind = FieldKind.Lookup, Label = "الصنف", Caption = "الصنف", Span = 2, Required = true, Lookup = new LookupSpec("Products", "ProductID", "ProductName", "ProductNameEn"), Get = e => e.ProductID, Set = (e, v) => e.ProductID = ValueConvert.Int(v) },
+            new FieldSpec<ProductUnits> { Name = "UnitID", Kind = FieldKind.Lookup, Label = "الوحدة", Caption = "الوحدة", Required = true, Lookup = new LookupSpec("Units", "UnitID", "UnitName", "UnitNameEn"), Get = e => e.UnitID, Set = (e, v) => e.UnitID = ValueConvert.Int(v) },
+            new FieldSpec<ProductUnits> { Name = "UnitFactor", Kind = FieldKind.Quantity, Label = "عدد الوحدات الصغرى فيها", Caption = "عدد الوحدات الصغرى فيها", Hint = "كم حبة (الوحدة الصغرى للصنف) في هذه الوحدة؛ مثال: كرتونة = 24", Required = true, Get = e => e.UnitFactor, Set = (e, v) => e.UnitFactor = ValueConvert.Decimal(v) },
+            new FieldSpec<ProductUnits> { Name = "Barcode", Kind = FieldKind.Text, Label = "باركود الوحدة", Caption = "باركود الوحدة", Hint = "يُمسح في نقطة البيع والمشتريات فيُضاف السطر بهذه الوحدة", MaxLength = 50, Get = e => e.Barcode, Set = (e, v) => e.Barcode = ValueConvert.TextN(v) },
+            new FieldSpec<ProductUnits> { Name = "SellingPrice", Kind = FieldKind.Money, Label = "سعر بيع الوحدة", Caption = "سعر بيع الوحدة", Hint = "شامل الضريبة كسعر الصنف؛ 0 = سعر الحبة × العدد", Required = true, Min = 0m, Get = e => e.SellingPrice, Set = (e, v) => e.SellingPrice = ValueConvert.Decimal(v) },
+            new FieldSpec<ProductUnits> { Name = "PurchasePrice", Kind = FieldKind.Money, Label = "سعر شراء الوحدة", Caption = "سعر شراء الوحدة", Hint = "بدون ضريبة؛ 0 = آخر سعر شراء للحبة × العدد", Required = true, Min = 0m, Get = e => e.PurchasePrice, Set = (e, v) => e.PurchasePrice = ValueConvert.Decimal(v) },
+            new FieldSpec<ProductUnits> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+            new FieldSpec<ProductUnits> { Name = "lblUnitsNote", Kind = FieldKind.Info, Label = "الرصيد والتكلفة بالوحدة الصغرى؛ الفاتورة تحفظ كمية الوحدة وسعرها وعددها" },
+        ],
+    };
+
+    public static readonly ScreenSpec<PriceLists> PriceLists = new()
+    {
+        Name = "frmPriceLists", Table = "PriceLists", Key = "PriceListID", Route = "price-lists", Icon = "category",
+        Caption = "قوائم الأسعار", Subtitle = "تجزئة / جملة / موزع: تُسند القائمة للعميل فيُباع له بأسعارها في نقطة البيع والطلبيات",
+        KeyOf = e => e.PriceListID,
+        FindAsync = (db, id) => db.PriceLists.FirstOrDefaultAsync(e => e.PriceListID == (int)id),
+        Query = db => db.PriceLists,
+        OrderBy = q => q.OrderBy(e => e.ListName),
+        Search = ["ListName", "ListNameEn", "Notes"],
+        ActiveField = "IsActive",
+        Unique = ["ListName"],
+        NameField = "ListName", NameEnField = "ListNameEn",
+        Columns = [new("القائمة", "ListName", 5.4m), new("الخصم", "DiscountPercent", 3.0m)],
+        ListColumns =
+        [
+            new("ListName", "القائمة", ColumnKind.Text),
+            new("DiscountPercent", "الخصم", ColumnKind.Number, Editable: true),
+            new("IsActive", "نشط", ColumnKind.Bool),
+            new("Notes", "ملاحظات", ColumnKind.Text),
+        ],
+        DefaultColumns = ["ListName", "DiscountPercent"],
+        FilterFields = [],
+        Fields =
+        [
+            new FieldSpec<PriceLists> { Name = "ListName", Kind = FieldKind.Text, Label = "اسم القائمة", Caption = "اسم القائمة", Span = 2, Required = true, MaxLength = 100, Get = e => e.ListName, Set = (e, v) => e.ListName = ValueConvert.Text(v) },
+            new FieldSpec<PriceLists> { Name = "ListNameEn", Kind = FieldKind.Text, Label = "الاسم بالإنجليزية", Caption = "الاسم بالإنجليزية", Span = 2, MaxLength = 100, Get = e => e.ListNameEn, Set = (e, v) => e.ListNameEn = ValueConvert.TextN(v) },
+            new FieldSpec<PriceLists> { Name = "DiscountPercent", Kind = FieldKind.Rate, Label = "خصم الأصناف غير المسعّرة فيها", Caption = "خصم الأصناف غير المسعّرة فيها", Hint = "للأصناف التي ليس لها سعر في القائمة: سعر البيع ناقص هذه النسبة (0 = بلا خصم)", Required = true, Min = 0m, Max = 1m, MaxExclusive = true, Get = e => e.DiscountPercent, Set = (e, v) => e.DiscountPercent = ValueConvert.Decimal(v) },
+            new FieldSpec<PriceLists> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+            new FieldSpec<PriceLists> { Name = "Notes", Kind = FieldKind.Text, Label = "ملاحظات", Caption = "ملاحظات", Span = 2, MaxLength = 255, Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
+            new FieldSpec<PriceLists> { Name = "lblListNote", Kind = FieldKind.Info, Label = "تُسند القائمة للعميل من شاشة العملاء؛ أسعار الأصناف من زر «أسعار القائمة»" },
+        ],
+    };
+
+    public static readonly ScreenSpec<PriceListItems> PriceListItems = new()
+    {
+        Name = "frmPriceListItems", Table = "PriceListItems", Key = "PriceListItemID", Route = "price-list-items", Icon = "category",
+        Caption = "أسعار قوائم الأسعار", Subtitle = "سعر الصنف في القائمة لكل وحدة، بتاريخ سريان؛ بين الأسعار السارية يُؤخذ الذي بدأ آخرًا",
+        KeyOf = e => e.PriceListItemID,
+        FindAsync = (db, id) => db.PriceListItems.FirstOrDefaultAsync(e => e.PriceListItemID == (int)id),
+        Query = db => db.PriceListItems,
+        OrderBy = q => q.OrderBy(e => e.PriceListID).ThenBy(e => e.ProductID).ThenBy(e => e.ValidFrom),
+        Search = ["l.ListName", "p.ProductName", "p.ProductCode", "p.Barcode", "p.ProductNameEn"],
+        Columns = [new("القائمة", "PriceListID", 2.2m), new("الصنف", "ProductID", 3.4m), new("الوحدة", "UnitID", 1.4m), new("السعر", "UnitPrice", 1.4m)],
+        ListColumns =
+        [
+            new("PriceListID", "القائمة", ColumnKind.Text),
+            new("ProductID", "الصنف", ColumnKind.Text),
+            new("UnitID", "الوحدة", ColumnKind.Text),
+            new("UnitPrice", "السعر", ColumnKind.Money, Editable: true),
+            new("ValidFrom", "ساري من", ColumnKind.Date),
+            new("ValidTo", "ساري حتى", ColumnKind.Date),
+        ],
+        DefaultColumns = ["PriceListID", "ProductID", "UnitID", "UnitPrice"],
+        FilterFields = ["PriceListID", "ProductID", "UnitID"],
+        Fields =
+        [
+            new FieldSpec<PriceListItems> { Name = "PriceListID", Kind = FieldKind.Lookup, Label = "قائمة الأسعار", Caption = "قائمة الأسعار", Span = 2, Required = true, Lookup = new LookupSpec("PriceLists", "PriceListID", "ListName", "ListNameEn"), Get = e => e.PriceListID, Set = (e, v) => e.PriceListID = ValueConvert.Int(v) },
+            new FieldSpec<PriceListItems> { Name = "ProductID", Kind = FieldKind.Lookup, Label = "الصنف", Caption = "الصنف", Span = 2, Required = true, Lookup = new LookupSpec("Products", "ProductID", "ProductName", "ProductNameEn"), Get = e => e.ProductID, Set = (e, v) => e.ProductID = ValueConvert.Int(v) },
+            new FieldSpec<PriceListItems> { Name = "UnitID", Kind = FieldKind.Lookup, Label = "الوحدة", Caption = "الوحدة", Hint = "فارغ = الوحدة الصغرى؛ أو كرتونة من وحدات الصنف", Lookup = new LookupSpec("Units", "UnitID", "UnitName", "UnitNameEn"), Get = e => e.UnitID, Set = (e, v) => e.UnitID = ValueConvert.IntN(v) },
+            new FieldSpec<PriceListItems> { Name = "UnitPrice", Kind = FieldKind.Money, Label = "السعر في القائمة", Caption = "السعر في القائمة", Hint = "شامل الضريبة كسعر الصنف", Required = true, Min = 0m, MinExclusive = true, Get = e => e.UnitPrice, Set = (e, v) => e.UnitPrice = ValueConvert.Decimal(v) },
+            new FieldSpec<PriceListItems> { Name = "ValidFrom", Kind = FieldKind.Date, Label = "ساري من", Caption = "ساري من", Hint = "فارغ = من البداية", Get = e => e.ValidFrom, Set = (e, v) => e.ValidFrom = ValueConvert.DateN(v) },
+            new FieldSpec<PriceListItems> { Name = "ValidTo", Kind = FieldKind.Date, Label = "ساري حتى", Caption = "ساري حتى", Hint = "فارغ = بلا نهاية", Get = e => e.ValidTo, Set = (e, v) => e.ValidTo = ValueConvert.DateN(v) },
+            new FieldSpec<PriceListItems> { Name = "lblItemsNote", Kind = FieldKind.Info, Label = "سعر الحبة في القائمة يجعل سعر الكرتونة = سعرها × العدد، ما لم يكن للكرتونة سعر فيها" },
+        ],
+    };
+
+    public static readonly ScreenSpec<ExpenseTypes> ExpenseTypes = new()
+    {
+        Name = "frmExpenseTypes", Table = "ExpenseTypes", Key = "ExpenseTypeID", Route = "expense-types", Icon = "expenses",
+        Caption = "أنواع المصروفات", Subtitle = "قائمة أنواع المصروفات",
+        KeyOf = e => e.ExpenseTypeID,
+        FindAsync = (db, id) => db.ExpenseTypes.FirstOrDefaultAsync(e => e.ExpenseTypeID == (int)id),
+        Query = db => db.ExpenseTypes,
+        OrderBy = q => q.OrderBy(e => e.ExpenseTypeName),
+        Search = ["ExpenseTypeName"],
+        ActiveField = "IsActive",
+        Unique = ["ExpenseTypeName"],
+        NameField = "ExpenseTypeName", NameEnField = "ExpenseTypeNameEn",
+        Columns = [new("النوع", "ExpenseTypeName", 8.4m)],
+        ListColumns =
+        [
+            new("ExpenseTypeName", "النوع", ColumnKind.Text),
+            new("IsActive", "نشط", ColumnKind.Bool),
+        ],
+        DefaultColumns = ["ExpenseTypeName"],
+        FilterFields = [],
+        Fields =
+        [
+            new FieldSpec<ExpenseTypes> { Name = "ExpenseTypeName", Kind = FieldKind.Text, Label = "نوع المصروف", Caption = "نوع المصروف", Span = 2, Required = true, MaxLength = 50, Get = e => e.ExpenseTypeName, Set = (e, v) => e.ExpenseTypeName = ValueConvert.Text(v) },
+            new FieldSpec<ExpenseTypes> { Name = "ExpenseTypeNameEn", Kind = FieldKind.Text, Label = "الاسم بالإنجليزية", Caption = "الاسم بالإنجليزية", Span = 2, MaxLength = 50, Get = e => e.ExpenseTypeNameEn, Set = (e, v) => e.ExpenseTypeNameEn = ValueConvert.TextN(v) },
+            new FieldSpec<ExpenseTypes> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+        ],
+    };
+
+    public static readonly ScreenSpec<CashBoxes> CashBoxes = new()
+    {
+        Name = "frmCashBoxes", Table = "CashBoxes", Key = "CashBoxID", Route = "cash-boxes", Icon = "treasury",
+        Caption = "الصناديق", Subtitle = "الخزينة الرئيسية وصناديق الكاشير",
+        KeyOf = e => e.CashBoxID,
+        FindAsync = (db, id) => db.CashBoxes.FirstOrDefaultAsync(e => e.CashBoxID == (int)id),
+        Query = db => db.CashBoxes,
+        OrderBy = q => q.OrderByDescending(e => e.BoxType).ThenBy(e => e.BoxName),
+        Search = ["BoxName", "BoxNameEn", "Notes"],
+        ActiveField = "IsActive",
+        Unique = ["BoxName"],
+        NameField = "BoxName", NameEnField = "BoxNameEn",
+        Columns = [new("الصندوق", "BoxName", 5.6m), new("النوع", "BoxType", 2.8m)],
+        ListColumns =
+        [
+            new("BoxName", "الصندوق", ColumnKind.Text),
+            new("BoxType", "النوع", ColumnKind.Status),
+            new("IsActive", "نشط", ColumnKind.Bool),
+            new("SalesRepID", "المندوب صاحب العهدة", ColumnKind.Text),
+            new("ConfirmReceipt", "التحويل إليه يحتاج تأكيد الاستلام", ColumnKind.Bool),
+            new("OpeningBalance", "الرصيد الافتتاحي", ColumnKind.Money, Total: true),
+            new("OpeningDate", "تاريخ الرصيد الافتتاحي", ColumnKind.Date),
+            new("Notes", "ملاحظات", ColumnKind.Text),
+        ],
+        DefaultColumns = ["BoxName", "BoxType"],
+        FilterFields = ["BoxType", "SalesRepID", "ConfirmReceipt"],
+        Fields =
+        [
+            new FieldSpec<CashBoxes> { Name = "BoxName", Kind = FieldKind.Text, Label = "اسم الصندوق", Caption = "اسم الصندوق", Span = 2, Required = true, MaxLength = 50, Get = e => e.BoxName, Set = (e, v) => e.BoxName = ValueConvert.Text(v) },
+            new FieldSpec<CashBoxes> { Name = "BoxNameEn", Kind = FieldKind.Text, Label = "الاسم بالإنجليزية", Caption = "الاسم بالإنجليزية", Span = 2, MaxLength = 50, Get = e => e.BoxNameEn, Set = (e, v) => e.BoxNameEn = ValueConvert.TextN(v) },
+            new FieldSpec<CashBoxes> { Name = "BoxType", Kind = FieldKind.Choice, Label = "النوع", Caption = "النوع", Required = true, MaxLength = 10, Options = [new("MAIN", "خزينة رئيسية"), new("CASHIER", "صندوق كاشير"), new("CUSTODY", "عهدة مندوب")], Get = e => e.BoxType, Set = (e, v) => e.BoxType = ValueConvert.Text(v) },
+            new FieldSpec<CashBoxes> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+            new FieldSpec<CashBoxes> { Name = "SalesRepID", Kind = FieldKind.Lookup, Label = "المندوب صاحب العهدة", Caption = "المندوب صاحب العهدة", Hint = "لصندوق عهدة المندوب: مستخدم المندوب أمين عليه", Lookup = new LookupSpec("SalesReps", "SalesRepID", "RepName", "RepNameEn"), Get = e => e.SalesRepID, Set = (e, v) => e.SalesRepID = ValueConvert.IntN(v) },
+            new FieldSpec<CashBoxes> { Name = "ConfirmReceipt", Kind = FieldKind.Bool, Label = "التحويل إليه يحتاج تأكيد الاستلام", Caption = "التحويل إليه يحتاج تأكيد الاستلام", Hint = "التحويل إليه يبقى بالطريق حتى يستلمه أمينه", Get = e => e.ConfirmReceipt, Set = (e, v) => e.ConfirmReceipt = ValueConvert.Bool(v) },
+            new FieldSpec<CashBoxes> { Name = "OpeningBalance", Kind = FieldKind.Money, Label = "الرصيد الافتتاحي", Caption = "الرصيد الافتتاحي", Hint = "النقدية الموجودة في الصندوق عند بدء استخدام البرنامج", Required = true, Min = 0m, Get = e => e.OpeningBalance, Set = (e, v) => e.OpeningBalance = ValueConvert.Decimal(v) },
+            new FieldSpec<CashBoxes> { Name = "OpeningDate", Kind = FieldKind.Date, Label = "تاريخ الرصيد الافتتاحي", Caption = "تاريخ الرصيد الافتتاحي", Required = true, Get = e => e.OpeningDate, Set = (e, v) => e.OpeningDate = ValueConvert.Date(v) },
+            new FieldSpec<CashBoxes> { Name = "lblBoxNote", Kind = FieldKind.Info, Label = "الرصيد لا يُكتب يدويًا: يُحسب من المبيعات والسندات والمصروفات" },
+            new FieldSpec<CashBoxes> { Name = "Notes", Kind = FieldKind.Text, Label = "ملاحظات", Caption = "ملاحظات", Span = 2, MaxLength = 255, Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
+        ],
+    };
+
+    public static readonly ScreenSpec<CashBoxUsers> CashBoxUsers = new()
+    {
+        Name = "frmCashBoxUsers", Table = "CashBoxUsers", Key = "CashBoxUserID", Route = "cash-box-users", Icon = "treasury",
+        Caption = "أمناء الصناديق", Subtitle = "من يصرف من كل صندوق ويصفّيه ويستلم التحويلات إليه",
+        KeyOf = e => e.CashBoxUserID,
+        FindAsync = (db, id) => db.CashBoxUsers.FirstOrDefaultAsync(e => e.CashBoxUserID == (int)id),
+        Query = db => db.CashBoxUsers,
+        OrderBy = q => q.OrderBy(e => e.CashBoxID).ThenBy(e => e.EmployeeID),
+        Search = ["b.BoxName", "e.EmployeeName"],
+        Columns = [new("الصندوق", "CashBoxID", 4.6m), new("أمين الصندوق", "EmployeeID", 4.6m)],
+        ListColumns =
+        [
+            new("CashBoxID", "الصندوق", ColumnKind.Text),
+            new("EmployeeID", "أمين الصندوق", ColumnKind.Text),
+        ],
+        DefaultColumns = ["CashBoxID", "EmployeeID"],
+        FilterFields = ["CashBoxID", "EmployeeID"],
+        Fields =
+        [
+            new FieldSpec<CashBoxUsers> { Name = "CashBoxID", Kind = FieldKind.Lookup, Label = "الصندوق", Caption = "الصندوق", Required = true, Lookup = new LookupSpec("CashBoxes", "CashBoxID", "BoxName", "BoxNameEn"), Get = e => e.CashBoxID, Set = (e, v) => e.CashBoxID = ValueConvert.Int(v) },
+            new FieldSpec<CashBoxUsers> { Name = "EmployeeID", Kind = FieldKind.Lookup, Label = "المستخدم", Caption = "المستخدم", Required = true, Lookup = new LookupSpec("Employees", "EmployeeID", "EmployeeName", null), Get = e => e.EmployeeID, Set = (e, v) => e.EmployeeID = ValueConvert.Int(v) },
+            new FieldSpec<CashBoxUsers> { Name = "lblBoxUsersNote", Kind = FieldKind.Info, Label = "صندوق بلا أمناء يصرف منه كل من له صلاحية الخزينة. وصلاحية «الصرف من كل الصناديق» تتجاوز الأمناء" },
+        ],
+    };
+
+    public static readonly ScreenSpec<StockParties> StockParties = new()
+    {
+        Name = "frmStockParties", Table = "StockParties", Key = "StockPartyID", Route = "stock-parties", Icon = "inventory",
+        Caption = "جهات الصرف والاستلام المخزني", Subtitle = "الأقسام وصالات الإنتاج والهالك: يُصرف لها من المخزون أو يُستلم منها، ولكل جهة حسابها",
+        KeyOf = e => e.StockPartyID,
+        FindAsync = (db, id) => db.StockParties.FirstOrDefaultAsync(e => e.StockPartyID == (int)id),
+        Query = db => db.StockParties,
+        OrderBy = q => q.OrderBy(e => e.PartyName),
+        Search = ["PartyCode", "PartyName", "PartyNameEn", "Notes"],
+        ActiveField = "IsActive",
+        Unique = ["PartyName"],
+        NameField = "PartyName", NameEnField = "PartyNameEn",
+        Columns = [new("كود الجهة", "PartyCode", 2.2m), new("الجهة", "PartyName", 4.2m), new("نوع الجهة", "PartyType", 2.4m)],
+        ListColumns =
+        [
+            new("PartyCode", "كود الجهة", ColumnKind.Text),
+            new("PartyName", "الجهة", ColumnKind.Text),
+            new("PartyType", "نوع الجهة", ColumnKind.Status),
+            new("AccountCode", "الحساب (فارغ = حساب النوع)", ColumnKind.Text),
+            new("CostCenterID", "مركز التكلفة", ColumnKind.Text),
+            new("IsActive", "نشط", ColumnKind.Bool),
+            new("Notes", "ملاحظات", ColumnKind.Text),
+        ],
+        DefaultColumns = ["PartyCode", "PartyName", "PartyType"],
+        FilterFields = ["PartyType", "AccountCode", "CostCenterID"],
+        Fields =
+        [
+            new FieldSpec<StockParties> { Name = "PartyCode", Kind = FieldKind.Text, Label = "كود الجهة", Caption = "كود الجهة", MaxLength = 20, Get = e => e.PartyCode, Set = (e, v) => e.PartyCode = ValueConvert.TextN(v) },
+            new FieldSpec<StockParties> { Name = "PartyType", Kind = FieldKind.Choice, Label = "النوع", Caption = "النوع", Required = true, MaxLength = 12, Options = [new("DEPARTMENT", "قسم"), new("PRODUCTION", "صالة إنتاج"), new("WASTE", "هالك"), new("OTHER", "أخرى")], Get = e => e.PartyType, Set = (e, v) => e.PartyType = ValueConvert.Text(v) },
+            new FieldSpec<StockParties> { Name = "PartyName", Kind = FieldKind.Text, Label = "اسم الجهة", Caption = "اسم الجهة", Span = 2, Required = true, MaxLength = 50, Get = e => e.PartyName, Set = (e, v) => e.PartyName = ValueConvert.Text(v) },
+            new FieldSpec<StockParties> { Name = "PartyNameEn", Kind = FieldKind.Text, Label = "الاسم بالإنجليزية", Caption = "الاسم بالإنجليزية", Span = 2, MaxLength = 50, Get = e => e.PartyNameEn, Set = (e, v) => e.PartyNameEn = ValueConvert.TextN(v) },
+            new FieldSpec<StockParties> { Name = "AccountCode", Kind = FieldKind.Lookup, Label = "الحساب (فارغ = حساب النوع)", Caption = "الحساب (فارغ = حساب النوع)", Hint = "فارغ = حساب النوع: القسم 5640، الصالة 1420، الهالك 5250، أخرى 5900", Lookup = new LookupSpec("Accounts", "AccountCode", "AccountName", "AccountNameEn"), Get = e => e.AccountCode, Set = (e, v) => e.AccountCode = ValueConvert.IntN(v) },
+            new FieldSpec<StockParties> { Name = "CostCenterID", Kind = FieldKind.Lookup, Label = "مركز التكلفة", Caption = "مركز التكلفة", Lookup = new LookupSpec("CostCenters", "CostCenterID", "CenterName", "CenterNameEn"), Get = e => e.CostCenterID, Set = (e, v) => e.CostCenterID = ValueConvert.IntN(v) },
+            new FieldSpec<StockParties> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+            new FieldSpec<StockParties> { Name = "lblPartyNote", Kind = FieldKind.Info, Label = "الصرف لجهة يحمّل حسابها بتكلفة الأصناف، والاستلام منها يعيدها للمخزون. العملاء والموردون لهم أذونات التسليم والاستلام مع الفواتير" },
+            new FieldSpec<StockParties> { Name = "Notes", Kind = FieldKind.Text, Label = "ملاحظات", Caption = "ملاحظات", Span = 2, MaxLength = 255, Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
+        ],
+    };
+
+    public static readonly ScreenSpec<Banks> Banks = new()
+    {
+        Name = "frmBanks", Table = "Banks", Key = "BankID", Route = "banks", Icon = "treasury",
+        Caption = "البنوك", Subtitle = "الحسابات البنكية للمحل وأرصدتها",
+        KeyOf = e => e.BankID,
+        FindAsync = (db, id) => db.Banks.FirstOrDefaultAsync(e => e.BankID == (int)id),
+        Query = db => db.Banks,
+        OrderBy = q => q.OrderBy(e => e.BankName),
+        Search = ["BankName", "BankNameEn", "AccountNo", "IBAN"],
+        ActiveField = "IsActive",
+        Unique = ["BankName"],
+        NameField = "BankName", NameEnField = "BankNameEn",
+        Columns = [new("البنك", "BankName", 5.2m), new("رقم الحساب", "AccountNo", 3.2m)],
+        ListColumns =
+        [
+            new("BankName", "البنك", ColumnKind.Text),
+            new("AccountNo", "رقم الحساب", ColumnKind.Text),
+            new("IBAN", "الآيبان", ColumnKind.Text),
+            new("OpeningBalance", "الرصيد الافتتاحي", ColumnKind.Money, Total: true),
+            new("OpeningDate", "تاريخ الرصيد الافتتاحي", ColumnKind.Date),
+            new("IsActive", "نشط", ColumnKind.Bool),
+            new("Notes", "ملاحظات", ColumnKind.Text),
+        ],
+        DefaultColumns = ["BankName", "AccountNo"],
+        FilterFields = [],
+        Fields =
+        [
+            new FieldSpec<Banks> { Name = "BankName", Kind = FieldKind.Text, Label = "اسم البنك / الحساب", Caption = "اسم البنك / الحساب", Span = 2, Required = true, MaxLength = 100, Get = e => e.BankName, Set = (e, v) => e.BankName = ValueConvert.Text(v) },
+            new FieldSpec<Banks> { Name = "BankNameEn", Kind = FieldKind.Text, Label = "الاسم بالإنجليزية", Caption = "الاسم بالإنجليزية", Span = 2, MaxLength = 100, Get = e => e.BankNameEn, Set = (e, v) => e.BankNameEn = ValueConvert.TextN(v) },
+            new FieldSpec<Banks> { Name = "AccountNo", Kind = FieldKind.Text, Label = "رقم الحساب", Caption = "رقم الحساب", MaxLength = 30, Get = e => e.AccountNo, Set = (e, v) => e.AccountNo = ValueConvert.TextN(v) },
+            new FieldSpec<Banks> { Name = "IBAN", Kind = FieldKind.Text, Label = "الآيبان", Caption = "الآيبان", MaxLength = 34, Get = e => e.IBAN, Set = (e, v) => e.IBAN = ValueConvert.TextN(v) },
+            new FieldSpec<Banks> { Name = "OpeningBalance", Kind = FieldKind.Money, Label = "الرصيد الافتتاحي", Caption = "الرصيد الافتتاحي", Hint = "رصيد الحساب في البنك عند بدء استخدام البرنامج", Required = true, Get = e => e.OpeningBalance, Set = (e, v) => e.OpeningBalance = ValueConvert.Decimal(v) },
+            new FieldSpec<Banks> { Name = "OpeningDate", Kind = FieldKind.Date, Label = "تاريخ الرصيد الافتتاحي", Caption = "تاريخ الرصيد الافتتاحي", Required = true, Get = e => e.OpeningDate, Set = (e, v) => e.OpeningDate = ValueConvert.Date(v) },
+            new FieldSpec<Banks> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+            new FieldSpec<Banks> { Name = "lblBankNote", Kind = FieldKind.Info, Label = "حساب البنك في الدليل = 120000 + رقمه، والرصيد من القيود" },
+            new FieldSpec<Banks> { Name = "Notes", Kind = FieldKind.Text, Label = "ملاحظات", Caption = "ملاحظات", Span = 2, MaxLength = 255, Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
+        ],
+    };
+
+    public static readonly ScreenSpec<CostCenters> CostCenters = new()
+    {
+        Name = "frmCostCenters", Table = "CostCenters", Key = "CostCenterID", Route = "cost-centers", Icon = "journal",
+        Caption = "مراكز التكلفة", Subtitle = "الفروع والأقسام: تُوزَّع عليها الإيرادات والمصروفات",
+        KeyOf = e => e.CostCenterID,
+        FindAsync = (db, id) => db.CostCenters.FirstOrDefaultAsync(e => e.CostCenterID == (int)id),
+        Query = db => db.CostCenters,
+        OrderBy = q => q.OrderBy(e => e.CenterCode),
+        Search = ["CenterCode", "CenterName", "CenterNameEn"],
+        ActiveField = "IsActive",
+        Unique = ["CenterCode", "CenterName"],
+        NameField = "CenterName", NameEnField = "CenterNameEn",
+        Columns = [new("الرمز", "CenterCode", 1.8m), new("المركز", "CenterName", 5.0m), new("الحالة", "IsDefault", 1.6m)],
+        ListColumns =
+        [
+            new("CenterCode", "الرمز", ColumnKind.Text),
+            new("CenterName", "المركز", ColumnKind.Text),
+            new("IsDefault", "الحالة", ColumnKind.Bool),
+            new("IsActive", "نشط", ColumnKind.Bool),
+            new("Notes", "ملاحظات", ColumnKind.Text),
+        ],
+        DefaultColumns = ["CenterCode", "CenterName", "IsDefault"],
+        FilterFields = ["IsDefault"],
+        Fields =
+        [
+            new FieldSpec<CostCenters> { Name = "CenterCode", Kind = FieldKind.Text, Label = "رمز المركز", Caption = "رمز المركز", Required = true, MaxLength = 10, Get = e => e.CenterCode, Set = (e, v) => e.CenterCode = ValueConvert.Text(v) },
+            new FieldSpec<CostCenters> { Name = "CenterName", Kind = FieldKind.Text, Label = "اسم المركز", Caption = "اسم المركز", Required = true, MaxLength = 100, Get = e => e.CenterName, Set = (e, v) => e.CenterName = ValueConvert.Text(v) },
+            new FieldSpec<CostCenters> { Name = "CenterNameEn", Kind = FieldKind.Text, Label = "الاسم بالإنجليزية", Caption = "الاسم بالإنجليزية", MaxLength = 100, Get = e => e.CenterNameEn, Set = (e, v) => e.CenterNameEn = ValueConvert.TextN(v) },
+            new FieldSpec<CostCenters> { Name = "IsDefault", Kind = FieldKind.Bool, Label = "المركز الافتراضي", Caption = "المركز الافتراضي", Hint = "لمن لا مركز له من المستخدمين", Get = e => e.IsDefault, Set = (e, v) => e.IsDefault = ValueConvert.Bool(v) },
+            new FieldSpec<CostCenters> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+            new FieldSpec<CostCenters> { Name = "lblCenterNote", Kind = FieldKind.Info, Label = "مركز الموظف من شاشة رواتب الموظفين؛ المستندات القديمة «غير موزعة»" },
+            new FieldSpec<CostCenters> { Name = "Notes", Kind = FieldKind.Text, Label = "ملاحظات", Caption = "ملاحظات", Span = 2, MaxLength = 255, Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
+        ],
+    };
+
+    public static readonly ScreenSpec<Currencies> Currencies = new()
+    {
+        Name = "frmCurrencies", Table = "Currencies", Key = "CurrencyCode", Route = "currencies", Icon = "treasury",
+        Caption = "العملات", Subtitle = "عملات التعامل؛ كل المبالغ تُحفظ بعملة البرنامج (حسب دولة التشغيل في الإعدادات)",
+        KeyOf = e => TextKeys.Of(e.CurrencyCode),
+        KeyTextOf = e => e.CurrencyCode,
+        FindAsync = (db, id) => TextKeys.FindAsync(db.Currencies, e => e.CurrencyCode, (int)id),
+        Query = db => db.Currencies,
+        OrderBy = q => q.OrderBy(e => e.SortOrder).ThenBy(e => e.CurrencyCode),
+        Search = ["CurrencyCode", "CurrencyName", "CurrencyNameEn"],
+        ActiveField = "IsActive",
+        Unique = ["CurrencyCode", "CurrencyName"],
+        Columns = [new("الرمز", "CurrencyCode", 1.6m), new("العملة", "CurrencyName", 6.8m)],
+        ListColumns =
+        [
+            new("CurrencyCode", "الرمز", ColumnKind.Text),
+            new("CurrencyName", "العملة", ColumnKind.Text),
+            new("Symbol", "الرمز المختصر", ColumnKind.Text),
+            new("DecimalPlaces", "عدد الخانات العشرية", ColumnKind.Number),
+            new("SortOrder", "الترتيب", ColumnKind.Number, Editable: true),
+            new("IsActive", "نشط", ColumnKind.Bool),
+        ],
+        DefaultColumns = ["CurrencyCode", "CurrencyName"],
+        FilterFields = [],
+        Fields =
+        [
+            new FieldSpec<Currencies> { Name = "CurrencyCode", Kind = FieldKind.Text, Label = "رمز العملة", Caption = "رمز العملة", Hint = "3 أحرف (ISO) مثل USD", Required = true, MaxLength = 3, Get = e => e.CurrencyCode, Set = (e, v) => e.CurrencyCode = ValueConvert.Text(v) },
+            new FieldSpec<Currencies> { Name = "CurrencyName", Kind = FieldKind.Text, Label = "اسم العملة", Caption = "اسم العملة", Required = true, MaxLength = 50, Get = e => e.CurrencyName, Set = (e, v) => e.CurrencyName = ValueConvert.Text(v) },
+            new FieldSpec<Currencies> { Name = "CurrencyNameEn", Kind = FieldKind.Text, Label = "اسم العملة بالإنجليزية", Caption = "اسم العملة بالإنجليزية", MaxLength = 50, Get = e => e.CurrencyNameEn, Set = (e, v) => e.CurrencyNameEn = ValueConvert.TextN(v) },
+            new FieldSpec<Currencies> { Name = "Symbol", Kind = FieldKind.Text, Label = "الرمز المختصر", Caption = "الرمز المختصر", MaxLength = 10, Get = e => e.Symbol, Set = (e, v) => e.Symbol = ValueConvert.TextN(v) },
+            new FieldSpec<Currencies> { Name = "DecimalPlaces", Kind = FieldKind.Integer, Label = "عدد الخانات العشرية", Caption = "عدد الخانات العشرية", Required = true, Min = 0m, Max = 3m, Get = e => e.DecimalPlaces, Set = (e, v) => e.DecimalPlaces = ValueConvert.Byte(v) },
+            new FieldSpec<Currencies> { Name = "SortOrder", Kind = FieldKind.Integer, Label = "الترتيب", Caption = "الترتيب", Required = true, Get = e => e.SortOrder, Set = (e, v) => e.SortOrder = ValueConvert.Short(v) },
+            new FieldSpec<Currencies> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+            new FieldSpec<Currencies> { Name = "lblCurrencyNote", Kind = FieldKind.Info, Label = "المعامل = قيمة وحدة واحدة من العملة بعملة البرنامج؛ يُسجَّل لكل تاريخ في «أسعار العملات»" },
+        ],
+    };
+
+    public static readonly ScreenSpec<CurrencyRates> CurrencyRates = new()
+    {
+        Name = "frmCurrencyRates", Table = "CurrencyRates", Key = "CurrencyRateID", Route = "currency-rates", Icon = "treasury",
+        Caption = "أسعار العملات", Subtitle = "معامل كل عملة في تاريخ؛ المستند يأخذ آخر سعر في تاريخه أو قبله",
+        KeyOf = e => e.CurrencyRateID,
+        FindAsync = (db, id) => db.CurrencyRates.FirstOrDefaultAsync(e => e.CurrencyRateID == (int)id),
+        Query = db => db.CurrencyRates,
+        OrderBy = q => q.OrderByDescending(e => e.RateDate).ThenBy(e => e.CurrencyCode),
+        Search = ["CurrencyCode", "Notes"],
+        Columns = [new("العملة", "CurrencyCode", 1.8m), new("التاريخ", "RateDate", 2.6m), new("المعامل", "Rate", 2.2m)],
+        ListColumns =
+        [
+            new("CurrencyCode", "العملة", ColumnKind.Status),
+            new("RateDate", "التاريخ", ColumnKind.Date),
+            new("Rate", "المعامل", ColumnKind.Number, Editable: true),
+            new("Notes", "ملاحظات", ColumnKind.Text),
+        ],
+        DefaultColumns = ["CurrencyCode", "RateDate", "Rate"],
+        FilterFields = ["CurrencyCode"],
+        Fields =
+        [
+            new FieldSpec<CurrencyRates> { Name = "CurrencyCode", Kind = FieldKind.Lookup, Label = "العملة", Caption = "العملة", Required = true, MaxLength = 3, Lookup = new LookupSpec("Currencies", "CurrencyCode", "CurrencyName", null), Get = e => e.CurrencyCode, Set = (e, v) => e.CurrencyCode = ValueConvert.Text(v) },
+            new FieldSpec<CurrencyRates> { Name = "RateDate", Kind = FieldKind.Date, Label = "التاريخ", Caption = "التاريخ", Required = true, Get = e => e.RateDate, Set = (e, v) => e.RateDate = ValueConvert.Date(v) },
+            new FieldSpec<CurrencyRates> { Name = "Rate", Kind = FieldKind.Rate, Label = "المعامل", Caption = "المعامل", Hint = "مثال: الدولار 3.75", Required = true, Min = 0m, MinExclusive = true, Get = e => e.Rate, Set = (e, v) => e.Rate = ValueConvert.Decimal(v) },
+            new FieldSpec<CurrencyRates> { Name = "Notes", Kind = FieldKind.Text, Label = "ملاحظات", Caption = "ملاحظات", MaxLength = 100, Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
+            new FieldSpec<CurrencyRates> { Name = "lblRateNote", Kind = FieldKind.Info, Label = "لكل عملة سعر واحد في اليوم؛ عملة البرنامج لا تحتاج سعرًا" },
+        ],
+    };
+
+    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses, Employees, Categories, Units, ProductUnits, PriceLists, PriceListItems, ExpenseTypes, CashBoxes, CashBoxUsers, StockParties, Banks, CostCenters, Currencies, CurrencyRates];
 }
 
 /// <summary>The rows of the look-up lists of the screens: key, name (English when the interface is), active.</summary>
@@ -324,6 +770,10 @@ public static partial class Lookups
                 .Select(x => new LookupItem(x.CashBoxID, english ? (x.BoxNameEn ?? x.BoxName) : x.BoxName, x.IsActive)).ToListAsync(),
             "Warehouses" => await db.Warehouses.AsNoTracking().OrderBy(x => x.WarehouseName)
                 .Select(x => new LookupItem(x.WarehouseID, english ? (x.WarehouseNameEn ?? x.WarehouseName) : x.WarehouseName, x.IsActive)).ToListAsync(),
+            "Products" => await db.Products.AsNoTracking().OrderBy(x => x.ProductName)
+                .Select(x => new LookupItem(x.ProductID, english ? (x.ProductNameEn ?? x.ProductName) : x.ProductName, x.IsActive)).ToListAsync(),
+            "Accounts" => await db.Accounts.AsNoTracking().OrderBy(x => x.AccountName)
+                .Select(x => new LookupItem(x.AccountCode, english ? (x.AccountNameEn ?? x.AccountName) : x.AccountName, x.IsActive)).ToListAsync(),
             _ => throw new ArgumentException("No look-up for " + table),
         };
 }

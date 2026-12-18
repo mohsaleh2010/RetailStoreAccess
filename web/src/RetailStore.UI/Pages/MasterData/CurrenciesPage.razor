@@ -1,0 +1,10 @@
+@page "/currencies"
+@attribute [Authorize]
+
+@* The currencies (frmCurrencies, docs/96): the data screen generated from Access (the code is typed once: it is the key); under a
+   saved currency its rates by date (frmCurrencyRates) as a child table, for who may open that screen. *@
+<ErpDataScreen T="Currencies" Spec="ScreenSpecs.Currencies">
+    <ExtraRecord Context="cur">
+        <ErpDataScreen T="CurrencyRates" Spec="ScreenSpecs.CurrencyRates" ParentField="CurrencyCode" ParentValue="cur.CurrencyCode" Embedded="true" />
+    </ExtraRecord>
+</ErpDataScreen>

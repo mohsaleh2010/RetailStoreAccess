@@ -60,8 +60,16 @@ else
                     <DataForm T="Products" Spec="ScreenSpecs.Products" Record="record" Lookups="lookups" Hidden="hidden" ReadOnly="true" />
                 </MudTabPanel>
                 <MudTabPanel Text="@L.T("الوحدات والأسعار")" OnClick="LoadPrices">
+                    @if (units is not null && canUnits)
+                    {
+                        @* the units edited in place (frmProductUnits as a child table, docs/96) *@
+                        <ErpDataScreen T="ProductUnits" Spec="ScreenSpecs.ProductUnits" ParentField="ProductID" ParentValue="Id" Embedded="true"
+                                       Title="@ErpTexts.Units" />
+                    }
                     @if (units is not null)
                     {
+                        @if (!canUnits)
+                        {
                         <h2 class="rs-h2">@L.T("الوحدات")</h2>
                         <MudSimpleTable Dense="true" Class="list">
                             <thead><tr><th>@L.T("الوحدة")</th><th class="num">@L.T("المعامل")</th><th>@L.T("الباركود")</th>
@@ -76,6 +84,7 @@ else
                                 }
                             </tbody>
                         </MudSimpleTable>
+                        }
                         <h2 class="rs-h2">@L.T("قوائم الأسعار")</h2>
                         @if (prices!.Count == 0)
                         {
@@ -181,7 +190,7 @@ else
 
     private ClaimsPrincipal? user;
     private string denied = "";
-    private bool loaded, canEdit, canAdd, showCost;
+    private bool loaded, canEdit, canAdd, showCost, canUnits;
     private int? only;
     private ProductHeader? header;
     private Products? record;
@@ -206,6 +215,7 @@ else
         }
         canEdit = (await Permissions.ActionProblemAsync(EmployeeId, ScreenSpecs.Products.Name, ScreenAction.Edit)).Length == 0;
         canAdd = (await Permissions.ActionProblemAsync(EmployeeId, ScreenSpecs.Products.Name, ScreenAction.Add)).Length == 0;
+        canUnits = (await Permissions.OpenProblemAsync(EmployeeId, ScreenSpecs.ProductUnits.Name)).Length == 0;
         var scope = await Permissions.ScopeAsync(EmployeeId);
         showCost = scope.Cost;
         only = scope.Warehouse;

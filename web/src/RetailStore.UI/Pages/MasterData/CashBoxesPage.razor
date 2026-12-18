@@ -1,0 +1,12 @@
+@page "/cash-boxes"
+@attribute [Authorize]
+@inject UiLanguage L
+
+@* The cash boxes (frmCashBoxes, docs/96): the data screen generated from Access; under a saved box its custodians (frmCashBoxUsers,
+   docs/56) as a child table, for who may open that screen, and the way to the treasury. *@
+<ErpDataScreen T="CashBoxes" Spec="ScreenSpecs.CashBoxes">
+    <ExtraRecord Context="box">
+        <div class="rs-row"><MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.AccountBalance" Href="treasury">@L.T("الخزينة")</MudButton></div>
+        <ErpDataScreen T="CashBoxUsers" Spec="ScreenSpecs.CashBoxUsers" ParentField="CashBoxID" ParentValue="box.CashBoxID" Embedded="true" />
+    </ExtraRecord>
+</ErpDataScreen>

@@ -1,0 +1,15 @@
+@page "/banks"
+@attribute [Authorize]
+@inject UiLanguage L
+
+@* The banks (frmBanks, docs/96): the data screen generated from Access, and the buttons of the Access screen as links: the bank
+   transactions, the reconciliation and the statement of its account (120000 + its number). *@
+<ErpDataScreen T="Banks" Spec="ScreenSpecs.Banks">
+    <ExtraRecord Context="bank">
+        <div class="rs-row">
+            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.SwapHoriz" Href="bank-transactions">@L.T("الحركات البنكية")</MudButton>
+            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.FactCheck" Href="bank-reconciliation">@L.T("التسوية البنكية")</MudButton>
+            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.MenuBook" Href="@($"ledger?account={120000 + bank.BankID}")">@L.T("كشف حساب")</MudButton>
+        </div>
+    </ExtraRecord>
+</ErpDataScreen>

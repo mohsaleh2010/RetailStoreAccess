@@ -1,0 +1,112 @@
+@page "/price-lists/{Id:int}"
+@attribute [Authorize]
+@inject DataScreenService Screens
+@inject DataScreenListService Lists
+@inject MasterRecordService Records
+@inject PermissionService Permissions
+@inject ListState State
+@inject UiLanguage L
+
+@* The page of a price list (frmPriceLists, docs/96, docs/89 4.3): its prices (frmPriceListItems as a child table, edited in place
+   with the checks of modPriceLists), the customers given the list, its fields, and the history of its changes. *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T(ErpTexts.PriceLists)</PageTitle>
+    <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
+}
+else if (header is null || record is null)
+{
+    @if (loaded)
+    {
+        <p class="empty">@L.T("السجل غير موجود")</p>
+    }
+}
+else
+{
+    <ErpRecordPage Title="@ErpTexts.PriceList" Number="@Id.ToString()" StatusText="@(header.IsActive ? ErpTexts.Active : ErpTexts.Inactive)"
+                   StatusColor="@(header.IsActive ? Color.Success : Color.Default)" PartyCaption="@ErpTexts.ListName" Party="@header.ListName"
+                   BackHref="price-lists" BackText="@ErpTexts.PriceLists" RouteBase="price-lists/"
+                   PreviousId="nav.Previous" NextId="nav.Next" Position="nav.Position" Count="nav.Count">
+        <Facts>
+            <div><dt>@L.T(ErpTexts.ListDiscount)</dt><dd class="num">@WorkPages.Qty(header.DiscountPercent) %</dd></div>
+            <div><dt>@L.T("الأسعار")</dt><dd class="num">@header.Prices</dd></div>
+            <div><dt>@L.T("العملاء")</dt><dd class="num">@header.Customers</dd></div>
+        </Facts>
+        <Actions>
+            @if (canEdit)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Edit" Href="@($"price-lists?open={Id}")">@L.T("تعديل")</MudButton>
+            }
+        </Actions>
+        <ChildContent>
+            <MudTabs Elevation="0" Rounded="true" ApplyEffectsToContainer="true" TabPanelsClass="rs-tab-panel" KeepPanelsAlive="false">
+                <MudTabPanel Text="@L.T("أسعار القائمة")">
+                    <ErpDataScreen T="PriceListItems" Spec="ScreenSpecs.PriceListItems" ParentField="PriceListID" ParentValue="Id" Embedded="true" />
+                </MudTabPanel>
+                <MudTabPanel Text="@L.T("العملاء")" OnClick="LoadCustomers">
+                    @if (customers is not null)
+                    {
+                        @if (customers.Count == 0)
+                        {
+                            <p class="empty">@L.T("لم تُسند هذه القائمة لأي عميل")</p>
+                        }
+                        else
+                        {
+                            <MudSimpleTable Dense="true" Class="list">
+                                <thead><tr><th>@L.T("العميل")</th><th>@L.T("الجوال")</th><th>@L.T("نشط")</th></tr></thead>
+                                <tbody>
+                                    @foreach (var c in customers)
+                                    {
+                                        <tr><td><a href="@($"customers/{c.CustomerID}")">@c.CustomerName</a></td><td><bdi>@c.Mobile</bdi></td>
+                                            <td>@(c.IsActive ? L.T("نعم") : L.T("لا"))</td></tr>
+                                    }
+                                </tbody>
+                            </MudSimpleTable>
+                        }
+                    }
+                </MudTabPanel>
+                <MudTabPanel Text="@L.T("عام")">
+                    <DataForm T="PriceLists" Spec="ScreenSpecs.PriceLists" Record="record" Lookups="lookups" ReadOnly="true" />
+                </MudTabPanel>
+                <MudTabPanel Text="@L.T("سجل التغييرات")">
+                    <ActivityTimeline Table="PriceLists" Key="Id" />
+                </MudTabPanel>
+            </MudTabs>
+        </ChildContent>
+    </ErpRecordPage>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private ClaimsPrincipal? user;
+    private string denied = "";
+    private bool loaded, canEdit;
+    private PriceListHeader? header;
+    private PriceLists? record;
+    private readonly Dictionary<string, List<LookupItem>> lookups = [];
+    private (int? Previous, int? Next, int Position, int Count) nav;
+    private List<PriceListCustomer>? customers;
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(EmployeeId, ScreenSpecs.PriceLists.Name);
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        canEdit = (await Permissions.ActionProblemAsync(EmployeeId, ScreenSpecs.PriceLists.Name, ScreenAction.Edit)).Length == 0;
+        header = await Records.PriceListAsync(Id, L.English);
+        record = await Screens.LoadAsync(ScreenSpecs.PriceLists, Id);
+        nav = await Lists.NeighboursAsync(ScreenSpecs.PriceLists, State.Get(ScreenSpecs.PriceLists.Route) ?? new ListQuery(), Id);
+        customers = null;
+        loaded = true;
+    }
+
+    private async Task LoadCustomers() => customers = await Records.PriceListCustomersAsync(Id, L.English);
+}

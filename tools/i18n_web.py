@@ -18,6 +18,10 @@ WEB_SRC = os.path.join(ROOT, "web", "src")
 LANGUAGE_NAMES = {"العربية"}           # the link to the Arabic interface is written in Arabic in both languages
 
 WEB_EN = {
+    # the master data of plan 8F-1 (docs/96)
+    'الأسعار': 'Prices',
+    'قائمة أسعار': 'Price list',
+    'لم تُسند هذه القائمة لأي عميل': 'No customer is given this list',
     # the frame of plan 8 (docs/91): the menu, the appearance, the preferences
     'أدخل اسم المستخدم وكلمة المرور': 'Enter your user name and password',
     'إزالة من المفضلة': 'Remove from favourites',

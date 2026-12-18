@@ -57,7 +57,7 @@
                     break;
                 case FieldKind.Lookup:
                     var items = Items(field);
-                    var chosen = items.FirstOrDefault(i => i.Key.ToString() == field.Get(Record)?.ToString());
+                    var chosen = items.FirstOrDefault(i => i.Key.ToString() == DataScreenService.LookupValue(field.Get(Record))?.ToString());
                     if (items.Count > 30)
                     {
                         <MudAutocomplete T="LookupItem" Value="@chosen" ValueChanged="v => Set(field, v?.Key)" Label="@Label(field)"
@@ -141,7 +141,7 @@
     private List<LookupItem> Items(FieldSpec<T> f)
     {
         var all = Lookups.TryGetValue(f.Name, out var list) ? list : [];
-        string? current = f.Get(Record)?.ToString();
+        string? current = DataScreenService.LookupValue(f.Get(Record))?.ToString();     // 0 = none yet (a new row)
         var shown = all.Where(i => i.Active || i.Key.ToString() == current).ToList();
         if (current is not null && shown.All(i => i.Key.ToString() != current))
         {

@@ -12,12 +12,22 @@
 @inject Notifier Notify
 @inject IJSRuntime JS
 
-<PageTitle>@L.T(Title)</PageTitle>
+@if (!Embedded)
+{
+    <PageTitle>@L.T(Title)</PageTitle>
+}
 
-<section class="screen rs-list-page" aria-labelledby="@HeadingId">
+<section class="@(Embedded ? "rs-list-page rs-embedded" : "screen rs-list-page")" aria-labelledby="@HeadingId">
     <header class="screen-head">
         <div>
-            <h1 id="@HeadingId">@L.T(Title)</h1>
+            @if (Embedded)
+            {
+                <h2 class="rs-h2" id="@HeadingId">@L.T(Title)</h2>
+            }
+            else
+            {
+                <h1 id="@HeadingId">@L.T(Title)</h1>
+            }
             @if (Subtitle.Length > 0)
             {
                 <p class="subtitle">@L.T(Subtitle)</p>
@@ -57,7 +67,7 @@
             @if (CanNew)
             {
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="New"
-                           title="@(L.T(NewText) + " (Alt+N)")">@L.T(NewText)</MudButton>
+                           title="@(Embedded ? L.T(NewText) : L.T(NewText) + " (Alt+N)")">@L.T(NewText)</MudButton>
             }
         </div>
     </header>
@@ -306,6 +316,9 @@
     [Parameter] public string Subtitle { get; set; } = "";
     /// <summary>The key of the screen for the saved views and the list left by the user ("" = no views).</summary>
     [Parameter] public string ScreenKey { get; set; } = "";
+    /// <summary>A list inside another page (the rows of a child table in a tab, docs/96): a level-2 heading, no page title and no
+    /// keyboard shortcuts of its own.</summary>
+    [Parameter] public bool Embedded { get; set; }
     [Parameter, EditorRequired] public IReadOnlyList<ListColumn> Columns { get; set; } = [];
     [Parameter] public IReadOnlyList<string> DefaultColumns { get; set; } = [];
     [Parameter] public IReadOnlyList<ListFilter> Filters { get; set; } = [];
@@ -378,6 +391,10 @@
             }
         }
         chips = query.Chips(Filters);
+        if (Embedded)
+        {
+            return;                          // a list inside a record page (a child table, docs/96): the page owns the shortcuts
+        }
         keys = Hub.Register(this, new Dictionary<string, Func<Task>>
         {
             [Shortcuts.New] = () => CanNew ? New() : Task.CompletedTask,

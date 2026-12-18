@@ -153,6 +153,10 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
     public async Task<RecordState> StateAsync<T>(ScreenSpec<T> spec, T e, bool isNew) where T : class, new()
     {
         var locked = new HashSet<string>();
+        if (!isNew && spec.KeyTextOf is not null)
+        {
+            locked.Add(spec.Key);            // a text key is typed once: the rows of other tables point to it (CurrencyRates, documents)
+        }
         if (!isNew && e is Customers or Suppliers)
         {
             await using var db = await factory.CreateDbContextAsync();
@@ -232,6 +236,8 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
             Products p => await ValidateProductAsync(db, p, isNew, confirmed),
             Customers or Suppliers => await ValidatePartnerAsync(db, target, isNew, confirmed),
             Employees emp => await ValidateEmployeeAsync(db, emp, before as Employees, isNew, user),
+            ProductUnits pu => await ValidateProductUnitAsync(db, pu),
+            PriceListItems pli => await ValidatePriceListItemAsync(db, pli),
             _ => null,
         };
         if (own is not null)
@@ -265,7 +271,7 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         if (isNew || changes.Count > 0)
         {
             string label = Audit.Label(spec.Fields.Where(f => f.IsData).Select(f => (f.Name, f.Get(target))));
-            await Audit.WriteAsync(db, user, isNew ? "ADD" : "EDIT", spec.Table, key.ToString(), label, changes);
+            await Audit.WriteAsync(db, user, isNew ? "ADD" : "EDIT", spec.Table, spec.AuditKey(target), label, changes);
         }
         await tx.CommitAsync();
         if (before is Employees { IsActive: true } && target is Employees { IsActive: false })
@@ -285,12 +291,16 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         return copy;
     }
 
+    /// <summary>The value of a look-up field, null for none: a number look-up of a new row holds 0 where Access holds Null (every key of a
+    /// look-up table is 1 or more).</summary>
+    public static object? LookupValue(object? v) => v is int n && n == 0 ? null : v;
+
     /// <summary>modForms.CheckRequired (the sequence field is filled later).</summary>
     private static SaveResult? Required<T>(ScreenSpec<T> spec, T e) where T : class, new()
     {
         foreach (var f in spec.Fields.Where(f => f.Required))
         {
-            if (f.Get(e) is null || f.Get(e) is string s && s.Trim().Length == 0)
+            if (f.Get(e) is null || f.Get(e) is string s && s.Trim().Length == 0 || f.Lookup is not null && LookupValue(f.Get(e)) is null)
             {
                 return SaveResult.Refuse("الحقل «" + f.Label + "» مطلوب.", f.Name);
             }
@@ -323,6 +333,67 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
                 }
             }
         }
+        return null;
+    }
+
+    /// <summary>modProductUnits.ValidateProductUnit (ProductUnitProblem, then an empty barcode is kept as Null).</summary>
+    internal static async Task<SaveResult?> ValidateProductUnitAsync(RetailDbContext db, ProductUnits u)
+    {
+        var p = await db.Products.AsNoTracking().FirstOrDefaultAsync(x => x.ProductID == u.ProductID);
+        if (p is null || u.UnitID == 0)
+        {
+            return SaveResult.Refuse("اختر الصنف والوحدة.", "ProductID");
+        }
+        if (SalesService.IsBaseUnit(p, u.UnitID))
+        {
+            return SaveResult.Refuse("هذه هي الوحدة الصغرى للصنف نفسه (من شاشة المنتجات): اختر وحدة أكبر مثل الكرتونة.", "UnitID");
+        }
+        if (u.UnitFactor <= 0 || u.UnitFactor == 1)
+        {
+            return SaveResult.Refuse("عدد الوحدات الصغرى في الوحدة يجب أن يكون أكبر من صفر وغير 1.", "UnitFactor");
+        }
+        string code = (u.Barcode ?? "").Trim();
+        if (code.Length > 0 && await db.Products.AnyAsync(x => x.Barcode == code || x.ProductCode == code))
+        {
+            return SaveResult.Refuse("الباركود " + code + " مستخدم باركودًا أو كودًا لصنف.", "Barcode");
+        }
+        if (code.Length == 0)
+        {
+            u.Barcode = null;
+        }
+        return null;
+    }
+
+    /// <summary>modPriceLists.ValidatePriceListItem (PriceListItemProblem, then the smallest unit is kept as Null: LineUnitID).</summary>
+    internal static async Task<SaveResult?> ValidatePriceListItemAsync(RetailDbContext db, PriceListItems i)
+    {
+        var p = await db.Products.AsNoTracking().FirstOrDefaultAsync(x => x.ProductID == i.ProductID);
+        if (p is null || i.PriceListID == 0)
+        {
+            return SaveResult.Refuse("اختر القائمة والصنف.", "ProductID");
+        }
+        if (i.UnitPrice <= 0)
+        {
+            return SaveResult.Refuse("السعر يجب أن يكون أكبر من صفر.", "UnitPrice");
+        }
+        if (await SalesService.UnitFactorOfAsync(db, p, i.UnitID) <= 0)
+        {
+            return SaveResult.Refuse("هذه الوحدة ليست من وحدات الصنف. عرّفها من «وحدات الصنف» في شاشة المنتجات.", "UnitID");
+        }
+        if (i.ValidFrom is { } from && i.ValidTo is { } to && to < from)
+        {
+            return SaveResult.Refuse("تاريخ «ساري حتى» قبل «ساري من».", "ValidTo");
+        }
+        int? unit = SalesService.IsBaseUnit(p, i.UnitID) ? null : i.UnitID;
+        DateTime? start = i.ValidFrom?.Date;
+        bool sameStart = await db.PriceListItems.AsNoTracking()
+            .AnyAsync(x => x.PriceListID == i.PriceListID && x.ProductID == i.ProductID && x.UnitID == unit &&
+                           (start == null ? x.ValidFrom == null : x.ValidFrom == start) && x.PriceListItemID != i.PriceListItemID);
+        if (sameStart)
+        {
+            return SaveResult.Refuse("للصنف بهذه الوحدة سعر في القائمة يبدأ في التاريخ نفسه. عدّله بدل إضافة سعر آخر.");
+        }
+        i.UnitID = unit;
         return null;
     }
 
@@ -437,14 +508,17 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         where T : class, new()
     {
         int key = isNew ? 0 : spec.KeyOf(e);
+        string? keyText = isNew ? null : spec.KeyTextOf?.Invoke(e);
         foreach (var name in spec.Unique)
         {
             if (Prop(e, name) is not string v)
             {
                 continue;
             }
-            bool taken = await spec.Query(db).AsNoTracking()
-                .Where(x => EF.Property<string>(x, name) == v && EF.Property<int>(x, spec.Key) != key).AnyAsync();
+            var same = spec.Query(db).AsNoTracking().Where(x => EF.Property<string>(x, name) == v);
+            bool taken = spec.KeyTextOf is not null
+                ? await same.Where(x => keyText == null || EF.Property<string>(x, spec.Key) != keyText).AnyAsync()
+                : await same.Where(x => EF.Property<int>(x, spec.Key) != key).AnyAsync();
             if (taken)
             {
                 return SaveResult.Refuse("القيمة «" + v + "» في حقل «" + (spec.Field(name)?.Label ?? name) +
@@ -573,7 +647,7 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
             var saved = await SaveAsync(spec, e, false, user, confirmed: true);
             if (saved.Status == SaveStatus.Saved)
             {
-                Audit.LogAction(db, user, "DEACTIVATE", spec.Table, key.ToString());
+                Audit.LogAction(db, user, "DEACTIVATE", spec.Table, spec.AuditKey(e));
                 await db.SaveChangesAsync();
                 return saved with { Message = "تم تعطيل السجل" };
             }
@@ -594,7 +668,7 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         }
         var changes = snapshot.Where(s => !Audit.IsEmpty(s.Value))
                               .Select(s => new AuditChange(s.Field, s.Caption, Audit.ValueText(s.Value), "")).ToList();
-        await Audit.WriteAsync(db, user, "DELETE", spec.Table, key.ToString(),
+        await Audit.WriteAsync(db, user, "DELETE", spec.Table, spec.AuditKey(e),
                                Audit.Label(snapshot.Select(s => (s.Field, s.Value))), changes);
         return new SaveResult(SaveStatus.Saved, "تم الحذف", "", key);
     }
