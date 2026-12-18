@@ -11,6 +11,9 @@ public sealed record StockRow(int ProductID, string ProductCode, string? Barcode
                               decimal Quantity, decimal Reserved, decimal MinimumQuantity, decimal? AverageCost, decimal? Value,
                               decimal SellingPrice, bool IsLow);
 
+/// <summary>The cards of the stock page (StockService.StockSummaryAsync).</summary>
+public sealed record StockSummary(int Products, int Low, int Out, decimal? Value);
+
 /// <summary>A line of the item card (ItemCardQuery): the opening line first (MoveID 0), then each move in its order. The cost and
 /// value are null for a user without VIEW_COST (docs/92).</summary>
 public sealed record ItemCardLine(int MoveID, DateTime MovementDate, string MovementType, string? ReferenceNumber, string? WarehouseName,
@@ -71,7 +74,7 @@ public sealed class StockService(IDbContextFactory<RetailDbContext> factory, Per
     /// <summary>The stock of the active stock products in a warehouse (0 = every warehouse: Products.CurrentQuantity), with
     /// a search in the code, barcode or name; lowOnly = at or under the minimum.</summary>
     public async Task<List<StockRow>> StockAsync(int warehouseId, string? search, bool lowOnly, bool english, int take = 500,
-                                                 bool showCost = true)
+                                                 bool showCost = true, bool outOnly = false)
     {
         await using var db = await factory.CreateDbContextAsync();
         string s = (search ?? "").Trim();
@@ -96,7 +99,7 @@ public sealed class StockService(IDbContextFactory<RetailDbContext> factory, Per
         {
             decimal qty = byWarehouse is null ? p.CurrentQuantity : byWarehouse.GetValueOrDefault(p.ProductID);
             bool low = qty <= p.MinimumQuantity;
-            if (lowOnly && !low)
+            if ((lowOnly && !low) || (outOnly && qty > 0))
             {
                 continue;
             }
@@ -112,6 +115,38 @@ public sealed class StockService(IDbContextFactory<RetailDbContext> factory, Per
             }
         }
         return rows;
+    }
+
+    /// <summary>The cards of the stock page (docs/95): the stock products of a warehouse (0 = all) matching the search, those at or
+    /// under their minimum (IsLow), those out of stock (none left) and their value at the average cost (null without VIEW_COST).</summary>
+    public async Task<StockSummary> StockSummaryAsync(int warehouseId, string? search, bool showCost = true)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        string s = (search ?? "").Trim();
+        var q = db.Products.AsNoTracking().Where(p => p.IsActive && p.TrackStock);
+        if (s.Length > 0)
+        {
+            q = q.Where(p => p.ProductName.Contains(s) || (p.ProductNameEn != null && p.ProductNameEn.Contains(s)) || p.ProductCode.Contains(s) ||
+                             (p.Barcode != null && p.Barcode.Contains(s)));
+        }
+        var products = await q.Select(p => new { p.ProductID, p.CurrentQuantity, p.MinimumQuantity, p.AverageCost }).ToListAsync();
+        Dictionary<int, decimal>? byWarehouse = null;
+        bool onlyMain = !await db.InventoryTransactions.AnyAsync(t => t.WarehouseID != RepService.MainWarehouseId);
+        if (warehouseId > 0 && !(warehouseId == RepService.MainWarehouseId && onlyMain))
+        {
+            byWarehouse = await db.InventoryTransactions.AsNoTracking().Where(t => t.WarehouseID == warehouseId)
+                .GroupBy(t => t.ProductID).Select(g => new { g.Key, Qty = g.Sum(t => t.Quantity) }).ToDictionaryAsync(x => x.Key, x => x.Qty);
+        }
+        int low = 0, none = 0;
+        decimal value = 0;
+        foreach (var p in products)
+        {
+            decimal qty = byWarehouse is null ? p.CurrentQuantity : byWarehouse.GetValueOrDefault(p.ProductID);
+            low += qty <= p.MinimumQuantity ? 1 : 0;
+            none += qty <= 0 ? 1 : 0;
+            value += MoneyMath.RoundMoney(qty * p.AverageCost);
+        }
+        return new StockSummary(products.Count, low, none, showCost ? value : null);
     }
 
     /// <summary>The item card of a product (ItemCardQuery): the opening quantity and value before the period, then each move

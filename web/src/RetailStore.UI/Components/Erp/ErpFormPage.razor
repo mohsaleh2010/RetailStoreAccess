@@ -57,7 +57,7 @@
                            Disabled="@busy">@L.T("حفظ وطباعة")</MudButton>
             }
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Save" OnClick="() => Save(FormSave.Save)"
-                       Disabled="@busy" title="@(L.T("حفظ") + " (Ctrl+S)")">@L.T("حفظ")</MudButton>
+                       Disabled="@busy" title="@(L.T(SaveText) + " (Ctrl+S)")">@L.T(SaveText)</MudButton>
         </div>
     </footer>
 </section>
@@ -72,6 +72,8 @@
     [Parameter] public string? Cancel { get; set; }
     [Parameter] public bool CanSaveNew { get; set; } = true;
     [Parameter] public bool CanSavePrint { get; set; }
+    /// <summary>The text of the main button (a draft document: ErpTexts.SaveDraft).</summary>
+    [Parameter] public string SaveText { get; set; } = ErpTexts.Save;
     /// <summary>The save: true when it was saved (the draft then goes and the page may leave).</summary>
     [Parameter, EditorRequired] public Func<FormSave, Task<bool>> OnSave { get; set; } = default!;
     /// <summary>The kind of the draft (ListRules.DraftKinds; "" = no draft) and the document ("new" or its key).</summary>

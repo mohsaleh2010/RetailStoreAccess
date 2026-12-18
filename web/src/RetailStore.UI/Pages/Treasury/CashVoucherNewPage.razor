@@ -1,0 +1,177 @@
+@page "/cash-vouchers/new"
+@attribute [Authorize]
+@using System.Text.Json
+@inject TreasuryService Treasury
+@inject PermissionService Permissions
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* A cash voucher (frmCashVoucher, docs/95) on the form pattern of docs/89 4.4: the type (in / out / transfer), the box with its
+   balance, the item (or the box it goes to), the amount, the party and the description; save, save and print, save and new; the
+   draft. TreasuryService.PostCashVoucherAsync = modCash.PostCashVoucher. *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T("سند نقدية جديد")</PageTitle>
+    <section class="screen"><MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert></section>
+}
+else if (ready)
+{
+    <ErpFormPage @ref="page" Title="سند نقدية جديد" Subtitle="قبض وصرف نقدية من الصناديق، والتحويل بينها" Cancel="cash-vouchers" OnSave="Save"
+                 CanSavePrint="true" DraftKind="CASH_VOUCHER" DraftContent="DraftText" Restore="RestoreDraft">
+        <ChildContent>
+            <section class="rs-form-section" aria-labelledby="cv-type-h">
+                <h2 id="cv-type-h">@L.T("نوع السند")</h2>
+                <MudToggleGroup T="string" Value="voucherType" ValueChanged="TypeChanged" SelectionMode="SelectionMode.SingleSelection"
+                                Color="Color.Primary" Outlined="true" Size="Size.Small">
+                    @foreach (var t in new[] { "IN", "OUT", "TRANSFER" })
+                    {
+                        <MudToggleItem Value="@t" Text="@L.T(WorkPages.VoucherTypeName(t))" />
+                    }
+                </MudToggleGroup>
+            </section>
+            <section class="rs-form-section" aria-labelledby="cv-box-h">
+                <h2 id="cv-box-h">@L.T("الصندوق")</h2>
+                <div class="rs-form-grid">
+                    <MudSelect T="int" Value="boxId" ValueChanged="v => { boxId = v; Changed(); }" Label="@(L.T("الصندوق") + " *")"
+                               Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var b in boxes)
+                        {
+                            <MudSelectItem Value="@b.Id">@b.Name (@WorkPages.Money(b.Balance))</MudSelectItem>
+                        }
+                    </MudSelect>
+                    @if (voucherType == "TRANSFER")
+                    {
+                        <MudSelect T="int" Value="toBoxId" ValueChanged="v => { toBoxId = v; Changed(); }" Label="@(L.T("إلى الصندوق") + " *")"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense">
+                            @foreach (var b in boxes.Where(b => b.Id != boxId))
+                            {
+                                <MudSelectItem Value="@b.Id">@b.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    }
+                    else
+                    {
+                        <MudSelect T="string" Value="category" ValueChanged="v => { category = v; Changed(); }" Label="@(L.T("البند") + " *")"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense">
+                            @foreach (var c in voucherType == "IN" ? WorkPages.CashInCategories : WorkPages.CashOutCategories)
+                            {
+                                <MudSelectItem Value="@c.Key">@L.T(c.Name)</MudSelectItem>
+                            }
+                        </MudSelect>
+                        @if (voucherType == "OUT" && category == "EXPENSE")
+                        {
+                            <MudSelect T="int" Value="expenseTypeId" ValueChanged="v => { expenseTypeId = v; Changed(); }" Label="@(L.T("نوع المصروف") + " *")"
+                                       Variant="Variant.Outlined" Margin="Margin.Dense">
+                                @foreach (var t in expenseTypes)
+                                {
+                                    <MudSelectItem Value="@t.Id">@t.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        }
+                    }
+                </div>
+            </section>
+            <section class="rs-form-section" aria-labelledby="cv-amount-h">
+                <h2 id="cv-amount-h">@L.T("المبلغ")</h2>
+                <div class="rs-form-grid">
+                    <MudNumericField T="decimal" Value="amount" ValueChanged="v => { amount = v; Changed(); }" Label="@(L.T("المبلغ") + " *")"
+                                     Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" HideSpinButtons="true" Format="0.00" />
+                    @if (voucherType != "TRANSFER")
+                    {
+                        <MudTextField T="string" Value="party" ValueChanged="v => { party = v; Changed(); }" Label="@L.T("الجهة")" MaxLength="100"
+                                      Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    }
+                    <MudTextField T="string" Value="description" ValueChanged="v => { description = v; Changed(); }" Label="@L.T("البيان")" MaxLength="255"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-span-2" />
+                </div>
+            </section>
+        </ChildContent>
+        <Totals>
+            <span>@L.T("المبلغ")</span> <strong class="num">@WorkPages.Money(amount)</strong>
+        </Totals>
+    </ErpFormPage>
+}
+
+@code {
+    private sealed record Draft(string Type, int Box, int ToBox, string Category, int Expense, decimal Amount, string Party, string Description);
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    /// <summary>The type chosen from the list (IN, OUT, TRANSFER).</summary>
+    [SupplyParameterFromQuery(Name = "type")] public string? TypeParam { get; set; }
+    private ClaimsPrincipal? user;
+    private ErpFormPage? page;
+    private bool ready;
+    private string denied = "", voucherType = "IN", category = "OTHER", party = "", description = "";
+    private int boxId, toBoxId, expenseTypeId;
+    private decimal amount;
+    private List<(int Id, string Name, decimal Balance)> boxes = [];
+    private List<(int Id, string Name)> expenseTypes = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmCashVoucher");
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        boxes = await Treasury.BoxesAsync(L.English);
+        expenseTypes = await Treasury.ExpenseTypesAsync(L.English);
+        boxId = await Treasury.UserBoxAsync(UserInfo.EmployeeId(user));
+        if (TypeParam is "IN" or "OUT" or "TRANSFER")
+        {
+            TypeChanged(TypeParam);
+        }
+        ready = true;
+    }
+
+    private void Changed() => page?.MarkDirty();
+
+    private void TypeChanged(string t)
+    {
+        voucherType = t;
+        category = t == "OUT" ? "EXPENSE" : "OTHER";
+        Changed();
+    }
+
+    private string DraftText() => JsonSerializer.Serialize(new Draft(voucherType, boxId, toBoxId, category, expenseTypeId, amount, party, description));
+
+    private Task RestoreDraft(string content)
+    {
+        if (JsonSerializer.Deserialize<Draft>(content) is { } d)
+        {
+            (voucherType, boxId, toBoxId, category, expenseTypeId, amount) = (d.Type ?? "IN", d.Box, d.ToBox, d.Category ?? "OTHER", d.Expense, d.Amount);
+            (party, description) = (d.Party ?? "", d.Description ?? "");
+        }
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task<bool> Save(FormSave how)
+    {
+        var req = new CashVoucherRequest(voucherType, boxId, toBoxId == 0 ? null : toBoxId, voucherType == "TRANSFER" ? null : category, amount,
+                                         voucherType == "TRANSFER" || party.Length == 0 ? null : party, description.Length == 0 ? null : description,
+                                         expenseTypeId == 0 ? null : expenseTypeId);
+        var r = await Treasury.PostCashVoucherAsync(UserInfo.Acting(user), req);
+        if (r.Status != SaveStatus.Saved)
+        {
+            Notify.Error(r.Message);
+            return false;
+        }
+        Notify.Success(WorkPages.VoucherSaved + r.Number);
+        page?.MarkClean();
+        if (how == FormSave.SaveNew)
+        {
+            amount = 0;
+            party = description = "";
+            boxes = await Treasury.BoxesAsync(L.English);
+        }
+        else
+        {
+            Nav.NavigateTo($"cash-vouchers/{r.Id}" + (how == FormSave.SavePrint ? "?print=1" : ""));
+        }
+        return true;
+    }
+}

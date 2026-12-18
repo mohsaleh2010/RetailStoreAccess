@@ -357,6 +357,31 @@ a.tile strong { font-size: 16px; font-weight: 600; color: var(--brand); }
                border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--overlay-shadow); }
 .rs-form-totals { display: flex; gap: var(--s-4); flex-wrap: wrap; font-variant-numeric: tabular-nums; }
 .rs-draft-state { font-size: 13px; }
+.rs-form-section { display: grid; gap: var(--s-3); }
+.rs-form-section + .rs-form-section { border-block-start: 1px solid var(--border); padding-block-start: var(--s-4); }
+.rs-form-section > h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.rs-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s-2) var(--s-4); align-items: start; }
+.rs-form-grid .rs-span-2 { grid-column: 1 / -1; }
+.rs-form-fact { display: grid; gap: 2px; align-content: center; padding: var(--s-2) var(--s-3); background: var(--surface-2);
+                border-radius: var(--r-md); }
+.rs-form-fact span { color: var(--text-2); font-size: 13px; }
+
+/* hubs and query pages (docs/95): cards of balances, shortcuts, the tools of a report */
+.rs-hub { display: grid; gap: var(--s-4); }
+.rs-hub-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s-4); display: grid; gap: var(--s-3); }
+.rs-hub-section > header { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.rs-hub-section h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.rs-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s-3); }
+.rs-card { display: grid; gap: 2px; text-align: start; padding: var(--s-3) var(--s-4); background: var(--surface); color: var(--text); font: inherit;
+           border: 1px solid var(--border); border-radius: var(--r-lg); cursor: pointer; min-height: 44px; }
+.rs-card:hover { border-color: var(--brand-line); }
+.rs-card.active { border-color: var(--brand); background: var(--brand-soft); }
+.rs-card.inactive { opacity: .7; }
+.rs-card strong { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rs-card span { color: var(--text-2); font-size: 13px; }
+.rs-page-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-block-end: var(--s-3); }
+.rs-negative { color: var(--error); }
+.rs-steps-body { display: grid; gap: var(--s-3); padding-block: var(--s-3); }
 
 /* line editor (docs/89 4.4) */
 .rs-lines { display: grid; gap: var(--s-2); }

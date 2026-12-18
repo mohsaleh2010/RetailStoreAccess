@@ -1,0 +1,183 @@
+@page "/bank-transactions/new"
+@attribute [Authorize]
+@using System.Text.Json
+@inject TreasuryService Treasury
+@inject PermissionService Permissions
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* A bank transaction (frmBankTx, docs/95) on the form pattern of docs/89 4.4: the type, the date and the bank, then what the type
+   needs (the box, the other bank, the counter account), the amount, the fee and its VAT, the reference and the description; the
+   draft. TreasuryService.PostBankTxAsync = modBank (BankTxProblem, then SyncJournal). The bank balances are on /treasury. *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T("حركة بنكية جديدة")</PageTitle>
+    <section class="screen"><MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert></section>
+}
+else if (ready)
+{
+    <ErpFormPage @ref="page" Title="حركة بنكية جديدة" Subtitle="الإيداع والسحب والتحويل وتسوية مدى" Cancel="bank-transactions" OnSave="Save"
+                 CanSavePrint="true" DraftKind="BANK_TX" DraftContent="DraftText" Restore="RestoreDraft">
+        <ChildContent>
+            <section class="rs-form-section" aria-labelledby="bt-head">
+                <h2 id="bt-head">@L.T("الحركة")</h2>
+                <div class="rs-form-grid">
+                    <MudSelect T="string" Value="txType" ValueChanged="v => { txType = v; Changed(); }" Label="@(L.T("نوع الحركة") + " *")"
+                               Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var t in TreasuryService.BankTxTypes)
+                        {
+                            <MudSelectItem Value="@t">@L.T(TreasuryService.BankTxTypeName(t))</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudDatePicker Date="txDate" DateChanged="d => { txDate = d ?? DateTime.Today; Changed(); }" Label="@(L.T("التاريخ") + " *")"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense" DateFormat="yyyy-MM-dd" />
+                    <MudSelect T="int" Value="bankId" ValueChanged="v => { bankId = v; Changed(); }" Label="@(L.T("البنك") + " *")"
+                               Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var b in bankChoices)
+                        {
+                            <MudSelectItem Value="@b.Id">@b.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                    @if (txType is "DEPOSIT" or "WITHDRAW")
+                    {
+                        <MudSelect T="int" Value="boxId" ValueChanged="v => { boxId = v; Changed(); }" Label="@(L.T("الصندوق") + " *")"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense">
+                            @foreach (var b in boxes)
+                            {
+                                <MudSelectItem Value="@b.Id">@b.Name (@WorkPages.Money(b.Balance))</MudSelectItem>
+                            }
+                        </MudSelect>
+                    }
+                    else if (txType == "TRANSFER")
+                    {
+                        <MudSelect T="int" Value="toBankId" ValueChanged="v => { toBankId = v; Changed(); }" Label="@(L.T("إلى البنك") + " *")"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense">
+                            @foreach (var b in bankChoices.Where(b => b.Id != bankId))
+                            {
+                                <MudSelectItem Value="@b.Id">@b.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    }
+                    else if (txType is "OTHER_IN" or "OTHER_OUT")
+                    {
+                        <MudSelect T="int" Value="counterAccount" ValueChanged="v => { counterAccount = v; Changed(); }" Label="@(L.T("الحساب المقابل") + " *")"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense">
+                            @foreach (var a in accounts)
+                            {
+                                <MudSelectItem Value="@a.Code">@a.Code @a.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    }
+                </div>
+            </section>
+            <section class="rs-form-section" aria-labelledby="bt-amount-h">
+                <h2 id="bt-amount-h">@L.T("المبلغ")</h2>
+                <div class="rs-form-grid">
+                    <MudNumericField T="decimal" Value="amount" ValueChanged="v => { amount = v; Changed(); }" Label="@(L.T("المبلغ") + " *")"
+                                     Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" HideSpinButtons="true" Format="0.00" />
+                    @if (txType == "SETTLEMENT")
+                    {
+                        <MudNumericField T="decimal" Value="fee" ValueChanged="v => { fee = v; Changed(); }" Label="@L.T("العمولة")"
+                                         Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" HideSpinButtons="true" Format="0.00" />
+                    }
+                    @if (txType is "SETTLEMENT" or "OTHER_OUT")
+                    {
+                        <MudNumericField T="decimal" Value="feeVat" ValueChanged="v => { feeVat = v; Changed(); }" Label="@L.T("ضريبة المدخلات")"
+                                         Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" HideSpinButtons="true" Format="0.00" />
+                    }
+                    <MudTextField T="string" Value="reference" ValueChanged="v => { reference = v; Changed(); }" Label="@L.T("المرجع")" MaxLength="40"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    <MudTextField T="string" Value="description" ValueChanged="v => { description = v; Changed(); }" Label="@L.T("البيان")" MaxLength="255"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-span-2" />
+                </div>
+            </section>
+        </ChildContent>
+        <Totals>
+            <span>@L.T("المبلغ")</span> <strong class="num">@WorkPages.Money(amount)</strong>
+        </Totals>
+    </ErpFormPage>
+}
+
+@code {
+    private sealed record Draft(string Type, DateTime Date, int Bank, int ToBank, int Box, int Account, decimal Amount, decimal Fee, decimal Vat,
+                                string Reference, string Description);
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private ErpFormPage? page;
+    private bool ready;
+    private string denied = "", txType = "DEPOSIT", reference = "", description = "";
+    private int bankId, toBankId, boxId, counterAccount;
+    private decimal amount, fee, feeVat;
+    private DateTime? txDate = DateTime.Today;
+    private List<(int Id, string Name)> bankChoices = [];
+    private List<(int Id, string Name, decimal Balance)> boxes = [];
+    private List<(int Code, string Name)> accounts = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmBankTx");
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        bankChoices = await Treasury.BanksAsync(L.English);
+        boxes = await Treasury.BoxesAsync(L.English);
+        accounts = await Treasury.CounterAccountsAsync(L.English);
+        boxId = await Treasury.UserBoxAsync(UserInfo.EmployeeId(user));
+        ready = true;
+    }
+
+    private void Changed() => page?.MarkDirty();
+
+    private string DraftText() => JsonSerializer.Serialize(new Draft(txType, txDate ?? DateTime.Today, bankId, toBankId, boxId, counterAccount, amount, fee,
+                                                                      feeVat, reference, description));
+
+    private Task RestoreDraft(string content)
+    {
+        if (JsonSerializer.Deserialize<Draft>(content) is { } d)
+        {
+            (txType, txDate, bankId, toBankId, boxId, counterAccount) = (d.Type ?? "DEPOSIT", d.Date, d.Bank, d.ToBank, d.Box, d.Account);
+            (amount, fee, feeVat, reference, description) = (d.Amount, d.Fee, d.Vat, d.Reference ?? "", d.Description ?? "");
+        }
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task<bool> Save(FormSave how)
+    {
+        var req = new BankTxRequest(txType, txDate, bankId, toBankId == 0 ? null : toBankId, boxId == 0 ? null : boxId,
+                                    counterAccount == 0 ? null : counterAccount, amount, fee, feeVat,
+                                    reference.Length == 0 ? null : reference, description.Length == 0 ? null : description);
+        var r = await Treasury.PostBankTxAsync(UserInfo.Acting(user), req);
+        if (r.Status != SaveStatus.Saved)
+        {
+            Notify.Error(r.Message);
+            return false;
+        }
+        // Saved; a message here is the journal that could not be updated (the transaction stays).
+        if (r.Message.Length > 0)
+        {
+            Notify.Error(r.Message);
+        }
+        else
+        {
+            Notify.Success(WorkPages.BankTxSaved + r.Number);
+        }
+        page?.MarkClean();
+        if (how == FormSave.SaveNew)
+        {
+            amount = fee = feeVat = 0;
+            reference = description = "";
+            boxes = await Treasury.BoxesAsync(L.English);
+        }
+        else
+        {
+            Nav.NavigateTo($"bank-transactions/{r.Id}" + (how == FormSave.SavePrint ? "?print=1" : ""));
+        }
+        return true;
+    }
+}

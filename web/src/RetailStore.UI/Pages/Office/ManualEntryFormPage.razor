@@ -1,0 +1,245 @@
+@page "/manual-entries/new"
+@page "/manual-entries/{Id:int}/edit"
+@attribute [Authorize]
+@using System.Text.Json
+@inject ManualEntryService Manual
+@inject PermissionService Permissions
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* A manual journal entry (frmManualEntry, docs/95) on the form pattern of docs/89 4.4: the date, the reference and the
+   description, then a line per account on the debit or the credit side (one side per line: ManualLineChanged) with its cost
+   centre, the totals and the difference in the bar; new (/manual-entries/new), a reversal of an entry (?reverse=ID:
+   ReverseManualEntry, to review before saving) or an entry changed (/manual-entries/{id}/edit, refused in a closed period).
+   ManualEntryService = modManualEntry, then SyncJournal. *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T(Title)</PageTitle>
+    <section class="screen"><MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert></section>
+}
+else if (ready)
+{
+    <ErpFormPage @ref="page" Title="@Title" Subtitle="@Subtitle" Cancel="@(Id is { } i ? $"manual-entries/{i}" : "manual-entries")" OnSave="Save"
+                 CanSaveNew="@(Id is null)" DraftKind="@(Id is null ? "MANUAL_ENTRY" : "")" DraftContent="DraftText" Restore="RestoreDraft">
+        <ChildContent>
+            @if (status.Length > 0)
+            {
+                <MudAlert Severity="Severity.Info" Dense="true" Class="message">@L.T(status)</MudAlert>
+            }
+            <section class="rs-form-section" aria-labelledby="me-head">
+                <h2 id="me-head">@L.T("بيانات القيد")</h2>
+                <div class="rs-form-grid">
+                    <MudDatePicker Date="entryDate" DateChanged="d => { entryDate = d; Changed(); }" Label="@(L.T("التاريخ") + " *")"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense" DateFormat="yyyy-MM-dd" ReadOnly="@readOnly" />
+                    <MudTextField T="string" Value="reference" ValueChanged="v => { reference = v; Changed(); }" Label="@L.T("المرجع")" MaxLength="50"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" ReadOnly="@readOnly" />
+                    <MudTextField T="string" Value="description" ValueChanged="v => { description = v; Changed(); }" Label="@(L.T("البيان") + " *")"
+                                  MaxLength="255" Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-span-2" ReadOnly="@readOnly" />
+                </div>
+            </section>
+            <section class="rs-form-section" aria-labelledby="me-lines">
+                <h2 id="me-lines">@L.T("الأسطر")</h2>
+                <MudSimpleTable Hover="true" Dense="true" Class="list">
+                    <thead><tr><th>@L.T("الحساب")</th><th>@L.T("مدين")</th><th>@L.T("دائن")</th><th>@L.T("البيان")</th><th>@L.T("مركز التكلفة")</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var l in lines)
+                        {
+                            <tr>
+                                <td data-label="@L.T("الحساب")">
+                                    <select aria-label="@L.T("الحساب")" @bind="l.Account" @bind:after="Changed" disabled="@readOnly">
+                                        <option value="0"></option>
+                                        @foreach (var a in accounts)
+                                        {
+                                            <option value="@a.Code">@a.Code @a.Name</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td data-label="@L.T("مدين")"><input type="number" step="any" min="0" aria-label="@L.T("مدين")" value="@l.Debit" disabled="@readOnly"
+                                                                    @onchange="e => SetSide(l, e.Value, true)" /></td>
+                                <td data-label="@L.T("دائن")"><input type="number" step="any" min="0" aria-label="@L.T("دائن")" value="@l.Credit" disabled="@readOnly"
+                                                                   @onchange="e => SetSide(l, e.Value, false)" /></td>
+                                <td data-label="@L.T("البيان")"><input type="text" maxlength="150" aria-label="@L.T("البيان")" @bind="l.Text" @bind:after="Changed" disabled="@readOnly" /></td>
+                                <td data-label="@L.T("مركز التكلفة")">
+                                    <select aria-label="@L.T("مركز التكلفة")" @bind="l.Center" @bind:after="Changed" disabled="@readOnly">
+                                        <option value="0"></option>
+                                        @foreach (var c in centers)
+                                        {
+                                            <option value="@c.Id">@c.Name</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    @if (!readOnly)
+                                    {
+                                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" aria-label="@L.T("حذف")"
+                                                       OnClick="() => { lines.Remove(l); Changed(); }" />
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+                @if (!readOnly)
+                {
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Add" OnClick="() => { lines.Add(new Row()); Changed(); }">@L.T("سطر جديد")</MudButton>
+                }
+            </section>
+        </ChildContent>
+        <Totals>
+            <span>@L.T(ManualEntryService.TotalsText(Inputs()))</span>
+        </Totals>
+    </ErpFormPage>
+}
+
+@code {
+    private sealed class Row
+    {
+        public int Account { get; set; }
+        public decimal Debit { get; set; }
+        public decimal Credit { get; set; }
+        public string? Text { get; set; }
+        public int Center { get; set; }
+    }
+
+    private sealed record Draft(DateTime? Date, string Description, string Reference, int? ReversalOf, string? Currency, decimal Rate, List<Row> Lines);
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    /// <summary>The entry changed (/manual-entries/{id}/edit).</summary>
+    [Parameter] public int? Id { get; set; }
+    /// <summary>The entry reversed (?reverse=ID from its record page).</summary>
+    [SupplyParameterFromQuery(Name = "reverse")] public int? ReverseParam { get; set; }
+    private ClaimsPrincipal? user;
+    private ErpFormPage? page;
+    private bool ready, readOnly;
+    private string denied = "", status = "", description = "", reference = "", number = "";
+    private int? reversalOf;
+    private string? currency;
+    private decimal rate = 1;
+    private DateTime? entryDate = DateTime.Today;
+    private List<Row> lines = [new Row(), new Row()];
+    private List<(int Code, string Name)> accounts = [];
+    private List<(int Id, string Name)> centers = [];
+
+    private string Title => Id is null ? (ReverseParam is null ? "قيد جديد" : "قيد عكسي") : "تعديل قيد";
+    private string Subtitle => number.Length > 0 ? number : "قيد يومية يدوي بأسطره المدينة والدائنة، وتعديله وحذفه وعكسه";
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), ManualEntryService.Form);
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        accounts = await Manual.AccountsAsync(L.English);
+        centers = await Manual.CostCentersAsync(L.English);
+        status = "اكتب التاريخ والبيان، ثم سطرًا لكل حساب: المبلغ في المدين أو في الدائن.";
+        if (Id is { } id)
+        {
+            var v = await Manual.EntryAsync(id);
+            if (v is null)
+            {
+                denied = ManualEntryService.NotFound;
+                return;
+            }
+            Show(v.EntryNumber, v.EntryDate, v.Description, v.Reference, v.ReversalOfID, v.CurrencyCode, v.ExchangeRate, v.Lines);
+            readOnly = v.InClosedPeriod;
+            status = v.InClosedPeriod ? "قيد في فترة مقفلة: للعرض فقط. يمكن عمل قيد عكسي بتاريخ مفتوح."
+                                      : "قيد محفوظ: عدّل ثم احفظ، فيتحدث قيده في اليومية بنفس رقمه.";
+        }
+        else if (ReverseParam is { } rid && await Manual.EntryAsync(rid) is { } v)
+        {
+            // ReverseManualEntry: a new entry with debit and credit swapped, dated today, to review before saving.
+            var r = ManualEntryService.Reversal(v, DateTime.Today);
+            Show("", r.EntryDate, r.Description, r.Reference, r.ReversalOfID, r.CurrencyCode, r.ExchangeRate, r.Lines);
+            status = L.T("قيد عكسي جديد للقيد ") + v.EntryNumber + L.T(": راجع التاريخ والأسطر ثم اضغط «حفظ القيد».");
+        }
+        ready = true;
+    }
+
+    private void Show(string no, DateTime? d, string? desc, string? refText, int? reversal, string? code, decimal fx, IEnumerable<ManualLineInput> input)
+    {
+        (number, entryDate, description, reference, reversalOf, currency, rate) = (no, d, desc ?? "", refText ?? "", reversal, code, fx);
+        lines = input.Select(l => new Row { Account = l.AccountCode ?? 0, Debit = l.Debit, Credit = l.Credit, Text = l.LineText, Center = l.CostCenterID ?? 0 }).ToList();
+    }
+
+    private List<ManualLineInput> Inputs() =>
+        lines.Select(l => new ManualLineInput(l.Account == 0 ? null : l.Account, l.Debit, l.Credit, l.Text, l.Center == 0 ? null : l.Center)).ToList();
+
+    private void Changed() => page?.MarkDirty();
+
+    /// <summary>ManualLineChanged: one side per line, an amount on one side clears the other.</summary>
+    private void SetSide(Row l, object? value, bool debit)
+    {
+        decimal.TryParse(Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture), System.Globalization.NumberStyles.Number,
+                         System.Globalization.CultureInfo.InvariantCulture, out var v);
+        if (debit)
+        {
+            l.Debit = v;
+            if (v != 0)
+            {
+                l.Credit = 0;
+            }
+        }
+        else
+        {
+            l.Credit = v;
+            if (v != 0)
+            {
+                l.Debit = 0;
+            }
+        }
+        Changed();
+    }
+
+    private string DraftText() => JsonSerializer.Serialize(new Draft(entryDate, description, reference, reversalOf, currency, rate, lines));
+
+    private Task RestoreDraft(string content)
+    {
+        if (JsonSerializer.Deserialize<Draft>(content) is { } d)
+        {
+            (entryDate, description, reference, reversalOf, currency, rate) = (d.Date, d.Description ?? "", d.Reference ?? "", d.ReversalOf, d.Currency, d.Rate);
+            lines = d.Lines ?? [];
+        }
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task<bool> Save(FormSave how)
+    {
+        if (readOnly)
+        {
+            Notify.Error(status);
+            return false;
+        }
+        var r = await Manual.SaveAsync(UserInfo.Acting(user),
+            new ManualEntryRequest(Id ?? 0, entryDate, description, reference.Length == 0 ? null : reference, reversalOf, Inputs(), currency, rate));
+        if (r.Status != SaveStatus.Saved)
+        {
+            Notify.Error(r.Message);
+            return false;
+        }
+        // Saved; a message here is the journal that could not be updated (the entry stays).
+        if (r.Message.Length > 0)
+        {
+            Notify.Error(r.Message);
+        }
+        else
+        {
+            Notify.Success(WorkPages.ManualSaved + r.Number + ".");
+        }
+        page?.MarkClean();
+        if (how == FormSave.SaveNew)
+        {
+            (number, description, reference, reversalOf, currency, rate) = ("", "", "", null, null, 1);
+            lines = [new Row(), new Row()];
+        }
+        else
+        {
+            Nav.NavigateTo($"manual-entries/{r.Id}");
+        }
+        return true;
+    }
+}

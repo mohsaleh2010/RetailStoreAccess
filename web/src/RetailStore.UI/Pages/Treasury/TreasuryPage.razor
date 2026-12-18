@@ -2,7 +2,12 @@
 @attribute [Authorize]
 @inject TreasuryService Treasury
 @inject PermissionService Permissions
+@inject Notifier Notify
 @inject UiLanguage L
+
+@* The treasury hub (frmTreasury, docs/95): a card per cash box with its balance (the total above), a card per bank when the user
+   may open the bank transactions, the shortcuts to the documents of the treasury, the transfers waiting to be received (received
+   or cancelled here, their list on /cash-transfers) and the statement of the box chosen (CashStatementQuery). *@
 
 <PageTitle>@L.T("الخزينة")</PageTitle>
 
@@ -20,142 +25,176 @@
     }
     else
     {
-        <div class="stack">
-            <div class="list-pane">
-                <MudSimpleTable Hover="true" Class="list">
-                    <thead>
-                        <tr>
-                            <th>@L.T("الصندوق")</th>
-                            <th>@L.T("النوع")</th>
-                            <th>@L.T("الداخل")</th>
-                            <th>@L.T("الخارج")</th>
-                            <th>@L.T("الرصيد")</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var b in boxes)
-                        {
-                            <tr tabindex="0" class="@(b.IsActive ? "" : "inactive") @(b.CashBoxID == boxId ? "selected" : "")" @onclick="() => Pick(b.CashBoxID)"
-                                @onkeydown="e => Key(e, b.CashBoxID)">
-                                <td data-label="@L.T("الصندوق")">@b.BoxName</td>
-                                <td data-label="@L.T("النوع")">@b.BoxTypeName</td>
-                                <td data-label="@L.T("الداخل")">@WorkPages.Money(b.TotalIn)</td>
-                                <td data-label="@L.T("الخارج")">@WorkPages.Money(b.TotalOut)</td>
-                                <td data-label="@L.T("الرصيد")">@WorkPages.Money(b.Balance)</td>
-                            </tr>
-                        }
-                    </tbody>
-                </MudSimpleTable>
-                <p class="hint">@L.T("إجمالي النقدية"): @WorkPages.Money(boxes.Sum(b => b.Balance))</p>
+        <div class="rs-hub">
+            <nav class="rs-row" aria-label="@L.T("اختصارات")">
+                @foreach (var s in shortcuts.Where(s => s.Allowed))
+                {
+                    <MudButton Variant="@(s.Main ? Variant.Filled : Variant.Outlined)" Color="@(s.Main ? Color.Primary : Color.Default)"
+                               StartIcon="@s.Icon" Href="@s.Href">@L.T(s.Text)</MudButton>
+                }
+            </nav>
 
-                <h2>@L.T("تحويلات بانتظار الاستلام")</h2>
+            <section class="rs-hub-section" aria-labelledby="tr-boxes">
+                <header>
+                    <h2 id="tr-boxes">@L.T("الصناديق")</h2>
+                    <span>@L.T("إجمالي النقدية"): <strong class="num">@WorkPages.Money(boxes.Sum(b => b.Balance))</strong></span>
+                </header>
+                <div class="rs-cards" role="list">
+                    @foreach (var b in boxes)
+                    {
+                        <button type="button" role="listitem" class="rs-card @(b.CashBoxID == boxId ? "active" : "") @(b.IsActive ? "" : "inactive")"
+                                aria-pressed="@(b.CashBoxID == boxId ? "true" : "false")" @onclick="() => Pick(b.CashBoxID)">
+                            <span>@b.BoxName · @b.BoxTypeName</span>
+                            <strong class="@(b.Balance < 0 ? "rs-negative" : "")">@WorkPages.Money(b.Balance)</strong>
+                            <span>@L.T("الداخل") <span class="num">@WorkPages.Money(b.TotalIn)</span> · @L.T("الخارج") <span class="num">@WorkPages.Money(b.TotalOut)</span></span>
+                        </button>
+                    }
+                </div>
+            </section>
+
+            @if (canBank)
+            {
+                <section class="rs-hub-section" aria-labelledby="tr-banks">
+                    <header>
+                        <h2 id="tr-banks">@L.T("البنوك")</h2>
+                        <span>@L.T("الرصيد من القيود: يتحدث بعد تحديث القيود.")</span>
+                    </header>
+                    <div class="rs-cards" role="list">
+                        @foreach (var b in banks)
+                        {
+                            <a role="listitem" class="rs-card @(b.IsActive ? "" : "inactive")" href="bank-transactions">
+                                <span>@b.BankName @(b.AccountNo is { Length: > 0 } no ? "· " + no : "")</span>
+                                <strong class="@(b.Balance < 0 ? "rs-negative" : "")">@WorkPages.Money(b.Balance)</strong>
+                                <span>@L.T("آخر حركة") <span class="num">@b.LastItemDate?.ToString("yyyy-MM-dd")</span></span>
+                            </a>
+                        }
+                    </div>
+                </section>
+            }
+
+            <section class="rs-hub-section" aria-labelledby="tr-pending">
+                <header>
+                    <h2 id="tr-pending">@L.T("تحويلات بانتظار الاستلام") <span class="rs-count">@pending.Count</span></h2>
+                    <MudButton Variant="Variant.Text" Href="cash-transfers">@L.T("كل التحويلات")</MudButton>
+                </header>
                 @if (pending.Count == 0)
                 {
-                    <p class="empty">@L.T("لا توجد سجلات")</p>
+                    <p class="rs-muted">@L.T("لا توجد سجلات")</p>
                 }
                 else
                 {
-                    <MudSimpleTable Hover="true" Class="list">
+                    <MudSimpleTable Hover="true" Dense="true" Class="list">
                         <thead>
-                            <tr>
-                                <th>@L.T("رقم السند")</th>
-                                <th>@L.T("التاريخ")</th>
-                                <th>@L.T("من")</th>
-                                <th>@L.T("إلى")</th>
-                                <th>@L.T("المبلغ")</th>
-                                <th></th>
-                            </tr>
+                            <tr><th>@L.T("رقم السند")</th><th>@L.T("التاريخ")</th><th>@L.T("من")</th><th>@L.T("إلى")</th><th class="num">@L.T("المبلغ")</th><th></th></tr>
                         </thead>
                         <tbody>
                             @foreach (var v in pending)
                             {
                                 <tr>
-                                    <td data-label="@L.T("رقم السند")">@v.VoucherNumber</td>
-                                    <td data-label="@L.T("التاريخ")">@v.VoucherDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td data-label="@L.T("رقم السند")"><a href="cash-vouchers/@v.CashVoucherID">@v.VoucherNumber</a></td>
+                                    <td data-label="@L.T("التاريخ")" class="num">@v.VoucherDate.ToString("yyyy-MM-dd HH:mm")</td>
                                     <td data-label="@L.T("من")">@v.BoxName</td>
                                     <td data-label="@L.T("إلى")">@v.ToBoxName</td>
-                                    <td data-label="@L.T("المبلغ")">@WorkPages.Money(v.Amount)</td>
+                                    <td data-label="@L.T("المبلغ")" class="num">@WorkPages.Money(v.Amount)</td>
                                     <td class="actions">
-                                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@busy" OnClick="() => Receive(v.CashVoucherID)">@L.T("تأكيد الاستلام")</MudButton>
-                                        <MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="() => Cancel(v.CashVoucherID)">@L.T("إلغاء التحويل")</MudButton>
+                                        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" Disabled="@busy" OnClick="() => Receive(v.CashVoucherID)">@L.T("تأكيد الاستلام")</MudButton>
+                                        <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@busy" OnClick="() => Cancel(v)">@L.T("إلغاء التحويل")</MudButton>
                                     </td>
                                 </tr>
                             }
                         </tbody>
                     </MudSimpleTable>
                 }
-            </div>
+            </section>
 
-            <div class="form-pane">
-                <h2>@L.T("حركة الصندوق") @boxName</h2>
-                <form class="list-tools" @onsubmit="LoadStatement" @onsubmit:preventDefault>
-                    <label class="check">@L.T("من") <input type="date" @bind="from" /></label>
-                    <label class="check">@L.T("إلى") <input type="date" @bind="to" /></label>
-                    <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
-                </form>
-                <MudSimpleTable Hover="true" Class="list">
+            <section class="rs-hub-section" aria-labelledby="tr-statement">
+                <header>
+                    <h2 id="tr-statement">@L.T("حركة الصندوق") @boxName</h2>
+                    <div class="rs-row">
+                        <MudDatePicker Date="from" DateChanged="d => { from = d ?? DateTime.Today; }" Label="@L.T("من")" Class="rs-date"
+                                       Variant="Variant.Outlined" Margin="Margin.Dense" DateFormat="yyyy-MM-dd" />
+                        <MudDatePicker Date="to" DateChanged="d => { to = d ?? DateTime.Today; }" Label="@L.T("إلى")" Class="rs-date"
+                                       Variant="Variant.Outlined" Margin="Margin.Dense" DateFormat="yyyy-MM-dd" />
+                        <MudButton Variant="Variant.Outlined" OnClick="LoadStatement">@L.T("عرض")</MudButton>
+                    </div>
+                </header>
+                <MudSimpleTable Hover="true" Dense="true" Class="list">
                     <thead>
                         <tr>
-                            <th>@L.T("التاريخ")</th>
-                            <th>@L.T("الحركة")</th>
-                            <th>@L.T("المستند")</th>
-                            <th>@L.T("الجهة")</th>
-                            <th>@L.T("داخل")</th>
-                            <th>@L.T("خارج")</th>
-                            <th>@L.T("الرصيد")</th>
+                            <th>@L.T("التاريخ")</th><th>@L.T("الحركة")</th><th>@L.T("المستند")</th><th>@L.T("الجهة")</th>
+                            <th class="num">@L.T("داخل")</th><th class="num">@L.T("خارج")</th><th class="num">@L.T("الرصيد")</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var m in statement)
                         {
                             <tr>
-                                <td data-label="@L.T("التاريخ")">@m.MoveDate.ToString(m.MoveType == "BALANCE_FWD" ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm")</td>
+                                <td data-label="@L.T("التاريخ")" class="num">@m.MoveDate.ToString(m.MoveType == "BALANCE_FWD" ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm")</td>
                                 <td data-label="@L.T("الحركة")">@m.MoveTypeName</td>
                                 <td data-label="@L.T("المستند")">@m.DocNumber</td>
                                 <td data-label="@L.T("الجهة")">@m.PartyName</td>
-                                <td data-label="@L.T("داخل")">@(m.AmountIn != 0 ? WorkPages.Money(m.AmountIn) : "")</td>
-                                <td data-label="@L.T("خارج")">@(m.AmountOut != 0 ? WorkPages.Money(m.AmountOut) : "")</td>
-                                <td data-label="@L.T("الرصيد")">@WorkPages.Money(m.Balance)</td>
+                                <td data-label="@L.T("داخل")" class="num">@(m.AmountIn != 0 ? WorkPages.Money(m.AmountIn) : "")</td>
+                                <td data-label="@L.T("خارج")" class="num">@(m.AmountOut != 0 ? WorkPages.Money(m.AmountOut) : "")</td>
+                                <td data-label="@L.T("الرصيد")" class="num">@WorkPages.Money(m.Balance)</td>
                             </tr>
                         }
                     </tbody>
                 </MudSimpleTable>
-            </div>
+                @if (statement.Count == 0)
+                {
+                    <p class="rs-muted">@L.T("لا توجد سجلات")</p>
+                }
+            </section>
         </div>
-    }
-
-    @if (message.Length > 0)
-    {
-        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">@L.T(message)</MudAlert>
     }
 </section>
 
 @code {
+    private sealed record Shortcut(string Text, string Icon, string Href, bool Allowed, bool Main = false);
+
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     private ClaimsPrincipal? user;
-    private bool allowed, busy;
-    private string denied = "", boxName = "", message = "", messageKind = "";
+    private bool allowed, busy, canBank;
+    private string denied = "", boxName = "";
     private int boxId;
-    private DateTime from = DateTime.Today, to = DateTime.Today;
+    private DateTime? from = DateTime.Today, to = DateTime.Today;
     private List<BoxBalance> boxes = [];
+    private List<BankBalance> banks = [];
     private List<BoxStatementLine> statement = [];
     private List<CashVoucherRow> pending = [];
+    private List<Shortcut> shortcuts = [];
 
     protected override async Task OnInitializedAsync()
     {
         user = AuthState is null ? null : (await AuthState).User;
-        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmTreasury");
+        int employee = UserInfo.EmployeeId(user);
+        denied = await Permissions.OpenProblemAsync(employee, "frmTreasury");
         allowed = denied.Length == 0;
-        if (allowed)
+        if (!allowed)
         {
-            boxId = await Treasury.UserBoxAsync(UserInfo.EmployeeId(user));
-            await Load();
+            return;
         }
+        async Task<bool> Can(string form) => (await Permissions.OpenProblemAsync(employee, form)).Length == 0;
+        bool vouchers = await Can("frmCashVoucher");
+        canBank = await Can("frmBankTx");
+        shortcuts =
+        [
+            new("سند قبض نقدي", Icons.Material.Outlined.SouthWest, "cash-vouchers/new?type=IN", vouchers, true),
+            new("سند صرف نقدي", Icons.Material.Outlined.NorthEast, "cash-vouchers/new?type=OUT", vouchers),
+            new("تحويل بين الصناديق", Icons.Material.Outlined.SwapHoriz, "cash-vouchers/new?type=TRANSFER", vouchers),
+            new("سندات النقدية والتحويل", Icons.Material.Outlined.ReceiptLong, "cash-vouchers", vouchers),
+            new("حركة بنكية جديدة", Icons.Material.Outlined.AccountBalance, "bank-transactions/new", canBank),
+            new("إقفال الصندوق", Icons.Material.Outlined.Lock, "cash-closing", await Can("frmCashClosing")),
+            new("التسوية البنكية", Icons.Material.Outlined.FactCheck, "bank-reconciliation", await Can("frmBankRecon")),
+        ];
+        boxId = await Treasury.UserBoxAsync(employee);
+        await Load();
     }
 
     private async Task Load()
     {
         boxes = await Treasury.BoxBalancesAsync(L.English);
+        banks = canBank ? await Treasury.BankBalancesAsync(L.English) : [];
         pending = await Treasury.VouchersAsync(DateTime.Today, DateTime.Today, 0, true, L.English);
         await LoadStatement();
     }
@@ -163,14 +202,14 @@
     private async Task LoadStatement()
     {
         boxName = boxes.FirstOrDefault(b => b.CashBoxID == boxId)?.BoxName ?? "";
-        string p = AccountingService.PeriodProblem(from, to);
+        DateTime f = from ?? DateTime.Today, t = to ?? DateTime.Today;
+        string p = AccountingService.PeriodProblem(f, t);
         if (p.Length > 0)
         {
-            message = p;
-            messageKind = "error";
+            Notify.Error(p);
             return;
         }
-        statement = boxId > 0 ? await Treasury.BoxStatementAsync(boxId, from, to, L.English) : [];
+        statement = boxId > 0 ? await Treasury.BoxStatementAsync(boxId, f, t, L.English) : [];
     }
 
     private async Task Pick(int id)
@@ -179,35 +218,30 @@
         await LoadStatement();
     }
 
-    private async Task Key(KeyboardEventArgs e, int id)
+    private Task Receive(int id) => Run(() => Treasury.ReceiveTransferAsync(UserInfo.Acting(user), id));
+
+    private async Task Cancel(CashVoucherRow v)
     {
-        if (e.Key == "Enter")
+        if (await Notify.ConfirmAsync(L.T("إلغاء التحويل") + " " + v.VoucherNumber + "؟"))
         {
-            await Pick(id);
+            await Run(() => Treasury.CancelTransferAsync(UserInfo.Acting(user), v.CashVoucherID));
         }
     }
-
-    private async Task Receive(int id) => await Run(() => Treasury.ReceiveTransferAsync(UserInfo.Acting(user), id));
-
-    private async Task Cancel(int id) => await Run(() => Treasury.CancelTransferAsync(UserInfo.Acting(user), id));
 
     private async Task Run(Func<Task<TreasuryResult>> action)
     {
         busy = true;
-        message = "";
         try
         {
             var r = await action();
             if (r.Status == SaveStatus.Saved)
             {
-                message = WorkPages.TransferDone + r.Number;
-                messageKind = "success";
+                Notify.Success(WorkPages.TransferDone + r.Number);
                 await Load();
             }
             else
             {
-                message = r.Message;
-                messageKind = "error";
+                Notify.Error(r.Message);
             }
         }
         finally

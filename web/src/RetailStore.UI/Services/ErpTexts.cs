@@ -23,6 +23,8 @@ public static class ErpTexts
     public const string Customer = "العميل";
     public const string Total = "الإجمالي";
     public const string List = "القائمة";
+    public const string Save = "حفظ";
+    public const string SaveDraft = "حفظ مسودة";
 
     public const string Product = "صنف";
     public const string NewProduct = "صنف جديد";

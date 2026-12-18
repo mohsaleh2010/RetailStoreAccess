@@ -1,0 +1,212 @@
+@page "/transfers/new"
+@attribute [Authorize]
+@using System.Text.Json
+@inject StockService Stock
+@inject PurchaseService Purchases
+@inject PermissionService Permissions
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* A new stock transfer (frmStockTransfer, docs/95) on the form pattern of docs/89 4.4: the two warehouses and the notes, then the
+   lines found by name, code or barcode with the stock of the sending warehouse; saved as a draft (StockService.CreateTransferAsync
+   = modWarehouses.CreateStockTransfer), sent, received or deleted from its record page /transfers/{id}. *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T("تحويل جديد")</PageTitle>
+    <section class="screen"><MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert></section>
+}
+else if (ready)
+{
+    <ErpFormPage @ref="page" Title="تحويل جديد" Subtitle="إرسال الأصناف من مخزن إلى آخر واستلامها" Cancel="transfers" OnSave="Save"
+                 SaveText="@ErpTexts.SaveDraft" DraftKind="STOCK_TRANSFER" DraftContent="DraftText" Restore="RestoreDraft">
+        <ChildContent>
+            <section class="rs-form-section" aria-labelledby="tr-head">
+                <h2 id="tr-head">@L.T("المخازن")</h2>
+                <div class="rs-form-grid">
+                    <MudSelect T="int" Value="fromId" ValueChanged="FromChanged" Label="@L.T("من مخزن")" Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var w in warehouses)
+                        {
+                            <MudSelectItem Value="@w.Id">@w.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudSelect T="int" Value="toId" ValueChanged="v => { toId = v; Changed(); }" Label="@L.T("إلى مخزن")" Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var w in warehouses.Where(w => w.Id != fromId))
+                        {
+                            <MudSelectItem Value="@w.Id">@w.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudTextField T="string" Value="notes" ValueChanged="v => { notes = v; Changed(); }" Label="@L.T("ملاحظات")" MaxLength="255"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-span-2" />
+                </div>
+            </section>
+            <section class="rs-form-section" aria-labelledby="tr-lines">
+                <h2 id="tr-lines">@L.T("الأصناف")</h2>
+                <form class="pos-scan" @onsubmit="Find" @onsubmit:preventDefault>
+                    <input type="search" class="search" placeholder="@L.T("ابحث عن صنف أو اكتب الباركود")"
+                           aria-label="@L.T("ابحث عن صنف أو اكتب الباركود")" @bind="code" @bind:event="oninput" />
+                    <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("إضافة")</MudButton>
+                </form>
+                @if (choices.Count > 0)
+                {
+                    <ul class="pos-choices">
+                        @foreach (var p in choices)
+                        {
+                            <li><MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="() => Add(p)">@p.ProductName (@p.ProductCode) - @WorkPages.Qty(p.Available)</MudButton></li>
+                        }
+                    </ul>
+                }
+                <MudSimpleTable Hover="true" Dense="true" Class="list pos-lines">
+                    <thead>
+                        <tr>
+                            <th>@L.T("الصنف")</th>
+                            <th>@L.T("الكمية")</th>
+                            <th>@L.T("المتوفر")</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < lines.Count; i++)
+                        {
+                            var line = lines[i];
+                            int index = i;
+                            <tr class="@(line.Quantity > line.Available ? "low" : "")">
+                                <td data-label="@L.T("الصنف")">@line.Name</td>
+                                <td data-label="@L.T("الكمية")">
+                                    <input type="number" step="any" min="0" aria-label="@L.T("الكمية")" @bind="line.Quantity" @bind:after="Changed" />
+                                </td>
+                                <td data-label="@L.T("المتوفر")" class="num">@WorkPages.Qty(line.Available)</td>
+                                <td>
+                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" aria-label="@L.T("حذف")"
+                                                   OnClick="() => { lines.RemoveAt(index); Changed(); }" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+                @if (lines.Count == 0)
+                {
+                    <p class="empty">@L.T("لا توجد أصناف")</p>
+                }
+                <p class="hint">@L.T("الكميات بالوحدة الصغرى للصنف")</p>
+            </section>
+        </ChildContent>
+        <Totals>
+            <span>@L.T("الكمية")</span> <strong class="num">@WorkPages.Qty(lines.Sum(l => l.Quantity))</strong>
+            <span>(@lines.Count)</span>
+        </Totals>
+    </ErpFormPage>
+}
+
+@code {
+    private sealed class Line
+    {
+        public int ProductID { get; set; }
+        public string Name { get; set; } = "";
+        public decimal Quantity { get; set; } = 1;
+        public decimal Available { get; set; }
+    }
+
+    private sealed record Draft(int From, int To, string Notes, List<Line> Lines);
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private ErpFormPage? page;
+    private bool ready;
+    private string denied = "", notes = "", code = "";
+    private int fromId, toId;
+    private List<Line> lines = [];
+    private List<PurchaseProduct> choices = [];
+    private List<(int Id, string Name)> warehouses = [];
+
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(EmployeeId, StockService.TransferForm);
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        (warehouses, fromId) = await Stock.WarehousesAsync(EmployeeId, L.English);
+        ready = true;
+    }
+
+    private void Changed() => page?.MarkDirty();
+
+    private void FromChanged(int id)
+    {
+        fromId = id;
+        if (toId == id)
+        {
+            toId = 0;
+        }
+        Changed();
+    }
+
+    private async Task Find()
+    {
+        choices = await Purchases.FindProductsAsync(EmployeeId, code, L.English, fromId);
+        if (choices.Count == 0)
+        {
+            Notify.Show(WorkPages.NoProduct, "warning");
+        }
+        else if (choices.Count == 1)
+        {
+            Add(choices[0]);
+        }
+    }
+
+    private void Add(PurchaseProduct p)
+    {
+        choices = [];
+        code = "";
+        var same = lines.FirstOrDefault(l => l.ProductID == p.ProductID);
+        if (same is not null)
+        {
+            same.Quantity += 1;
+        }
+        else
+        {
+            lines.Add(new Line { ProductID = p.ProductID, Name = p.ProductName, Available = p.Available });
+        }
+        Changed();
+    }
+
+    private string DraftText() => JsonSerializer.Serialize(new Draft(fromId, toId, notes, lines));
+
+    private Task RestoreDraft(string content)
+    {
+        if (JsonSerializer.Deserialize<Draft>(content) is { } d)
+        {
+            (fromId, toId, notes, lines) = (d.From, d.To, d.Notes ?? "", d.Lines ?? []);
+        }
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task<bool> Save(FormSave how)
+    {
+        var r = await Stock.CreateTransferAsync(UserInfo.Acting(user),
+            new TransferRequest(fromId, toId, notes, lines.Select(l => new TransferLineInput(l.ProductID, l.Quantity)).ToList()));
+        if (r.Status != SaveStatus.Saved)
+        {
+            Notify.Error(r.Message);
+            return false;
+        }
+        Notify.Success(WorkPages.TransferSaved + r.Number);
+        page?.MarkClean();
+        if (how == FormSave.SaveNew)
+        {
+            lines = [];
+            notes = "";
+        }
+        else
+        {
+            Nav.NavigateTo($"transfers/{r.Id}");
+        }
+        return true;
+    }
+}

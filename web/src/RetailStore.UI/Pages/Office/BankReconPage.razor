@@ -3,9 +3,14 @@
 @inject BankReconService Recon
 @inject TreasuryService Treasury
 @inject PermissionService Permissions
+@inject Notifier Notify
 @inject UiLanguage L
 
-@* The bank reconciliation on the web (docs/87): frmBankRecon, modBank.OpenReconciliation ... FinishReconciliation. *@
+@* The bank reconciliation (frmBankRecon, docs/95) in the three steps of docs/89 4.4: 1 the bank and its statement (date and
+   balance: OpenReconciliation, or the open one of the bank), 2 the operations ticked as they appear in the statement
+   (ClearBankItem / UnclearBankItem), 3 the figures and the approval when the difference is zero (FinishReconciliation;
+   ReopenReconciliation, DeleteReconciliation); the earlier reconciliations of the bank below. modBank, over the journal lines. *@
+
 <PageTitle>@L.T("التسوية البنكية")</PageTitle>
 
 <section class="screen">
@@ -14,6 +19,7 @@
             <h1>@L.T("التسوية البنكية")</h1>
             <p class="subtitle">@L.T("مطابقة كشف البنك مع الدفاتر واعتماد التسوية")</p>
         </div>
+        <MudButton Variant="Variant.Text" Href="bank-transactions" StartIcon="@Icons.Material.Outlined.AccountBalance">@L.T("الحركات البنكية")</MudButton>
     </header>
 
     @if (!allowed)
@@ -22,136 +28,101 @@
     }
     else
     {
-        <div class="pos">
-            <div class="list-pane">
-                <form class="list-tools" @onsubmit="StartAsync" @onsubmit:preventDefault>
-                    <label class="check">@L.T("البنك")
-                        <select value="@bankId" @onchange="e => BankAsync(e.Value)">
-                            <option value="0"></option>
-                            @foreach (var b in banks)
-                            {
-                                <option value="@b.Id">@b.Name</option>
-                            }
-                        </select>
-                    </label>
-                    <label class="check">@L.T("تاريخ الكشف") <input type="date" @bind="statementDate" /></label>
-                    <label class="check">@L.T("رصيد الكشف") <input type="number" step="any" @bind="statementBalance" /></label>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@busy">@L.T("بدء التسوية")</MudButton>
-                </form>
-
-                @if (view is { } v)
+        <div class="rs-hub">
+            <section class="rs-hub-section" aria-labelledby="br-1">
+                <header><h2 id="br-1">1. @L.T("الكشف")</h2>
+                    @if (view is { } h)
+                    {
+                        <MudChip T="string" Size="Size.Small" Color="@(isOpen ? Color.Warning : Color.Success)">@h.Recon.ReconNumber · @(isOpen ? L.T("جارية") : L.T("معتمدة"))</MudChip>
+                    }
+                </header>
+                <div class="rs-form-grid">
+                    <MudSelect T="int" Value="bankId" ValueChanged="BankAsync" Label="@L.T("البنك")" Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var b in banks)
+                        {
+                            <MudSelectItem Value="@b.Id">@b.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudDatePicker @bind-Date="statementDate" Label="@L.T("تاريخ الكشف")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   DateFormat="yyyy-MM-dd" ReadOnly="@(view is not null)" />
+                    <MudNumericField T="decimal?" @bind-Value="statementBalance" Label="@L.T("رصيد الكشف")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     HideSpinButtons="true" Format="0.00" ReadOnly="@(view is not null)" />
+                </div>
+                @if (view is null)
                 {
-                    <p class="hint">@L.T(BankReconService.StateText(v))</p>
-                    <h2>@L.T("عمليات لم تظهر في كشف بعد")</h2>
-                    <MudSimpleTable Hover="true" Class="list">
-                        <thead><tr><th></th><th>@L.T("التاريخ")</th><th>@L.T("العملية")</th><th>@L.T("الرقم")</th><th>@L.T("البيان")</th><th>@L.T("وارد")</th><th>@L.T("صادر")</th></tr></thead>
-                        <tbody>
-                            @foreach (var i in v.Open)
-                            {
-                                <tr>
-                                    <td><input type="checkbox" disabled="@(!isOpen)" checked="@picked.Contains(i.Key)" @onchange="() => Toggle(i.Key)" /></td>
-                                    <td data-label="@L.T("التاريخ")">@i.ItemDate.ToString("yyyy-MM-dd")</td>
-                                    <td data-label="@L.T("العملية")">@i.TypeName</td>
-                                    <td data-label="@L.T("الرقم")">@i.ItemNumber</td>
-                                    <td data-label="@L.T("البيان")">@i.ItemText</td>
-                                    <td data-label="@L.T("وارد")">@(i.ItemAmount > 0 ? WorkPages.Money(i.ItemAmount) : "")</td>
-                                    <td data-label="@L.T("صادر")">@(i.ItemAmount < 0 ? WorkPages.Money(-i.ItemAmount) : "")</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </MudSimpleTable>
-                    @if (isOpen)
-                    {
-                        <div class="actions"><MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="() => ApplyAsync(true)">@L.T("مطابقة")</MudButton></div>
-                    }
-                    <h2>@L.T("عمليات ظهرت في هذا الكشف")</h2>
-                    <MudSimpleTable Hover="true" Class="list">
-                        <thead><tr><th></th><th>@L.T("التاريخ")</th><th>@L.T("العملية")</th><th>@L.T("الرقم")</th><th>@L.T("وارد")</th><th>@L.T("صادر")</th></tr></thead>
-                        <tbody>
-                            @foreach (var i in v.Cleared)
-                            {
-                                <tr>
-                                    <td><input type="checkbox" disabled="@(!isOpen)" checked="@picked.Contains(i.Key)" @onchange="() => Toggle(i.Key)" /></td>
-                                    <td data-label="@L.T("التاريخ")">@i.ItemDate.ToString("yyyy-MM-dd")</td>
-                                    <td data-label="@L.T("العملية")">@i.TypeName</td>
-                                    <td data-label="@L.T("الرقم")">@i.ItemNumber</td>
-                                    <td data-label="@L.T("وارد")">@(i.ItemAmount > 0 ? WorkPages.Money(i.ItemAmount) : "")</td>
-                                    <td data-label="@L.T("صادر")">@(i.ItemAmount < 0 ? WorkPages.Money(-i.ItemAmount) : "")</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </MudSimpleTable>
-                    @if (isOpen)
-                    {
-                        <div class="actions"><MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="() => ApplyAsync(false)">@L.T("إلغاء المطابقة")</MudButton></div>
-                    }
+                    <p class="rs-muted">@L.T("اختر البنك، واكتب تاريخ كشف البنك ورصيده، ثم «بدء التسوية».")</p>
+                    <div><MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@busy" OnClick="StartAsync">@L.T("بدء التسوية")</MudButton></div>
                 }
                 else
                 {
-                    <p class="hint">@L.T("اختر البنك، واكتب تاريخ كشف البنك ورصيده، ثم «بدء التسوية».")</p>
+                    <p class="rs-muted">@L.T(BankReconService.StateText(view))</p>
                 }
-            </div>
+            </section>
 
-            <div class="form-pane">
-                @if (view is { } f)
-                {
-                    <h2>@f.Recon.ReconNumber</h2>
-                    <MudSimpleTable Hover="true" Class="list">
-                        <tbody>
-                            <tr><td>@L.T("رصيد الكشف")</td><td>@WorkPages.Money(f.Recon.StatementBalance)</td></tr>
-                            <tr><td>@L.T("الرصيد في الدفاتر")</td><td>@WorkPages.Money(f.Figures.Book)</td></tr>
-                            <tr><td>@L.T("عمليات لم تظهر في الكشف")</td><td>@WorkPages.Money(f.Figures.Outstanding)</td></tr>
-                            <tr><td>@L.T("الرصيد المعدل")</td><td>@WorkPages.Money(f.Figures.Adjusted)</td></tr>
-                            <tr><th>@L.T("الفرق")</th><th class="@(f.Figures.Difference == 0 ? "ok" : "bad")">@WorkPages.Money(f.Figures.Difference)</th></tr>
-                        </tbody>
-                    </MudSimpleTable>
-                    <div class="actions">
+            @if (view is { } v)
+            {
+                <section class="rs-hub-section" aria-labelledby="br-2">
+                    <header><h2 id="br-2">2. @L.T("المطابقة")</h2></header>
+                    <h3>@L.T("عمليات لم تظهر في كشف بعد") <span class="rs-count">@v.Open.Count</span></h3>
+                    @Items(v.Open, true)
+                    @if (isOpen)
+                    {
+                        <div><MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Check" Disabled="@busy" OnClick="() => ApplyAsync(true)">@L.T("مطابقة")</MudButton></div>
+                    }
+                    <h3>@L.T("عمليات ظهرت في هذا الكشف") <span class="rs-count">@v.Cleared.Count</span></h3>
+                    @Items(v.Cleared, false)
+                    @if (isOpen)
+                    {
+                        <div><MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="() => ApplyAsync(false)">@L.T("إلغاء المطابقة")</MudButton></div>
+                    }
+                </section>
+
+                <section class="rs-hub-section" aria-labelledby="br-3">
+                    <header><h2 id="br-3">3. @L.T("الاعتماد")</h2></header>
+                    <div class="rs-cards">
+                        <div class="rs-card"><span>@L.T("رصيد الكشف")</span><strong>@WorkPages.Money(v.Recon.StatementBalance)</strong></div>
+                        <div class="rs-card"><span>@L.T("الرصيد في الدفاتر")</span><strong>@WorkPages.Money(v.Figures.Book)</strong></div>
+                        <div class="rs-card"><span>@L.T("عمليات لم تظهر في الكشف")</span><strong>@WorkPages.Money(v.Figures.Outstanding)</strong></div>
+                        <div class="rs-card"><span>@L.T("الرصيد المعدل")</span><strong>@WorkPages.Money(v.Figures.Adjusted)</strong></div>
+                        <div class="rs-card active"><span>@L.T("الفرق")</span><strong class="@(v.Figures.Difference == 0 ? "" : "rs-negative")">@WorkPages.Money(v.Figures.Difference)</strong></div>
+                    </div>
+                    <div class="rs-row">
                         @if (isOpen)
                         {
                             <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@busy" OnClick="FinishAsync">@L.T("اعتماد التسوية")</MudButton>
-                            <MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="@(() => asking = "DELETE")">@L.T("حذف التسوية")</MudButton>
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="@busy" OnClick="@(() => AskAsync("DELETE"))">@L.T("حذف التسوية")</MudButton>
                         }
                         else
                         {
-                            <MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="@(() => asking = "REOPEN")">@L.T("إعادة فتح")</MudButton>
+                            <MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="@(() => AskAsync("REOPEN"))">@L.T("إعادة فتح")</MudButton>
+                            <MudButton Variant="Variant.Text" OnClick="NewAsync">@L.T("بدء التسوية")</MudButton>
                         }
-                        <MudButton Variant="Variant.Outlined" Href="bank-transactions">@L.T("حركة بنكية")</MudButton>
                     </div>
-                }
-                <h2>@L.T("التسويات")</h2>
-                <MudSimpleTable Hover="true" Class="list">
-                    <thead><tr><th>@L.T("التسوية")</th><th>@L.T("تاريخ الكشف")</th><th>@L.T("رصيد الكشف")</th><th>@L.T("حالة التسوية")</th></tr></thead>
+                </section>
+            }
+
+            <section class="rs-hub-section" aria-labelledby="br-list">
+                <header><h2 id="br-list">@L.T("التسويات")</h2></header>
+                <MudSimpleTable Hover="true" Dense="true" Class="list">
+                    <thead><tr><th>@L.T("التسوية")</th><th>@L.T("تاريخ الكشف")</th><th class="num">@L.T("رصيد الكشف")</th><th>@L.T("حالة التسوية")</th></tr></thead>
                     <tbody>
                         @foreach (var r in recons)
                         {
-                            <tr class="clickable" @onclick="() => ShowAsync(r.ReconciliationID)">
+                            <tr class="clickable @(view?.Recon.ReconciliationID == r.ReconciliationID ? "selected" : "")" tabindex="0"
+                                @onclick="() => ShowAsync(r.ReconciliationID)" @onkeydown="e => KeyAsync(e, r.ReconciliationID)">
                                 <td data-label="@L.T("التسوية")">@r.ReconNumber</td>
-                                <td data-label="@L.T("تاريخ الكشف")">@r.StatementDate.ToString("yyyy-MM-dd")</td>
-                                <td data-label="@L.T("رصيد الكشف")">@WorkPages.Money(r.StatementBalance)</td>
+                                <td data-label="@L.T("تاريخ الكشف")" class="num">@r.StatementDate.ToString("yyyy-MM-dd")</td>
+                                <td data-label="@L.T("رصيد الكشف")" class="num">@WorkPages.Money(r.StatementBalance)</td>
                                 <td data-label="@L.T("حالة التسوية")">@(r.Status == "DONE" ? L.T("معتمدة") : L.T("جارية"))</td>
                             </tr>
                         }
                     </tbody>
                 </MudSimpleTable>
-            </div>
-        </div>
-    }
-
-    @if (message.Length > 0)
-    {
-        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">@L.T(message)</MudAlert>
-    }
-
-    @if (asking.Length > 0)
-    {
-        <div class="dialog-backdrop">
-            <div class="dialog" role="dialog" aria-modal="true">
-                <p>@(asking == "DELETE" ? L.T("حذف التسوية الجارية وكل مطابقاتها؟") : L.T("إعادة فتح التسوية المعتمدة؟"))</p>
-                <div class="actions">
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="AnswerAsync">@L.T("نعم")</MudButton>
-                    <MudButton Variant="Variant.Outlined" OnClick="@(() => asking = "")">@L.T("لا")</MudButton>
-                </div>
-            </div>
+                @if (recons.Count == 0)
+                {
+                    <p class="rs-muted">@L.T("لا توجد سجلات")</p>
+                }
+            </section>
         </div>
     }
 </section>
@@ -160,7 +131,7 @@
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     private ClaimsPrincipal? user;
     private bool allowed, busy;
-    private string denied = "", message = "", messageKind = "", asking = "";
+    private string denied = "";
     private int bankId;
     private DateTime? statementDate;
     private decimal? statementBalance;
@@ -183,19 +154,19 @@
         string sync = await Recon.SyncAsync(UserInfo.Acting(user));        // BankReconLoad: the journal first
         if (sync.Length > 0)
         {
-            (message, messageKind) = (sync, "error");
+            Notify.Error(sync);
         }
         banks = await Treasury.BanksAsync(L.English);
         if (banks.Count > 0)
         {
-            await BankAsync(banks[0].Id.ToString());
+            await BankAsync(banks[0].Id);
         }
     }
 
     /// <summary>BankReconBankChanged: the open reconciliation of the bank, if there is one.</summary>
-    private async Task BankAsync(object? value)
+    private async Task BankAsync(int id)
     {
-        bankId = int.TryParse(value as string, out var id) ? id : 0;
+        bankId = id;
         view = null;
         picked.Clear();
         recons = bankId > 0 ? await Recon.ReconsAsync(bankId) : [];
@@ -224,21 +195,20 @@
 
     private async Task StartAsync()
     {
-        message = "";
         if (bankId == 0)
         {
-            (message, messageKind) = (L.T("اختر البنك."), "error");
+            Notify.Error("اختر البنك.");
             return;
         }
         if (statementBalance is null)
         {
-            (message, messageKind) = (L.T("اكتب الرصيد الظاهر في كشف البنك في هذا التاريخ."), "error");
+            Notify.Error("اكتب الرصيد الظاهر في كشف البنك في هذا التاريخ.");
             return;
         }
         var r = await Recon.OpenAsync(UserInfo.Acting(user), bankId, statementDate, statementBalance.Value);
         if (r.Status != SaveStatus.Saved)
         {
-            (message, messageKind) = (r.Message, "error");
+            Notify.Error(r.Message);
             return;
         }
         recons = await Recon.ReconsAsync(bankId);
@@ -256,12 +226,11 @@
     /// <summary>ApplyToSelected: tick (or untick) the chosen operations.</summary>
     private async Task ApplyAsync(bool clearing)
     {
-        message = "";
         var list = clearing ? view!.Open : view!.Cleared;
         var chosen = list.Where(i => picked.Contains(i.Key)).ToList();
         if (chosen.Count == 0)
         {
-            (message, messageKind) = (L.T("اختر عملية أو أكثر من القائمة."), "error");
+            Notify.Error("اختر عملية أو أكثر من القائمة.");
             return;
         }
         busy = true;
@@ -273,7 +242,7 @@
                                       : await Recon.UnclearAsync(view.Recon.ReconciliationID, i.SourceType, i.SourceID);
                 if (msg.Length > 0)
                 {
-                    (message, messageKind) = (msg, "error");
+                    Notify.Error(msg);
                     break;
                 }
             }
@@ -288,29 +257,81 @@
     private async Task FinishAsync()
     {
         string msg = await Recon.FinishAsync(UserInfo.Acting(user), view!.Recon.ReconciliationID);
-        (message, messageKind) = msg.Length > 0 ? (msg, "error") : (WorkPages.ReconFinished, "success");
+        if (msg.Length > 0)
+        {
+            Notify.Error(msg);
+        }
+        else
+        {
+            Notify.Success(WorkPages.ReconFinished);
+        }
         recons = await Recon.ReconsAsync(bankId);
         await ShowAsync(view.Recon.ReconciliationID);
     }
 
-    private async Task AnswerAsync()
+    private async Task AskAsync(string what)
     {
-        string what = asking;
-        asking = "";
+        if (!await Notify.ConfirmAsync(what == "DELETE" ? "حذف التسوية الجارية وكل مطابقاتها؟" : "إعادة فتح التسوية المعتمدة؟", danger: what == "DELETE"))
+        {
+            return;
+        }
         int id = view!.Recon.ReconciliationID;
         string msg = what == "DELETE" ? await Recon.DeleteAsync(UserInfo.Acting(user), id) : await Recon.ReopenAsync(UserInfo.Acting(user), id);
         if (msg.Length > 0)
         {
-            (message, messageKind) = (msg, "error");
+            Notify.Error(msg);
         }
         recons = await Recon.ReconsAsync(bankId);
         if (what == "DELETE" && msg.Length == 0)
         {
-            view = null;
+            await NewAsync();
         }
         else
         {
             await ShowAsync(id);
         }
     }
+
+    /// <summary>A new reconciliation of the bank after an approved one: the statement typed again.</summary>
+    private Task NewAsync()
+    {
+        view = null;
+        picked.Clear();
+        statementDate = DateTime.Today.AddDays(-DateTime.Today.Day);
+        statementBalance = null;
+        return Task.CompletedTask;
+    }
+
+    private async Task KeyAsync(KeyboardEventArgs e, int id)
+    {
+        if (e.Key == "Enter")
+        {
+            await ShowAsync(id);
+        }
+    }
+
+    private RenderFragment Items(List<BankItem> items, bool open) => __builder =>
+    {
+        <MudSimpleTable Hover="true" Dense="true" Class="list">
+            <thead><tr><th></th><th>@L.T("التاريخ")</th><th>@L.T("العملية")</th><th>@L.T("الرقم")</th><th>@L.T("البيان")</th><th class="num">@L.T("وارد")</th><th class="num">@L.T("صادر")</th></tr></thead>
+            <tbody>
+                @foreach (var i in items)
+                {
+                    <tr>
+                        <td><input type="checkbox" aria-label="@i.ItemNumber" disabled="@(!isOpen)" checked="@picked.Contains(i.Key)" @onchange="() => Toggle(i.Key)" /></td>
+                        <td data-label="@L.T("التاريخ")" class="num">@i.ItemDate.ToString("yyyy-MM-dd")</td>
+                        <td data-label="@L.T("العملية")">@i.TypeName</td>
+                        <td data-label="@L.T("الرقم")">@i.ItemNumber</td>
+                        <td data-label="@L.T("البيان")">@i.ItemText</td>
+                        <td data-label="@L.T("وارد")" class="num">@(i.ItemAmount > 0 ? WorkPages.Money(i.ItemAmount) : "")</td>
+                        <td data-label="@L.T("صادر")" class="num">@(i.ItemAmount < 0 ? WorkPages.Money(-i.ItemAmount) : "")</td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+        @if (items.Count == 0)
+        {
+            <p class="rs-muted">@L.T("لا توجد سجلات")</p>
+        }
+    };
 }

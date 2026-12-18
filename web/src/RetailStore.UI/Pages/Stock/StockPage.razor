@@ -4,6 +4,11 @@
 @inject PermissionService Permissions
 @inject UiLanguage L
 
+@* The stock (frmInventory, docs/95) on the list pattern of docs/89 4.4: the cards (stock products, under the minimum, out of stock,
+   value at cost when VIEW_COST), the tabs all / under the minimum / out of stock read from the server (StockService), the warehouse
+   (only his own without ALL_WAREHOUSES) and the search; a row opens the item card (ItemCardQuery) in the side panel, and the
+   shortcuts lead to the transfers and the purchase orders. *@
+
 <PageTitle>@L.T("المخزون")</PageTitle>
 
 <section class="screen">
@@ -12,6 +17,13 @@
             <h1>@L.T("المخزون")</h1>
             <p class="subtitle">@L.T("رصيد كل صنف في كل مخزن، وكارت الصنف")</p>
         </div>
+        @if (allowed)
+        {
+            <div class="rs-row">
+                <MudButton Variant="Variant.Outlined" Href="transfers" StartIcon="@Icons.Material.Outlined.SwapHoriz">@L.T("التحويل بين المخازن")</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="transfers/new" StartIcon="@Icons.Material.Outlined.Add">@L.T("تحويل جديد")</MudButton>
+            </div>
+        }
     </header>
 
     @if (!allowed)
@@ -20,130 +32,146 @@
     }
     else
     {
-        <div class="pos">
-            <div class="list-pane">
-                <form class="list-tools" @onsubmit="Load" @onsubmit:preventDefault>
-                    <select aria-label="@L.T("المخزن")" @bind="warehouseId" @bind:after="Load">
-                        @if (scope.Warehouse is null)
+        <div class="rs-kpis" role="list" aria-label="@L.T("المؤشرات")">
+            <button type="button" role="listitem" class="rs-kpi @(tab == "" ? "active" : "")" @onclick="@(() => TabAsync(""))">
+                <span class="rs-kpi-caption">@L.T("أصناف المخزون")</span><strong class="num">@summary.Products</strong>
+            </button>
+            <button type="button" role="listitem" class="rs-kpi @(tab == "low" ? "active" : "")" @onclick="@(() => TabAsync("low"))">
+                <span class="rs-kpi-caption">@L.T("الأصناف تحت حد الطلب")</span><strong class="num @(summary.Low > 0 ? "rs-low" : "")">@summary.Low</strong>
+            </button>
+            <button type="button" role="listitem" class="rs-kpi @(tab == "out" ? "active" : "")" @onclick="@(() => TabAsync("out"))">
+                <span class="rs-kpi-caption">@L.T("أصناف نفدت")</span><strong class="num @(summary.Out > 0 ? "rs-low" : "")">@summary.Out</strong>
+            </button>
+            @if (summary.Value is { } value)
+            {
+                <div role="listitem" class="rs-kpi" aria-disabled="true">
+                    <span class="rs-kpi-caption">@L.T("قيمة المخزون")</span><strong class="num">@WorkPages.Money(value)</strong>
+                </div>
+            }
+        </div>
+
+        <div class="rs-list">
+            <div class="rs-tabs" role="tablist">
+                @foreach (var (key, caption, count) in new[] { ("", "الكل", summary.Products), ("low", "تحت حد الطلب", summary.Low), ("out", "نفد", summary.Out) })
+                {
+                    <button type="button" role="tab" class="rs-tab @(tab == key ? "active" : "")" aria-selected="@(tab == key ? "true" : "false")"
+                            @onclick="() => TabAsync(key)">@L.T(caption) <span class="rs-count">@count</span></button>
+                }
+            </div>
+            <div class="rs-tools">
+                <MudTextField T="string" @bind-Value="search" Placeholder="@L.T("بحث")" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search"
+                              Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-search" Immediate="false" DebounceInterval="400"
+                              OnDebounceIntervalElapsed="_ => LoadAsync()" aria-label="@L.T("بحث")" />
+                <MudSelect T="int" Value="warehouseId" ValueChanged="WarehouseAsync" Label="@L.T("المخزن")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                           Class="rs-period">
+                    @if (scope.Warehouse is null)
+                    {
+                        <MudSelectItem Value="0">@L.T("كل المخازن")</MudSelectItem>
+                    }
+                    @foreach (var w in warehouses)
+                    {
+                        <MudSelectItem Value="@w.Id">@w.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </div>
+            <MudSimpleTable Hover="true" Dense="true" Class="list">
+                <thead>
+                    <tr>
+                        <th>@L.T("الرمز")</th>
+                        <th>@L.T("الصنف")</th>
+                        <th>@L.T("الفئة")</th>
+                        <th>@L.T("الوحدة")</th>
+                        <th class="num">@L.T("الكمية")</th>
+                        @if (warehouseId > 0)
                         {
-                            <option value="0">@L.T("كل المخازن")</option>
+                            <th class="num">@L.T("محجوز")</th>
                         }
-                        @foreach (var w in warehouses)
+                        <th class="num">@L.T("الحد الأدنى")</th>
+                        @if (scope.Cost)
                         {
-                            <option value="@w.Id">@w.Name</option>
+                            <th class="num">@L.T("متوسط التكلفة")</th>
+                            <th class="num">@L.T("القيمة")</th>
                         }
-                    </select>
-                    <input type="search" class="search" placeholder="@L.T("بحث")" aria-label="@L.T("بحث")" @bind="search" />
-                    <label class="check"><input type="checkbox" @bind="lowOnly" @bind:after="Load" /> @L.T("الأصناف تحت حد الطلب")</label>
-                    <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
-                </form>
-                <MudSimpleTable Hover="true" Class="list">
-                    <thead>
-                        <tr>
-                            <th>@L.T("الرمز")</th>
-                            <th>@L.T("الصنف")</th>
-                            <th>@L.T("الوحدة")</th>
-                            <th>@L.T("الكمية")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in rows)
+                    {
+                        <tr tabindex="0" class="clickable @(r.ProductID == productId ? "selected" : "")" @onclick="() => CardAsync(r)" @onkeydown="e => KeyAsync(e, r)">
+                            <td data-label="@L.T("الرمز")">@r.ProductCode</td>
+                            <td data-label="@L.T("الصنف")"><a href="products/@r.ProductID" @onclick:stopPropagation="true">@r.ProductName</a></td>
+                            <td data-label="@L.T("الفئة")">@r.CategoryName</td>
+                            <td data-label="@L.T("الوحدة")">@r.UnitName</td>
+                            <td data-label="@L.T("الكمية")" class="num @(r.IsLow ? "rs-low" : "")">@WorkPages.Qty(r.Quantity)</td>
                             @if (warehouseId > 0)
                             {
-                                <th>@L.T("محجوز")</th>
+                                <td data-label="@L.T("محجوز")" class="num">@WorkPages.Qty(r.Reserved)</td>
                             }
-                            <th>@L.T("الحد الأدنى")</th>
+                            <td data-label="@L.T("الحد الأدنى")" class="num">@WorkPages.Qty(r.MinimumQuantity)</td>
                             @if (scope.Cost)
                             {
-                                <th>@L.T("متوسط التكلفة")</th>
-                                <th>@L.T("القيمة")</th>
+                                <td data-label="@L.T("متوسط التكلفة")" class="num">@(r.AverageCost?.ToString("0.00##"))</td>
+                                <td data-label="@L.T("القيمة")" class="num">@WorkPages.Money(r.Value ?? 0)</td>
                             }
                         </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var r in rows)
-                        {
-                            <tr tabindex="0" class="@(r.IsLow ? "low" : "") @(r.ProductID == productId ? "selected" : "")"
-                                @onclick="() => Card(r)" @onkeydown="e => Key(e, r)">
-                                <td data-label="@L.T("الرمز")">@r.ProductCode</td>
-                                <td data-label="@L.T("الصنف")">@r.ProductName</td>
-                                <td data-label="@L.T("الوحدة")">@r.UnitName</td>
-                                <td data-label="@L.T("الكمية")">@WorkPages.Qty(r.Quantity)</td>
-                                @if (warehouseId > 0)
-                                {
-                                    <td data-label="@L.T("محجوز")">@WorkPages.Qty(r.Reserved)</td>
-                                }
-                                <td data-label="@L.T("الحد الأدنى")">@WorkPages.Qty(r.MinimumQuantity)</td>
-                                @if (scope.Cost)
-                                {
-                                    <td data-label="@L.T("متوسط التكلفة")">@(r.AverageCost?.ToString("0.00##"))</td>
-                                    <td data-label="@L.T("القيمة")">@WorkPages.Money(r.Value ?? 0)</td>
-                                }
-                            </tr>
-                        }
-                    </tbody>
-                </MudSimpleTable>
-                @if (rows.Count == 0)
-                {
-                    <p class="empty">@L.T("لا توجد سجلات")</p>
-                }
-                else if (scope.Cost)
-                {
-                    <p class="hint">@L.T("قيمة المخزون"): @WorkPages.Money(rows.Sum(r => r.Value ?? 0)) (@rows.Count)</p>
-                }
-            </div>
-
-            <div class="form-pane">
-                <h2>@L.T("كارت الصنف") @productName</h2>
-                @if (productId == 0)
-                {
-                    <p class="empty">@L.T("اختر صنفًا من القائمة لعرض حركته")</p>
-                }
-                else
-                {
-                    <form class="list-tools" @onsubmit="LoadCard" @onsubmit:preventDefault>
-                        <label class="check">@L.T("من") <input type="date" @bind="from" /></label>
-                        <label class="check">@L.T("إلى") <input type="date" @bind="to" /></label>
-                        <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
-                    </form>
-                    <MudSimpleTable Hover="true" Class="list">
-                        <thead>
-                            <tr>
-                                <th>@L.T("التاريخ")</th>
-                                <th>@L.T("الحركة")</th>
-                                <th>@L.T("المرجع")</th>
-                                <th>@L.T("الجهة")</th>
-                                <th>@L.T("وارد")</th>
-                                <th>@L.T("صادر")</th>
-                                <th>@L.T("الرصيد")</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var c in card)
-                            {
-                                <tr>
-                                    <td data-label="@L.T("التاريخ")">@c.MovementDate.ToString(c.MoveID == 0 ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm")</td>
-                                    <td data-label="@L.T("الحركة")">@L.T(c.MovementType)</td>
-                                    <td data-label="@L.T("المرجع")">@c.ReferenceNumber</td>
-                                    <td data-label="@L.T("الجهة")">@c.PartyName @(warehouseId == 0 && c.WarehouseName is { } wn ? "(" + wn + ")" : "")</td>
-                                    <td data-label="@L.T("وارد")">@(c.QtyIn != 0 ? WorkPages.Qty(c.QtyIn) : "")</td>
-                                    <td data-label="@L.T("صادر")">@(c.QtyOut != 0 ? WorkPages.Qty(c.QtyOut) : "")</td>
-                                    <td data-label="@L.T("الرصيد")">@WorkPages.Qty(c.Balance)</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </MudSimpleTable>
-                }
-            </div>
+                    }
+                </tbody>
+            </MudSimpleTable>
+            @if (rows.Count == 0)
+            {
+                <div class="rs-empty"><MudIcon Icon="@Icons.Material.Outlined.Inventory2" /><span>@L.T("لا توجد سجلات")</span></div>
+            }
+            else if (rows.Count >= Take)
+            {
+                <p class="rs-muted">@L.T("ابحث لتضييق القائمة") (@Take)</p>
+            }
         </div>
+
+        <SidePanel @bind-Open="cardOpen" Title="@(L.T("كارت الصنف") + " " + productName)" Width="640px">
+            <div class="rs-row">
+                <MudDatePicker @bind-Date="from" Label="@L.T("من")" Variant="Variant.Outlined" Margin="Margin.Dense" DateFormat="yyyy-MM-dd" Class="rs-date" />
+                <MudDatePicker @bind-Date="to" Label="@L.T("إلى")" Variant="Variant.Outlined" Margin="Margin.Dense" DateFormat="yyyy-MM-dd" Class="rs-date" />
+                <MudButton Variant="Variant.Outlined" OnClick="LoadCardAsync">@L.T("عرض")</MudButton>
+            </div>
+            <MudSimpleTable Hover="true" Dense="true" Class="list">
+                <thead>
+                    <tr><th>@L.T("التاريخ")</th><th>@L.T("الحركة")</th><th>@L.T("المرجع")</th><th>@L.T("الجهة")</th>
+                        <th class="num">@L.T("وارد")</th><th class="num">@L.T("صادر")</th><th class="num">@L.T("الرصيد")</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in card)
+                    {
+                        <tr>
+                            <td data-label="@L.T("التاريخ")" class="num">@c.MovementDate.ToString(c.MoveID == 0 ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm")</td>
+                            <td data-label="@L.T("الحركة")">@L.T(c.MovementType)</td>
+                            <td data-label="@L.T("المرجع")">@c.ReferenceNumber</td>
+                            <td data-label="@L.T("الجهة")">@c.PartyName @(warehouseId == 0 && c.WarehouseName is { } wn ? "(" + wn + ")" : "")</td>
+                            <td data-label="@L.T("وارد")" class="num">@(c.QtyIn != 0 ? WorkPages.Qty(c.QtyIn) : "")</td>
+                            <td data-label="@L.T("صادر")" class="num">@(c.QtyOut != 0 ? WorkPages.Qty(c.QtyOut) : "")</td>
+                            <td data-label="@L.T("الرصيد")" class="num">@WorkPages.Qty(c.Balance)</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+            @if (card.Count == 0)
+            {
+                <p class="rs-muted">@L.T("لا توجد سجلات")</p>
+            }
+        </SidePanel>
     }
 </section>
 
 @code {
+    private const int Take = 500;
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
-    private bool allowed, lowOnly;
-    private string denied = "", productName = "";
+    private bool allowed, cardOpen;
+    private string denied = "", productName = "", tab = "";
     private string? search;
     private int warehouseId, productId;
-    private DateTime from = DateTime.Today.AddDays(1 - DateTime.Today.Day), to = DateTime.Today;
+    private DateTime? from = DateTime.Today.AddDays(1 - DateTime.Today.Day), to = DateTime.Today;
     private List<StockRow> rows = [];
     private List<ItemCardLine> card = [];
+    private StockSummary summary = new(0, 0, 0, null);
     private List<(int Id, string Name)> warehouses = [];
     private RetailStore.Domain.Security.SensitiveData.Scope scope = RetailStore.Domain.Security.SensitiveData.Scope.Everything;
 
@@ -157,34 +185,49 @@
             scope = await Permissions.ScopeAsync(UserInfo.EmployeeId(user));      // docs/92
             (warehouses, _) = await Stock.WarehousesAsync(UserInfo.EmployeeId(user), L.English, scope.Warehouse);
             warehouseId = scope.Clamp(warehouseId);
-            await Load();
+            await LoadAsync();
         }
     }
 
-    private async Task Load()
+    private async Task LoadAsync()
     {
         warehouseId = scope.Clamp(warehouseId);
-        rows = await Stock.StockAsync(warehouseId, search, lowOnly, L.English, showCost: scope.Cost);
-        if (productId > 0)
+        summary = await Stock.StockSummaryAsync(warehouseId, search, scope.Cost);
+        rows = await Stock.StockAsync(warehouseId, search, tab == "low", L.English, Take, scope.Cost, tab == "out");
+    }
+
+    private async Task TabAsync(string key)
+    {
+        tab = key;
+        await LoadAsync();
+    }
+
+    private async Task WarehouseAsync(int id)
+    {
+        warehouseId = id;
+        await LoadAsync();
+        if (cardOpen)
         {
-            await LoadCard();
+            await LoadCardAsync();
         }
     }
 
-    private async Task Card(StockRow r)
+    private async Task CardAsync(StockRow r)
     {
         productId = r.ProductID;
         productName = r.ProductName;
-        await LoadCard();
+        cardOpen = true;
+        await LoadCardAsync();
     }
 
-    private async Task LoadCard() => card = await Stock.ItemCardAsync(productId, scope.Clamp(warehouseId), from, to, L.English, scope.Cost);
+    private async Task LoadCardAsync() =>
+        card = productId == 0 ? [] : await Stock.ItemCardAsync(productId, scope.Clamp(warehouseId), from ?? DateTime.Today, to ?? DateTime.Today, L.English, scope.Cost);
 
-    private async Task Key(KeyboardEventArgs e, StockRow r)
+    private async Task KeyAsync(KeyboardEventArgs e, StockRow r)
     {
         if (e.Key == "Enter")
         {
-            await Card(r);
+            await CardAsync(r);
         }
     }
 }
