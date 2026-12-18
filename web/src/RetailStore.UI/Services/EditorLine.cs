@@ -18,6 +18,14 @@ public sealed class EditorLine
     public decimal Discount { get; set; }
     public decimal Available { get; set; }
     public bool TrackStock { get; set; }
+    /// <summary>The VAT category of the product (S = standard rate, else none: CalcRun).</summary>
+    public string VatCategory { get; set; } = "S";
+    /// <summary>The price the program gave the line (modPOS ListPrice): a line still at it takes the price of another customer
+    /// (RepriceCart); a typed price stays.</summary>
+    public decimal ListPrice { get; set; }
+    /// <summary>A purchase line: the selling price of the unit now and the new one typed (UpdateProductPrices; null = unchanged).</summary>
+    public decimal SellingPrice { get; set; }
+    public decimal? NewPrice { get; set; }
 
     public decimal Total => MoneyMath.RoundMoney(Quantity * UnitPrice - Discount);
 }

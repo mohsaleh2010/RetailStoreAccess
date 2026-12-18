@@ -381,6 +381,14 @@ a.tile strong { font-size: 16px; font-weight: 600; color: var(--brand); }
 .rs-card span { color: var(--text-2); font-size: 13px; }
 .rs-page-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-block-end: var(--s-3); }
 .rs-negative { color: var(--error); }
+/* the invoice design (docs/89 decision 7): the data row, the lines, the payment beside the totals */
+.rs-invoice-head { grid-template-columns: minmax(240px, 2fr) repeat(3, minmax(150px, 1fr)); }
+.rs-invoice-foot { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: var(--s-4); align-items: start; }
+.rs-invoice-totals { display: grid; grid-template-columns: 1fr auto; gap: var(--s-1) var(--s-4); margin: 0; padding: var(--s-3) var(--s-4);
+                     background: var(--surface-2); border-radius: var(--r-md); font-variant-numeric: tabular-nums; }
+.rs-invoice-totals dt { color: var(--text-2); }
+.rs-invoice-totals dd { margin: 0; text-align: end; }
+.rs-invoice-totals .grand { font-size: 20px; font-weight: 700; color: var(--text); }
 .rs-steps-body { display: grid; gap: var(--s-3); padding-block: var(--s-3); }
 
 /* line editor (docs/89 4.4) */
@@ -397,6 +405,7 @@ a.tile strong { font-size: 16px; font-weight: 600; color: var(--brand); }
 
 @media (max-width: 767px) {
     .rs-form { grid-template-columns: 1fr; }
+    .rs-invoice-head, .rs-invoice-foot { grid-template-columns: 1fr; }
     .rs-record-head { padding: var(--s-3); }
     .rs-record-amount { justify-items: start; }
     .rs-search { max-width: none; }

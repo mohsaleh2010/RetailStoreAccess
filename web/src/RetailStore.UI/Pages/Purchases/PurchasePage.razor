@@ -1,222 +1,124 @@
 @page "/purchase"
 @attribute [Authorize]
+@using System.Text.Json
 @using RetailStore.Domain.Sales
 @inject PurchaseService Purchases
 @inject SalesService Sales
 @inject StockService Stock
 @inject PermissionService Permissions
+@inject Notifier Notify
+@inject NavigationManager Nav
 @inject UiLanguage L
 
-<PageTitle>@L.T("فاتورة شراء")</PageTitle>
+@* A purchase invoice (frmPurchaseInvoice) in the invoice design of docs/89 decision 7 (docs/95): the supplier, his invoice number,
+   the date, the warehouse, the VAT and the payment in the data rows, the lines over the whole width (LineEditor at the purchase
+   cost of the unit, with the new selling price: UpdateProductPrices), then the invoice discount, the amount paid and the notes
+   beside the totals (CalcRun without VAT included) and the save buttons with the draft. PurchaseService.PostPurchaseAsync =
+   modPurchases.PostPurchaseFromCart. *@
 
-<section class="screen">
-    <header class="screen-head">
-        <div>
-            <h1>@L.T("فاتورة شراء")</h1>
-            <p class="subtitle">@L.T("الأصناف بسعر الشراء ووحدتها، والمورد، والدفع، والمخزن")</p>
-        </div>
-        @if (allowed && lines.Count > 0)
-        {
-            <MudButton Variant="Variant.Outlined" OnClick="Clear">@L.T("فاتورة جديدة")</MudButton>
-        }
-    </header>
-
-    @if (!allowed)
-    {
-        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
-    }
-    else
-    {
-        <div class="pos">
-            <div class="pos-cart list-pane">
-                <form class="pos-scan" @onsubmit="Find" @onsubmit:preventDefault>
-                    <input type="search" class="search" placeholder="@L.T("ابحث عن صنف أو اكتب الباركود")"
-                           aria-label="@L.T("ابحث عن صنف أو اكتب الباركود")" @bind="code" @bind:event="oninput" autofocus />
-                    <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("إضافة")</MudButton>
-                </form>
-                @if (choices.Count > 0)
-                {
-                    <ul class="pos-choices">
-                        @foreach (var p in choices)
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T("فاتورة شراء")</PageTitle>
+    <section class="screen"><MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert></section>
+}
+else if (ready)
+{
+    <ErpFormPage @ref="page" Title="فاتورة شراء" Subtitle="الأصناف بسعر الشراء ووحدتها، والمورد، والدفع، والمخزن" Cancel="purchases" OnSave="Save"
+                 CanSavePrint="true" DraftKind="PURCHASE" DraftContent="DraftText" Restore="RestoreDraft">
+        <ChildContent>
+            <section class="rs-form-section" aria-labelledby="pur-head">
+                <h2 id="pur-head" class="rs-sr">@L.T("بيانات الفاتورة")</h2>
+                <div class="rs-form-grid rs-invoice-head">
+                    <PartyPicker Options="suppliers" Value="supplierId" ValueChanged="v => { supplierId = v; Changed(); }" Label="المورد" Required="true" />
+                    <MudTextField T="string" Value="supplierNo" ValueChanged="v => { supplierNo = v; Changed(); }" Label="@L.T("رقم فاتورة المورد")" MaxLength="30"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    <MudDatePicker Date="invoiceDate" DateChanged="d => { invoiceDate = d; Changed(); }" Label="@L.T("تاريخ الفاتورة")"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense" DateFormat="yyyy-MM-dd" />
+                    <MudSelect T="int" Value="warehouseId" ValueChanged="v => { warehouseId = v; Changed(); }" Label="@L.T("المخزن")"
+                               Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var w in warehouses)
                         {
-                            <li><MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="() => Add(p)">@p.ProductName (@p.ProductCode) - @WorkPages.Money(p.Cost)</MudButton></li>
+                            <MudSelectItem Value="@w.Id">@w.Name</MudSelectItem>
                         }
-                    </ul>
-                }
-                <MudSimpleTable Hover="true" Class="list pos-lines">
-                    <thead>
-                        <tr>
-                            <th>@L.T("الصنف")</th>
-                            <th>@L.T("الوحدة")</th>
-                            <th>@L.T("الكمية")</th>
-                            <th>@L.T("سعر الشراء")</th>
-                            <th>@L.T("الخصم")</th>
-                            <th>@L.T("سعر البيع الجديد")</th>
-                            <th>@L.T("الإجمالي")</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @for (int i = 0; i < lines.Count; i++)
-                        {
-                            var line = lines[i];
-                            int index = i;
-                            <tr>
-                                <td data-label="@L.T("الصنف")">@line.Name</td>
-                                <td data-label="@L.T("الوحدة")">
-                                    @if (line.Units.Count > 1)
-                                    {
-                                        <select aria-label="@L.T("الوحدة")" @onchange="e => UnitChanged(line, e.Value)">
-                                            @foreach (var u in line.Units)
-                                            {
-                                                <option value="@u.UnitID" selected="@(u.UnitID == line.UnitID)">@u.UnitName</option>
-                                            }
-                                        </select>
-                                    }
-                                    else
-                                    {
-                                        @line.UnitName
-                                    }
-                                </td>
-                                <td data-label="@L.T("الكمية")"><input type="number" step="any" min="0" aria-label="@L.T("الكمية")" @bind="line.Quantity" @bind:after="Recalc" /></td>
-                                <td data-label="@L.T("سعر الشراء")"><input type="number" step="any" min="0" aria-label="@L.T("سعر الشراء")" @bind="line.Cost" @bind:after="Recalc" /></td>
-                                <td data-label="@L.T("الخصم")"><input type="number" step="any" min="0" aria-label="@L.T("الخصم")" @bind="line.Discount" @bind:after="Recalc" /></td>
-                                <td data-label="@L.T("سعر البيع الجديد")"><input type="number" step="any" min="0" aria-label="@L.T("سعر البيع الجديد")" placeholder="@WorkPages.Money(line.SellingPrice)" @bind="line.NewPrice" /></td>
-                                <td data-label="@L.T("الإجمالي")">@WorkPages.Money(LineTotal(index))</td>
-                                <td><MudButton Variant="Variant.Text" Color="Color.Primary" aria-label="@L.T("حذف")" OnClick="() => Remove(index)">&#10005;</MudButton></td>
-                            </tr>
-                        }
-                    </tbody>
-                </MudSimpleTable>
-                @if (lines.Count == 0)
-                {
-                    <p class="empty">@L.T("امسح الباركود أو ابحث عن صنف لإضافته")</p>
-                }
-                else
-                {
-                    <p class="hint">@L.T("أسعار الشراء بدون الضريبة")</p>
-                }
-            </div>
-
-            <div class="pos-pay form-pane">
-                <div class="record">
-                    <div class="field span-2">
-                        <label for="pur-supplier">@L.T("المورد") *</label>
-                        <select id="pur-supplier" @bind="supplierId">
-                            <option value="0"></option>
-                            @foreach (var s in suppliers)
-                            {
-                                <option value="@s.Id">@s.Name (@WorkPages.Money(s.Balance))</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="pur-number">@L.T("رقم فاتورة المورد")</label>
-                        <input id="pur-number" type="text" maxlength="30" @bind="supplierNo" />
-                    </div>
-                    <div class="field">
-                        <label for="pur-date">@L.T("تاريخ الفاتورة")</label>
-                        <input id="pur-date" type="date" @bind="invoiceDate" />
-                    </div>
-                    <div class="field">
-                        <label for="pur-warehouse">@L.T("المخزن")</label>
-                        <select id="pur-warehouse" @bind="warehouseId">
-                            @foreach (var w in warehouses)
-                            {
-                                <option value="@w.Id">@w.Name</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label class="check"><input type="checkbox" @bind="chargeVat" @bind:after="Recalc" /> @L.T("بضريبة القيمة المضافة")</label>
-                    </div>
-                    <div class="field">
-                        <label for="pur-type">@L.T("نوع الدفع")</label>
-                        <select id="pur-type" @bind="paymentType">
-                            <option value="CASH">@L.T("نقدي")</option>
-                            <option value="CREDIT">@L.T("آجل")</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="pur-method">@L.T("طريقة الدفع")</label>
-                        <select id="pur-method" @bind="methodId">
-                            @foreach (var m in methods)
-                            {
-                                <option value="@m.Id">@m.Name</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="pur-discount">@L.T("خصم الفاتورة")</label>
-                        <input id="pur-discount" type="number" step="any" min="0" @bind="invoiceDiscount" @bind:after="Recalc" />
-                    </div>
-                    <div class="field">
-                        <label for="pur-paid">@L.T("المبلغ المدفوع")</label>
-                        <input id="pur-paid" type="number" step="any" min="0" @bind="paid" placeholder="@WorkPages.Money(paymentType == "CREDIT" ? 0 : calc?.Total ?? 0)" />
-                    </div>
-                    <div class="field span-2">
-                        <label for="pur-notes">@L.T("ملاحظات")</label>
-                        <input id="pur-notes" type="text" maxlength="255" @bind="notes" />
-                    </div>
+                    </MudSelect>
                 </div>
-                <dl class="totals">
-                    <dt>@L.T("قبل الضريبة")</dt><dd>@WorkPages.Money(calc?.Taxable ?? 0)</dd>
-                    <dt>@L.T("الخصم")</dt><dd>@WorkPages.Money(calc?.Discount ?? 0)</dd>
-                    <dt>@L.T("ضريبة القيمة المضافة")</dt><dd>@WorkPages.Money(calc?.Tax ?? 0)</dd>
-                    <dt class="grand">@L.T("الإجمالي")</dt><dd class="grand">@WorkPages.Money(calc?.Total ?? 0) @currency</dd>
-                </dl>
+                <div class="rs-form-grid rs-invoice-head">
+                    <MudSelect T="string" Value="paymentType" ValueChanged="v => { paymentType = v; Changed(); }" Label="@L.T("نوع الدفع")"
+                               Variant="Variant.Outlined" Margin="Margin.Dense">
+                        <MudSelectItem Value="@("CASH")">@L.T("نقدي")</MudSelectItem>
+                        <MudSelectItem Value="@("CREDIT")">@L.T("آجل")</MudSelectItem>
+                    </MudSelect>
+                    <MudSelect T="int" Value="methodId" ValueChanged="v => { methodId = v; Changed(); }" Label="@L.T("طريقة الدفع")"
+                               Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var m in methods)
+                        {
+                            <MudSelectItem Value="@m.Id">@m.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudCheckBox T="bool" Value="chargeVat" ValueChanged="v => { chargeVat = v; LinesChanged(); }" Label="@L.T("بضريبة القيمة المضافة")" Color="Color.Primary" />
+                </div>
+            </section>
+
+            <section class="rs-form-section" aria-labelledby="pur-lines">
+                <h2 id="pur-lines" class="rs-sr">@L.T("البنود")</h2>
+                <LineEditor Lines="lines" FindProducts="FindProducts" UnitsOf="UnitsOf" PriceOf="PriceOf" Changed="LinesChanged" TotalOf="LineTotal"
+                            ExtraHeader="سعر البيع الجديد">
+                    <ExtraCell Context="line">
+                        <input class="rs-cell-input num" type="number" step="any" min="0" aria-label="@L.T("سعر البيع الجديد")"
+                               placeholder="@WorkPages.Money(line.SellingPrice)" value="@line.NewPrice" @onchange="e => NewPrice(line, e.Value)" />
+                    </ExtraCell>
+                </LineEditor>
+            </section>
+
+            <section class="rs-form-section" aria-labelledby="pur-pay">
+                <h2 id="pur-pay" class="rs-sr">@L.T("الدفع")</h2>
+                <div class="rs-invoice-foot">
+                    <div class="rs-form-grid">
+                        <MudNumericField T="decimal" Value="invoiceDiscount" ValueChanged="v => { invoiceDiscount = v; LinesChanged(); }" Label="@L.T("خصم الفاتورة")"
+                                         Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" HideSpinButtons="true" Format="0.00" />
+                        <MudNumericField T="decimal?" Value="paid" ValueChanged="v => { paid = v; Changed(); }" Label="@L.T("المبلغ المدفوع")"
+                                         Placeholder="@WorkPages.Money(paymentType == "CREDIT" ? 0 : calc?.Total ?? 0)"
+                                         Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" HideSpinButtons="true" Format="0.00" />
+                        <MudTextField T="string" Value="notes" ValueChanged="v => { notes = v; Changed(); }" Label="@L.T("ملاحظات")" MaxLength="255"
+                                      Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-span-2" />
+                    </div>
+                    <dl class="rs-invoice-totals">
+                        <dt>@L.T("قبل الضريبة")</dt><dd class="num">@WorkPages.Money(calc?.Taxable ?? 0)</dd>
+                        <dt>@L.T("الخصم")</dt><dd class="num">@WorkPages.Money(calc?.Discount ?? 0)</dd>
+                        <dt>@L.T("ضريبة القيمة المضافة")</dt><dd class="num">@WorkPages.Money(calc?.Tax ?? 0)</dd>
+                        <dt class="grand">@L.T("الإجمالي")</dt><dd class="grand num">@WorkPages.Money(calc?.Total ?? 0) @currency</dd>
+                    </dl>
+                </div>
                 @if (calc is { Ok: false } && lines.Count > 0)
                 {
-                    <MudAlert Severity="Severity.Warning" Class="message">@L.T(calc.Problem)</MudAlert>
+                    <MudAlert Severity="Severity.Warning" Dense="true">@L.T(calc.Problem)</MudAlert>
                 }
-                <div class="actions">
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(busy || lines.Count == 0)" OnClick="Save">@L.T("حفظ الفاتورة")</MudButton>
-                </div>
-            </div>
-        </div>
-    }
-
-    @if (message.Length > 0)
-    {
-        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">
-            @L.T(message)
-            @if (savedId > 0)
-            {
-                <a href="purchases/@savedId">@L.T("عرض الفاتورة")</a>
-            }
-        </MudAlert>
-    }
-</section>
+            </section>
+        </ChildContent>
+        <Totals>
+            <span>@L.T("الإجمالي")</span> <strong class="num">@WorkPages.Money(calc?.Total ?? 0) @currency</strong>
+        </Totals>
+    </ErpFormPage>
+}
 
 @code {
-    private sealed class Line
-    {
-        public int ProductID;
-        public string Name = "";
-        public int? UnitID;
-        public string UnitName = "";
-        public List<UnitChoice> Units = [];
-        public decimal Quantity = 1;
-        public decimal Cost;
-        public decimal Discount;
-        public decimal SellingPrice;
-        public decimal? NewPrice;
-        public string VatCategory = "S";
-    }
+    private sealed record Draft(int Supplier, string SupplierNo, DateTime? Date, int Warehouse, string Type, int Method, bool Vat, decimal Discount,
+                                decimal? Paid, string Notes, List<EditorLine> Lines);
 
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     private ClaimsPrincipal? user;
-    private bool allowed, busy, chargeVat = true;
-    private string denied = "", code = "", paymentType = "CASH", notes = "", currency = "", message = "", messageKind = "";
-    private string? supplierNo;
-    private int supplierId, methodId = 1, warehouseId, savedId;
+    private ErpFormPage? page;
+    private bool ready, chargeVat = true;
+    private string denied = "", paymentType = "CASH", notes = "", currency = "", supplierNo = "";
+    private int supplierId, methodId = 1, warehouseId;
     private decimal invoiceDiscount, vatRate;
     private decimal? paid;
-    private DateTime invoiceDate = DateTime.Today;
-    private List<Line> lines = [];
-    private List<PurchaseProduct> choices = [];
-    private List<(int Id, string Name, decimal Balance)> suppliers = [];
+    private DateTime? invoiceDate = DateTime.Today;
+    private List<EditorLine> lines = [];
+    private List<PartyOption> suppliers = [];
     private List<(int Id, string Name)> methods = [], warehouses = [];
+    private readonly Dictionary<(int Product, int Unit), decimal> selling = [];
+    private readonly Dictionary<int, decimal> sellingOfProduct = [];
     private CalcResult? calc;
 
     private int EmployeeId => UserInfo.EmployeeId(user);
@@ -225,124 +127,118 @@
     {
         user = AuthState is null ? null : (await AuthState).User;
         denied = await Permissions.OpenProblemAsync(EmployeeId, "frmPurchaseInvoice");
-        allowed = denied.Length == 0;
-        if (!allowed)
+        if (denied.Length > 0)
         {
             return;
         }
         (vatRate, _, currency) = await Purchases.PurchaseSettingsAsync();
-        suppliers = await Purchases.SuppliersAsync(L.English);
+        await LoadSuppliers();
         methods = await Sales.PaymentMethodsAsync(L.English);
         (warehouses, warehouseId) = await Stock.WarehousesAsync(EmployeeId, L.English,
                                                                 (await Permissions.ScopeAsync(EmployeeId)).Warehouse);   // docs/92
+        ready = true;
     }
 
-    private async Task Find()
+    private async Task LoadSuppliers() =>
+        suppliers = (await Purchases.SuppliersAsync(L.English)).Select(s => new PartyOption(s.Id, s.Name, s.Balance)).ToList();
+
+    /// <summary>The products of a text at their purchase cost (PurchaseService.FindProductsAsync), as the line editor shows them.</summary>
+    private async Task<IReadOnlyList<SaleProduct>> FindProducts(string text)
     {
-        message = "";
-        choices = await Purchases.FindProductsAsync(EmployeeId, code, L.English, warehouseId);
-        if (choices.Count == 0)
+        var found = await Purchases.FindProductsAsync(EmployeeId, text, L.English, warehouseId);
+        foreach (var p in found)
         {
-            message = WorkPages.NoProduct;
-            messageKind = "warning";
+            sellingOfProduct[p.ProductID] = p.SellingPrice;
+            if (p.UnitID is { } u)
+            {
+                selling[(p.ProductID, u)] = p.SellingPrice;
+            }
         }
-        else if (choices.Count == 1)
-        {
-            await Add(choices[0]);
-        }
+        return found.Select(p => new SaleProduct(p.ProductID, p.ProductCode, p.Barcode, p.ProductName, p.UnitID, p.UnitName, p.Cost, p.Available, true,
+                                                 p.VATCategory)).ToList();
     }
 
-    private async Task Add(PurchaseProduct p)
+    private async Task<IReadOnlyList<UnitChoice>> UnitsOf(int productId) => await Sales.UnitsAsync(productId, L.English);
+
+    /// <summary>The purchase cost of a unit (LineCostAsync), its selling price kept for the new price column.</summary>
+    private async Task<decimal> PriceOf(int productId, int unitId)
     {
-        choices = [];
-        code = "";
-        var same = lines.FirstOrDefault(l => l.ProductID == p.ProductID && l.UnitID == p.UnitID);
-        if (same is not null)
+        var (cost, price) = await Purchases.LineCostAsync(productId, unitId);
+        selling[(productId, unitId)] = price;
+        return cost;
+    }
+
+    private void Changed() => page?.MarkDirty();
+
+    private void LinesChanged()
+    {
+        foreach (var l in lines)
         {
-            same.Quantity += 1;
+            l.SellingPrice = selling.TryGetValue((l.ProductID, l.UnitID), out var s) ? s : sellingOfProduct.GetValueOrDefault(l.ProductID, l.SellingPrice);
+        }
+        calc = lines.Count == 0 ? null
+            : InvoiceCalculator.Calc(lines.Select(l => new CalcLineIn(l.Quantity, l.UnitPrice, l.Discount, chargeVat && l.VatCategory == "S" ? vatRate : 0)).ToList(),
+                                     invoiceDiscount, false);
+        Changed();
+    }
+
+    private void NewPrice(EditorLine line, object? value)
+    {
+        line.NewPrice = decimal.TryParse(value?.ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture,
+                                         out var d) && d > 0 ? d : null;
+        Changed();
+    }
+
+    private decimal? LineTotal(int index) => calc is { Ok: true } c && index < c.Lines.Count ? c.Lines[index].Total : null;
+
+    private string DraftText() => JsonSerializer.Serialize(new Draft(supplierId, supplierNo, invoiceDate, warehouseId, paymentType, methodId, chargeVat,
+                                                                      invoiceDiscount, paid, notes, lines));
+
+    private Task RestoreDraft(string content)
+    {
+        if (JsonSerializer.Deserialize<Draft>(content) is { } d)
+        {
+            (supplierId, supplierNo, invoiceDate, paymentType, methodId, chargeVat) = (d.Supplier, d.SupplierNo ?? "", d.Date, d.Type ?? "CASH", d.Method, d.Vat);
+            (invoiceDiscount, paid, notes, lines) = (d.Discount, d.Paid, d.Notes ?? "", d.Lines ?? []);
+            if (warehouses.Any(w => w.Id == d.Warehouse))
+            {
+                warehouseId = d.Warehouse;
+            }
+            LinesChanged();
+        }
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task<bool> Save(FormSave how)
+    {
+        if (supplierId == 0)
+        {
+            Notify.Error(WorkPages.ChooseSupplier);
+            return false;
+        }
+        var r = await Purchases.PostPurchaseAsync(UserInfo.Acting(user),
+            new PurchaseRequest(supplierId, supplierNo.Length == 0 ? null : supplierNo, invoiceDate, paymentType, methodId, chargeVat, invoiceDiscount,
+                                paid, notes,
+                                lines.Select(l => new PurchaseLine(l.ProductID, l.Quantity, l.UnitPrice, l.Discount, l.UnitID == 0 ? null : l.UnitID, l.NewPrice)).ToList(),
+                                WarehouseID: warehouseId));
+        if (r.Status != SaveStatus.Saved)
+        {
+            Notify.Error(r.Message);
+            return false;
+        }
+        Notify.Success(WorkPages.PurchaseSaved + r.InvoiceNumber);
+        page?.MarkClean();
+        if (how == FormSave.SaveNew)
+        {
+            lines = [];
+            (invoiceDiscount, paid, notes, supplierNo, invoiceDate, calc) = (0, null, "", "", DateTime.Today, null);
+            await LoadSuppliers();
         }
         else
         {
-            var units = await Sales.UnitsAsync(p.ProductID, L.English);
-            int baseUnit = units.Count > 0 ? units[0].UnitID : 0;
-            lines.Add(new Line
-            {
-                ProductID = p.ProductID, Name = p.ProductName, UnitID = p.UnitID ?? baseUnit, UnitName = p.UnitName, Units = units,
-                Cost = p.Cost, SellingPrice = p.SellingPrice, VatCategory = p.VATCategory,
-            });
+            Nav.NavigateTo($"purchases/{r.InvoiceID}" + (how == FormSave.SavePrint ? "?print=1" : ""));
         }
-        Recalc();
-    }
-
-    private async Task UnitChanged(Line line, object? value)
-    {
-        if (int.TryParse(value?.ToString(), out int unit))
-        {
-            line.UnitID = unit;
-            line.UnitName = line.Units.FirstOrDefault(u => u.UnitID == unit)?.UnitName ?? "";
-            (line.Cost, line.SellingPrice) = await Purchases.LineCostAsync(line.ProductID, unit);
-            line.NewPrice = null;
-            Recalc();
-        }
-    }
-
-    private void Remove(int index)
-    {
-        lines.RemoveAt(index);
-        Recalc();
-    }
-
-    private void Recalc() =>
-        calc = lines.Count == 0 ? null
-            : InvoiceCalculator.Calc(lines.Select(l => new CalcLineIn(l.Quantity, l.Cost, l.Discount, chargeVat && l.VatCategory == "S" ? vatRate : 0)).ToList(),
-                                     invoiceDiscount, false);
-
-    private decimal LineTotal(int index) => calc is { Ok: true } c && index < c.Lines.Count ? c.Lines[index].Total : 0;
-
-    private void Clear()
-    {
-        lines = [];
-        choices = [];
-        invoiceDiscount = 0;
-        paid = null;
-        notes = "";
-        supplierNo = null;
-        invoiceDate = DateTime.Today;
-        calc = null;
-    }
-
-    private async Task Save()
-    {
-        message = "";
-        savedId = 0;
-        if (supplierId == 0)
-        {
-            message = WorkPages.ChooseSupplier;
-            messageKind = "error";
-            return;
-        }
-        busy = true;
-        try
-        {
-            var r = await Purchases.PostPurchaseAsync(UserInfo.Acting(user),
-                new PurchaseRequest(supplierId, supplierNo, invoiceDate, paymentType, methodId, chargeVat, invoiceDiscount, paid, notes,
-                                    lines.Select(l => new PurchaseLine(l.ProductID, l.Quantity, l.Cost, l.Discount, l.UnitID, l.NewPrice)).ToList(),
-                                    WarehouseID: warehouseId));
-            if (r.Status != SaveStatus.Saved)
-            {
-                message = r.Message;
-                messageKind = "error";
-                return;
-            }
-            savedId = r.InvoiceID;
-            message = WorkPages.PurchaseSaved + r.InvoiceNumber;
-            messageKind = "success";
-            Clear();
-            suppliers = await Purchases.SuppliersAsync(L.English);
-        }
-        finally
-        {
-            busy = false;
-        }
+        return true;
     }
 }

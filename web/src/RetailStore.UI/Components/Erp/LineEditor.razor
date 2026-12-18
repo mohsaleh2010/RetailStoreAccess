@@ -42,6 +42,10 @@
                 {
                     <th class="num">@L.T("الخصم")</th>
                 }
+                @if (ExtraCell is not null)
+                {
+                    <th class="num">@L.T(ExtraHeader)</th>
+                }
                 <th class="num">@L.T("الإجمالي")</th>
                 <th><span class="rs-sr">@L.T("حذف")</span></th>
             </tr>
@@ -86,7 +90,11 @@
                                    aria-label="@L.T("الخصم")" disabled="@ReadOnly" @onchange="e => Number(line, 3, e.Value)" @onkeydown="e => Key(e, row, 3)" />
                         </td>
                     }
-                    <td class="num">@ErpFormat.Number(line.Total, ColumnKind.Money)</td>
+                    @if (ExtraCell is not null)
+                    {
+                        <td class="num">@ExtraCell(line)</td>
+                    }
+                    <td class="num">@ErpFormat.Number(TotalOf?.Invoke(row) ?? line.Total, ColumnKind.Money)</td>
                     <td>
                         <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" Disabled="@ReadOnly"
                                        OnClick="() => Remove(line)" aria-label="@(L.T("حذف البند") + " " + (row + 1))" />
@@ -96,8 +104,8 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="@(ShowDiscount ? 6 : 5)">@L.T("الإجمالي") (<span class="num">@Lines.Count</span>)</td>
-                <td class="num">@ErpFormat.Number(Lines.Sum(l => l.Total), ColumnKind.Money)</td>
+                <td colspan="@((ShowDiscount ? 6 : 5) + (ExtraCell is null ? 0 : 1))">@L.T("الإجمالي") (<span class="num">@Lines.Count</span>)</td>
+                <td class="num">@ErpFormat.Number(TotalOf is null ? Lines.Sum(l => l.Total) : Enumerable.Range(0, Lines.Count).Sum(i => TotalOf(i) ?? 0), ColumnKind.Money)</td>
                 <td></td>
             </tr>
         </tfoot>
@@ -119,6 +127,12 @@
     [Parameter] public bool CanChangePrice { get; set; } = true;
     [Parameter] public bool ReadOnly { get; set; }
     [Parameter] public EventCallback Changed { get; set; }
+    /// <summary>The total of a line as the page computes it (the POS: InvoiceCalculator with the VAT), else quantity x price less
+    /// the discount.</summary>
+    [Parameter] public Func<int, decimal?>? TotalOf { get; set; }
+    /// <summary>A column of the page before the total (the purchase: the new selling price) and its Arabic header.</summary>
+    [Parameter] public RenderFragment<EditorLine>? ExtraCell { get; set; }
+    [Parameter] public string ExtraHeader { get; set; } = "";
 
     private static int counter;
     private readonly string uid = "le" + Interlocked.Increment(ref counter);
@@ -159,7 +173,7 @@
             {
                 ProductID = p.ProductID, ProductCode = p.ProductCode, ProductName = p.ProductName, UnitID = unit,
                 Factor = units.FirstOrDefault(u => u.UnitID == unit)?.Factor ?? 1, Units = units, Quantity = 1, UnitPrice = p.Price,
-                Available = p.Available, TrackStock = p.TrackStock,
+                Available = p.Available, TrackStock = p.TrackStock, VatCategory = p.VATCategory, ListPrice = p.Price,
             });
             row = Lines.Count - 1;
         }
@@ -182,7 +196,7 @@
         line.Factor = line.Units.FirstOrDefault(u => u.UnitID == unit)?.Factor ?? 1;
         if (PriceOf is not null)
         {
-            line.UnitPrice = await PriceOf(line.ProductID, unit);
+            line.UnitPrice = line.ListPrice = await PriceOf(line.ProductID, unit);
         }
         await Changed.InvokeAsync();
     }
