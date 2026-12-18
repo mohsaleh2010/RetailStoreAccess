@@ -28,6 +28,10 @@ public static class ListRules
         ["PURCHASE_RETURN"] = "مرتجع مشتريات",
         ["CASH_VOUCHER"] = "سند نقدية",
         ["MANUAL_ENTRY"] = "قيد يدوي",
+        ["CUSTOMER_PAYMENT"] = "سند قبض",
+        ["SUPPLIER_PAYMENT"] = "سند صرف",
+        ["BANK_TX"] = "حركة بنكية",
+        ["STOCK_TRANSFER"] = "تحويل مخزني",
         ["RECORD"] = "سجل بيانات أساسية",
     };
 

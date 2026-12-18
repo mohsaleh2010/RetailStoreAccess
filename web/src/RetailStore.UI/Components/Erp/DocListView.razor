@@ -1,0 +1,104 @@
+@inject DocumentListService Docs
+@inject PermissionService Permissions
+@inject ReportService Reports
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* Every document list of phase 8E (docs/95) on the list pattern of docs/89 4.2: the Access form of its kind opens it, the cards and
+   tabs and filters of its kind (DocumentKinds), the saved views, the columns, the total row, the export, the selection; a row opens
+   its record page; "new" opens the page that creates it for who may open that page. The page may add actions to the row menu. *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T(Spec.Title)</PageTitle>
+    <section class="screen">
+        <header class="screen-head"><h1>@L.T(Spec.Title)</h1></header>
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
+    </section>
+}
+else if (ready)
+{
+    <ErpListPage TRow="DocListRow" Title="@Spec.Title" Subtitle="@Spec.Subtitle" ScreenKey="@Spec.Key" Columns="Spec.Columns"
+                 DefaultColumns="Spec.DefaultColumns" Filters="filters" ShowPeriod="Spec.ShowPeriod" Query="start" Load="LoadPage" LoadAll="LoadAll"
+                 Text="TextOf" Value="ValueOf" KeyOf="r => r.Id" Cell="CellOf" OnOpen="r => Nav.NavigateTo(Spec.RecordRoute + r.Id)"
+                 CanNew="canNew" NewText="@Spec.NewText" OnNew="@(() => Nav.NavigateTo(Spec.NewRoute ?? ""))" ExportName="@Spec.Key"
+                 EmptyText="@Spec.EmptyText" RowMenu="Menu" />
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    /// <summary>The kind of document (DocumentKinds).</summary>
+    [Parameter, EditorRequired] public string Kind { get; set; } = "";
+    /// <summary>More entries of the menu of a row (receive, cancel ...), after "open" and "print".</summary>
+    [Parameter] public RenderFragment<DocListRow>? RowMenu { get; set; }
+
+    private DocKindSpec Spec => DocumentKinds.Of(Kind);
+    private string denied = "";
+    private bool ready, canNew;
+    private int? only;
+    private DateTime fiscal = new(DateTime.Today.Year, 1, 1);
+    private List<ListFilter> filters = [];
+    private ListQuery start = new() { Period = Periods.Month };
+
+    protected override async Task OnInitializedAsync()
+    {
+        int employee = UserInfo.EmployeeId(AuthState is null ? null : (await AuthState).User);
+        denied = await Permissions.OpenProblemAsync(employee, Spec.Form);
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        only = (await Permissions.ScopeAsync(employee)).Warehouse;   // docs/92: ALL_WAREHOUSES
+        fiscal = (await Reports.FiscalPeriodOfAsync(DateTime.Today)).Start;
+        filters = await Docs.FiltersAsync(Kind, L.English, only);
+        start = new ListQuery { Period = Spec.ShowPeriod ? Periods.Month : Periods.All };
+        canNew = Spec.NewRoute is not null && (await Permissions.OpenProblemAsync(employee, NewForm)).Length == 0;
+        ready = true;
+    }
+
+    /// <summary>The form whose permission creates a document of the kind (a purchase is made on frmPurchaseInvoice).</summary>
+    private string NewForm => Kind == DocumentKinds.Purchases ? "frmPurchaseInvoice" : Spec.Form;
+
+    private Task<ListResult<DocListRow>> LoadPage(ListQuery q) => Docs.PageAsync(Kind, q, L.English, only, fiscal);
+
+    private async Task<IReadOnlyList<DocListRow>> LoadAll(ListQuery q) => await Docs.AllAsync(Kind, q, L.English, only, fiscal);
+
+    private string KindText(DocListRow r) => r.KindText ?? L.T(DocumentKinds.KindName(Kind, r.Kind));
+
+    private string StatusText(DocListRow r) => r.Status.Length == 0 ? "" : L.T(DocumentKinds.StatusName(Kind, r.Status));
+
+    private object? ValueOf(DocListRow r, ListColumn c) => c.Key switch
+    {
+        "kind" => KindText(r),
+        "status" => StatusText(r),
+        _ => DocumentListService.Cell(r, c.Key),
+    };
+
+    private string TextOf(DocListRow r, string key) => key switch
+    {
+        "date" => r.Date.ToString(r.Date.TimeOfDay == TimeSpan.Zero ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm"),
+        "amount" => WorkPages.Money(r.Amount),
+        "paid" => WorkPages.Money(r.Paid),
+        "remaining" => WorkPages.Money(r.Remaining),
+        "kind" => KindText(r),
+        "status" => StatusText(r),
+        _ => DocumentListService.Cell(r, key)?.ToString() ?? "",
+    };
+
+    private RenderFragment? CellOf(DocListRow r, ListColumn c) => c.Key switch
+    {
+        "kind" when r.KindText is null => @<MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@StatusColors.Doc(Kind, "kind", r.Kind)">@KindText(r)</MudChip>,
+        "status" when r.Status.Length > 0 => @<MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@StatusColors.Doc(Kind, "status", r.Status)">@StatusText(r)</MudChip>,
+        "number" or "ref" => @<bdi class="num">@(c.Key == "number" ? r.Number : r.Ref)</bdi>,
+        _ => null,
+    };
+
+    private RenderFragment Menu(DocListRow row) => @<text>
+        <MudMenuItem Icon="@Icons.Material.Outlined.OpenInNew" Href="@(Spec.RecordRoute + row.Id)">@L.T("فتح")</MudMenuItem>
+        <MudMenuItem Icon="@Icons.Material.Outlined.Print" Href="@(Spec.RecordRoute + row.Id + "?print=1")">@L.T("طباعة")</MudMenuItem>
+        @if (RowMenu is not null)
+        {
+            @RowMenu(row)
+        }
+    </text>;
+}

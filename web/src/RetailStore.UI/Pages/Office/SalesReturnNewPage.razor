@@ -1,0 +1,251 @@
+@page "/sales-returns/new"
+@attribute [Authorize]
+@using System.Text.Json
+@inject SalesService Sales
+@inject PermissionService Permissions
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* A sales return (frmSalesReturn, docs/95) on the form pattern of docs/89 4.4: the invoice found by its number (or opened from the
+   invoice page with ?invoice=), its lines with what may still be returned, the quantity and "to stock" of each, then the reason
+   and the refund; the value of the return in the bar; save, save and print, save and new; the draft.
+   SalesService.PostSalesReturnAsync = modSales.PostSalesReturn (its checks, order and messages). *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T("مرتجع جديد")</PageTitle>
+    <section class="screen"><MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert></section>
+}
+else if (ready)
+{
+    <ErpFormPage @ref="page" Title="مرتجع مبيعات جديد" Subtitle="إشعار دائن من رقم الفاتورة: الكمية المرتجعة، والرد نقدًا أو الخصم من الرصيد"
+                 Cancel="sales-returns" OnSave="Save" CanSavePrint="true" DraftKind="SALES_RETURN" DraftContent="DraftText" Restore="RestoreDraft">
+        <ChildContent>
+            <section class="rs-form-section" aria-labelledby="sr-inv">
+                <h2 id="sr-inv">@L.T("الفاتورة")</h2>
+                <form class="rs-form-grid" @onsubmit="FindAsync" @onsubmit:preventDefault>
+                    <MudTextField T="string" @bind-Value="number" Label="@(L.T("رقم الفاتورة") + " *")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" OnAdornmentClick="FindAsync" />
+                    <div><MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("بحث")</MudButton></div>
+                </form>
+                @if (invoice is { } inv)
+                {
+                    <dl class="rs-record-facts">
+                        <div><dt>@L.T("رقم الفاتورة")</dt><dd><a href="@($"sales/{inv.SalesInvoiceID}")"><bdi class="num">@inv.InvoiceNumber</bdi></a></dd></div>
+                        <div><dt>@L.T("التاريخ")</dt><dd class="num">@inv.InvoiceDate.ToString("yyyy-MM-dd")</dd></div>
+                        <div><dt>@L.T("العميل")</dt><dd>@inv.CustomerName</dd></div>
+                        <div><dt>@L.T("الإجمالي")</dt><dd class="num">@WorkPages.Money(inv.TotalAmount)</dd></div>
+                        <div><dt>@L.T("نوع الدفع")</dt><dd>@L.T(WorkPages.PaymentTypeName(inv.PaymentType))</dd></div>
+                    </dl>
+                }
+            </section>
+            @if (invoice is { } h)
+            {
+                <section class="rs-form-section" aria-labelledby="sr-lines">
+                    <div class="rs-row">
+                        <h2 id="sr-lines">@L.T("البنود")</h2>
+                        <MudSpacer />
+                        <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.DoneAll" OnClick="All">@L.T("إرجاع الكل")</MudButton>
+                    </div>
+                    <MudSimpleTable Hover="true" Dense="true" Class="list rs-line-table">
+                        <thead>
+                            <tr>
+                                <th>@L.T("الصنف")</th>
+                                <th class="num">@L.T("المباع")</th>
+                                <th class="num">@L.T("المرتجع سابقًا")</th>
+                                <th class="num">@L.T("المتاح للإرجاع")</th>
+                                <th class="num">@L.T("الكمية المرتجعة")</th>
+                                <th>@L.T("إلى المخزون")</th>
+                                <th class="num">@L.T("القيمة")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var l in h.Lines)
+                            {
+                                <tr>
+                                    <td data-label="@L.T("الصنف")">@l.ProductName <span class="rs-muted">@l.UnitName</span></td>
+                                    <td class="num" data-label="@L.T("المباع")">@WorkPages.Qty(l.SoldQty)</td>
+                                    <td class="num" data-label="@L.T("المرتجع سابقًا")">@WorkPages.Qty(l.ReturnedQty)</td>
+                                    <td class="num" data-label="@L.T("المتاح للإرجاع")">@WorkPages.Qty(l.AvailableQty)</td>
+                                    <td class="num" data-label="@L.T("الكمية المرتجعة")">
+                                        <input class="rs-cell-input num" type="number" step="any" min="0" value="@WorkPages.Qty(qty[l.SalesDetailID])"
+                                               aria-label="@L.T("الكمية المرتجعة")" disabled="@(l.AvailableQty <= 0)" @onchange="e => SetQty(l, e.Value)" />
+                                    </td>
+                                    <td data-label="@L.T("إلى المخزون")">
+                                        <MudCheckBox T="bool" Value="toStock[l.SalesDetailID]" ValueChanged="v => { toStock[l.SalesDetailID] = v; Changed(); }"
+                                                     aria-label="@L.T("إلى المخزون")" Dense="true" />
+                                    </td>
+                                    <td class="num" data-label="@L.T("القيمة")">@WorkPages.Money(Amount(l))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                </section>
+                <section class="rs-form-section" aria-labelledby="sr-refund">
+                    <h2 id="sr-refund">@L.T("الرد")</h2>
+                    <div class="rs-form-grid">
+                        <MudTextField T="string" Value="reason" ValueChanged="v => { reason = v; Changed(); }" Label="@(L.T("سبب الإرجاع") + " *")"
+                                      MaxLength="255" Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-span-2" />
+                        <MudSelect T="string" Value="refund" ValueChanged="v => { refund = v; Changed(); }" Label="@L.T("طريقة رد المبلغ")"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="@h.CashCustomer">
+                            <MudSelectItem Value="@("CASH")">@L.T("رد نقدي")</MudSelectItem>
+                            <MudSelectItem Value="@("CREDIT")">@L.T("خصم من رصيد العميل")</MudSelectItem>
+                        </MudSelect>
+                        @if (refund == "CASH" || h.CashCustomer)
+                        {
+                            <MudSelect T="int" Value="method" ValueChanged="v => { method = v; Changed(); }" Label="@L.T("طريقة الدفع")"
+                                       Variant="Variant.Outlined" Margin="Margin.Dense">
+                                @foreach (var m in methods)
+                                {
+                                    <MudSelectItem Value="@m.Id">@m.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        }
+                    </div>
+                </section>
+            }
+            else
+            {
+                <p class="hint">@L.T("اكتب رقم الفاتورة ثم «بحث».")</p>
+            }
+        </ChildContent>
+        <Totals>
+            <span>@L.T("قيمة المرتجع")</span> <strong class="num">@WorkPages.Money(invoice?.Lines.Sum(Amount) ?? 0)</strong>
+        </Totals>
+    </ErpFormPage>
+}
+
+@code {
+    private sealed record Draft(string Number, Dictionary<int, decimal> Qty, Dictionary<int, bool> Stock, string Reason, string Refund, int Method);
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    /// <summary>The invoice number from the sales list or the invoice page (the return action): found at once.</summary>
+    [SupplyParameterFromQuery(Name = "invoice")] public string? InvoiceNumber { get; set; }
+    private ClaimsPrincipal? user;
+    private ErpFormPage? page;
+    private bool ready;
+    private string denied = "", number = "", reason = "", refund = "CREDIT";
+    private int method = 1;
+    private ReturnableInvoice? invoice;
+    private Dictionary<int, decimal> qty = [];
+    private Dictionary<int, bool> toStock = [];
+    private List<(int Id, string Name)> methods = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmSalesReturn");
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        methods = await Sales.PaymentMethodsAsync(L.English);
+        ready = true;
+        if (!string.IsNullOrWhiteSpace(InvoiceNumber))
+        {
+            number = InvoiceNumber.Trim();
+            await FindAsync();
+        }
+    }
+
+    private void Changed() => page?.MarkDirty();
+
+    private async Task FindAsync()
+    {
+        invoice = await Sales.ReturnableAsync(number, L.English);
+        if (invoice is null)
+        {
+            Notify.Error("لا توجد فاتورة بهذا الرقم.");
+            return;
+        }
+        qty = invoice.Lines.ToDictionary(l => l.SalesDetailID, _ => 0m);
+        toStock = invoice.Lines.ToDictionary(l => l.SalesDetailID, _ => true);
+        // modPOS.LoadInvoiceForReturn: still owed -> taken off the balance; paid -> cash back
+        refund = invoice.CashCustomer || invoice.PaymentType != "CREDIT" ? "CASH" : "CREDIT";
+    }
+
+    private decimal Amount(ReturnableLine l) => qty.GetValueOrDefault(l.SalesDetailID) is > 0 and var q && l.Amounts(q) is { Problem.Length: 0 } a ? a.Total : 0;
+
+    private void SetQty(ReturnableLine l, object? value)
+    {
+        decimal.TryParse(Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture), System.Globalization.NumberStyles.Number,
+                         System.Globalization.CultureInfo.InvariantCulture, out var q);
+        q = Math.Max(0, q);
+        if (q > l.AvailableQty)
+        {
+            Notify.Error(L.T("الكمية المرتجعة أكبر من المتاح للإرجاع (") + WorkPages.Qty(l.AvailableQty) + ").");
+            q = l.AvailableQty;
+        }
+        qty[l.SalesDetailID] = q;
+        Changed();
+    }
+
+    private void All()
+    {
+        foreach (var l in invoice!.Lines)
+        {
+            qty[l.SalesDetailID] = l.AvailableQty;
+        }
+        Changed();
+    }
+
+    private string DraftText() => JsonSerializer.Serialize(new Draft(invoice?.InvoiceNumber ?? number, qty, toStock, reason, refund, method));
+
+    private async Task RestoreDraft(string content)
+    {
+        if (JsonSerializer.Deserialize<Draft>(content) is not { } d)
+        {
+            return;
+        }
+        number = d.Number ?? "";
+        await FindAsync();
+        if (invoice is not null)
+        {
+            foreach (var (k, v) in d.Qty ?? [])
+            {
+                if (qty.ContainsKey(k))
+                {
+                    qty[k] = v;
+                }
+            }
+            foreach (var (k, v) in d.Stock ?? [])
+            {
+                if (toStock.ContainsKey(k))
+                {
+                    toStock[k] = v;
+                }
+            }
+        }
+        (reason, refund, method) = (d.Reason ?? "", d.Refund ?? refund, d.Method);
+        StateHasChanged();
+    }
+
+    private async Task<bool> Save(FormSave how)
+    {
+        if (invoice is null)
+        {
+            Notify.Error("اكتب رقم الفاتورة ثم «بحث».");
+            return false;
+        }
+        var req = new SalesReturnRequest(invoice.SalesInvoiceID, reason, invoice.CashCustomer ? "CASH" : refund, method,
+                                         invoice.Lines.Select(l => new ReturnLineRequest(l.SalesDetailID, qty[l.SalesDetailID], toStock[l.SalesDetailID])).ToArray());
+        var r = await Sales.PostSalesReturnAsync(UserInfo.Acting(user), req);
+        if (r.Status != SaveStatus.Saved)
+        {
+            Notify.Error(r.Message);
+            return false;
+        }
+        Notify.Success(WorkPages.SalesReturnSaved + r.InvoiceNumber + " - " + WorkPages.Money(r.Total));
+        page?.MarkClean();
+        if (how == FormSave.SaveNew)
+        {
+            (invoice, number, reason) = (null, "", "");
+        }
+        else
+        {
+            Nav.NavigateTo($"sales-returns/{r.InvoiceID}" + (how == FormSave.SavePrint ? "?print=1" : ""));
+        }
+        return true;
+    }
+}

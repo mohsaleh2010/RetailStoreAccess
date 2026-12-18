@@ -1,4 +1,5 @@
 using MudBlazor;
+using RetailStore.Data.Services;
 
 namespace RetailStore.UI.Services;
 
@@ -11,6 +12,21 @@ public static class StatusColors
         "WARNING" or "PENDING" or "SUBMITTED" => Color.Warning,
         "REJECTED" or "INVALID" => Color.Error,
         "CANCELLED" => Color.Dark,
+        _ => Color.Default,
+    };
+
+    /// <summary>The colour of the kind or status chip of a document of phase 8E (docs/95).</summary>
+    public static Color Doc(string kind, string column, string code) => (kind, column, code) switch
+    {
+        (DocumentKinds.SalesReturns, "status", _) => EInvoice(code),
+        (_, "status", "DRAFT") => Color.Default,
+        (_, "status", "SENT" or "IN_TRANSIT" or "UNPAID" or "PARTIAL" or "UNBALANCED" or "SHORT") => Color.Warning,
+        (_, "status", "RECEIVED" or "PAID" or "BALANCED") => Color.Success,
+        (_, "status", "REVERSAL" or "OVER") => Color.Info,
+        (_, "kind", "CREDIT") => Color.Warning,
+        (_, "kind", "IN" or "DEPOSIT" or "OTHER_IN" or "SETTLEMENT") => Color.Success,
+        (_, "kind", "OUT" or "WITHDRAW" or "OTHER_OUT") => Color.Error,
+        (_, "kind", "TRANSFER") => Color.Info,
         _ => Color.Default,
     };
 }

@@ -1,0 +1,246 @@
+@page "/purchase-returns/new"
+@attribute [Authorize]
+@using System.Text.Json
+@inject SalesService Sales
+@inject PurchaseService Purchases
+@inject PermissionService Permissions
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* A purchase return (frmPurchaseReturn, docs/95) on the form pattern of docs/89 4.4: the invoice found by its number (or opened from the
+   invoice page with ?invoice=), its lines with what may still be returned, the quantity and the stock of each, then the reason
+   and the refund; the value of the return in the bar; save, save and print, save and new; the draft.
+   PurchaseService.PostPurchaseReturnAsync = modPurchases.PostPurchaseReturn; a question of the service (negative stock) in the dialog (its checks, order and messages). *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T("مرتجع جديد")</PageTitle>
+    <section class="screen"><MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert></section>
+}
+else if (ready)
+{
+    <ErpFormPage @ref="page" Title="مرتجع مشتريات جديد" Subtitle="إرجاع أصناف فاتورة شراء للمورد: نقدًا أو خصمًا من المستحق له"
+                 Cancel="purchase-returns" OnSave="Save" CanSavePrint="true" DraftKind="PURCHASE_RETURN" DraftContent="DraftText" Restore="RestoreDraft">
+        <ChildContent>
+            <section class="rs-form-section" aria-labelledby="sr-inv">
+                <h2 id="sr-inv">@L.T("الفاتورة")</h2>
+                <form class="rs-form-grid" @onsubmit="FindAsync" @onsubmit:preventDefault>
+                    <MudTextField T="string" @bind-Value="number" Label="@(L.T("رقم الفاتورة") + " *")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" OnAdornmentClick="FindAsync" />
+                    <div><MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("بحث")</MudButton></div>
+                </form>
+                @if (invoice is { } inv)
+                {
+                    <dl class="rs-record-facts">
+                        <div><dt>@L.T("رقم الفاتورة")</dt><dd><a href="@($"purchases/{inv.PurchaseInvoiceID}")"><bdi class="num">@inv.InvoiceNumber</bdi></a></dd></div>
+                        <div><dt>@L.T("التاريخ")</dt><dd class="num">@inv.InvoiceDate.ToString("yyyy-MM-dd")</dd></div>
+                        <div><dt>@L.T("المورد")</dt><dd>@inv.SupplierName</dd></div>
+                        <div><dt>@L.T("فاتورة المورد")</dt><dd class="num">@(inv.SupplierInvoiceNo ?? "-")</dd></div>
+                        <div><dt>@L.T("الإجمالي")</dt><dd class="num">@WorkPages.Money(inv.TotalAmount)</dd></div>
+                        <div><dt>@L.T("نوع الدفع")</dt><dd>@L.T(WorkPages.PaymentTypeName(inv.PaymentType))</dd></div>
+                    </dl>
+                }
+            </section>
+            @if (invoice is { } h)
+            {
+                <section class="rs-form-section" aria-labelledby="sr-lines">
+                    <div class="rs-row">
+                        <h2 id="sr-lines">@L.T("البنود")</h2>
+                        <MudSpacer />
+                        <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.DoneAll" OnClick="All">@L.T("إرجاع الكل")</MudButton>
+                    </div>
+                    <MudSimpleTable Hover="true" Dense="true" Class="list rs-line-table">
+                        <thead>
+                            <tr>
+                                <th>@L.T("الصنف")</th>
+                                <th class="num">@L.T("المشترى")</th>
+                                <th class="num">@L.T("المرتجع سابقًا")</th>
+                                <th class="num">@L.T("المتاح للإرجاع")</th>
+                                <th class="num">@L.T("الكمية المرتجعة")</th>
+                                <th class="num">@L.T("بالمخزون")</th>
+                                <th class="num">@L.T("القيمة")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var l in h.Lines)
+                            {
+                                <tr>
+                                    <td data-label="@L.T("الصنف")">@l.ProductName</td>
+                                    <td class="num" data-label="@L.T("المشترى")">@WorkPages.Qty(l.BoughtQty)</td>
+                                    <td class="num" data-label="@L.T("المرتجع سابقًا")">@WorkPages.Qty(l.ReturnedQty)</td>
+                                    <td class="num" data-label="@L.T("المتاح للإرجاع")">@WorkPages.Qty(l.AvailableQty)</td>
+                                    <td class="num" data-label="@L.T("الكمية المرتجعة")">
+                                        <input class="rs-cell-input num" type="number" step="any" min="0" value="@WorkPages.Qty(qty[l.PurchaseDetailID])"
+                                               aria-label="@L.T("الكمية المرتجعة")" disabled="@(l.AvailableQty <= 0)" @onchange="e => SetQty(l, e.Value)" />
+                                    </td>
+                                    <td class="num" data-label="@L.T("بالمخزون")">@WorkPages.Qty(l.InStock)</td>
+                                    <td class="num" data-label="@L.T("القيمة")">@WorkPages.Money(Amount(l))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                </section>
+                <section class="rs-form-section" aria-labelledby="sr-refund">
+                    <h2 id="sr-refund">@L.T("الرد")</h2>
+                    <div class="rs-form-grid">
+                        <MudTextField T="string" Value="reason" ValueChanged="v => { reason = v; Changed(); }" Label="@(L.T("سبب الإرجاع") + " *")"
+                                      MaxLength="255" Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-span-2" />
+                        <MudSelect T="string" Value="refund" ValueChanged="v => { refund = v; Changed(); }" Label="@L.T("طريقة رد المبلغ")"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense" >
+                            <MudSelectItem Value="@("CASH")">@L.T("استرداد نقدي من المورد")</MudSelectItem>
+                            <MudSelectItem Value="@("CREDIT")">@L.T("خصم من المستحق للمورد")</MudSelectItem>
+                        </MudSelect>
+                        @if (refund == "CASH")
+                        {
+                            <MudSelect T="int" Value="method" ValueChanged="v => { method = v; Changed(); }" Label="@L.T("طريقة الدفع")"
+                                       Variant="Variant.Outlined" Margin="Margin.Dense">
+                                @foreach (var m in methods)
+                                {
+                                    <MudSelectItem Value="@m.Id">@m.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        }
+                    </div>
+                </section>
+            }
+            else
+            {
+                <p class="hint">@L.T("اكتب رقم الفاتورة ثم «بحث».")</p>
+            }
+        </ChildContent>
+        <Totals>
+            <span>@L.T("قيمة المرتجع")</span> <strong class="num">@WorkPages.Money(invoice?.Lines.Sum(Amount) ?? 0)</strong>
+        </Totals>
+    </ErpFormPage>
+}
+
+@code {
+    private sealed record Draft(string Number, Dictionary<int, decimal> Qty, string Reason, string Refund, int Method);
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    /// <summary>The invoice number from the purchase page (the return action): found at once.</summary>
+    [SupplyParameterFromQuery(Name = "invoice")] public string? InvoiceNumber { get; set; }
+    private ClaimsPrincipal? user;
+    private ErpFormPage? page;
+    private bool ready;
+    private string denied = "", number = "", reason = "", refund = "CREDIT";
+    private int method = 1;
+    private PurchaseReturnable? invoice;
+    private Dictionary<int, decimal> qty = [];
+    private List<(int Id, string Name)> methods = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmPurchaseReturn");
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        methods = await Sales.PaymentMethodsAsync(L.English);
+        ready = true;
+        if (!string.IsNullOrWhiteSpace(InvoiceNumber))
+        {
+            number = InvoiceNumber.Trim();
+            await FindAsync();
+        }
+    }
+
+    private void Changed() => page?.MarkDirty();
+
+    private async Task FindAsync()
+    {
+        invoice = await Purchases.ReturnableAsync(number, L.English);
+        if (invoice is null)
+        {
+            Notify.Error("لا توجد فاتورة شراء بهذا الرقم.");
+            return;
+        }
+        qty = invoice.Lines.ToDictionary(l => l.PurchaseDetailID, _ => 0m);
+        refund = invoice.DefaultRefund;          // LoadPurchaseForReturn: still owed -> deducted, paid -> cash back
+    }
+
+    private decimal Amount(PurchaseReturnableLine l) => qty.GetValueOrDefault(l.PurchaseDetailID) is > 0 and var q && l.Amounts(q) is { Problem.Length: 0 } a ? a.Total : 0;
+
+    private void SetQty(PurchaseReturnableLine l, object? value)
+    {
+        decimal.TryParse(Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture), System.Globalization.NumberStyles.Number,
+                         System.Globalization.CultureInfo.InvariantCulture, out var q);
+        q = Math.Max(0, q);
+        if (q > l.AvailableQty)
+        {
+            Notify.Error(L.T("الكمية المرتجعة أكبر من المتاح للإرجاع (") + WorkPages.Qty(l.AvailableQty) + ").");
+            q = l.AvailableQty;
+        }
+        qty[l.PurchaseDetailID] = q;
+        Changed();
+    }
+
+    private void All()
+    {
+        foreach (var l in invoice!.Lines)
+        {
+            qty[l.PurchaseDetailID] = l.AvailableQty;
+        }
+        Changed();
+    }
+
+    private string DraftText() => JsonSerializer.Serialize(new Draft(invoice?.InvoiceNumber ?? number, qty, reason, refund, method));
+
+    private async Task RestoreDraft(string content)
+    {
+        if (JsonSerializer.Deserialize<Draft>(content) is not { } d)
+        {
+            return;
+        }
+        number = d.Number ?? "";
+        await FindAsync();
+        if (invoice is not null)
+        {
+            foreach (var (k, v) in d.Qty ?? [])
+            {
+                if (qty.ContainsKey(k))
+                {
+                    qty[k] = v;
+                }
+            }
+        }
+        (reason, refund, method) = (d.Reason ?? "", d.Refund ?? refund, d.Method);
+        StateHasChanged();
+    }
+
+    private Task<bool> Save(FormSave how) => Save(how, false);
+
+    private async Task<bool> Save(FormSave how, bool confirmed)
+    {
+        if (invoice is null)
+        {
+            Notify.Error("اكتب رقم الفاتورة ثم «بحث».");
+            return false;
+        }
+        var req = new PurchaseReturnRequest(invoice.PurchaseInvoiceID, reason, refund, method,
+                                            invoice.Lines.Select(l => new PurchaseReturnLineRequest(l.PurchaseDetailID, qty[l.PurchaseDetailID])).ToArray());
+        var r = await Purchases.PostPurchaseReturnAsync(UserInfo.Acting(user), req, confirmed);
+        if (r.Status == SaveStatus.NeedsConfirmation)
+        {
+            return await Notify.ConfirmAsync(r.Message) && await Save(how, true);
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Notify.Error(r.Message);
+            return false;
+        }
+        Notify.Success(WorkPages.PurchaseReturnSaved + r.InvoiceNumber + " - " + WorkPages.Money(r.Total));
+        page?.MarkClean();
+        if (how == FormSave.SaveNew)
+        {
+            (invoice, number, reason) = (null, "", "");
+        }
+        else
+        {
+            Nav.NavigateTo($"purchase-returns/{r.InvoiceID}" + (how == FormSave.SavePrint ? "?print=1" : ""));
+        }
+        return true;
+    }
+}

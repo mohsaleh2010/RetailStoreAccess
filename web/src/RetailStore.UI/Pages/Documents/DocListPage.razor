@@ -1,0 +1,85 @@
+@page "/purchases"
+@page "/sales-returns"
+@page "/purchase-returns"
+@page "/payments"
+@page "/supplier-payments"
+@page "/cash-vouchers"
+@page "/cash-transfers"
+@page "/bank-transactions"
+@page "/transfers"
+@page "/journal"
+@page "/manual-entries"
+@page "/cash-closings"
+@attribute [Authorize]
+@inject NavigationManager Nav
+@inject TreasuryService Treasury
+@inject AccountingService Accounting
+@inject Notifier Notify
+@inject UiLanguage L
+@inject PermissionService Permissions
+
+@* The lists of the documents of phase 8E (docs/95): one page for every kind, on DocListView (the list pattern of docs/89 4.2); the
+   kind is the route. The journal list keeps "update the entries" (SyncJournal) and the cash transfers their receive / cancel. *@
+
+@if (Kind == DocumentKinds.Journal && canSync)
+{
+    <div class="rs-row rs-page-tools no-print">
+        <MudSpacer />
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Sync" OnClick="Sync" Disabled="@busy">@L.T("تحديث القيود")</MudButton>
+    </div>
+}
+<DocListView @key="@(Kind + version)" Kind="@Kind" RowMenu="@(Kind == DocumentKinds.CashTransfers ? TransferMenu : null)" />
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private bool busy, canSync;
+    private int version;
+
+    private string Kind => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/');
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        canSync = Kind == DocumentKinds.Journal && (await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmJournal")).Length == 0;
+    }
+
+    private async Task Sync()
+    {
+        busy = true;
+        try
+        {
+            var r = await Accounting.SyncAsync(UserInfo.Acting(user));
+            Notify.Show(r.Ok ? WorkPages.JournalUpdated : r.Message, r.Ok ? "success" : "error");
+            version++;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private RenderFragment TransferMenu(DocListRow row) => row.Status != "IN_TRANSIT" ? @<text></text> : @<text>
+        <MudMenuItem Icon="@Icons.Material.Outlined.MoveToInbox" OnClick="@(() => Act(row, true))">@L.T("تأكيد الاستلام")</MudMenuItem>
+        <MudMenuItem Icon="@Icons.Material.Outlined.Undo" OnClick="@(() => Act(row, false))">@L.T("إلغاء التحويل")</MudMenuItem>
+    </text>;
+
+    /// <summary>modCash.ReceiveCashTransfer / CancelCashTransfer of frmCashTransfers.</summary>
+    private async Task Act(DocListRow row, bool receive)
+    {
+        if (!receive && !await Notify.ConfirmAsync("هل تريد إلغاء هذا التحويل وإعادة المبلغ إلى الصندوق المرسل؟", danger: true))
+        {
+            return;
+        }
+        var r = receive ? await Treasury.ReceiveTransferAsync(UserInfo.Acting(user), row.Id) : await Treasury.CancelTransferAsync(UserInfo.Acting(user), row.Id);
+        if (r.Status == SaveStatus.Saved)
+        {
+            Notify.Success(r.Message);
+            version++;
+        }
+        else
+        {
+            Notify.Error(r.Message);
+        }
+    }
+}

@@ -1,0 +1,32 @@
+@inject UiLanguage L
+
+@* The party of a form page (docs/95): a customer, supplier, box or bank found by its name, with its balance in the suggestions. *@
+<MudAutocomplete T="PartyOption" Value="@Selected" ValueChanged="Chosen" SearchFunc="Search" ToStringFunc="@(o => o?.Name ?? "")"
+                 Label="@(L.T(Label) + (Required ? " *" : ""))" Variant="Variant.Outlined" Margin="Margin.Dense" ResetValueOnEmptyText="true"
+                 CoerceText="true" MaxItems="50" Disabled="@Disabled" InputId="@InputId" Clearable="true">
+    <ItemTemplate Context="o">
+        <div class="rs-suggest">
+            <span>@o.Name</span>
+            @if (o.Balance is { } b)
+            {
+                <span class="num rs-muted">@WorkPages.Money(b)</span>
+            }
+        </div>
+    </ItemTemplate>
+</MudAutocomplete>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PartyOption> Options { get; set; } = [];
+    [Parameter] public int Value { get; set; }
+    [Parameter] public EventCallback<int> ValueChanged { get; set; }
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? InputId { get; set; }
+
+    private PartyOption? Selected => Options.FirstOrDefault(o => o.Id == Value);
+
+    private Task<IEnumerable<PartyOption>> Search(string? text, CancellationToken token) => Task.FromResult(PartyOption.Find(Options, text));
+
+    private Task Chosen(PartyOption? o) => ValueChanged.InvokeAsync(o?.Id ?? 0);
+}

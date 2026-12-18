@@ -1,0 +1,150 @@
+@page "/payments/new"
+@attribute [Authorize]
+@using System.Text.Json
+@inject SalesService Sales
+@inject PermissionService Permissions
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* A receipt from a customer (frmCustomerPayment, docs/95) on the form pattern of docs/89 4.4: the customer (with his balance), the
+   amount, the method and the notes; save, save and print, save and new; the draft; a question of the service (a receipt over the
+   balance) in the dialog. SalesService.PostPaymentAsync = modSales.PostCustomerPayment. *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T("سند قبض جديد")</PageTitle>
+    <section class="screen"><MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert></section>
+}
+else if (ready)
+{
+    <ErpFormPage @ref="page" Title="سند قبض جديد" Subtitle="تحصيل من العملاء نقدًا أو بالبطاقة أو التحويل" Cancel="payments" OnSave="Save"
+                 CanSavePrint="true" DraftKind="CUSTOMER_PAYMENT" DraftContent="DraftText" Restore="RestoreDraft">
+        <ChildContent>
+            <section class="rs-form-section" aria-labelledby="pay-party">
+                <h2 id="pay-party">@L.T("العميل")</h2>
+                <div class="rs-form-grid">
+                    <PartyPicker Options="customers" Value="customerId" ValueChanged="CustomerChanged" Label="العميل" Required="true" />
+                    @if (Balance is { } b)
+                    {
+                        <div class="rs-form-fact"><span>@L.T("الرصيد")</span><strong class="num">@WorkPages.Money(b)</strong></div>
+                    }
+                </div>
+            </section>
+            <section class="rs-form-section" aria-labelledby="pay-amount-h">
+                <h2 id="pay-amount-h">@L.T("الدفع")</h2>
+                <div class="rs-form-grid">
+                    <MudNumericField T="decimal" Value="amount" ValueChanged="v => { amount = v; Changed(); }" Label="@(L.T("المبلغ") + " *")"
+                                     Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" HideSpinButtons="true" Format="0.00" />
+                    <MudSelect T="int" Value="methodId" ValueChanged="v => { methodId = v; Changed(); }" Label="@L.T("طريقة الدفع")"
+                               Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var m in methods)
+                        {
+                            <MudSelectItem Value="@m.Id">@m.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudTextField T="string" Value="notes" ValueChanged="v => { notes = v; Changed(); }" Label="@L.T("ملاحظات")" MaxLength="255"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-span-2" />
+                </div>
+            </section>
+        </ChildContent>
+        <Totals>
+            <span>@L.T("المبلغ")</span> <strong class="num">@WorkPages.Money(amount)</strong>
+        </Totals>
+    </ErpFormPage>
+}
+
+@code {
+    private sealed record Draft(int Customer, decimal Amount, int Method, string Notes);
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    /// <summary>The customer from the sales list, the invoice page or the customer page (the collect action): chosen at once.</summary>
+    [SupplyParameterFromQuery(Name = "customer")] public int? CustomerParam { get; set; }
+    private ClaimsPrincipal? user;
+    private ErpFormPage? page;
+    private bool ready;
+    private string denied = "", notes = "";
+    private int customerId, methodId = 1;
+    private decimal amount;
+    private List<PartyOption> customers = [];
+    private List<(int Id, string Name)> methods = [];
+
+    private decimal? Balance => customers.FirstOrDefault(c => c.Id == customerId)?.Balance;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmCustomerPayment");
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        await LoadCustomers();
+        methods = await Sales.PaymentMethodsAsync(L.English);
+        if (CustomerParam is { } c && customers.Any(x => x.Id == c))
+        {
+            customerId = c;
+        }
+        ready = true;
+    }
+
+    private async Task LoadCustomers()
+    {
+        var (_, _, cash, _) = await Sales.SaleSettingsAsync();
+        customers = (await Sales.CustomersAsync(L.English)).Where(c => c.Id != cash).Select(c => new PartyOption(c.Id, c.Name, c.Balance)).ToList();
+    }
+
+    private void Changed() => page?.MarkDirty();
+
+    private void CustomerChanged(int id)
+    {
+        customerId = id;
+        Changed();
+    }
+
+    private string DraftText() => JsonSerializer.Serialize(new Draft(customerId, amount, methodId, notes));
+
+    private Task RestoreDraft(string content)
+    {
+        if (JsonSerializer.Deserialize<Draft>(content) is { } d)
+        {
+            (customerId, amount, methodId, notes) = (d.Customer, d.Amount, d.Method, d.Notes ?? "");
+        }
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private Task<bool> Save(FormSave how) => Save(how, false);
+
+    private async Task<bool> Save(FormSave how, bool confirmed)
+    {
+        if (customerId == 0)
+        {
+            Notify.Error(WorkPages.ChooseCustomer);
+            return false;
+        }
+        var r = await Sales.PostPaymentAsync(UserInfo.Acting(user), new PaymentRequest(customerId, amount, methodId, notes), confirmed);
+        if (r.Status == SaveStatus.NeedsConfirmation)
+        {
+            return await Notify.ConfirmAsync(r.Message) && await Save(how, true);
+        }
+        if (r.Status == SaveStatus.Refused)
+        {
+            Notify.Error(r.Message);
+            return false;
+        }
+        Notify.Success(WorkPages.PaymentSaved + r.InvoiceNumber);
+        page?.MarkClean();
+        if (how == FormSave.SaveNew)
+        {
+            amount = 0;
+            notes = "";
+            await LoadCustomers();
+        }
+        else
+        {
+            Nav.NavigateTo($"payments/{r.InvoiceID}" + (how == FormSave.SavePrint ? "?print=1" : ""));
+        }
+        return true;
+    }
+}

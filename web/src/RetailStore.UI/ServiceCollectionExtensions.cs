@@ -31,6 +31,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DraftService>();
         services.AddScoped<ActivityService>();
         services.AddScoped<SalesListService>();
+        services.AddScoped<DocumentListService>();       // docs/95: the document lists and record pages
+        services.AddScoped<DocumentRecordService>();
+        services.AddScoped<PartyRecordService>();
         services.AddScoped<ProductRecordService>();
         services.AddScoped<SalesService>();
         services.AddScoped<PosService>();

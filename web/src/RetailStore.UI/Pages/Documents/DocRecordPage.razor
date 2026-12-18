@@ -1,0 +1,23 @@
+@page "/purchases/{Id:int}"
+@page "/sales-returns/{Id:int}"
+@page "/purchase-returns/{Id:int}"
+@page "/payments/{Id:int}"
+@page "/supplier-payments/{Id:int}"
+@page "/cash-vouchers/{Id:int}"
+@page "/bank-transactions/{Id:int}"
+@page "/transfers/{Id:int}"
+@page "/journal/{Id:int}"
+@page "/manual-entries/{Id:int}"
+@page "/cash-closings/{Id:int}"
+@attribute [Authorize]
+@inject NavigationManager Nav
+
+@* The record pages of the documents of phase 8E (docs/95): one page for every kind, on DocRecordView (docs/89 4.3). *@
+<DocRecordView @key="@(Kind + Id)" Kind="@Kind" Id="Id" PrintNow="PrintNow" />
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [SupplyParameterFromQuery(Name = "print")] public int? PrintNow { get; set; }
+
+    private string Kind => Nav.ToBaseRelativePath(Nav.Uri).Split('/', '?', '#')[0];
+}

@@ -1,0 +1,509 @@
+@inject DocumentListService Docs
+@inject DocumentRecordService Records
+@inject AccountingService Accounting
+@inject StockService Stock
+@inject TreasuryService Treasury
+@inject ManualEntryService Manual
+@inject PermissionService Permissions
+@inject ReportService Reports
+@inject ListState State
+@inject IStoreInfo Store
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+@inject IJSRuntime JS
+
+@* The record page of every document of phase 8E (docs/89 4.3, docs/95): the head (number, status, party, date, the amount), the
+   action bar of what the status and the permissions allow (print, return, pay, receive, send, unpost, edit, reverse, delete), previous
+   / next in the list as the user left it, and the tabs: the document as printed (facts, lines, totals, notes), the related documents,
+   the journal entry (after SyncJournal, for who may open frmJournal) and the history of the document in the audit trail. ?print=1
+   prints it at once (the print action of the list). The actions call the same services as Access, with its checks and messages. *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T(Spec.Title)</PageTitle>
+    <section class="screen">
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
+    </section>
+}
+else if (doc is null)
+{
+    @if (loaded)
+    {
+        <PageTitle>@L.T(Spec.Title)</PageTitle>
+        <section class="screen">
+            <p class="empty">@L.T("السجل غير موجود")</p>
+            <MudButton Variant="Variant.Text" Href="@Spec.ListRoute">@L.T(Spec.Title)</MudButton>
+        </section>
+    }
+}
+else
+{
+    <ErpRecordPage Title="@DocumentKinds.Singular(Kind)" Number="@doc.Number" StatusText="@StatusText" StatusColor="@StatusColors.Doc(Kind, "status", doc.Status)"
+                   PartyCaption="@DocumentKinds.PartyCaption(Kind)" Party="@doc.Party" Date="doc.Date" Amount="doc.Amount"
+                   AmountCaption="@(Kind is DocumentKinds.Journal ? "المدين" : Kind is DocumentKinds.CashClosings ? "النقدية الفعلية" : ErpTexts.Total)"
+                   BackHref="@Spec.ListRoute" BackText="@Spec.Title" RouteBase="@Spec.RecordRoute" PreviousId="nav.Previous" NextId="nav.Next"
+                   Position="nav.Position" Count="nav.Count" OnPrint="Print">
+        <Actions>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Print" OnClick="Print"
+                       title="@(L.T("طباعة") + " (Alt+P)")">@L.T("طباعة")</MudButton>
+            @foreach (var a in actions)
+            {
+                var act = a;
+                @if (act.Run is null)
+                {
+                    <MudButton Variant="@(act.Main ? Variant.Filled : Variant.Outlined)" Color="@(act.Main ? Color.Secondary : Color.Default)"
+                               StartIcon="@act.Icon" Href="@act.Href">@L.T(act.Text)</MudButton>
+                }
+                else
+                {
+                    <MudButton Variant="@(act.Main ? Variant.Filled : Variant.Outlined)" Color="@(act.Danger ? Color.Error : act.Main ? Color.Secondary : Color.Default)"
+                               StartIcon="@act.Icon" OnClick="() => Run(act)" Disabled="@busy">@L.T(act.Text)</MudButton>
+                }
+            }
+        </Actions>
+        <ChildContent>
+            <MudTabs Elevation="0" Rounded="true" ApplyEffectsToContainer="true" TabPanelsClass="rs-tab-panel" @bind-ActivePanelIndex="tab">
+                <MudTabPanel Text="@L.T("المستند")">
+                    <article class="invoice rs-doc">
+                        <header class="invoice-head">
+                            <div>
+                                <h2>@storeName</h2>
+                                <p>@L.T(DocumentKinds.Singular(Kind)) <bdi class="num">@doc.Number</bdi> - <span class="num">@DateText(doc.Date)</span></p>
+                                @if (doc.Party.Length > 0)
+                                {
+                                    <p>@L.T(DocumentKinds.PartyCaption(Kind)):
+                                        @if (doc.PartyHref is { } ph && canParty)
+                                        {
+                                            <a href="@ph" class="no-print-link">@doc.Party</a>
+                                        }
+                                        else
+                                        {
+                                            @doc.Party
+                                        }
+                                    </p>
+                                }
+                            </div>
+                        </header>
+                        <dl class="rs-record-facts rs-doc-facts">
+                            @foreach (var f in doc.Facts)
+                            {
+                                <div>
+                                    <dt>@L.T(f.Caption)</dt>
+                                    <dd class="@(f.Number ? "num" : "")">
+                                        @if (f.Href is { } href && CanOpen(href))
+                                        {
+                                            <a href="@href" class="no-print-link"><bdi>@FactText(f)</bdi></a>
+                                        }
+                                        else
+                                        {
+                                            <bdi>@FactText(f)</bdi>
+                                        }
+                                    </dd>
+                                </div>
+                            }
+                        </dl>
+                        @if (doc.Lines is { } lines)
+                        {
+                            <MudSimpleTable Hover="true" Dense="true" Class="list invoice-lines">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        @foreach (var c in VisibleColumns(lines))
+                                        {
+                                            <th class="@(c.Kind == ColumnKind.Text ? "" : "num")">@L.T(c.Header)</th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < lines.Rows.Count; i++)
+                                    {
+                                        int row = i;
+                                        <tr>
+                                            <td class="num">@(row + 1)</td>
+                                            @for (int col = 0; col < lines.Columns.Count; col++)
+                                            {
+                                                var c = lines.Columns[col];
+                                                if (c.Sensitive && !canCost)
+                                                {
+                                                    continue;
+                                                }
+                                                var v = lines.Rows[row][col];
+                                                <td class="@(c.Kind == ColumnKind.Text ? "" : "num")" data-label="@L.T(c.Header)">
+                                                    @if (col == 0 && lines.Links[row] is { } link && CanOpen(link))
+                                                    {
+                                                        <a href="@link" class="no-print-link">@v</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        @CellText(v, c.Kind)
+                                                    }
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </MudSimpleTable>
+                            @if (lines.Rows.Count == 0)
+                            {
+                                <p class="empty">@L.T("لا توجد بنود")</p>
+                            }
+                        }
+                        @if (doc.Totals.Count > 0)
+                        {
+                            <dl class="totals">
+                                @foreach (var t in doc.Totals)
+                                {
+                                    if (Kind == DocumentKinds.Transfers && t.Grand && !canCost)
+                                    {
+                                        continue;
+                                    }
+                                    <dt class="@(t.Grand ? "grand" : "")">@L.T(t.Caption)</dt>
+                                    <dd class="num @(t.Grand ? "grand" : "")">@(t.Caption.StartsWith("عدد") || t.Caption.Contains("الكمية") ? WorkPages.Qty(t.Value) : WorkPages.Money(t.Value))</dd>
+                                }
+                            </dl>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(doc.Notes))
+                        {
+                            <p class="hint">@L.T(Kind is DocumentKinds.CashVouchers or DocumentKinds.BankTx or DocumentKinds.Journal or DocumentKinds.ManualEntries ? "البيان" : "ملاحظات"): @doc.Notes</p>
+                        }
+                    </article>
+                </MudTabPanel>
+
+                @if (doc.Related.Count > 0)
+                {
+                    <MudTabPanel Text="@L.T("المستندات المرتبطة")" BadgeData="@doc.Related.Count" BadgeColor="Color.Primary">
+                        <MudSimpleTable Dense="true" Hover="true" Class="list">
+                            <thead><tr><th>@L.T("المستند")</th><th>@L.T("الرقم")</th><th>@L.T("التاريخ")</th><th class="num">@L.T("المبلغ")</th><th>@L.T("الحالة")</th></tr></thead>
+                            <tbody>
+                                @foreach (var r in doc.Related)
+                                {
+                                    <tr>
+                                        <td>@L.T(r.Kind)</td>
+                                        <td>
+                                            @if (r.Route is { } route && CanOpen(route))
+                                            {
+                                                <a href="@route"><bdi class="num">@r.Number</bdi></a>
+                                            }
+                                            else
+                                            {
+                                                <bdi class="num">@r.Number</bdi>
+                                            }
+                                        </td>
+                                        <td class="num">@DateText(r.Date)</td>
+                                        <td class="num">@(r.Amount is { } a ? WorkPages.Money(a) : "")</td>
+                                        <td>@(r.Status is { Length: > 0 } st ? L.T(RelatedStatus(st)) : "")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </MudSimpleTable>
+                    </MudTabPanel>
+                }
+
+                @if (canJournal && Kind != DocumentKinds.Journal && Spec.JournalSource is not null)
+                {
+                    <MudTabPanel Text="@L.T("القيد")" OnClick="LoadEntry">
+                        @if (entryLoaded)
+                        {
+                            @if (entry is null)
+                            {
+                                <p class="empty">@L.T("لم يُنشأ قيد هذا المستند بعد؛ تنشئه مهام المكتب (مزامنة القيود).")</p>
+                            }
+                            else
+                            {
+                                <p class="hint">@L.T("رقم القيد"): <a href="@("journal/" + entry.Entry.EntryID)"><bdi>@entry.Entry.EntryNumber</bdi></a> -
+                                    <span class="num">@entry.Entry.EntryDate.ToString("yyyy-MM-dd")</span></p>
+                                <MudSimpleTable Dense="true" Class="list">
+                                    <thead><tr><th>@L.T("الحساب")</th><th class="num">@L.T("مدين")</th><th class="num">@L.T("دائن")</th><th>@L.T("البيان")</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var j in entry.Lines)
+                                        {
+                                            <tr><td><a href="@("ledger?account=" + j.AccountCode)"><span class="num">@j.AccountCode</span> @j.AccountName</a></td>
+                                                <td class="num">@(j.Debit == 0 ? "" : WorkPages.Money(j.Debit))</td>
+                                                <td class="num">@(j.Credit == 0 ? "" : WorkPages.Money(j.Credit))</td><td>@j.LineText</td></tr>
+                                        }
+                                    </tbody>
+                                    <tfoot><tr><th>@L.T("الإجمالي")</th><th class="num">@WorkPages.Money(entry.Lines.Sum(x => x.Debit))</th>
+                                        <th class="num">@WorkPages.Money(entry.Lines.Sum(x => x.Credit))</th><th></th></tr></tfoot>
+                                </MudSimpleTable>
+                            }
+                        }
+                    </MudTabPanel>
+                }
+
+                <MudTabPanel Text="@L.T("سجل التغييرات")">
+                    <ActivityTimeline Table="@Spec.AuditTable" Key="Id" Number="@doc.Number" />
+                </MudTabPanel>
+            </MudTabs>
+        </ChildContent>
+    </ErpRecordPage>
+}
+
+@code {
+    /// <summary>An action of the bar: a link (Href) or a call of a service (Run) that answers a message; Confirm = asked first.</summary>
+    private sealed record DocAction(string Text, string Icon, string? Href = null, Func<bool, Task<(SaveStatus Status, string Message)>>? Run = null,
+                                    bool Main = false, bool Danger = false, string? Confirm = null, string? After = null);
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [Parameter, EditorRequired] public string Kind { get; set; } = "";
+    [Parameter, EditorRequired] public int Id { get; set; }
+    [Parameter] public int? PrintNow { get; set; }
+
+    private DocKindSpec Spec => DocumentKinds.Of(Kind);
+    private ClaimsPrincipal? user;
+    private string denied = "", storeName = "";
+    private bool loaded, busy, canJournal, canCost, canParty, printPending, entryLoaded;
+    private int tab;
+    private DocRecord? doc;
+    private JournalEntryView? entry;
+    private (int? Previous, int? Next, int Position, int Count) nav;
+    private List<DocAction> actions = [];
+    private readonly Dictionary<string, bool> forms = [];
+
+    private string StatusText => doc is null || doc.Status.Length == 0 ? "" : Kind switch
+    {
+        DocumentKinds.Purchases => doc.Status switch { "PAID" => ErpTexts.Paid, "PARTIAL" => ErpTexts.PartlyPaid, _ => ErpTexts.Unpaid },
+        DocumentKinds.Journal => doc.Status == "BALANCED" ? "متوازن" : "غير متوازن",
+        DocumentKinds.CashClosings => doc.Status == "SHORT" ? "عجز" : "زيادة",
+        _ => DocumentKinds.StatusName(Kind, doc.Status),
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        int employee = UserInfo.EmployeeId(user);
+        denied = await Permissions.OpenProblemAsync(employee, Spec.Form);
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        var scope = await Permissions.ScopeAsync(employee);
+        int? only = scope.Warehouse;   // docs/92: ALL_WAREHOUSES
+        canCost = scope.Cost;
+        foreach (var f in new[] { "frmJournal", "frmCustomers", "frmSuppliers", "frmProducts", "frmLedger", "frmSalesInvoice", "frmPurchaseView",
+                                  "frmPurchaseReturn", "frmSupplierPayment", "frmCustomerPayment", "frmSalesReturn", "frmCashVoucher", "frmBankTx",
+                                  "frmStockTransfer", "frmManualEntry", "frmPurchaseInvoice", "frmCashClosing" })
+        {
+            forms[f] = (await Permissions.OpenProblemAsync(employee, f)).Length == 0;
+        }
+        canJournal = forms["frmJournal"];
+        doc = await Docs.VisibleAsync(Kind, Id, only) ? await Records.LoadAsync(Kind, Id, L.English) : null;
+        canParty = doc?.PartyHref is { } ph && CanOpen(ph);
+        entry = null;
+        entryLoaded = false;
+        tab = 0;
+        if (doc is not null)
+        {
+            storeName = await Store.StoreNameAsync(L.English);
+            var fiscal = (await Reports.FiscalPeriodOfAsync(DateTime.Today)).Start;
+            var q = State.Get(Kind) ?? new ListQuery { Period = Spec.ShowPeriod ? Periods.Month : Periods.All };
+            nav = await Docs.NeighboursAsync(Kind, q, Id, only, fiscal);
+            actions = await ActionsAsync(employee);
+            printPending = PrintNow == 1;
+        }
+        loaded = true;
+    }
+
+    /// <summary>The page a link opens is shown as a link only to who may open its Access form.</summary>
+    private bool CanOpen(string route)
+    {
+        string first = route.Split('/', '?')[0];
+        string? form = first switch
+        {
+            "sales" => "frmSalesInvoice", "purchases" => "frmPurchaseView", "purchase-returns" => "frmPurchaseReturn",
+            "sales-returns" => "frmSalesReturn", "payments" => "frmCustomerPayment", "supplier-payments" => "frmSupplierPayment",
+            "cash-vouchers" => "frmCashVoucher", "bank-transactions" => "frmBankTx", "transfers" => "frmStockTransfer",
+            "manual-entries" => "frmManualEntry", "journal" => "frmJournal", "ledger" => "frmLedger", "products" => "frmProducts",
+            "customers" => "frmCustomers", "suppliers" => "frmSuppliers", _ => null,
+        };
+        return form is not null && forms.TryGetValue(form, out bool ok) && ok;
+    }
+
+    private async Task<List<DocAction>> ActionsAsync(int employee)
+    {
+        var d = doc!;
+        var list = new List<DocAction>();
+        var acting = UserInfo.Acting(user);
+        static (SaveStatus, string) T(TreasuryResult r) => (r.Status, r.Message);
+        static (SaveStatus, string) S(StockResult r) => (r.Status, r.Message);
+        switch (Kind)
+        {
+            case DocumentKinds.Purchases:
+                if (forms["frmPurchaseReturn"])
+                {
+                    list.Add(new("مرتجع", Icons.Material.Outlined.AssignmentReturn, $"purchase-returns/new?invoice={Uri.EscapeDataString(d.Number)}"));
+                }
+                if (forms["frmSupplierPayment"] && d.Status != "PAID")
+                {
+                    list.Add(new("سداد", Icons.Material.Outlined.Payments, $"supplier-payments/new?supplier={d.PartyID}"));
+                }
+                if (forms["frmPurchaseInvoice"])
+                {
+                    list.Add(new("فاتورة شراء جديدة", Icons.Material.Outlined.Add, "purchase"));
+                }
+                break;
+            case DocumentKinds.SalesReturns or DocumentKinds.PurchaseReturns or DocumentKinds.BankTx or DocumentKinds.SupplierPayments
+                 or DocumentKinds.Payments or DocumentKinds.CashVouchers or DocumentKinds.CashTransfers:
+                if (Kind is DocumentKinds.CashVouchers or DocumentKinds.CashTransfers && d.Status == "IN_TRANSIT")
+                {
+                    list.Add(new("تأكيد الاستلام", Icons.Material.Outlined.MoveToInbox, Run: async _ => T(await Treasury.ReceiveTransferAsync(acting, Id)), Main: true));
+                    list.Add(new("إلغاء التحويل", Icons.Material.Outlined.Undo, Run: async _ => T(await Treasury.CancelTransferAsync(acting, Id)),
+                                 Danger: true, Confirm: "هل تريد إلغاء هذا التحويل وإعادة المبلغ إلى الصندوق المرسل؟"));
+                }
+                if (Kind == DocumentKinds.BankTx)
+                {
+                    list.Add(new("حذف", Icons.Material.Outlined.Delete, Run: async _ => T(await Treasury.DeleteBankTxAsync(acting, Id)),
+                                 Danger: true, Confirm: "هل تريد حذف هذه الحركة؟", After: Spec.ListRoute));
+                }
+                if (Kind == DocumentKinds.Payments && d.PartyID is { } cust)
+                {
+                    list.Add(new("سند قبض جديد", Icons.Material.Outlined.Add, $"payments/new?customer={cust}"));
+                }
+                else if (Kind == DocumentKinds.SupplierPayments && d.PartyID is { } sup)
+                {
+                    list.Add(new("سند صرف جديد", Icons.Material.Outlined.Add, $"supplier-payments/new?supplier={sup}"));
+                }
+                else if (DocumentKinds.Of(Kind == DocumentKinds.CashTransfers ? DocumentKinds.CashVouchers : Kind).NewRoute is { } nr)
+                {
+                    list.Add(new(DocumentKinds.Of(Kind == DocumentKinds.CashTransfers ? DocumentKinds.CashVouchers : Kind).NewText, Icons.Material.Outlined.Add, nr));
+                }
+                break;
+            case DocumentKinds.Transfers:
+                var t = await Stock.TransferAsync(Id, employee, L.English);
+                if (d.Status == "DRAFT")
+                {
+                    list.Add(new("إرسال", Icons.Material.Outlined.LocalShipping, Run: async yes => S(await Stock.SendTransferAsync(acting, Id, yes)), Main: true));
+                    list.Add(new("حذف", Icons.Material.Outlined.Delete, Run: async _ => S(await Stock.DeleteTransferAsync(acting, Id)),
+                                 Danger: true, Confirm: "هل تريد حذف هذا التحويل؟", After: Spec.ListRoute));
+                }
+                else if (d.Status == "SENT")
+                {
+                    if (t?.CanReceive == true)
+                    {
+                        list.Add(new("تأكيد الاستلام", Icons.Material.Outlined.MoveToInbox, Run: async _ => S(await Stock.ReceiveTransferAsync(acting, Id)), Main: true));
+                    }
+                    list.Add(new("إلغاء الترحيل", Icons.Material.Outlined.Undo, Run: async _ => S(await Stock.UnpostTransferAsync(acting, Id)),
+                                 Confirm: "هل تريد إلغاء ترحيل هذا التحويل وإعادته مسودة؟"));
+                }
+                list.Add(new("تحويل جديد", Icons.Material.Outlined.Add, "transfers/new"));
+                break;
+            case DocumentKinds.ManualEntries:
+                list.Add(new("تعديل", Icons.Material.Outlined.Edit, $"manual-entries/{Id}/edit", Main: true));
+                list.Add(new("قيد عكسي", Icons.Material.Outlined.SwapHoriz, $"manual-entries/new?reverse={Id}"));
+                list.Add(new("حذف", Icons.Material.Outlined.Delete, Run: async _ => T(await Manual.DeleteAsync(acting, Id)),
+                             Danger: true, Confirm: "هل تريد حذف هذا القيد؟", After: Spec.ListRoute));
+                list.Add(new("قيد جديد", Icons.Material.Outlined.Add, "manual-entries/new"));
+                break;
+            case DocumentKinds.Journal:
+                if (doc!.Related.FirstOrDefault() is { Route: { } src } && CanOpen(src))
+                {
+                    list.Add(new("المستند", Icons.Material.Outlined.Description, src, Main: true));
+                }
+                break;
+            case DocumentKinds.CashClosings:
+                list.Add(new("تصفية جديدة", Icons.Material.Outlined.Add, "cash-closing"));
+                break;
+        }
+        return list;
+    }
+
+    private async Task Run(DocAction a, bool confirmed = false)
+    {
+        if (a.Run is null)
+        {
+            return;
+        }
+        if (a.Confirm is { } q && !confirmed && !await Notify.ConfirmAsync(q, danger: a.Danger))
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            var (status, message) = await a.Run(confirmed);
+            if (status == SaveStatus.NeedsConfirmation)
+            {
+                busy = false;
+                if (await Notify.ConfirmAsync(message))
+                {
+                    await Run(a with { Confirm = null }, true);
+                }
+                return;
+            }
+            if (status == SaveStatus.Refused)
+            {
+                Notify.Error(message);
+                return;
+            }
+            Notify.Success(message.Length > 0 ? message : "تمت العملية.");
+            if (a.After is { } after)
+            {
+                Nav.NavigateTo(after);
+                return;
+            }
+            await OnParametersSetAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (printPending && doc is not null)
+        {
+            printPending = false;
+            await JS.InvokeVoidAsync("rsKeys.print");
+        }
+    }
+
+    /// <summary>The document is the first tab: show it, then print once it is drawn.</summary>
+    private async Task Print()
+    {
+        if (tab != 0)
+        {
+            tab = 0;
+            printPending = true;
+            StateHasChanged();
+            return;
+        }
+        await JS.InvokeVoidAsync("rsKeys.print");
+    }
+
+    private async Task LoadEntry()
+    {
+        if (!entryLoaded)
+        {
+            entry = doc?.EntryId is { } e ? await Accounting.EntryAsync(e, L.English) : null;
+            entryLoaded = true;
+        }
+    }
+
+    private IEnumerable<ListColumn> VisibleColumns(DocLineTable t) => t.Columns.Where(c => !c.Sensitive || canCost);
+
+    /// <summary>The status of a related document: an e-invoice status, a transfer or note status, else as stored.</summary>
+    private static string RelatedStatus(string code) => code switch
+    {
+        "PENDING" or "REPORTED" or "CLEARED" or "WARNING" or "REJECTED" or "SUBMITTED" or "VALID" or "INVALID" or "CANCELLED" or "NOT_SENT"
+            => WorkPages.StatusName(code),
+        "IN_TRANSIT" => "بالطريق",
+        "DRAFT" => "مسودة",
+        "POSTED" => "مرحّل",
+        "INVOICED" => "مفوتر",
+        _ => code,
+    };
+
+    private string FactText(DocFact f) => f.Translate ? L.T(f.Value) : f.Value;
+
+    private static string DateText(DateTime d) => d.ToString(d.TimeOfDay == TimeSpan.Zero ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm");
+
+    private static string CellText(object? v, ColumnKind kind) => v switch
+    {
+        null => "",
+        decimal m when kind == ColumnKind.Quantity => WorkPages.Qty(m),
+        decimal m when kind == ColumnKind.Money => WorkPages.Money(m),
+        decimal m => WorkPages.Qty(m),
+        _ => v.ToString() ?? "",
+    };
+}
