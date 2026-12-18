@@ -281,6 +281,14 @@ public partial class Employees
     public int? CostCenterID { get; set; }
     /// <summary>مخزن المستخدم</summary>
     public int? WarehouseID { get; set; }
+    /// <summary>التحقق بخطوتين</summary>
+    public bool TwoFactorEnabled { get; set; }
+    /// <summary>سر التحقق بخطوتين</summary>
+    public string? TwoFactorSecret { get; set; }
+    /// <summary>رموز الاسترداد</summary>
+    public string? RecoveryCodes { get; set; }
+    /// <summary>آخر رمز مستعمل</summary>
+    public int? TwoFactorLastStep { get; set; } = 0;
 }
 
 /// <summary>الشاشات: كل شاشة في البرنامج، وما ينطبق عليها من إضافة وتعديل وحذف، وصلاحية الدور التي تفتحها.</summary>
@@ -336,6 +344,35 @@ public partial class UserPreferences
     public string? PrefValue { get; set; }
     /// <summary>آخر تعديل</summary>
     public DateTime? UpdatedAt { get; set; } = DateTime.Now;
+}
+
+/// <summary>جلسات المستخدمين: كل دخول إلى الموقع أو الـ API (docs/92): الجهاز والعنوان ووقت البداية وآخر نشاط؛ إنهاء الجلسة يُخرج صاحبها ويُبطل رمز الـ API الخاص بها.</summary>
+public partial class UserSessions
+{
+    /// <summary>رقم الجلسة</summary>
+    public int SessionID { get; set; }
+    /// <summary>المستخدم</summary>
+    public int EmployeeID { get; set; }
+    /// <summary>مفتاح الجلسة</summary>
+    public string SessionKey { get; set; } = "";
+    /// <summary>القناة</summary>
+    public string Channel { get; set; } = "WEB";
+    /// <summary>الجهاز والعنوان</summary>
+    public string? ComputerName { get; set; }
+    /// <summary>المتصفح أو البرنامج</summary>
+    public string? UserAgent { get; set; }
+    /// <summary>بداية الجلسة</summary>
+    public DateTime? CreatedAt { get; set; } = DateTime.Now;
+    /// <summary>آخر نشاط</summary>
+    public DateTime? LastSeenAt { get; set; }
+    /// <summary>تنتهي في</summary>
+    public DateTime? ExpiresAt { get; set; }
+    /// <summary>أُنهيت في</summary>
+    public DateTime? EndedAt { get; set; }
+    /// <summary>أنهاها</summary>
+    public int? EndedByID { get; set; }
+    /// <summary>سبب الإنهاء</summary>
+    public string? EndReason { get; set; }
 }
 
 /// <summary>تفعيل البرنامج: الأجهزة المفعّل عليها البرنامج: رقم الجهاز وكود التفعيل الصادر من المبرمج.</summary>

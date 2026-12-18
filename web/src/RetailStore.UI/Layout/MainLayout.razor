@@ -9,6 +9,7 @@
 @inject PreferenceService Prefs
 @inject IStoreInfo Store
 @inject IBrowserViewportService Viewport
+@inject MenuRefresh MenuChanges
 
 <ThemeRoot Color="@color" Font="@look.Font" Mode="@look.Mode" Compact="@look.Compact" Rtl="@(!L.English)" DarkChanged="OnDarkChanged">
     <MudLayout>
@@ -33,6 +34,7 @@
                         </ActivatorContent>
                         <ChildContent>
                             <MudMenuItem Icon="@Icons.Material.Outlined.Key" Href="account/change-password" ForceLoad="true">@L.T("تغيير كلمة المرور")</MudMenuItem>
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Security" Href="account/security">@L.T("أمان الحساب")</MudMenuItem>
                             <MudMenuItem Icon="@Icons.Material.Outlined.Palette" OnClick="() => appearanceOpen = true">@L.T("المظهر")</MudMenuItem>
                             <MudDivider />
                             <form method="post" action="account/logout">
@@ -182,6 +184,7 @@
                     }
                 </nav>
                 <MustChangePasswordGuard />
+                <TwoFactorGuard />
                 @Body
             </div>
         </MudMainContent>
@@ -248,6 +251,15 @@
         FillFavorites();
         Locate();
         Nav.LocationChanged += OnLocationChanged;
+        MenuChanges.Changed += ReloadMenuAsync;
+    }
+
+    /// <summary>Permissions saved (docs/92): the menu and the favourites are read again.</summary>
+    private async Task ReloadMenuAsync()
+    {
+        menu = await Permissions.MenuAsync(employeeId);
+        FillFavorites();
+        await InvokeAsync(StateHasChanged);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -377,6 +389,7 @@
     public async ValueTask DisposeAsync()
     {
         Nav.LocationChanged -= OnLocationChanged;
+        MenuChanges.Changed -= ReloadMenuAsync;
         try
         {
             await Viewport.UnsubscribeAsync(viewportId);

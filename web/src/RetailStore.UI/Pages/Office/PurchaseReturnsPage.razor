@@ -173,10 +173,14 @@
             return;
         }
         methods = await Sales.PaymentMethodsAsync(L.English);
+        only = (await Permissions.ScopeAsync(UserInfo.EmployeeId(user))).Warehouse;   // docs/92: ALL_WAREHOUSES
         await LoadListAsync();
     }
 
-    private async Task LoadListAsync() => rows = await Purchases.PurchaseReturnsAsync(DateTime.Today.AddDays(1 - DateTime.Today.Day), DateTime.Today, L.English);
+    private int? only;
+
+    private async Task LoadListAsync() => rows = await Purchases.PurchaseReturnsAsync(DateTime.Today.AddDays(1 - DateTime.Today.Day), DateTime.Today, L.English,
+                                                                      onlyWarehouse: only);
 
     private async Task FindAsync()
     {

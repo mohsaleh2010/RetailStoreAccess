@@ -30,7 +30,7 @@ public class FrameTests
         using var t = new TestDb();
         var menu = await t.Permissions.MenuAsync(1);
         Assert.Equal(NavTree.AllLinks.Select(l => l.Route), Routes(menu));
-        Assert.DoesNotContain(menu, s => s.Key == "النظام");        // no page of the system section is on the web yet
+        Assert.Equal(["users", "roles", "user-screens"], menu.Single(s => s.Key == "النظام").Links.Select(l => l.Route));   // docs/92
         Assert.Empty(await t.Permissions.MenuAsync(0));              // nobody signed in
     }
 

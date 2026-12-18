@@ -25,8 +25,10 @@ public static class PurchaseApi
                          "number is refused twice for the same supplier. Number PUR-.")
         .Produces<PostedDocument>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
-        purchases.MapGet("", async (HttpContext http, PurchaseService service, DateTime? from, DateTime? to, string? search) =>
-            Results.Ok(await service.PurchasesAsync(from ?? DateTime.Today, to ?? DateTime.Today, search, ApiResults.English(http))))
+        purchases.MapGet("", async (HttpContext http, PurchaseService service, PermissionService permissions, DateTime? from, DateTime? to,
+                                    string? search) =>
+            Results.Ok(await service.PurchasesAsync(from ?? DateTime.Today, to ?? DateTime.Today, search, ApiResults.English(http),
+                                                    onlyWarehouse: (await permissions.ScopeAsync(UserInfo.EmployeeId(http.User))).Warehouse)))
         .Needs("PURCHASES", "frmPurchaseView").WithName("ListPurchases")
         .WithSummary("The purchase invoices between two days (default today), newest first, at most 200")
         .Produces<List<PurchaseRow>>();

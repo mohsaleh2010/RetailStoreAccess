@@ -59,7 +59,7 @@ public static partial class SeedData
             new Roles { RoleID = 2, RoleCode = "MANAGER", RoleName = "مدير", Description = "المبيعات والمشتريات والمخزون والتقارير", RoleNameEn = "Manager" },
             new Roles { RoleID = 3, RoleCode = "CASHIER", RoleName = "كاشير", Description = "المبيعات والعملاء فقط", RoleNameEn = "Cashier" }
         );
-        // Permissions: 49 rows
+        // Permissions: 52 rows
         db.Permissions.AddRange(
             new Permissions { PermissionKey = "SALES_POS", PermissionName = "نقطة البيع", ModuleName = "المبيعات", SortOrder = (short)10, PermissionNameEn = "Point of sale", ModuleNameEn = "Sales" },
             new Permissions { PermissionKey = "SALES_VIEW", PermissionName = "عرض وإعادة طباعة الفواتير", ModuleName = "المبيعات", SortOrder = (short)11, PermissionNameEn = "View and reprint invoices", ModuleNameEn = "Sales" },
@@ -109,9 +109,12 @@ public static partial class SeedData
             new Permissions { PermissionKey = "SQL_SERVER", PermissionName = "قاعدة SQL Server: الاتصال ونقل البيانات وتشغيل البرنامج على الخادم", ModuleName = "النظام", SortOrder = (short)84, PermissionNameEn = "SQL Server database: connection, data transfer and running on the server", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "OFFICE_SYNC", PermissionName = "مهام المكتب: تحديث القيود وإرسال الفواتير الإلكترونية لمستندات الويب ونقاط البيع", ModuleName = "النظام", SortOrder = (short)85, PermissionNameEn = "Office tasks: journal update and e-invoice sending for web and POS documents", ModuleNameEn = "System" },
             new Permissions { PermissionKey = "AUDIT_LOG", PermissionName = "سجل التدقيق: من أضاف أو عدّل أو حذف، والقيم قبل وبعد", ModuleName = "النظام", SortOrder = (short)83, PermissionNameEn = "Audit trail: who added, edited or deleted, with the values before and after", ModuleNameEn = "System" },
-            new Permissions { PermissionKey = "EINVOICE", PermissionName = "الفاتورة الإلكترونية: المتابعة وإعادة الإرسال", ModuleName = "المبيعات", SortOrder = (short)16, PermissionNameEn = "E-invoicing: follow-up and resending", ModuleNameEn = "Sales" }
+            new Permissions { PermissionKey = "EINVOICE", PermissionName = "الفاتورة الإلكترونية: المتابعة وإعادة الإرسال", ModuleName = "المبيعات", SortOrder = (short)16, PermissionNameEn = "E-invoicing: follow-up and resending", ModuleNameEn = "Sales" },
+            new Permissions { PermissionKey = "VIEW_COST", PermissionName = "عرض التكلفة وأسعار الشراء وقيمة المخزون", ModuleName = "المخزون", SortOrder = (short)56, PermissionNameEn = "View costs, purchase prices and stock value", ModuleNameEn = "Inventory" },
+            new Permissions { PermissionKey = "VIEW_PROFIT", PermissionName = "عرض الربح وهامشه", ModuleName = "التقارير", SortOrder = (short)73, PermissionNameEn = "View profit and margin", ModuleNameEn = "Reports" },
+            new Permissions { PermissionKey = "ALL_WAREHOUSES", PermissionName = "مستندات كل المخازن (لا مستندات مخزنه فقط)", ModuleName = "المخزون", SortOrder = (short)57, PermissionNameEn = "Documents of every warehouse (not only own warehouse)", ModuleNameEn = "Inventory" }
         );
-        // RolePermissions: 95 rows
+        // RolePermissions: 101 rows
         db.RolePermissions.AddRange(
             new RolePermissions { RoleID = 1, PermissionKey = "SALES_POS" },
             new RolePermissions { RoleID = 1, PermissionKey = "SALES_VIEW" },
@@ -162,6 +165,9 @@ public static partial class SeedData
             new RolePermissions { RoleID = 1, PermissionKey = "OFFICE_SYNC" },
             new RolePermissions { RoleID = 1, PermissionKey = "AUDIT_LOG" },
             new RolePermissions { RoleID = 1, PermissionKey = "EINVOICE" },
+            new RolePermissions { RoleID = 1, PermissionKey = "VIEW_COST" },
+            new RolePermissions { RoleID = 1, PermissionKey = "VIEW_PROFIT" },
+            new RolePermissions { RoleID = 1, PermissionKey = "ALL_WAREHOUSES" },
             new RolePermissions { RoleID = 2, PermissionKey = "SALES_POS" },
             new RolePermissions { RoleID = 2, PermissionKey = "SALES_VIEW" },
             new RolePermissions { RoleID = 2, PermissionKey = "SALES_RETURN" },
@@ -203,6 +209,9 @@ public static partial class SeedData
             new RolePermissions { RoleID = 2, PermissionKey = "REPORTS_PROFIT" },
             new RolePermissions { RoleID = 2, PermissionKey = "DASHBOARD_FINANCIAL" },
             new RolePermissions { RoleID = 2, PermissionKey = "EINVOICE" },
+            new RolePermissions { RoleID = 2, PermissionKey = "VIEW_COST" },
+            new RolePermissions { RoleID = 2, PermissionKey = "VIEW_PROFIT" },
+            new RolePermissions { RoleID = 2, PermissionKey = "ALL_WAREHOUSES" },
             new RolePermissions { RoleID = 3, PermissionKey = "SALES_POS" },
             new RolePermissions { RoleID = 3, PermissionKey = "SALES_VIEW" },
             new RolePermissions { RoleID = 3, PermissionKey = "CUSTOMERS" },

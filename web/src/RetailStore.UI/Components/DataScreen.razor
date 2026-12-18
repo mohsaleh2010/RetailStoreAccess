@@ -74,7 +74,7 @@
                 {
                     <MudButton Variant="Variant.Text" Color="Color.Primary" Class="back" OnClick="BackToList">@L.T("القائمة")</MudButton>
                     <form class="record" @onsubmit="() => Save(false)" @onsubmit:preventDefault>
-                        @foreach (var f in Spec.Fields)
+                        @foreach (var f in Spec.Fields.Where(f => !hidden.Contains(f.Name)))
                         {
                             @if (f.Kind == FieldKind.Info)
                             {
@@ -160,6 +160,10 @@
                             }
                         </div>
                     </form>
+                    @if (Extra is not null && !isNew && currentKey > 0)
+                    {
+                        <div class="screen-extra" @key="(currentKey, saves)">@Extra(currentKey)</div>
+                    }
                 }
                 else
                 {
@@ -190,6 +194,9 @@
 
 @code {
     [Parameter, EditorRequired] public ScreenSpec<T> Spec { get; set; } = default!;
+    /// <summary>What a screen shows under the form of a saved record (frmUsers: the account and its security, docs/92).</summary>
+    [Parameter] public RenderFragment<int>? Extra { get; set; }
+    private int saves;
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
     private ClaimsPrincipal? user;
@@ -203,6 +210,7 @@
     private int currentKey;
     private bool showForm;
     private RecordState state = new(new HashSet<string>());
+    private IReadOnlySet<string> hidden = new HashSet<string>();      // docs/92: the costs without VIEW_COST
     private readonly Dictionary<string, List<LookupItem>> lookups = [];
     private string message = "";
     private string messageKind = "";
@@ -221,6 +229,7 @@
         {
             return;
         }
+        hidden = await Service.HiddenFieldsAsync(Spec, UserInfo.EmployeeId(user));
         foreach (var f in Spec.Fields.Where(f => f.Lookup is not null))
         {
             lookups[f.Name] = await Service.LookupAsync(f.Lookup!, L.English);
@@ -350,6 +359,7 @@
             await Handle(r, () => Save(true));
             if (r.Status == SaveStatus.Saved)
             {
+                saves++;
                 await Refresh();
                 await Open(r.Key);
                 Show(r.Message, "success");

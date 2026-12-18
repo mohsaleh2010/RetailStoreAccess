@@ -1,0 +1,226 @@
+@page "/account/security"
+@attribute [Authorize]
+@using RetailStore.UI.Components
+@inject AccountSecurityService Sessions
+@inject UiLanguage L
+
+@* The security of the user's own account (docs/92, docs/89 4.7 item 10): two-step verification with an authenticator app and
+   one-time recovery codes (required for the administrator), his open sessions, and his logins. *@
+<PageTitle>@L.T("أمان الحساب")</PageTitle>
+
+<section class="screen">
+    <header class="screen-head">
+        <div>
+            <h1>@L.T("أمان الحساب")</h1>
+            <p class="subtitle">@L.T("التحقق بخطوتين، والجلسات المفتوحة، وسجل الدخول")</p>
+        </div>
+    </header>
+
+    @if (state.Required && !state.Enabled)
+    {
+        <MudAlert Severity="Severity.Warning" Class="message" role="alert">@L.T("التحقق بخطوتين إلزامي لمدير النظام: فعّله للمتابعة.")</MudAlert>
+    }
+
+    <div class="pos">
+        <div class="list-pane">
+            <h2>@L.T("التحقق بخطوتين")</h2>
+            @if (codes.Count > 0)
+            {
+                <MudAlert Severity="Severity.Info" Class="message">@L.T("رموز الاسترداد: يُستعمل كل رمز مرة واحدة إذا فقدت الهاتف. احفظها الآن في مكان آمن، فلن تظهر مرة أخرى.")</MudAlert>
+                <ol class="recovery-codes" dir="ltr">
+                    @foreach (var c in codes)
+                    {
+                        <li><code>@c</code></li>
+                    }
+                </ol>
+                <MudButton Variant="Variant.Outlined" OnClick="() => codes.Clear()">@L.T("حفظتها")</MudButton>
+            }
+            else if (!state.Enabled)
+            {
+                @if (setup is null)
+                {
+                    <p>@L.T("بعد كلمة المرور يُطلب رمز من تطبيق مصادقة على هاتفك (Google Authenticator أو Microsoft Authenticator أو غيرهما).")</p>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@busy" OnClick="BeginAsync">@L.T("تفعيل التحقق بخطوتين")</MudButton>
+                }
+                else
+                {
+                    <ol>
+                        <li>@L.T("امسح الرمز بتطبيق المصادقة، أو اكتب المفتاح فيه.")</li>
+                        <li>@L.T("اكتب الرمز المكوّن من 6 أرقام الظاهر في التطبيق.")</li>
+                    </ol>
+                    <QrImage Text="@setup.Uri" Label="@L.T("رمز التفعيل لتطبيق المصادقة")" />
+                    <p>@L.T("المفتاح"): <code dir="ltr">@setup.Grouped</code></p>
+                    <form class="form-grid" @onsubmit="EnableAsync" @onsubmit:preventDefault>
+                        <div class="field">
+                            <label for="code">@L.T("رمز التحقق")</label>
+                            <input id="code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" @bind="code" />
+                        </div>
+                        <div class="actions span-2">
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@busy">@L.T("تأكيد التفعيل")</MudButton>
+                        </div>
+                    </form>
+                }
+            }
+            else
+            {
+                <p>@L.T("التحقق بخطوتين مفعّل لهذا الحساب.") @L.T("رموز الاسترداد الباقية"): <strong>@state.RecoveryLeft</strong></p>
+                <form class="form-grid" @onsubmit="NewCodesAsync" @onsubmit:preventDefault>
+                    <div class="field">
+                        <label for="code2">@L.T("رمز التحقق")</label>
+                        <input id="code2" dir="ltr" autocomplete="one-time-code" maxlength="11" @bind="code" />
+                    </div>
+                    @if (!state.Required)
+                    {
+                        <div class="field">
+                            <label for="pwd">@L.T("كلمة المرور الحالية")</label>
+                            <input id="pwd" type="password" autocomplete="current-password" @bind="password" />
+                        </div>
+                    }
+                    <div class="actions span-2">
+                        <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit" Disabled="@busy">@L.T("رموز استرداد جديدة")</MudButton>
+                        @if (!state.Required)
+                        {
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="@busy" OnClick="DisableAsync">@L.T("إيقاف التحقق بخطوتين")</MudButton>
+                        }
+                    </div>
+                </form>
+            }
+            @if (message.Length > 0)
+            {
+                <MudAlert Severity="@UiMessages.Severity(messageKind)" Dense="true" Class="message" role="status">@L.T(message)</MudAlert>
+            }
+        </div>
+
+        <div class="form-pane">
+            <h2>@L.T("الجلسات المفتوحة")</h2>
+            <MudSimpleTable Dense="true" Hover="true" Class="list">
+                <thead><tr><th>@L.T("القناة")</th><th>@L.T("الجهاز")</th><th>@L.T("آخر نشاط")</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var s in sessions)
+                    {
+                        <tr>
+                            <td data-label="@L.T("القناة")">@L.T(AccountTexts.ChannelName(s.Channel))</td>
+                            <td data-label="@L.T("الجهاز")"><bdi>@s.Computer</bdi></td>
+                            <td data-label="@L.T("آخر نشاط")">@((s.LastSeenAt ?? s.CreatedAt).ToString("yyyy-MM-dd HH:mm"))</td>
+                            <td>
+                                @if (s.Current)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Primary">@L.T("هذه الجلسة")</MudChip>
+                                }
+                                else
+                                {
+                                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@busy" OnClick="() => EndAsync(s.SessionID)">@L.T("إنهاء")</MudButton>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+            @if (sessions.Count(s => !s.Current) > 0)
+            {
+                <div class="actions"><MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="EndOthersAsync">@L.T("إنهاء الجلسات الأخرى")</MudButton></div>
+            }
+            <h2>@L.T("سجل الدخول")</h2>
+            <LoginHistoryTable Rows="logins" />
+        </div>
+    </div>
+</section>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private ClaimsPrincipal? user;
+    private int me;
+    private (bool Enabled, bool Required, int RecoveryLeft) state;
+    private TwoFactorSetup? setup;
+    private List<string> codes = [];
+    private List<SessionRow> sessions = [];
+    private List<LoginRow> logins = [];
+    private string code = "", password = "", message = "", messageKind = "";
+    private bool busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        me = UserInfo.EmployeeId(user);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        state = await Sessions.TwoFactorStateAsync(me);
+        sessions = await Sessions.SessionsAsync(me, UserInfo.SessionKey(user));
+        logins = await Sessions.LoginHistoryAsync(me, 20);
+    }
+
+    private void Show(string problem, string done) =>
+        (message, messageKind) = problem.Length > 0 ? (problem, "error") : (done, done.Length > 0 ? "success" : "");
+
+    private async Task BeginAsync()
+    {
+        busy = true;
+        var (problem, s) = await Sessions.BeginSetupAsync(me);
+        setup = s;
+        Show(problem, "");
+        busy = false;
+    }
+
+    private async Task EnableAsync()
+    {
+        busy = true;
+        var (problem, list) = await Sessions.EnableAsync(UserInfo.Acting(user), code);
+        Show(problem, AccountTexts.TwoFactorOn);
+        if (problem.Length == 0)
+        {
+            codes = list;
+            setup = null;
+            code = "";
+        }
+        await LoadAsync();
+        busy = false;
+    }
+
+    private async Task NewCodesAsync()
+    {
+        busy = true;
+        var (problem, list) = await Sessions.NewRecoveryCodesAsync(UserInfo.Acting(user), code);
+        Show(problem, "");
+        if (problem.Length == 0)
+        {
+            codes = list;
+            code = "";
+        }
+        await LoadAsync();
+        busy = false;
+    }
+
+    private async Task DisableAsync()
+    {
+        busy = true;
+        string problem = await Sessions.DisableAsync(UserInfo.Acting(user), password, code);
+        Show(problem, AccountTexts.TwoFactorOff);
+        if (problem.Length == 0)
+        {
+            code = password = "";
+        }
+        await LoadAsync();
+        busy = false;
+    }
+
+    private async Task EndAsync(int id)
+    {
+        busy = true;
+        Show(await Sessions.EndSessionAsync(UserInfo.Acting(user), id), AccountTexts.SessionEnded);
+        await LoadAsync();
+        busy = false;
+    }
+
+    private async Task EndOthersAsync()
+    {
+        busy = true;
+        await Sessions.EndAllAsync(me, me, "USER", UserInfo.SessionKey(user));
+        Show("", AccountTexts.OtherSessionsEnded);
+        await LoadAsync();
+        busy = false;
+    }
+}

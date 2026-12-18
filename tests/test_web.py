@@ -119,7 +119,9 @@ class WebScreenTests(unittest.TestCase):
             self.assertIn(name, names)
             self.assertIn(name, screens)
             self.assertIn(name, F.SCREEN_PERMISSIONS)
-            page = read(f"web/src/RetailStore.UI/Pages/{gen_web.table(name[3:]).name}Page.razor")
+            pages = [read(os.path.join(d, f)) for d, _s, fs in os.walk(os.path.join(ROOT, "web/src/RetailStore.UI/Pages"))
+                     for f in fs if f.endswith("Page.razor")]
+            page = next((p for p in pages if f'@page "/{route}"' in p), "")      # frmUsers = Admin/UsersPage (docs/92)
             self.assertIn(f'@page "/{route}"', page)
             self.assertIn("@attribute [Authorize]", page)
 
@@ -319,7 +321,8 @@ class ApiTests(unittest.TestCase):
 
     def test_every_operation_has_its_permission(self):
         """Each mapped operation of the secured group names its permission (.Needs), except the user's own ones."""
-        own = {"/auth/token", "/auth/password", "/me", "/profile", "/dashboard"}
+        own = {"/auth/token", "/auth/password", "/me", "/profile", "/dashboard",
+               "/me/sessions", "/me/sessions/{id:int}", "/me/logins", "/me/two-factor"}     # docs/92: the user's own account
         names = sorted(f for f in os.listdir(os.path.join(ROOT, self.API)) if f.endswith("Api.cs") or f == "ApiEndpoints.cs")
         self.assertTrue({"ApiEndpoints.cs", "RepApi.cs", "SalesApi.cs", "PurchaseApi.cs", "StockApi.cs",
                 "TreasuryApi.cs"} <= set(names))

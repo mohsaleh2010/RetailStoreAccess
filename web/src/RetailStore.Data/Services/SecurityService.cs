@@ -94,8 +94,10 @@ public sealed class SecurityService(IDbContextFactory<RetailDbContext> factory)
         return e is not null && (e.MustChangePassword || e.PasswordHash is null);
     }
 
-    /// <summary>modSecurity.SetUserPassword: a new salt and digest, the lock cleared. "" on success.</summary>
-    public async Task<string> SetUserPasswordAsync(int employeeId, string newPassword, bool mustChangeNext, ActingUser user)
+    /// <summary>modSecurity.SetUserPassword: a new salt and digest, the lock cleared. "" on success. The sessions of the user end
+    /// (docs/92), but keepSession (the one that changed its own password).</summary>
+    public async Task<string> SetUserPasswordAsync(int employeeId, string newPassword, bool mustChangeNext, ActingUser user,
+                                                   string? keepSession = null)
     {
         await using var db = await factory.CreateDbContextAsync();
         var e = await db.Employees.FirstOrDefaultAsync(x => x.EmployeeID == employeeId);
@@ -116,12 +118,13 @@ public sealed class SecurityService(IDbContextFactory<RetailDbContext> factory)
         e.LockedUntil = null;
         Audit.LogAction(db, user, "PASSWORD_SET", "Employees", employeeId.ToString(), mustChangeNext ? "temporary" : "by user");
         await db.SaveChangesAsync();
+        await AccountSecurityService.EndAllAsync(db, employeeId, user.EmployeeID, "PASSWORD", keepSession);
         return "";
     }
 
     /// <summary>modSecurity.ChangeOwnPassword.</summary>
     public async Task<string> ChangeOwnPasswordAsync(ActingUser user, string oldPassword, string newPassword, string confirm,
-                                                     bool requireOld = true)
+                                                     bool requireOld = true, string? keepSession = null)
     {
         if (user.EmployeeID == 0)
         {
@@ -151,7 +154,7 @@ public sealed class SecurityService(IDbContextFactory<RetailDbContext> factory)
         {
             return "اختر كلمة مرور مختلفة عن الحالية.";
         }
-        return await SetUserPasswordAsync(user.EmployeeID, newPassword, false, user);
+        return await SetUserPasswordAsync(user.EmployeeID, newPassword, false, user, keepSession);
     }
 
     /// <summary>The stamp of the user's password (API tokens carry it): a new password ends the tokens given before.</summary>

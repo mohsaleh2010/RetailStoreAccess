@@ -6,14 +6,15 @@ using RetailStore.Domain.Sales;
 namespace RetailStore.Data.Services;
 
 /// <summary>The stock of a product in a warehouse (0 = every warehouse): the quantity, what open customer orders reserve
-/// there, the average cost and the value.</summary>
+/// there, the average cost and the value (null for a user without VIEW_COST, docs/92).</summary>
 public sealed record StockRow(int ProductID, string ProductCode, string? Barcode, string ProductName, string CategoryName, string UnitName,
-                              decimal Quantity, decimal Reserved, decimal MinimumQuantity, decimal AverageCost, decimal Value,
+                              decimal Quantity, decimal Reserved, decimal MinimumQuantity, decimal? AverageCost, decimal? Value,
                               decimal SellingPrice, bool IsLow);
 
-/// <summary>A line of the item card (ItemCardQuery): the opening line first (MoveID 0), then each move in its order.</summary>
+/// <summary>A line of the item card (ItemCardQuery): the opening line first (MoveID 0), then each move in its order. The cost and
+/// value are null for a user without VIEW_COST (docs/92).</summary>
 public sealed record ItemCardLine(int MoveID, DateTime MovementDate, string MovementType, string? ReferenceNumber, string? WarehouseName,
-                                  string? PartyName, decimal QtyIn, decimal QtyOut, decimal Balance, decimal? MoveCost, decimal NetValue,
+                                  string? PartyName, decimal QtyIn, decimal QtyOut, decimal Balance, decimal? MoveCost, decimal? NetValue,
                                   string? Notes);
 
 public sealed record TransferLineInput(int ProductID, decimal Quantity);
@@ -69,7 +70,8 @@ public sealed class StockService(IDbContextFactory<RetailDbContext> factory, Per
 
     /// <summary>The stock of the active stock products in a warehouse (0 = every warehouse: Products.CurrentQuantity), with
     /// a search in the code, barcode or name; lowOnly = at or under the minimum.</summary>
-    public async Task<List<StockRow>> StockAsync(int warehouseId, string? search, bool lowOnly, bool english, int take = 500)
+    public async Task<List<StockRow>> StockAsync(int warehouseId, string? search, bool lowOnly, bool english, int take = 500,
+                                                 bool showCost = true)
     {
         await using var db = await factory.CreateDbContextAsync();
         string s = (search ?? "").Trim();
@@ -102,7 +104,8 @@ public sealed class StockService(IDbContextFactory<RetailDbContext> factory, Per
             rows.Add(new StockRow(p.ProductID, p.ProductCode, p.Barcode, Name(p.ProductName, p.ProductNameEn, english),
                                   categories.TryGetValue(p.CategoryID, out var c) ? Name(c.CategoryName, c.CategoryNameEn, english) : "",
                                   units.TryGetValue(p.UnitID, out var u) ? Name(u.UnitName, u.UnitNameEn, english) : "",
-                                  qty, reserved, p.MinimumQuantity, p.AverageCost, MoneyMath.RoundMoney(qty * p.AverageCost), p.SellingPrice, low));
+                                  qty, reserved, p.MinimumQuantity, showCost ? p.AverageCost : null,
+                                  showCost ? MoneyMath.RoundMoney(qty * p.AverageCost) : null, p.SellingPrice, low));
             if (rows.Count >= take)
             {
                 break;
@@ -113,7 +116,8 @@ public sealed class StockService(IDbContextFactory<RetailDbContext> factory, Per
 
     /// <summary>The item card of a product (ItemCardQuery): the opening quantity and value before the period, then each move
     /// of the period in one warehouse (0 = all) with its other party (qryStockMoveParty) and the running balance.</summary>
-    public async Task<List<ItemCardLine>> ItemCardAsync(int productId, int warehouseId, DateTime from, DateTime to, bool english)
+    public async Task<List<ItemCardLine>> ItemCardAsync(int productId, int warehouseId, DateTime from, DateTime to, bool english,
+                                                        bool showCost = true)
     {
         await using var db = await factory.CreateDbContextAsync();
         var start = from.Date;
@@ -129,7 +133,8 @@ public sealed class StockService(IDbContextFactory<RetailDbContext> factory, Per
         var parties = await PartiesAsync(db, moves, warehouses, english);
         var list = new List<ItemCardLine>
         {
-            new(0, start, "رصيد أول المدة", null, null, null, openQty > 0 ? openQty : 0, openQty < 0 ? -openQty : 0, openQty, null, openValue, null),
+            new(0, start, "رصيد أول المدة", null, null, null, openQty > 0 ? openQty : 0, openQty < 0 ? -openQty : 0, openQty, null,
+                showCost ? openValue : null, null),
         };
         decimal balance = openQty;
         foreach (var t in moves)
@@ -140,7 +145,7 @@ public sealed class StockService(IDbContextFactory<RetailDbContext> factory, Per
                                       t.ReferenceNumber,
                                       warehouses.TryGetValue(t.WarehouseID, out var w) ? Name(w.WarehouseName, w.WarehouseNameEn, english) : null,
                                       parties.GetValueOrDefault(t.TransactionID), t.Quantity > 0 ? t.Quantity : 0, t.Quantity < 0 ? -t.Quantity : 0,
-                                      balance, t.UnitCost, MoneyMath.Currency(t.Quantity * t.UnitCost), t.Notes));
+                                      balance, showCost ? t.UnitCost : null, showCost ? MoneyMath.Currency(t.Quantity * t.UnitCost) : null, t.Notes));
         }
         return list;
     }
@@ -198,10 +203,11 @@ public sealed class StockService(IDbContextFactory<RetailDbContext> factory, Per
     }
 
     /// <summary>The active warehouses (modWarehouses.WarehouseRows) and the user's warehouse (CurrentWarehouseID).</summary>
-    public async Task<(List<(int Id, string Name)> Warehouses, int Current)> WarehousesAsync(int employeeId, bool english)
+    public async Task<(List<(int Id, string Name)> Warehouses, int Current)> WarehousesAsync(int employeeId, bool english, int? onlyWarehouse = null)
     {
         await using var db = await factory.CreateDbContextAsync();
-        var rows = await db.Warehouses.AsNoTracking().Where(w => w.IsActive).OrderBy(w => w.WarehouseID).ToListAsync();
+        var rows = await db.Warehouses.AsNoTracking().Where(w => w.IsActive && (onlyWarehouse == null || w.WarehouseID == onlyWarehouse))
+            .OrderBy(w => w.WarehouseID).ToListAsync();
         return (rows.Select(w => (w.WarehouseID, Name(w.WarehouseName, w.WarehouseNameEn, english))).ToList(),
                 await RepService.UserWarehouseAsync(db, employeeId));
     }
@@ -559,10 +565,14 @@ public sealed class StockService(IDbContextFactory<RetailDbContext> factory, Per
     }
 
     /// <summary>The transfers, newest first: a status (empty = all) and a warehouse on either side (0 = all).</summary>
-    public async Task<List<TransferRow>> TransfersAsync(string? status, int warehouseId, bool english, int take = 200)
+    public async Task<List<TransferRow>> TransfersAsync(string? status, int warehouseId, bool english, int take = 200, int? onlyWarehouse = null)
     {
         await using var db = await factory.CreateDbContextAsync();
         var q = db.StockTransfers.AsNoTracking().AsQueryable();
+        if (onlyWarehouse is { } own)            // docs/92: without ALL_WAREHOUSES the transfers of his warehouse
+        {
+            q = q.Where(t => t.FromWarehouseID == own || t.ToWarehouseID == own);
+        }
         if (!string.IsNullOrWhiteSpace(status))
         {
             q = q.Where(t => t.Status == status);

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RetailStore.Domain;
+using RetailStore.Domain.Security;
 
 namespace RetailStore.Data.Services;
 
@@ -78,6 +79,22 @@ public sealed class PermissionService(IDbContextFactory<RetailDbContext> factory
         }
         string name = await db.Permissions.Where(p => p.PermissionKey == key).Select(p => p.PermissionName).FirstOrDefaultAsync() ?? key;
         return "لا تملك صلاحية «" + name + "». راجع مدير النظام.";
+    }
+
+    /// <summary>What the user may see (docs/92): costs (VIEW_COST), profit (VIEW_PROFIT), and the documents of every warehouse
+    /// (ALL_WAREHOUSES) or only of his own (Employees.WarehouseID, else the main one; the van of his rep day when he acts as
+    /// a rep).</summary>
+    public async Task<SensitiveData.Scope> ScopeAsync(int employeeId, int? actingWarehouse = null)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        bool cost = await HasPermissionAsync(db, employeeId, SensitiveData.ViewCost);
+        bool profit = await HasPermissionAsync(db, employeeId, SensitiveData.ViewProfit);
+        int? warehouse = null;
+        if (!await HasPermissionAsync(db, employeeId, SensitiveData.AllWarehouses))
+        {
+            warehouse = actingWarehouse ?? await RepService.UserWarehouseAsync(db, employeeId);
+        }
+        return new SensitiveData.Scope(cost, profit, warehouse);
     }
 
     public async Task<bool> CanOpenScreenAsync(int employeeId, string formName) => (await OpenProblemAsync(employeeId, formName)).Length == 0;

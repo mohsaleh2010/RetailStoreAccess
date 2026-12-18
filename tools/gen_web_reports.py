@@ -275,6 +275,28 @@ def column_lambda(source: str) -> str:
     return f"r => {_cs(_Parser(source[1:]).parse(), 'obj')}"
 
 
+# The figures only VIEW_COST / VIEW_PROFIT show (docs/92): the fields of the saved queries that hold a cost, a purchase
+# price or a value at cost, and every profit or margin.
+COST_SOURCES = {"AverageCost", "Cost", "CostOfSales", "MoveCost", "PurchasePrice", "StockCostValue", "TransferValue", "UnitCost",
+                "ValueIn", "ValueOut", "NetValue", "LoadedValue", "UnloadedValue", "CountDiffValue", "DiffValue", "NoteValue",
+                "RemainingValue", "SuggestValue"}
+
+
+def sensitivity(source: str) -> str:
+    """'P' for a profit figure, 'C' for a cost figure, '' otherwise, from the fields its source reads."""
+    names = set(re.findall(r"[A-Za-z_]\w*", source))
+    if any("Profit" in n or "Margin" in n for n in names):
+        return "P"
+    if names & COST_SOURCES:
+        return "C"
+    return ""
+
+
+def _hide(source: str) -> str:
+    h = sensitivity(source)
+    return f", {cs_str(h)}" if h else ""
+
+
 def sum_lambda(expr: str) -> str:
     """A summary row "=Sum(x)" over the rows of the report."""
     node = _Parser(expr[1:]).parse()
@@ -317,7 +339,7 @@ def report_strings() -> List[str]:
 
 def _column(c: RC.Col) -> str:
     return (f"new({cs_str(c.caption)}, {cs_str(FORMATS[c.fmt])}, {'true' if c.total else 'false'}, "
-            f"{'true' if c.running else 'false'}, {column_lambda(c.source)})")
+            f"{'true' if c.running else 'false'}, {column_lambda(c.source)}{_hide(c.source)})")
 
 
 def _report(r: F.ReportEntry, lists, cards) -> str:
@@ -327,12 +349,12 @@ def _report(r: F.ReportEntry, lists, cards) -> str:
         s = lists[r.key]
         cols = "[\n                " + ",\n                ".join(_column(c) for c in s.cols) + "]"
         sorts = "[" + ", ".join(f"({cs_str(f)}, {'true' if d else 'false'})" for f, d in s.sorts) + "]"
-        summary = "[" + ", ".join(f"new({cs_str(cap)}, {sum_lambda(e)})" for cap, e in (s.summary or [])) + "]"
+        summary = "[" + ", ".join(f"new({cs_str(cap)}, {sum_lambda(e)}{_hide(e)})" for cap, e in (s.summary or [])) + "]"
         no_data = s.no_data
     elif r.key in cards:
         c = cards[r.key]
         card = "[\n                " + ",\n                ".join(
-            f"new({cs_str(cap)}, {cs_str(FORMATS[fmt])}, {'true' if bold else 'false'}, {column_lambda(src)})"
+            f"new({cs_str(cap)}, {cs_str(FORMATS[fmt])}, {'true' if bold else 'false'}, {column_lambda(src)}{_hide(src)})"
             for cap, src, fmt, bold in c.rows) + "]"
         note = c.note
     elif not link:

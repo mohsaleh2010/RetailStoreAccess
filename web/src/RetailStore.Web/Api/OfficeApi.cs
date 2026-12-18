@@ -49,8 +49,9 @@ public static class OfficeApi
                          "note (381) and its QR; with e-invoicing on it is PENDING and the office tasks send it.")
         .Produces<PostedDocument>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
-        salesReturns.MapGet("", async (HttpContext http, SalesService service, DateTime? from, DateTime? to) =>
-            Results.Ok(await service.SalesReturnsAsync(from ?? MonthStart, to ?? DateTime.Today, ApiResults.English(http))))
+        salesReturns.MapGet("", async (HttpContext http, SalesService service, PermissionService permissions, DateTime? from, DateTime? to) =>
+            Results.Ok(await service.SalesReturnsAsync(from ?? MonthStart, to ?? DateTime.Today, ApiResults.English(http),
+                                                       onlyWarehouse: (await permissions.ScopeAsync(UserInfo.EmployeeId(http.User))).Warehouse)))
         .Needs("SALES_RETURN", "frmSalesReturn").WithName("ListSalesReturns")
         .WithSummary("The sales returns between two days (default this month), newest first")
         .Produces<List<ReturnRow>>();
@@ -76,8 +77,10 @@ public static class OfficeApi
         .Produces<PostedDocument>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status409Conflict)
         .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
-        purchaseReturns.MapGet("", async (HttpContext http, PurchaseService service, DateTime? from, DateTime? to) =>
-            Results.Ok(await service.PurchaseReturnsAsync(from ?? MonthStart, to ?? DateTime.Today, ApiResults.English(http))))
+        purchaseReturns.MapGet("", async (HttpContext http, PurchaseService service, PermissionService permissions, DateTime? from,
+                                          DateTime? to) =>
+            Results.Ok(await service.PurchaseReturnsAsync(from ?? MonthStart, to ?? DateTime.Today, ApiResults.English(http),
+                                                          onlyWarehouse: (await permissions.ScopeAsync(UserInfo.EmployeeId(http.User))).Warehouse)))
         .Needs("PURCHASE_RETURN", "frmPurchaseReturn").WithName("ListPurchaseReturns")
         .WithSummary("The purchase returns between two days (default this month), newest first")
         .Produces<List<ReturnRow>>();

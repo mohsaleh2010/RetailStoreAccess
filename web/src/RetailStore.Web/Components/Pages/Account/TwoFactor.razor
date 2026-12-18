@@ -1,0 +1,65 @@
+@page "/account/two-factor"
+@attribute [ExcludeFromInteractiveRouting]
+@attribute [AllowAnonymous]
+@layout AccountLayout
+@inject AccountSecurityService Sessions
+@inject UiLanguage L
+@inject NavigationManager Nav
+
+<PageTitle>@L.T("التحقق بخطوتين")</PageTitle>
+
+<EditForm Model="Input" method="post" OnSubmit="Verify" FormName="two-factor" class="stack">
+    <div>
+        <h1>@L.T("التحقق بخطوتين")</h1>
+        <p>@L.T("اكتب الرمز المكوّن من 6 أرقام الظاهر في تطبيق المصادقة، أو أحد رموز الاسترداد.")</p>
+    </div>
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="Severity.Error" Dense="true" role="alert">@L.T(message)</MudAlert>
+    }
+    <div class="field">
+        <label for="code">@L.T("رمز التحقق")</label>
+        <InputText id="code" @bind-Value="Input.Code" autocomplete="one-time-code" inputmode="text" autofocus />
+    </div>
+    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large">@L.T("تحقق")</MudButton>
+    <a href="account/login">@L.T("الرجوع إلى تسجيل الدخول")</a>
+</EditForm>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromForm] private CodeInput Input { get; set; } = default!;
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+    private string message = "";
+
+    protected override void OnInitialized()
+    {
+        Input ??= new();
+        if (AccountEndpoints.PendingLogin(HttpContext) is null)
+        {
+            // no password step in the last five minutes: back to the login
+            Nav.NavigateTo("account/login", forceLoad: true);
+        }
+    }
+
+    private async Task Verify()
+    {
+        if (AccountEndpoints.PendingLogin(HttpContext) is not { } pending)
+        {
+            Nav.NavigateTo("account/login", forceLoad: true);
+            return;
+        }
+        message = await Sessions.VerifyLoginAsync(pending.EmployeeID, Input.Code, pending.Computer);
+        if (message.Length > 0)
+        {
+            return;
+        }
+        AccountEndpoints.ClearPendingLogin(HttpContext);
+        await AccountEndpoints.SignInAsync(HttpContext, pending.EmployeeID, pending.Name, pending.Computer, pending.MustChange);
+        Nav.NavigateTo(pending.MustChange ? "account/change-password" : AccountEndpoints.SafeReturn(ReturnUrl), forceLoad: true);
+    }
+
+    private sealed class CodeInput
+    {
+        public string? Code { get; set; }
+    }
+}

@@ -13,7 +13,8 @@ namespace RetailStore.Web.Api;
 public sealed record TokenRequest(
     [property: Description("The user name of the program")] string Username,
     [property: Description("The password; empty only for the first login of admin")] string? Password,
-    [property: Description("The name of the device or app (written in the audit trail)")] string? Device);
+    [property: Description("The name of the device or app (written in the audit trail)")] string? Device,
+    [property: Description("The code of the authenticator app or a recovery code, for a user with two-step verification")] string? Code = null);
 
 public sealed record TokenResponse(string AccessToken, string TokenType, DateTime ExpiresAt, int EmployeeID, string EmployeeName,
                                    bool MustChangePassword);
@@ -62,7 +63,7 @@ public static class ApiEndpoints
 
         // ---------------------------------------------------------------- tokens
         api.MapPost("/auth/token", async (TokenRequest body, HttpContext http, SecurityService security,
-                                          IDbContextFactory<RetailDbContext> factory, ApiTokens tokens) =>
+                                          IDbContextFactory<RetailDbContext> factory, ApiTokens tokens, AccountSecurityService sessions) =>
         {
             string computer = ComputerOf(http, body.Device);
             var r = await security.LoginAsync(body.Username ?? "", body.Password ?? "", computer, channel: "api");
@@ -70,14 +71,32 @@ public static class ApiEndpoints
             {
                 return ApiResults.Problem(http, StatusCodes.Status401Unauthorized, "login_failed", r.Message);
             }
+            if ((await sessions.TwoFactorStateAsync(r.EmployeeID)).Enabled)
+            {
+                // the second step (docs/92): the code goes with the password; a wrong code counts like a wrong password
+                if (string.IsNullOrWhiteSpace(body.Code))
+                {
+                    return ApiResults.Problem(http, StatusCodes.Status401Unauthorized, "two_factor_required", AccountSecurityService.CodeNeeded);
+                }
+                string wrong = await sessions.VerifyLoginAsync(r.EmployeeID, body.Code, computer);
+                if (wrong.Length > 0)
+                {
+                    return ApiResults.Problem(http, StatusCodes.Status401Unauthorized, "two_factor_failed", wrong);
+                }
+            }
+            var expiresAt = DateTime.UtcNow.Add(tokens.Lifetime);
+            string session = await sessions.StartSessionAsync(r.EmployeeID, "API", computer, http.Request.Headers.UserAgent.ToString(),
+                                                              expiresAt.ToLocalTime());
             var (token, expires) = tokens.Create(r.EmployeeID, r.EmployeeName, computer, r.MustChangePassword,
-                                                 await StampAsync(factory, r.EmployeeID));
+                                                 await StampAsync(factory, r.EmployeeID), session, expiresAt);
             return Results.Ok(new TokenResponse(token, "Bearer", expires, r.EmployeeID, r.EmployeeName, r.MustChangePassword));
         })
         .AllowAnonymous().RequireRateLimiting(ApiSetup.TokenLimit)
         .WithName("CreateToken").WithSummary("Log in: a token for the other operations")
         .WithDescription("modSecurity.LoginUser: the same users and passwords as Access, 5 wrong passwords lock the account " +
-                         "for 15 minutes, every login is in the audit trail with the device. Send the token in the header " +
+                         "for 15 minutes, every login is in the audit trail with the device. A user with two-step verification sends the code " +
+                         "of his authenticator app (or a recovery code) in Code: without it 401 two_factor_required, wrong 401 two_factor_failed. " +
+                         "Each token is a session the user (or one with USERS) can end (/me/sessions, /sessions). Send the token in the header " +
                          "Authorization: Bearer followed by the token. A user who must change his password can only call /auth/password and /me.")
         .Produces<TokenResponse>().ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status429TooManyRequests);
 
@@ -89,19 +108,20 @@ public static class ApiEndpoints
                                                  IDbContextFactory<RetailDbContext> factory, ApiTokens tokens) =>
         {
             var user = Acting(http);
+            string? session = UserInfo.SessionKey(http.User);
             string problem = await security.ChangeOwnPasswordAsync(user, body.OldPassword ?? "", body.NewPassword ?? "",
-                                                                   body.ConfirmPassword ?? "");
+                                                                   body.ConfirmPassword ?? "", keepSession: session);
             if (problem.Length > 0)
             {
                 return ApiResults.Refused(http, problem);
             }
             var (token, expires) = tokens.Create(user.EmployeeID, UserInfo.Name(http.User), user.Computer, false,
-                                                 await StampAsync(factory, user.EmployeeID));
+                                                 await StampAsync(factory, user.EmployeeID), session ?? "");
             return Results.Ok(new TokenResponse(token, "Bearer", expires, user.EmployeeID, UserInfo.Name(http.User), false));
         })
         .WithMetadata(new AllowWithPasswordChangeAttribute())
         .WithName("ChangePassword").WithSummary("Change the user's own password: a new token")
-        .WithDescription("modSecurity.ChangeOwnPassword and the password rules of the program. The tokens given before stop working.")
+        .WithDescription("modSecurity.ChangeOwnPassword and the password rules of the program. The tokens given before and the other sessions stop working.")
         .Produces<TokenResponse>().ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
         secured.MapGet("/me", async (HttpContext http, IDbContextFactory<RetailDbContext> factory, PermissionService permissions,
@@ -138,6 +158,8 @@ public static class ApiEndpoints
         MapScreen(secured, ScreenSpecs.Customers, "CUSTOMERS");
         MapScreen(secured, ScreenSpecs.Suppliers, "SUPPLIERS");
         MapScreen(secured, ScreenSpecs.Warehouses, "PRODUCTS");
+        MapScreen(secured, ScreenSpecs.Employees, "USERS");        // frmUsers (docs/92): never the programmer, never a password
+        UsersApi.Map(secured);
 
         // ---------------------------------------------------------------- sales and receipts (docs/79)
         SalesApi.Map(secured);
@@ -171,7 +193,8 @@ public static class ApiEndpoints
         g.MapGet("", async (HttpContext http, DataScreenService screens, string? search, bool? includeInactive, int? skip, int? take) =>
         {
             var (total, rows) = await screens.RecordsAsync(spec, search, includeInactive == true, skip ?? 0, take ?? 100);
-            return Results.Ok(new RecordPage(total, Math.Max(skip ?? 0, 0), rows.Count, rows.Select(r => RecordJson.ToJson(spec, r)).ToList()));
+            var hidden = await screens.HiddenFieldsAsync(spec, UserInfo.EmployeeId(http.User));      // docs/92: VIEW_COST
+            return Results.Ok(new RecordPage(total, Math.Max(skip ?? 0, 0), rows.Count, rows.Select(r => RecordJson.ToJson(spec, r, hidden)).ToList()));
         })
         .Needs(permission, spec.Name).WithName("List" + what)
         .WithSummary("The records of " + what)
@@ -182,7 +205,8 @@ public static class ApiEndpoints
         g.MapGet("/{id:int}", async (int id, HttpContext http, DataScreenService screens) =>
         {
             var e = await screens.LoadAsync(spec, id);
-            return e is null ? ApiResults.NotFound(http) : Results.Ok(RecordJson.ToJson(spec, e));
+            return e is null ? ApiResults.NotFound(http)
+                : Results.Ok(RecordJson.ToJson(spec, e, await screens.HiddenFieldsAsync(spec, UserInfo.EmployeeId(http.User))));
         })
         .Needs(permission, spec.Name).WithName("Get" + what).WithSummary("One record of " + what)
         .Produces<Dictionary<string, object?>>().ProducesProblem(StatusCodes.Status404NotFound);
@@ -269,7 +293,8 @@ public static class ApiEndpoints
             return ApiResults.Of(http, r, () => Results.Ok());
         }
         var now = await screens.LoadAsync(spec, r.Key);
-        var body = new SavedRecord(r.Key, ApiResults.Text(http, r.Message), now is null ? null : RecordJson.ToJson(spec, now));
+        var body = new SavedRecord(r.Key, ApiResults.Text(http, r.Message), now is null ? null
+            : RecordJson.ToJson(spec, now, await screens.HiddenFieldsAsync(spec, UserInfo.EmployeeId(http.User))));
         return created ? Results.Created(Prefix + "/" + spec.Route + "/" + r.Key, body) : Results.Ok(body);
     }
 }

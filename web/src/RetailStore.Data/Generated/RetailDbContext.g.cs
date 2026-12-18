@@ -5,7 +5,7 @@ using RetailStore.Data.Entities;
 
 namespace RetailStore.Data;
 
-/// <summary>The back-end of the Access program (99 tables). On SQL Server the tables come from
+/// <summary>The back-end of the Access program (100 tables). On SQL Server the tables come from
 /// dist/sql/RetailStore_Schema.sql (each with its RowVer for the concurrency of Access and the web);
 /// a SQLite development or test database is created from this model (DbSetup).</summary>
 public partial class RetailDbContext : DbContext
@@ -21,6 +21,7 @@ public partial class RetailDbContext : DbContext
     public DbSet<Screens> Screens => Set<Screens>();
     public DbSet<UserScreens> UserScreens => Set<UserScreens>();
     public DbSet<UserPreferences> UserPreferences => Set<UserPreferences>();
+    public DbSet<UserSessions> UserSessions => Set<UserSessions>();
     public DbSet<Activations> Activations => Set<Activations>();
     public DbSet<Categories> Categories => Set<Categories>();
     public DbSet<Units> Units => Set<Units>();
@@ -237,6 +238,7 @@ public partial class RetailDbContext : DbContext
             if (sqlServer) e.Property(x => x.AdvanceInstallment).HasColumnType("money"); else e.Property(x => x.AdvanceInstallment).HasColumnType("NUMERIC");
             e.Property(x => x.NationalID).HasMaxLength(15);
             e.Property(x => x.IBAN).HasMaxLength(34);
+            e.Property(x => x.TwoFactorSecret).HasMaxLength(255);
             if (!sqlServer) e.HasIndex(x => x.Username).HasDatabaseName("Employees_UX_Username").IsUnique();
             e.HasOne<Roles>().WithMany().HasForeignKey(x => x.RoleID).HasConstraintName("FK_Employees_RoleID").OnDelete(DeleteBehavior.Restrict);
             e.HasOne<CashBoxes>().WithMany().HasForeignKey(x => x.CashBoxID).HasConstraintName("FK_Employees_CashBoxID").OnDelete(DeleteBehavior.ClientSetNull);
@@ -271,6 +273,19 @@ public partial class RetailDbContext : DbContext
             e.HasKey(x => new { x.EmployeeID, x.PrefKey });
             e.Property(x => x.PrefKey).HasMaxLength(50).IsRequired();
             e.Property(x => x.PrefValue).HasMaxLength(255);
+            if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
+        });
+        b.Entity<UserSessions>(e =>
+        {
+            e.ToTable("UserSessions");
+            e.HasKey(x => x.SessionID);
+            e.Property(x => x.SessionID).ValueGeneratedOnAdd();
+            e.Property(x => x.SessionKey).HasMaxLength(32).IsRequired();
+            e.Property(x => x.Channel).HasMaxLength(10).IsRequired();
+            e.Property(x => x.ComputerName).HasMaxLength(50);
+            e.Property(x => x.UserAgent).HasMaxLength(255);
+            e.Property(x => x.EndReason).HasMaxLength(30);
+            if (!sqlServer) e.HasIndex(x => x.SessionKey).HasDatabaseName("UserSessions_UX_SessionKey").IsUnique();
             if (sqlServer) e.Property<byte[]>("RowVer").IsRowVersion();
         });
         b.Entity<Activations>(e =>

@@ -95,7 +95,7 @@ public class ApiTests
         Assert.Equal(HttpStatusCode.OK, (await next.GetAsync("/api/v1/products")).StatusCode);
         var me = await Json(await next.GetAsync("/api/v1/me"));
         Assert.Contains("PRODUCTS", me.GetProperty("permissions").EnumerateArray().Select(p => p.GetString()));
-        Assert.Equal(4, me.GetProperty("screens").GetArrayLength());
+        Assert.Equal(5, me.GetProperty("screens").GetArrayLength());                 // + users (docs/92)
 
         await using var db = host.Db.CreateDbContext();
         var login = await db.AuditLog.Where(l => l.ActionType == "LOGIN").OrderBy(l => l.LogID).FirstAsync();
@@ -434,7 +434,8 @@ public class ApiTests
         Assert.Equal("RetailStore API", doc.GetProperty("info").GetProperty("title").GetString());
         Assert.True(doc.GetProperty("components").GetProperty("securitySchemes").TryGetProperty("Bearer", out _));
         var open = new HashSet<string> { "/api/v1/auth/token", "/api/v1/auth/password", "/api/v1/me", "/api/v1/rep/profile",
-                                         "/api/v1/dashboard" };
+                                         "/api/v1/dashboard", "/api/v1/me/sessions", "/api/v1/me/sessions/{id}",
+                                         "/api/v1/me/logins", "/api/v1/me/two-factor" };
         int operations = 0;
         foreach (var path in doc.GetProperty("paths").EnumerateObject())
         {
@@ -447,7 +448,7 @@ public class ApiTests
                 Assert.Equal(path.Name != "/api/v1/auth/token", op.Value.TryGetProperty("security", out _));
             }
         }
-        Assert.Equal(3 + 4 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87
+        Assert.Equal(3 + 5 * 6 + 13 + 6 + 6 + 10 + 19 + 3 + 2 + 1 + 6 + 22 + 2 + 19, operations);    // + the POS (docs/83), the office tasks (docs/84), docs/86, docs/87, the users (docs/92)
         Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/api/docs")).StatusCode);
     }
 }

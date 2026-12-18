@@ -160,6 +160,8 @@ PERMISSION_NAMES_EN = {
     "SALES_REPS": "Sales reps: data, targets, commissions and reports", "REPORTS": "Operating reports",
     "REPORTS_PROFIT": "Profit and VAT reports", "DASHBOARD_FINANCIAL": "Financial figures on the dashboard",
     "SETTINGS": "Store settings", "USERS": "Users and permissions", "BACKUP": "Backup",
+    "VIEW_COST": "View costs, purchase prices and stock value", "VIEW_PROFIT": "View profit and margin",
+    "ALL_WAREHOUSES": "Documents of every warehouse (not only own warehouse)",
     "SQL_SERVER": "SQL Server database: connection, data transfer and running on the server",
     "OFFICE_SYNC": "Office tasks: journal update and e-invoice sending for web and POS documents",
     "AUDIT_LOG": "Audit trail: who added, edited or deleted, with the values before and after",

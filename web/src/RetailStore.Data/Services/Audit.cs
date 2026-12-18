@@ -12,7 +12,7 @@ public static class Audit
 {
     public const int MaxText = 255;
     public static readonly string[] SkippedFields = ["CreatedAt", "UpdatedAt", "PasswordSalt"];
-    public static readonly string[] SecretFields = ["PasswordHash", "PasswordSalt"];
+    public static readonly string[] SecretFields = ["PasswordHash", "PasswordSalt", "TwoFactorSecret", "RecoveryCodes", "TwoFactorLastStep"];
 
     private static string Left(string? s, int n) => s is null ? "" : (s.Length <= n ? s : s[..n]);
 

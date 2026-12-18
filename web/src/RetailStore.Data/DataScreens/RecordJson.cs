@@ -7,10 +7,11 @@ namespace RetailStore.Data.DataScreens;
 /// database names; and the fields a client sends, written on the record with the conversions of the screen.</summary>
 public static class RecordJson
 {
-    public static Dictionary<string, object?> ToJson<T>(ScreenSpec<T> spec, T e) where T : class, new()
+    /// <summary>The record by database field names; hidden = the fields the user may not see (docs/92), left out.</summary>
+    public static Dictionary<string, object?> ToJson<T>(ScreenSpec<T> spec, T e, IReadOnlySet<string>? hidden = null) where T : class, new()
     {
         var d = new Dictionary<string, object?> { [spec.Key] = spec.KeyOf(e) };
-        foreach (var f in spec.Fields.Where(f => f.IsData))
+        foreach (var f in spec.Fields.Where(f => f.IsData && (hidden is null || !hidden.Contains(f.Name))))
         {
             d[f.Name] = f.Get(e);
         }

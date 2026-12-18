@@ -1,0 +1,250 @@
+@page "/user-screens"
+@attribute [Authorize]
+@inject UserAdminService Admin
+@inject PermissionService Permissions
+@inject MenuRefresh MenuChanges
+@inject UiLanguage L
+
+@* frmUserScreens on the web (docs/92): the screens a user opens and what he may do in each, instead of his role
+   (modSecurityScreens.FillUserScreens / UserScreenLineChanged / SaveUserScreens), copied from his role or another user,
+   with his menu before and after the save. *@
+<PageTitle>@L.T("صلاحيات الشاشات للمستخدم")</PageTitle>
+
+<section class="screen">
+    <header class="screen-head">
+        <div>
+            <h1>@L.T("صلاحيات الشاشات للمستخدم")</h1>
+            <p class="subtitle">@L.T("الشاشات التي يفتحها المستخدم والإضافة والتعديل والحذف في كل شاشة، بدل صلاحيات دوره")</p>
+        </div>
+    </header>
+
+    @if (!allowed)
+    {
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
+    }
+    else
+    {
+        <div class="pos">
+            <div class="list-pane">
+                <div class="list-tools">
+                    <label class="check">@L.T("المستخدم")
+                        <select value="@employeeId" @onchange="e => PickAsync(e.Value)">
+                            <option value="0"></option>
+                            @foreach (var u in users)
+                            {
+                                <option value="@u.EmployeeID">@u.EmployeeName (@u.Username)</option>
+                            }
+                        </select>
+                    </label>
+                    @if (employeeId > 0)
+                    {
+                        <label class="check"><input type="checkbox" checked="@custom" disabled="@isAdmin" @onchange="e => CustomAsync(e.Value is true)" /> @L.T("صلاحيات شاشات خاصة")</label>
+                    }
+                </div>
+                @if (employeeId == 0)
+                {
+                    <p class="hint">@L.T("اختر المستخدم.")</p>
+                }
+                else if (isAdmin)
+                {
+                    <p class="hint">@L.T(UserAdminService.AdminAllScreens)</p>
+                }
+                else
+                {
+                    @if (!custom)
+                    {
+                        <p class="hint">@L.T("يعمل المستخدم بصلاحيات دوره. فعّل «صلاحيات شاشات خاصة» لتحديد شاشاته واحدة واحدة.")</p>
+                    }
+                    else
+                    {
+                        <div class="list-tools">
+                            <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="@busy" OnClick="FromRoleAsync">@L.T("من صلاحيات الدور")</MudButton>
+                            <label class="check">@L.T("نسخ من مستخدم")
+                                <select value="0" @onchange="e => CopyAsync(e.Value)">
+                                    <option value="0"></option>
+                                    @foreach (var u in users.Where(u => u.EmployeeID != employeeId))
+                                    {
+                                        <option value="@u.EmployeeID">@u.EmployeeName</option>
+                                    }
+                                </select>
+                            </label>
+                        </div>
+                    }
+                    @foreach (var g in lines.GroupBy(l => l.ModuleName))
+                    {
+                        string module = g.Key;
+                        <fieldset class="perm-group" disabled="@(!custom)">
+                            <legend>
+                                <strong>@(module.Length > 0 ? module : L.T("عام"))</strong>
+                                @if (custom)
+                                {
+                                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => SectionAsync(module, true)">@L.T("منح القسم")</MudButton>
+                                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => SectionAsync(module, false)">@L.T("منع القسم")</MudButton>
+                                }
+                            </legend>
+                            <MudSimpleTable Dense="true" Class="list">
+                                <thead><tr><th>@L.T("الشاشة")</th><th>@L.T("فتح")</th><th>@L.T("إضافة")</th><th>@L.T("تعديل")</th><th>@L.T("حذف")</th></tr></thead>
+                                <tbody>
+                                    @foreach (var l in g)
+                                    {
+                                        <tr>
+                                            <td data-label="@L.T("الشاشة")">@l.ScreenTitle</td>
+                                            <td data-label="@L.T("فتح")"><input type="checkbox" aria-label="@L.T("فتح")" checked="@l.CanOpen" @onchange="e => ChangeAsync(l, nameof(ScreenLine.CanOpen), e.Value is true)" /></td>
+                                            <td data-label="@L.T("إضافة")"><input type="checkbox" aria-label="@L.T("إضافة")" checked="@l.CanAdd" disabled="@(!l.HasAdd)" @onchange="e => ChangeAsync(l, nameof(ScreenLine.CanAdd), e.Value is true)" /></td>
+                                            <td data-label="@L.T("تعديل")"><input type="checkbox" aria-label="@L.T("تعديل")" checked="@l.CanEdit" disabled="@(!l.HasEdit)" @onchange="e => ChangeAsync(l, nameof(ScreenLine.CanEdit), e.Value is true)" /></td>
+                                            <td data-label="@L.T("حذف")"><input type="checkbox" aria-label="@L.T("حذف")" checked="@l.CanDelete" disabled="@(!l.HasDelete)" @onchange="e => ChangeAsync(l, nameof(ScreenLine.CanDelete), e.Value is true)" /></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </MudSimpleTable>
+                        </fieldset>
+                    }
+                    <div class="actions">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(busy || !dirty)" OnClick="SaveAsync">@L.T("حفظ")</MudButton>
+                        <MudButton Variant="Variant.Outlined" Disabled="@(busy || !dirty)" OnClick="() => PickAsync(employeeId.ToString())">@L.T("تراجع")</MudButton>
+                    </div>
+                }
+            </div>
+            <div class="form-pane">
+                @if (employeeId > 0)
+                {
+                    <h2>@L.T("معاينة القائمة")</h2>
+                    <div class="preview-pair">
+                        <div>
+                            <h3>@L.T("المحفوظة الآن")</h3>
+                            <MenuPreview Menu="before" />
+                        </div>
+                        <div>
+                            <h3>@L.T("بعد الحفظ")</h3>
+                            <MenuPreview Menu="after" />
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">@L.T(message)</MudAlert>
+    }
+</section>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "user")] public int? UserQuery { get; set; }
+
+    private ClaimsPrincipal? viewer;
+    private bool allowed, busy, dirty, custom, isAdmin;
+    private string denied = "", message = "", messageKind = "";
+    private int employeeId;
+    private List<UserRow> users = [];
+    private List<ScreenLine> lines = [];
+    private IReadOnlyList<NavSection> before = [], after = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        viewer = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(viewer), UserAdminService.UserScreensForm);
+        allowed = denied.Length == 0;
+        if (!allowed)
+        {
+            return;
+        }
+        users = await Admin.UsersAsync(UserInfo.EmployeeId(viewer), null, false, L.English);
+        if (UserQuery is { } q && users.Any(u => u.EmployeeID == q))
+        {
+            await PickAsync(q.ToString());
+        }
+    }
+
+    private async Task PickAsync(object? value)
+    {
+        employeeId = int.TryParse(value as string, out int id) ? id : 0;
+        message = "";
+        dirty = false;
+        var row = users.FirstOrDefault(u => u.EmployeeID == employeeId);
+        isAdmin = row?.RoleID == AppData.AdminRoleId;
+        custom = row is not null && !isAdmin && await Admin.UsesCustomScreensAsync(employeeId);
+        lines = employeeId > 0 ? await Admin.UserScreensAsync(employeeId, fromRole: !custom, L.English) : [];
+        before = employeeId > 0 ? await Admin.PreviewMenuAsync(employeeId) : [];
+        await PreviewAsync();
+    }
+
+    private async Task PreviewAsync() =>
+        after = employeeId > 0 ? await Admin.PreviewMenuAsync(employeeId, custom, lines) : [];
+
+    /// <summary>"Own screens" turned on: the grid starts from what his role gives (FillUserScreens with no rows).</summary>
+    private async Task CustomAsync(bool on)
+    {
+        custom = on;
+        if (on && !lines.Any(l => l.CanOpen))
+        {
+            lines = await Admin.UserScreensAsync(employeeId, fromRole: true, L.English);
+        }
+        dirty = true;
+        await PreviewAsync();
+    }
+
+    private async Task FromRoleAsync()
+    {
+        lines = await Admin.UserScreensAsync(employeeId, fromRole: true, L.English);
+        dirty = true;
+        await PreviewAsync();
+    }
+
+    /// <summary>The screens of another user: his own rows, or what his role gives.</summary>
+    private async Task CopyAsync(object? value)
+    {
+        if (!int.TryParse(value as string, out int other) || other == 0)
+        {
+            return;
+        }
+        bool otherCustom = await Admin.UsesCustomScreensAsync(other);
+        var copied = (await Admin.UserScreensAsync(other, fromRole: !otherCustom, L.English)).ToDictionary(l => l.ScreenName);
+        lines = lines.Select(l => copied.TryGetValue(l.ScreenName, out var c)
+            ? UserAdminService.Normalize(l with { CanOpen = c.CanOpen, CanAdd = c.CanAdd, CanEdit = c.CanEdit, CanDelete = c.CanDelete })
+            : l).ToList();
+        dirty = true;
+        await PreviewAsync();
+    }
+
+    private async Task SectionAsync(string module, bool on)
+    {
+        lines = lines.Select(l => l.ModuleName != module ? l
+            : UserAdminService.Normalize(l with { CanOpen = on, CanAdd = on, CanEdit = on, CanDelete = on })).ToList();
+        dirty = true;
+        await PreviewAsync();
+    }
+
+    private async Task ChangeAsync(ScreenLine line, string field, bool value)
+    {
+        var (changed, problem) = UserAdminService.Change(line, field, value);
+        (message, messageKind) = problem.Length > 0 ? (problem, "error") : ("", "");
+        int i = lines.FindIndex(l => l.ScreenName == line.ScreenName);
+        lines[i] = changed;
+        dirty = true;
+        await PreviewAsync();
+    }
+
+    private async Task SaveAsync()
+    {
+        busy = true;
+        try
+        {
+            string problem = await Admin.SaveUserScreensAsync(UserInfo.Acting(viewer), employeeId, custom, lines);
+            if (problem.Length > 0)
+            {
+                (message, messageKind) = (problem, "error");
+                return;
+            }
+            await PickAsync(employeeId.ToString());
+            (message, messageKind) = (AccountTexts.ScreensSaved, "success");
+            await MenuChanges.NotifyAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

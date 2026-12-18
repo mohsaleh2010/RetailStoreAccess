@@ -538,7 +538,7 @@ public sealed class PurchaseService(IDbContextFactory<RetailDbContext> factory, 
 
     /// <summary>The purchase returns of a period (frmPurchaseReturn lstReturns).</summary>
     public async Task<List<ReturnRow>> PurchaseReturnsAsync(
-        DateTime from, DateTime to, bool english, int take = 200)
+        DateTime from, DateTime to, bool english, int take = 200, int? onlyWarehouse = null)
     {
         await using var db = await factory.CreateDbContextAsync();
         var start = from.Date;
@@ -546,7 +546,7 @@ public sealed class PurchaseService(IDbContextFactory<RetailDbContext> factory, 
         var rows = await (from r in db.PurchaseReturns
                           join s in db.Suppliers on r.SupplierID equals s.SupplierID
                           join h in db.PurchaseInvoices on r.PurchaseInvoiceID equals h.PurchaseInvoiceID
-                          where r.ReturnDate >= start && r.ReturnDate < end
+                          where r.ReturnDate >= start && r.ReturnDate < end && (onlyWarehouse == null || r.WarehouseID == onlyWarehouse)
                           orderby r.ReturnDate descending
                           select new { r.PurchaseReturnID, r.ReturnNumber, r.ReturnDate, s.SupplierName, s.SupplierNameEn, h.InvoiceNumber, r.TotalAmount, r.RefundedAmount })
             .Take(take).ToListAsync();
@@ -673,7 +673,7 @@ public sealed class PurchaseService(IDbContextFactory<RetailDbContext> factory, 
 
     /// <summary>The purchase invoices of a period, newest first (a search in our number, the supplier's number or the
     /// supplier's name).</summary>
-    public async Task<List<PurchaseRow>> PurchasesAsync(DateTime from, DateTime to, string? search, bool english, int take = 200)
+    public async Task<List<PurchaseRow>> PurchasesAsync(DateTime from, DateTime to, string? search, bool english, int take = 200, int? onlyWarehouse = null)
     {
         await using var db = await factory.CreateDbContextAsync();
         var start = from.Date;
@@ -683,7 +683,7 @@ public sealed class PurchaseService(IDbContextFactory<RetailDbContext> factory, 
                 join sp in db.Suppliers on h.SupplierID equals sp.SupplierID
                 join e in db.Employees on h.EmployeeID equals e.EmployeeID
                 join w in db.Warehouses on h.WarehouseID equals w.WarehouseID
-                where h.InvoiceDate >= start && h.InvoiceDate < end
+                where h.InvoiceDate >= start && h.InvoiceDate < end && (onlyWarehouse == null || h.WarehouseID == onlyWarehouse)
                 select new { h, sp.SupplierName, sp.SupplierNameEn, e.EmployeeName, w.WarehouseName, w.WarehouseNameEn };
         if (s.Length > 0)
         {

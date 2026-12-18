@@ -82,11 +82,14 @@
         allowed = denied.Length == 0;
         if (allowed)
         {
+            only = (await Permissions.ScopeAsync(UserInfo.EmployeeId(user))).Warehouse;   // docs/92: ALL_WAREHOUSES
             await Load();
         }
     }
 
-    private async Task Load() => rows = await Sales.InvoicesAsync(from, to, search, L.English);
+    private int? only;
+
+    private async Task Load() => rows = await Sales.InvoicesAsync(from, to, search, L.English, onlyWarehouse: only);
 
     private void Open(int id) => Nav.NavigateTo("sales/" + id);
 

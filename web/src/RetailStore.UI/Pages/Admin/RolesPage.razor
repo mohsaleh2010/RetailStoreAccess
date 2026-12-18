@@ -1,0 +1,247 @@
+@page "/roles"
+@attribute [Authorize]
+@inject UserAdminService Admin
+@inject PermissionService Permissions
+@inject MenuRefresh MenuChanges
+@inject UiLanguage L
+
+@* frmRoles on the web (docs/92): the permissions of each role grouped by section (modSecurityScreens.RolePicked /
+   SaveRolePermissions), a new role copied from another, and the menu its users would see. *@
+<PageTitle>@L.T("صلاحيات الأدوار")</PageTitle>
+
+<section class="screen">
+    <header class="screen-head">
+        <div>
+            <h1>@L.T("صلاحيات الأدوار")</h1>
+            <p class="subtitle">@L.T("ما يملكه كل دور من صلاحيات، مجمّعة حسب القسم")</p>
+        </div>
+        @if (allowed)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => creating = true)">@L.T("دور جديد")</MudButton>
+        }
+    </header>
+
+    @if (!allowed)
+    {
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
+    }
+    else
+    {
+        <div class="pos">
+            <div class="list-pane">
+                <div class="list-tools">
+                    <label class="check">@L.T("الدور")
+                        <select value="@roleId" @onchange="e => PickAsync(e.Value)">
+                            @foreach (var r in roles)
+                            {
+                                <option value="@r.RoleID">@r.RoleName (@r.Users)</option>
+                            }
+                        </select>
+                    </label>
+                    <input type="search" class="search" placeholder="@L.T("بحث")" aria-label="@L.T("بحث")" @bind="search" @bind:event="oninput" />
+                </div>
+                @if (roleId == AppData.AdminRoleId)
+                {
+                    <p class="hint">@L.T(UserAdminService.AdminRoleFixed)</p>
+                }
+                @foreach (var g in Shown.GroupBy(p => p.ModuleName))
+                {
+                    var keys = g.Select(p => p.PermissionKey).ToList();
+                    bool all = keys.All(granted.Contains);
+                    <fieldset class="perm-group">
+                        <legend>
+                            <label class="check">
+                                <input type="checkbox" checked="@all" disabled="@Fixed" @onchange="e => Section(keys, e.Value is true)" />
+                                <strong>@(g.Key.Length > 0 ? g.Key : L.T("عام"))</strong>
+                                <span class="hint">@keys.Count(granted.Contains) / @keys.Count</span>
+                            </label>
+                        </legend>
+                        @foreach (var p in g)
+                        {
+                            <label class="check perm">
+                                <input type="checkbox" checked="@granted.Contains(p.PermissionKey)" disabled="@Fixed"
+                                       @onchange="e => Toggle(p.PermissionKey, e.Value is true)" />
+                                @p.PermissionName <code dir="ltr">@p.PermissionKey</code>
+                            </label>
+                        }
+                    </fieldset>
+                }
+                <div class="actions">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(busy || Fixed || !dirty)" OnClick="SaveAsync">@L.T("حفظ")</MudButton>
+                    <MudButton Variant="Variant.Outlined" Disabled="@(busy || !dirty)" OnClick="() => PickAsync(roleId.ToString())">@L.T("تراجع")</MudButton>
+                </div>
+            </div>
+            <div class="form-pane">
+                <h2>@L.T("معاينة القائمة")</h2>
+                <p class="hint">@L.T("القائمة التي يراها مستخدمو هذا الدور بالصلاحيات المختارة الآن (قبل الحفظ).")</p>
+                <MenuPreview Menu="preview" />
+            </div>
+        </div>
+    }
+
+    @if (message.Length > 0)
+    {
+        <MudAlert Severity="@UiMessages.Severity(messageKind)" Class="message" role="status">@L.T(message)</MudAlert>
+    }
+
+    @if (creating)
+    {
+        <div class="dialog-backdrop">
+            <form class="dialog form-grid" role="dialog" aria-modal="true" @onsubmit="CreateAsync" @onsubmit:preventDefault>
+                <h2 class="span-2">@L.T("دور جديد")</h2>
+                <div class="field"><label for="rc">@L.T("رمز الدور")</label><input id="rc" dir="ltr" maxlength="20" @bind="input.Code" /></div>
+                <div class="field"><label for="rn">@L.T("اسم الدور")</label><input id="rn" maxlength="50" @bind="input.Name" /></div>
+                <div class="field"><label for="re">@L.T("الاسم بالإنجليزية")</label><input id="re" dir="ltr" maxlength="50" @bind="input.NameEn" /></div>
+                <div class="field">
+                    <label for="rf">@L.T("نسخ الصلاحيات من")</label>
+                    <select id="rf" @bind="input.CopyFrom">
+                        <option value="0">@L.T("بدون")</option>
+                        @foreach (var r in roles)
+                        {
+                            <option value="@r.RoleID">@r.RoleName</option>
+                        }
+                    </select>
+                </div>
+                <div class="field span-2"><label for="rd">@L.T("الوصف")</label><input id="rd" maxlength="255" @bind="input.Description" /></div>
+                <div class="actions span-2">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@busy">@L.T("حفظ")</MudButton>
+                    <MudButton Variant="Variant.Outlined" OnClick="@(() => creating = false)">@L.T("إلغاء")</MudButton>
+                </div>
+            </form>
+        </div>
+    }
+</section>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "role")] public int? RoleQuery { get; set; }
+
+    private ClaimsPrincipal? user;
+    private bool allowed, busy, dirty, creating;
+    private string denied = "", message = "", messageKind = "", search = "";
+    private int roleId;
+    private List<RoleRow> roles = [];
+    private List<PermissionLine> lines = [];
+    private HashSet<string> granted = [];
+    private IReadOnlyList<NavSection> preview = [];
+    private NewRole input = new();
+
+    private bool Fixed => roleId == AppData.AdminRoleId;
+
+    private IEnumerable<PermissionLine> Shown => search.Trim().Length == 0 ? lines
+        : lines.Where(p => p.PermissionName.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase) ||
+                           p.PermissionKey.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase) ||
+                           p.ModuleName.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), UserAdminService.RolesForm);
+        allowed = denied.Length == 0;
+        if (!allowed)
+        {
+            return;
+        }
+        roles = await Admin.RolesAsync(L.English);
+        int first = RoleQuery is { } q && roles.Any(r => r.RoleID == q) ? q : roles.FirstOrDefault()?.RoleID ?? 0;
+        await PickAsync(first.ToString());
+    }
+
+    private async Task PickAsync(object? value)
+    {
+        roleId = int.TryParse(value as string, out int id) ? id : 0;
+        lines = roleId > 0 ? await Admin.RolePermissionsAsync(roleId, L.English) : [];
+        granted = lines.Where(l => l.Granted).Select(l => l.PermissionKey).ToHashSet();
+        dirty = false;
+        await PreviewAsync();
+    }
+
+    private async Task PreviewAsync() =>
+        preview = roleId > 0 ? await Admin.PreviewMenuAsync(0, roleId: roleId, roleKeys: granted) : [];
+
+    private async Task Toggle(string key, bool on)
+    {
+        if (on)
+        {
+            granted.Add(key);
+        }
+        else
+        {
+            granted.Remove(key);
+        }
+        dirty = true;
+        await PreviewAsync();
+    }
+
+    /// <summary>Select (or clear) every permission of a section.</summary>
+    private async Task Section(List<string> keys, bool on)
+    {
+        foreach (var k in keys)
+        {
+            if (on)
+            {
+                granted.Add(k);
+            }
+            else
+            {
+                granted.Remove(k);
+            }
+        }
+        dirty = true;
+        await PreviewAsync();
+    }
+
+    private async Task SaveAsync()
+    {
+        busy = true;
+        try
+        {
+            string problem = await Admin.SaveRolePermissionsAsync(UserInfo.Acting(user), roleId, granted);
+            if (problem.Length > 0)
+            {
+                (message, messageKind) = (problem, "error");
+                return;
+            }
+            (message, messageKind) = (AccountTexts.RoleSaved, "success");
+            await PickAsync(roleId.ToString());
+            await MenuChanges.NotifyAsync();               // the menu of this page follows at once
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        busy = true;
+        try
+        {
+            var r = await Admin.CreateRoleAsync(UserInfo.Acting(user),
+                new RoleInput(input.Code, input.Name, input.NameEn, input.Description, input.CopyFrom));
+            if (r.Status != SaveStatus.Saved)
+            {
+                (message, messageKind) = (r.Message, "error");
+                return;
+            }
+            creating = false;
+            input = new();
+            roles = await Admin.RolesAsync(L.English);
+            await PickAsync(r.Key.ToString());
+            (message, messageKind) = (AccountTexts.Saved, "success");
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private sealed class NewRole
+    {
+        public string? Code { get; set; }
+        public string? Name { get; set; }
+        public string? NameEn { get; set; }
+        public string? Description { get; set; }
+        public int CopyFrom { get; set; }
+    }
+}

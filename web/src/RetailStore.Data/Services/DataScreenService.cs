@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using RetailStore.Domain;
+using RetailStore.Domain.Security;
 using RetailStore.Data.DataScreens;
 using RetailStore.Data.Entities;
 using RetailStore.Domain.Common;
@@ -30,6 +32,17 @@ public sealed record RecordState(IReadOnlySet<string> LockedFields);
 public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory, PermissionService permissions)
 {
     public const int MaxListRows = 1000;
+
+    /// <summary>The fields of the screen the user may not see nor change (docs/92): the costs without VIEW_COST.</summary>
+    public async Task<IReadOnlySet<string>> HiddenFieldsAsync(IScreenSpec spec, int employeeId)
+    {
+        if (!SensitiveData.CostFields.TryGetValue(spec.Table, out var fields) ||
+            await permissions.HasPermissionAsync(employeeId, SensitiveData.ViewCost))
+        {
+            return new HashSet<string>();
+        }
+        return fields.ToHashSet();
+    }
 
     // ------------------------------------------------------------------ list
 
@@ -183,19 +196,25 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         {
             return SaveResult.Refuse(cannotOpen);
         }
+        var hidden = await HiddenFieldsAsync(spec, user.EmployeeID);
         await using var db = await factory.CreateDbContextAsync();
         T target;
         T? before = null;
         if (isNew)
         {
             target = edited;
+            var blank = new T();
+            foreach (var f in spec.Fields.Where(f => f.IsData && hidden.Contains(f.Name)))
+            {
+                f.Set(target, f.Get(blank));               // a field he may not see starts at its default
+            }
         }
         else
         {
             target = await spec.FindAsync(db, spec.KeyOf(edited)) ?? throw new InvalidOperationException("Record not found");
             before = CopyOf(spec, target);
             var state = await StateAsync(spec, target, false);
-            foreach (var f in spec.Fields.Where(f => f.IsData && !f.Locked && !state.LockedFields.Contains(f.Name)))
+            foreach (var f in spec.Fields.Where(f => f.IsData && !f.Locked && !state.LockedFields.Contains(f.Name) && !hidden.Contains(f.Name)))
             {
                 f.Set(target, f.Get(edited));
             }
@@ -212,6 +231,7 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
         {
             Products p => await ValidateProductAsync(db, p, isNew, confirmed),
             Customers or Suppliers => await ValidatePartnerAsync(db, target, isNew, confirmed),
+            Employees emp => await ValidateEmployeeAsync(db, emp, before as Employees, isNew, user),
             _ => null,
         };
         if (own is not null)
@@ -248,6 +268,10 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
             await Audit.WriteAsync(db, user, isNew ? "ADD" : "EDIT", spec.Table, key.ToString(), label, changes);
         }
         await tx.CommitAsync();
+        if (before is Employees { IsActive: true } && target is Employees { IsActive: false })
+        {
+            await AccountSecurityService.EndAllAsync(db, key, user.EmployeeID, "DISABLED");   // docs/92: a disabled user leaves every session
+        }
         return new SaveResult(SaveStatus.Saved, "تم الحفظ", "", key);
     }
 
@@ -323,6 +347,40 @@ public sealed class DataScreenService(IDbContextFactory<RetailDbContext> factory
             return SaveResult.Ask("سعر البيع (" + p.SellingPrice.ToString("#,##0.00", CultureInfo.InvariantCulture) +
                                   ") أقل من التكلفة (" + p.AverageCost.ToString("#,##0.00", CultureInfo.InvariantCulture) +
                                   "). هل تريد الحفظ على أي حال؟", "SellingPrice");
+        }
+        return null;
+    }
+
+    /// <summary>modSecurity.ValidateEmployee (frmUsers): the user name, then for an existing user: not disable oneself, not
+    /// change one's own role, and one active administrator at least (the programmer does not count).</summary>
+    private static async Task<SaveResult?> ValidateEmployeeAsync(RetailDbContext db, Employees e, Employees? before, bool isNew, ActingUser user)
+    {
+        string name = (e.Username ?? "").Trim();
+        if (name.Length < 3 || name.Contains(' '))
+        {
+            return SaveResult.Refuse("اسم المستخدم 3 أحرف على الأقل وبدون مسافات.", "Username");
+        }
+        e.Username = name;
+        if (!isNew && before is not null)
+        {
+            if (e.EmployeeID == user.EmployeeID)
+            {
+                if (!e.IsActive)
+                {
+                    return SaveResult.Refuse("لا يمكنك تعطيل حسابك وأنت مسجل الدخول به.", "IsActive");
+                }
+                if (e.RoleID != before.RoleID)
+                {
+                    return SaveResult.Refuse("لا يمكنك تغيير دورك بنفسك.", "RoleID");
+                }
+            }
+            bool wasAdmin = before.RoleID == AppData.AdminRoleId && before.IsActive;
+            bool staysAdmin = e.RoleID == AppData.AdminRoleId && e.IsActive;
+            if (wasAdmin && !staysAdmin && !await db.Employees.AnyAsync(x => x.RoleID == AppData.AdminRoleId && x.IsActive &&
+                                                                              !x.IsDeveloper && x.EmployeeID != e.EmployeeID))
+            {
+                return SaveResult.Refuse("يجب أن يبقى مدير نظام نشط واحد على الأقل.", "RoleID");
+            }
         }
         return null;
     }

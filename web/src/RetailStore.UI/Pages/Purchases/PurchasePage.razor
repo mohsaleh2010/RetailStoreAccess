@@ -233,7 +233,8 @@
         (vatRate, _, currency) = await Purchases.PurchaseSettingsAsync();
         suppliers = await Purchases.SuppliersAsync(L.English);
         methods = await Sales.PaymentMethodsAsync(L.English);
-        (warehouses, warehouseId) = await Stock.WarehousesAsync(EmployeeId, L.English);
+        (warehouses, warehouseId) = await Stock.WarehousesAsync(EmployeeId, L.English,
+                                                                (await Permissions.ScopeAsync(EmployeeId)).Warehouse);   // docs/92
     }
 
     private async Task Find()

@@ -495,6 +495,9 @@ TABLES: List[Table] = [
             ("OFFICE_SYNC", "مهام المكتب: تحديث القيود وإرسال الفواتير الإلكترونية لمستندات الويب ونقاط البيع", "النظام", 85),
             ("AUDIT_LOG", "سجل التدقيق: من أضاف أو عدّل أو حذف، والقيم قبل وبعد", "النظام", 83),
             ("EINVOICE", "الفاتورة الإلكترونية: المتابعة وإعادة الإرسال", "المبيعات", 16),
+            ("VIEW_COST", "عرض التكلفة وأسعار الشراء وقيمة المخزون", "المخزون", 56),
+            ("VIEW_PROFIT", "عرض الربح وهامشه", "التقارير", 73),
+            ("ALL_WAREHOUSES", "مستندات كل المخازن (لا مستندات مخزنه فقط)", "المخزون", 57),
         ],
         seed_missing=True,
     ),
@@ -550,6 +553,12 @@ TABLES: List[Table] = [
             date_("HireDate", "تاريخ التعيين", required=False, default=None),
             long_("CostCenterID", "مركز التكلفة", fk="CostCenters.CostCenterID", note="مبيعاته ومسير راتبه على هذا المركز"),
             long_("WarehouseID", "مخزن المستخدم", fk="Warehouses.WarehouseID", note="فارغ = المخزن الرئيسي"),
+            # account security of the web (docs/92): two-step verification (TOTP)
+            bool_("TwoFactorEnabled", "التحقق بخطوتين", "False"),
+            text("TwoFactorSecret", 255, "سر التحقق بخطوتين",
+                 note="مشفّر بمفاتيح الموقع (Data Protection)؛ لا يُعرض ولا يُسجَّل في التدقيق"),
+            memo("RecoveryCodes", "رموز الاسترداد"),
+            long_("TwoFactorLastStep", "آخر رمز مستعمل", default="0"),
         ],
         pk=["EmployeeID"],
         indexes=[ux("Username")],
@@ -606,6 +615,29 @@ TABLES: List[Table] = [
             datetime_("UpdatedAt", "آخر تعديل", default="Now()"),
         ],
         pk=["EmployeeID", "PrefKey"],
+    ),
+
+    Table(
+        "UserSessions", "جلسات المستخدمين",
+        "كل دخول إلى الموقع أو الـ API (docs/92): الجهاز والعنوان ووقت البداية وآخر نشاط؛ إنهاء الجلسة يُخرج صاحبها "
+        "ويُبطل رمز الـ API الخاص بها.",
+        [
+            auto("SessionID", "رقم الجلسة"),
+            long_("EmployeeID", "المستخدم", required=True, fk="Employees.EmployeeID"),
+            text("SessionKey", 32, "مفتاح الجلسة", required=True),
+            text("Channel", 10, "القناة", required=True, default='"WEB"', rule='In ("WEB","API")',
+                 rule_text="القناة WEB أو API"),
+            text("ComputerName", 50, "الجهاز والعنوان"),
+            text("UserAgent", 255, "المتصفح أو البرنامج"),
+            datetime_("CreatedAt", "بداية الجلسة", default="Now()"),
+            datetime_("LastSeenAt", "آخر نشاط"),
+            datetime_("ExpiresAt", "تنتهي في"),
+            datetime_("EndedAt", "أُنهيت في"),
+            long_("EndedByID", "أنهاها"),
+            text("EndReason", 30, "سبب الإنهاء"),
+        ],
+        pk=["SessionID"],
+        indexes=[ux("SessionKey")],
     ),
 
     Table(

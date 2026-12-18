@@ -49,6 +49,7 @@ class Relation:
 UNENFORCED = {
     ("AuditLog", "EmployeeID"),
     ("UserPreferences", "EmployeeID"),   # docs/91: keeps Employees at 28 of the 32 indexes
+    ("UserSessions", "EmployeeID"),      # docs/92: the same
     ("StockCounts", "PostedByID"),
     ("CustomerAllocations", "EmployeeID"),
     ("SupplierAllocations", "EmployeeID"),

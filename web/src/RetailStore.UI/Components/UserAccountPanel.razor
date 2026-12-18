@@ -1,0 +1,164 @@
+@* The account of a user under frmUsers on the web (docs/92): the password (modSecurityScreens: frmChangePassword with an
+   EmployeeID, UnlockUser), two-step verification, the open sessions and the logins. *@
+@inject UserAdminService Admin
+@inject AccountSecurityService Sessions
+@inject UiLanguage L
+
+@if (user is not null)
+{
+    <section class="account-panel" aria-label="@L.T("الحساب وأمانه")">
+        <h2>@L.T("الحساب وأمانه")</h2>
+        <p class="hint">@L.T(UserAdminService.PasswordState(user, DateTime.Now))</p>
+        <div class="chips">
+            <MudChip T="string" Size="Size.Small" Color="@StateColor">@L.T(AccountTexts.StateName(state))</MudChip>
+            <MudChip T="string" Size="Size.Small" Color="@(twoFactor.Enabled ? Color.Success : (twoFactor.Required ? Color.Warning : Color.Default))">
+                @(twoFactor.Enabled ? L.T("التحقق بخطوتين مفعّل") : L.T("التحقق بخطوتين غير مفعّل"))
+            </MudChip>
+            @if (user.CustomScreens)
+            {
+                <MudChip T="string" Size="Size.Small">@L.T("صلاحيات شاشات خاصة")</MudChip>
+            }
+        </div>
+
+        <h3>@L.T("كلمة المرور")</h3>
+        <form class="form-grid" @onsubmit="SetPasswordAsync" @onsubmit:preventDefault>
+            <div class="field">
+                <label for="np-@EmployeeId">@L.T("كلمة المرور الجديدة")</label>
+                <input id="np-@EmployeeId" type="password" autocomplete="new-password" @bind="newPassword" />
+            </div>
+            <div class="field">
+                <label for="cp-@EmployeeId">@L.T("تأكيد كلمة المرور")</label>
+                <input id="cp-@EmployeeId" type="password" autocomplete="new-password" @bind="confirm" />
+            </div>
+            <label class="check span-2"><input type="checkbox" @bind="mustChange" /> @L.T("يغيّرها المستخدم عند أول دخول")</label>
+            <div class="actions span-2">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@busy">@L.T("تعيين كلمة المرور")</MudButton>
+                @if (state == "LOCKED")
+                {
+                    <MudButton Variant="Variant.Outlined" Disabled="@busy" OnClick="UnlockAsync">@L.T("فك القفل")</MudButton>
+                }
+                @if (twoFactor.Enabled)
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="@busy" OnClick="@(() => asking = true)">@L.T("إعادة ضبط التحقق بخطوتين")</MudButton>
+                }
+                <MudButton Variant="Variant.Text" Href="@($"user-screens?user={EmployeeId}")">@L.T("صلاحيات الشاشات")</MudButton>
+                <MudButton Variant="Variant.Text" Href="@($"roles?role={user.RoleID}")">@L.T("صلاحيات الأدوار")</MudButton>
+            </div>
+        </form>
+
+        @if (message.Length > 0)
+        {
+            <MudAlert Severity="@UiMessages.Severity(messageKind)" Dense="true" Class="message" role="status">@L.T(message)</MudAlert>
+        }
+
+        <h3>@L.T("الجلسات المفتوحة")</h3>
+        @if (sessions.Count == 0)
+        {
+            <p class="empty">@L.T("لا توجد جلسات مفتوحة.")</p>
+        }
+        else
+        {
+            <MudSimpleTable Dense="true" Hover="true" Class="list">
+                <thead><tr><th>@L.T("القناة")</th><th>@L.T("الجهاز")</th><th>@L.T("بدأت")</th><th>@L.T("آخر نشاط")</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var s in sessions)
+                    {
+                        <tr>
+                            <td data-label="@L.T("القناة")">@L.T(AccountTexts.ChannelName(s.Channel))</td>
+                            <td data-label="@L.T("الجهاز")"><bdi>@s.Computer</bdi></td>
+                            <td data-label="@L.T("بدأت")">@s.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td data-label="@L.T("آخر نشاط")">@s.LastSeenAt?.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td><MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@busy" OnClick="() => EndAsync(s.SessionID)">@L.T("إنهاء")</MudButton></td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+
+        <h3>@L.T("سجل الدخول")</h3>
+        <LoginHistoryTable Rows="logins" />
+    </section>
+
+    @if (asking)
+    {
+        <div class="dialog-backdrop">
+            <div class="dialog" role="dialog" aria-modal="true">
+                <p>@L.T("إعادة ضبط التحقق بخطوتين لهذا المستخدم؟ تنتهي جلساته ويضبطه من جديد.")</p>
+                <div class="actions">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ResetAsync">@L.T("نعم")</MudButton>
+                    <MudButton Variant="Variant.Outlined" OnClick="@(() => asking = false)">@L.T("لا")</MudButton>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public int EmployeeId { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private ClaimsPrincipal? viewer;
+    private Employees? user;
+    private string state = "", message = "", messageKind = "", newPassword = "", confirm = "";
+    private bool mustChange = true, busy, asking;
+    private (bool Enabled, bool Required, int RecoveryLeft) twoFactor;
+    private List<SessionRow> sessions = [];
+    private List<LoginRow> logins = [];
+
+    private Color StateColor => state switch { "ACTIVE" => Color.Success, "DISABLED" => Color.Default, _ => Color.Warning };
+
+
+    protected override async Task OnParametersSetAsync()
+    {
+        viewer = AuthState is null ? null : (await AuthState).User;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        user = await Admin.UserAsync(UserInfo.EmployeeId(viewer), EmployeeId);
+        if (user is null)
+        {
+            return;
+        }
+        state = UserAdminService.StateOf(user, DateTime.Now);
+        twoFactor = await Sessions.TwoFactorStateAsync(EmployeeId);
+        sessions = await Sessions.SessionsAsync(EmployeeId, UserInfo.SessionKey(viewer));
+        logins = await Sessions.LoginHistoryAsync(EmployeeId, 20);
+    }
+
+    private async Task Run(Func<Task<string>> action, string done)
+    {
+        busy = true;
+        try
+        {
+            string problem = await action();
+            (message, messageKind) = problem.Length > 0 ? (problem, "error") : (done, "success");
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task SetPasswordAsync()
+    {
+        await Run(() => Admin.SetPasswordAsync(UserInfo.Acting(viewer), EmployeeId, newPassword, confirm, mustChange),
+                  AccountTexts.PasswordSet);
+        if (messageKind == "success")
+        {
+            newPassword = confirm = "";
+        }
+    }
+
+    private Task UnlockAsync() => Run(() => Admin.UnlockAsync(UserInfo.Acting(viewer), EmployeeId), AccountTexts.Unlocked);
+
+    private async Task ResetAsync()
+    {
+        asking = false;
+        await Run(() => Sessions.ResetAsync(UserInfo.Acting(viewer), EmployeeId), AccountTexts.TwoFactorReset);
+    }
+
+    private Task EndAsync(int sessionId) => Run(() => Sessions.EndSessionAsync(UserInfo.Acting(viewer), sessionId), AccountTexts.SessionEnded);
+}

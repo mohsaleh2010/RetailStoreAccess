@@ -36,8 +36,10 @@ public static class SalesApi
         .Produces<PostedDocument>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status409Conflict)
         .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
-        sales.MapGet("", async (HttpContext http, SalesService service, DateTime? from, DateTime? to, string? search) =>
-            Results.Ok(await service.InvoicesAsync(from ?? DateTime.Today, to ?? DateTime.Today, search, ApiResults.English(http))))
+        sales.MapGet("", async (HttpContext http, SalesService service, PermissionService permissions, DateTime? from, DateTime? to,
+                                string? search) =>
+            Results.Ok(await service.InvoicesAsync(from ?? DateTime.Today, to ?? DateTime.Today, search, ApiResults.English(http),
+                                                   onlyWarehouse: (await permissions.ScopeAsync(UserInfo.EmployeeId(http.User))).Warehouse)))
         .Needs("SALES_VIEW", "frmSalesInvoice").WithName("ListSales")
         .WithSummary("The sales invoices between two days (default today), newest first, at most 200")
         .Produces<List<InvoiceRow>>();

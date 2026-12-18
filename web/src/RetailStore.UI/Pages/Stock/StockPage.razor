@@ -24,7 +24,10 @@
             <div class="list-pane">
                 <form class="list-tools" @onsubmit="Load" @onsubmit:preventDefault>
                     <select aria-label="@L.T("المخزن")" @bind="warehouseId" @bind:after="Load">
-                        <option value="0">@L.T("كل المخازن")</option>
+                        @if (scope.Warehouse is null)
+                        {
+                            <option value="0">@L.T("كل المخازن")</option>
+                        }
                         @foreach (var w in warehouses)
                         {
                             <option value="@w.Id">@w.Name</option>
@@ -46,8 +49,11 @@
                                 <th>@L.T("محجوز")</th>
                             }
                             <th>@L.T("الحد الأدنى")</th>
-                            <th>@L.T("متوسط التكلفة")</th>
-                            <th>@L.T("القيمة")</th>
+                            @if (scope.Cost)
+                            {
+                                <th>@L.T("متوسط التكلفة")</th>
+                                <th>@L.T("القيمة")</th>
+                            }
                         </tr>
                     </thead>
                     <tbody>
@@ -64,8 +70,11 @@
                                     <td data-label="@L.T("محجوز")">@WorkPages.Qty(r.Reserved)</td>
                                 }
                                 <td data-label="@L.T("الحد الأدنى")">@WorkPages.Qty(r.MinimumQuantity)</td>
-                                <td data-label="@L.T("متوسط التكلفة")">@r.AverageCost.ToString("0.00##")</td>
-                                <td data-label="@L.T("القيمة")">@WorkPages.Money(r.Value)</td>
+                                @if (scope.Cost)
+                                {
+                                    <td data-label="@L.T("متوسط التكلفة")">@(r.AverageCost?.ToString("0.00##"))</td>
+                                    <td data-label="@L.T("القيمة")">@WorkPages.Money(r.Value ?? 0)</td>
+                                }
                             </tr>
                         }
                     </tbody>
@@ -74,9 +83,9 @@
                 {
                     <p class="empty">@L.T("لا توجد سجلات")</p>
                 }
-                else
+                else if (scope.Cost)
                 {
-                    <p class="hint">@L.T("قيمة المخزون"): @WorkPages.Money(rows.Sum(r => r.Value)) (@rows.Count)</p>
+                    <p class="hint">@L.T("قيمة المخزون"): @WorkPages.Money(rows.Sum(r => r.Value ?? 0)) (@rows.Count)</p>
                 }
             </div>
 
@@ -136,6 +145,7 @@
     private List<StockRow> rows = [];
     private List<ItemCardLine> card = [];
     private List<(int Id, string Name)> warehouses = [];
+    private RetailStore.Domain.Security.SensitiveData.Scope scope = RetailStore.Domain.Security.SensitiveData.Scope.Everything;
 
     protected override async Task OnInitializedAsync()
     {
@@ -144,14 +154,17 @@
         allowed = denied.Length == 0;
         if (allowed)
         {
-            (warehouses, _) = await Stock.WarehousesAsync(UserInfo.EmployeeId(user), L.English);
+            scope = await Permissions.ScopeAsync(UserInfo.EmployeeId(user));      // docs/92
+            (warehouses, _) = await Stock.WarehousesAsync(UserInfo.EmployeeId(user), L.English, scope.Warehouse);
+            warehouseId = scope.Clamp(warehouseId);
             await Load();
         }
     }
 
     private async Task Load()
     {
-        rows = await Stock.StockAsync(warehouseId, search, lowOnly, L.English);
+        warehouseId = scope.Clamp(warehouseId);
+        rows = await Stock.StockAsync(warehouseId, search, lowOnly, L.English, showCost: scope.Cost);
         if (productId > 0)
         {
             await LoadCard();
@@ -165,7 +178,7 @@
         await LoadCard();
     }
 
-    private async Task LoadCard() => card = await Stock.ItemCardAsync(productId, warehouseId, from, to, L.English);
+    private async Task LoadCard() => card = await Stock.ItemCardAsync(productId, scope.Clamp(warehouseId), from, to, L.English, scope.Cost);
 
     private async Task Key(KeyboardEventArgs e, StockRow r)
     {

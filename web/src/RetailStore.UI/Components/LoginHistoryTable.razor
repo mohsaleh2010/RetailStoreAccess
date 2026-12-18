@@ -1,0 +1,27 @@
+@* The logins of a user from the audit trail (docs/92). *@
+@inject UiLanguage L
+
+@if (Rows.Count == 0)
+{
+    <p class="empty">@L.T("لا يوجد دخول مسجل.")</p>
+}
+else
+{
+    <MudSimpleTable Dense="true" Hover="true" Class="list">
+        <thead><tr><th>@L.T("الوقت")</th><th>@L.T("العملية")</th><th>@L.T("الجهاز")</th></tr></thead>
+        <tbody>
+            @foreach (var r in Rows)
+            {
+                <tr class="@(r.Ok ? "" : "bad")">
+                    <td data-label="@L.T("الوقت")">@r.When.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td data-label="@L.T("العملية")">@L.T(AccountTexts.LoginActionName(r.Action))</td>
+                    <td data-label="@L.T("الجهاز")"><bdi>@r.Computer</bdi></td>
+                </tr>
+            }
+        </tbody>
+    </MudSimpleTable>
+}
+
+@code {
+    [Parameter, EditorRequired] public List<LoginRow> Rows { get; set; } = [];
+}

@@ -4,14 +4,15 @@ namespace RetailStore.Data.Reports;
 
 /// <summary>A column of a report (reports_catalog.Col): its caption, its format (money, qty, int, pct, rate or "" for text and
 /// dates), whether the report footer adds it up, whether it is a running balance, and its value (a field or the C# of the
-/// Access expression, written by tools/gen_web_reports.py).</summary>
-public sealed record ReportColumn(string Caption, string Format, bool Total, bool Running, Func<ReportRow, object?> Value);
+/// Access expression, written by tools/gen_web_reports.py). Hide: "C" a cost figure (VIEW_COST), "P" a profit figure
+/// (VIEW_PROFIT), "" every user (docs/92).</summary>
+public sealed record ReportColumn(string Caption, string Format, bool Total, bool Running, Func<ReportRow, object?> Value, string Hide = "");
 
 /// <summary>A summary row of the report footer ("=Sum(...)", in money).</summary>
-public sealed record ReportSummary(string Caption, Func<IReadOnlyList<ReportRow>, decimal> Value);
+public sealed record ReportSummary(string Caption, Func<IReadOnlyList<ReportRow>, decimal> Value, string Hide = "");
 
 /// <summary>A labelled row of a card report (profit, VAT summary: one record shown as rows).</summary>
-public sealed record ReportCardRow(string Caption, string Format, bool Bold, Func<ReportRow, object?> Value);
+public sealed record ReportCardRow(string Caption, string Format, bool Bold, Func<ReportRow, object?> Value, string Hide = "");
 
 /// <summary>A report of the report centre (forms.ReportEntry) with its layout. Needs = the letters of modScreens.PrepareReport:
 /// P period, D period filtered on DateColumn, C / S / R a customer / supplier / product to choose (query parameter),

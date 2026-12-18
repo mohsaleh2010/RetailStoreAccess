@@ -59,6 +59,11 @@ public static partial class NavTree
             [
                 new("reports", "frmReportCenter", "مركز التقارير")
             ]),
-        new("النظام", "النظام", "Settings", []),
+        new("النظام", "النظام", "Settings",
+            [
+                new("users", "frmUsers", "المستخدمون"),
+                new("roles", "frmRoles", "صلاحيات الأدوار"),
+                new("user-screens", "frmUserScreens", "صلاحيات الشاشات للمستخدم")
+            ]),
     ];
 }

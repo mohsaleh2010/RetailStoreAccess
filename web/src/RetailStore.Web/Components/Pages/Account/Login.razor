@@ -3,6 +3,7 @@
 @attribute [AllowAnonymous]
 @layout AccountLayout
 @inject SecurityService Security
+@inject AccountSecurityService Sessions
 @inject UiLanguage L
 @inject NavigationManager Nav
 
@@ -43,6 +44,14 @@
         if (!r.Ok)
         {
             message = r.Message;
+            return;
+        }
+        if ((await Sessions.TwoFactorStateAsync(r.EmployeeID)).Enabled)
+        {
+            // the second step: the code of the authenticator app (docs/92); no cookie of a signed-in user before it
+            AccountEndpoints.SetPendingLogin(HttpContext, r, computer);
+            Nav.NavigateTo("account/two-factor" + (string.IsNullOrEmpty(ReturnUrl) ? "" : "?ReturnUrl=" + Uri.EscapeDataString(ReturnUrl)),
+                           forceLoad: true);
             return;
         }
         await AccountEndpoints.SignInAsync(HttpContext, r.EmployeeID, r.EmployeeName, computer, r.MustChangePassword);

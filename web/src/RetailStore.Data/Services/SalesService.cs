@@ -830,7 +830,7 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
     }
 
     /// <summary>The sales returns of a period (frmSalesReturn, the list of credit notes).</summary>
-    public async Task<List<ReturnRow>> SalesReturnsAsync(DateTime from, DateTime to, bool english, int take = 200)
+    public async Task<List<ReturnRow>> SalesReturnsAsync(DateTime from, DateTime to, bool english, int take = 200, int? onlyWarehouse = null)
     {
         await using var db = await factory.CreateDbContextAsync();
         var start = from.Date;
@@ -838,7 +838,7 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
         var rows = await (from r in db.SalesReturns
                           join c in db.Customers on r.CustomerID equals c.CustomerID
                           join h in db.SalesInvoices on r.SalesInvoiceID equals h.SalesInvoiceID
-                          where r.ReturnDate >= start && r.ReturnDate < end
+                          where r.ReturnDate >= start && r.ReturnDate < end && (onlyWarehouse == null || r.WarehouseID == onlyWarehouse)
                           orderby r.ReturnDate descending
                           select new { r.SalesReturnID, r.ReturnNumber, r.ReturnDate, c.CustomerName, c.CustomerNameEn, h.InvoiceNumber, r.TotalAmount, r.RefundedAmount })
             .Take(take).ToListAsync();
@@ -1067,7 +1067,7 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
     }
 
     /// <summary>The invoices of a period, newest first (a search in the number or the customer's name).</summary>
-    public async Task<List<InvoiceRow>> InvoicesAsync(DateTime from, DateTime to, string? search, bool english, int take = 200)
+    public async Task<List<InvoiceRow>> InvoicesAsync(DateTime from, DateTime to, string? search, bool english, int take = 200, int? onlyWarehouse = null)
     {
         await using var db = await factory.CreateDbContextAsync();
         var start = from.Date;
@@ -1076,7 +1076,7 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
         var q = from h in db.SalesInvoices.AsNoTracking()
                 join c in db.Customers on h.CustomerID equals c.CustomerID
                 join e in db.Employees on h.EmployeeID equals e.EmployeeID
-                where h.InvoiceDate >= start && h.InvoiceDate < end
+                where h.InvoiceDate >= start && h.InvoiceDate < end && (onlyWarehouse == null || h.WarehouseID == onlyWarehouse)
                 select new { h, c.CustomerName, c.CustomerNameEn, e.EmployeeName };
         if (s.Length > 0)
         {

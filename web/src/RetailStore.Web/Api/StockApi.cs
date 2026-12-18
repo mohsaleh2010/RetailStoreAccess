@@ -18,18 +18,28 @@ public static class StockApi
     {
         var stock = secured.MapGroup("/stock").WithTags("Stock");
 
-        stock.MapGet("", async (HttpContext http, StockService service, int? warehouseId, string? search, bool? lowOnly) =>
-            Results.Ok(await service.StockAsync(warehouseId ?? 0, search, lowOnly == true, ApiResults.English(http))))
+        stock.MapGet("", async (HttpContext http, StockService service, PermissionService permissions, int? warehouseId, string? search,
+                                bool? lowOnly) =>
+        {
+            var scope = await permissions.ScopeAsync(UserInfo.EmployeeId(http.User));     // docs/92
+            return Results.Ok(await service.StockAsync(scope.Clamp(warehouseId ?? 0), search, lowOnly == true, ApiResults.English(http),
+                                                       showCost: scope.Cost));
+        })
         .Needs("PRODUCTS", "frmInventory").WithName("ListStock")
         .WithSummary("The stock of the active stock products in a warehouse (0 = every warehouse), with the reserved quantity and the value")
         .WithDescription("modWarehouses.AvailableQty per product; Reserved = what open customer orders still need there " +
-                         "(modSalesOrders.ReservedQty); Value = quantity x average cost; lowOnly = at or under the minimum. At most 500 rows.")
+                         "(modSalesOrders.ReservedQty); Value = quantity x average cost; lowOnly = at or under the minimum. At most 500 rows. " +
+                         "AverageCost and Value are null without VIEW_COST; without ALL_WAREHOUSES the warehouse is the user's.")
         .Produces<List<StockRow>>();
 
-        stock.MapGet("/{productId:int}/card", async (int productId, HttpContext http, StockService service, int? warehouseId, DateTime? from,
-                                                     DateTime? to) =>
-            Results.Ok(await service.ItemCardAsync(productId, warehouseId ?? 0, from ?? DateTime.Today.AddDays(1 - DateTime.Today.Day),
-                                                   to ?? DateTime.Today, ApiResults.English(http))))
+        stock.MapGet("/{productId:int}/card", async (int productId, HttpContext http, StockService service, PermissionService permissions,
+                                                     int? warehouseId, DateTime? from, DateTime? to) =>
+        {
+            var scope = await permissions.ScopeAsync(UserInfo.EmployeeId(http.User));     // docs/92
+            return Results.Ok(await service.ItemCardAsync(productId, scope.Clamp(warehouseId ?? 0),
+                                                          from ?? DateTime.Today.AddDays(1 - DateTime.Today.Day), to ?? DateTime.Today,
+                                                          ApiResults.English(http), scope.Cost));
+        })
         .Needs("PRODUCTS", "frmInventory").WithName("ItemCard")
         .WithSummary("The item card of a product (ItemCardQuery): the opening balance, then each move with its other party and the running balance")
         .WithDescription("warehouseId 0 = every warehouse; the period defaults to the start of this month until today.")
@@ -37,8 +47,9 @@ public static class StockApi
 
         var transfers = secured.MapGroup("/stock-transfers").WithTags("Stock");
 
-        transfers.MapGet("", async (HttpContext http, StockService service, string? status, int? warehouseId) =>
-            Results.Ok(await service.TransfersAsync(status, warehouseId ?? 0, ApiResults.English(http))))
+        transfers.MapGet("", async (HttpContext http, StockService service, PermissionService permissions, string? status, int? warehouseId) =>
+            Results.Ok(await service.TransfersAsync(status, warehouseId ?? 0, ApiResults.English(http),
+                                                    onlyWarehouse: (await permissions.ScopeAsync(UserInfo.EmployeeId(http.User))).Warehouse)))
         .Needs("STOCK_TRANSFER", "frmStockTransfer").WithName("ListStockTransfers")
         .WithSummary("The transfers between warehouses, newest first: a status (DRAFT, SENT, RECEIVED) and a warehouse on either side")
         .Produces<List<TransferRow>>();

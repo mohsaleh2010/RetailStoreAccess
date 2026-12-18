@@ -1,0 +1,25 @@
+@* The side menu a user would see (docs/92): the sections and links that his permissions open. *@
+@inject UiLanguage L
+
+<div class="menu-preview" aria-label="@L.T("معاينة القائمة")">
+    @if (Menu.Count == 0)
+    {
+        <p class="empty">@L.T("لا تظهر له أي شاشة في القائمة.")</p>
+    }
+    @foreach (var s in Menu)
+    {
+        <div class="menu-preview-section">
+            <strong>@L.T(s.Caption)</strong>
+            <ul>
+                @foreach (var l in s.Links)
+                {
+                    <li>@L.T(l.Caption)</li>
+                }
+            </ul>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<NavSection> Menu { get; set; } = [];
+}

@@ -236,11 +236,14 @@
         if (allowed)
         {
             (warehouses, fromId) = await Stock.WarehousesAsync(EmployeeId, L.English);
+            only = (await Permissions.ScopeAsync(EmployeeId)).Warehouse;          // docs/92: the transfers of his warehouse
             await Load();
         }
     }
 
-    private async Task Load() => rows = await Stock.TransfersAsync(status, 0, L.English);
+    private int? only;
+
+    private async Task Load() => rows = await Stock.TransfersAsync(status, 0, L.English, onlyWarehouse: only);
 
     private async Task Open(int id)
     {

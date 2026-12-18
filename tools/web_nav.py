@@ -119,9 +119,9 @@ CONVERSION: Dict[str, Tuple[str, str, List[Tuple[str, object]], str]] = {
     "frmReportCenter": (QUERY, "8هـ", [("reports", "مركز التقارير")], "ReportService"),
     "frmSearch": (QUERY, "8د", [], ""),
     "frmSettings": (ADMIN, "8ح", [], ""),
-    "frmUsers": (ADMIN, "8ب", [], ""),
-    "frmRoles": (ADMIN, "8ب", [], ""),
-    "frmUserScreens": (ADMIN, "8ب", [], ""),
+    "frmUsers": (ADMIN, "8ب", [("users", None)], "UserAdminService"),
+    "frmRoles": (ADMIN, "8ب", [("roles", "صلاحيات الأدوار")], "UserAdminService"),
+    "frmUserScreens": (ADMIN, "8ب", [("user-screens", "صلاحيات الشاشات للمستخدم")], "UserAdminService"),
     "frmAuditLog": (QUERY, "8ح", [], ""),
     "frmBackup": (ADMIN, "8ح", [], ""),
     "frmSqlServer": (ADMIN, "8ح", [], ""),
@@ -132,9 +132,9 @@ CONVERSION: Dict[str, Tuple[str, str, List[Tuple[str, object]], str]] = {
     "frmEtaSetup": (ADMIN, "8ح", [], ""),
 }
 
-# Screens finished in the new design (docs/89 14.4): form -> the phase that finished it. Empty after 8A: the pages on
-# the web work inside the new frame and are redesigned in their phase.
-DONE: Dict[str, str] = {}
+# Screens finished in the new design (docs/89 14.4): form -> the phase that finished it. The other pages on the web work
+# inside the new frame and are redesigned in their phase.
+DONE: Dict[str, str] = {"frmUsers": "8ب", "frmRoles": "8ب", "frmUserScreens": "8ب"}
 
 
 def _data_captions() -> Dict[str, str]:

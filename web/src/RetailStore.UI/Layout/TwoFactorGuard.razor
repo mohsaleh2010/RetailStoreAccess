@@ -1,0 +1,52 @@
+@implements IDisposable
+@inject NavigationManager Nav
+@inject AccountSecurityService Sessions
+
+@code {
+    // docs/92: two-step verification is required for the administrator; until he turns it on, every page sends him to
+    // the account security page (the menu, the language and the logout stay).
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private bool required;
+    private int id;
+
+    public const string SecurityRoute = "account/security";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = AuthState is null ? null : (await AuthState).User;
+        id = UserInfo.EmployeeId(user);
+        if (id == 0 || UserInfo.MustChangePassword(user))
+        {
+            return;
+        }
+        var state = await Sessions.TwoFactorStateAsync(id);
+        required = state.Required && !state.Enabled;
+        Nav.LocationChanged += OnLocationChanged;
+        Check();
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        if (required)
+        {
+            _ = InvokeAsync(async () =>
+            {
+                // read again: turned on in the security page since
+                var state = await Sessions.TwoFactorStateAsync(id);
+                required = state.Required && !state.Enabled;
+                Check();
+            });
+        }
+    }
+
+    private void Check()
+    {
+        string path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/');
+        if (required && !path.Equals(SecurityRoute, StringComparison.OrdinalIgnoreCase))
+        {
+            Nav.NavigateTo(SecurityRoute);
+        }
+    }
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

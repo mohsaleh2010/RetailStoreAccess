@@ -58,11 +58,15 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         options.ExpireTimeSpan = TimeSpan.FromHours(10);
         options.SlidingExpiration = true;
+        options.Events.OnValidatePrincipal = AccountEndpoints.ValidateSessionAsync;   // an ended session signs out (docs/92)
     });
 builder.Services.AddAuthorization();
 builder.AddRetailApi();             // the REST API /api/v1 (docs/77): JWT tokens, OpenAPI
 builder.Services.AddCascadingAuthenticationState();
+// an open page (Blazor circuit) checks its session every minute too
+builder.Services.AddScoped<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider, SessionRevalidatingStateProvider>();
 builder.Services.AddRetailStoreUi();
+builder.Services.AddSingleton<RetailStore.Data.Services.ISecretProtector, DataProtectionSecretProtector>();
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();

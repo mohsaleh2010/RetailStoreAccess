@@ -12,7 +12,7 @@
   Then run this file in that database:
       sqlcmd -S .\SQLEXPRESS -d RetailStore -E -f 65001 -i RetailStore_Schema.sql
 
-  99 tables, 1266 fields, 154 indexes, 231 relationships, 454 seed rows
+  100 tables, 1282 fields, 155 indexes, 231 relationships, 463 seed rows
 ==============================================================================*/
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -175,6 +175,10 @@ IF OBJECT_ID(N'dbo.Employees', N'U') IS NULL
         [HireDate] DATETIME NULL,
         [CostCenterID] INT NULL,
         [WarehouseID] INT NULL,
+        [TwoFactorEnabled] BIT NOT NULL CONSTRAINT [DF_Employees_TwoFactorEnabled] DEFAULT (0),
+        [TwoFactorSecret] NVARCHAR(255) NULL,
+        [RecoveryCodes] NVARCHAR(MAX) NULL,
+        [TwoFactorLastStep] INT NULL CONSTRAINT [DF_Employees_TwoFactorLastStep] DEFAULT (0),
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_Employees] PRIMARY KEY ([EmployeeID])
     );
@@ -212,6 +216,23 @@ IF OBJECT_ID(N'dbo.UserPreferences', N'U') IS NULL
         [UpdatedAt] DATETIME NULL CONSTRAINT [DF_UserPreferences_UpdatedAt] DEFAULT (GETDATE()),
         [RowVer] ROWVERSION NOT NULL,
         CONSTRAINT [PK_UserPreferences] PRIMARY KEY ([EmployeeID], [PrefKey])
+    );
+IF OBJECT_ID(N'dbo.UserSessions', N'U') IS NULL
+    CREATE TABLE [dbo].[UserSessions] (
+        [SessionID] INT IDENTITY(1,1) NOT NULL,
+        [EmployeeID] INT NOT NULL,
+        [SessionKey] NVARCHAR(32) NOT NULL,
+        [Channel] NVARCHAR(10) NOT NULL CONSTRAINT [DF_UserSessions_Channel] DEFAULT (N'WEB'),
+        [ComputerName] NVARCHAR(50) NULL,
+        [UserAgent] NVARCHAR(255) NULL,
+        [CreatedAt] DATETIME NULL CONSTRAINT [DF_UserSessions_CreatedAt] DEFAULT (GETDATE()),
+        [LastSeenAt] DATETIME NULL,
+        [ExpiresAt] DATETIME NULL,
+        [EndedAt] DATETIME NULL,
+        [EndedByID] INT NULL,
+        [EndReason] NVARCHAR(30) NULL,
+        [RowVer] ROWVERSION NOT NULL,
+        CONSTRAINT [PK_UserSessions] PRIMARY KEY ([SessionID])
     );
 IF OBJECT_ID(N'dbo.Activations', N'U') IS NULL
     CREATE TABLE [dbo].[Activations] (
@@ -2049,6 +2070,14 @@ IF COL_LENGTH(N'dbo.Employees', N'CostCenterID') IS NULL
     ALTER TABLE [dbo].[Employees] ADD [CostCenterID] INT NULL;
 IF COL_LENGTH(N'dbo.Employees', N'WarehouseID') IS NULL
     ALTER TABLE [dbo].[Employees] ADD [WarehouseID] INT NULL;
+IF COL_LENGTH(N'dbo.Employees', N'TwoFactorEnabled') IS NULL
+    ALTER TABLE [dbo].[Employees] ADD [TwoFactorEnabled] BIT NOT NULL CONSTRAINT [DF_Employees_TwoFactorEnabled] DEFAULT (0);
+IF COL_LENGTH(N'dbo.Employees', N'TwoFactorSecret') IS NULL
+    ALTER TABLE [dbo].[Employees] ADD [TwoFactorSecret] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.Employees', N'RecoveryCodes') IS NULL
+    ALTER TABLE [dbo].[Employees] ADD [RecoveryCodes] NVARCHAR(MAX) NULL;
+IF COL_LENGTH(N'dbo.Employees', N'TwoFactorLastStep') IS NULL
+    ALTER TABLE [dbo].[Employees] ADD [TwoFactorLastStep] INT NULL CONSTRAINT [DF_Employees_TwoFactorLastStep] DEFAULT (0);
 IF COL_LENGTH(N'dbo.Employees', N'RowVer') IS NULL
     ALTER TABLE [dbo].[Employees] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.Screens', N'ScreenName') IS NULL
@@ -2097,6 +2126,32 @@ IF COL_LENGTH(N'dbo.UserPreferences', N'UpdatedAt') IS NULL
     ALTER TABLE [dbo].[UserPreferences] ADD [UpdatedAt] DATETIME NULL CONSTRAINT [DF_UserPreferences_UpdatedAt] DEFAULT (GETDATE());
 IF COL_LENGTH(N'dbo.UserPreferences', N'RowVer') IS NULL
     ALTER TABLE [dbo].[UserPreferences] ADD [RowVer] ROWVERSION NOT NULL;
+IF COL_LENGTH(N'dbo.UserSessions', N'SessionID') IS NULL
+    ALTER TABLE [dbo].[UserSessions] ADD [SessionID] INT IDENTITY(1,1) NOT NULL;
+IF COL_LENGTH(N'dbo.UserSessions', N'EmployeeID') IS NULL
+    ALTER TABLE [dbo].[UserSessions] ADD [EmployeeID] INT NOT NULL;
+IF COL_LENGTH(N'dbo.UserSessions', N'SessionKey') IS NULL
+    ALTER TABLE [dbo].[UserSessions] ADD [SessionKey] NVARCHAR(32) NOT NULL;
+IF COL_LENGTH(N'dbo.UserSessions', N'Channel') IS NULL
+    ALTER TABLE [dbo].[UserSessions] ADD [Channel] NVARCHAR(10) NOT NULL CONSTRAINT [DF_UserSessions_Channel] DEFAULT (N'WEB');
+IF COL_LENGTH(N'dbo.UserSessions', N'ComputerName') IS NULL
+    ALTER TABLE [dbo].[UserSessions] ADD [ComputerName] NVARCHAR(50) NULL;
+IF COL_LENGTH(N'dbo.UserSessions', N'UserAgent') IS NULL
+    ALTER TABLE [dbo].[UserSessions] ADD [UserAgent] NVARCHAR(255) NULL;
+IF COL_LENGTH(N'dbo.UserSessions', N'CreatedAt') IS NULL
+    ALTER TABLE [dbo].[UserSessions] ADD [CreatedAt] DATETIME NULL CONSTRAINT [DF_UserSessions_CreatedAt] DEFAULT (GETDATE());
+IF COL_LENGTH(N'dbo.UserSessions', N'LastSeenAt') IS NULL
+    ALTER TABLE [dbo].[UserSessions] ADD [LastSeenAt] DATETIME NULL;
+IF COL_LENGTH(N'dbo.UserSessions', N'ExpiresAt') IS NULL
+    ALTER TABLE [dbo].[UserSessions] ADD [ExpiresAt] DATETIME NULL;
+IF COL_LENGTH(N'dbo.UserSessions', N'EndedAt') IS NULL
+    ALTER TABLE [dbo].[UserSessions] ADD [EndedAt] DATETIME NULL;
+IF COL_LENGTH(N'dbo.UserSessions', N'EndedByID') IS NULL
+    ALTER TABLE [dbo].[UserSessions] ADD [EndedByID] INT NULL;
+IF COL_LENGTH(N'dbo.UserSessions', N'EndReason') IS NULL
+    ALTER TABLE [dbo].[UserSessions] ADD [EndReason] NVARCHAR(30) NULL;
+IF COL_LENGTH(N'dbo.UserSessions', N'RowVer') IS NULL
+    ALTER TABLE [dbo].[UserSessions] ADD [RowVer] ROWVERSION NOT NULL;
 IF COL_LENGTH(N'dbo.Activations', N'ActivationID') IS NULL
     ALTER TABLE [dbo].[Activations] ADD [ActivationID] INT IDENTITY(1,1) NOT NULL;
 IF COL_LENGTH(N'dbo.Activations', N'MachineID') IS NULL
@@ -4596,6 +4651,9 @@ ALTER TABLE [dbo].[Employees] WITH CHECK ADD CONSTRAINT [CK_Employees_OtherAllow
 IF OBJECT_ID(N'dbo.CK_Employees_AdvanceInstallment', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Employees] DROP CONSTRAINT [CK_Employees_AdvanceInstallment];
 ALTER TABLE [dbo].[Employees] WITH CHECK ADD CONSTRAINT [CK_Employees_AdvanceInstallment] CHECK ([AdvanceInstallment] >=0);
+IF OBJECT_ID(N'dbo.CK_UserSessions_Channel', N'C') IS NOT NULL
+    ALTER TABLE [dbo].[UserSessions] DROP CONSTRAINT [CK_UserSessions_Channel];
+ALTER TABLE [dbo].[UserSessions] WITH CHECK ADD CONSTRAINT [CK_UserSessions_Channel] CHECK ([Channel] IN (N'WEB',N'API'));
 IF OBJECT_ID(N'dbo.CK_Categories_TileColor', N'C') IS NOT NULL
     ALTER TABLE [dbo].[Categories] DROP CONSTRAINT [CK_Categories_TileColor];
 ALTER TABLE [dbo].[Categories] WITH CHECK ADD CONSTRAINT [CK_Categories_TileColor] CHECK ([TileColor] IN (N'BLUE',N'GREEN',N'ORANGE',N'PURPLE',N'RED',N'INDIGO',N'TEAL',N'PINK',N'BROWN',N'GREY'));
@@ -5514,6 +5572,8 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_RoleCode' AND object_
     CREATE UNIQUE INDEX [UX_RoleCode] ON [dbo].[Roles] ([RoleCode]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_Username' AND object_id = OBJECT_ID(N'dbo.Employees'))
     CREATE UNIQUE INDEX [UX_Username] ON [dbo].[Employees] ([Username]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_SessionKey' AND object_id = OBJECT_ID(N'dbo.UserSessions'))
+    CREATE UNIQUE INDEX [UX_SessionKey] ON [dbo].[UserSessions] ([SessionKey]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_MachineID' AND object_id = OBJECT_ID(N'dbo.Activations'))
     CREATE UNIQUE INDEX [UX_MachineID] ON [dbo].[Activations] ([MachineID]);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_CategoryName' AND object_id = OBJECT_ID(N'dbo.Categories'))
@@ -5912,7 +5972,7 @@ BEGIN
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (2, N'MANAGER', N'مدير', N'المبيعات والمشتريات والمخزون والتقارير');
     INSERT INTO [dbo].[Roles] ([RoleID], [RoleCode], [RoleName], [Description]) VALUES (3, N'CASHIER', N'كاشير', N'المبيعات والعملاء فقط');
 END;
--- Permissions: 49 rows (the missing ones)
+-- Permissions: 52 rows (the missing ones)
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'SALES_POS')
     BEGIN
@@ -6352,8 +6412,35 @@ BEGIN
             INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'EINVOICE');
         END
     END
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'VIEW_COST')
+    BEGIN
+        INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'VIEW_COST', N'عرض التكلفة وأسعار الشراء وقيمة المخزون', N'المخزون', 56);
+        IF EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
+        BEGIN
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'VIEW_COST');
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'VIEW_COST');
+        END
+    END
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'VIEW_PROFIT')
+    BEGIN
+        INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'VIEW_PROFIT', N'عرض الربح وهامشه', N'التقارير', 73);
+        IF EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
+        BEGIN
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'VIEW_PROFIT');
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'VIEW_PROFIT');
+        END
+    END
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Permissions] WHERE [PermissionKey] = N'ALL_WAREHOUSES')
+    BEGIN
+        INSERT INTO [dbo].[Permissions] ([PermissionKey], [PermissionName], [ModuleName], [SortOrder]) VALUES (N'ALL_WAREHOUSES', N'مستندات كل المخازن (لا مستندات مخزنه فقط)', N'المخزون', 57);
+        IF EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
+        BEGIN
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'ALL_WAREHOUSES');
+            INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'ALL_WAREHOUSES');
+        END
+    END
 END;
--- RolePermissions: 95 rows (an empty table)
+-- RolePermissions: 101 rows (an empty table)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[RolePermissions])
 BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'SALES_POS');
@@ -6405,6 +6492,9 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'OFFICE_SYNC');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'AUDIT_LOG');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'EINVOICE');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'VIEW_COST');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'VIEW_PROFIT');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (1, N'ALL_WAREHOUSES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'SALES_POS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'SALES_VIEW');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'SALES_RETURN');
@@ -6446,6 +6536,9 @@ BEGIN
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'REPORTS_PROFIT');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'DASHBOARD_FINANCIAL');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'EINVOICE');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'VIEW_COST');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'VIEW_PROFIT');
+    INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (2, N'ALL_WAREHOUSES');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, N'SALES_POS');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, N'SALES_VIEW');
     INSERT INTO [dbo].[RolePermissions] ([RoleID], [PermissionKey]) VALUES (3, N'CUSTOMERS');
@@ -7237,6 +7330,9 @@ UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Financial figures on the d
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Store settings' WHERE [PermissionKey] = N'SETTINGS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Users and permissions' WHERE [PermissionKey] = N'USERS' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Backup' WHERE [PermissionKey] = N'BACKUP' AND [PermissionNameEn] IS NULL;
+UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'View costs, purchase prices and stock value' WHERE [PermissionKey] = N'VIEW_COST' AND [PermissionNameEn] IS NULL;
+UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'View profit and margin' WHERE [PermissionKey] = N'VIEW_PROFIT' AND [PermissionNameEn] IS NULL;
+UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Documents of every warehouse (not only own warehouse)' WHERE [PermissionKey] = N'ALL_WAREHOUSES' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'SQL Server database: connection, data transfer and running on the server' WHERE [PermissionKey] = N'SQL_SERVER' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Office tasks: journal update and e-invoice sending for web and POS documents' WHERE [PermissionKey] = N'OFFICE_SYNC' AND [PermissionNameEn] IS NULL;
 UPDATE [dbo].[Permissions] SET [PermissionNameEn] = N'Audit trail: who added, edited or deleted, with the values before and after' WHERE [PermissionKey] = N'AUDIT_LOG' AND [PermissionNameEn] IS NULL;
@@ -7883,6 +7979,8 @@ IF OBJECT_ID(N'dbo.FK_SupplierAllocations_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[SupplierAllocations] DROP CONSTRAINT [FK_SupplierAllocations_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_UserPreferences_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[UserPreferences] DROP CONSTRAINT [FK_UserPreferences_EmployeeID];
+IF OBJECT_ID(N'dbo.FK_UserSessions_EmployeeID', N'F') IS NOT NULL
+    ALTER TABLE [dbo].[UserSessions] DROP CONSTRAINT [FK_UserSessions_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_VatReturns_EmployeeID', N'F') IS NOT NULL
     ALTER TABLE [dbo].[VatReturns] DROP CONSTRAINT [FK_VatReturns_EmployeeID];
 IF OBJECT_ID(N'dbo.FK_Warehouses_KeeperID', N'F') IS NOT NULL
@@ -7908,5 +8006,5 @@ BEGIN
     END
 END
 GO
-PRINT N'RetailStore schema: done (99 tables, 1266 fields, 154 indexes, 231 relationships, 454 seed rows).';
+PRINT N'RetailStore schema: done (100 tables, 1282 fields, 155 indexes, 231 relationships, 463 seed rows).';
 GO

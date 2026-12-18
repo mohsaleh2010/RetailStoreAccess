@@ -119,8 +119,11 @@ public sealed class ReportService(IDbContextFactory<RetailDbContext> factory, Pe
         if (r.Has('s') && c.SupplierId is { } su) filters.Add(new QueryFilter("SupplierID", "=", su));
         if (r.Has('r') && c.ProductId is { } pr) filters.Add(new QueryFilter("ProductID", "=", pr));
         if (r.Has('e') && c.ExpenseTypeId is { } et) filters.Add(new QueryFilter("ExpenseTypeID", "=", et));
-        if (r.Has('w') && c.WarehouseId is { } wf) filters.Add(new QueryFilter("WarehouseID", "=", wf));
-        if (r.Has('W')) parameters["WarehouseID"] = c.WarehouseId ?? 0;   // 0 = all
+        // docs/92: without ALL_WAREHOUSES the warehouse of the user, whatever was chosen
+        var scope = await permissions.ScopeAsync(emp);
+        int? warehouse = scope.Warehouse ?? c.WarehouseId;
+        if (r.Has('w') && warehouse is { } wf) filters.Add(new QueryFilter("WarehouseID", "=", wf));
+        if (r.Has('W')) parameters["WarehouseID"] = warehouse ?? 0;     // 0 = all
         if (r.Has('b')) parameters["CashBoxID"] = c.CashBoxId ?? 0;       // 0 = all boxes
 
         await using var db = await factory.CreateDbContextAsync();
@@ -132,8 +135,18 @@ public sealed class ReportService(IDbContextFactory<RetailDbContext> factory, Pe
         }
         Audit.LogAction(db, user, "REPORT", r.Key);
         await db.SaveChangesAsync();
-        return new ReportResult(r, rows, criteria, "", warning);
+        return new ReportResult(Visible(r, scope), rows, criteria, "", warning);
     }
+
+    /// <summary>The report as the user may see it (docs/92): without the cost figures (VIEW_COST) and the profit figures
+    /// (VIEW_PROFIT) marked by tools/gen_web_reports.py.</summary>
+    public static ReportDef Visible(ReportDef r, RetailStore.Domain.Security.SensitiveData.Scope scope) =>
+        scope.Cost && scope.Profit ? r : r with
+        {
+            Columns = r.Columns.Where(x => !scope.Hides(x.Hide)).ToList(),
+            Summary = r.Summary.Where(x => !scope.Hides(x.Hide)).ToList(),
+            Card = r.Card.Where(x => !scope.Hides(x.Hide)).ToList(),
+        };
 
     /// <summary>The sorting of the Access report (ListSpec.sorts); the order of the query stays for equal keys.</summary>
     public static List<ReportRow> Sort(ReportDef r, List<ReportRow> rows)

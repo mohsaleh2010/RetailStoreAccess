@@ -156,7 +156,40 @@ public static partial class ScreenSpecs
         ],
     };
 
-    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses];
+    public static readonly ScreenSpec<Employees> Employees = new()
+    {
+        Name = "frmUsers", Table = "Employees", Key = "EmployeeID", Route = "users", Icon = "users",
+        Caption = "المستخدمون", Subtitle = "الموظفون وأسماء الدخول والأدوار",
+        KeyOf = e => e.EmployeeID,
+        FindAsync = (db, id) => db.Employees.FirstOrDefaultAsync(e => e.EmployeeID == (int)id && !e.IsDeveloper),
+        Query = db => db.Employees.Where(e => !e.IsDeveloper),
+        OrderBy = q => q.OrderBy(e => e.EmployeeName),
+        Search = ["EmployeeName", "Username", "Mobile"],
+        ActiveField = "IsActive",
+        Unique = ["Username"],
+        Columns = [new("المستخدم", "Username", 2.4m), new("الاسم", "EmployeeName", 3.8m), new("الدور", "RoleID", 2.2m)],
+        Fields =
+        [
+            new FieldSpec<Employees> { Name = "EmployeeName", Kind = FieldKind.Text, Label = "اسم الموظف", Caption = "اسم الموظف", Span = 2, Required = true, MaxLength = 100, Get = e => e.EmployeeName, Set = (e, v) => e.EmployeeName = ValueConvert.Text(v) },
+            new FieldSpec<Employees> { Name = "Username", Kind = FieldKind.Text, Label = "اسم المستخدم", Caption = "اسم المستخدم", Hint = "بدون مسافات، 3 أحرف على الأقل", Required = true, MaxLength = 30, Get = e => e.Username, Set = (e, v) => e.Username = ValueConvert.Text(v) },
+            new FieldSpec<Employees> { Name = "RoleID", Kind = FieldKind.Lookup, Label = "الدور", Caption = "الدور", Required = true, Lookup = new LookupSpec("Roles", "RoleID", "RoleName", "RoleNameEn"), Get = e => e.RoleID, Set = (e, v) => e.RoleID = ValueConvert.Int(v) },
+            new FieldSpec<Employees> { Name = "JobTitle", Kind = FieldKind.Text, Label = "المسمى الوظيفي", Caption = "المسمى الوظيفي", MaxLength = 50, Get = e => e.JobTitle, Set = (e, v) => e.JobTitle = ValueConvert.TextN(v) },
+            new FieldSpec<Employees> { Name = "Mobile", Kind = FieldKind.Text, Label = "الجوال", Caption = "الجوال", MaxLength = 20, Get = e => e.Mobile, Set = (e, v) => e.Mobile = ValueConvert.TextN(v) },
+            new FieldSpec<Employees> { Name = "MaxDiscountPercent", Kind = FieldKind.Rate, Label = "أقصى نسبة خصم", Caption = "أقصى نسبة خصم", Hint = "أقصى خصم بدون موافقة (مثال 5%)", Required = true, Min = 0m, Max = 1m, Get = e => e.MaxDiscountPercent, Set = (e, v) => e.MaxDiscountPercent = ValueConvert.Decimal(v) },
+            new FieldSpec<Employees> { Name = "IsActive", Kind = FieldKind.Bool, Label = "نشط", Caption = "نشط", Get = e => e.IsActive, Set = (e, v) => e.IsActive = ValueConvert.Bool(v) },
+            new FieldSpec<Employees> { Name = "CashBoxID", Kind = FieldKind.Lookup, Label = "صندوق النقدية", Caption = "صندوق النقدية", Hint = "نقدية مبيعات المستخدم وسنداته تدخل هذا الصندوق؛ فارغ = أول صندوق كاشير", Lookup = new LookupSpec("CashBoxes", "CashBoxID", "BoxName", "BoxNameEn"), Get = e => e.CashBoxID, Set = (e, v) => e.CashBoxID = ValueConvert.IntN(v) },
+            new FieldSpec<Employees> { Name = "lblCashBoxNote", Kind = FieldKind.Info, Label = "المدير المسؤول عن الخزينة: اختر له الخزينة الرئيسية" },
+            new FieldSpec<Employees> { Name = "WarehouseID", Kind = FieldKind.Lookup, Label = "مخزن المستخدم", Caption = "مخزن المستخدم", Hint = "مبيعات المستخدم ومشترياته وحركاته من هذا المخزن؛ فارغ = المخزن الرئيسي", Lookup = new LookupSpec("Warehouses", "WarehouseID", "WarehouseName", "WarehouseNameEn"), Get = e => e.WarehouseID, Set = (e, v) => e.WarehouseID = ValueConvert.IntN(v) },
+            new FieldSpec<Employees> { Name = "MustChangePassword", Kind = FieldKind.Bool, Label = "يجب تغيير كلمة المرور", Caption = "يجب تغيير كلمة المرور", Get = e => e.MustChangePassword, Set = (e, v) => e.MustChangePassword = ValueConvert.Bool(v) },
+            new FieldSpec<Employees> { Name = "LastLoginAt", Kind = FieldKind.DateTime, Label = "آخر دخول", Caption = "آخر دخول", Locked = true, Get = e => e.LastLoginAt, Set = (e, v) => e.LastLoginAt = ValueConvert.DateN(v) },
+            new FieldSpec<Employees> { Name = "FailedLoginCount", Kind = FieldKind.Integer, Label = "محاولات الدخول الفاشلة", Caption = "محاولات الدخول الفاشلة", Locked = true, Required = true, Get = e => e.FailedLoginCount, Set = (e, v) => e.FailedLoginCount = ValueConvert.Short(v) },
+            new FieldSpec<Employees> { Name = "LockedUntil", Kind = FieldKind.DateTime, Label = "مقفل حتى", Caption = "مقفل حتى", Locked = true, Get = e => e.LockedUntil, Set = (e, v) => e.LockedUntil = ValueConvert.DateN(v) },
+            new FieldSpec<Employees> { Name = "lblPasswordState", Kind = FieldKind.Info, Label = "" },
+            new FieldSpec<Employees> { Name = "Notes", Kind = FieldKind.Memo, Label = "ملاحظات", Caption = "ملاحظات", Span = 2, Get = e => e.Notes, Set = (e, v) => e.Notes = ValueConvert.TextN(v) },
+        ],
+    };
+
+    public static readonly IScreenSpec[] All = [Products, Customers, Suppliers, Warehouses, Employees];
 }
 
 /// <summary>The rows of the look-up lists of the screens: key, name (English when the interface is), active.</summary>
@@ -181,6 +214,12 @@ public static partial class Lookups
                 .Select(x => new LookupItem(x.EmployeeID, x.EmployeeName, x.IsActive)).ToListAsync(),
             "CostCenters" => await db.CostCenters.AsNoTracking().OrderBy(x => x.CenterName)
                 .Select(x => new LookupItem(x.CostCenterID, english ? (x.CenterNameEn ?? x.CenterName) : x.CenterName, x.IsActive)).ToListAsync(),
+            "Roles" => await db.Roles.AsNoTracking().OrderBy(x => x.RoleName)
+                .Select(x => new LookupItem(x.RoleID, english ? (x.RoleNameEn ?? x.RoleName) : x.RoleName, true)).ToListAsync(),
+            "CashBoxes" => await db.CashBoxes.AsNoTracking().OrderBy(x => x.BoxName)
+                .Select(x => new LookupItem(x.CashBoxID, english ? (x.BoxNameEn ?? x.BoxName) : x.BoxName, x.IsActive)).ToListAsync(),
+            "Warehouses" => await db.Warehouses.AsNoTracking().OrderBy(x => x.WarehouseName)
+                .Select(x => new LookupItem(x.WarehouseID, english ? (x.WarehouseNameEn ?? x.WarehouseName) : x.WarehouseName, x.IsActive)).ToListAsync(),
             _ => throw new ArgumentException("No look-up for " + table),
         };
 }

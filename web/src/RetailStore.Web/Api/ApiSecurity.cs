@@ -59,15 +59,18 @@ public sealed class ApiTokens
         NameClaimType = ClaimTypes.Name,
     };
 
-    public (string Token, DateTime ExpiresAt) Create(int employeeId, string name, string computer, bool mustChange, string stamp)
+    /// <summary>A token of the session (UserSessions, docs/92) started for it; it ends when the session ends.</summary>
+    public (string Token, DateTime ExpiresAt) Create(int employeeId, string name, string computer, bool mustChange, string stamp,
+                                                     string session, DateTime? expiresAt = null)
     {
-        var expires = DateTime.UtcNow.Add(Lifetime);
+        var expires = expiresAt ?? DateTime.UtcNow.Add(Lifetime);
         var claims = new List<Claim>
         {
             new(UserInfo.EmployeeIdClaim, employeeId.ToString()),
             new(ClaimTypes.Name, name),
             new(UserInfo.ComputerClaim, computer),
             new(StampClaim, stamp),
+            new(UserInfo.SessionClaim, session),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
         };
         if (mustChange)
@@ -86,7 +89,7 @@ public sealed class AllowWithPasswordChangeAttribute : Attribute;
 /// <summary>Runs on every API endpoint that needs a token: the user still exists, is active and has the password the
 /// token was given for (a new password, a disabled user: the token stops working at once); a user who must change his
 /// password can only change it.</summary>
-public sealed class ApiUserFilter(IDbContextFactory<RetailDbContext> factory) : IEndpointFilter
+public sealed class ApiUserFilter(IDbContextFactory<RetailDbContext> factory, AccountSecurityService sessions) : IEndpointFilter
 {
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
@@ -97,7 +100,8 @@ public sealed class ApiUserFilter(IDbContextFactory<RetailDbContext> factory) : 
             var e = await db.Employees.AsNoTracking().Where(x => x.EmployeeID == id)
                 .Select(x => new { x.IsActive, x.PasswordHash, x.PasswordSalt, x.MustChangePassword }).FirstOrDefaultAsync();
             if (e is null || !e.IsActive ||
-                SecurityService.PasswordStamp(e.PasswordHash, e.PasswordSalt) != http.User.FindFirst(ApiTokens.StampClaim)?.Value)
+                SecurityService.PasswordStamp(e.PasswordHash, e.PasswordSalt) != http.User.FindFirst(ApiTokens.StampClaim)?.Value ||
+                !await sessions.SessionAliveAsync(id, UserInfo.SessionKey(http.User)))      // an ended session (docs/92)
             {
                 return ApiResults.Problem(http, StatusCodes.Status401Unauthorized, "unauthorized", "انتهت صلاحية الدخول. سجّل الدخول من جديد.");
             }

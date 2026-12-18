@@ -92,14 +92,17 @@ public sealed class DashboardService(IDbContextFactory<RetailDbContext> factory,
         // LowStockQuery
         int low = await db.Products.CountAsync(p => p.IsActive && p.TrackStock && p.CurrentQuantity <= p.MinimumQuantity);
         decimal? profit = null, cash = null, bank = null;
+        // docs/92: the profit needs VIEW_PROFIT too, the value of the stock VIEW_COST
+        bool seesProfit = financial && await permissions.HasPermissionAsync(employeeId, "VIEW_PROFIT");
+        bool seesCost = financial && await permissions.HasPermissionAsync(employeeId, "VIEW_COST");
         if (financial)
         {
-            profit = (await ProfitAsync(db, month, day)).NetProfit;
+            profit = seesProfit ? (await ProfitAsync(db, month, day)).NetProfit : null;
             cash = (await TreasuryService.CashMovesAsync(db, 0, false)).Sum(m => m.AmountIn - m.AmountOut);
             bank = (await db.JournalLines.Where(l => l.AccountCode > 120000 && l.AccountCode < 130000).Select(l => l.Debit - l.Credit).ToListAsync()).Sum();
         }
         decimal? M(decimal v) => financial ? v : null;
         return new DashboardFigures(financial, M(todaySales), todayCount, M(monthSales), M(monthVat), invoices.Count, profit, low, M(debts.Sum()),
-                                    debts.Count, M(due), M(stock), M(expenses), cash, bank);
+                                    debts.Count, M(due), seesCost ? stock : null, M(expenses), cash, bank);
     }
 }
