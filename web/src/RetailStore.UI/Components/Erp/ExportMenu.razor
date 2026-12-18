@@ -1,0 +1,28 @@
+@* The export of a query page (docs/95): Excel or CSV of the rows the page shows, with the headers in the reader's language
+   (TableExport, as ErpListPage); Rows gives the cells of each row, already shown text or numbers. *@
+@inject UiLanguage L
+@inject IJSRuntime JS
+@inject Notifier Notify
+
+<MudMenu Icon="@Icons.Material.Outlined.Download" AriaLabel="@L.T("تصدير")" Dense="true" title="@L.T("تصدير")">
+    <MudMenuItem OnClick="() => Export(true)">Excel</MudMenuItem>
+    <MudMenuItem OnClick="() => Export(false)">CSV</MudMenuItem>
+</MudMenu>
+
+@code {
+    /// <summary>The Arabic headers (translated here).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Headers { get; set; } = [];
+    [Parameter, EditorRequired] public Func<IEnumerable<IReadOnlyList<object?>>> Rows { get; set; } = default!;
+    [Parameter] public string Name { get; set; } = "export";
+
+    private async Task Export(bool excel)
+    {
+        var headers = Headers.Select(h => L.T(h)).ToList();
+        var data = Rows().ToList();
+        byte[] bytes = excel ? TableExport.Xlsx(headers, data, !L.English) : TableExport.Csv(headers, data);
+        string name = Name + "_" + DateTime.Now.ToString("yyyyMMdd_HHmm", System.Globalization.CultureInfo.InvariantCulture) + (excel ? ".xlsx" : ".csv");
+        string mime = excel ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "text/csv";
+        await JS.InvokeVoidAsync("rsKeys.download", name, mime, Convert.ToBase64String(bytes));
+        Notify.Success(L.T("تم التصدير") + ": " + data.Count);
+    }
+}

@@ -1,0 +1,70 @@
+@* The period of a query page (docs/95): the ready periods of docs/89 4.2 (Periods: today ... the fiscal year, without "all") and a
+   custom one with its two dates; From / To follow the choice. *@
+@inject UiLanguage L
+
+<div class="rs-row" role="group" aria-label="@L.T("الفترة")">
+    <MudSelect T="string" Value="key" ValueChanged="KeyChanged" Label="@L.T("الفترة")" Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-period">
+        @foreach (var p in Periods.Items.Where(p => p.Key != Periods.All))
+        {
+            <MudSelectItem Value="@p.Key">@L.T(p.Caption)</MudSelectItem>
+        }
+    </MudSelect>
+    <MudDatePicker Date="From" DateChanged="d => DatesChanged(d, To)" Label="@L.T("من")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                   DateFormat="yyyy-MM-dd" Class="rs-date" />
+    <MudDatePicker Date="To" DateChanged="d => DatesChanged(From, d)" Label="@L.T("إلى")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                   DateFormat="yyyy-MM-dd" Class="rs-date" />
+</div>
+
+@code {
+    private string key = Periods.Custom;
+
+    [Parameter] public DateTime? From { get; set; }
+    [Parameter] public EventCallback<DateTime?> FromChanged { get; set; }
+    [Parameter] public DateTime? To { get; set; }
+    [Parameter] public EventCallback<DateTime?> ToChanged { get; set; }
+    /// <summary>The first day of the fiscal period of today (Periods.Year).</summary>
+    [Parameter] public DateTime FiscalStart { get; set; } = new(DateTime.Today.Year, 1, 1);
+    /// <summary>The ready period chosen first ("" = custom: the dates given).</summary>
+    [Parameter] public string Initial { get; set; } = "";
+    /// <summary>Called once the period changed (both dates set).</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Initial.Length > 0 && Periods.IsKnown(Initial))
+        {
+            key = Initial;
+            if (Periods.Range(key, DateTime.Today, FiscalStart, From, To) is { } r)
+            {
+                await Set(r.From, r.To, false);
+            }
+        }
+    }
+
+    private async Task KeyChanged(string k)
+    {
+        key = k;
+        if (Periods.Range(k, DateTime.Today, FiscalStart, From, To) is { } r)
+        {
+            await Set(r.From, r.To, true);
+        }
+    }
+
+    private async Task DatesChanged(DateTime? f, DateTime? t)
+    {
+        key = Periods.Custom;
+        await Set(f, t, true);
+    }
+
+    private async Task Set(DateTime? f, DateTime? t, bool notify)
+    {
+        From = f;
+        To = t;
+        await FromChanged.InvokeAsync(f);
+        await ToChanged.InvokeAsync(t);
+        if (notify && f is not null && t is not null)
+        {
+            await Changed.InvokeAsync();
+        }
+    }
+}

@@ -2,7 +2,13 @@
 @attribute [Authorize]
 @inject AccountingService Accounting
 @inject PermissionService Permissions
+@inject ReportService Reports
+@inject Notifier Notify
 @inject UiLanguage L
+
+@* The account statement (frmLedger, docs/95) as a query page: the account (?account= from the trial balance and the statements),
+   the ready periods, the four figures as cards, then each journal line with the balance after it; a line opens its entry
+   (/journal/{id}, which links to its document); print and export (Excel / CSV). AccountingService.LedgerAsync = FillLedger. *@
 
 <PageTitle>@L.T("كشف حساب ودفتر الأستاذ")</PageTitle>
 
@@ -12,6 +18,13 @@
             <h1>@L.T("كشف حساب ودفتر الأستاذ")</h1>
             <p class="subtitle">@L.T("رصيد أول المدة، ثم كل سطر قيد بالرصيد بعده")</p>
         </div>
+        @if (ledger is not null)
+        {
+            <div class="rs-row">
+                <MudIconButton Icon="@Icons.Material.Outlined.Print" aria-label="@L.T("طباعة")" title="@L.T("طباعة")" OnClick="Print" />
+                <ExportMenu Headers="Headers" Rows="ExportRows" Name="@($"ledger_{account}")" />
+            </div>
+        }
     </header>
 
     @if (!allowed)
@@ -20,103 +33,135 @@
     }
     else
     {
-        <form class="list-tools" @onsubmit="Load" @onsubmit:preventDefault>
-            <select aria-label="@L.T("الحساب")" @bind="account" @bind:after="Load">
-                <option value="0">@L.T("اختر الحساب، ثم الفترة.")</option>
-                @foreach (var a in accounts)
-                {
-                    <option value="@a.AccountCode">@(new string(' ', (a.Level - 1) * 2))@a.AccountCode @a.AccountName</option>
-                }
-            </select>
-            <label class="check">@L.T("من") <input type="date" @bind="from" /></label>
-            <label class="check">@L.T("إلى") <input type="date" @bind="to" /></label>
-            <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
-        </form>
+        <div class="rs-page-tools">
+            <MudAutocomplete T="AccountChoice" Value="Chosen" ValueChanged="AccountChanged" SearchFunc="Search" ToStringFunc="@(a => a is null ? "" : $"{a.AccountCode} {a.AccountName}")"
+                             Label="@L.T("الحساب")" Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-search" ResetValueOnEmptyText="true"
+                             MaxItems="50" />
+            <PeriodPicker @bind-From="from" @bind-To="to" FiscalStart="fiscal" Changed="Load" />
+            <MudButton Variant="Variant.Outlined" OnClick="Load">@L.T("عرض")</MudButton>
+        </div>
 
-        @if (ledger is not null)
+        @if (ledger is null)
         {
-            <dl class="totals">
-                <dt>@L.T("رصيد أول المدة")</dt><dd>@L.T(AccountingService.BalanceText(ledger.Opening))</dd>
-                <dt>@L.T("مدين")</dt><dd>@WorkPages.Money(ledger.Debit)</dd>
-                <dt>@L.T("دائن")</dt><dd>@WorkPages.Money(ledger.Credit)</dd>
-                <dt class="grand">@L.T("الرصيد")</dt><dd class="grand">@L.T(AccountingService.BalanceText(ledger.Closing))</dd>
-            </dl>
-            <p class="hint">@ledger.LineCount @L.T("سطر قيد")@(ledger.IsMain ? "   (" + L.T("حساب رئيسي: يشمل كل حساباته التابعة") + ")" : "")</p>
-            <MudSimpleTable Hover="true" Class="list">
-                <thead>
-                    <tr>
-                        <th>@L.T("التاريخ")</th>
-                        <th>@L.T("القيد")</th>
-                        <th>@L.T("العملية")</th>
-                        <th>@L.T("المستند")</th>
-                        <th>@L.T("البيان")</th>
-                        <th>@L.T("الحساب")</th>
-                        <th>@L.T("مدين")</th>
-                        <th>@L.T("دائن")</th>
-                        <th>@L.T("الرصيد")</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var l in ledger.Lines)
-                    {
-                        <tr>
-                            <td data-label="@L.T("التاريخ")">@l.LineDate.ToString("yyyy-MM-dd")</td>
-                            <td data-label="@L.T("القيد")">@l.EntryNo</td>
-                            <td data-label="@L.T("العملية")">@l.KindName</td>
-                            <td data-label="@L.T("المستند")">@l.DocNo</td>
-                            <td data-label="@L.T("البيان")">@l.Details</td>
-                            <td data-label="@L.T("الحساب")">@l.SubName</td>
-                            <td data-label="@L.T("مدين")">@(l.Debit != 0 ? WorkPages.Money(l.Debit) : "")</td>
-                            <td data-label="@L.T("دائن")">@(l.Credit != 0 ? WorkPages.Money(l.Credit) : "")</td>
-                            <td data-label="@L.T("الرصيد")">@L.T(AccountingService.BalanceText(l.Balance))</td>
-                        </tr>
-                    }
-                </tbody>
-            </MudSimpleTable>
+            <div class="rs-empty"><MudIcon Icon="@Icons.Material.Outlined.MenuBook" /><span>@L.T("اختر الحساب، ثم الفترة.")</span></div>
         }
-    }
-
-    @if (message.Length > 0)
-    {
-        <MudAlert Severity="Severity.Error" Class="message" role="status">@L.T(message)</MudAlert>
+        else
+        {
+            <div class="rs-kpis" role="list">
+                <div role="listitem" class="rs-kpi"><span class="rs-kpi-caption">@L.T("رصيد أول المدة")</span><strong class="num">@L.T(AccountingService.BalanceText(ledger.Opening))</strong></div>
+                <div role="listitem" class="rs-kpi"><span class="rs-kpi-caption">@L.T("مدين")</span><strong class="num">@WorkPages.Money(ledger.Debit)</strong></div>
+                <div role="listitem" class="rs-kpi"><span class="rs-kpi-caption">@L.T("دائن")</span><strong class="num">@WorkPages.Money(ledger.Credit)</strong></div>
+                <div role="listitem" class="rs-kpi active"><span class="rs-kpi-caption">@L.T("الرصيد")</span><strong class="num">@L.T(AccountingService.BalanceText(ledger.Closing))</strong></div>
+            </div>
+            <div class="rs-list">
+                <p class="rs-muted">@ledger.AccountCode @ledger.AccountName · @ledger.LineCount @L.T("سطر قيد")@(ledger.IsMain ? "   (" + L.T("حساب رئيسي: يشمل كل حساباته التابعة") + ")" : "")</p>
+                <MudSimpleTable Hover="true" Dense="true" Class="list">
+                    <thead>
+                        <tr>
+                            @foreach (var h in Headers)
+                            {
+                                <th class="@(h is "مدين" or "دائن" or "الرصيد" ? "num" : "")">@L.T(h)</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var l in ledger.Lines)
+                        {
+                            <tr>
+                                <td data-label="@L.T("التاريخ")" class="num">@l.LineDate.ToString("yyyy-MM-dd")</td>
+                                <td data-label="@L.T("القيد")">
+                                    @if (l.EntryRef > 0)
+                                    {
+                                        <a href="journal/@l.EntryRef">@l.EntryNo</a>
+                                    }
+                                    else
+                                    {
+                                        @l.EntryNo
+                                    }
+                                </td>
+                                <td data-label="@L.T("العملية")">@l.KindName</td>
+                                <td data-label="@L.T("المستند")">@l.DocNo</td>
+                                <td data-label="@L.T("البيان")">@l.Details</td>
+                                <td data-label="@L.T("الحساب")">@l.SubName</td>
+                                <td data-label="@L.T("مدين")" class="num">@(l.Debit != 0 ? WorkPages.Money(l.Debit) : "")</td>
+                                <td data-label="@L.T("دائن")" class="num">@(l.Credit != 0 ? WorkPages.Money(l.Credit) : "")</td>
+                                <td data-label="@L.T("الرصيد")" class="num">@L.T(AccountingService.BalanceText(l.Balance))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            </div>
+        }
     }
 </section>
 
 @code {
+    private static readonly IReadOnlyList<string> Headers = ["التاريخ", "القيد", "العملية", "المستند", "البيان", "الحساب", "مدين", "دائن", "الرصيد"];
+
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     [SupplyParameterFromQuery(Name = "account")] public int? AccountParam { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public DateTime? FromParam { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] public DateTime? ToParam { get; set; }
+    [Inject] private IJSRuntime JS { get; set; } = default!;
     private bool allowed;
-    private string denied = "", message = "";
+    private string denied = "";
     private int account;
-    private DateTime from = new(DateTime.Today.Year, 1, 1), to = DateTime.Today;
+    private DateTime fiscal = new(DateTime.Today.Year, 1, 1);
+    private DateTime? from, to = DateTime.Today;
     private List<AccountChoice> accounts = [];
     private LedgerView? ledger;
+
+    private AccountChoice? Chosen => accounts.FirstOrDefault(a => a.AccountCode == account);
 
     protected override async Task OnInitializedAsync()
     {
         var user = AuthState is null ? null : (await AuthState).User;
         denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmLedger");
         allowed = denied.Length == 0;
-        if (allowed)
+        if (!allowed)
         {
-            accounts = await Accounting.AccountsAsync(L.English);
-            account = AccountParam ?? 0;
-            await Load();
+            return;
         }
+        fiscal = (await Reports.FiscalPeriodOfAsync(DateTime.Today)).Start;
+        from = FromParam ?? fiscal;
+        to = ToParam ?? DateTime.Today;
+        accounts = await Accounting.AccountsAsync(L.English);
+        account = AccountParam ?? 0;
+        await Load();
+    }
+
+    private Task<IEnumerable<AccountChoice>> Search(string? text, CancellationToken _)
+    {
+        string t = (text ?? "").Trim();
+        return Task.FromResult(t.Length == 0 ? accounts.AsEnumerable()
+            : accounts.Where(a => a.AccountCode.ToString().StartsWith(t) || a.AccountName.Contains(t, StringComparison.CurrentCultureIgnoreCase)));
+    }
+
+    private async Task AccountChanged(AccountChoice? a)
+    {
+        account = a?.AccountCode ?? 0;
+        await Load();
     }
 
     private async Task Load()
     {
-        message = "";
         ledger = null;
         if (account == 0)
         {
             return;
         }
-        message = AccountingService.PeriodProblem(from, to);
-        if (message.Length == 0)
+        DateTime f = from ?? fiscal, t = to ?? DateTime.Today;
+        string problem = AccountingService.PeriodProblem(f, t);
+        if (problem.Length > 0)
         {
-            ledger = await Accounting.LedgerAsync(account, from, to, L.English);
+            Notify.Error(problem);
+            return;
         }
+        ledger = await Accounting.LedgerAsync(account, f, t, L.English);
     }
+
+    private IEnumerable<IReadOnlyList<object?>> ExportRows() => (ledger?.Lines ?? []).Select(l => (IReadOnlyList<object?>)
+        [l.LineDate.ToString("yyyy-MM-dd"), l.EntryNo, l.KindName, l.DocNo, l.Details, l.SubName, l.Debit, l.Credit, l.Balance]);
+
+    private async Task Print() => await JS.InvokeVoidAsync("print");
 }

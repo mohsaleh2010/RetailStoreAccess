@@ -2,7 +2,13 @@
 @attribute [Authorize]
 @inject AccountingService Accounting
 @inject PermissionService Permissions
+@inject ReportService Reports
+@inject Notifier Notify
 @inject UiLanguage L
+
+@* The financial statements (frmFinancials, docs/95) as a query page: the statement as tabs (income statement, balance sheet), the
+   ready periods, the three figures as cards, then the rows in their printed order beside the comparison period; an account opens
+   its statement for the period (/ledger?account=..); print and export. AccountingService = IncomeStatementQuery / BalanceSheetQuery. *@
 
 <PageTitle>@L.T("القوائم المالية")</PageTitle>
 
@@ -12,6 +18,13 @@
             <h1>@L.T("القوائم المالية")</h1>
             <p class="subtitle">@L.T("قائمة الدخل والميزانية من القيود، مع فترة المقارنة")</p>
         </div>
+        @if (view is not null)
+        {
+            <div class="rs-row">
+                <MudIconButton Icon="@Icons.Material.Outlined.Print" aria-label="@L.T("طباعة")" title="@L.T("طباعة")" OnClick="Print" />
+                <ExportMenu Headers="Headers" Rows="ExportRows" Name="@(kind == "BALANCE" ? "balance_sheet" : "income_statement")" />
+            </div>
+        }
     </header>
 
     @if (!allowed)
@@ -20,76 +33,79 @@
     }
     else
     {
-        <form class="list-tools" @onsubmit="Load" @onsubmit:preventDefault>
-            <select aria-label="@L.T("القائمة")" @bind="kind" @bind:after="Load">
-                <option value="INCOME">@L.T("قائمة الدخل")</option>
-                <option value="BALANCE">@L.T("الميزانية")</option>
-            </select>
-            <label class="check">@L.T("من") <input type="date" @bind="from" /></label>
-            <label class="check">@L.T("إلى") <input type="date" @bind="to" /></label>
-            <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
-        </form>
-
+        <div class="rs-tabs" role="tablist">
+            @foreach (var (key, caption) in new[] { ("INCOME", "قائمة الدخل"), ("BALANCE", "الميزانية") })
+            {
+                <button type="button" role="tab" class="rs-tab @(kind == key ? "active" : "")" aria-selected="@(kind == key ? "true" : "false")"
+                        @onclick="() => KindAsync(key)">@L.T(caption)</button>
+            }
+        </div>
+        <div class="rs-page-tools">
+            <PeriodPicker @bind-From="from" @bind-To="to" FiscalStart="fiscal" Changed="Load" />
+            <MudButton Variant="Variant.Outlined" OnClick="Load">@L.T("عرض")</MudButton>
+        </div>
         @if (view is not null)
         {
-            <div class="tiles">
+            <div class="rs-kpis" role="list">
                 @foreach (var f in view.Figures)
                 {
-                    <div class="tile">
-                        <span>@f.Caption</span>
-                        <strong class="@(f.Amount < 0 ? "negative" : "")">@WorkPages.Money(f.Amount)</strong>
+                    <div role="listitem" class="rs-kpi">
+                        <span class="rs-kpi-caption">@f.Caption</span>
+                        <strong class="num @(f.Amount < 0 ? "rs-negative" : "")">@WorkPages.Money(f.Amount)</strong>
                     </div>
                 }
             </div>
-            <p class="hint">@L.T("المقارنة"): @L.T("من") <bdi>@view.CompareFrom.ToString("yyyy-MM-dd")</bdi> @L.T("إلى") <bdi>@view.CompareTo.ToString("yyyy-MM-dd")</bdi></p>
-            <MudSimpleTable Hover="true" Class="list statement">
-                <thead>
-                    <tr>
-                        <th>@L.T("البند")</th>
-                        <th>@L.T("الفترة: الحساب")</th>
-                        <th>@L.T("الفترة: المجموع")</th>
-                        <th>@L.T("المقارنة: الحساب")</th>
-                        <th>@L.T("المقارنة: المجموع")</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var r in view.Rows)
-                    {
-                        bool account = r.RowKind == "A";
-                        bool sum = r.RowKind is "S" or "T" or "R";
-                        <tr class="row-@r.RowKind.ToLowerInvariant()">
-                            <td data-label="@L.T("البند")">
-                                @if (r.LineAccount is { } code)
-                                {
-                                    <a href="ledger?account=@(code)">@r.Caption</a>
-                                }
-                                else
-                                {
-                                    @(r.RowKind == "S" ? L.T("إجمالي") + " " + r.Caption : r.Caption)
-                                }
-                            </td>
-                            <td data-label="@L.T("الفترة: الحساب")">@(account ? WorkPages.Money(r.CurrentValue ?? 0) : "")</td>
-                            <td data-label="@L.T("الفترة: المجموع")">@(sum ? WorkPages.Money(r.CurrentValue ?? 0) : "")</td>
-                            <td data-label="@L.T("المقارنة: الحساب")">@(account ? WorkPages.Money(r.PriorValue ?? 0) : "")</td>
-                            <td data-label="@L.T("المقارنة: المجموع")">@(sum ? WorkPages.Money(r.PriorValue ?? 0) : "")</td>
+            <div class="rs-list">
+                <p class="rs-muted">@L.T("المقارنة"): @L.T("من") <bdi class="num">@view.CompareFrom.ToString("yyyy-MM-dd")</bdi> @L.T("إلى") <bdi class="num">@view.CompareTo.ToString("yyyy-MM-dd")</bdi></p>
+                <MudSimpleTable Hover="true" Dense="true" Class="list statement">
+                    <thead>
+                        <tr>
+                            <th>@L.T("البند")</th>
+                            <th class="num">@L.T("الفترة: الحساب")</th>
+                            <th class="num">@L.T("الفترة: المجموع")</th>
+                            <th class="num">@L.T("المقارنة: الحساب")</th>
+                            <th class="num">@L.T("المقارنة: المجموع")</th>
                         </tr>
-                    }
-                </tbody>
-            </MudSimpleTable>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in view.Rows)
+                        {
+                            bool account = r.RowKind == "A";
+                            bool sum = r.RowKind is "S" or "T" or "R";
+                            <tr class="row-@r.RowKind.ToLowerInvariant()">
+                                <td data-label="@L.T("البند")">
+                                    @if (r.LineAccount is { } code)
+                                    {
+                                        <a href="@($"ledger?account={code}&from={view.From:yyyy-MM-dd}&to={view.To:yyyy-MM-dd}")">@r.Caption</a>
+                                    }
+                                    else
+                                    {
+                                        @(r.RowKind == "S" ? L.T("إجمالي") + " " + r.Caption : r.Caption)
+                                    }
+                                </td>
+                                <td data-label="@L.T("الفترة: الحساب")" class="num">@(account ? WorkPages.Money(r.CurrentValue ?? 0) : "")</td>
+                                <td data-label="@L.T("الفترة: المجموع")" class="num">@(sum ? WorkPages.Money(r.CurrentValue ?? 0) : "")</td>
+                                <td data-label="@L.T("المقارنة: الحساب")" class="num">@(account ? WorkPages.Money(r.PriorValue ?? 0) : "")</td>
+                                <td data-label="@L.T("المقارنة: المجموع")" class="num">@(sum ? WorkPages.Money(r.PriorValue ?? 0) : "")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            </div>
         }
-    }
-
-    @if (message.Length > 0)
-    {
-        <MudAlert Severity="Severity.Error" Class="message" role="status">@L.T(message)</MudAlert>
     }
 </section>
 
 @code {
+    private static readonly IReadOnlyList<string> Headers = ["البند", "الفترة: الحساب", "الفترة: المجموع", "المقارنة: الحساب", "المقارنة: المجموع"];
+
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromQuery(Name = "kind")] public string? KindParam { get; set; }
+    [Inject] private IJSRuntime JS { get; set; } = default!;
     private bool allowed;
-    private string denied = "", message = "", kind = "INCOME";
-    private DateTime from = new(DateTime.Today.Year, 1, 1), to = DateTime.Today;
+    private string denied = "", kind = "INCOME";
+    private DateTime fiscal = new(DateTime.Today.Year, 1, 1);
+    private DateTime? from, to = DateTime.Today;
     private StatementView? view;
 
     protected override async Task OnInitializedAsync()
@@ -99,17 +115,36 @@
         allowed = denied.Length == 0;
         if (allowed)
         {
+            kind = KindParam == "BALANCE" ? "BALANCE" : "INCOME";
+            fiscal = (await Reports.FiscalPeriodOfAsync(DateTime.Today)).Start;
+            from = fiscal;
             await Load();
         }
     }
 
+    private async Task KindAsync(string k)
+    {
+        kind = k;
+        await Load();
+    }
+
     private async Task Load()
     {
-        message = AccountingService.PeriodProblem(from, to);
         view = null;
-        if (message.Length == 0)
+        DateTime f = from ?? fiscal, t = to ?? DateTime.Today;
+        string problem = AccountingService.PeriodProblem(f, t);
+        if (problem.Length > 0)
         {
-            view = kind == "BALANCE" ? await Accounting.BalanceSheetAsync(from, to, L.English) : await Accounting.IncomeStatementAsync(from, to, L.English);
+            Notify.Error(problem);
+            return;
         }
+        view = kind == "BALANCE" ? await Accounting.BalanceSheetAsync(f, t, L.English) : await Accounting.IncomeStatementAsync(f, t, L.English);
     }
+
+    private IEnumerable<IReadOnlyList<object?>> ExportRows() => (view?.Rows ?? []).Select(r => (IReadOnlyList<object?>)
+        [r.RowKind == "S" ? L.T("إجمالي") + " " + r.Caption : r.Caption,
+         r.RowKind == "A" ? r.CurrentValue : null, r.RowKind is "S" or "T" or "R" ? r.CurrentValue : null,
+         r.RowKind == "A" ? r.PriorValue : null, r.RowKind is "S" or "T" or "R" ? r.PriorValue : null]);
+
+    private async Task Print() => await JS.InvokeVoidAsync("print");
 }

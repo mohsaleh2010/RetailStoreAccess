@@ -2,7 +2,12 @@
 @attribute [Authorize]
 @inject AccountingService Accounting
 @inject PermissionService Permissions
+@inject ReportService Reports
+@inject Notifier Notify
 @inject UiLanguage L
+
+@* The trial balance (frmLedger, docs/95) as a query page: the ready periods, the totals as cards (balanced or not), a search over the
+   accounts and the rows; an account opens its statement for the same period (/ledger?account=..&from=..&to=..); print and export. *@
 
 <PageTitle>@L.T("ميزان المراجعة")</PageTitle>
 
@@ -12,6 +17,13 @@
             <h1>@L.T("ميزان المراجعة")</h1>
             <p class="subtitle">@L.T("رصيد أول المدة وحركة الفترة والرصيد الختامي لكل حساب")</p>
         </div>
+        @if (allowed)
+        {
+            <div class="rs-row">
+                <MudIconButton Icon="@Icons.Material.Outlined.Print" aria-label="@L.T("طباعة")" title="@L.T("طباعة")" OnClick="Print" />
+                <ExportMenu Headers="Headers" Rows="ExportRows" Name="trial_balance" />
+            </div>
+        }
     </header>
 
     @if (!allowed)
@@ -20,61 +32,79 @@
     }
     else
     {
-        <form class="list-tools" @onsubmit="Load" @onsubmit:preventDefault>
-            <label class="check">@L.T("من") <input type="date" @bind="from" /></label>
-            <label class="check">@L.T("إلى") <input type="date" @bind="to" /></label>
-            <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("عرض")</MudButton>
-        </form>
-        <MudSimpleTable Hover="true" Class="list">
-            <thead>
-                <tr>
-                    <th>@L.T("الحساب")</th>
-                    <th>@L.T("رصيد أول المدة")</th>
-                    <th>@L.T("مدين")</th>
-                    <th>@L.T("دائن")</th>
-                    <th>@L.T("الرصيد الختامي")</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var r in rows)
-                {
+        <div class="rs-page-tools">
+            <PeriodPicker @bind-From="from" @bind-To="to" FiscalStart="fiscal" Changed="Load" />
+            <MudButton Variant="Variant.Outlined" OnClick="Load">@L.T("عرض")</MudButton>
+        </div>
+        <div class="rs-kpis" role="list">
+            <div role="listitem" class="rs-kpi"><span class="rs-kpi-caption">@L.T("مدين")</span><strong class="num">@WorkPages.Money(debit)</strong></div>
+            <div role="listitem" class="rs-kpi"><span class="rs-kpi-caption">@L.T("دائن")</span><strong class="num">@WorkPages.Money(credit)</strong></div>
+            <div role="listitem" class="rs-kpi @(debit == credit ? "active" : "")">
+                <span class="rs-kpi-caption">@L.T("الفرق")</span><strong class="num @(debit == credit ? "" : "rs-negative")">@WorkPages.Money(debit - credit)</strong>
+            </div>
+            <div role="listitem" class="rs-kpi"><span class="rs-kpi-caption">@L.T("الحسابات")</span><strong class="num">@rows.Count</strong></div>
+        </div>
+        <div class="rs-list">
+            <div class="rs-tools">
+                <MudTextField T="string" @bind-Value="search" Placeholder="@L.T("بحث")" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search"
+                              Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-search" Immediate="true" aria-label="@L.T("بحث")" />
+            </div>
+            <MudSimpleTable Hover="true" Dense="true" Class="list">
+                <thead>
                     <tr>
-                        <td data-label="@L.T("الحساب")"><a href="ledger?account=@r.AccountCode">@r.AccountCode @r.AccountName</a></td>
-                        <td data-label="@L.T("رصيد أول المدة")">@L.T(AccountingService.BalanceText(r.OpeningBalance))</td>
-                        <td data-label="@L.T("مدين")">@WorkPages.Money(r.PeriodDebit)</td>
-                        <td data-label="@L.T("دائن")">@WorkPages.Money(r.PeriodCredit)</td>
-                        <td data-label="@L.T("الرصيد الختامي")">@L.T(AccountingService.BalanceText(r.ClosingBalance))</td>
+                        <th>@L.T("الحساب")</th>
+                        <th class="num">@L.T("رصيد أول المدة")</th>
+                        <th class="num">@L.T("مدين")</th>
+                        <th class="num">@L.T("دائن")</th>
+                        <th class="num">@L.T("الرصيد الختامي")</th>
                     </tr>
-                }
-            </tbody>
-            <tfoot>
-                <tr>
-                    <th>@L.T("الإجمالي")</th>
-                    <th></th>
-                    <th>@WorkPages.Money(rows.Sum(r => r.PeriodDebit))</th>
-                    <th>@WorkPages.Money(rows.Sum(r => r.PeriodCredit))</th>
-                    <th>@L.T(AccountingService.BalanceText(rows.Sum(r => r.ClosingBalance)))</th>
-                </tr>
-            </tfoot>
-        </MudSimpleTable>
-        @if (rows.Count == 0)
-        {
-            <p class="empty">@L.T("لا توجد سجلات")</p>
-        }
-    }
-
-    @if (message.Length > 0)
-    {
-        <MudAlert Severity="Severity.Error" Class="message" role="status">@L.T(message)</MudAlert>
+                </thead>
+                <tbody>
+                    @foreach (var r in Shown)
+                    {
+                        <tr>
+                            <td data-label="@L.T("الحساب")"><a href="@LedgerLink(r.AccountCode)">@r.AccountCode @r.AccountName</a></td>
+                            <td data-label="@L.T("رصيد أول المدة")" class="num">@L.T(AccountingService.BalanceText(r.OpeningBalance))</td>
+                            <td data-label="@L.T("مدين")" class="num">@WorkPages.Money(r.PeriodDebit)</td>
+                            <td data-label="@L.T("دائن")" class="num">@WorkPages.Money(r.PeriodCredit)</td>
+                            <td data-label="@L.T("الرصيد الختامي")" class="num">@L.T(AccountingService.BalanceText(r.ClosingBalance))</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th>@L.T("الإجمالي")</th>
+                        <th></th>
+                        <th class="num">@WorkPages.Money(debit)</th>
+                        <th class="num">@WorkPages.Money(credit)</th>
+                        <th class="num">@L.T(AccountingService.BalanceText(rows.Sum(r => r.ClosingBalance)))</th>
+                    </tr>
+                </tfoot>
+            </MudSimpleTable>
+            @if (rows.Count == 0)
+            {
+                <p class="rs-muted">@L.T("لا توجد سجلات")</p>
+            }
+        </div>
     }
 </section>
 
 @code {
+    private static readonly IReadOnlyList<string> Headers = ["رقم الحساب", "الحساب", "رصيد أول المدة", "مدين", "دائن", "الرصيد الختامي"];
+
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [Inject] private IJSRuntime JS { get; set; } = default!;
     private bool allowed;
-    private string denied = "", message = "";
-    private DateTime from = new(DateTime.Today.Year, 1, 1), to = DateTime.Today;
+    private string denied = "";
+    private string? search;
+    private decimal debit, credit;
+    private DateTime fiscal = new(DateTime.Today.Year, 1, 1);
+    private DateTime? from, to = DateTime.Today;
     private List<TrialBalanceRow> rows = [];
+
+    /// <summary>The rows of the accounts searched (the trial balance is one bounded list: all the accounts of the tree).</summary>
+    private IEnumerable<TrialBalanceRow> Shown => string.IsNullOrWhiteSpace(search) ? rows
+        : rows.Where(r => r.AccountCode.ToString().StartsWith(search.Trim()) || r.AccountName.Contains(search.Trim(), StringComparison.CurrentCultureIgnoreCase));
 
     protected override async Task OnInitializedAsync()
     {
@@ -83,13 +113,33 @@
         allowed = denied.Length == 0;
         if (allowed)
         {
+            fiscal = (await Reports.FiscalPeriodOfAsync(DateTime.Today)).Start;
+            from = fiscal;
             await Load();
         }
     }
 
+    private string LedgerLink(int code) =>
+        $"ledger?account={code}&from={from ?? fiscal:yyyy-MM-dd}&to={to ?? DateTime.Today:yyyy-MM-dd}";
+
     private async Task Load()
     {
-        message = AccountingService.PeriodProblem(from, to);
-        rows = message.Length == 0 ? await Accounting.TrialBalanceAsync(from, to, L.English) : [];
+        DateTime f = from ?? fiscal, t = to ?? DateTime.Today;
+        string problem = AccountingService.PeriodProblem(f, t);
+        if (problem.Length > 0)
+        {
+            Notify.Error(problem);
+            rows = [];
+        }
+        else
+        {
+            rows = await Accounting.TrialBalanceAsync(f, t, L.English);
+        }
+        (debit, credit) = (rows.Sum(r => r.PeriodDebit), rows.Sum(r => r.PeriodCredit));
     }
+
+    private IEnumerable<IReadOnlyList<object?>> ExportRows() => Shown.Select(r => (IReadOnlyList<object?>)
+        [r.AccountCode, r.AccountName, r.OpeningBalance, r.PeriodDebit, r.PeriodCredit, r.ClosingBalance]);
+
+    private async Task Print() => await JS.InvokeVoidAsync("print");
 }
