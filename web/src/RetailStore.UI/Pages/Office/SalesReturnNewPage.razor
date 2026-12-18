@@ -19,7 +19,7 @@
 }
 else if (ready)
 {
-    <ErpFormPage @ref="page" Title="مرتجع مبيعات جديد" Subtitle="إشعار دائن من رقم الفاتورة: الكمية المرتجعة، والرد نقدًا أو الخصم من الرصيد"
+    <ErpFormPage @ref="page" Title="@DocTexts.SalesReturnNew" Subtitle="@DocTexts.ACreditNoteFromTheInvoiceNumberTheQuanti"
                  Cancel="sales-returns" OnSave="Save" CanSavePrint="true" DraftKind="SALES_RETURN" DraftContent="DraftText" Restore="RestoreDraft">
         <ChildContent>
             <section class="rs-form-section" aria-labelledby="sr-inv">
@@ -156,7 +156,7 @@ else if (ready)
         invoice = await Sales.ReturnableAsync(number, L.English);
         if (invoice is null)
         {
-            Notify.Error("لا توجد فاتورة بهذا الرقم.");
+            Notify.Error(DocTexts.ThereIsNoInvoiceWithThisNumber);
             return;
         }
         qty = invoice.Lines.ToDictionary(l => l.SalesDetailID, _ => 0m);
@@ -225,7 +225,7 @@ else if (ready)
     {
         if (invoice is null)
         {
-            Notify.Error("اكتب رقم الفاتورة ثم «بحث».");
+            Notify.Error(DocTexts.TypeTheInvoiceNumberThenSearch);
             return false;
         }
         var req = new SalesReturnRequest(invoice.SalesInvoiceID, reason, invoice.CashCustomer ? "CASH" : refund, method,

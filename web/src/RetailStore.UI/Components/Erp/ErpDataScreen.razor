@@ -23,9 +23,13 @@ else if (ready)
 {
     <ErpListPage @ref="list" TRow="ErpRow" Title="@Spec.Caption" Subtitle="@Spec.Subtitle" ScreenKey="@Spec.Route" Columns="columns"
                  DefaultColumns="Spec.DefaultColumns" Filters="filters" Load="LoadPage" LoadAll="LoadAll" Text="TextOf" Value="ValueOf"
-                 KeyOf="r => r.Key" RowClass="@(r => r.Active ? null : "inactive")" OnOpen="r => Open(r.Key)" CanNew="canAdd"
+                 KeyOf="r => r.Key" RowClass="@(r => r.Active ? null : "inactive")" OnOpen="r => OpenRow(r.Key)" CanNew="canAdd"
                  OnNew="NewRecord" EditCell="@(canEdit ? SaveCell : null)" ExportName="@Spec.Route" EmptyText="@ErpTexts.NoRecords">
         <RowMenu Context="row">
+            @if (RecordRoute is not null)
+            {
+                <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => Open(row.Key)">@L.T("تعديل")</MudMenuItem>
+            }
             @if (canEdit && Spec.ActiveField is not null && row.Active)
             {
                 <MudMenuItem Icon="@Icons.Material.Outlined.Block" OnClick="() => Deactivate(row.Key)">@L.T("إيقاف")</MudMenuItem>
@@ -71,6 +75,9 @@ else if (ready)
     [Parameter] public RenderFragment<int>? Extra { get; set; }
     /// <summary>A large record opens its own page (route/{key}, route/new) instead of the side panel (docs/89 4.4).</summary>
     [Parameter] public string? FullPageRoute { get; set; }
+    /// <summary>A record with a page of its own (docs/95: a customer, a supplier): a row opens RecordRoute/{key}, the form stays in the
+    /// side panel (the row menu, ?open=key from the record page, a new record).</summary>
+    [Parameter] public string? RecordRoute { get; set; }
 
     private ErpListPage<ErpRow>? list;
     private DataForm<T>? form;
@@ -127,6 +134,16 @@ else if (ready)
     private static string TextOf(ErpRow r, string key) => r.Texts.GetValueOrDefault(key) ?? "";
 
     private static object? ValueOf(ErpRow r, ListColumn c) => DataScreenListService.Cell(r, c);
+
+    private Task OpenRow(int key)
+    {
+        if (RecordRoute is not null)
+        {
+            Nav.NavigateTo(RecordRoute + "/" + key);
+            return Task.CompletedTask;
+        }
+        return Open(key);
+    }
 
     private async Task Open(int key)
     {

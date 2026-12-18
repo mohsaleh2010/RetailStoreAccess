@@ -43,6 +43,8 @@ public static partial class NavTree
                 new("treasury", "frmTreasury", "الخزينة"),
                 new("cash-vouchers", "frmCashVoucher", "سندات النقدية والتحويل"),
                 new("cash-closing", "frmCashClosing", "تصفية يومية الكاشير"),
+                new("cash-closings", "frmCashClosing", "تصفيات الكاشير"),
+                new("cash-transfers", "frmCashTransfers", "استلام التحويلات بين الصناديق"),
                 new("bank-transactions", "frmBankTx", "الحركات البنكية"),
                 new("bank-reconciliation", "frmBankRecon", "التسوية البنكية")
             ]),

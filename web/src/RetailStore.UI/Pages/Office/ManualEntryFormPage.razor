@@ -122,8 +122,8 @@ else if (ready)
     private List<(int Code, string Name)> accounts = [];
     private List<(int Id, string Name)> centers = [];
 
-    private string Title => Id is null ? (ReverseParam is null ? "قيد جديد" : "قيد عكسي") : "تعديل قيد";
-    private string Subtitle => number.Length > 0 ? number : "قيد يومية يدوي بأسطره المدينة والدائنة، وتعديله وحذفه وعكسه";
+    private string Title => Id is null ? (ReverseParam is null ? DocTexts.NewEntry : DocTexts.ReversingEntry) : DocTexts.EditEntry;
+    private string Subtitle => number.Length > 0 ? number : DocTexts.AManualJournalEntryWithItsDebitAndCredit;
 
     protected override async Task OnInitializedAsync()
     {
@@ -135,7 +135,7 @@ else if (ready)
         }
         accounts = await Manual.AccountsAsync(L.English);
         centers = await Manual.CostCentersAsync(L.English);
-        status = "اكتب التاريخ والبيان، ثم سطرًا لكل حساب: المبلغ في المدين أو في الدائن.";
+        status = DocTexts.TypeTheDateAndTheDescriptionThenALineFor;
         if (Id is { } id)
         {
             var v = await Manual.EntryAsync(id);
@@ -146,8 +146,8 @@ else if (ready)
             }
             Show(v.EntryNumber, v.EntryDate, v.Description, v.Reference, v.ReversalOfID, v.CurrencyCode, v.ExchangeRate, v.Lines);
             readOnly = v.InClosedPeriod;
-            status = v.InClosedPeriod ? "قيد في فترة مقفلة: للعرض فقط. يمكن عمل قيد عكسي بتاريخ مفتوح."
-                                      : "قيد محفوظ: عدّل ثم احفظ، فيتحدث قيده في اليومية بنفس رقمه.";
+            status = v.InClosedPeriod ? DocTexts.AnEntryInAClosedPeriodViewOnlyAReversing
+                                      : DocTexts.SavedEntryEditAndSaveAndItsJournalEntryI;
         }
         else if (ReverseParam is { } rid && await Manual.EntryAsync(rid) is { } v)
         {

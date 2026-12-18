@@ -67,7 +67,7 @@
     /// <summary>modCash.ReceiveCashTransfer / CancelCashTransfer of frmCashTransfers.</summary>
     private async Task Act(DocListRow row, bool receive)
     {
-        if (!receive && !await Notify.ConfirmAsync("هل تريد إلغاء هذا التحويل وإعادة المبلغ إلى الصندوق المرسل؟", danger: true))
+        if (!receive && !await Notify.ConfirmAsync(DocTexts.CancelThisTransferAndReturnTheAmountToTh, danger: true))
         {
             return;
         }

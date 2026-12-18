@@ -34,7 +34,7 @@
     else
     {
         <div class="rs-tabs" role="tablist">
-            @foreach (var (key, caption) in new[] { ("INCOME", "قائمة الدخل"), ("BALANCE", "الميزانية") })
+            @foreach (var (key, caption) in Statements)
             {
                 <button type="button" role="tab" class="rs-tab @(kind == key ? "active" : "")" aria-selected="@(kind == key ? "true" : "false")"
                         @onclick="() => KindAsync(key)">@L.T(caption)</button>
@@ -97,7 +97,8 @@
 </section>
 
 @code {
-    private static readonly IReadOnlyList<string> Headers = ["البند", "الفترة: الحساب", "الفترة: المجموع", "المقارنة: الحساب", "المقارنة: المجموع"];
+    private static readonly (string Key, string Caption)[] Statements = [("INCOME", DocTexts.IncomeStatement), ("BALANCE", DocTexts.BalanceSheet)];
+    private static readonly IReadOnlyList<string> Headers = [DocTexts.Item, DocTexts.PeriodAccount, DocTexts.PeriodTotal, DocTexts.ComparisonAccount, DocTexts.ComparisonTotal];
 
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     [SupplyParameterFromQuery(Name = "kind")] public string? KindParam { get; set; }

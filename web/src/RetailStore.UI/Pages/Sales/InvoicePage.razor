@@ -54,11 +54,11 @@ else
             @if (canReturn)
             {
                 <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AssignmentReturn"
-                           Href="@($"sales-returns?invoice={Uri.EscapeDataString(invoice.InvoiceNumber)}")">@L.T("مرتجع")</MudButton>
+                           Href="@($"sales-returns/new?invoice={Uri.EscapeDataString(invoice.InvoiceNumber)}")">@L.T("مرتجع")</MudButton>
             }
             @if (canCollect && invoice.RemainingAmount > 0)
             {
-                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Payments" Href="@($"payments?customer={invoice.CustomerID}")">@L.T("تحصيل")</MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Payments" Href="@($"payments/new?customer={invoice.CustomerID}")">@L.T("تحصيل")</MudButton>
             }
             @if (canSell)
             {

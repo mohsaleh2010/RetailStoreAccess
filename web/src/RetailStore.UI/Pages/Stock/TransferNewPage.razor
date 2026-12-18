@@ -19,7 +19,7 @@
 }
 else if (ready)
 {
-    <ErpFormPage @ref="page" Title="تحويل جديد" Subtitle="إرسال الأصناف من مخزن إلى آخر واستلامها" Cancel="transfers" OnSave="Save"
+    <ErpFormPage @ref="page" Title="@DocTexts.NewTransfer" Subtitle="@DocTexts.SendItemsFromOneWarehouseToAnotherAndRec" Cancel="transfers" OnSave="Save"
                  SaveText="@ErpTexts.SaveDraft" DraftKind="STOCK_TRANSFER" DraftContent="DraftText" Restore="RestoreDraft">
         <ChildContent>
             <section class="rs-form-section" aria-labelledby="tr-head">

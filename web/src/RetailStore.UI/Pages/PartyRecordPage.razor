@@ -1,0 +1,240 @@
+@page "/customers/{Id:int}"
+@page "/suppliers/{Id:int}"
+@attribute [Authorize]
+@using RetailStore.Data.Reports
+@inject PartyRecordService Parties
+@inject ReportService Reports
+@inject PermissionService Permissions
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* The record page of a customer or a supplier (docs/89 4.3, docs/95): the head with the balance, previous / next in the list, the
+   actions (edit in the data screen ?open=, a receipt or a payment, a new sale or purchase), the cards (balance, credit, the year,
+   lateness), then the tabs: the general facts, the statement (the saved query of Access: CUSTOMER_STATEMENT / SUPPLIER_STATEMENT
+   through ReportService, never rewritten), the documents, the aging (open invoices and their days late) and the history. *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T(Title)</PageTitle>
+    <section class="screen"><MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert></section>
+}
+else if (rec is { } r)
+{
+    <ErpRecordPage Title="@Title" Number="@r.Name" StatusText="@StatusText" StatusColor="@(r.IsActive ? Color.Success : Color.Default)"
+                   PartyCaption="@DocTexts.Balance" Party="@WorkPages.Money(r.Balance)" Amount="r.Balance" AmountCaption="@DocTexts.Balance"
+                   BackHref="@List" BackText="@ListTitle" RouteBase="@List" PreviousId="nav.Previous" NextId="nav.Next"
+                   Position="nav.Position" Count="nav.Count" OnPrint="Print">
+        <Actions>
+            @if (canEdit)
+            {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Edit" Href="@($"{List}?open={Id}")">@L.T("تعديل")</MudButton>
+            }
+            @if (IsCustomer)
+            {
+                @if (canPay && !r.IsSystem)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Payments" Href="@($"payments/new?customer={Id}")">@L.T("سند قبض")</MudButton>
+                }
+                @if (canDoc)
+                {
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PointOfSale" Href="pos">@L.T("فاتورة بيع")</MudButton>
+                }
+            }
+            else
+            {
+                @if (canPay)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Payments" Href="@($"supplier-payments/new?supplier={Id}")">@L.T("سند صرف")</MudButton>
+                }
+                @if (canDoc)
+                {
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.ShoppingCart" Href="purchase">@L.T("فاتورة شراء")</MudButton>
+                }
+            }
+            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Print" OnClick="Print" title="@(L.T("طباعة") + " (Alt+P)")">@L.T("طباعة")</MudButton>
+        </Actions>
+        <ChildContent>
+            <div class="rs-kpis" role="list">
+                @foreach (var c in r.Cards.Where(c => c.Value is not null))
+                {
+                    <div role="listitem" class="rs-kpi">
+                        <span class="rs-kpi-caption">@L.T(c.Caption)</span>
+                        <strong class="num @(c.Warn ? "rs-low" : "")">@ErpFormat.Number(c.Value ?? 0, c.Kind)</strong>
+                    </div>
+                }
+            </div>
+            <MudTabs Elevation="0" Rounded="true" ApplyEffectsToContainer="true" TabPanelsClass="rs-tab-panel" @bind-ActivePanelIndex="tab">
+                <MudTabPanel Text="@L.T("البيانات العامة")">
+                    <dl class="rs-record-facts rs-doc-facts">
+                        @if (r.Code is { Length: > 0 } partyCode)
+                        {
+                            <div><dt>@L.T("الرقم")</dt><dd class="num"><bdi>@partyCode</bdi></dd></div>
+                        }
+                        @foreach (var f in r.Facts)
+                        {
+                            <div>
+                                <dt>@L.T(f.Caption)</dt>
+                                <dd class="@(f.Number ? "num" : "")"><bdi>@(f.Translate ? L.T(f.Value) : f.Value)</bdi></dd>
+                            </div>
+                        }
+                    </dl>
+                </MudTabPanel>
+                @if (canStatement)
+                {
+                    <MudTabPanel Text="@L.T("كشف الحساب")" OnClick="LoadStatement">
+                        <div class="rs-page-tools no-print">
+                            <PeriodPicker @bind-From="from" @bind-To="to" FiscalStart="fiscal" Changed="RunStatement" />
+                            <MudButton Variant="Variant.Outlined" OnClick="RunStatement">@L.T("عرض")</MudButton>
+                        </div>
+                        @if (statement is null)
+                        {
+                            <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+                        }
+                        else
+                        {
+                            <ReportResultView Result="statement" ShowTitle="false" />
+                        }
+                    </MudTabPanel>
+                }
+                <MudTabPanel Text="@L.T("المستندات")" BadgeData="@r.Documents.Count" BadgeColor="Color.Primary">
+                    <MudSimpleTable Hover="true" Dense="true" Class="list">
+                        <thead><tr><th>@L.T("النوع")</th><th>@L.T("الرقم")</th><th>@L.T("التاريخ")</th><th class="num">@L.T("المبلغ")</th><th class="num">@L.T("المتبقي")</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in r.Documents)
+                            {
+                                <tr>
+                                    <td data-label="@L.T("النوع")">@L.T(d.Kind)</td>
+                                    <td data-label="@L.T("الرقم")">
+                                        @if (d.Route is { } route)
+                                        {
+                                            <a href="@route">@d.Number</a>
+                                        }
+                                        else
+                                        {
+                                            @d.Number
+                                        }
+                                    </td>
+                                    <td data-label="@L.T("التاريخ")" class="num">@d.Date.ToString("yyyy-MM-dd")</td>
+                                    <td data-label="@L.T("المبلغ")" class="num">@WorkPages.Money(d.Amount)</td>
+                                    <td data-label="@L.T("المتبقي")" class="num">@(d.Remaining is { } left ? WorkPages.Money(left) : "")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                    @if (r.Documents.Count == 0)
+                    {
+                        <p class="rs-muted">@L.T("لا توجد سجلات")</p>
+                    }
+                    else if (r.Documents.Count >= PartyRecordService.MaxDocuments)
+                    {
+                        <p class="rs-muted">@L.T("آخر المستندات") (@PartyRecordService.MaxDocuments)</p>
+                    }
+                </MudTabPanel>
+                <MudTabPanel Text="@L.T("أعمار الديون")" BadgeData="@r.Aging.Count" BadgeColor="@(r.Aging.Any(a => a.DaysLate > 0) ? Color.Error : Color.Primary)">
+                    <MudSimpleTable Hover="true" Dense="true" Class="list">
+                        <thead><tr><th>@L.T("المستند")</th><th>@L.T("التاريخ")</th><th>@L.T("تاريخ الاستحقاق")</th><th class="num">@L.T("المتبقي")</th><th class="num">@L.T("أيام التأخير")</th></tr></thead>
+                        <tbody>
+                            @foreach (var a in r.Aging)
+                            {
+                                <tr>
+                                    <td data-label="@L.T("المستند")">
+                                        @if (a.Route is { } route)
+                                        {
+                                            <a href="@route">@a.DocNo</a>
+                                        }
+                                        else
+                                        {
+                                            @a.DocNo
+                                        }
+                                    </td>
+                                    <td data-label="@L.T("التاريخ")" class="num">@a.DocDate?.ToString("yyyy-MM-dd")</td>
+                                    <td data-label="@L.T("تاريخ الاستحقاق")" class="num">@a.DueDate?.ToString("yyyy-MM-dd")</td>
+                                    <td data-label="@L.T("المتبقي")" class="num">@WorkPages.Money(a.Open)</td>
+                                    <td data-label="@L.T("أيام التأخير")" class="num @(a.DaysLate > 0 ? "rs-low" : "")">@(a.DaysLate > 0 ? a.DaysLate : "")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        @if (r.Aging.Count > 0)
+                        {
+                            <tfoot><tr><th colspan="3">@L.T("الإجمالي")</th><th class="num">@WorkPages.Money(r.Aging.Sum(a => a.Open))</th><th></th></tr></tfoot>
+                        }
+                    </MudSimpleTable>
+                    @if (r.Aging.Count == 0)
+                    {
+                        <p class="rs-muted">@L.T("لا توجد مستحقات مفتوحة")</p>
+                    }
+                </MudTabPanel>
+                <MudTabPanel Text="@L.T("سجل التغييرات")">
+                    <ActivityTimeline Table="@(IsCustomer ? "Customers" : "Suppliers")" Key="Id" Number="@r.Name" />
+                </MudTabPanel>
+            </MudTabs>
+        </ChildContent>
+    </ErpRecordPage>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [Parameter] public int Id { get; set; }
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+    private ClaimsPrincipal? user;
+    private string denied = "";
+    private bool canEdit, canPay, canDoc, canStatement;
+    private int tab;
+    private PartyRecord? rec;
+    private (int? Previous, int? Next, int Position, int Count) nav;
+    private DateTime fiscal = new(DateTime.Today.Year, 1, 1);
+    private DateTime? from, to = DateTime.Today;
+    private ReportResult? statement;
+
+    private bool IsCustomer => new Uri(Nav.Uri).AbsolutePath.TrimEnd('/').Contains("/customers/", StringComparison.OrdinalIgnoreCase);
+    private string Kind => IsCustomer ? PartyRecordService.Customer : PartyRecordService.Supplier;
+    private string Form => IsCustomer ? "frmCustomers" : "frmSuppliers";
+    private string List => IsCustomer ? "customers" : "suppliers";
+    private string Title => IsCustomer ? DocTexts.Customer : DocTexts.Supplier;
+    private string ListTitle => IsCustomer ? DocTexts.Customers : DocTexts.Suppliers;
+    private string StatusText => rec?.IsActive == false ? DocTexts.Inactive : DocTexts.Active;
+    private string StatementKey => IsCustomer ? "CUSTOMER_STATEMENT" : "SUPPLIER_STATEMENT";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        user ??= AuthState is null ? null : (await AuthState).User;
+        int employee = UserInfo.EmployeeId(user);
+        denied = await Permissions.OpenProblemAsync(employee, Form);
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        async Task<bool> Can(string form) => (await Permissions.OpenProblemAsync(employee, form)).Length == 0;
+        canEdit = (await Permissions.ActionProblemAsync(employee, Form, ScreenAction.Edit)).Length == 0;
+        canPay = await Can(IsCustomer ? "frmCustomerPayment" : "frmSupplierPayment");
+        canDoc = await Can(IsCustomer ? "frmPOS" : "frmPurchaseInvoice");
+        canStatement = await Can("frmReportCenter");
+        fiscal = (await Reports.FiscalPeriodOfAsync(DateTime.Today)).Start;
+        from ??= fiscal;
+        rec = await Parties.LoadAsync(Kind, Id, L.English, fiscal);
+        if (rec is null)
+        {
+            denied = ErpTexts.RecordNotFound;
+            return;
+        }
+        nav = await Parties.NeighboursAsync(Kind, Id);
+        statement = null;
+        tab = 0;
+    }
+
+    private async Task LoadStatement()
+    {
+        if (statement is null)
+        {
+            await RunStatement();
+        }
+    }
+
+    private async Task RunStatement()
+    {
+        statement = await Reports.RunAsync(UserInfo.Acting(user), StatementKey,
+            new ReportChoices(from ?? fiscal, to ?? DateTime.Today, IsCustomer ? Id : null, IsCustomer ? null : Id), L.English);
+    }
+
+    private async Task Print() => await JS.InvokeVoidAsync("print");
+}

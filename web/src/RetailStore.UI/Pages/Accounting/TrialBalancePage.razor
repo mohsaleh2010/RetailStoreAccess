@@ -90,7 +90,7 @@
 </section>
 
 @code {
-    private static readonly IReadOnlyList<string> Headers = ["رقم الحساب", "الحساب", "رصيد أول المدة", "مدين", "دائن", "الرصيد الختامي"];
+    private static readonly IReadOnlyList<string> Headers = [DocTexts.AccountNumber, DocTexts.Account, DocTexts.OpeningBalance, DocTexts.Debit2, DocTexts.Credit, DocTexts.ClosingBalance];
 
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     [Inject] private IJSRuntime JS { get; set; } = default!;

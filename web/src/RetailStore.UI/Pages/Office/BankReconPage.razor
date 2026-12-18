@@ -197,12 +197,12 @@
     {
         if (bankId == 0)
         {
-            Notify.Error("اختر البنك.");
+            Notify.Error(DocTexts.ChooseTheBank);
             return;
         }
         if (statementBalance is null)
         {
-            Notify.Error("اكتب الرصيد الظاهر في كشف البنك في هذا التاريخ.");
+            Notify.Error(DocTexts.TypeTheBalanceShownOnTheBankStatementOnT);
             return;
         }
         var r = await Recon.OpenAsync(UserInfo.Acting(user), bankId, statementDate, statementBalance.Value);
@@ -230,7 +230,7 @@
         var chosen = list.Where(i => picked.Contains(i.Key)).ToList();
         if (chosen.Count == 0)
         {
-            Notify.Error("اختر عملية أو أكثر من القائمة.");
+            Notify.Error(DocTexts.ChooseOneOrMoreTransactionsFromTheList);
             return;
         }
         busy = true;
@@ -271,7 +271,7 @@
 
     private async Task AskAsync(string what)
     {
-        if (!await Notify.ConfirmAsync(what == "DELETE" ? "حذف التسوية الجارية وكل مطابقاتها؟" : "إعادة فتح التسوية المعتمدة؟", danger: what == "DELETE"))
+        if (!await Notify.ConfirmAsync(what == "DELETE" ? DocTexts.DeleteTheOpenReconciliationAndAllItsMatc : DocTexts.ReopenTheApprovedReconciliation, danger: what == "DELETE"))
         {
             return;
         }

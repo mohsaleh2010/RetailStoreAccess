@@ -1,0 +1,110 @@
+@* The rows of a report (docs/82, docs/95): its title and criteria, a card report, or its columns with running sums and totals and
+   its summary rows, as the report centre shows them; reused by the statement tab of a customer or a supplier. *@
+@using RetailStore.Data.Reports
+@inject UiLanguage L
+
+@if (Result is { Ok: true, Report: { } rep })
+{
+    @if (Result.Warning.Length > 0)
+    {
+        <MudAlert Severity="Severity.Error" Class="message" role="status">@L.T(Result.Warning)</MudAlert>
+    }
+    <article class="report">
+        @if (ShowTitle)
+        {
+            <h2>@L.T(rep.Title)</h2>
+        }
+        @if (Result.Criteria.Length > 0)
+        {
+            <p class="subtitle">@L.T(Result.Criteria)</p>
+        }
+        @if (rep.Link.Length > 0)
+        {
+            <p>@L.T("يُعرض هذا التقرير في صفحة القوائم المالية مع فترة المقارنة.")</p>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@rep.Link">@L.T("القوائم المالية")</MudButton>
+        }
+        else if (Result.Rows.Count == 0)
+        {
+            <p class="empty">@L.T(rep.NoData)</p>
+        }
+        else if (rep.Card.Count > 0)
+        {
+            <MudSimpleTable Hover="true" Class="list card-report">
+                <tbody>
+                    @foreach (var cr in rep.Card)
+                    {
+                        <tr class="@(cr.Bold ? "bold" : "")">
+                            <th>@L.T(cr.Caption)</th>
+                            <td class="num">@ReportRow.Cell(cr.Value(Result.Rows[0]), cr.Format)</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+            @if (rep.Note.Length > 0)
+            {
+                <p class="hint">@L.T(rep.Note)</p>
+            }
+        }
+        else
+        {
+            <div class="table-wrap">
+                <MudSimpleTable Hover="true" Dense="true" Class="list report-table">
+                    <thead>
+                        <tr>
+                            @foreach (var c in rep.Columns)
+                            {
+                                <th class="@(c.Format.Length > 0 ? "num" : "")">@L.T(c.Caption)</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Result.Rows.Count; i++)
+                        {
+                            int row = i;
+                            <tr>
+                                @for (int col = 0; col < rep.Columns.Count; col++)
+                                {
+                                    var c = rep.Columns[col];
+                                    <td data-label="@L.T(c.Caption)" class="@(c.Format.Length > 0 ? "num" : "")">@ReportService.CellText(rep, Result.Rows, running!, row, col)</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            @for (int col = 0; col < rep.Columns.Count; col++)
+                            {
+                                var c = rep.Columns[col];
+                                <th class="num">@(c.Total ? ReportService.TotalText(rep, Result.Rows, col) : col == 0 ? L.T("الإجمالي") + " (" + Result.Rows.Count + ")" : "")</th>
+                            }
+                        </tr>
+                    </tfoot>
+                </MudSimpleTable>
+            </div>
+            @if (rep.Summary.Count > 0)
+            {
+                <MudSimpleTable Hover="true" Dense="true" Class="list summary">
+                    <tbody>
+                        @foreach (var sm in rep.Summary)
+                        {
+                            <tr><th>@L.T(sm.Caption)</th><td class="num">@ReportRow.Cell(sm.Value(Result.Rows), "money")</td></tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            }
+        }
+    </article>
+}
+else if (Result is { Ok: false })
+{
+    <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(Result.Message)</MudAlert>
+}
+
+@code {
+    [Parameter] public ReportResult? Result { get; set; }
+    [Parameter] public bool ShowTitle { get; set; } = true;
+    private decimal?[,]? running;
+
+    protected override void OnParametersSet() =>
+        running = Result is { Ok: true, Report: { } r } ? ReportService.Running(r, Result.Rows) : null;
+}

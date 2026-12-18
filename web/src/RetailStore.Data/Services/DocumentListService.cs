@@ -284,6 +284,8 @@ public sealed class DocumentListService(IDbContextFactory<RetailDbContext> facto
                 WarehouseID = h.WarehouseID, Warehouse = w == null ? null : w.WarehouseName, WarehouseEn = w == null ? null : w.WarehouseNameEn,
                 BoxID = h.CashBoxID, Box = b == null ? null : b.BoxName, BoxEn = b == null ? null : b.BoxNameEn, MethodID = h.PaymentMethodID,
                 Ref = h.SupplierInvoiceNo, Text = h.Notes, Employee = e.EmployeeName,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                KindText = null, KindTextEn = null, Status = "", ToWarehouseID = null, ToWarehouse = null, ToWarehouseEn = null,
             },
         DocumentKinds.SalesReturns =>
             from h in db.SalesReturns.AsNoTracking()
@@ -301,6 +303,8 @@ public sealed class DocumentListService(IDbContextFactory<RetailDbContext> facto
                 WarehouseID = h.WarehouseID, Warehouse = w == null ? null : w.WarehouseName, WarehouseEn = w == null ? null : w.WarehouseNameEn,
                 BoxID = h.CashBoxID, Box = b == null ? null : b.BoxName, BoxEn = b == null ? null : b.BoxNameEn, MethodID = h.PaymentMethodID,
                 Ref = i.InvoiceNumber, Text = h.Reason, Employee = e.EmployeeName,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                KindText = null, KindTextEn = null, Remaining = 0, ToWarehouseID = null, ToWarehouse = null, ToWarehouseEn = null,
             },
         DocumentKinds.PurchaseReturns =>
             from h in db.PurchaseReturns.AsNoTracking()
@@ -318,6 +322,8 @@ public sealed class DocumentListService(IDbContextFactory<RetailDbContext> facto
                 WarehouseID = h.WarehouseID, Warehouse = w == null ? null : w.WarehouseName, WarehouseEn = w == null ? null : w.WarehouseNameEn,
                 BoxID = h.CashBoxID, Box = b == null ? null : b.BoxName, BoxEn = b == null ? null : b.BoxNameEn, MethodID = h.PaymentMethodID,
                 Ref = i.InvoiceNumber, Text = h.Reason, Employee = e.EmployeeName,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                KindText = null, KindTextEn = null, Status = "", Remaining = 0, ToWarehouseID = null, ToWarehouse = null, ToWarehouseEn = null,
             },
         DocumentKinds.Payments =>
             from h in db.CustomerPayments.AsNoTracking()
@@ -334,6 +340,8 @@ public sealed class DocumentListService(IDbContextFactory<RetailDbContext> facto
                 PartyEn = c.CustomerNameEn, Kind = m.PaymentMethodID.ToString(), KindText = m.MethodName, KindTextEn = m.MethodNameEn, Amount = h.Amount, BoxID = h.CashBoxID,
                 Box = b == null ? null : b.BoxName, BoxEn = b == null ? null : b.BoxNameEn, MethodID = h.PaymentMethodID,
                 Ref = i == null ? null : i.InvoiceNumber, Text = h.Notes, Employee = e.EmployeeName,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                Status = "", Paid = 0, Remaining = 0, WarehouseID = null, Warehouse = null, WarehouseEn = null, ToWarehouseID = null, ToWarehouse = null, ToWarehouseEn = null,
             },
         DocumentKinds.SupplierPayments =>
             from h in db.SupplierPayments.AsNoTracking()
@@ -350,6 +358,8 @@ public sealed class DocumentListService(IDbContextFactory<RetailDbContext> facto
                 PartyEn = s.SupplierNameEn, Kind = m.PaymentMethodID.ToString(), KindText = m.MethodName, KindTextEn = m.MethodNameEn, Amount = h.Amount, BoxID = h.CashBoxID,
                 Box = b == null ? null : b.BoxName, BoxEn = b == null ? null : b.BoxNameEn, MethodID = h.PaymentMethodID,
                 Ref = i == null ? null : i.InvoiceNumber, Text = h.Notes, Employee = e.EmployeeName,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                Status = "", Paid = 0, Remaining = 0, WarehouseID = null, Warehouse = null, WarehouseEn = null, ToWarehouseID = null, ToWarehouse = null, ToWarehouseEn = null,
             },
         DocumentKinds.CashVouchers or DocumentKinds.CashTransfers =>
             from h in db.CashVouchers.AsNoTracking()
@@ -364,6 +374,8 @@ public sealed class DocumentListService(IDbContextFactory<RetailDbContext> facto
                 Status = h.InTransit ? "IN_TRANSIT" : h.ReceivedAt != null ? "RECEIVED" : "", Amount = h.Amount, BoxID = h.CashBoxID,
                 Box = b.BoxName, BoxEn = b.BoxNameEn, ToWarehouseID = h.ToCashBoxID, ToWarehouse = t == null ? null : t.BoxName,
                 ToWarehouseEn = t == null ? null : t.BoxNameEn, Text = h.Description, Employee = e.EmployeeName,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                PartyID = null, PartyEn = null, KindText = null, KindTextEn = null, Paid = 0, Remaining = 0, WarehouseID = null, Warehouse = null, WarehouseEn = null, MethodID = null, Ref = null,
             },
         DocumentKinds.BankTx =>
             from h in db.BankTransactions.AsNoTracking()
@@ -376,6 +388,8 @@ public sealed class DocumentListService(IDbContextFactory<RetailDbContext> facto
                 Id = h.BankTxID, Number = h.TxNumber, Date = h.TxDate, PartyID = h.BankID, Party = k.BankName, PartyEn = k.BankNameEn,
                 Kind = h.TxType, Amount = h.Amount, BoxID = h.CashBoxID, Box = b == null ? null : b.BoxName, BoxEn = b == null ? null : b.BoxNameEn,
                 Ref = h.Reference, Text = h.Description, Employee = e.EmployeeName,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                KindText = null, KindTextEn = null, Status = "", Paid = 0, Remaining = 0, WarehouseID = null, Warehouse = null, WarehouseEn = null, ToWarehouseID = null, ToWarehouse = null, ToWarehouseEn = null, MethodID = null,
             },
         DocumentKinds.Transfers =>
             from h in db.StockTransfers.AsNoTracking()
@@ -387,6 +401,8 @@ public sealed class DocumentListService(IDbContextFactory<RetailDbContext> facto
                 Id = h.StockTransferID, Number = h.TransferNumber, Date = h.TransferDate, Status = h.Status, WarehouseID = h.FromWarehouseID,
                 Warehouse = f.WarehouseName, WarehouseEn = f.WarehouseNameEn, ToWarehouseID = h.ToWarehouseID, ToWarehouse = t.WarehouseName,
                 ToWarehouseEn = t.WarehouseNameEn, Text = h.Notes, Employee = e.EmployeeName,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                PartyID = null, Party = "", PartyEn = null, Kind = "", KindText = null, KindTextEn = null, Amount = 0, Paid = 0, Remaining = 0, BoxID = null, Box = null, BoxEn = null, MethodID = null, Ref = null,
             },
         DocumentKinds.Journal =>
             from h in db.JournalEntries.AsNoTracking()
@@ -395,6 +411,8 @@ public sealed class DocumentListService(IDbContextFactory<RetailDbContext> facto
             {
                 Id = h.EntryID, Number = h.EntryNumber, Date = h.EntryDate, Kind = h.SourceType, KindText = k.TypeName, KindTextEn = k.TypeNameEn,
                 Amount = h.TotalDebit, Paid = h.TotalCredit, Ref = h.SourceNumber, Text = h.Description,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                PartyID = null, Party = "", PartyEn = null, Status = "", Remaining = 0, WarehouseID = null, Warehouse = null, WarehouseEn = null, ToWarehouseID = null, ToWarehouse = null, ToWarehouseEn = null, BoxID = null, Box = null, BoxEn = null, MethodID = null, Employee = "",
             },
         DocumentKinds.ManualEntries =>
             from h in db.ManualEntries.AsNoTracking()
@@ -403,6 +421,8 @@ public sealed class DocumentListService(IDbContextFactory<RetailDbContext> facto
             {
                 Id = h.ManualEntryID, Number = h.EntryNumber, Date = h.EntryDate, Status = h.ReversalOfID != null ? "REVERSAL" : "",
                 Amount = h.TotalAmount, Ref = h.Reference, Text = h.Description, Employee = e.EmployeeName,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                PartyID = null, Party = "", PartyEn = null, Kind = "", KindText = null, KindTextEn = null, Paid = 0, Remaining = 0, WarehouseID = null, Warehouse = null, WarehouseEn = null, ToWarehouseID = null, ToWarehouse = null, ToWarehouseEn = null, BoxID = null, Box = null, BoxEn = null, MethodID = null,
             },
         DocumentKinds.CashClosings =>
             from h in db.CashClosings.AsNoTracking()
@@ -413,6 +433,8 @@ public sealed class DocumentListService(IDbContextFactory<RetailDbContext> facto
                 Id = h.ClosingID, Number = h.ClosingNumber, Date = h.ClosingDate, Kind = h.Destination, Amount = h.CountedAmount,
                 Paid = h.ExpectedBalance, Remaining = h.Difference, BoxID = h.CashBoxID, Box = b.BoxName, BoxEn = b.BoxNameEn,
                 Text = h.Notes, Employee = e.EmployeeName,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                PartyID = null, Party = "", PartyEn = null, KindText = null, KindTextEn = null, Status = "", WarehouseID = null, Warehouse = null, WarehouseEn = null, ToWarehouseID = null, ToWarehouse = null, ToWarehouseEn = null, MethodID = null, Ref = null,
             },
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };

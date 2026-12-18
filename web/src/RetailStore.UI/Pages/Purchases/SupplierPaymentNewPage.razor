@@ -19,13 +19,13 @@
 }
 else if (ready)
 {
-    <ErpFormPage @ref="page" Title="سند صرف جديد" Subtitle="الدفع للموردين نقدًا أو بالتحويل" Cancel="supplier-payments" OnSave="Save"
+    <ErpFormPage @ref="page" Title="@DocTexts.NewPaymentVoucher" Subtitle="@DocTexts.PaymentsToSuppliersInCashOrByTransfer" Cancel="supplier-payments" OnSave="Save"
                  CanSavePrint="true" DraftKind="SUPPLIER_PAYMENT" DraftContent="DraftText" Restore="RestoreDraft">
         <ChildContent>
             <section class="rs-form-section" aria-labelledby="pay-party">
                 <h2 id="pay-party">@L.T("المورد")</h2>
                 <div class="rs-form-grid">
-                    <PartyPicker Options="suppliers" Value="supplierId" ValueChanged="SupplierChanged" Label="المورد" Required="true" />
+                    <PartyPicker Options="suppliers" Value="supplierId" ValueChanged="SupplierChanged" Label="@DocTexts.Supplier2" Required="true" />
                     @if (Balance is { } b)
                     {
                         <div class="rs-form-fact"><span>@L.T("الرصيد")</span><strong class="num">@WorkPages.Money(b)</strong></div>

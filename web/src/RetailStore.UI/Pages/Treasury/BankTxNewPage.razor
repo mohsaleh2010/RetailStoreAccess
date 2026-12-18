@@ -18,7 +18,7 @@
 }
 else if (ready)
 {
-    <ErpFormPage @ref="page" Title="حركة بنكية جديدة" Subtitle="الإيداع والسحب والتحويل وتسوية مدى" Cancel="bank-transactions" OnSave="Save"
+    <ErpFormPage @ref="page" Title="@DocTexts.NewBankTransaction" Subtitle="@DocTexts.DepositWithdrawalTransferAndMadaSettleme" Cancel="bank-transactions" OnSave="Save"
                  CanSavePrint="true" DraftKind="BANK_TX" DraftContent="DraftText" Restore="RestoreDraft">
         <ChildContent>
             <section class="rs-form-section" aria-labelledby="bt-head">

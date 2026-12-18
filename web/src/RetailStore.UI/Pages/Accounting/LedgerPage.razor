@@ -60,7 +60,7 @@
                         <tr>
                             @foreach (var h in Headers)
                             {
-                                <th class="@(h is "مدين" or "دائن" or "الرصيد" ? "num" : "")">@L.T(h)</th>
+                                <th class="@(h is DocTexts.Debit2 or DocTexts.Credit or DocTexts.Balance ? "num" : "")">@L.T(h)</th>
                             }
                         </tr>
                     </thead>
@@ -96,7 +96,7 @@
 </section>
 
 @code {
-    private static readonly IReadOnlyList<string> Headers = ["التاريخ", "القيد", "العملية", "المستند", "البيان", "الحساب", "مدين", "دائن", "الرصيد"];
+    private static readonly IReadOnlyList<string> Headers = [DocTexts.Date, DocTexts.Entry, DocTexts.Transaction, DocTexts.Document, DocTexts.Description, DocTexts.Account, DocTexts.Debit2, DocTexts.Credit, DocTexts.Balance];
 
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     [SupplyParameterFromQuery(Name = "account")] public int? AccountParam { get; set; }

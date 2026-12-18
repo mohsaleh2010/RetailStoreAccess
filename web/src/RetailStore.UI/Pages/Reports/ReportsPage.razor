@@ -8,6 +8,10 @@
 
 <PageTitle>@L.T("مركز التقارير")</PageTitle>
 
+@* The report centre (frmReportCenter, docs/82) in the query-page style of docs/95: the report found by its name, its choices (the
+   ready periods, the customer, supplier, product, warehouse, box, expense type it needs) in one row of tools, then the rows
+   (ReportResultView) with print and export. *@
+
 <section class="screen">
     <header class="screen-head no-print">
         <div>
@@ -16,9 +20,10 @@
         </div>
         @if (result is { Ok: true } && result.Report is { Link.Length: 0 })
         {
-            <div class="actions">
-                <MudButton Variant="Variant.Outlined" OnClick="@(() => JS.InvokeVoidAsync("print").AsTask())">@L.T("طباعة")</MudButton>
-                <MudButton Variant="Variant.Outlined" Href="@CsvLink()" download="@(result.Report.Key + ".csv")">@L.T("تصدير إلى Excel")</MudButton>
+            <div class="rs-row">
+                <MudIconButton Icon="@Icons.Material.Outlined.Print" aria-label="@L.T("طباعة")" title="@L.T("طباعة")"
+                               OnClick="@(() => JS.InvokeVoidAsync("print").AsTask())" />
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Download" Href="@CsvLink()" download="@(result.Report.Key + ".csv")">@L.T("تصدير إلى Excel")</MudButton>
             </div>
         }
     </header>
@@ -29,166 +34,53 @@
     }
     else
     {
-        <form class="report-choices no-print" @onsubmit="Run" @onsubmit:preventDefault>
-            <div class="field span-2">
-                <label for="report">@L.T("التقرير")</label>
-                <select id="report" @bind="key" @bind:after="Selected">
-                    <option value="">@L.T("اختر تقريرًا من القائمة")</option>
-                    @foreach (var r in ReportCatalog.All)
-                    {
-                        <option value="@r.Key">@L.T(r.Title)</option>
-                    }
-                </select>
-                <span class="hint">@L.T(ReportService.NeedsHint(current))</span>
+        <div class="rs-hub-section no-print">
+            <div class="rs-form-grid">
+                <MudAutocomplete T="ReportDef" Value="current" ValueChanged="Chosen" SearchFunc="Search" ToStringFunc="@(r => r is null ? "" : L.T(r.Title))"
+                                 Label="@L.T("التقرير")" Placeholder="@L.T("اختر تقريرًا من القائمة")" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 MaxItems="200" ResetValueOnEmptyText="true" Class="rs-span-2" />
             </div>
-            @if (current?.Dated == true)
+            @if (current is { } sel)
             {
-                <div class="field"><label for="from">@L.T("من")</label><input id="from" type="date" @bind="from" /></div>
-                <div class="field"><label for="to">@L.T("إلى")</label><input id="to" type="date" @bind="to" /></div>
-                <div class="field span-2 quick">
-                    <MudButton Variant="Variant.Outlined" OnClick="@(() => Quick("TODAY"))">@L.T("اليوم")</MudButton>
-                    <MudButton Variant="Variant.Outlined" OnClick="@(() => Quick("MONTH"))">@L.T("هذا الشهر")</MudButton>
-                    <MudButton Variant="Variant.Outlined" OnClick="@(() => Quick("LASTMONTH"))">@L.T("الشهر الماضي")</MudButton>
-                    <MudButton Variant="Variant.Outlined" OnClick="@(() => Quick("YEAR"))">@L.T("هذه السنة")</MudButton>
+                <p class="rs-muted">@L.T(ReportService.NeedsHint(current))</p>
+                <div class="rs-page-tools">
+                    @if (sel.Dated)
+                    {
+                        <PeriodPicker @bind-From="from" @bind-To="to" FiscalStart="fiscal" />
+                    }
+                    @if (lists is { } x)
+                    {
+                        @if (sel.Has('C') || sel.Has('c'))
+                        {
+                            @Choice(DocTexts.Customer2, sel.Has('C') ? DocTexts.ChooseTheCustomer : DocTexts.All, x.Customers, customerId, v => customerId = v)
+                        }
+                        @if (sel.Has('S') || sel.Has('s'))
+                        {
+                            @Choice(DocTexts.Supplier2, sel.Has('S') ? DocTexts.ChooseTheSupplier : DocTexts.All, x.Suppliers, supplierId, v => supplierId = v)
+                        }
+                        @if (sel.Has('R') || sel.Has('r'))
+                        {
+                            @Choice(DocTexts.Product, sel.Has('R') ? DocTexts.ChooseTheProduct : DocTexts.All, x.Products, productId, v => productId = v)
+                        }
+                        @if (sel.Has('W') || sel.Has('w'))
+                        {
+                            @Choice(DocTexts.Warehouse, DocTexts.AllWarehouses, x.Warehouses, warehouseId, v => warehouseId = v)
+                        }
+                        @if (sel.Has('b'))
+                        {
+                            @Choice(DocTexts.Box, DocTexts.AllBoxes, x.CashBoxes, cashBoxId, v => cashBoxId = v)
+                        }
+                        @if (sel.Has('e'))
+                        {
+                            @Choice(DocTexts.ExpenseType, DocTexts.All, x.ExpenseTypes, expenseTypeId, v => expenseTypeId = v)
+                        }
+                    }
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@busy" OnClick="Run" StartIcon="@Icons.Material.Outlined.PlayArrow">@L.T("عرض التقرير")</MudButton>
                 </div>
             }
-            @if (lists is { } x && current is { } sel)
-            {
-                @if (sel.Has('C') || sel.Has('c'))
-                {
-                    <div class="field"><label for="customer">@L.T("العميل")</label>
-                        <select id="customer" @bind="customerId"><option value="">@(sel.Has('C') ? L.T("اختر العميل") : L.T("الكل"))</option>
-                            @foreach (var o in x.Customers) { <option value="@o.Id">@o.Name</option> }</select></div>
-                }
-                @if (sel.Has('S') || sel.Has('s'))
-                {
-                    <div class="field"><label for="supplier">@L.T("المورد")</label>
-                        <select id="supplier" @bind="supplierId"><option value="">@(sel.Has('S') ? L.T("اختر المورد") : L.T("الكل"))</option>
-                            @foreach (var o in x.Suppliers) { <option value="@o.Id">@o.Name</option> }</select></div>
-                }
-                @if (sel.Has('R') || sel.Has('r'))
-                {
-                    <div class="field"><label for="product">@L.T("المنتج")</label>
-                        <select id="product" @bind="productId"><option value="">@(sel.Has('R') ? L.T("اختر المنتج") : L.T("الكل"))</option>
-                            @foreach (var o in x.Products) { <option value="@o.Id">@o.Name</option> }</select></div>
-                }
-                @if (sel.Has('W') || sel.Has('w'))
-                {
-                    <div class="field"><label for="warehouse">@L.T("المخزن")</label>
-                        <select id="warehouse" @bind="warehouseId"><option value="">@L.T("كل المخازن")</option>
-                            @foreach (var o in x.Warehouses) { <option value="@o.Id">@o.Name</option> }</select></div>
-                }
-                @if (sel.Has('b'))
-                {
-                    <div class="field"><label for="box">@L.T("الصندوق")</label>
-                        <select id="box" @bind="cashBoxId"><option value="">@L.T("كل الصناديق")</option>
-                            @foreach (var o in x.CashBoxes) { <option value="@o.Id">@o.Name</option> }</select></div>
-                }
-                @if (sel.Has('e'))
-                {
-                    <div class="field"><label for="etype">@L.T("نوع المصروف")</label>
-                        <select id="etype" @bind="expenseTypeId"><option value="">@L.T("الكل")</option>
-                            @foreach (var o in x.ExpenseTypes) { <option value="@o.Id">@o.Name</option> }</select></div>
-                }
-            }
-            <div class="span-2">
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Disabled="@(current is null || busy)">@L.T("عرض التقرير")</MudButton>
-            </div>
-        </form>
+        </div>
 
-        @if (message.Length > 0)
-        {
-            <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(message)</MudAlert>
-        }
-        @if (result is { Ok: true, Report: { } rep })
-        {
-            @if (result.Warning.Length > 0)
-            {
-                <MudAlert Severity="Severity.Error" Class="message" role="status">@L.T(result.Warning)</MudAlert>
-            }
-            <article class="report">
-                <h2>@L.T(rep.Title)</h2>
-                @if (result.Criteria.Length > 0)
-                {
-                    <p class="subtitle">@L.T(result.Criteria)</p>
-                }
-                @if (rep.Link.Length > 0)
-                {
-                    <p>@L.T("يُعرض هذا التقرير في صفحة القوائم المالية مع فترة المقارنة.")</p>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@rep.Link">@L.T("القوائم المالية")</MudButton>
-                }
-                else if (result.Rows.Count == 0)
-                {
-                    <p class="empty">@L.T(rep.NoData)</p>
-                }
-                else if (rep.Card.Count > 0)
-                {
-                    <MudSimpleTable Hover="true" Class="list card-report">
-                        <tbody>
-                            @foreach (var cr in rep.Card)
-                            {
-                                <tr class="@(cr.Bold ? "bold" : "")">
-                                    <th>@L.T(cr.Caption)</th>
-                                    <td class="num">@ReportRow.Cell(cr.Value(result.Rows[0]), cr.Format)</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </MudSimpleTable>
-                    @if (rep.Note.Length > 0)
-                    {
-                        <p class="hint">@L.T(rep.Note)</p>
-                    }
-                }
-                else
-                {
-                    <div class="table-wrap">
-                        <MudSimpleTable Hover="true" Class="list report-table">
-                            <thead>
-                                <tr>
-                                    @foreach (var c in rep.Columns)
-                                    {
-                                        <th class="@(c.Format.Length > 0 ? "num" : "")">@L.T(c.Caption)</th>
-                                    }
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @for (int i = 0; i < result.Rows.Count; i++)
-                                {
-                                    int row = i;
-                                    <tr>
-                                        @for (int col = 0; col < rep.Columns.Count; col++)
-                                        {
-                                            var c = rep.Columns[col];
-                                            <td data-label="@L.T(c.Caption)" class="@(c.Format.Length > 0 ? "num" : "")">@ReportService.CellText(rep, result.Rows, running!, row, col)</td>
-                                        }
-                                    </tr>
-                                }
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    @for (int col = 0; col < rep.Columns.Count; col++)
-                                    {
-                                        var c = rep.Columns[col];
-                                        <th class="num">@(c.Total ? ReportService.TotalText(rep, result.Rows, col) : col == 0 ? L.T("الإجمالي") + " (" + result.Rows.Count + ")" : "")</th>
-                                    }
-                                </tr>
-                            </tfoot>
-                        </MudSimpleTable>
-                    </div>
-                    @if (rep.Summary.Count > 0)
-                    {
-                        <MudSimpleTable Hover="true" Class="list summary">
-                            <tbody>
-                                @foreach (var sm in rep.Summary)
-                                {
-                                    <tr><th>@L.T(sm.Caption)</th><td class="num">@ReportRow.Cell(sm.Value(result.Rows), "money")</td></tr>
-                                }
-                            </tbody>
-                        </MudSimpleTable>
-                    }
-                }
-            </article>
-        }
+        <ReportResultView Result="result" />
     }
 </section>
 
@@ -198,12 +90,12 @@
     [SupplyParameterFromQuery(Name = "product")] public int? ProductParam { get; set; }
     private ClaimsPrincipal? user;
     private bool allowed, busy;
-    private string denied = "", message = "", key = "";
+    private string denied = "", key = "";
     private ReportDef? current;
     private ReportLists? lists;
     private ReportResult? result;
-    private decimal?[,]? running;
-    private DateTime from = new(DateTime.Today.Year, DateTime.Today.Month, 1), to = DateTime.Today;
+    private DateTime fiscal = new(DateTime.Today.Year, 1, 1);
+    private DateTime? from = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1), to = DateTime.Today;
     private int? customerId, supplierId, productId, warehouseId, cashBoxId, expenseTypeId;
 
     protected override async Task OnInitializedAsync()
@@ -216,6 +108,7 @@
             return;
         }
         lists = await Reports.ListsAsync(L.English);
+        fiscal = (await Reports.FiscalPeriodOfAsync(DateTime.Today)).Start;
         if (ReportCatalog.Find(ReportParam) is { } r)          // a report chosen by the caller ("KEY|ProductID" in Access)
         {
             key = r.Key;
@@ -232,30 +125,33 @@
     {
         current = ReportCatalog.Find(key);
         result = null;
-        message = "";
     }
 
-    private async Task Quick(string which)
+    private Task<IEnumerable<ReportDef>> Search(string? text, CancellationToken _)
     {
-        var d = DateTime.Today;
-        switch (which)
-        {
-            case "TODAY":
-                (from, to) = (d, d);
-                break;
-            case "MONTH":
-                (from, to) = (new DateTime(d.Year, d.Month, 1), d);
-                break;
-            case "LASTMONTH":
-                var first = new DateTime(d.Year, d.Month, 1);
-                (from, to) = (first.AddMonths(-1), first.AddDays(-1));
-                break;
-            default:
-                from = (await Reports.FiscalPeriodOfAsync(d)).Start;
-                to = d;
-                break;
-        }
+        string t = (text ?? "").Trim();
+        return Task.FromResult(t.Length == 0 ? ReportCatalog.All.AsEnumerable()
+            : ReportCatalog.All.Where(r => L.T(r.Title).Contains(t, StringComparison.CurrentCultureIgnoreCase) || r.Title.Contains(t)));
     }
+
+    private void Chosen(ReportDef? r)
+    {
+        key = r?.Key ?? "";
+        Selected();
+    }
+
+    /// <summary>A choice of the report (a customer, a supplier ...): "" = none (all, or still to choose).</summary>
+    private RenderFragment Choice(string caption, string empty, List<(int Id, string Name)> options, int? value, Action<int?> set) => __builder =>
+    {
+        <MudSelect T="int" Value="@(value ?? 0)" ValueChanged="@(v => set(v == 0 ? null : v))" Label="@L.T(caption)" Variant="Variant.Outlined"
+                   Margin="Margin.Dense" Class="rs-period">
+            <MudSelectItem Value="0">@L.T(empty)</MudSelectItem>
+            @foreach (var o in options)
+            {
+                <MudSelectItem Value="@o.Id">@o.Name</MudSelectItem>
+            }
+        </MudSelect>
+    };
 
     private async Task Run()
     {
@@ -264,8 +160,6 @@
         {
             result = await Reports.RunAsync(UserInfo.Acting(user), key, new ReportChoices(from, to, customerId, supplierId, productId, warehouseId,
                                                                                          cashBoxId, expenseTypeId), L.English);
-            message = result.Message;
-            running = result.Report is { } r && result.Ok ? ReportService.Running(r, result.Rows) : null;
         }
         finally
         {

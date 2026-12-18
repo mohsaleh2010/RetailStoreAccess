@@ -23,13 +23,13 @@
 }
 else if (ready)
 {
-    <ErpFormPage @ref="page" Title="فاتورة شراء" Subtitle="الأصناف بسعر الشراء ووحدتها، والمورد، والدفع، والمخزن" Cancel="purchases" OnSave="Save"
+    <ErpFormPage @ref="page" Title="@DocTexts.PurchaseInvoice" Subtitle="@DocTexts.ItemsAtTheirPurchasePriceAndUnitTheSuppl" Cancel="purchases" OnSave="Save"
                  CanSavePrint="true" DraftKind="PURCHASE" DraftContent="DraftText" Restore="RestoreDraft">
         <ChildContent>
             <section class="rs-form-section" aria-labelledby="pur-head">
                 <h2 id="pur-head" class="rs-sr">@L.T("بيانات الفاتورة")</h2>
                 <div class="rs-form-grid rs-invoice-head">
-                    <PartyPicker Options="suppliers" Value="supplierId" ValueChanged="v => { supplierId = v; Changed(); }" Label="المورد" Required="true" />
+                    <PartyPicker Options="suppliers" Value="supplierId" ValueChanged="v => { supplierId = v; Changed(); }" Label="@DocTexts.Supplier2" Required="true" />
                     <MudTextField T="string" Value="supplierNo" ValueChanged="v => { supplierNo = v; Changed(); }" Label="@L.T("رقم فاتورة المورد")" MaxLength="30"
                                   Variant="Variant.Outlined" Margin="Margin.Dense" />
                     <MudDatePicker Date="invoiceDate" DateChanged="d => { invoiceDate = d; Changed(); }" Label="@L.T("تاريخ الفاتورة")"
@@ -62,7 +62,7 @@ else if (ready)
             <section class="rs-form-section" aria-labelledby="pur-lines">
                 <h2 id="pur-lines" class="rs-sr">@L.T("البنود")</h2>
                 <LineEditor Lines="lines" FindProducts="FindProducts" UnitsOf="UnitsOf" PriceOf="PriceOf" Changed="LinesChanged" TotalOf="LineTotal"
-                            ExtraHeader="سعر البيع الجديد">
+                            ExtraHeader="@DocTexts.NewSellingPrice">
                     <ExtraCell Context="line">
                         <input class="rs-cell-input num" type="number" step="any" min="0" aria-label="@L.T("سعر البيع الجديد")"
                                placeholder="@WorkPages.Money(line.SellingPrice)" value="@line.NewPrice" @onchange="e => NewPrice(line, e.Value)" />

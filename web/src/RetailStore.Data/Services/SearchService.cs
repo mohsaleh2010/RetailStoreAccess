@@ -117,23 +117,23 @@ public sealed class SearchService(IDbContextFactory<RetailDbContext> factory, Pe
         if (await permissions.CanOpenScreenAsync(employeeId, "frmCustomerPayment"))
         {
             var rows = await db.CustomerPayments.AsNoTracking().Where(p => EF.Functions.Like(p.PaymentNumber, like, esc))
-                .OrderByDescending(p => p.PaymentDate).Take(20).Select(p => new { p.PaymentNumber, p.PaymentDate, p.Amount, p.CustomerID }).ToListAsync();
+                .OrderByDescending(p => p.PaymentDate).Take(20).Select(p => new { p.PaymentID, p.PaymentNumber, p.PaymentDate, p.Amount }).ToListAsync();
             vouchers.AddRange(rows.Where(p => Fits(p.PaymentNumber)).Select(p => (p.PaymentDate,
-                new SearchHit(SearchRules.Vouchers, p.PaymentNumber, Line(p.PaymentDate, null, p.Amount), "payments?customer=" + p.CustomerID))));
+                new SearchHit(SearchRules.Vouchers, p.PaymentNumber, Line(p.PaymentDate, null, p.Amount), "payments/" + p.PaymentID))));
         }
         if (await permissions.CanOpenScreenAsync(employeeId, "frmSupplierPayment"))
         {
             var rows = await db.SupplierPayments.AsNoTracking().Where(p => EF.Functions.Like(p.PaymentNumber, like, esc))
-                .OrderByDescending(p => p.PaymentDate).Take(20).Select(p => new { p.PaymentNumber, p.PaymentDate, p.Amount }).ToListAsync();
+                .OrderByDescending(p => p.PaymentDate).Take(20).Select(p => new { p.PaymentID, p.PaymentNumber, p.PaymentDate, p.Amount }).ToListAsync();
             vouchers.AddRange(rows.Where(p => Fits(p.PaymentNumber)).Select(p => (p.PaymentDate,
-                new SearchHit(SearchRules.Vouchers, p.PaymentNumber, Line(p.PaymentDate, null, p.Amount), "supplier-payments"))));
+                new SearchHit(SearchRules.Vouchers, p.PaymentNumber, Line(p.PaymentDate, null, p.Amount), "supplier-payments/" + p.PaymentID))));
         }
         if (await permissions.CanOpenScreenAsync(employeeId, "frmCashVoucher"))
         {
             var rows = await db.CashVouchers.AsNoTracking().Where(v => EF.Functions.Like(v.VoucherNumber, like, esc))
-                .OrderByDescending(v => v.VoucherDate).Take(20).Select(v => new { v.VoucherNumber, v.VoucherDate, v.Amount, v.PartyName }).ToListAsync();
+                .OrderByDescending(v => v.VoucherDate).Take(20).Select(v => new { v.CashVoucherID, v.VoucherNumber, v.VoucherDate, v.Amount, v.PartyName }).ToListAsync();
             vouchers.AddRange(rows.Where(v => Fits(v.VoucherNumber)).Select(v => (v.VoucherDate,
-                new SearchHit(SearchRules.Vouchers, v.VoucherNumber, Line(v.VoucherDate, v.PartyName, v.Amount), "cash-vouchers"))));
+                new SearchHit(SearchRules.Vouchers, v.VoucherNumber, Line(v.VoucherDate, v.PartyName, v.Amount), "cash-vouchers/" + v.CashVoucherID))));
         }
         hits.AddRange(vouchers.OrderByDescending(v => v.Date).Take(take).Select(v => v.Hit));
         return hits;

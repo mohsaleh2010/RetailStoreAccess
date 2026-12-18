@@ -41,7 +41,7 @@ else
 {
     <ErpRecordPage Title="@DocumentKinds.Singular(Kind)" Number="@doc.Number" StatusText="@StatusText" StatusColor="@StatusColors.Doc(Kind, "status", doc.Status)"
                    PartyCaption="@DocumentKinds.PartyCaption(Kind)" Party="@doc.Party" Date="doc.Date" Amount="doc.Amount"
-                   AmountCaption="@(Kind is DocumentKinds.Journal ? "المدين" : Kind is DocumentKinds.CashClosings ? "النقدية الفعلية" : ErpTexts.Total)"
+                   AmountCaption="@(Kind is DocumentKinds.Journal ? DocTexts.Debit : Kind is DocumentKinds.CashClosings ? DocTexts.CountedCash : ErpTexts.Total)"
                    BackHref="@Spec.ListRoute" BackText="@Spec.Title" RouteBase="@Spec.RecordRoute" PreviousId="nav.Previous" NextId="nav.Next"
                    Position="nav.Position" Count="nav.Count" OnPrint="Print">
         <Actions>
@@ -159,13 +159,13 @@ else
                                         continue;
                                     }
                                     <dt class="@(t.Grand ? "grand" : "")">@L.T(t.Caption)</dt>
-                                    <dd class="num @(t.Grand ? "grand" : "")">@(t.Caption.StartsWith("عدد") || t.Caption.Contains("الكمية") ? WorkPages.Qty(t.Value) : WorkPages.Money(t.Value))</dd>
+                                    <dd class="num @(t.Grand ? "grand" : "")">@(t.Caption.StartsWith(DocTexts.CountPrefix) || t.Caption.Contains(DocTexts.Quantity) ? WorkPages.Qty(t.Value) : WorkPages.Money(t.Value))</dd>
                                 }
                             </dl>
                         }
                         @if (!string.IsNullOrWhiteSpace(doc.Notes))
                         {
-                            <p class="hint">@L.T(Kind is DocumentKinds.CashVouchers or DocumentKinds.BankTx or DocumentKinds.Journal or DocumentKinds.ManualEntries ? "البيان" : "ملاحظات"): @doc.Notes</p>
+                            <p class="hint">@L.T(Kind is DocumentKinds.CashVouchers or DocumentKinds.BankTx or DocumentKinds.Journal or DocumentKinds.ManualEntries ? DocTexts.Description : DocTexts.Notes): @doc.Notes</p>
                         }
                     </article>
                 </MudTabPanel>
@@ -263,8 +263,8 @@ else
     private string StatusText => doc is null || doc.Status.Length == 0 ? "" : Kind switch
     {
         DocumentKinds.Purchases => doc.Status switch { "PAID" => ErpTexts.Paid, "PARTIAL" => ErpTexts.PartlyPaid, _ => ErpTexts.Unpaid },
-        DocumentKinds.Journal => doc.Status == "BALANCED" ? "متوازن" : "غير متوازن",
-        DocumentKinds.CashClosings => doc.Status == "SHORT" ? "عجز" : "زيادة",
+        DocumentKinds.Journal => doc.Status == "BALANCED" ? DocTexts.Balanced : DocTexts.NotBalanced,
+        DocumentKinds.CashClosings => doc.Status == "SHORT" ? DocTexts.Shortage : DocTexts.Overage,
         _ => DocumentKinds.StatusName(Kind, doc.Status),
     };
 
@@ -331,37 +331,37 @@ else
             case DocumentKinds.Purchases:
                 if (forms["frmPurchaseReturn"])
                 {
-                    list.Add(new("مرتجع", Icons.Material.Outlined.AssignmentReturn, $"purchase-returns/new?invoice={Uri.EscapeDataString(d.Number)}"));
+                    list.Add(new(DocTexts.Return, Icons.Material.Outlined.AssignmentReturn, $"purchase-returns/new?invoice={Uri.EscapeDataString(d.Number)}"));
                 }
                 if (forms["frmSupplierPayment"] && d.Status != "PAID")
                 {
-                    list.Add(new("سداد", Icons.Material.Outlined.Payments, $"supplier-payments/new?supplier={d.PartyID}"));
+                    list.Add(new(DocTexts.Payment, Icons.Material.Outlined.Payments, $"supplier-payments/new?supplier={d.PartyID}"));
                 }
                 if (forms["frmPurchaseInvoice"])
                 {
-                    list.Add(new("فاتورة شراء جديدة", Icons.Material.Outlined.Add, "purchase"));
+                    list.Add(new(DocTexts.NewPurchaseInvoice, Icons.Material.Outlined.Add, "purchase"));
                 }
                 break;
             case DocumentKinds.SalesReturns or DocumentKinds.PurchaseReturns or DocumentKinds.BankTx or DocumentKinds.SupplierPayments
                  or DocumentKinds.Payments or DocumentKinds.CashVouchers or DocumentKinds.CashTransfers:
                 if (Kind is DocumentKinds.CashVouchers or DocumentKinds.CashTransfers && d.Status == "IN_TRANSIT")
                 {
-                    list.Add(new("تأكيد الاستلام", Icons.Material.Outlined.MoveToInbox, Run: async _ => T(await Treasury.ReceiveTransferAsync(acting, Id)), Main: true));
-                    list.Add(new("إلغاء التحويل", Icons.Material.Outlined.Undo, Run: async _ => T(await Treasury.CancelTransferAsync(acting, Id)),
-                                 Danger: true, Confirm: "هل تريد إلغاء هذا التحويل وإعادة المبلغ إلى الصندوق المرسل؟"));
+                    list.Add(new(DocTexts.ConfirmTheReceipt, Icons.Material.Outlined.MoveToInbox, Run: async _ => T(await Treasury.ReceiveTransferAsync(acting, Id)), Main: true));
+                    list.Add(new(DocTexts.CancelTheTransfer, Icons.Material.Outlined.Undo, Run: async _ => T(await Treasury.CancelTransferAsync(acting, Id)),
+                                 Danger: true, Confirm: DocTexts.CancelThisTransferAndReturnTheAmountToTh));
                 }
                 if (Kind == DocumentKinds.BankTx)
                 {
-                    list.Add(new("حذف", Icons.Material.Outlined.Delete, Run: async _ => T(await Treasury.DeleteBankTxAsync(acting, Id)),
-                                 Danger: true, Confirm: "هل تريد حذف هذه الحركة؟", After: Spec.ListRoute));
+                    list.Add(new(DocTexts.Delete, Icons.Material.Outlined.Delete, Run: async _ => T(await Treasury.DeleteBankTxAsync(acting, Id)),
+                                 Danger: true, Confirm: DocTexts.DeleteThisTransaction, After: Spec.ListRoute));
                 }
                 if (Kind == DocumentKinds.Payments && d.PartyID is { } cust)
                 {
-                    list.Add(new("سند قبض جديد", Icons.Material.Outlined.Add, $"payments/new?customer={cust}"));
+                    list.Add(new(DocTexts.NewReceiptVoucher, Icons.Material.Outlined.Add, $"payments/new?customer={cust}"));
                 }
                 else if (Kind == DocumentKinds.SupplierPayments && d.PartyID is { } sup)
                 {
-                    list.Add(new("سند صرف جديد", Icons.Material.Outlined.Add, $"supplier-payments/new?supplier={sup}"));
+                    list.Add(new(DocTexts.NewPaymentVoucher, Icons.Material.Outlined.Add, $"supplier-payments/new?supplier={sup}"));
                 }
                 else if (DocumentKinds.Of(Kind == DocumentKinds.CashTransfers ? DocumentKinds.CashVouchers : Kind).NewRoute is { } nr)
                 {
@@ -372,36 +372,36 @@ else
                 var t = await Stock.TransferAsync(Id, employee, L.English);
                 if (d.Status == "DRAFT")
                 {
-                    list.Add(new("إرسال", Icons.Material.Outlined.LocalShipping, Run: async yes => S(await Stock.SendTransferAsync(acting, Id, yes)), Main: true));
-                    list.Add(new("حذف", Icons.Material.Outlined.Delete, Run: async _ => S(await Stock.DeleteTransferAsync(acting, Id)),
-                                 Danger: true, Confirm: "هل تريد حذف هذا التحويل؟", After: Spec.ListRoute));
+                    list.Add(new(DocTexts.Send, Icons.Material.Outlined.LocalShipping, Run: async yes => S(await Stock.SendTransferAsync(acting, Id, yes)), Main: true));
+                    list.Add(new(DocTexts.Delete, Icons.Material.Outlined.Delete, Run: async _ => S(await Stock.DeleteTransferAsync(acting, Id)),
+                                 Danger: true, Confirm: DocTexts.DeleteThisTransfer, After: Spec.ListRoute));
                 }
                 else if (d.Status == "SENT")
                 {
                     if (t?.CanReceive == true)
                     {
-                        list.Add(new("تأكيد الاستلام", Icons.Material.Outlined.MoveToInbox, Run: async _ => S(await Stock.ReceiveTransferAsync(acting, Id)), Main: true));
+                        list.Add(new(DocTexts.ConfirmTheReceipt, Icons.Material.Outlined.MoveToInbox, Run: async _ => S(await Stock.ReceiveTransferAsync(acting, Id)), Main: true));
                     }
-                    list.Add(new("إلغاء الترحيل", Icons.Material.Outlined.Undo, Run: async _ => S(await Stock.UnpostTransferAsync(acting, Id)),
-                                 Confirm: "هل تريد إلغاء ترحيل هذا التحويل وإعادته مسودة؟"));
+                    list.Add(new(DocTexts.Unpost, Icons.Material.Outlined.Undo, Run: async _ => S(await Stock.UnpostTransferAsync(acting, Id)),
+                                 Confirm: DocTexts.UnpostThisTransferAndMakeItADraftAgain));
                 }
-                list.Add(new("تحويل جديد", Icons.Material.Outlined.Add, "transfers/new"));
+                list.Add(new(DocTexts.NewTransfer, Icons.Material.Outlined.Add, "transfers/new"));
                 break;
             case DocumentKinds.ManualEntries:
-                list.Add(new("تعديل", Icons.Material.Outlined.Edit, $"manual-entries/{Id}/edit", Main: true));
-                list.Add(new("قيد عكسي", Icons.Material.Outlined.SwapHoriz, $"manual-entries/new?reverse={Id}"));
-                list.Add(new("حذف", Icons.Material.Outlined.Delete, Run: async _ => T(await Manual.DeleteAsync(acting, Id)),
-                             Danger: true, Confirm: "هل تريد حذف هذا القيد؟", After: Spec.ListRoute));
-                list.Add(new("قيد جديد", Icons.Material.Outlined.Add, "manual-entries/new"));
+                list.Add(new(DocTexts.Edit, Icons.Material.Outlined.Edit, $"manual-entries/{Id}/edit", Main: true));
+                list.Add(new(DocTexts.ReversingEntry, Icons.Material.Outlined.SwapHoriz, $"manual-entries/new?reverse={Id}"));
+                list.Add(new(DocTexts.Delete, Icons.Material.Outlined.Delete, Run: async _ => T(await Manual.DeleteAsync(acting, Id)),
+                             Danger: true, Confirm: DocTexts.DeleteThisEntry, After: Spec.ListRoute));
+                list.Add(new(DocTexts.NewEntry, Icons.Material.Outlined.Add, "manual-entries/new"));
                 break;
             case DocumentKinds.Journal:
                 if (doc!.Related.FirstOrDefault() is { Route: { } src } && CanOpen(src))
                 {
-                    list.Add(new("المستند", Icons.Material.Outlined.Description, src, Main: true));
+                    list.Add(new(DocTexts.Document, Icons.Material.Outlined.Description, src, Main: true));
                 }
                 break;
             case DocumentKinds.CashClosings:
-                list.Add(new("تصفية جديدة", Icons.Material.Outlined.Add, "cash-closing"));
+                list.Add(new(DocTexts.NewClosing, Icons.Material.Outlined.Add, "cash-closing"));
                 break;
         }
         return list;
@@ -435,7 +435,7 @@ else
                 Notify.Error(message);
                 return;
             }
-            Notify.Success(message.Length > 0 ? message : "تمت العملية.");
+            Notify.Success(message.Length > 0 ? message : DocTexts.Done);
             if (a.After is { } after)
             {
                 Nav.NavigateTo(after);
@@ -487,10 +487,10 @@ else
     {
         "PENDING" or "REPORTED" or "CLEARED" or "WARNING" or "REJECTED" or "SUBMITTED" or "VALID" or "INVALID" or "CANCELLED" or "NOT_SENT"
             => WorkPages.StatusName(code),
-        "IN_TRANSIT" => "بالطريق",
-        "DRAFT" => "مسودة",
-        "POSTED" => "مرحّل",
-        "INVOICED" => "مفوتر",
+        "IN_TRANSIT" => DocTexts.InTransit,
+        "DRAFT" => DocTexts.Draft,
+        "POSTED" => DocTexts.Posted,
+        "INVOICED" => DocTexts.Invoiced,
         _ => code,
     };
 

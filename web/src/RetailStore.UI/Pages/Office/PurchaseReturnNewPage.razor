@@ -20,7 +20,7 @@
 }
 else if (ready)
 {
-    <ErpFormPage @ref="page" Title="مرتجع مشتريات جديد" Subtitle="إرجاع أصناف فاتورة شراء للمورد: نقدًا أو خصمًا من المستحق له"
+    <ErpFormPage @ref="page" Title="@DocTexts.PurchaseReturnNew" Subtitle="@DocTexts.ReturnTheItemsOfAPurchaseInvoiceToTheSup"
                  Cancel="purchase-returns" OnSave="Save" CanSavePrint="true" DraftKind="PURCHASE_RETURN" DraftContent="DraftText" Restore="RestoreDraft">
         <ChildContent>
             <section class="rs-form-section" aria-labelledby="sr-inv">
@@ -154,7 +154,7 @@ else if (ready)
         invoice = await Purchases.ReturnableAsync(number, L.English);
         if (invoice is null)
         {
-            Notify.Error("لا توجد فاتورة شراء بهذا الرقم.");
+            Notify.Error(DocTexts.ThereIsNoPurchaseInvoiceWithThisNumber);
             return;
         }
         qty = invoice.Lines.ToDictionary(l => l.PurchaseDetailID, _ => 0m);
@@ -216,7 +216,7 @@ else if (ready)
     {
         if (invoice is null)
         {
-            Notify.Error("اكتب رقم الفاتورة ثم «بحث».");
+            Notify.Error(DocTexts.TypeTheInvoiceNumberThenSearch);
             return false;
         }
         var req = new PurchaseReturnRequest(invoice.PurchaseInvoiceID, reason, refund, method,

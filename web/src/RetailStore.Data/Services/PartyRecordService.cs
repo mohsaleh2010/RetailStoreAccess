@@ -13,7 +13,7 @@ public sealed record PartyDoc(string Kind, int Id, string Number, DateTime Date,
 /// <summary>An open document of the aging of a customer, with its days late.</summary>
 public sealed record PartyAgingLine(string DocNo, DateTime? DocDate, DateTime? DueDate, decimal Open, int DaysLate, string? Route);
 
-/// <summary>A customer or a supplier as its record page shows it (docs/89 4.3 "صفحة سجل البيانات الأساسية", docs/95).</summary>
+/// <summary>A customer or a supplier as its record page shows it (docs/89 4.3, the record page of master data, docs/95).</summary>
 public sealed record PartyRecord(string Kind, int Id, string Name, string? Code, bool IsActive, decimal Balance, List<DocFact> Facts,
                                  List<PartyCard> Cards, List<PartyDoc> Documents, List<PartyAgingLine> Aging, bool IsSystem);
 

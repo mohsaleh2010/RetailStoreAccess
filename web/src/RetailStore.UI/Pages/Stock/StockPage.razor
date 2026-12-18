@@ -52,7 +52,7 @@
 
         <div class="rs-list">
             <div class="rs-tabs" role="tablist">
-                @foreach (var (key, caption, count) in new[] { ("", "الكل", summary.Products), ("low", "تحت حد الطلب", summary.Low), ("out", "نفد", summary.Out) })
+                @foreach (var (key, caption, count) in Tabs)
                 {
                     <button type="button" role="tab" class="rs-tab @(tab == key ? "active" : "")" aria-selected="@(tab == key ? "true" : "false")"
                             @onclick="() => TabAsync(key)">@L.T(caption) <span class="rs-count">@count</span></button>
@@ -163,6 +163,7 @@
 
 @code {
     private const int Take = 500;
+    private (string Key, string Caption, int Count)[] Tabs => [("", DocTexts.All, summary.Products), ("low", DocTexts.BelowTheReorderLevel, summary.Low), ("out", DocTexts.OutOfStock, summary.Out)];
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     private bool allowed, cardOpen;
     private string denied = "", productName = "", tab = "";

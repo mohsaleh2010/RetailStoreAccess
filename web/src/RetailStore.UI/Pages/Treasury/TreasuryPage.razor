@@ -179,13 +179,13 @@
         canBank = await Can("frmBankTx");
         shortcuts =
         [
-            new("سند قبض نقدي", Icons.Material.Outlined.SouthWest, "cash-vouchers/new?type=IN", vouchers, true),
-            new("سند صرف نقدي", Icons.Material.Outlined.NorthEast, "cash-vouchers/new?type=OUT", vouchers),
-            new("تحويل بين الصناديق", Icons.Material.Outlined.SwapHoriz, "cash-vouchers/new?type=TRANSFER", vouchers),
-            new("سندات النقدية والتحويل", Icons.Material.Outlined.ReceiptLong, "cash-vouchers", vouchers),
-            new("حركة بنكية جديدة", Icons.Material.Outlined.AccountBalance, "bank-transactions/new", canBank),
-            new("إقفال الصندوق", Icons.Material.Outlined.Lock, "cash-closing", await Can("frmCashClosing")),
-            new("التسوية البنكية", Icons.Material.Outlined.FactCheck, "bank-reconciliation", await Can("frmBankRecon")),
+            new(DocTexts.CashReceiptVoucher, Icons.Material.Outlined.SouthWest, "cash-vouchers/new?type=IN", vouchers, true),
+            new(DocTexts.CashPaymentVoucher, Icons.Material.Outlined.NorthEast, "cash-vouchers/new?type=OUT", vouchers),
+            new(DocTexts.TransferBetweenBoxes, Icons.Material.Outlined.SwapHoriz, "cash-vouchers/new?type=TRANSFER", vouchers),
+            new(DocTexts.CashAndTransferVouchers, Icons.Material.Outlined.ReceiptLong, "cash-vouchers", vouchers),
+            new(DocTexts.NewBankTransaction, Icons.Material.Outlined.AccountBalance, "bank-transactions/new", canBank),
+            new(DocTexts.CloseTheBox, Icons.Material.Outlined.Lock, "cash-closing", await Can("frmCashClosing")),
+            new(DocTexts.BankReconciliation, Icons.Material.Outlined.FactCheck, "bank-reconciliation", await Can("frmBankRecon")),
         ];
         boxId = await Treasury.UserBoxAsync(employee);
         await Load();
@@ -222,7 +222,7 @@
 
     private async Task Cancel(CashVoucherRow v)
     {
-        if (await Notify.ConfirmAsync(L.T("إلغاء التحويل") + " " + v.VoucherNumber + "؟"))
+        if (await Notify.ConfirmAsync(L.T("إلغاء التحويل") + " " + v.VoucherNumber + DocTexts.QuestionMark))
         {
             await Run(() => Treasury.CancelTransferAsync(UserInfo.Acting(user), v.CashVoucherID));
         }

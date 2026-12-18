@@ -18,7 +18,7 @@
 }
 else if (ready)
 {
-    <ErpFormPage @ref="page" Title="سند نقدية جديد" Subtitle="قبض وصرف نقدية من الصناديق، والتحويل بينها" Cancel="cash-vouchers" OnSave="Save"
+    <ErpFormPage @ref="page" Title="@DocTexts.NewCashVoucher" Subtitle="@DocTexts.CashInAndOutOfTheBoxesAndTransfersBetwee" Cancel="cash-vouchers" OnSave="Save"
                  CanSavePrint="true" DraftKind="CASH_VOUCHER" DraftContent="DraftText" Restore="RestoreDraft">
         <ChildContent>
             <section class="rs-form-section" aria-labelledby="cv-type-h">

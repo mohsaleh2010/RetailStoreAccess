@@ -72,7 +72,8 @@ CONVERSION: Dict[str, Tuple[str, str, List[Tuple[str, object]], str]] = {
     "frmRecurring": (WIZARD, "8ح", [], ""),
     "frmTreasury": (HUB, "8هـ", [("treasury", "الخزينة")], "TreasuryService"),
     "frmCashVoucher": (DOC, "8هـ", [("cash-vouchers", "سندات النقدية والتحويل")], "TreasuryService"),
-    "frmCashClosing": (WIZARD, "8هـ", [("cash-closing", "تصفية يومية الكاشير")], "TreasuryService"),
+    "frmCashClosing": (WIZARD, "8هـ", [("cash-closing", "تصفية يومية الكاشير"), ("cash-closings", "تصفيات الكاشير")],
+                       "TreasuryService"),
     "frmCashBoxes": (SIMPLE, "8و", [], ""),
     "frmWarehouses": (SIMPLE, "8هـ", [("warehouses", None)], "DataScreenService"),
     "frmStockTransfer": (FLOW, "8هـ", [("transfers", "التحويل بين المخازن")], "StockService"),
@@ -87,7 +88,7 @@ CONVERSION: Dict[str, Tuple[str, str, List[Tuple[str, object]], str]] = {
     "frmRouteStops": (CHILD, "8ز", [], ""),
     "frmRepPrices": (CHILD, "8ز", [], ""),
     "frmCashBoxUsers": (CHILD, "8و", [], ""),
-    "frmCashTransfers": (WIZARD, "8هـ", [], ""),
+    "frmCashTransfers": (WIZARD, "8هـ", [("cash-transfers", "استلام التحويلات بين الصناديق")], "TreasuryService"),
     "frmAccounting": (HUB, "8ح", [], ""),
     "frmJournal": (DOC, "8هـ", [("journal", "قيود اليومية")], "AccountingService"),
     "frmAccounts": (LARGE, "8ح", [], ""),
@@ -136,6 +137,12 @@ CONVERSION: Dict[str, Tuple[str, str, List[Tuple[str, object]], str]] = {
 # inside the new frame and are redesigned in their phase.
 DONE: Dict[str, str] = {"frmUsers": "8ب", "frmRoles": "8ب", "frmUserScreens": "8ب",
                         "frmSalesInvoice": "8ج", "frmProducts": "8ج"}
+# 8هـ (docs/95): every page of the web before plan 8 on the list / record / form patterns
+DONE.update({form: "8هـ" for form in (
+    "frmPOS", "frmSalesReturn", "frmCustomers", "frmCustomerPayment", "frmPurchaseInvoice", "frmPurchaseView",
+    "frmPurchaseReturn", "frmSuppliers", "frmSupplierPayment", "frmInventory", "frmTreasury", "frmCashVoucher",
+    "frmCashClosing", "frmWarehouses", "frmStockTransfer", "frmCashTransfers", "frmJournal", "frmManualEntry",
+    "frmLedger", "frmFinancials", "frmBankTx", "frmBankRecon", "frmReportCenter")})
 
 
 def _data_captions() -> Dict[str, str]:

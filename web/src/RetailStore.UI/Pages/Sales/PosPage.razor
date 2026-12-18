@@ -22,13 +22,13 @@
 }
 else if (ready)
 {
-    <ErpFormPage @ref="page" Title="نقطة البيع" Subtitle="فاتورة بيع: الأصناف بالباركود أو الاسم، والعميل، والدفع" OnSave="Save"
+    <ErpFormPage @ref="page" Title="@DocTexts.PointOfSale" Subtitle="@DocTexts.ASalesInvoiceProductsByBarcodeOrNameTheC" OnSave="Save"
                  CanSavePrint="true" DraftKind="SALE" DraftContent="DraftText" Restore="RestoreDraft">
         <ChildContent>
             <section class="rs-form-section" aria-labelledby="pos-head">
                 <h2 id="pos-head" class="rs-sr">@L.T("بيانات الفاتورة")</h2>
                 <div class="rs-form-grid rs-invoice-head">
-                    <PartyPicker Options="customers" Value="customerId" ValueChanged="CustomerChanged" Label="العميل" />
+                    <PartyPicker Options="customers" Value="customerId" ValueChanged="CustomerChanged" Label="@DocTexts.Customer2" />
                     <MudTextField T="string" Value="@DateTime.Today.ToString("yyyy-MM-dd")" Label="@L.T("التاريخ")" ReadOnly="true"
                                   Variant="Variant.Outlined" Margin="Margin.Dense" />
                     <MudSelect T="string" Value="paymentType" ValueChanged="v => { paymentType = v; Changed(); }" Label="@L.T("نوع الدفع")"

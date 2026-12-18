@@ -29,7 +29,7 @@ else if (ready)
             <MudMenuItem Icon="@Icons.Material.Outlined.Print" Href="@(Route(row) + "?print=1")">@L.T("طباعة")</MudMenuItem>
             @if (canReturn)
             {
-                <MudMenuItem Icon="@Icons.Material.Outlined.AssignmentReturn" Href="@($"sales-returns?invoice={Uri.EscapeDataString(row.InvoiceNumber)}")">@L.T("مرتجع")</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Outlined.AssignmentReturn" Href="@($"sales-returns/new?invoice={Uri.EscapeDataString(row.InvoiceNumber)}")">@L.T("مرتجع")</MudMenuItem>
             }
             @if (canCollect && row.RemainingAmount > 0)
             {

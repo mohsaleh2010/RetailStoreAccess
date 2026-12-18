@@ -126,13 +126,20 @@ class PagesAndApiTests(unittest.TestCase):
     def test_every_page_is_a_work_page_with_the_permission_of_its_form(self):
         work = read("web/src/RetailStore.UI/Services/WorkPages.cs")
         screens = {s[0] for s in schema.SCREEN_LIST}
-        pages = "".join(read(f"web/src/RetailStore.UI/Pages/Office/{f}") for f in os.listdir(os.path.join(ROOT, "web/src/RetailStore.UI/Pages/Office")))
+        # plan 8E (docs/95): the lists of returns and manual entries moved to the document list page (Pages/Documents), which
+        # checks the form of each kind in DocListView; every page of Pages/Office (a form or a work page) checks its own form.
+        office = os.path.join(ROOT, "web/src/RetailStore.UI/Pages/Office")
+        pages = "".join(read(f"web/src/RetailStore.UI/Pages/Office/{f}") for f in os.listdir(office))
+        pages += read("web/src/RetailStore.UI/Pages/Documents/DocListPage.razor")
         for route, form in self.PAGES.items():
             with self.subTest(route):
                 self.assertIn(f'new("{route}", "{form}"', work)
                 self.assertIn(form, screens)
                 self.assertIn(f'@page "/{route}"', pages)
-        self.assertEqual(pages.count("OpenProblemAsync"), len(self.PAGES))
+        for f in os.listdir(office):
+            with self.subTest(f):
+                self.assertIn("OpenProblemAsync", read(f"web/src/RetailStore.UI/Pages/Office/{f}"))
+        self.assertIn("OpenProblemAsync", read("web/src/RetailStore.UI/Components/Erp/DocListView.razor"))
 
     def test_the_operations_of_the_api(self):
         api = read("web/src/RetailStore.Web/Api/OfficeApi.cs") + read("web/src/RetailStore.Web/Api/RepApi.cs")
