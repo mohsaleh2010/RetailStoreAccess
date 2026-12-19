@@ -8,12 +8,12 @@
 | 1 | ثبّت **Git** (git-scm.com). على Windows يلزم **Git for Windows**، لأن Claude Code يستعمل Git Bash |
 | 2 | ثبّت **Python 3.11 أو أحدث** (python.org). على Windows فعّل «Add python.exe to PATH» |
 | 3 | ثبّت **Claude Code CLI**:<br>• Windows (PowerShell): `irm https://claude.ai/install.ps1 \| iex`<br>• Mac وLinux: `curl -fsSL https://claude.ai/install.sh \| bash`<br>• أو عبر Node.js 18+: `npm install -g @anthropic-ai/claude-code` |
-| 4 | انسخ المستودع وانتقل إلى فرع العمل:<br>`git clone https://github.com/mohsaleh2010/RetailStoreAccess.git`<br>`cd RetailStoreAccess`<br>`git checkout claude/retail-store-management-access-enwx66` |
+| 4 | انسخ المستودع وانتقل إلى فرع العمل:<br>`git clone https://github.com/mohsaleh2010/RetailStoreAccess.git`<br>`cd RetailStoreAccess`<br>`git checkout claude/youthful-davinci-eqoa2g` |
 | 5 | **اختياري:** `pip install -r requirements-dev.txt` لاختبارات إضافية. بدونها تُتخطى بعض الاختبارات ولا تفشل |
 | 6 | **لنسخة الويب (الخطة 6، `docs/76`):** ثبّت **.NET 10 SDK** (dotnet.microsoft.com). بدونه يُتخطى اختبار بناء الويب ولا يفشل |
 | 7 | داخل المجلد اكتب `claude`، وسجّل الدخول بحسابك في أول مرة |
 
-**إذا كان لديك نسخة قديمة من المستودع:** `git fetch origin` ثم `git checkout claude/retail-store-management-access-enwx66` ثم `git pull`.
+**إذا كان لديك نسخة قديمة من المستودع:** `git fetch origin` ثم `git checkout claude/youthful-davinci-eqoa2g` ثم `git pull`.
 
 ## 2) ما يقرؤه Claude تلقائيًا
 | الملف | الغرض |
@@ -28,11 +28,12 @@
 1. اكتب في `claude`:
    > /run-tests
 
-   يجب أن تنتهي بـ `OK` (نحو 1220 اختبارًا، 7 دقائق تقريبًا). على Windows تُتخطى اختبارات LibreOffice غالبًا، وهذا طبيعي.
+   يجب أن تنتهي بـ `OK` (نحو 1730 اختبارًا، 5 إلى 7 دقائق تقريبًا). على Windows تُتخطى اختبارات LibreOffice غالبًا، وهذا طبيعي.
 2. ثم:
    > /continue
 
-   يقرأ Claude ملف الحالة ويخبرك أين توقّف العمل، ثم يبدأ الخطوة التالية.
+   يقرأ Claude ملف الحالة ويخبرك أين توقّف العمل، ثم يبدأ الخطوة التالية. (`/continue` يعمل في الطرفية على جهازك؛ في تطبيق Claude السحابي اكتب بدلًا منه «تابع الخطة ...» لأن التطبيق يرفضه هناك.)
+3. **اختبارات الويب** (مع .NET 10 SDK): `cd web` ثم `dotnet test RetailStore.slnx` (نحو 185 اختبارًا)، وتشغيل الموقع: `cd web/src/RetailStore.Web` ثم `dotnet run`.
 
 ## 4) العمل اليومي
 | تريد | اكتب |
