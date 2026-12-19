@@ -195,7 +195,7 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
 
     /// <summary>modPriceLists.CustomerPrice: the customer's list (the item of the unit, else the piece item x the factor),
     /// else the usual price less the discount of the list.</summary>
-    private static async Task<decimal> CustomerPriceAsync(RetailDbContext db, int customerId, Products p, int? unitId, decimal usual)
+    internal static async Task<decimal> CustomerPriceAsync(RetailDbContext db, int customerId, Products p, int? unitId, decimal usual)
     {
         var (listId, discount) = await CustomerListAsync(db, customerId);
         if (listId == 0)
@@ -289,12 +289,14 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
     private static readonly string[] OpenOrderStates = ["APPROVED", "PREPARING", "PARTIAL"];
 
     /// <summary>modSalesOrders.ReservedQty: what the open orders still need of the product in the warehouse
-    /// (ordered less delivered by posted delivery notes, qrySalesOrderLineStatus).</summary>
-    public static async Task<decimal> ReservedQtyAsync(RetailDbContext db, int productId, int warehouseId)
+    /// (ordered less delivered by posted delivery notes, qrySalesOrderLineStatus), except one order (the order a delivery
+    /// note delivers: its own reservation is free for it).</summary>
+    public static async Task<decimal> ReservedQtyAsync(RetailDbContext db, int productId, int warehouseId, int exceptOrder = 0)
     {
         var lines = await (from l in db.SalesOrderLines
                            join o in db.SalesOrders on l.SalesOrderID equals o.SalesOrderID
-                           where l.ProductID == productId && o.WarehouseID == warehouseId && OpenOrderStates.Contains(o.Status)
+                           where l.ProductID == productId && o.WarehouseID == warehouseId && OpenOrderStates.Contains(o.Status) &&
+                                 o.SalesOrderID != exceptOrder
                            select new { l.SalesOrderLineID, l.Quantity }).ToListAsync();
         if (lines.Count == 0)
         {
@@ -312,14 +314,15 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
     /// <summary>modSales.CheckStockAvailable for a sale: Refused, NeedsConfirmation (the user may approve: the question),
     /// or Saved ("" = enough stock, else the list approved by the settings).</summary>
     internal async Task<(SaveStatus Status, string Message, string ShortList)> CheckStockAsync(
-        RetailDbContext db, Settings settings, int employeeId, List<(Products P, decimal Pieces)> needs, int warehouseId, string operation)
+        RetailDbContext db, Settings settings, int employeeId, List<(Products P, decimal Pieces)> needs, int warehouseId, string operation,
+        int exceptOrder = 0)
     {
         string shortList = "";
         foreach (var g in needs.GroupBy(n => n.P.ProductID))
         {
             var p = g.First().P;
             decimal need = p.TrackStock ? g.Sum(x => x.Pieces) : 0;   // made to order: no stock limit
-            decimal reserved = await ReservedQtyAsync(db, p.ProductID, warehouseId);
+            decimal reserved = await ReservedQtyAsync(db, p.ProductID, warehouseId, exceptOrder);
             decimal available = await AvailableQtyAsync(db, p.ProductID, warehouseId) - reserved;
             if (need > available)
             {
@@ -650,7 +653,7 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
     /// track stock). QuantityAfter = the total of every warehouse.</summary>
     public static async Task ApplyStockMovementAsync(RetailDbContext db, ActingUser user, int productId, decimal qty, int typeId,
                                                      decimal unitCost, string refType, int refId, string refNumber, int warehouseId,
-                                                     bool recalcAverage = false, DateTime? when = null)
+                                                     bool recalcAverage = false, DateTime? when = null, string? notes = null)
     {
         var p = await db.Products.FirstAsync(x => x.ProductID == productId);
         if (!p.TrackStock)
@@ -668,7 +671,7 @@ public sealed class SalesService(IDbContextFactory<RetailDbContext> factory, Per
         {
             TransactionDate = when ?? DateTime.Now, ProductID = productId, TransactionTypeID = typeId, Quantity = qty, UnitCost = unitCost,
             QuantityAfter = newQty, ReferenceType = refType, ReferenceID = refId > 0 ? refId : null,
-            ReferenceNumber = Clip(refNumber, 20), EmployeeID = user.EmployeeID, WarehouseID = warehouseId,
+            ReferenceNumber = Clip(refNumber, 20), EmployeeID = user.EmployeeID, WarehouseID = warehouseId, Notes = Clip(notes, 255),
         });
         await db.SaveChangesAsync();
     }

@@ -39,6 +39,9 @@ public sealed class DocumentRecordService(IDbContextFactory<RetailDbContext> fac
         "BANK_TX" => "bank-transactions/" + sourceId,
         "STOCK_TRANSFER" or "STOCK_RECEIVE" => "transfers/" + sourceId,
         "MANUAL" => "manual-entries/" + sourceId,
+        "STOCK_COUNT" => "stock-counts/" + sourceId,
+        "STOCK_ISSUE" or "STOCK_RECEIPT" => "stock-documents/" + sourceId,
+        "DELIVERY_NOTE" or "RECEIPT_NOTE" => "stock-notes/" + sourceId,
         _ => null,
     };
 
@@ -70,13 +73,21 @@ public sealed class DocumentRecordService(IDbContextFactory<RetailDbContext> fac
             DocumentKinds.Journal => await JournalAsync(db, id, english),
             DocumentKinds.ManualEntries => await ManualAsync(db, id, english),
             DocumentKinds.CashClosings => await ClosingAsync(db, id, english),
+            DocumentKinds.StockCounts => await StockCountAsync(db, id, english),
+            DocumentKinds.StockDocs => await StockDocAsync(db, id, english),
+            DocumentKinds.StockNotes => await StockNoteAsync(db, id, english),
             _ => null,
         };
         if (r is null)
         {
             return null;
         }
-        string? source = DocumentKinds.Of(kind == DocumentKinds.CashTransfers ? DocumentKinds.CashVouchers : kind).JournalSource;
+        string? source = kind switch
+        {
+            DocumentKinds.StockDocs => r.KindCode == "ISSUE" ? "STOCK_ISSUE" : "STOCK_RECEIPT",       // two journal sources each
+            DocumentKinds.StockNotes => r.KindCode == "DELIVERY" ? "DELIVERY_NOTE" : "RECEIPT_NOTE",
+            _ => DocumentKinds.Of(kind == DocumentKinds.CashTransfers ? DocumentKinds.CashVouchers : kind).JournalSource,
+        };
         if (source is not null && r.EntryId is null)
         {
             r = r with
@@ -199,7 +210,7 @@ public sealed class DocumentRecordService(IDbContextFactory<RetailDbContext> fac
         related.AddRange((await db.PurchaseReturns.AsNoTracking().Where(x => x.PurchaseInvoiceID == id).ToListAsync())
             .Select(x => new RelatedDoc("مرتجع مشتريات", x.PurchaseReturnID, x.ReturnNumber, x.ReturnDate, x.TotalAmount, null, "purchase-returns/" + x.PurchaseReturnID)));
         related.AddRange((await db.StockNotes.AsNoTracking().Where(x => x.PurchaseInvoiceID == id).ToListAsync())
-            .Select(x => new RelatedDoc("إذن استلام", x.StockNoteID, x.NoteNumber, x.NoteDate, null, x.Status, null)));
+            .Select(x => new RelatedDoc("إذن استلام", x.StockNoteID, x.NoteNumber, x.NoteDate, null, x.Status, "stock-notes/" + x.StockNoteID)));
         var totals = new List<DocTotal>
         {
             new("الإجمالي قبل الخصم", h.SubTotal), new("الخصم", h.Discount), new("قبل الضريبة", h.TaxableAmount), new("ضريبة القيمة المضافة", h.Tax),
@@ -560,6 +571,148 @@ public sealed class DocumentRecordService(IDbContextFactory<RetailDbContext> fac
             new DocLineTable(cols, rows, lines.Select(l => (string?)("products/" + l.ProductID)).ToList()),
             [new("عدد الأصناف", lines.Count), new("إجمالي الكمية", lines.Sum(l => l.Quantity)), new("القيمة", lines.Sum(l => l.Quantity * l.UnitCost), true)],
             [], null, h.FromWarehouseID, h.ToWarehouseID, null, null, h.Notes, null);
+    }
+
+    // ------------------------------------------------------------------ the stock documents of 8F-2 (docs/97)
+
+    private static string Q(decimal v) => v.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static async Task<DocRecord?> StockCountAsync(RetailDbContext db, int id, bool en)
+    {
+        var h = await db.StockCounts.AsNoTracking().FirstOrDefaultAsync(x => x.StockCountID == id);
+        if (h is null)
+        {
+            return null;
+        }
+        var lines = await (from d in db.StockCountDetails.AsNoTracking()
+                           join p in db.Products on d.ProductID equals p.ProductID
+                           where d.StockCountID == id
+                           select new { d, p.ProductCode, p.ProductName, p.ProductNameEn }).ToListAsync();
+        lines = lines.OrderBy(l => N(l.ProductName, l.ProductNameEn, en), StringComparer.Ordinal).ToList();
+        var cols = new ListColumn[]
+        {
+            new("product", "الصنف"), new("system", "الكمية المسجلة", ColumnKind.Quantity), new("actual", "الكمية الفعلية", ColumnKind.Quantity),
+            new("diff", "الفرق", ColumnKind.Quantity), new("cost", "التكلفة", ColumnKind.Money, Sensitive: true),
+            new("value", "قيمة الفرق", ColumnKind.Money, Sensitive: true),
+        };
+        var rows = lines.Select(l => (IReadOnlyList<object?>)[N(l.ProductName, l.ProductNameEn, en) + " (" + l.ProductCode + ")", l.d.SystemQuantity,
+                                                              l.d.ActualQuantity, l.d.Difference, l.d.UnitCost, l.d.DifferenceValue]).ToList();
+        var g = h.CategoryID is { } cat ? await db.Categories.AsNoTracking().FirstOrDefaultAsync(x => x.CategoryID == cat) : null;
+        var facts = new List<DocFact>
+        {
+            new("المخزن", (await PlaceAsync(db, h.WarehouseID, null, en)).Name ?? ""),
+            g is null ? new("التصنيف", "كل الأصناف", Translate: true) : new("التصنيف", N(g.CategoryName, g.CategoryNameEn, en)),
+            new("الحالة", DocumentKinds.StatusName(DocumentKinds.StockCounts, h.Status), Translate: true),
+            new("الأصناف المعدودة", lines.Count(l => l.d.ActualQuantity is not null) + " / " + lines.Count, true),
+        };
+        if (h.PostedAt is { } at)
+        {
+            facts.Add(new("رُحّل في", at.ToString("yyyy-MM-dd HH:mm"), true));
+        }
+        facts.Add(new("المستخدم", await EmployeeAsync(db, h.EmployeeID)));
+        decimal shortage = -lines.Where(l => l.d.DifferenceValue < 0).Sum(l => l.d.DifferenceValue);
+        decimal overage = lines.Where(l => l.d.DifferenceValue > 0).Sum(l => l.d.DifferenceValue);
+        return new DocRecord(DocumentKinds.StockCounts, id, h.CountNumber, h.CountDate, "", null, "", null, h.Status, null, facts,
+            new DocLineTable(cols, rows, lines.Select(l => (string?)("products/" + l.d.ProductID)).ToList()),
+            [new("العجز", shortage, true), new("الزيادة", overage, true), new("الصافي", overage - shortage, true)],
+            [], null, h.WarehouseID, null, null, null, h.Notes, null);
+    }
+
+    private static async Task<DocRecord?> StockDocAsync(RetailDbContext db, int id, bool en)
+    {
+        var h = await db.StockDocuments.AsNoTracking().FirstOrDefaultAsync(x => x.StockDocumentID == id);
+        if (h is null)
+        {
+            return null;
+        }
+        var party = await db.StockParties.AsNoTracking().FirstOrDefaultAsync(x => x.StockPartyID == h.StockPartyID);
+        var lines = await db.StockDocumentLines.AsNoTracking().Where(l => l.StockDocumentID == id).OrderBy(l => l.StockDocumentLineID).ToListAsync();
+        var products = await ProductsAsync(db, lines.Select(l => l.ProductID), en);
+        var units = await UnitsAsync(db, en);
+        var rows = new List<IReadOnlyList<object?>>();
+        foreach (var l in lines)
+        {
+            var p = products.TryGetValue(l.ProductID, out var x) ? x : ("", "");
+            rows.Add([p.Item2 + " (" + p.Item1 + ")", await ProductUnitAsync(db, units, l.ProductID, null), l.Quantity, l.UnitCost, l.Quantity * l.UnitCost]);
+        }
+        var cols = new ListColumn[]
+        {
+            new("product", "الصنف"), new("unit", "الوحدة"), new("qty", "الكمية", ColumnKind.Quantity),
+            new("cost", "التكلفة", ColumnKind.Money, Sensitive: true), new("value", "القيمة", ColumnKind.Money, Sensitive: true),
+        };
+        var facts = new List<DocFact>
+        {
+            new("النوع", DocumentKinds.KindName(DocumentKinds.StockDocs, h.DocType), Translate: true),
+            new("المخزن", (await PlaceAsync(db, h.WarehouseID, null, en)).Name ?? ""),
+            new("الحالة", DocumentKinds.StatusName(DocumentKinds.StockDocs, h.Status), Translate: true),
+            new("المستخدم", await EmployeeAsync(db, h.EmployeeID)),
+        };
+        return new DocRecord(DocumentKinds.StockDocs, id, h.DocNumber, h.DocDate, party is null ? "" : N(party.PartyName, party.PartyNameEn, en), null,
+            h.DocType, null, h.Status, null, facts, new DocLineTable(cols, rows, lines.Select(l => (string?)("products/" + l.ProductID)).ToList()),
+            [new("عدد الأصناف", lines.Count), new("إجمالي الكمية", lines.Sum(l => l.Quantity)), new("القيمة", lines.Sum(l => l.Quantity * l.UnitCost), true)],
+            [], null, h.WarehouseID, null, null, null, h.Notes, h.StockPartyID);
+    }
+
+    private static async Task<DocRecord?> StockNoteAsync(RetailDbContext db, int id, bool en)
+    {
+        var h = await db.StockNotes.AsNoTracking().FirstOrDefaultAsync(x => x.StockNoteID == id);
+        if (h is null)
+        {
+            return null;
+        }
+        string party = "";
+        string? partyHref = null;
+        if (h.CustomerID is { } cid && await db.Customers.AsNoTracking().FirstOrDefaultAsync(x => x.CustomerID == cid) is { } c)
+        {
+            (party, partyHref) = (N(c.CustomerName, c.CustomerNameEn, en), "customers/" + cid);
+        }
+        else if (h.SupplierID is { } sid && await db.Suppliers.AsNoTracking().FirstOrDefaultAsync(x => x.SupplierID == sid) is { } s)
+        {
+            (party, partyHref) = (N(s.SupplierName, s.SupplierNameEn, en), "suppliers/" + sid);
+        }
+        var lines = await db.StockNoteLines.AsNoTracking().Where(l => l.StockNoteID == id).OrderBy(l => l.StockNoteLineID).ToListAsync();
+        var products = await ProductsAsync(db, lines.Select(l => l.ProductID), en);
+        var units = await UnitsAsync(db, en);
+        var rows = new List<IReadOnlyList<object?>>();
+        foreach (var l in lines)
+        {
+            var p = products.TryGetValue(l.ProductID, out var x) ? x : ("", "");
+            rows.Add([p.Item2 + " (" + p.Item1 + ")", await ProductUnitAsync(db, units, l.ProductID, null), l.Quantity, l.UnitPrice,
+                      l.Quantity * l.UnitPrice, l.UnitCost]);
+        }
+        var cols = new ListColumn[]
+        {
+            new("product", "الصنف"), new("unit", "الوحدة"), new("qty", "الكمية", ColumnKind.Quantity), new("price", "السعر", ColumnKind.Money),
+            new("total", "الإجمالي", ColumnKind.Money), new("cost", "التكلفة", ColumnKind.Money, Sensitive: true),
+        };
+        var facts = new List<DocFact>
+        {
+            new("النوع", DocumentKinds.KindName(DocumentKinds.StockNotes, h.NoteType), Translate: true),
+            new("المخزن", (await PlaceAsync(db, h.WarehouseID, null, en)).Name ?? ""),
+            new("الحالة", DocumentKinds.StatusName(DocumentKinds.StockNotes, h.Status), Translate: true),
+            new("المستخدم", await EmployeeAsync(db, h.EmployeeID)),
+        };
+        var related = new List<RelatedDoc>();
+        if (h.SalesOrderID is { } so && await db.SalesOrders.AsNoTracking().FirstOrDefaultAsync(x => x.SalesOrderID == so) is { } o)
+        {
+            related.Add(new RelatedDoc("طلبية عميل", so, o.OrderNumber, o.OrderDate, null, null, null));
+        }
+        if (h.PurchaseOrderID is { } po && await db.PurchaseOrders.AsNoTracking().FirstOrDefaultAsync(x => x.PurchaseOrderID == po) is { } pord)
+        {
+            related.Add(new RelatedDoc("أمر شراء", po, pord.OrderNumber, pord.OrderDate, null, null, null));
+        }
+        if (h.SalesInvoiceID is { } si && await db.SalesInvoices.AsNoTracking().FirstOrDefaultAsync(x => x.SalesInvoiceID == si) is { } inv)
+        {
+            related.Add(new RelatedDoc("فاتورة مبيعات", si, inv.InvoiceNumber, inv.InvoiceDate, inv.TotalAmount, null, "sales/" + si));
+        }
+        if (h.PurchaseInvoiceID is { } pi && await db.PurchaseInvoices.AsNoTracking().FirstOrDefaultAsync(x => x.PurchaseInvoiceID == pi) is { } pinv)
+        {
+            related.Add(new RelatedDoc("فاتورة مشتريات", pi, pinv.InvoiceNumber, pinv.InvoiceDate, pinv.TotalAmount, null, "purchases/" + pi));
+        }
+        return new DocRecord(DocumentKinds.StockNotes, id, h.NoteNumber, h.NoteDate, party, partyHref, h.NoteType, null, h.Status, null, facts,
+            new DocLineTable(cols, rows, lines.Select(l => (string?)("products/" + l.ProductID)).ToList()),
+            [new("عدد الأصناف", lines.Count), new("إجمالي الكمية", lines.Sum(l => l.Quantity)), new("الإجمالي", lines.Sum(l => l.Quantity * l.UnitPrice))],
+            related, null, h.WarehouseID, null, null, null, h.Notes, h.CustomerID ?? h.SupplierID);
     }
 
     // ------------------------------------------------------------------ the journal

@@ -1,0 +1,332 @@
+@page "/stock-documents/new"
+@page "/stock-documents/{Id:int}/edit"
+@page "/stock-notes/new"
+@page "/stock-notes/{Id:int}/edit"
+@attribute [Authorize]
+@using System.Text.Json
+@inject StockDocsService StockDocs
+@inject StockService Stock
+@inject PurchaseService Purchases
+@inject PermissionService Permissions
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* A stock issue / receipt voucher of a stock party (frmStockDocument, modStockDocs, docs/59) or a delivery / receipt note of a
+   customer or supplier (frmStockNote, modStockNotes, docs/61) on the form pattern of docs/89 4.4 (docs/97): new = the type,
+   warehouse, party and notes, then the lines; edit = the notes and the lines of a draft (the head stays, as in Access). A receipt
+   keeps its typed cost (0 = the average cost, else the purchase price), a note its price (0 = the price of the party); costs
+   and purchase prices are shown only with VIEW_COST (docs/92). Posted, unposted and deleted from the record page. *@
+
+@if (denied.Length > 0)
+{
+    <PageTitle>@L.T(Title)</PageTitle>
+    <section class="screen"><MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert></section>
+}
+else if (ready)
+{
+    <ErpFormPage @ref="page" Title="@Title" Subtitle="@Subtitle" Cancel="@(Id is { } i ? $"{Kind}/{i}" : Kind)" OnSave="Save"
+                 SaveText="@ErpTexts.SaveDraft" CanSaveNew="@(Id is null)" DraftKind="@(Id is null ? (Voucher ? "STOCK_DOC" : "STOCK_NOTE") : "")"
+                 DraftContent="DraftText" Restore="RestoreDraft">
+        <ChildContent>
+            <section class="rs-form-section" aria-labelledby="sv-head">
+                <h2 id="sv-head">@L.T("البيانات")</h2>
+                <div class="rs-form-grid">
+                    @if (Id is null)
+                    {
+                        <MudSelect T="string" Value="type" ValueChanged="TypeChanged" Label="@L.T("النوع")" Variant="Variant.Outlined" Margin="Margin.Dense">
+                            @foreach (var (typeCode, caption) in Types)
+                            {
+                                <MudSelectItem Value="@typeCode">@L.T(caption)</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudSelect T="int" Value="warehouseId" ValueChanged="WarehouseChanged" Label="@L.T("المخزن")" Variant="Variant.Outlined" Margin="Margin.Dense">
+                            @foreach (var w in warehouses)
+                            {
+                                <MudSelectItem Value="@w.Id">@w.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudSelect T="int" Value="partyId" ValueChanged="v => { partyId = v; Changed(); }" Label="@L.T(PartyCaption)"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense">
+                            <MudSelectItem Value="0">@L.T("اختر")</MudSelectItem>
+                            @foreach (var p in parties)
+                            {
+                                <MudSelectItem Value="@p.Id">@p.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    }
+                    else
+                    {
+                        <MudTextField T="string" Value="@L.T(TypeCaption)" Label="@L.T("النوع")" ReadOnly="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                        <MudTextField T="string" Value="@warehouseName" Label="@L.T("المخزن")" ReadOnly="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                        <MudTextField T="string" Value="@partyName" Label="@L.T(PartyCaption)" ReadOnly="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    }
+                    <MudTextField T="string" Value="notes" ValueChanged="v => { notes = v; Changed(); }" Label="@L.T("ملاحظات")" MaxLength="255"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-span-2" />
+                </div>
+            </section>
+            <section class="rs-form-section" aria-labelledby="sv-lines">
+                <h2 id="sv-lines">@L.T("الأصناف")</h2>
+                <form class="pos-scan" @onsubmit="Find" @onsubmit:preventDefault>
+                    <input type="search" class="search" placeholder="@L.T("ابحث عن صنف أو اكتب الباركود")"
+                           aria-label="@L.T("ابحث عن صنف أو اكتب الباركود")" @bind="scanText" @bind:event="oninput" />
+                    <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("إضافة")</MudButton>
+                </form>
+                @if (choices.Count > 0)
+                {
+                    <ul class="pos-choices">
+                        @foreach (var p in choices)
+                        {
+                            <li><MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="() => Add(p)">@p.ProductName (@p.ProductCode) - @WorkPages.Qty(p.Available)</MudButton></li>
+                        }
+                    </ul>
+                }
+                <MudSimpleTable Hover="true" Dense="true" Class="list pos-lines">
+                    <thead>
+                        <tr>
+                            <th>@L.T("الصنف")</th>
+                            <th>@L.T("الكمية")</th>
+                            @if (ShowPrice)
+                            {
+                                <th>@L.T(PriceCaption)</th>
+                            }
+                            <th>@L.T("المتوفر")</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < lines.Count; i++)
+                        {
+                            var line = lines[i];
+                            int index = i;
+                            <tr class="@(Outgoing && line.Quantity > line.Available ? "low" : "")">
+                                <td data-label="@L.T("الصنف")">@line.Name</td>
+                                <td data-label="@L.T("الكمية")">
+                                    <input type="number" step="any" min="0" aria-label="@L.T("الكمية")" @bind="line.Quantity" @bind:after="Changed" />
+                                </td>
+                                @if (ShowPrice)
+                                {
+                                    <td data-label="@L.T(PriceCaption)">
+                                        <input type="number" step="any" min="0" aria-label="@L.T(PriceCaption)" @bind="line.Price" @bind:after="Changed" />
+                                    </td>
+                                }
+                                <td data-label="@L.T("المتوفر")" class="num">@WorkPages.Qty(line.Available)</td>
+                                <td>
+                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" aria-label="@L.T("حذف")"
+                                                   OnClick="() => { lines.RemoveAt(index); Changed(); }" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+                @if (lines.Count == 0)
+                {
+                    <p class="empty">@L.T("لا توجد أصناف")</p>
+                }
+                <p class="hint">@L.T("الكميات بالوحدة الصغرى للصنف")</p>
+                @if (ShowPrice)
+                {
+                    <p class="hint">@L.T(PriceHint)</p>
+                }
+            </section>
+        </ChildContent>
+        <Totals>
+            <span>@L.T("الكمية")</span> <strong class="num">@WorkPages.Qty(lines.Sum(l => l.Quantity))</strong>
+            <span>(@lines.Count)</span>
+        </Totals>
+    </ErpFormPage>
+}
+
+@code {
+    private sealed class Line
+    {
+        public int ProductID { get; set; }
+        public string Name { get; set; } = "";
+        public decimal Quantity { get; set; } = 1;
+        public decimal Price { get; set; }
+        public decimal Available { get; set; }
+        public int? OrderLineID { get; set; }
+    }
+
+    private sealed record Draft(string Type, int Warehouse, int Party, string Notes, List<Line> Lines);
+
+    [Parameter] public int? Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private ClaimsPrincipal? user;
+    private ErpFormPage? page;
+    private bool ready, canCost;
+    private string denied = "", notes = "", scanText = "", type = "", number = "", warehouseName = "", partyName = "";
+    private int warehouseId, partyId;
+    private List<Line> lines = [];
+    private List<PurchaseProduct> choices = [];
+    private List<(int Id, string Name)> warehouses = [], parties = [];
+
+    private string Kind => Nav.ToBaseRelativePath(Nav.Uri).Split('/', '?', '#')[0];
+    private bool Voucher => Kind == DocumentKinds.StockDocs;
+    private int EmployeeId => UserInfo.EmployeeId(user);
+    private string Title => Id is null ? (Voucher ? DocTexts.NewVoucher : DocTexts.NewNote) : (Voucher ? DocTexts.EditTheVoucher : DocTexts.EditTheNote);
+    private string Subtitle => Id is null ? (Voucher ? DocTexts.IssueToOrReceiveFromAStockParty : DocTexts.DeliverToACustomerOrReceiveFromASupplier) : number;
+    private (string Code, string Caption)[] Types => Voucher
+        ? [("ISSUE", DocTexts.StockIssue), ("RECEIPT", DocTexts.StockReceipt)]
+        : [("DELIVERY", DocTexts.DeliveryToACustomer), ("RECEIPT", DocTexts.ReceiptFromASupplier)];
+    private string TypeCaption => Types.FirstOrDefault(t => t.Code == type).Caption ?? "";
+    private string PartyCaption => Voucher ? DocTexts.Party : type == "RECEIPT" ? DocTexts.Supplier : DocTexts.Customer;
+    // an issue voucher goes out at the average cost; a receipt (voucher or note) has a cost or purchase price, shown with VIEW_COST
+    private bool ShowPrice => Voucher ? type == "RECEIPT" && canCost : type == "DELIVERY" || canCost;
+    private bool Outgoing => type is "ISSUE" or "DELIVERY";
+    private string PriceCaption => Voucher ? DocTexts.UnitCost : DocTexts.UnitPrice;
+    private string PriceHint => Voucher ? DocTexts.ZeroCostIsTheAverageCost : DocTexts.ZeroPriceIsThePriceOfTheParty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        string form = Voucher ? StockDocsService.DocumentForm : StockDocsService.NoteForm;
+        denied = await Permissions.OpenProblemAsync(EmployeeId, form);
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        var scope = await Permissions.ScopeAsync(EmployeeId);      // docs/92
+        canCost = scope.Cost;
+        if (Id is { } id)
+        {
+            var v = await StockDocs.VoucherAsync(Voucher ? "doc" : "note", id, L.English);
+            if (v is null || !scope.Sees(v.WarehouseID))
+            {
+                denied = DocTexts.DocumentNotFound;
+                return;
+            }
+            if (v.Status != "DRAFT")
+            {
+                denied = DocTexts.OnlyADraftIsEdited;
+                return;
+            }
+            (number, type, warehouseId, warehouseName, partyId, partyName, notes) = (v.Number, v.Type, v.WarehouseID, v.Warehouse, v.PartyID, v.Party, v.Notes ?? "");
+            lines = v.Lines.Select(l => new Line { ProductID = l.ProductID, Name = l.ProductName, Quantity = l.Quantity, Price = ShownPrice(l.Price),
+                                                   Available = l.Available, OrderLineID = l.OrderLineID }).ToList();
+        }
+        else
+        {
+            type = Types[0].Code;
+            (warehouses, warehouseId) = await Stock.WarehousesAsync(EmployeeId, L.English, scope.Warehouse);
+            await LoadPartiesAsync();
+        }
+        ready = true;
+    }
+
+    // a price the user may not see is sent as 0 = kept (an edit) or the default (a new line); the service keeps a typed price
+    private decimal ShownPrice(decimal price) => ShowPrice ? price : 0;
+
+    private async Task LoadPartiesAsync()
+    {
+        parties = await StockDocs.PartiesAsync(Voucher ? "doc" : "note", type, L.English);
+        if (parties.All(p => p.Id != partyId))
+        {
+            partyId = 0;
+        }
+    }
+
+    private void Changed() => page?.MarkDirty();
+
+    private async Task TypeChanged(string value)
+    {
+        type = value;
+        await LoadPartiesAsync();
+        foreach (var l in lines)
+        {
+            l.Price = 0;
+        }
+        Changed();
+    }
+
+    private async Task WarehouseChanged(int id)
+    {
+        warehouseId = id;
+        foreach (var l in lines)
+        {
+            var found = await Purchases.FindProductsAsync(EmployeeId, l.Name, L.English, warehouseId);
+            l.Available = found.FirstOrDefault(p => p.ProductID == l.ProductID)?.Available ?? 0;
+        }
+        Changed();
+    }
+
+    private async Task Find()
+    {
+        choices = await Purchases.FindProductsAsync(EmployeeId, scanText, L.English, warehouseId);
+        if (choices.Count == 0)
+        {
+            Notify.Show(WorkPages.NoProduct, "warning");
+        }
+        else if (choices.Count == 1)
+        {
+            await Add(choices[0]);
+        }
+    }
+
+    private async Task Add(PurchaseProduct p)
+    {
+        choices = [];
+        scanText = "";
+        var same = lines.FirstOrDefault(l => l.ProductID == p.ProductID && l.OrderLineID is null);
+        if (same is not null)
+        {
+            same.Quantity += 1;
+        }
+        else
+        {
+            decimal price = 0;
+            if (ShowPrice && (!Voucher && partyId > 0 || Voucher))
+            {
+                price = Voucher ? p.Cost : await StockDocs.NoteLinePriceAsync(type, partyId, p.ProductID);
+            }
+            lines.Add(new Line { ProductID = p.ProductID, Name = p.ProductName, Price = price, Available = p.Available });
+        }
+        Changed();
+    }
+
+    private string DraftText() => JsonSerializer.Serialize(new Draft(type, warehouseId, partyId, notes, lines));
+
+    private async Task RestoreDraft(string content)
+    {
+        if (JsonSerializer.Deserialize<Draft>(content) is { } d)
+        {
+            (type, warehouseId, notes, lines) = (d.Type ?? type, d.Warehouse, d.Notes ?? "", d.Lines ?? []);
+            await LoadPartiesAsync();
+            partyId = parties.Any(p => p.Id == d.Party) ? d.Party : 0;
+        }
+        StateHasChanged();
+    }
+
+    private async Task<bool> Save(FormSave how)
+    {
+        var input = lines.Select(l => new StockLineInput(l.ProductID, l.Quantity, ShownPrice(l.Price), l.OrderLineID)).ToList();
+        var acting = UserInfo.Acting(user);
+        StockResult r;
+        if (Id is { } id)
+        {
+            r = Voucher ? await StockDocs.SaveDocumentAsync(acting, id, notes, input) : await StockDocs.SaveNoteAsync(acting, id, notes, input);
+        }
+        else
+        {
+            var req = new StockVoucherRequest(type, warehouseId, partyId, notes, input);
+            r = Voucher ? await StockDocs.CreateDocumentAsync(acting, req) : await StockDocs.CreateNoteAsync(acting, req);
+        }
+        if (r.Status != SaveStatus.Saved)
+        {
+            Notify.Error(r.Message);
+            return false;
+        }
+        Notify.Success((Voucher ? DocTexts.VoucherSaved : DocTexts.NoteSaved) + (r.Number.Length > 0 ? r.Number : number));
+        page?.MarkClean();
+        if (how == FormSave.SaveNew && Id is null)
+        {
+            lines = [];
+            notes = "";
+        }
+        else
+        {
+            Nav.NavigateTo($"{Kind}/{(r.Id > 0 ? r.Id : Id)}");
+        }
+        return true;
+    }
+}

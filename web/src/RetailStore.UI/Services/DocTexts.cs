@@ -113,4 +113,47 @@ public static class DocTexts
     public const string Unpost = "إلغاء الترحيل";
     public const string UnpostThisTransferAndMakeItADraftAgain = "هل تريد إلغاء ترحيل هذا التحويل وإعادته مسودة؟";
     public const string Warehouse = "المخزن";
+
+    // the stock documents of 8F-2 (docs/97): the questions of StockDocAction / StockNoteAction / CancelCountScreen
+    public const string Post = "ترحيل";
+    public const string PostTheVoucher = "ترحيل السند؟ يتحرك المخزون ويُنشأ القيد.";
+    public const string UnpostTheVoucher = "إلغاء ترحيل السند وإعادة المخزون كما كان؟";
+    public const string DeleteTheVoucherDraft = "حذف مسودة السند؟";
+    public const string PostTheNote = "ترحيل الإذن؟ يتحرك المخزون ويُنشأ القيد.";
+    public const string UnpostTheNote = "إلغاء ترحيل الإذن وإعادة المخزون كما كان؟";
+    public const string DeleteTheNoteDraft = "حذف مسودة الإذن؟";
+    public const string CountItems = "العدّ";
+    public const string CancelTheCount = "إلغاء الجرد";
+    public const string CancelTheCountQuestion = "إلغاء الجرد الحالي؟ لن تتغير أي كمية في المخزون.";
+    public const string NewCount = "جرد جديد";
+    public const string NewVoucher = "سند جديد";
+    public const string NewNote = "إذن جديد";
+    public const string Party = "الجهة";
+    public const string UnitCost = "تكلفة الوحدة";
+    public const string UnitPrice = "سعر الوحدة";
+    public const string StockIssue = "صرف";
+    public const string StockReceipt = "استلام";
+    public const string DeliveryToACustomer = "تسليم لعميل";
+    public const string ReceiptFromASupplier = "استلام من مورد";
+    public const string EditTheVoucher = "تعديل السند";
+    public const string EditTheNote = "تعديل الإذن";
+    public const string IssueToOrReceiveFromAStockParty = "صرف أصناف لجهة أو استلامها منها";
+    public const string DeliverToACustomerOrReceiveFromASupplier = "تسليم أصناف لعميل أو استلامها من مورد قبل الفاتورة";
+    public const string ZeroCostIsTheAverageCost = "التكلفة 0 = متوسط التكلفة، وإلا سعر الشراء";
+    public const string ZeroPriceIsThePriceOfTheParty = "السعر 0 = سعر العميل أو المورد";
+    public const string DocumentNotFound = "المستند غير موجود.";
+    public const string OnlyADraftIsEdited = "تُعدَّل المسودة فقط.";
+    public const string VoucherSaved = "تم حفظ السند ";
+    public const string NoteSaved = "تم حفظ الإذن ";
+    public const string TypeANumber = "اكتب رقمًا.";
+    public const string StartANewCount = "بدء جرد جديد";
+    public const string ForAllActiveProducts = "لكل المنتجات النشطة";
+    public const string ForTheCategory = "لتصنيف";
+    public const string CountPreferablyWhileTheStoreIsClosed = "يُفضَّل الجرد والمحل مغلق أو بعد آخر فاتورة، ثم الترحيل مباشرة.";
+    public const string PostingTheCountTurnsTheDifferences = "ترحيل الجرد يحوّل الفروقات إلى حركات تسوية في المخزون ولا يمكن التراجع عنه.";
+    public const string TheDifferencesAreOnTheCurrentQuantities = "تُحسب الفروقات على الكميات الحالية لحظة الترحيل.";
+    public const string ItemsNotCounted = "الأصناف التي لم تُعدّ";
+    public const string StayAsTheyAre = "تبقى كما هي؛ لتصفير صنف غير موجود اكتب 0 في كميته الفعلية.";
+    public const string DoYouWantToPost = "هل تريد الترحيل؟";
+    public const string MoveRecorded = "تم تسجيل الحركة ";
 }

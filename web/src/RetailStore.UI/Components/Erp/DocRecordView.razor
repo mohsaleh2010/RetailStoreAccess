@@ -4,6 +4,7 @@
 @inject StockService Stock
 @inject TreasuryService Treasury
 @inject ManualEntryService Manual
+@inject StockDocsService StockDocs
 @inject PermissionService Permissions
 @inject ReportService Reports
 @inject ListState State
@@ -154,7 +155,7 @@ else
                             <dl class="totals">
                                 @foreach (var t in doc.Totals)
                                 {
-                                    if (Kind == DocumentKinds.Transfers && t.Grand && !canCost)
+                                    if (Kind is DocumentKinds.Transfers or DocumentKinds.StockCounts or DocumentKinds.StockDocs && t.Grand && !canCost)
                                     {
                                         continue;
                                     }
@@ -282,7 +283,8 @@ else
         canCost = scope.Cost;
         foreach (var f in new[] { "frmJournal", "frmCustomers", "frmSuppliers", "frmProducts", "frmLedger", "frmSalesInvoice", "frmPurchaseView",
                                   "frmPurchaseReturn", "frmSupplierPayment", "frmCustomerPayment", "frmSalesReturn", "frmCashVoucher", "frmBankTx",
-                                  "frmStockTransfer", "frmManualEntry", "frmPurchaseInvoice", "frmCashClosing" })
+                                  "frmStockTransfer", "frmManualEntry", "frmPurchaseInvoice", "frmCashClosing", "frmStockCount",
+                                  "frmStockDocument", "frmStockNote" })
         {
             forms[f] = (await Permissions.OpenProblemAsync(employee, f)).Length == 0;
         }
@@ -314,7 +316,8 @@ else
             "sales-returns" => "frmSalesReturn", "payments" => "frmCustomerPayment", "supplier-payments" => "frmSupplierPayment",
             "cash-vouchers" => "frmCashVoucher", "bank-transactions" => "frmBankTx", "transfers" => "frmStockTransfer",
             "manual-entries" => "frmManualEntry", "journal" => "frmJournal", "ledger" => "frmLedger", "products" => "frmProducts",
-            "customers" => "frmCustomers", "suppliers" => "frmSuppliers", _ => null,
+            "customers" => "frmCustomers", "suppliers" => "frmSuppliers", "stock-counts" => "frmStockCount",
+            "stock-documents" => "frmStockDocument", "stock-notes" => "frmStockNote", _ => null,
         };
         return form is not null && forms.TryGetValue(form, out bool ok) && ok;
     }
@@ -386,6 +389,35 @@ else
                                  Confirm: DocTexts.UnpostThisTransferAndMakeItADraftAgain));
                 }
                 list.Add(new(DocTexts.NewTransfer, Icons.Material.Outlined.Add, "transfers/new"));
+                break;
+            case DocumentKinds.StockCounts:
+                if (d.Status == "OPEN")
+                {
+                    list.Add(new(DocTexts.CountItems, Icons.Material.Outlined.QrCodeScanner, $"stock-counts/{Id}/count", Main: true));
+                    list.Add(new(DocTexts.CancelTheCount, Icons.Material.Outlined.Block, Run: async _ => S(await StockDocs.CancelCountAsync(acting, Id)),
+                                 Danger: true, Confirm: DocTexts.CancelTheCountQuestion));
+                }
+                list.Add(new(DocTexts.NewCount, Icons.Material.Outlined.Add, "stock-counts/new"));
+                break;
+            case DocumentKinds.StockDocs or DocumentKinds.StockNotes:
+                bool voucher = Kind == DocumentKinds.StockDocs;
+                if (d.Status == "DRAFT")
+                {
+                    list.Add(new(DocTexts.Post, Icons.Material.Outlined.Done, Run: async yes => S(voucher ? await StockDocs.PostDocumentAsync(acting, Id, yes)
+                                                                                                           : await StockDocs.PostNoteAsync(acting, Id, yes)),
+                                 Main: true, Confirm: voucher ? DocTexts.PostTheVoucher : DocTexts.PostTheNote));
+                    list.Add(new(DocTexts.Edit, Icons.Material.Outlined.Edit, $"{Spec.RecordRoute}{Id}/edit"));
+                    list.Add(new(DocTexts.Delete, Icons.Material.Outlined.Delete, Run: async _ => S(voucher ? await StockDocs.DeleteDocumentAsync(acting, Id)
+                                                                                                           : await StockDocs.DeleteNoteAsync(acting, Id)),
+                                 Danger: true, Confirm: voucher ? DocTexts.DeleteTheVoucherDraft : DocTexts.DeleteTheNoteDraft, After: Spec.ListRoute));
+                }
+                else if (d.Status == "POSTED")
+                {
+                    list.Add(new(DocTexts.Unpost, Icons.Material.Outlined.Undo, Run: async yes => S(voucher ? await StockDocs.UnpostDocumentAsync(acting, Id, yes)
+                                                                                                            : await StockDocs.UnpostNoteAsync(acting, Id, yes)),
+                                 Confirm: voucher ? DocTexts.UnpostTheVoucher : DocTexts.UnpostTheNote));
+                }
+                list.Add(new(voucher ? DocTexts.NewVoucher : DocTexts.NewNote, Icons.Material.Outlined.Add, Spec.NewRoute));
                 break;
             case DocumentKinds.ManualEntries:
                 list.Add(new(DocTexts.Edit, Icons.Material.Outlined.Edit, $"manual-entries/{Id}/edit", Main: true));

@@ -1,13 +1,16 @@
 @page "/stock"
 @attribute [Authorize]
 @inject StockService Stock
+@inject StockDocsService StockDocs
+@inject Notifier Notify
 @inject PermissionService Permissions
 @inject UiLanguage L
 
 @* The stock (frmInventory, docs/95) on the list pattern of docs/89 4.4: the cards (stock products, under the minimum, out of stock,
    value at cost when VIEW_COST), the tabs all / under the minimum / out of stock read from the server (StockService), the warehouse
    (only his own without ALL_WAREHOUSES) and the search; a row opens the item card (ItemCardQuery) in the side panel, and the
-   shortcuts lead to the transfers and the purchase orders. *@
+   shortcuts lead to the transfers and the purchase orders. With INVENTORY_ADJUST the card also records a manual move of the
+   product (modPurchases.PostManualStock, docs/97): an opening balance, a stock in at its cost or a stock out, with its reason. *@
 
 <PageTitle>@L.T("المخزون")</PageTitle>
 
@@ -20,6 +23,8 @@
         @if (allowed)
         {
             <div class="rs-row">
+                <MudButton Variant="Variant.Outlined" Href="stock-counts" StartIcon="@Icons.Material.Outlined.FactCheck">@L.T("الجرد")</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="stock-documents" StartIcon="@Icons.Material.Outlined.Outbox">@L.T("سندات الصرف والاستلام")</MudButton>
                 <MudButton Variant="Variant.Outlined" Href="transfers" StartIcon="@Icons.Material.Outlined.SwapHoriz">@L.T("التحويل بين المخازن")</MudButton>
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="transfers/new" StartIcon="@Icons.Material.Outlined.Add">@L.T("تحويل جديد")</MudButton>
             </div>
@@ -157,6 +162,30 @@
             {
                 <p class="rs-muted">@L.T("لا توجد سجلات")</p>
             }
+            @if (canAdjust)
+            {
+                <section class="rs-form-section" aria-labelledby="mv-head">
+                    <h2 id="mv-head">@L.T("حركة يدوية")</h2>
+                    <div class="rs-form-grid">
+                        <MudSelect T="int" @bind-Value="moveType" Label="@L.T("نوع الحركة")" Variant="Variant.Outlined" Margin="Margin.Dense">
+                            <MudSelectItem Value="StockDocsService.TtStockIn">@L.T("إضافة للمخزون")</MudSelectItem>
+                            <MudSelectItem Value="StockDocsService.TtStockOut">@L.T("خصم من المخزون")</MudSelectItem>
+                            <MudSelectItem Value="StockDocsService.TtOpening">@L.T("رصيد افتتاحي")</MudSelectItem>
+                        </MudSelect>
+                        <MudNumericField T="decimal" @bind-Value="moveQty" Label="@L.T("الكمية")" Min="0" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                        @if (scope.Cost && moveType != StockDocsService.TtStockOut)
+                        {
+                            <MudNumericField T="decimal?" @bind-Value="moveCost" Label="@L.T("تكلفة الوحدة")" Min="0" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                             HelperText="@L.T("فارغ = متوسط التكلفة")" />
+                        }
+                        <MudTextField T="string" @bind-Value="moveNotes" Label="@L.T("السبب")" MaxLength="255" Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-span-2" />
+                    </div>
+                    <div class="rs-row">
+                        <MudSpacer />
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => MoveAsync(false)" Disabled="@busy">@L.T("تسجيل الحركة")</MudButton>
+                    </div>
+                </section>
+            }
         </SidePanel>
     }
 </section>
@@ -165,7 +194,12 @@
     private const int Take = 500;
     private (string Key, string Caption, int Count)[] Tabs => [("", DocTexts.All, summary.Products), ("low", DocTexts.BelowTheReorderLevel, summary.Low), ("out", DocTexts.OutOfStock, summary.Out)];
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
-    private bool allowed, cardOpen;
+    private bool allowed, cardOpen, canAdjust, busy;
+    private int moveType = StockDocsService.TtStockIn;
+    private decimal moveQty;
+    private decimal? moveCost;
+    private string? moveNotes;
+    private ClaimsPrincipal? user;
     private string denied = "", productName = "", tab = "";
     private string? search;
     private int warehouseId, productId;
@@ -178,12 +212,13 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var user = AuthState is null ? null : (await AuthState).User;
+        user = AuthState is null ? null : (await AuthState).User;
         denied = await Permissions.OpenProblemAsync(UserInfo.EmployeeId(user), "frmInventory");
         allowed = denied.Length == 0;
         if (allowed)
         {
             scope = await Permissions.ScopeAsync(UserInfo.EmployeeId(user));      // docs/92
+            canAdjust = await Permissions.HasPermissionAsync(UserInfo.EmployeeId(user), "INVENTORY_ADJUST");
             (warehouses, _) = await Stock.WarehousesAsync(UserInfo.EmployeeId(user), L.English, scope.Warehouse);
             warehouseId = scope.Clamp(warehouseId);
             await LoadAsync();
@@ -229,6 +264,39 @@
         if (e.Key == "Enter")
         {
             await CardAsync(r);
+        }
+    }
+
+    // modPurchases.PostManualStock in the warehouse shown (all warehouses = the user's); a stock out below the stock asks first
+    private async Task MoveAsync(bool confirmed)
+    {
+        busy = true;
+        try
+        {
+            var r = await StockDocs.PostManualStockAsync(UserInfo.Acting(user), productId, moveType, moveQty,
+                                                          scope.Cost && moveType != StockDocsService.TtStockOut ? moveCost : null, moveNotes, warehouseId, confirmed);
+            if (r.Status == SaveStatus.NeedsConfirmation)
+            {
+                if (await Notify.ConfirmAsync(r.Message))
+                {
+                    busy = false;
+                    await MoveAsync(true);
+                }
+                return;
+            }
+            if (r.Status == SaveStatus.Refused)
+            {
+                Notify.Error(r.Message);
+                return;
+            }
+            Notify.Success(DocTexts.MoveRecorded + r.Number);
+            (moveQty, moveCost, moveNotes) = (0, null, null);
+            await LoadAsync();
+            await LoadCardAsync();
+        }
+        finally
+        {
+            busy = false;
         }
     }
 }

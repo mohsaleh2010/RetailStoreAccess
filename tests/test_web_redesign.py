@@ -51,7 +51,7 @@ class DocumentKindTests(unittest.TestCase):
 
     def test_every_kind_names_a_screen_and_its_routes_have_pages(self):
         kinds = self.kinds()
-        self.assertEqual(len(kinds), 12)
+        self.assertEqual(len(kinds), 15)   # 8F-2 added the counts, the stock vouchers and the notes (docs/97)
         screens = {s[0] for s in schema.SCREEN_LIST}
         have = routes(pages())
         for key, form, list_route, record_route, new_route in kinds:
@@ -66,7 +66,7 @@ class DocumentKindTests(unittest.TestCase):
         flat = LIST_SERVICE[LIST_SERVICE.index("public sealed class DocFlat"):LIST_SERVICE.index("public static class DocumentKinds")]
         members = set(re.findall(r"public \S+ (\w+) \{ get; init; \}", flat))
         blocks = re.findall(r"select new DocFlat\s*\{(.*?)\n\s*\},", LIST_SERVICE, re.S)
-        self.assertEqual(len(blocks), 11)   # the transfers between boxes are read from the cash vouchers
+        self.assertEqual(len(blocks), 14)   # the transfers between boxes are read from the cash vouchers
         for i, block in enumerate(blocks):
             with self.subTest(i):
                 self.assertEqual(members - set(re.findall(r"\b(\w+) = ", block)), set())

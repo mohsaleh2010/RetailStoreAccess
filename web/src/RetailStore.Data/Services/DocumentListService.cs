@@ -62,7 +62,7 @@ public static class DocumentKinds
     public const string Purchases = "purchases", SalesReturns = "sales-returns", PurchaseReturns = "purchase-returns",
         Payments = "payments", SupplierPayments = "supplier-payments", CashVouchers = "cash-vouchers", CashTransfers = "cash-transfers",
         BankTx = "bank-transactions", Transfers = "transfers", Journal = "journal", ManualEntries = "manual-entries",
-        CashClosings = "cash-closings";
+        CashClosings = "cash-closings", StockCounts = "stock-counts", StockDocs = "stock-documents", StockNotes = "stock-notes";
 
     private static readonly string[] OpenEInvoice = ["PENDING", "REJECTED", "INVALID"];
 
@@ -176,6 +176,41 @@ public static class DocumentKinds
              new("count", "عدد التحويلات", d => d.Count, ColumnKind.Number, "")],
             true, "StockTransfers", "STOCK_TRANSFER"),
 
+        new(StockCounts, "frmStockCount", "الجرد", "جرد مخزن كامل أو تصنيف منه: العدّ بالباركود، والفروقات، ثم الترحيل تسويات", "stock-counts",
+            "stock-counts/", "stock-counts/new", "جرد جديد", "لا توجد جرود في هذه الفترة", "",
+            [Num("رقم الجرد"), Date(), new("warehouse", "المخزن"), new("kind", "التصنيف"), new("status", "الحالة", ColumnKind.Status),
+             new("text", "ملاحظات"), new("employee", "المستخدم")],
+            ["number", "date", "warehouse", "kind", "status", "employee"],
+            [new("", "الكل", null), new("OPEN", "مفتوح", d => d.Status == "OPEN"), new("POSTED", "مُرحّل", d => d.Status == "POSTED"),
+             new("CANCELLED", "ملغى", d => d.Status == "CANCELLED")],
+            [new("open", "جرود مفتوحة", d => d.Count(x => x.Status == "OPEN"), ColumnKind.Number, "OPEN"),
+             new("count", "عدد الجرود", d => d.Count, ColumnKind.Number, "")],
+            true, "StockCounts", "STOCK_COUNT"),
+
+        new(StockDocs, "frmStockDocument", "سندات الصرف والاستلام المخزني", "صرف الأصناف لجهة واستلامها منها: قسم، أو صالة إنتاج، أو الهالك",
+            "stock-documents", "stock-documents/", "stock-documents/new", "سند جديد", "لا توجد سندات في هذه الفترة", "stockparty",
+            [Num("رقم السند"), Date(), new("kind", "النوع", ColumnKind.Status), new("party", "الجهة"), new("warehouse", "المخزن"),
+             new("status", "الحالة", ColumnKind.Status), new("text", "ملاحظات"), new("employee", "المستخدم")],
+            ["number", "date", "kind", "party", "warehouse", "status"],
+            [new("", "الكل", null), new("ISSUE", "صرف", d => d.Kind == "ISSUE"), new("RECEIPT", "استلام", d => d.Kind == "RECEIPT"),
+             new("DRAFT", "مسودة", d => d.Status == "DRAFT")],
+            [new("draft", "مسودات", d => d.Count(x => x.Status == "DRAFT"), ColumnKind.Number, "DRAFT"),
+             new("issue", "سندات الصرف", d => d.Count(x => x.Kind == "ISSUE"), ColumnKind.Number, "ISSUE"),
+             new("receipt", "سندات الاستلام", d => d.Count(x => x.Kind == "RECEIPT"), ColumnKind.Number, "RECEIPT")],
+            true, "StockDocuments", "STOCK_ISSUE"),
+
+        new(StockNotes, "frmStockNote", "أذونات التسليم والاستلام", "تسليم الأصناف للعميل واستلامها من المورد قبل الفاتورة", "stock-notes",
+            "stock-notes/", "stock-notes/new", "إذن جديد", "لا توجد أذونات في هذه الفترة", "",
+            [Num("رقم الإذن"), Date(), new("kind", "النوع", ColumnKind.Status), new("party", "العميل أو المورد"), new("warehouse", "المخزن"),
+             new("ref", "الطلبية أو أمر الشراء"), new("status", "الحالة", ColumnKind.Status), new("text", "ملاحظات"), new("employee", "المستخدم")],
+            ["number", "date", "kind", "party", "warehouse", "ref", "status"],
+            [new("", "الكل", null), new("DELIVERY", "تسليم", d => d.Kind == "DELIVERY"), new("RECEIPT", "استلام", d => d.Kind == "RECEIPT"),
+             new("DRAFT", "مسودة", d => d.Status == "DRAFT"), new("POSTED", "لم تصدر فاتورته", d => d.Status == "POSTED")],
+            [new("draft", "مسودات", d => d.Count(x => x.Status == "DRAFT"), ColumnKind.Number, "DRAFT"),
+             new("posted", "بانتظار الفاتورة", d => d.Count(x => x.Status == "POSTED"), ColumnKind.Number, "POSTED"),
+             new("count", "عدد الأذونات", d => d.Count, ColumnKind.Number, "")],
+            true, "StockNotes", "DELIVERY_NOTE"),
+
         new(Journal, "frmJournal", "قيود اليومية", "القيود المبنية من العمليات، وسطور كل قيد", "journal", "journal/", null, "",
             "لا توجد قيود في هذه الفترة", "",
             [Num("رقم القيد"), Date(), new("kind", "نوع العملية", ColumnKind.Status), new("ref", "رقم المستند"), new("text", "البيان"),
@@ -218,7 +253,8 @@ public static class DocumentKinds
     {
         Purchases => "فاتورة شراء", SalesReturns => "مرتجع مبيعات", PurchaseReturns => "مرتجع مشتريات", Payments => "سند قبض",
         SupplierPayments => "سند صرف", CashVouchers or CashTransfers => "سند نقدية", BankTx => "حركة بنكية", Transfers => "تحويل مخزني",
-        Journal => "قيد يومية", ManualEntries => "قيد يدوي", CashClosings => "تصفية كاشير", _ => kind,
+        Journal => "قيد يومية", ManualEntries => "قيد يدوي", CashClosings => "تصفية كاشير", StockCounts => "جرد", StockDocs => "سند مخزني",
+        StockNotes => "إذن مخزني", _ => kind,
     };
 
     /// <summary>The caption of the party of a document in its head.</summary>
@@ -227,6 +263,8 @@ public static class DocumentKinds
         SalesReturns or Payments => "العميل",
         Purchases or PurchaseReturns or SupplierPayments => "المورد",
         BankTx => "البنك",
+        StockDocs => "الجهة",
+        StockNotes => "العميل أو المورد",
         ManualEntries => "البيان",
         _ => "الطرف",
     };
@@ -240,6 +278,8 @@ public static class DocumentKinds
         CashVouchers or CashTransfers => code switch { "IN" => "قبض", "OUT" => "صرف", _ => "تحويل" },
         BankTx => TreasuryService.BankTxTypeName(code),
         CashClosings => code switch { "MAIN" => "الخزينة الرئيسية", "BOX" => "صندوق آخر", "KEEP" => "تبقى في الصندوق", _ => code },
+        StockDocs => code == "ISSUE" ? "صرف" : "استلام",
+        StockNotes => code == "DELIVERY" ? "تسليم لعميل" : "استلام من مورد",
         _ => code,
     };
 
@@ -255,6 +295,9 @@ public static class DocumentKinds
         Transfers => code switch { "DRAFT" => "مسودة", "SENT" => "بالطريق", _ => "مستلم" },
         CashVouchers or CashTransfers => code switch { "IN_TRANSIT" => "بالطريق", "RECEIVED" => "مستلم", _ => "" },
         ManualEntries => code == "REVERSAL" ? "قيد عكسي" : "",
+        StockCounts => code switch { "OPEN" => "مفتوح", "POSTED" => "مُرحّل", _ => "ملغى" },
+        StockDocs => code == "DRAFT" ? "مسودة" : "مُرحَّل",
+        StockNotes => code switch { "DRAFT" => "مسودة", "POSTED" => "مُرحَّل", _ => "صدرت فاتورته" },
         _ => code,
     };
 }
@@ -404,6 +447,54 @@ public sealed class DocumentListService(IDbContextFactory<RetailDbContext> facto
                 // every member is set, so that a filter or a search on one this kind has not translates to SQL
                 PartyID = null, Party = "", PartyEn = null, Kind = "", KindText = null, KindTextEn = null, Amount = 0, Paid = 0, Remaining = 0, BoxID = null, Box = null, BoxEn = null, MethodID = null, Ref = null,
             },
+        DocumentKinds.StockCounts =>
+            from h in db.StockCounts.AsNoTracking()
+            join e in db.Employees on h.EmployeeID equals e.EmployeeID
+            join w in db.Warehouses on h.WarehouseID equals w.WarehouseID
+            join g in db.Categories on h.CategoryID equals g.CategoryID into gg
+            from g in gg.DefaultIfEmpty()
+            select new DocFlat
+            {
+                Id = h.StockCountID, Number = h.CountNumber, Date = h.CountDate, Status = h.Status, WarehouseID = h.WarehouseID,
+                Warehouse = w.WarehouseName, WarehouseEn = w.WarehouseNameEn, KindText = g != null ? g.CategoryName : "كل الأصناف",
+                KindTextEn = g != null ? g.CategoryNameEn : "All products", Text = h.Notes, Employee = e.EmployeeName,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                PartyID = null, Party = "", PartyEn = null, Kind = "", Amount = 0, Paid = 0, Remaining = 0, ToWarehouseID = null, ToWarehouse = null, ToWarehouseEn = null, BoxID = null, Box = null, BoxEn = null, MethodID = null, Ref = null,
+            },
+        DocumentKinds.StockDocs =>
+            from h in db.StockDocuments.AsNoTracking()
+            join e in db.Employees on h.EmployeeID equals e.EmployeeID
+            join w in db.Warehouses on h.WarehouseID equals w.WarehouseID
+            join p in db.StockParties on h.StockPartyID equals p.StockPartyID
+            select new DocFlat
+            {
+                Id = h.StockDocumentID, Number = h.DocNumber, Date = h.DocDate, PartyID = h.StockPartyID, Party = p.PartyName, PartyEn = p.PartyNameEn,
+                Kind = h.DocType, Status = h.Status, WarehouseID = h.WarehouseID, Warehouse = w.WarehouseName, WarehouseEn = w.WarehouseNameEn,
+                Text = h.Notes, Employee = e.EmployeeName,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                KindText = null, KindTextEn = null, Amount = 0, Paid = 0, Remaining = 0, ToWarehouseID = null, ToWarehouse = null, ToWarehouseEn = null, BoxID = null, Box = null, BoxEn = null, MethodID = null, Ref = null,
+            },
+        DocumentKinds.StockNotes =>
+            from h in db.StockNotes.AsNoTracking()
+            join e in db.Employees on h.EmployeeID equals e.EmployeeID
+            join w in db.Warehouses on h.WarehouseID equals w.WarehouseID
+            join c in db.Customers on h.CustomerID equals c.CustomerID into cc
+            from c in cc.DefaultIfEmpty()
+            join s in db.Suppliers on h.SupplierID equals s.SupplierID into ss
+            from s in ss.DefaultIfEmpty()
+            join so in db.SalesOrders on h.SalesOrderID equals so.SalesOrderID into soo
+            from so in soo.DefaultIfEmpty()
+            join po in db.PurchaseOrders on h.PurchaseOrderID equals po.PurchaseOrderID into poo
+            from po in poo.DefaultIfEmpty()
+            select new DocFlat
+            {
+                Id = h.StockNoteID, Number = h.NoteNumber, Date = h.NoteDate, Kind = h.NoteType, Status = h.Status,
+                Party = c != null ? c.CustomerName : s != null ? s.SupplierName : "", PartyEn = c != null ? c.CustomerNameEn : s != null ? s.SupplierNameEn : null,
+                WarehouseID = h.WarehouseID, Warehouse = w.WarehouseName, WarehouseEn = w.WarehouseNameEn,
+                Ref = so != null ? so.OrderNumber : po != null ? po.OrderNumber : null, Text = h.Notes, Employee = e.EmployeeName,
+                // every member is set, so that a filter or a search on one this kind has not translates to SQL
+                PartyID = null, KindText = null, KindTextEn = null, Amount = 0, Paid = 0, Remaining = 0, ToWarehouseID = null, ToWarehouse = null, ToWarehouseEn = null, BoxID = null, Box = null, BoxEn = null, MethodID = null,
+            },
         DocumentKinds.Journal =>
             from h in db.JournalEntries.AsNoTracking()
             join k in db.JournalSourceTypes on h.SourceType equals k.SourceType
@@ -460,6 +551,10 @@ public sealed class DocumentListService(IDbContextFactory<RetailDbContext> facto
             case "supplier":
                 list.Add(new("party", "المورد", FilterKind.Choice, Choices(await db.Suppliers.AsNoTracking().Where(c => c.IsActive).ToListAsync(),
                     c => Id(c.SupplierID), c => SalesService.Name(c.SupplierName, c.SupplierNameEn, english))));
+                break;
+            case "stockparty":
+                list.Add(new("party", "الجهة", FilterKind.Choice, Choices(await db.StockParties.AsNoTracking().Where(c => c.IsActive).ToListAsync(),
+                    c => Id(c.StockPartyID), c => SalesService.Name(c.PartyName, c.PartyNameEn, english))));
                 break;
             case "bank":
                 list.Add(new("party", "البنك", FilterKind.Choice, Choices(await db.Banks.AsNoTracking().ToListAsync(),

@@ -43,7 +43,7 @@ public class RedesignTests
     [Fact]
     public void Every_kind_names_a_form_its_routes_and_its_tabs()
     {
-        Assert.Equal(12, DocumentKinds.All.Count);
+        Assert.Equal(15, DocumentKinds.All.Count);      // 8F-2 added the counts, the stock vouchers and the notes (docs/97)
         foreach (var k in DocumentKinds.All)
         {
             Assert.StartsWith("frm", k.Form);
@@ -59,6 +59,7 @@ public class RedesignTests
         }
         Assert.Equal("purchases/7", DocumentRecordService.RouteOfSource("PURCHASE", 7));
         Assert.Equal("cash-vouchers/3", DocumentRecordService.RouteOfSource("CASH_RECEIVE", 3));
+        Assert.Equal("stock-notes/4", DocumentRecordService.RouteOfSource("RECEIPT_NOTE", 4));
         Assert.Null(DocumentRecordService.RouteOfSource("ASSET_DEP", 1));
     }
 

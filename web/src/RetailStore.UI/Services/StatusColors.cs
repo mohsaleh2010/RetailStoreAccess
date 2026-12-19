@@ -20,6 +20,10 @@ public static class StatusColors
     {
         (DocumentKinds.SalesReturns, "status", _) => EInvoice(code),
         (_, "status", "DRAFT") => Color.Default,
+        (_, "status", "OPEN") => Color.Warning,
+        (_, "status", "POSTED") => Color.Success,
+        (_, "status", "INVOICED") => Color.Info,
+        (_, "status", "CANCELLED") => Color.Dark,
         (_, "status", "SENT" or "IN_TRANSIT" or "UNPAID" or "PARTIAL" or "UNBALANCED" or "SHORT") => Color.Warning,
         (_, "status", "RECEIVED" or "PAID" or "BALANCED") => Color.Success,
         (_, "status", "REVERSAL" or "OVER") => Color.Info,
@@ -27,6 +31,8 @@ public static class StatusColors
         (_, "kind", "IN" or "DEPOSIT" or "OTHER_IN" or "SETTLEMENT") => Color.Success,
         (_, "kind", "OUT" or "WITHDRAW" or "OTHER_OUT") => Color.Error,
         (_, "kind", "TRANSFER") => Color.Info,
+        (DocumentKinds.StockDocs or DocumentKinds.StockNotes, "kind", "ISSUE" or "DELIVERY") => Color.Error,
+        (DocumentKinds.StockDocs or DocumentKinds.StockNotes, "kind", "RECEIPT") => Color.Success,
         _ => Color.Default,
     };
 }

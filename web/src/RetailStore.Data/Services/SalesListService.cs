@@ -312,7 +312,7 @@ public sealed class SalesListService(IDbContextFactory<RetailDbContext> factory)
         list.AddRange((await db.Quotations.AsNoTracking().Where(x => x.SalesInvoiceID == invoiceId).ToListAsync())
             .Select(x => new RelatedDoc("عرض سعر", x.QuotationID, x.QuotationNumber, x.QuoteDate, x.TotalAmount, x.Status, null)));
         var notes = await db.StockNotes.AsNoTracking().Where(x => x.SalesInvoiceID == invoiceId).ToListAsync();
-        list.AddRange(notes.Select(x => new RelatedDoc("إذن تسليم", x.StockNoteID, x.NoteNumber, x.NoteDate, null, x.Status, null)));
+        list.AddRange(notes.Select(x => new RelatedDoc("إذن تسليم", x.StockNoteID, x.NoteNumber, x.NoteDate, null, x.Status, "stock-notes/" + x.StockNoteID)));
         var orderIds = notes.Where(n => n.SalesOrderID != null).Select(n => n.SalesOrderID!.Value).ToList();
         orderIds.AddRange(await db.Quotations.AsNoTracking().Where(x => x.SalesInvoiceID == invoiceId && x.SalesOrderID != null)
             .Select(x => x.SalesOrderID!.Value).ToListAsync());

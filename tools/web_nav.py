@@ -64,7 +64,7 @@ CONVERSION: Dict[str, Tuple[str, str, List[Tuple[str, object]], str]] = {
     "frmPriceLists": (LARGE, "8و", [("price-lists", None)], "DataScreenService"),
     "frmPriceListItems": (CHILD, "8و", [("price-list-items", None)], "DataScreenService"),
     "frmInventory": (WIZARD, "8هـ", [("stock", "المخزون")], "StockService"),
-    "frmStockCount": (FLOW, "8و", [], ""),
+    "frmStockCount": (FLOW, "8و", [("stock-counts", "الجرد")], "StockDocsService"),
     "frmBarcodeLabels": (WIZARD, "8و", [], ""),
     "frmLabelSettings": (ADMIN, "8و", [], ""),
     "frmExpenses": (DOC, "8ح", [], ""),
@@ -78,8 +78,8 @@ CONVERSION: Dict[str, Tuple[str, str, List[Tuple[str, object]], str]] = {
     "frmWarehouses": (SIMPLE, "8هـ", [("warehouses", None)], "DataScreenService"),
     "frmStockTransfer": (FLOW, "8هـ", [("transfers", "التحويل بين المخازن")], "StockService"),
     "frmStockParties": (SIMPLE, "8و", [("stock-parties", None)], "DataScreenService"),
-    "frmStockDocument": (FLOW, "8و", [], ""),
-    "frmStockNote": (FLOW, "8و", [], ""),
+    "frmStockDocument": (FLOW, "8و", [("stock-documents", "سندات الصرف والاستلام المخزني")], "StockDocsService"),
+    "frmStockNote": (FLOW, "8و", [("stock-notes", "أذونات التسليم والاستلام")], "StockDocsService"),
     "frmSalesOrder": (FLOW, "8ز", [], ""),
     "frmPurchaseOrder": (FLOW, "8ز", [], ""),
     "frmQuotation": (FLOW, "8ز", [], ""),
@@ -143,6 +143,11 @@ DONE.update({form: "8هـ" for form in (
     "frmPurchaseReturn", "frmSuppliers", "frmSupplierPayment", "frmInventory", "frmTreasury", "frmCashVoucher",
     "frmCashClosing", "frmWarehouses", "frmStockTransfer", "frmCashTransfers", "frmJournal", "frmManualEntry",
     "frmLedger", "frmFinancials", "frmBankTx", "frmBankRecon", "frmReportCenter")})
+# 8و (docs/96, docs/97): the master data, then the stock documents
+DONE.update({form: "8و" for form in (
+    "frmCategories", "frmUnits", "frmProductUnits", "frmPriceLists", "frmPriceListItems", "frmExpenseTypes", "frmCashBoxes",
+    "frmCashBoxUsers", "frmStockParties", "frmBanks", "frmCostCenters", "frmCurrencies", "frmCurrencyRates",
+    "frmStockCount", "frmStockDocument", "frmStockNote")})
 
 
 def _data_captions() -> Dict[str, str]:

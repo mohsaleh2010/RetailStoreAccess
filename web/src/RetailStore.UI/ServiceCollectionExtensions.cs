@@ -40,6 +40,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<PosService>();
         services.AddScoped<PurchaseService>();
         services.AddScoped<StockService>();
+        services.AddScoped<StockDocsService>();
         services.AddScoped<SecurityService>();
         services.AddScoped<AccountSecurityService>();       // docs/92 (the host registers ISecretProtector)
         services.AddScoped<UserAdminService>();

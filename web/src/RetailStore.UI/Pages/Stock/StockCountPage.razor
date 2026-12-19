@@ -1,0 +1,321 @@
+@page "/stock-counts/new"
+@page "/stock-counts/{Id:int}/count"
+@attribute [Authorize]
+@inject StockDocsService StockDocs
+@inject StockService Stock
+@inject PermissionService Permissions
+@inject Notifier Notify
+@inject NavigationManager Nav
+@inject UiLanguage L
+
+@* The stock count (frmStockCount, docs/97): new = the warehouse (only his own without ALL_WAREHOUSES), the category and the notes
+   (modPurchases.CreateStockCount, one open count per warehouse); count = the scan box ("n*scanText" adds n, modPurchaseScreens.CountScan),
+   the counted quantity of each line (CountLineChanged), the differences only, the refresh of the recorded quantities
+   (CountRefreshSystem), the post with the question about the lines not counted (PostCountScreen) and the cancel. The values of
+   the differences need VIEW_COST (docs/92). *@
+
+<PageTitle>@L.T(Id is null ? DocTexts.NewCount : DocTexts.CountItems)</PageTitle>
+
+<section class="screen">
+    @if (denied.Length > 0)
+    {
+        <MudAlert Severity="Severity.Error" Class="message" role="alert">@L.T(denied)</MudAlert>
+    }
+    else if (Id is null)
+    {
+        <header class="screen-head">
+            <div>
+                <h1>@L.T(DocTexts.NewCount)</h1>
+                <p class="subtitle">@L.T("الكميات المسجلة من رصيد المخزن، ثم تُعدّ الأصناف وتُرحَّل الفروقات")</p>
+            </div>
+        </header>
+        <section class="rs-form-section" aria-labelledby="sc-head">
+            <h2 id="sc-head">@L.T("البيانات")</h2>
+            <div class="rs-form-grid">
+                <MudSelect T="int" @bind-Value="warehouseId" Label="@L.T("المخزن")" Variant="Variant.Outlined" Margin="Margin.Dense">
+                    @foreach (var w in warehouses)
+                    {
+                        <MudSelectItem Value="@w.Id">@w.Name</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudSelect T="int" @bind-Value="categoryId" Label="@L.T("الفئة")" Variant="Variant.Outlined" Margin="Margin.Dense">
+                    <MudSelectItem Value="0">@L.T("كل الأصناف")</MudSelectItem>
+                    @foreach (var c in categories)
+                    {
+                        <MudSelectItem Value="@c.Id">@c.Name</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudTextField T="string" @bind-Value="notes" Label="@L.T("ملاحظات")" MaxLength="255" Variant="Variant.Outlined" Margin="Margin.Dense" Class="rs-span-2" />
+            </div>
+            <div class="rs-row">
+                <MudSpacer />
+                <MudButton Variant="Variant.Text" Href="stock-counts">@L.T("إلغاء")</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.PlaylistAddCheck" OnClick="StartAsync" Disabled="@busy">@L.T("بدء الجرد")</MudButton>
+            </div>
+        </section>
+    }
+    else if (count is not null)
+    {
+        <header class="screen-head">
+            <div>
+                <h1>@L.T(DocTexts.CountItems) <span class="num">@count.Number</span></h1>
+                <p class="subtitle">@count.Warehouse - @(count.Category ?? L.T("كل الأصناف")) - <span class="num">@count.Date.ToString("yyyy-MM-dd")</span></p>
+            </div>
+            <div class="rs-row">
+                <MudButton Variant="Variant.Text" Href="@($"stock-counts/{Id}")">@L.T("عرض السجل")</MudButton>
+                @if (open)
+                {
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Sync" OnClick="RefreshAsync" Disabled="@busy">@L.T("تحديث الكميات المسجلة")</MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Block" OnClick="CancelAsync" Disabled="@busy">@L.T(DocTexts.CancelTheCount)</MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Done" OnClick="PostAsync" Disabled="@busy">@L.T("ترحيل الجرد")</MudButton>
+                }
+            </div>
+        </header>
+
+        <div class="rs-kpis" role="list" aria-label="@L.T("المؤشرات")">
+            <div role="listitem" class="rs-kpi"><span class="rs-kpi-caption">@L.T("تم عدّه")</span><strong class="num">@count.Counted / @total</strong></div>
+            @if (canCost)
+            {
+                <div role="listitem" class="rs-kpi"><span class="rs-kpi-caption">@L.T("العجز")</span><strong class="num rs-low">@WorkPages.Money(count.Shortage)</strong></div>
+                <div role="listitem" class="rs-kpi"><span class="rs-kpi-caption">@L.T("الزيادة")</span><strong class="num">@WorkPages.Money(count.Overage)</strong></div>
+                <div role="listitem" class="rs-kpi"><span class="rs-kpi-caption">@L.T("الصافي")</span><strong class="num">@WorkPages.Money(count.Overage - count.Shortage)</strong></div>
+            }
+        </div>
+
+        <div class="rs-list">
+            <div class="rs-tools">
+                @if (open)
+                {
+                    <form class="pos-scan" @onsubmit="ScanAsync" @onsubmit:preventDefault>
+                        <input type="search" class="search" placeholder="@L.T("امسح الباركود (يضيف 1) أو 3*الكود")"
+                               aria-label="@L.T("امسح الباركود (يضيف 1) أو 3*الكود")" @bind="scanText" @bind:event="oninput" />
+                        <MudButton Variant="Variant.Outlined" ButtonType="ButtonType.Submit">@L.T("إضافة")</MudButton>
+                    </form>
+                }
+                <MudCheckBox T="bool" Value="differencesOnly" ValueChanged="FilterAsync" Label="@L.T("الفروقات فقط")" />
+            </div>
+            <MudSimpleTable Hover="true" Dense="true" Class="list">
+                <thead>
+                    <tr>
+                        <th>@L.T("الرمز")</th>
+                        <th>@L.T("الصنف")</th>
+                        <th class="num">@L.T("الكمية المسجلة")</th>
+                        <th class="num">@L.T("الكمية الفعلية")</th>
+                        <th class="num">@L.T("الفرق")</th>
+                        @if (canCost)
+                        {
+                            <th class="num">@L.T("قيمة الفرق")</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var line in count.Lines)
+                    {
+                        <tr class="@(line.DetailID == lastScanned ? "selected" : "") @(line.ActualQuantity is not null && line.Difference < 0 ? "low" : "")">
+                            <td data-label="@L.T("الرمز")">@line.ProductCode</td>
+                            <td data-label="@L.T("الصنف")">@line.ProductName</td>
+                            <td data-label="@L.T("الكمية المسجلة")" class="num">@WorkPages.Qty(line.SystemQuantity)</td>
+                            <td data-label="@L.T("الكمية الفعلية")" class="num">
+                                @if (open)
+                                {
+                                    <input type="number" step="any" min="0" aria-label="@(L.T("الكمية الفعلية") + " " + line.ProductName)"
+                                           value="@line.ActualQuantity" @onchange="e => SetAsync(line, e.Value as string)" />
+                                }
+                                else
+                                {
+                                    @(line.ActualQuantity is { } a ? WorkPages.Qty(a) : "")
+                                }
+                            </td>
+                            <td data-label="@L.T("الفرق")" class="num">@(line.ActualQuantity is null ? "" : WorkPages.Qty(line.Difference))</td>
+                            @if (canCost)
+                            {
+                                <td data-label="@L.T("قيمة الفرق")" class="num">@(line.ActualQuantity is null ? "" : WorkPages.Money(line.DifferenceValue))</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+            @if (count.Lines.Count == 0)
+            {
+                <div class="rs-empty"><MudIcon Icon="@Icons.Material.Outlined.Inventory2" /><span>@L.T("لا توجد سجلات")</span></div>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [Inject] private IDialogService DialogService { get; set; } = default!;
+    private ClaimsPrincipal? user;
+    private bool busy, canCost, differencesOnly;
+    private string denied = "", notes = "", scanText = "";
+    private int warehouseId, categoryId, total, lastScanned;
+    private CountView? count;
+    private List<(int Id, string Name)> warehouses = [], categories = [];
+    private RetailStore.Domain.Security.SensitiveData.Scope scope = RetailStore.Domain.Security.SensitiveData.Scope.Everything;
+
+    private bool open => count?.Status == "OPEN";
+    private int EmployeeId => UserInfo.EmployeeId(user);
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = AuthState is null ? null : (await AuthState).User;
+        denied = await Permissions.OpenProblemAsync(EmployeeId, StockDocsService.CountForm);
+        if (denied.Length > 0)
+        {
+            return;
+        }
+        scope = await Permissions.ScopeAsync(EmployeeId);      // docs/92
+        canCost = scope.Cost;
+        if (Id is null)
+        {
+            (warehouses, warehouseId) = await Stock.WarehousesAsync(EmployeeId, L.English, scope.Warehouse);
+            categories = await StockDocs.CategoriesAsync(L.English);
+        }
+        else
+        {
+            await LoadAsync();
+            if (count is null || !scope.Sees(count.WarehouseID))
+            {
+                count = null;
+                denied = DocTexts.DocumentNotFound;
+            }
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        count = await StockDocs.CountAsync(Id ?? 0, L.English, differencesOnly);
+        if (count is not null)
+        {
+            total = differencesOnly ? (await StockDocs.CountAsync(Id ?? 0, L.English))?.Lines.Count ?? 0 : count.Lines.Count;
+        }
+    }
+
+    private async Task<bool> AskAsync(string question) => await AskShownAsync(L.T(question));
+
+    // a question already in the user's language, its lines kept (vbCrLf in Access)
+    private async Task<bool> AskShownAsync(string shown) =>
+        await DialogService.ShowMessageBoxAsync(L.T("تأكيد"),
+            new MarkupString(string.Join("<br />", shown.Split('\n').Select(System.Net.WebUtility.HtmlEncode))),
+            yesText: L.T("نعم"), cancelText: L.T("لا")) == true;
+
+    private async Task StartAsync()
+    {
+        // NewStockCount: "start a new count for all active products / for the category «X»?"
+        string target = categoryId == 0 ? L.T(DocTexts.ForAllActiveProducts) : L.T(DocTexts.ForTheCategory) + " «" + categories.First(c => c.Id == categoryId).Name + "»";
+        string question = L.T(DocTexts.StartANewCount) + " " + target + "؟\n" + L.T(DocTexts.CountPreferablyWhileTheStoreIsClosed);
+        if (!await AskShownAsync(question))
+        {
+            return;
+        }
+        busy = true;
+        try
+        {
+            var r = await StockDocs.CreateCountAsync(UserInfo.Acting(user), warehouseId, categoryId == 0 ? null : categoryId, notes);
+            if (r.Status != SaveStatus.Saved)
+            {
+                Notify.Error(r.Message);
+                return;
+            }
+            Notify.Success(r.Message);
+            Nav.NavigateTo($"stock-counts/{r.Id}/count");
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task ScanAsync()
+    {
+        var r = await StockDocs.ScanAsync(UserInfo.Acting(user), Id ?? 0, scanText);
+        if (r.Status != SaveStatus.Saved)
+        {
+            Notify.Error(r.Message);
+            return;
+        }
+        scanText = "";
+        lastScanned = r.Id;
+        await LoadAsync();
+    }
+
+    private async Task SetAsync(CountLineView line, string? text)
+    {
+        decimal? value = null;
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            if (!decimal.TryParse(text, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v))
+            {
+                Notify.Error(DocTexts.TypeANumber);
+                return;
+            }
+            value = v;
+        }
+        var r = await StockDocs.SetActualAsync(UserInfo.Acting(user), line.DetailID, value);
+        if (r.Status != SaveStatus.Saved)
+        {
+            Notify.Error(r.Message);
+        }
+        lastScanned = line.DetailID;
+        await LoadAsync();
+    }
+
+    private async Task FilterAsync(bool value)
+    {
+        differencesOnly = value;
+        await LoadAsync();
+    }
+
+    private async Task RefreshAsync()
+    {
+        await RunAsync(() => StockDocs.RefreshCountAsync(UserInfo.Acting(user), Id ?? 0));
+    }
+
+    private async Task CancelAsync()
+    {
+        if (!await AskAsync(DocTexts.CancelTheCountQuestion))
+        {
+            return;
+        }
+        await RunAsync(() => StockDocs.CancelCountAsync(UserInfo.Acting(user), Id ?? 0));
+    }
+
+    // PostCountScreen: the lines not counted stay as they are (type 0 to set a missing item to zero)
+    private async Task PostAsync()
+    {
+        var all = await StockDocs.CountAsync(Id ?? 0, L.English);
+        int uncounted = all?.Lines.Count(l => l.ActualQuantity is null) ?? 0;
+        string question = L.T(DocTexts.PostingTheCountTurnsTheDifferences) + "\n" + L.T(DocTexts.TheDifferencesAreOnTheCurrentQuantities) + "\n"
+            + (uncounted > 0 ? L.T(DocTexts.ItemsNotCounted) + " (" + uncounted + ") " + L.T(DocTexts.StayAsTheyAre) + "\n" : "")
+            + "\n" + L.T(DocTexts.DoYouWantToPost);
+        if (!await AskShownAsync(question))
+        {
+            return;
+        }
+        await RunAsync(() => StockDocs.PostCountAsync(UserInfo.Acting(user), Id ?? 0));
+    }
+
+    private async Task RunAsync(Func<Task<StockResult>> action)
+    {
+        busy = true;
+        try
+        {
+            var r = await action();
+            if (r.Status != SaveStatus.Saved)
+            {
+                Notify.Error(r.Message);
+            }
+            else if (r.Message.Length > 0)
+            {
+                Notify.Success(r.Message);
+            }
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

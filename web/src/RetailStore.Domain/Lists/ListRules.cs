@@ -32,6 +32,8 @@ public static class ListRules
         ["SUPPLIER_PAYMENT"] = "سند صرف",
         ["BANK_TX"] = "حركة بنكية",
         ["STOCK_TRANSFER"] = "تحويل مخزني",
+        ["STOCK_DOC"] = "سند مخزني",
+        ["STOCK_NOTE"] = "إذن مخزني",
         ["RECORD"] = "سجل بيانات أساسية",
     };
 

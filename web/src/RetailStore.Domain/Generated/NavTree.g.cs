@@ -40,9 +40,12 @@ public static partial class NavTree
                 new("units", "frmUnits", "وحدات القياس"),
                 new("product-units", "frmProductUnits", "وحدات الأصناف"),
                 new("stock", "frmInventory", "المخزون"),
+                new("stock-counts", "frmStockCount", "الجرد"),
                 new("warehouses", "frmWarehouses", "المخازن"),
                 new("transfers", "frmStockTransfer", "التحويل بين المخازن"),
-                new("stock-parties", "frmStockParties", "جهات الصرف والاستلام المخزني")
+                new("stock-parties", "frmStockParties", "جهات الصرف والاستلام المخزني"),
+                new("stock-documents", "frmStockDocument", "سندات الصرف والاستلام المخزني"),
+                new("stock-notes", "frmStockNote", "أذونات التسليم والاستلام")
             ]),
         new("الخزينة", "الخزينة والبنوك", "AccountBalance",
             [

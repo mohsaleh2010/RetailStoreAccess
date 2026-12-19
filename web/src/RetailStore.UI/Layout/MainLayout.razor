@@ -247,7 +247,7 @@
     {
         get
         {
-            // the part after the link (docs/93): a record number, "new" or "<number>/edit" shown in the user's language
+            // the part after the link (docs/93): a record number, "new", "<number>/edit" or "<number>/count" (docs/97) in the user's language
             string path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/');
             string rest = here is { } h && path.StartsWith(h.Link.Route + "/", StringComparison.OrdinalIgnoreCase)
                 ? path[(h.Link.Route.Length + 1)..] : path[(path.LastIndexOf('/') + 1)..];
@@ -255,6 +255,7 @@
             {
                 "new" => L.T("جديد"),
                 "edit" => L.T("تعديل"),
+                "count" => L.T("العدّ"),
                 _ => part,
             }));
         }
@@ -378,6 +379,7 @@
             {
                 "new" => L.T("جديد"),
                 "edit" => L.T("تعديل"),
+                "count" => L.T("العدّ"),
                 _ => part,
             }));
             recentItems.Add((r, L.T(at.Link.Caption) + (tail.Length > 0 ? " › " + tail : "")));

@@ -819,17 +819,21 @@ Public Function CountScanCode(ByVal frm As Access.Form, ByVal Code As String) As
 End Function
 
 Public Sub CountRefreshSystem(ByVal frm As Access.Form)
-    ' Refreshes the recorded quantities and costs with the current stock (sales made while
-    ' counting) and recomputes the differences. Posting does the same automatically.
-    Dim rs As DAO.Recordset, diff As Currency
+    ' Refreshes the recorded quantities and costs with the current stock of the counted warehouse
+    ' (sales made while counting) and recomputes the differences. Posting does the same automatically.
+    ' The quantity is that of the warehouse (AvailableQty), not Products.CurrentQuantity (every warehouse).
+    Dim rs As DAO.Recordset, diff As Currency, sysQty As Currency, warehouse As Long, id As Long
     If frm!subCountLines.Form.Dirty Then frm!subCountLines.Form.Dirty = False
-    Set rs = CurrentDb.OpenRecordset("SELECT d.SystemQuantity, d.ActualQuantity, d.Difference, d.UnitCost, " & _
-        "d.DifferenceValue, p.CurrentQuantity, p.AverageCost FROM StockCountDetails AS d INNER JOIN Products AS p " & _
-        "ON d.ProductID = p.ProductID WHERE d.StockCountID = " & Nz(frm!cboCount.Value, 0), dbOpenDynaset, dbSeeChanges)
+    id = Nz(frm!cboCount.Value, 0)
+    warehouse = Nz(DbValue("SELECT WarehouseID FROM StockCounts WHERE StockCountID = " & id), MAIN_WAREHOUSE_ID)
+    Set rs = CurrentDb.OpenRecordset("SELECT d.ProductID, d.SystemQuantity, d.ActualQuantity, d.Difference, d.UnitCost, " & _
+        "d.DifferenceValue, p.AverageCost FROM StockCountDetails AS d INNER JOIN Products AS p " & _
+        "ON d.ProductID = p.ProductID WHERE d.StockCountID = " & id, dbOpenDynaset, dbSeeChanges)
     Do Until rs.EOF
-        If IsNull(rs!ActualQuantity) Then diff = 0 Else diff = rs!ActualQuantity - rs!CurrentQuantity
+        sysQty = AvailableQty(rs!ProductID, warehouse)              ' modWarehouses
+        If IsNull(rs!ActualQuantity) Then diff = 0 Else diff = rs!ActualQuantity - sysQty
         rs.Edit
-        rs!SystemQuantity = rs!CurrentQuantity
+        rs!SystemQuantity = sysQty
         rs!UnitCost = rs!AverageCost
         rs!Difference = diff
         rs!DifferenceValue = RoundMoney(CDec(diff) * CDec(rs!AverageCost))
